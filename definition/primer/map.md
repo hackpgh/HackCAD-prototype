@@ -39,17 +39,17 @@ F-FEAT-11 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Decoration: import, e
 F-FEAT-12 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Print features: snap fit, living hinge, diffuser, lip
 F-FEAT-2 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Live ghost preview
 F-FEAT-3 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Fillet and chamfer edge groups
-F-FEAT-4 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Shell, draft, two-part enclosure
+F-FEAT-4 | requirements | active | pending r2 | FEAT.FEAT | Shell, draft, two-part enclosure
 F-FEAT-5 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Holes and threads
 F-FEAT-6 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Patterns, mirror, multi-body
-F-FEAT-7 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Split a body
-F-FEAT-8 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Fits and sockets on features
-F-FEAT-9 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Edge profile
+F-FEAT-7 | requirements | active | pending r2 | FEAT.FEAT | Split a body
+F-FEAT-8 | requirements | active | pending r1 | FEAT.FEAT | Fits and sockets on features
+F-FEAT-9 | requirements | active | pending r2 | FEAT.FEAT | Edge profile
 F-HIST-1 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editable history timeline
 F-HIST-2 | requirements | active | 0.4.4 r1 | FEAT.HIST | Edits keep downstream references; failed rebuild recovery
 F-HIST-3 | requirements | active | 0.5.1 r1 | FEAT.HIST | Step pictures and Split view
 F-HIST-4 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editing an earlier step
-F-HIST-5 | requirements | active | 0.4.4 r2 | FEAT.HIST | Final result while sketching
+F-HIST-5 | requirements | active | pending r3 | FEAT.HIST | Final result while sketching
 F-LIB-1 | requirements | active | 0.2.0 r0 | FEAT.LIB | Built-in library and templates
 F-LIB-2 | requirements | active | 0.2.0 r0 | FEAT.LIB | Insert as Reference, Part or Footprint
 F-LIB-3 | requirements | active | 0.2.0 r0 | FEAT.LIB | Publishing, sample gallery, space library
@@ -65,7 +65,7 @@ F-MOT-4 | requirements | active | 0.2.0 r0 | FEAT.MOT | Spring and lift hardware
 F-PRM-1 | requirements | active | 0.2.0 r0 | FEAT.PRM | Named parameters and =name fields
 F-PRM-2 | requirements | active | 0.2.0 r0 | FEAT.PRM | Parameter scopes and sets
 F-PRM-3 | requirements | active | 0.2.0 r0 | FEAT.PRM | Design tables, variants and configurator
-F-PRM-4 | requirements | active | 0.2.0 r0 | FEAT.PRM | Conditional features
+F-PRM-4 | requirements | active | pending r1 | FEAT.PRM | Conditional features
 F-PRT-1 | requirements | active | 0.2.0 r0 | FEAT.PRT | Printer profiles, clearances, bed check
 F-PRT-2 | requirements | active | 0.2.0 r0 | FEAT.PRT | Colour and filament slot per body and face
 F-PRT-3 | requirements | active | 0.2.0 r0 | FEAT.PRT | Print prep: orient, supports, plate packing
