@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "panel_status.h"
 #include "tool_panel.h"
 
 #include <QJsonObject>
@@ -54,7 +55,7 @@ private:
  * (E5), the row of the test sizes to pick the one that fitted (E6) and where the value comes from (E7). It changes nothing in the
  * project: whoever has it sends add_fit_test, and save_fit when a size is picked.
  */
-class FitPanel : public ToolPanel {
+class FitPanel : public ToolPanel, public PanelStatus {
     Q_OBJECT
 public:
     explicit FitPanel(QWidget *parent);
@@ -69,12 +70,6 @@ public:
     /** The sizes of the row "Which one fitted?" (E6), the gaps of the test pieces made last for this part and fit, or around the gap. */
     void setTestSizes(const QList<double> &gaps);
     QList<double> testSizes() const;
-    /** Shows why the pieces cannot be made, or what a save did; an empty text takes it away. */
-    void refuse(const QString &reason);
-    QString problem() const;
-    /** Turns Test fit on or off: off while no part is picked. */
-    void setAcceptable(bool acceptable);
-    bool isAcceptable() const;
     /** Puts the focus in the list of fits. */
     void enter();
     /** Gives the rows their names of SCR-MODEL-09 while the tool is on, and takes them away when it ends. */

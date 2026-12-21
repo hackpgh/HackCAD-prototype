@@ -34,19 +34,10 @@ public:
     /** Where the tip of the pull arrow was drawn last, in pixels of the view; nothing while there is none. */
     std::optional<QPointF> arrowTip() const;
 
-    std::optional<QString> hint() const override;
-    bool hintIsNeeded() const override;
-    void draw(render::View &view, const ViewColours &colours) override;
-    bool click(const QPointF &at) override;
+    MODEL_OPERATION_PUBLIC_OVERRIDES
 
 private:
-    void begin() override;
-    void forget() override;
-    void show() override;
-    void refuse(const QString &reason) override;
-    QString saying(const QString &name) const override;
-    bool readFields() override;
-    std::optional<Command> command(QString *why) const override;
+    MODEL_OPERATION_STEP_OVERRIDES
     bool load(const QJsonObject &step) override;
     void useBody(const QString &body);
     void pick(const render::Item &face);

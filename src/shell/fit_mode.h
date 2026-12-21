@@ -30,19 +30,10 @@ public:
     /** The body that goes in; empty while there is none. */
     const QString &body() const { return m_body; }
 
-    std::optional<QString> hint() const override;
-    bool hintIsNeeded() const override;
-    void draw(render::View &view, const ViewColours &colours) override;
-    bool click(const QPointF &at) override;
+    MODEL_OPERATION_PUBLIC_OVERRIDES
 
 private:
-    void begin() override;
-    void forget() override;
-    void show() override;
-    void refuse(const QString &reason) override;
-    QString saying(const QString &name) const override;
-    bool readFields() override;
-    std::optional<Command> command(QString *why) const override;
+    MODEL_OPERATION_STEP_OVERRIDES
     void useBody(const QString &body);
     QJsonObject fitView() const;
     QList<double> testSizes(const QJsonObject &fit) const;

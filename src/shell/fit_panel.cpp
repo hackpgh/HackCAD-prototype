@@ -172,6 +172,7 @@ FitPanel::FitPanel(QWidget *parent)
     // E5: Test fit is the OK of the panel; Cancel ends the tool.
     const auto okCancel = addOkCancel(*layout, QLatin1StringView("fit"));
     m_ok = okCancel.ok;
+    attachStatus(*this, *m_form, *m_problem, nullptr, *m_ok);
     m_ok->setText(tr("Test fit"));
     m_ok->setToolTip(tr("Makes five test pieces of this fit as a part of their own, ready to print"));
     m_parts.append({m_ok, QLatin1StringView("SCR-MODEL-09.E5")});
@@ -242,14 +243,6 @@ void FitPanel::showSection(bool shown) {
     m_sectionButton->setChecked(shown);
     m_form->setRowVisible(m_sectionRow, shown);
 }
-
-void FitPanel::refuse(const QString &reason) { showProblem(*m_problem, *this, *m_form, reason); }
-
-QString FitPanel::problem() const { return m_problem->text(); }
-
-void FitPanel::setAcceptable(bool acceptable) { m_ok->setEnabled(acceptable); }
-
-bool FitPanel::isAcceptable() const { return m_ok->isEnabled(); }
 
 void FitPanel::enter() { m_fit->setFocus(Qt::OtherFocusReason); }
 

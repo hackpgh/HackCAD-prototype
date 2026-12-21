@@ -113,11 +113,7 @@ void HoleMode::show() {
         m_panel->warn({});
         m_panel->setAcceptable(true);
     }
-    if (openOver(!m_panel->positions().isEmpty()))
-        m_panel->enter();
-    preview();
-    announce();
-    m_viewport.update();
+    present(!m_panel->positions().isEmpty(), [this] { m_panel->enter(); });
 }
 
 void HoleMode::draw(render::View &view, const ViewColours &colours) {

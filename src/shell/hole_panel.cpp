@@ -228,6 +228,7 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     addScrolled(*layout, m_fields);
     const auto buttons = addOkCancel(*layout, QLatin1StringView("hole"));
     m_ok = buttons.ok;
+    attachStatus(*this, *static_cast<QFormLayout *>(m_fields->layout()), *m_problem, m_warning, *m_ok);
     connect(buttons.ok, &QPushButton::clicked, this, &HolePanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &HolePanel::cancelled);
     reset();
@@ -447,26 +448,6 @@ QJsonObject HolePanel::arguments() const {
         args.insert(u"create"_s, createArgument(create));
     return args;
 }
-
-void HolePanel::refuse(const QString &reason) {
-    showProblem(*m_problem, *this, *static_cast<QFormLayout *>(m_fields->layout()), reason);
-}
-
-QString HolePanel::problem() const { return m_problem->text(); }
-
-void HolePanel::warn(const QString &words) {
-    m_warning->setText(words);
-    QPalette palette = m_warning->palette();
-    palette.setColor(QPalette::WindowText, checkColour(this->palette()));
-    m_warning->setPalette(palette);
-    static_cast<QFormLayout *>(m_fields->layout())->setRowVisible(m_warning, !words.isEmpty());
-}
-
-QString HolePanel::warning() const { return m_warning->text(); }
-
-void HolePanel::setAcceptable(bool acceptable) { m_ok->setEnabled(acceptable); }
-
-bool HolePanel::isAcceptable() const { return m_ok->isEnabled(); }
 
 void HolePanel::enter() {
     m_size->setFocus(Qt::OtherFocusReason);

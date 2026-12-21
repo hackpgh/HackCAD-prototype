@@ -1,6 +1,7 @@
 #include "edge_profile_mode.h"
 
 #include "drawing.h"
+#include "edge_pick.h"
 #include "interface_scale.h"
 #include "preview_ghost.h"
 #include "project.h"
@@ -10,8 +11,6 @@
 #include "viewport.h"
 
 #include <QBoxLayout>
-#include <QJsonArray>
-#include <QJsonDocument>
 
 #include <cstdint>
 #include <optional>
@@ -20,8 +19,6 @@
 namespace {
 
 using Qt::StringLiterals::operator""_s;
-
-render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), 1}; }
 
 render::Vec3 point(const float (&at)[3]) { return {at[0], at[1], at[2]}; }
 
@@ -106,17 +103,9 @@ void EdgeProfileMode::readSketches() {
 std::optional<QList<PickedEdge>> EdgeProfileMode::chainOf(const QString &body, std::uint32_t edge) {
     const QJsonObject args{{u"body"_s, body}, {u"edge"_s, double(edge)}, {u"chain"_s, true}};
     QString why;
-    const auto text = m_project.query(u"edge_pick"_s, QJsonDocument(args).toJson(), &why);
-    const auto answer = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
-    if (!text || answer.contains(QLatin1String("problem"))) {
-        m_panel->refuse(text ? answer[QLatin1String("problem")].toString() : why);
-        return std::nullopt;
-    }
-    const auto names = answer[QLatin1String("edges")].toArray();
-    const auto numbers = answer[QLatin1String("numbers")].toArray();
-    QList<PickedEdge> edges;
-    for (qsizetype i = 0; i < names.size() && i < numbers.size(); ++i)
-        edges.append({.name = names[i].toObject(), .number = std::uint32_t(numbers[i].toInt())});
+    const auto edges = edge_pick::ask(m_project, u"edge_pick"_s, args, &why);
+    if (!edges)
+        m_panel->refuse(why);
     return edges;
 }
 
@@ -138,19 +127,15 @@ void EdgeProfileMode::pick(const QString &body, std::uint32_t edge) {
 bool EdgeProfileMode::click(const QPointF &at) {
     if (!isOn())
         return false;
-    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
-    const auto hit = m_viewport.scene().pick(m_viewport.camera(), size, {at.x(), at.y()}, scaled(render::Scene::REACH));
-    if (!hit || hit->item.kind != render::Kind::edge)
-        return true; // the faces are not picked while the tool is on
-    const QString body = QString::fromStdString(hit->item.body);
-    if (body == m_body && m_panel->hasEdge(hit->item.number)) {
-        if (const auto chain = chainOf(body, hit->item.number))
-            m_panel->removeEdges(*chain);
-    } else {
-        pick(body, hit->item.number);
-    }
-    show();
-    return true;
+    return edge_pick::takeClick(m_viewport, at, [this](const edge_pick::Hit &hit) {
+        if (hit.body == m_body && m_panel->hasEdge(hit.number)) {
+            if (const auto chain = chainOf(hit.body, hit.number))
+                m_panel->removeEdges(*chain);
+        } else {
+            pick(hit.body, hit.number);
+        }
+        show();
+    });
 }
 
 /** Opens the panel over a narrow window once an edge is picked, and shows the ghost (I2). */
@@ -161,19 +146,12 @@ void EdgeProfileMode::show() {
         m_panel->warn({});
         m_panel->setAcceptable(true);
     }
-    if (openOver(!m_panel->edges().isEmpty()))
-        m_panel->enter();
-    preview();
-    announce();
-    m_viewport.update();
+    present(!m_panel->edges().isEmpty(), [this] { m_panel->enter(); });
 }
 
 /** The ghost; the picked edges in the accent colour, and the corner too tight for the profile in red (S3). */
 void EdgeProfileMode::draw(render::View &view, const ViewColours &colours) {
-    if (!isOn())
-        return;
-    drawGhost(view, colours);
-    const auto *body = m_viewport.scene().find(m_body.toStdString());
+    const auto *body = drawGhostOn(view, colours, m_body);
     if (!body)
         return;
     view.selected.clear(); // the picks are drawn here
@@ -182,10 +160,7 @@ void EdgeProfileMode::draw(render::View &view, const ViewColours &colours) {
         line(picked, *body, edge.number);
     if (ghost().isCurrent() && ghost().isFailed())
         line(failed, *body, ghost().failedElement());
-    if (auto lines = picked.body())
-        view.layers.push_back({.body = std::move(lines), .fill = {}, .line = colour(colours.accent), .width = 3, .over = true});
-    if (auto lines = failed.body())
-        view.layers.push_back({.body = std::move(lines), .fill = {}, .line = colour(colours.ghostFailed), .width = 4, .over = true});
+    drawOutlines(view, colours, picked, failed, 4);
 }
 
 std::optional<QString> EdgeProfileMode::hint() const {
@@ -208,11 +183,8 @@ std::optional<ModelOperationMode::Command> EdgeProfileMode::command(QString *why
         missing = tr("Pick a profile sketch, or sketch a new one");
     else if (m_part.isEmpty() || m_panel->edges().isEmpty())
         missing = tr("Click the edges to run the profile along");
-    if (!missing.isEmpty()) {
-        if (why)
-            *why = missing;
+    if (lacks(missing, why))
         return std::nullopt;
-    }
     auto args = m_panel->arguments();
     args.insert(u"part"_s, m_part);
     return Command{.type = u"add_edge_profile"_s, .args = args};

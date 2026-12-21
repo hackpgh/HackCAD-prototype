@@ -177,6 +177,7 @@ EdgesPanel::EdgesPanel(Project &project, QWidget *parent)
     addScrolled(*layout, m_fields);
     const auto buttons = addOkCancel(*layout, QLatin1StringView("edges"));
     m_ok = buttons.ok;
+    attachStatus(*this, *static_cast<QFormLayout *>(m_fields->layout()), *m_problem, m_warning, *m_ok);
     connect(buttons.ok, &QPushButton::clicked, this, &EdgesPanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &EdgesPanel::cancelled);
     reset();
@@ -520,26 +521,6 @@ QJsonObject EdgesPanel::arguments() const {
         args.insert(u"create"_s, createArgument(create));
     return args;
 }
-
-void EdgesPanel::refuse(const QString &reason) {
-    showProblem(*m_problem, *this, *static_cast<QFormLayout *>(m_fields->layout()), reason);
-}
-
-QString EdgesPanel::problem() const { return m_problem->text(); }
-
-void EdgesPanel::warn(const QString &words) {
-    m_warning->setText(words);
-    QPalette palette = m_warning->palette();
-    palette.setColor(QPalette::WindowText, checkColour(this->palette()));
-    m_warning->setPalette(palette);
-    static_cast<QFormLayout *>(m_fields->layout())->setRowVisible(m_warning, !words.isEmpty());
-}
-
-QString EdgesPanel::warning() const { return m_warning->text(); }
-
-void EdgesPanel::setAcceptable(bool acceptable) { m_ok->setEnabled(acceptable); }
-
-bool EdgesPanel::isAcceptable() const { return m_ok->isEnabled(); }
 
 void EdgesPanel::enter() {
     if (m_groups.empty())

@@ -6,6 +6,13 @@
 
 #include <QWidget>
 
+class QComboBox;
+class QDoubleSpinBox;
+class QFormLayout;
+class QLabel;
+class QPushButton;
+class QSpinBox;
+
 /**
  * A panel of a model tool in the properties panel. It changes nothing in the project; whoever has it listens to these and sends
  * the command.

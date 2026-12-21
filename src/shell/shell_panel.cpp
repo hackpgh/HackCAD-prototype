@@ -160,6 +160,7 @@ ShellPanel::ShellPanel(Project &project, QWidget *parent)
     addScrolled(*layout, fields);
     const auto buttons = addOkCancel(*layout, QLatin1StringView("shell"));
     m_ok = buttons.ok;
+    attachStatus(*this, *m_endForm, *m_problem, m_warning, *m_ok);
     connect(buttons.ok, &QPushButton::clicked, this, &ShellPanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &ShellPanel::cancelled);
     reset();
@@ -365,24 +366,6 @@ QJsonObject ShellPanel::arguments() const {
         args.insert(u"create"_s, createArgument(create));
     return args;
 }
-
-void ShellPanel::refuse(const QString &reason) { showProblem(*m_problem, *this, *m_endForm, reason); }
-
-QString ShellPanel::problem() const { return m_problem->text(); }
-
-void ShellPanel::warn(const QString &words) {
-    m_warning->setText(words);
-    QPalette palette = m_warning->palette();
-    palette.setColor(QPalette::WindowText, checkColour(this->palette()));
-    m_warning->setPalette(palette);
-    m_endForm->setRowVisible(m_warning, !words.isEmpty());
-}
-
-QString ShellPanel::warning() const { return m_warning->text(); }
-
-void ShellPanel::setAcceptable(bool acceptable) { m_ok->setEnabled(acceptable); }
-
-bool ShellPanel::isAcceptable() const { return m_ok->isEnabled(); }
 
 void ShellPanel::enter() {
     if (m_draft) {

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "project.h"
+#include "panel_status.h"
 #include "tool_panel.h"
 
 #include <QJsonObject>
@@ -17,12 +18,6 @@
 #include <utility>
 
 class QAbstractButton;
-class QComboBox;
-class QDoubleSpinBox;
-class QFormLayout;
-class QLabel;
-class QPushButton;
-class QSpinBox;
 class QToolButton;
 class SectionView;
 class ValueField;
@@ -44,7 +39,7 @@ struct PickedFace {
  * turns it round as the arrow in the view does (E8). Then a red line for what keeps the step from being added, an amber one for what is
  * worth a look, and OK and Cancel. It changes nothing in the project; whoever has it sends add_shell or add_draft with arguments().
  */
-class ShellPanel : public ToolPanel {
+class ShellPanel : public ToolPanel, public PanelStatus {
     Q_OBJECT
 public:
     ShellPanel(Project &project, QWidget *parent);
@@ -87,15 +82,6 @@ public:
     bool read();
     /** The arguments of add_shell or add_draft without the part and the body. */
     QJsonObject arguments() const;
-    /** Shows why the step cannot be added; an empty text takes it away. */
-    void refuse(const QString &reason);
-    QString problem() const;
-    /** Shows in amber what is worth a look though the step can be added; empty takes it away. */
-    void warn(const QString &words);
-    QString warning() const;
-    /** Turns OK on or off: off while the ghost is red. */
-    void setAcceptable(bool acceptable);
-    bool isAcceptable() const;
     /** Puts the focus on the wall, or on the angle. */
     void enter();
     /** Gives the rows their names of SCR-MODEL-07 while the tool is on, and takes them away when it ends. */

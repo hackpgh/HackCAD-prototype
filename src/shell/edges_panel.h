@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "panel_status.h"
+
 #include "project.h"
 
 #include <QChar>
@@ -48,7 +50,7 @@ struct PickedEdge {
  * step from being added, an amber one for what is worth a look; OK and Cancel. It changes nothing in the project; whoever has it sends
  * add_fillet or add_chamfer with arguments().
  */
-class EdgesPanel : public QWidget {
+class EdgesPanel : public QWidget, public PanelStatus {
     Q_OBJECT
 public:
     EdgesPanel(Project &project, QWidget *parent);
@@ -109,18 +111,6 @@ public:
     bool read();
     /** The arguments of add_fillet or add_chamfer but the part; nothing in `groups` while no edge is picked. */
     QJsonObject arguments() const;
-    /** Shows why the step cannot be added (S2, S3); an empty text takes it away. */
-    void refuse(const QString &reason);
-    /** The reason it shows; empty when none. */
-    QString problem() const;
-    /** Shows in amber what is worth a look though the step can be added; empty takes it away. */
-    void warn(const QString &words);
-    /** The words in amber; empty when none. */
-    QString warning() const;
-    /** Turns OK on or off: off while the ghost is red. */
-    void setAcceptable(bool acceptable);
-    /** Whether OK is on. */
-    bool isAcceptable() const;
     /** Puts the focus on the size of the active group. */
     void enter();
     /** Gives the parts their names of SCR-MODEL-06 while the tool is on, and takes them away when it ends. */

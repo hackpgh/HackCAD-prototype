@@ -1,6 +1,7 @@
 #include "edges_mode.h"
 
 #include "drawing.h"
+#include "edge_pick.h"
 #include "interface_scale.h"
 #include "preview_ghost.h"
 #include "project.h"
@@ -13,7 +14,6 @@
 #include <QApplication>
 #include <QBoxLayout>
 #include <QJsonArray>
-#include <QJsonDocument>
 #include <QLineF>
 #include <QMouseEvent>
 #include <QTimer>
@@ -111,17 +111,9 @@ void EdgesMode::forget() {
 /** Asks a view of the core for edges; nothing, with the reason in the panel, when it has none. */
 std::optional<QList<PickedEdge>> EdgesMode::asked(const QString &view, const QJsonObject &args) {
     QString why;
-    const auto text = m_project.query(view, QJsonDocument(args).toJson(), &why);
-    const auto answer = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
-    if (!text || answer.contains(QLatin1String("problem"))) {
-        m_panel->refuse(text ? answer[QLatin1String("problem")].toString() : why);
-        return std::nullopt;
-    }
-    const auto names = answer[QLatin1String("edges")].toArray();
-    const auto numbers = answer[QLatin1String("numbers")].toArray();
-    QList<PickedEdge> edges;
-    for (qsizetype i = 0; i < names.size() && i < numbers.size(); ++i)
-        edges.append({.name = names[i].toObject(), .number = std::uint32_t(numbers[i].toInt())});
+    const auto edges = edge_pick::ask(m_project, view, args, &why);
+    if (!edges)
+        m_panel->refuse(why);
     return edges;
 }
 
@@ -160,17 +152,13 @@ void EdgesMode::takeInside() {
 bool EdgesMode::click(const QPointF &at) {
     if (!isOn())
         return false;
-    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
-    const auto hit = m_viewport.scene().pick(m_viewport.camera(), size, {at.x(), at.y()}, scaled(render::Scene::REACH));
-    if (!hit || hit->item.kind != render::Kind::edge)
-        return true; // the faces are not picked while the tool is on
-    const QString body = QString::fromStdString(hit->item.body);
-    if (body == m_body && m_panel->groupOf(hit->item.number) >= 0)
-        m_panel->removeEdge(hit->item.number);
-    else
-        pick(body, hit->item.number);
-    show();
-    return true;
+    return edge_pick::takeClick(m_viewport, at, [this](const edge_pick::Hit &hit) {
+        if (hit.body == m_body && m_panel->groupOf(hit.number) >= 0)
+            m_panel->removeEdge(hit.number);
+        else
+            pick(hit.body, hit.number);
+        show();
+    });
 }
 
 /** The edge whose badge is under a point, other than `besides`; 0 when there is none. */
@@ -229,11 +217,7 @@ void EdgesMode::show() {
         m_panel->warn({});
         m_panel->setAcceptable(true);
     }
-    if (openOver(m_panel->edgeCount() > 0))
-        m_panel->enter();
-    preview();
-    announce();
-    m_viewport.update();
+    present(m_panel->edgeCount() > 0, [this] { m_panel->enter(); });
 }
 
 std::shared_ptr<const render::Image> EdgesMode::badge(QChar letter, double ratio) {

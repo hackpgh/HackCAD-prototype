@@ -128,6 +128,7 @@ EdgeProfilePanel::EdgeProfilePanel(Project &project, QWidget *parent)
     addScrolled(*layout, fields);
     const auto buttons = addOkCancel(*layout, QLatin1StringView("edgeProfile"));
     m_ok = buttons.ok;
+    attachStatus(*this, *m_form, *m_problem, m_warning, *m_ok);
     connect(buttons.ok, &QPushButton::clicked, this, &EdgeProfilePanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &EdgeProfilePanel::cancelled);
     reset();
@@ -281,24 +282,6 @@ QJsonObject EdgeProfilePanel::arguments() const {
         args.insert(u"create"_s, createArgument(m_inset->create()));
     return args;
 }
-
-void EdgeProfilePanel::refuse(const QString &reason) { showProblem(*m_problem, *this, *m_form, reason); }
-
-QString EdgeProfilePanel::problem() const { return m_problem->text(); }
-
-void EdgeProfilePanel::warn(const QString &words) {
-    m_warning->setText(words);
-    QPalette palette = m_warning->palette();
-    palette.setColor(QPalette::WindowText, checkColour(this->palette()));
-    m_warning->setPalette(palette);
-    m_form->setRowVisible(m_warning, !words.isEmpty());
-}
-
-QString EdgeProfilePanel::warning() const { return m_warning->text(); }
-
-void EdgeProfilePanel::setAcceptable(bool acceptable) { m_ok->setEnabled(acceptable); }
-
-bool EdgeProfilePanel::isAcceptable() const { return m_ok->isEnabled(); }
 
 void EdgeProfilePanel::enter() {
     if (sketch().isEmpty()) {

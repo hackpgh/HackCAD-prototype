@@ -6,6 +6,7 @@
 #pragma once
 
 #include "project.h"
+#include "panel_status.h"
 #include "tool_panel.h"
 
 #include <QJsonObject>
@@ -31,7 +32,7 @@ class ValueField;
  * the mirror plane (E8) and Keep linked (E9); the bodies of Combine and how (E10); the slot length of an idler end (E11); and OK
  * and Cancel. It changes nothing in the project; whoever has it sends the command with arguments().
  */
-class PatternPanel : public ToolPanel {
+class PatternPanel : public ToolPanel, public PanelStatus {
     Q_OBJECT
 public:
     /** Which tool it is for. */
@@ -71,16 +72,6 @@ public:
     /** The number of copies with the original as they are typed, "3 by 2, 6 copies" (A1); empty when a count is a formula. */
     QString total() const;
 
-    /** Shows why the step cannot be added; an empty text takes it away. */
-    void refuse(const QString &reason);
-    /** The reason it shows; empty when none. */
-    QString problem() const;
-    /** Shows in amber what is worth a look (S3, S4); an empty text takes it away. */
-    void warn(const QString &words);
-    QString warning() const;
-    /** Whether OK adds the step: not while the ghost is red. */
-    void setAcceptable(bool acceptable);
-    bool isAcceptable() const;
     /** Puts the focus on the first field. */
     void enter();
     /** Gives the parts their names of SCR-MODEL-11 while the tool is on, and takes them away when it ends. */

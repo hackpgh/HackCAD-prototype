@@ -5,6 +5,7 @@
 #pragma once
 
 #include "project.h"
+#include "panel_status.h"
 #include "tool_panel.h"
 
 #include <QJsonArray>
@@ -32,7 +33,7 @@ class ValueField;
  * hole (E6), the length and direction of a slot (E7), a red line for what keeps the step from being added, an amber one for what is
  * worth a look (S3, S4), and OK and Cancel. It changes nothing in the project; whoever has it sends add_hole with arguments().
  */
-class HolePanel : public ToolPanel {
+class HolePanel : public ToolPanel, public PanelStatus {
     Q_OBJECT
 public:
     HolePanel(Project &project, QWidget *parent);
@@ -66,18 +67,6 @@ public:
     bool read();
     /** The arguments of add_hole without the part, the face and the positions. */
     QJsonObject arguments() const;
-    /** Shows why the step cannot be added (S2); an empty text takes it away. */
-    void refuse(const QString &reason);
-    /** The reason it shows; empty when none. */
-    QString problem() const;
-    /** Shows in amber what is worth a look though the step can be added (S3, S4); empty takes it away. */
-    void warn(const QString &words);
-    /** The words in amber; empty when none. */
-    QString warning() const;
-    /** Turns OK on or off: off while the ghost is red (S2). */
-    void setAcceptable(bool acceptable);
-    /** Whether OK is on. */
-    bool isAcceptable() const;
     /** Puts the focus on the field of the size. */
     void enter();
     /** Gives the rows their names of SCR-MODEL-08 while the tool is on, and takes them away when it ends. */

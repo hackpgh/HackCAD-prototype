@@ -1,12 +1,14 @@
 #include "model_operation_mode.h"
 
 #include "condition_row.h"
+#include "drawing.h"
 #include "preview_ghost.h"
 #include "project.h"
 #include "rebuild_state.h"
 #include "selection.h"
 #include "sketch_command.h"
 #include "step_edit.h"
+#include "theme.h"
 #include "tool_register.h"
 #include "viewport.h"
 
@@ -22,6 +24,7 @@
 #include <QWidget>
 
 #include <algorithm>
+#include <functional>
 #include <optional>
 #include <utility>
 
@@ -239,6 +242,41 @@ void ModelOperationMode::preview() {
 void ModelOperationMode::drawGhost(render::View &view, const ViewColours &colours) const {
     if (m_on && m_waiting.isEmpty())
         m_preview->draw(view, colours);
+}
+
+/** Adds the ghost and finds the body it is drawn on. */
+const render::Body *ModelOperationMode::drawGhostOn(render::View &view, const ViewColours &colours, const QString &body) const {
+    if (!m_on)
+        return nullptr;
+    drawGhost(view, colours);
+    return m_viewport.scene().find(body.toStdString());
+}
+
+bool ModelOperationMode::lacks(const QString &missing, QString *why) {
+    if (missing.isEmpty())
+        return false;
+    if (why)
+        *why = missing;
+    return true;
+}
+
+/** Adds the outlines of a tool: the picks in the accent colour, and the place where the ghost failed in red. */
+void ModelOperationMode::drawOutlines(render::View &view, const ViewColours &colours, render::Drawing &picked, render::Drawing &failed,
+                                      double failedWidth) const {
+    const auto colour = [](const QColor &c) { return render::Colour{c.redF(), c.greenF(), c.blueF(), 1}; };
+    if (auto lines = picked.body())
+        view.layers.push_back({.body = std::move(lines), .fill = {}, .line = colour(colours.accent), .width = 3, .over = true});
+    if (auto lines = failed.body())
+        view.layers.push_back({.body = std::move(lines), .fill = {}, .line = colour(colours.ghostFailed), .width = failedWidth, .over = true});
+}
+
+/** Opens the properties over a narrow window when something is picked, renews the ghost, announces and paints. */
+void ModelOperationMode::present(bool picked, const std::function<void()> &enter) {
+    if (openOver(picked))
+        enter();
+    preview();
+    announce();
+    m_viewport.update();
 }
 
 /** After a rebuild: the step that was added is taken back when it could not be built, and kept otherwise. */

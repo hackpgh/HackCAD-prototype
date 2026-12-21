@@ -5,6 +5,7 @@
 #pragma once
 
 #include "project.h"
+#include "panel_status.h"
 #include "tool_panel.h"
 
 #include <QJsonObject>
@@ -15,12 +16,6 @@
 
 #include <utility>
 
-class QComboBox;
-class QDoubleSpinBox;
-class QFormLayout;
-class QLabel;
-class QPushButton;
-class QSpinBox;
 class ValueField;
 
 /**
@@ -31,7 +26,7 @@ class ValueField;
  * half with the lip (E9). Then a red line for what keeps the step from being added, and OK and Cancel. It changes nothing in the
  * project; whoever has it sends add_split, add_enclosure or add_lip with arguments().
  */
-class SplitPanel : public ToolPanel {
+class SplitPanel : public ToolPanel, public PanelStatus {
     Q_OBJECT
 public:
     SplitPanel(Project &project, QWidget *parent);
@@ -65,12 +60,6 @@ public:
     QJsonObject arguments() const;
     /** The type of the command of kind(): add_split, add_enclosure or add_lip. */
     QString commandType() const;
-    /** Shows why the step cannot be added; an empty text takes it away. */
-    void refuse(const QString &reason);
-    QString problem() const;
-    /** Turns OK on or off: off while the ghost is red. */
-    void setAcceptable(bool acceptable);
-    bool isAcceptable() const;
     /** Puts the focus on the first field of the kind. */
     void enter();
     /** Gives the rows their names of SCR-MODEL-10 while the tool is on, and takes them away when it ends. */

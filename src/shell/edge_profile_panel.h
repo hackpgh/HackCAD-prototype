@@ -6,6 +6,7 @@
 
 #include "edges_panel.h"
 #include "project.h"
+#include "panel_status.h"
 #include "tool_panel.h"
 
 #include <QJsonObject>
@@ -31,7 +32,7 @@ class ValueField;
  * inset, 0 at first, which takes =name (E6). Then a red line for what keeps the step from being added, an amber one for what is worth a
  * look, and OK and Cancel. It changes nothing in the project; whoever has it sends add_edge_profile with arguments().
  */
-class EdgeProfilePanel : public ToolPanel {
+class EdgeProfilePanel : public ToolPanel, public PanelStatus {
     Q_OBJECT
 public:
     EdgeProfilePanel(Project &project, QWidget *parent);
@@ -70,15 +71,6 @@ public:
     bool read();
     /** The arguments of add_edge_profile without the part. */
     QJsonObject arguments() const;
-    /** Shows why the step cannot be added; an empty text takes it away. */
-    void refuse(const QString &reason);
-    QString problem() const;
-    /** Shows in amber what is worth a look though the step can be added; empty takes it away. */
-    void warn(const QString &words);
-    QString warning() const;
-    /** Turns OK on or off: off while the ghost is red. */
-    void setAcceptable(bool acceptable);
-    bool isAcceptable() const;
     /** Puts the focus on the sketch while there is none, or on the inset. */
     void enter();
     /** Gives the rows their names of SCR-MODEL-12 while the tool is on, and takes them away when it ends. */

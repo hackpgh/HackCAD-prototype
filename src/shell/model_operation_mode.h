@@ -18,6 +18,10 @@
 
 class ConditionRow;
 class PreviewGhost;
+namespace render {
+class Body;
+class Drawing;
+}
 class Project;
 class QWidget;
 class QMessageBox;
@@ -86,6 +90,23 @@ protected:
     void preview();
     /** Adds the ghost to the picture. */
     void drawGhost(render::View &view, const ViewColours &colours) const;
+    /**
+     * Adds what a tool outlined in the view: the picks in the accent colour, and where the ghost failed in red, `failedWidth` pixels wide.
+     * Nothing is added for a drawing with no lines.
+     */
+    void drawOutlines(render::View &view, const ViewColours &colours, render::Drawing &picked, render::Drawing &failed, double failedWidth) const;
+    /**
+     * What a tool does last when it shows: opens the properties over a narrow window when something is picked and lets `enter` put the
+     * focus in its panel then, renews the ghost, tells screen readers and paints the view again.
+     */
+    void present(bool picked, const std::function<void()> &enter);
+    /**
+     * What a tool that outlines picks begins with: adds the ghost to the picture and returns the body of the scene it works on; nothing
+     * while the tool is off or the body is not in the scene.
+     */
+    const render::Body *drawGhostOn(render::View &view, const ViewColours &colours, const QString &body) const;
+    /** Whether the step lacks something: `missing` is not empty. Then `why`, when it is not null, says what. For command(). */
+    static bool lacks(const QString &missing, QString *why);
     /** The ghost of the step. */
     const PreviewGhost &ghost() const { return *m_preview; }
     /** The name of a face as the commands take it, `{feature, path}`; nothing, with `why`, when it has no name, or is not flat and `flat`. */
@@ -161,3 +182,23 @@ private:
     std::optional<ConditionChoice> m_loadedCondition; ///< The condition of the step opened again when it opened.
     bool m_conditionSent = false, m_conditionKept = false;
 };
+
+/**
+ * The overrides every tool that picks a body or a face in the 3D view declares in its public part: its hint, the ghost it draws and the
+ * click it takes. A tool writes the macro once, so that its header lists only what is its own.
+ */
+#define MODEL_OPERATION_PUBLIC_OVERRIDES                                                                                                      \
+    std::optional<QString> hint() const override;                                                                                             \
+    bool hintIsNeeded() const override;                                                                                                       \
+    void draw(render::View &view, const ViewColours &colours) override;                                                                       \
+    bool click(const QPointF &at) override;
+
+/** The overrides every such tool declares in its private part: what ModelOperationMode asks of a tool that adds one step. */
+#define MODEL_OPERATION_STEP_OVERRIDES                                                                                                        \
+    void begin() override;                                                                                                                    \
+    void forget() override;                                                                                                                   \
+    void show() override;                                                                                                                     \
+    void refuse(const QString &reason) override;                                                                                              \
+    QString saying(const QString &name) const override;                                                                                       \
+    bool readFields() override;                                                                                                               \
+    std::optional<Command> command(QString *why) const override;

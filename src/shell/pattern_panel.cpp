@@ -253,6 +253,7 @@ PatternPanel::PatternPanel(Project &project, QWidget *parent)
     addScrolled(*layout, m_fields);
     const auto buttons = addOkCancel(*layout, QLatin1StringView("pattern"));
     m_ok = buttons.ok;
+    attachStatus(*this, *form, *m_problem, m_warning, *m_ok);
     connect(buttons.ok, &QPushButton::clicked, this, &PatternPanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &PatternPanel::cancelled);
     reset(Tool::Pattern);
@@ -522,24 +523,6 @@ QJsonObject PatternPanel::arguments() const {
         args.insert(u"create"_s, createArgument(create));
     return args;
 }
-
-void PatternPanel::refuse(const QString &reason) { showProblem(*m_problem, *this, form(), reason); }
-
-QString PatternPanel::problem() const { return m_problem->text(); }
-
-void PatternPanel::warn(const QString &words) {
-    m_warning->setText(words);
-    auto colours = m_warning->palette();
-    colours.setColor(QPalette::WindowText, checkColour(palette()));
-    m_warning->setPalette(colours);
-    form().setRowVisible(m_warning, !words.isEmpty());
-}
-
-QString PatternPanel::warning() const { return m_warning->text(); }
-
-void PatternPanel::setAcceptable(bool acceptable) { m_ok->setEnabled(acceptable); }
-
-bool PatternPanel::isAcceptable() const { return m_ok->isEnabled(); }
 
 void PatternPanel::enter() {
     switch (m_tool) {

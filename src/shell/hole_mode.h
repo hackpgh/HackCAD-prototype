@@ -30,20 +30,10 @@ public:
     /** The face the holes start on, as add_hole names it; empty while none is clicked. */
     const QJsonObject &face() const { return m_face; }
 
-    std::optional<QString> hint() const override;
-    bool hintIsNeeded() const override;
-
-    void draw(render::View &view, const ViewColours &colours) override;
-    bool click(const QPointF &at) override;
+    MODEL_OPERATION_PUBLIC_OVERRIDES
 
 private:
-    void begin() override;
-    void forget() override;
-    void show() override;
-    void refuse(const QString &reason) override;
-    QString saying(const QString &name) const override;
-    bool readFields() override;
-    std::optional<Command> command(QString *why) const override;
+    MODEL_OPERATION_STEP_OVERRIDES
     bool load(const QJsonObject &step) override;
     void clear();
 

@@ -145,6 +145,7 @@ SplitPanel::SplitPanel(Project &project, QWidget *parent)
     addScrolled(*layout, fields);
     const auto buttons = addOkCancel(*layout, QLatin1StringView("split"));
     m_ok = buttons.ok;
+    attachStatus(*this, *m_form, *m_problem, nullptr, *m_ok);
     connect(buttons.ok, &QPushButton::clicked, this, &SplitPanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &SplitPanel::cancelled);
     reset();
@@ -312,14 +313,6 @@ QJsonObject SplitPanel::arguments() const {
         args.insert(u"create"_s, createArgument(create));
     return args;
 }
-
-void SplitPanel::refuse(const QString &reason) { showProblem(*m_problem, *this, *m_form, reason); }
-
-QString SplitPanel::problem() const { return m_problem->text(); }
-
-void SplitPanel::setAcceptable(bool acceptable) { m_ok->setEnabled(acceptable); }
-
-bool SplitPanel::isAcceptable() const { return m_ok->isEnabled(); }
 
 void SplitPanel::enter() {
     auto *field = kind() == u"split"_s ? m_offset : m_wall;

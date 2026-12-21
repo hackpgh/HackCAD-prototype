@@ -22,8 +22,6 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), 1}; }
-
 render::Vec3 point(const float (&at)[3]) { return {at[0], at[1], at[2]}; }
 
 /** Adds the edges around a face of a body to a drawing; nothing for a face it does not have. */
@@ -175,11 +173,7 @@ void ShellMode::show() {
         m_panel->warn({});
         m_panel->setAcceptable(true);
     }
-    if (openOver(!m_body.isEmpty()))
-        m_panel->enter();
-    preview();
-    announce();
-    m_viewport.update();
+    present(!m_body.isEmpty(), [this] { m_panel->enter(); });
 }
 
 /** The arrow of the pull direction on the side of the body it points to, or on the face it goes from. */
@@ -210,10 +204,7 @@ std::optional<QPointF> ShellMode::arrowTip() const { return m_tip; }
 /** The ghost; the picked faces outlined, the one where the step fails in red (S2, S3); the pull arrow of a draft. */
 void ShellMode::draw(render::View &view, const ViewColours &colours) {
     m_tip.reset();
-    if (!isOn())
-        return;
-    drawGhost(view, colours);
-    const auto *body = m_viewport.scene().find(m_body.toStdString());
+    const auto *body = drawGhostOn(view, colours, m_body);
     if (!body)
         return;
     render::Drawing picked(render::Plane{}), failed(render::Plane{});
@@ -221,10 +212,7 @@ void ShellMode::draw(render::View &view, const ViewColours &colours) {
         outline(picked, *body, face.number);
     if (ghost().isCurrent() && ghost().isFailed())
         outline(failed, *body, ghost().failedElement());
-    if (auto lines = picked.body())
-        view.layers.push_back({.body = std::move(lines), .fill = {}, .line = colour(colours.accent), .width = 3, .over = true});
-    if (auto lines = failed.body())
-        view.layers.push_back({.body = std::move(lines), .fill = {}, .line = colour(colours.ghostFailed), .width = 3, .over = true});
+    drawOutlines(view, colours, picked, failed, 3);
     placeArrow();
     if (!m_arrow.isPlaced())
         return;
@@ -262,11 +250,8 @@ std::optional<ModelOperationMode::Command> ShellMode::command(QString *why) cons
         missing = tr("Click the faces to lean");
     else if (draft && m_panel->picksPull())
         missing = tr("Click the face the mould comes off");
-    if (!missing.isEmpty()) {
-        if (why)
-            *why = missing;
+    if (lacks(missing, why))
         return std::nullopt;
-    }
     auto args = m_panel->arguments();
     args.insert(u"part"_s, m_part);
     if (!draft)
