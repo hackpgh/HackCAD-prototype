@@ -38,7 +38,7 @@ flowchart TD
 | `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch and of the ground (`grid_step()`, `grid_span()`, `grid_band()`) |
 | `src/render/ghosts.h` | `find_ghosts()`: the edges of the top that the model hides from below; `dashes()`: lines cut into dashes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
-| `src/shell/viewport_input.cpp` | The pointer, hover, drag and wheel members of `Viewport` (`startDrag()`, the left, middle and wheel gestures [below](#scrolling-and-dragging)), with the helpers only they use; `viewport.cpp` keeps the rest and `viewport.h` is one header for both |
+| `src/shell/viewport_input.cpp` (it and `viewport.cpp` take the renderer names from `viewport_names` of `viewport.h`) | The pointer, hover, drag and wheel members of `Viewport` (`startDrag()`, the left, middle and wheel gestures [below](#scrolling-and-dragging)), with the helpers only they use; `viewport.cpp` keeps the rest and `viewport.h` is one header for both |
 | `src/shell/view_layer.h` | `ViewLayer` and `ViewLayers`: what works in the view on top of the camera, [in which order](#layers) |
 | `src/shell/ground_grid.h` | `GroundGrid`: [the grid on the ground plane](#the-ground-grid), SCR-SHELL-06.E12 and E13 (R-VIEW-016) |
 | `src/shell/bottom_view.h` | `BottomView`: the label, the marks and the ghosts of the [view from below](#the-view-from-below), SCR-SHELL-06.E4, E5 and S1 |

@@ -33,11 +33,11 @@ flowchart TD
 | `kernel/outline.cpp` | Flat outlines as Open CASCADE wires and faces, shared by extrude, revolve, sweep and loft; `plane_and_face()` is the first step of a solid of one profile, with the one failure for an unusable plane |
 | `kernel/revolve.cpp` | A profile turned about an axis, and the faces each piece of it made ([Revolve, sweep and loft](#revolve-sweep-and-loft)) |
 | `kernel/path.cpp` | Paths: connected lines, arcs and splines joined into one chain, in any order; `point_along()`, the point and direction of a piece of a path at a distance along it, shared by `stations()` and the copies along a path in `motion.cpp` (#248) |
-| `kernel/sweep.cpp` | A profile, or a circle of a diameter, moved along a path, following it or kept upright |
+| `kernel/sweep.cpp` | A profile, or a circle of a diameter, moved along a path, following it or kept upright; `through_cut()` (in `trace.cpp`) gives the faces of its cut the history of what was cut, as `edge_profile.cpp` does |
 | `kernel/follow.cpp` | A path laid onto a flat face and the flat or round faces that join it smoothly, as a sticker is put on |
 | `kernel/loft.cpp` | A solid through profiles in order, with guide curves |
 | `kernel/solid.cpp` | Box, join, cut, intersect, measuring, and the check of every shape that leaves the adapter |
-| `kernel/shell.cpp`, `kernel/draft.cpp` | Hollowing a body and leaning its faces ([Shell and draft](shells.md)) |
+| `kernel/shell.cpp`, `kernel/draft.cpp`, `kernel/shell_work.h` | Hollowing a body and leaning its faces ([Shell and draft](shells.md)); the header holds the kernel headers and names the two share |
 | `kernel/split.cpp` | The loops where a plane cuts a shape, and the halves ([Split and two-part enclosure](splits.md)) |
 | `kernel/edge_profile.cpp` | A profile swept along picked edges ([Edge profile](edge-profiles.md)) |
 | `kernel/tessellate.cpp` | Solid to triangles and edge lines |

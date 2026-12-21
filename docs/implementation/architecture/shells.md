@@ -52,6 +52,7 @@ panel (`opens()`, `replace_step`).
 | `eval/model_shells.cpp` | `read_shell()` and `read_draft()` take the body and the picks; `shell()` and `draft()` build the step; `through_layers()` gives the depth of the extent "Through all layers" of a cut (R-FEAT-014 C4, read in `model_reads.cpp`) |
 | `eval/steps.cpp` | The entries `shell` (sizes `wall`, `gap`, `liner`, number `ribs`) and `draft` (number `angle`), version 1, placed onto the body |
 | `kernel/shells.h`, `kernel/shell.cpp` | `hollow()`: one layer inwards or outwards, or two layers with ribs as thick as the liner, evenly spaced along the longest side in the gap under the face opposite the opening (the top of a closed body). Without ribs the body holds two solids, wall and liner. A wall that does not fit fails with `wall_too_thick`, the face of the thinnest place and the largest wall that builds, rounded down to 0.1 mm, found with at most 8 tries within 2 s (R-HIST-010); layers that do not fit fail with `layers_do_not_fit` and their sum |
+| `kernel/shell_work.h` | The kernel headers and the names (`Error`, `Failure`, `From`, `Made`, `Result`, in `kernel::work`) that `shell.cpp` and `draft.cpp` both use |
 | `kernel/draft.cpp` | `lean()`: turns each face about its line in the neutral plane so that the body gets smaller in the pull direction, keeps the face numbers, and names each face that cannot lean |
 | `hc_preview.cpp` | A failed preview carries `element`, the face the step names, so that the ghost can mark it |
 
