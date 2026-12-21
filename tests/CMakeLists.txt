@@ -521,6 +521,11 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_set_shell_environment(shell.top_row_with_widest_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
         "HACKCAD_TEST_LETTERS=300")
 
+    # A window that nobody touches rests, on the same screens (#303).
+    add_executable(idle_test shell/graphics.h shell/waiting.h shell/idle_test.cpp)
+    target_link_libraries(idle_test PRIVATE hackcad_screens)
+    hackcad_add_shell_test(idle_test)
+
     add_subdirectory(acceptance)
 endif()
 

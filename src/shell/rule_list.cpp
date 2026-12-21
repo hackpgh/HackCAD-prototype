@@ -16,6 +16,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
+#include <QScopedValueRollback>
 #include <QScrollBar>
 #include <QVBoxLayout>
 
@@ -151,6 +152,7 @@ public:
     }
     /** Shows whether it is the one that was chosen, and whether it fights others. */
     void mark() {
+        const QScopedValueRollback marking(m_isMarking, true);
         const bool isChosen = !isAsked() && m_rules.isChosen(m_id), isLit = !isAsked() && m_rules.lit() == m_id, isWrong = m_rules.isWrong(m_row);
         setBackgroundRole(isChosen ? QPalette::Highlight : isLit ? QPalette::AlternateBase : QPalette::Base);
         m_text->setForegroundRole(isChosen ? QPalette::HighlightedText : QPalette::WindowText);
@@ -253,8 +255,14 @@ protected:
     }
     void changeEvent(QEvent *event) override {
         QFrame::changeEvent(event);
-        if (event->type() == QEvent::PaletteChange && m_eye)
-            QMetaObject::invokeMethod(this, [this] { mark(); }, Qt::QueuedConnection);
+        // Setting the background role sends this event even when the role stays: an answer to it would never end (#303).
+        if (event->type() != QEvent::PaletteChange || !m_eye || m_isMarking || std::exchange(m_isMarkDue, true))
+            return;
+        const auto markLater = [this] { // when the window has its colours too
+            m_isMarkDue = false;
+            mark();
+        };
+        QMetaObject::invokeMethod(this, markLater, Qt::QueuedConnection);
     }
 
 private:
@@ -268,6 +276,7 @@ private:
     RuleSign *m_sign = new RuleSign;
     QLabel *m_text = new QLabel;
     PictureButton *m_eye = nullptr, *m_bin = nullptr;
+    bool m_isMarking = false, m_isMarkDue = false;
 };
 
 RuleList::RuleList(SketchRules &rules, QWidget *parent)
