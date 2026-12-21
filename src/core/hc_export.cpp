@@ -1,0 +1,265 @@
+/**
+ * @file
+ * Export through the C interface (R-XCH-001 to R-XCH-003): taking bodies, making their triangles, and writing the files.
+ */
+#include "hackcad/hc_api.h"
+
+#include "core/context.h"
+#include "core/disk.h"
+#include "core/exchange/files.h"
+#include "core/exchange/names.h"
+#include "core/exchange/shapes.h"
+#include "core/exchange/stl.h"
+#include "core/hc_support.h"
+#include "core/json.h"
+#include "core/schema.h"
+
+#include <cstddef>
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <string>
+#include <system_error>
+#include <utility>
+#include <vector>
+
+using hc_support::fail;
+using hc_support::OwnedMesh;
+using hc_support::run;
+
+namespace exchange = core::exchange;
+
+/** The bodies of an export: the solids that were taken, which nothing changes, and their triangles once they are made. */
+struct hc_export {
+    std::vector<exchange::Source> sources;
+    exchange::Quality quality;
+    std::vector<exchange::Ready> ready; ///< Empty until hc_make_export().
+    std::string report, files;          ///< The texts that were given last.
+};
+
+namespace {
+
+/** A file of an export, before it is written. */
+struct Planned {
+    std::string name;                            ///< With its ending.
+    std::vector<const exchange::Ready *> bodies; ///< What is in it.
+    bool exists = false;                         ///< The folder has one with this name.
+
+    std::vector<const exchange::Facets *> facets() const {
+        std::vector<const exchange::Facets *> result;
+        for (const auto *body : bodies)
+            result.push_back(&body->checked.facets);
+        return result;
+    }
+    std::size_t triangles() const {
+        std::size_t result = 0;
+        for (const auto *body : bodies)
+            result += body->checked.facets.triangles.size();
+        return result;
+    }
+};
+
+/** What the shell chose. */
+struct Options {
+    exchange::StlOptions stl;
+    std::filesystem::path folder;
+    std::string existing;
+    std::vector<Planned> files;
+};
+
+/** A place in mm, for the report. */
+void add(json::Array &to, const kernel::Vec3 &point) {
+    for (const double number : {point.x, point.y, point.z})
+        to.push_back({number});
+}
+
+json::Value to_json(const exchange::Ready &body) {
+    json::Object result{
+        {"id", {body.id}}, {"name", {body.name}}, {"triangles", {static_cast<double>(body.checked.facets.triangles.size())}}};
+    if (!body.problem.empty())
+        result.emplace("problem", json::Value{body.problem});
+    json::Array open;
+    for (const auto &edge : body.checked.open) {
+        json::Array ends;
+        add(ends, edge.from);
+        add(ends, edge.to);
+        open.push_back({std::move(ends)});
+    }
+    result.emplace("openEdges", json::Value{std::move(open)});
+    return {std::move(result)};
+}
+
+/** Reads an object that a definition of the schema describes; the reason when it is something else. */
+std::optional<std::string> read_object(const char *text, const char *definition, json::Value &result) {
+    auto given = json::parse(text);
+    if (!given)
+        return "It is not JSON.";
+    if (auto problem = schema::check(*given, *schema::definition(definition)))
+        return problem;
+    result = std::move(*given);
+    return {};
+}
+
+const std::string &text_of(const json::Value &object, const char *name) { return *object.member(name)->as<std::string>(); }
+
+/** Works out the files; the reason when the options do not fit. */
+std::optional<std::string> read_options(const hc_export &taken, const char *text, Options &result) {
+    json::Value given;
+    if (auto problem = read_object(text, "export_options", given))
+        return problem;
+    result.stl = {.ascii = text_of(given, "encoding") == "ascii", .inches = text_of(given, "units") == "in"};
+    result.folder = disk::native(text_of(given, "folder"));
+    result.existing = text_of(given, "existing");
+    const auto closed = exchange::closed(taken.ready);
+    std::string project = text_of(given, "project");
+    if (project.empty())
+        project = "untitled";
+    std::vector<std::string> names;
+    if (*given.member("onePerBody")->as<bool>())
+        for (const auto *body : closed) {
+            names.push_back(project + "-" + body->name);
+            result.files.push_back({.name = {}, .bodies = {body}});
+        }
+    else if (!closed.empty()) {
+        names.push_back(project);
+        result.files.push_back({.name = {}, .bodies = closed});
+    }
+    if (const auto *edited = given.member("names")) {
+        const auto &all = *edited->as<json::Array>();
+        if (all.size() != names.size())
+            return "names: there are " + std::to_string(names.size()) + " files.";
+        for (std::size_t i = 0; i < names.size(); ++i)
+            names[i] = *all[i].as<std::string>();
+    }
+    std::error_code ignored;
+    const auto is_there = [&](const std::string &name) { return std::filesystem::exists(result.folder / disk::native(name), ignored); };
+    const auto chosen =
+        exchange::file_names(names, "stl", result.existing == "keep_both" ? std::function<bool(const std::string &)>(is_there) : nullptr);
+    for (std::size_t i = 0; i < chosen.size(); ++i) {
+        result.files[i].name = chosen[i];
+        result.files[i].exists = is_there(chosen[i]);
+    }
+    return {};
+}
+
+json::Value to_json(const Options &options) {
+    json::Array files;
+    for (const auto &file : options.files) {
+        json::Array bodies;
+        for (const auto *body : file.bodies)
+            bodies.push_back({body->id});
+        const auto size =
+            options.stl.ascii ? exchange::write_stl(file.facets(), options.stl).size() : exchange::binary_stl_size(file.triangles());
+        files.push_back({json::Object{{"name", {file.name}},
+                                      {"bodies", {std::move(bodies)}},
+                                      {"triangles", {static_cast<double>(file.triangles())}},
+                                      {"size", {static_cast<double>(size)}},
+                                      {"exists", {file.exists}}}});
+    }
+    return {json::Object{{"files", {std::move(files)}}}};
+}
+
+/** Works out the files and does something with them. */
+template <typename Function> hc_status with_files(hc_export *taken, const char *options, const char **files, Function use) {
+    if (files)
+        *files = nullptr;
+    if (!taken || !options || !files)
+        return fail(HC_BAD_ARGUMENT, "The files of an export need the export, the options and a place for the answer.");
+    return run([&] {
+        Options read;
+        if (const auto problem = read_options(*taken, options, read))
+            return fail(HC_BAD_ARGUMENT, problem->c_str());
+        auto text = json::write(to_json(read));
+        const hc_status status = use(read);
+        if (status == HC_OK) {
+            taken->files = std::move(text);
+            *files = taken->files.c_str();
+        }
+        return status;
+    });
+}
+
+} // namespace
+
+hc_status hc_take_export(hc_context *context, const char *request, hc_export **taken) {
+    if (taken)
+        *taken = nullptr;
+    if (!context || !request || !taken)
+        return fail(HC_BAD_ARGUMENT, "hc_take_export needs a context, a request and a place for the answer.");
+    if (!context->session)
+        return hc_support::no_document();
+    return run([&] {
+        json::Value given;
+        if (const auto problem = read_object(request, "export_request", given))
+            return fail(HC_BAD_ARGUMENT, problem->c_str());
+        if (context->worker.busy() || context->worker.has_news() || context->rebuild_waits)
+            return fail(HC_BUSY, "The model is still being rebuilt.");
+        std::vector<std::string> ids;
+        for (const auto &id : *given.member("bodies")->as<json::Array>())
+            ids.push_back(*id.as<std::string>());
+        std::vector<exchange::Source> sources;
+        if (const auto shown = context->worker.shown())
+            sources = exchange::sources(*context->session->document().snapshot(), *shown, ids);
+        *taken = new hc_export{std::move(sources), *exchange::find_quality(text_of(given, "quality")), {}, {}, {}};
+        return HC_OK;
+    });
+}
+
+hc_status hc_make_export(hc_export *taken, hc_stop stop, void *user, const char **report) {
+    if (report)
+        *report = nullptr;
+    if (!taken || !report)
+        return fail(HC_BAD_ARGUMENT, "hc_make_export needs what hc_take_export() took and a place for the answer.");
+    return run([&] {
+        std::vector<exchange::Ready> made;
+        json::Array bodies;
+        for (const auto &source : taken->sources) {
+            if (stop && stop(user) != 0)
+                return fail(HC_STOPPED, "The export was not wanted any more.");
+            made.push_back(exchange::make_ready(source, taken->quality));
+            bodies.push_back(to_json(made.back()));
+        }
+        taken->ready = std::move(made);
+        taken->report = json::write({json::Object{{"bodies", {std::move(bodies)}}}});
+        *report = taken->report.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_export_mesh(const hc_export *taken, const char *body, const hc_mesh **mesh) {
+    if (mesh)
+        *mesh = nullptr;
+    if (!taken || !body || !mesh)
+        return fail(HC_BAD_ARGUMENT, "hc_export_mesh needs an export, a body and a place for the mesh.");
+    return run([&] {
+        for (const auto &one : taken->ready)
+            if (one.id == body) {
+                *mesh = new OwnedMesh(exchange::to_draw(one.checked.facets));
+                return HC_OK;
+            }
+        return fail(HC_NOT_FOUND, "The export has no such body.");
+    });
+}
+
+hc_status hc_plan_export(hc_export *taken, const char *options, const char **files) {
+    return with_files(taken, options, files, [](const Options &) { return HC_OK; });
+}
+
+hc_status hc_write_export(hc_export *taken, const char *options, hc_export_progress progress, void *user, const char **files) {
+    return with_files(taken, options, files, [&](const Options &read) {
+        std::vector<exchange::OutFile> out;
+        for (const auto &file : read.files) {
+            if (file.exists && read.existing == "ask")
+                return fail(HC_BAD_FILE, (file.name + " is there already").c_str());
+            out.push_back({.path = disk::utf8(read.folder / disk::native(file.name)),
+                           .bytes = [facets = file.facets(), stl = read.stl] { return exchange::write_stl(facets, stl); }});
+        }
+        const auto tell = [&](std::size_t file, double done) { return progress && progress(user, file, done) != 0; };
+        const auto end = exchange::write_files(out, disk::real(), tell);
+        if (end.stopped)
+            return fail(HC_STOPPED, "The export was stopped.");
+        return end.refusal ? fail(HC_BAD_FILE, end.refusal->reason.c_str()) : HC_OK;
+    });
+}
+
+void hc_free_export(hc_export *taken) { delete taken; }

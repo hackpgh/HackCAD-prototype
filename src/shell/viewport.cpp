@@ -3,6 +3,7 @@
 #include "interface_scale.h"
 #include "native_window.h"
 #include "screen_part.h"
+#include "render_image.h"
 #include "theme.h"
 
 #include <QAccessible>
@@ -36,10 +37,6 @@ Vec2 vec(const QPointF &p) { return {p.x(), p.y()}; }
 Vec3 vec(const float *p) { return {p[0], p[1], p[2]}; }
 
 render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }
-
-QImage toQt(const render::Image &image) {
-    return QImage(image.pixels.data(), int(image.width), int(image.height), int(image.width * 4), QImage::Format_RGBX8888).copy();
-}
 
 } // namespace
 
@@ -512,7 +509,7 @@ void Viewport::paintEvent(QPaintEvent *) {
         const auto image = m_renderer.picture(scene(), view);
         if (!image)
             return showProblem();
-        auto picture = toQt(*image);
+        auto picture = qtImage(*image);
         picture.setDevicePixelRatio(devicePixelRatio());
         QPainter(this).drawImage(QPointF(), picture);
         emit drawn();
@@ -533,10 +530,10 @@ QImage Viewport::capture() {
     if (!drawsIntoWindow())
         return offScreen();
     render::Image image;
-    return m_renderer.draw(scene(), view(), &image) ? toQt(image) : QImage();
+    return m_renderer.draw(scene(), view(), &image) ? qtImage(image) : QImage();
 }
 
 QImage Viewport::offScreen() {
     const auto image = m_renderer.picture(scene(), view());
-    return image ? toQt(*image) : QImage();
+    return image ? qtImage(*image) : QImage();
 }

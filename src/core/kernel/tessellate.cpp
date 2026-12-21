@@ -2,6 +2,8 @@
  * @file
  * From a solid to triangles and lines.
  */
+#include "core/kernel/meshing.h"
+
 #include "core/kernel/inside.h"
 
 #include <BRepBuilderAPI_Copy.hxx>
@@ -10,6 +12,8 @@
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRep_Tool.hxx>
 #include <Geom_Surface.hxx>
+#include <IMeshTools_MeshAlgoType.hxx>
+#include <IMeshTools_Parameters.hxx>
 #include <Poly_PolygonOnTriangulation.hxx>
 #include <Poly_Triangulation.hxx>
 #include <Precision.hxx>
@@ -26,6 +30,7 @@
 #include <map>
 #include <memory>
 #include <numbers>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -80,50 +85,65 @@ void add_face(Mesh &mesh, const TopoDS_Face &face, const Poly_Triangulation &net
 
 } // namespace
 
-Result<Mesh> tessellate(const Shape &shape, double chord, double angle) {
+TopoDS_Shape MeshedCopy::face(const TopoDS_Shape &original) const {
+    // The copy knows its faces, but not which side of them is outside.
+    return maker->ModifiedShape(original).Oriented(original.Orientation());
+}
+
+std::optional<Failure> bad_mesh_input(double chord, double angle) {
     if (!usable(chord) || chord < 0.0001 || !(angle >= 1 && angle <= 90))
         return Failure{Error::bad_input,
                        "A mesh needs a tolerance of at least 0.0001 mm and an angle of 1 to 90 degrees."};
+    return {};
+}
 
-    return guarded([&]() -> Result<Mesh> {
-        // The kernel keeps a mesh inside the shape. A copy keeps ours unchanged, also for other threads.
-        const TopoDS_Shape &original = shape.content().shape;
-        BRepBuilderAPI_Copy copy(original, true, false);
+MeshedCopy meshed_copy(const TopoDS_Shape &original, double chord, double angle, bool quick) {
+    MeshedCopy copy{std::make_shared<BRepBuilderAPI_Copy>(original, true, false)};
+    IMeshTools_Parameters settings;
+    settings.Deflection = settings.DeflectionInterior = chord;
+    settings.Angle = settings.AngleInterior = angle * std::numbers::pi / 180;
+    settings.MinSize = Precision::Confusion(); // by default a tenth of the chord, too coarse for a pin hole
+    settings.MeshAlgo = quick ? IMeshTools_MeshAlgoType_Delabella : IMeshTools_MeshAlgoType_Watson;
+    BRepMesh_IncrementalMesh(copy.maker->Shape(), settings);
+    return copy;
+}
 
-        IMeshTools_Parameters settings;
-        settings.Deflection = settings.DeflectionInterior = chord;
-        settings.Angle = settings.AngleInterior = angle * std::numbers::pi / 180;
-        settings.MinSize = Precision::Confusion(); // by default a tenth of the chord, too coarse for a pin hole
-        BRepMesh_IncrementalMesh(copy.Shape(), settings);
+Result<Mesh> mesh_from(const TopoDS_Shape &original, const MeshedCopy &copy) {
+    Mesh mesh;
+    const auto edges = parts(original, TopAbs_EDGE);
+    std::vector<bool> drawn(static_cast<std::size_t>(edges.Extent()) + 1);
+    const auto faces = parts(original, TopAbs_FACE);
+    for (int f = 1; f <= faces.Extent(); ++f) {
+        const TopoDS_Face face = TopoDS::Face(copy.face(faces(f)));
+        TopLoc_Location location;
+        const auto net = BRep_Tool::Triangulation(face, location);
+        if (net.IsNull())
+            return Failure{Error::kernel_failure, "The geometry kernel could not make triangles for a face."};
+        const gp_Trsf place = location.Transformation();
+        add_face(mesh, face, *net, place, static_cast<std::uint32_t>(f));
 
-        Mesh mesh;
-        const auto edges = parts(original, TopAbs_EDGE);
-        std::vector<bool> drawn(static_cast<std::size_t>(edges.Extent()) + 1);
-        const auto faces = parts(original, TopAbs_FACE);
-        for (int f = 1; f <= faces.Extent(); ++f) {
-            // The copy knows its faces, but not which side of them is outside.
-            const TopoDS_Face face = TopoDS::Face(copy.ModifiedShape(faces(f)).Oriented(faces(f).Orientation()));
-            TopLoc_Location location;
-            const auto net = BRep_Tool::Triangulation(face, location);
-            if (net.IsNull())
-                return Failure{Error::kernel_failure, "The geometry kernel could not make triangles for a face."};
-            const gp_Trsf place = location.Transformation();
-            add_face(mesh, face, *net, place, static_cast<std::uint32_t>(f));
-
-            for (TopExp_Explorer it(faces(f), TopAbs_EDGE); it.More(); it.Next()) {
-                const int number = edges.FindIndex(it.Current());
-                const TopoDS_Edge edge = TopoDS::Edge(copy.ModifiedShape(it.Current()));
-                const auto line = BRep_Tool::PolygonOnTriangulation(edge, net, location);
-                if (drawn[static_cast<std::size_t>(number)] || BRep_Tool::Degenerated(edge) || line.IsNull())
-                    continue;
-                drawn[static_cast<std::size_t>(number)] = true;
-                Polyline polyline{{}, static_cast<std::uint32_t>(number)};
-                for (int i = 1; i <= line->NbNodes(); ++i)
-                    polyline.points.push_back(vec(net->Node(line->Node(i)).Transformed(place).XYZ()));
-                mesh.edges.push_back(std::move(polyline));
-            }
+        for (TopExp_Explorer it(faces(f), TopAbs_EDGE); it.More(); it.Next()) {
+            const int number = edges.FindIndex(it.Current());
+            const TopoDS_Edge edge = TopoDS::Edge(copy.maker->ModifiedShape(it.Current()));
+            const auto line = BRep_Tool::PolygonOnTriangulation(edge, net, location);
+            if (drawn[static_cast<std::size_t>(number)] || BRep_Tool::Degenerated(edge) || line.IsNull())
+                continue;
+            drawn[static_cast<std::size_t>(number)] = true;
+            Polyline polyline{{}, static_cast<std::uint32_t>(number)};
+            for (int i = 1; i <= line->NbNodes(); ++i)
+                polyline.points.push_back(vec(net->Node(line->Node(i)).Transformed(place).XYZ()));
+            mesh.edges.push_back(std::move(polyline));
         }
-        return mesh;
+    }
+    return mesh;
+}
+
+Result<Mesh> tessellate(const Shape &shape, double chord, double angle) {
+    if (const auto bad = bad_mesh_input(chord, angle))
+        return *bad;
+    return guarded([&]() -> Result<Mesh> {
+        const TopoDS_Shape &original = shape.content().shape;
+        return mesh_from(original, meshed_copy(original, chord, angle));
     });
 }
 

@@ -103,20 +103,6 @@ std::error_code cut(std::FILE *file, std::uintmax_t size) {
 #endif
 }
 
-/** Moves a file over another one. */
-std::error_code move(const std::filesystem::path &from, const std::filesystem::path &to) {
-    std::error_code error;
-    std::filesystem::rename(from, to, error);
-#ifdef _WIN32
-    // Virus scanners and search indexes open a new file for a moment.
-    for (int i = 0; error && i < 10; ++i) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        std::filesystem::rename(from, to, error);
-    }
-#endif
-    return error;
-}
-
 } // namespace
 
 std::filesystem::path native(const std::string &path) { return std::u8string(path.begin(), path.end()); }
@@ -159,6 +145,26 @@ File open(const std::filesystem::path &path, const char *mode, std::error_code &
     if (!file)
         error = last_error();
     return file;
+}
+
+std::error_code move(const std::filesystem::path &from, const std::filesystem::path &to) {
+    std::error_code error;
+    std::filesystem::rename(from, to, error);
+#ifdef _WIN32
+    // Virus scanners and search indexes open a new file for a moment.
+    for (int i = 0; error && i < 10; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::filesystem::rename(from, to, error);
+    }
+#endif
+    return error;
+}
+
+std::error_code finish(File &file) {
+    auto error = settle(file.get());
+    if (std::fclose(file.release()) && !error)
+        error = last_error();
+    return error;
 }
 
 std::error_code Disk::write(std::FILE *file, std::string_view bytes) {
@@ -221,10 +227,8 @@ std::optional<core::Refusal> replace(const std::string &path, std::string_view b
         error = disk.write(file.get(), bytes);
         if (!error && reused)
             error = cut(file.get(), bytes.size()); // the spare may have been longer
-        if (!error)
-            error = settle(file.get());
-        if (std::fclose(file.release()) && !error)
-            error = last_error();
+        if (const auto ended = finish(file); !error)
+            error = ended;
 #ifndef _WIN32
         if (exists && !error)
             fs::permissions(other, fs::status(target).permissions(), error);

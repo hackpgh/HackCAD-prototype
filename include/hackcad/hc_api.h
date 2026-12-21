@@ -225,6 +225,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `rebuild`: how each step of the model on the screen stands: built, failed and why, or waiting for one that failed.
  * - `step_shapes`: the shape of a part after each of its steps, also those after the rollback bar, with the faces each step made
  *   or changed, for the pictures of the timeline. It builds what is not built yet: read it with hc_query_apart().
+ * - `export`: the bodies that can be exported, and how exact the qualities `draft`, `normal` and `fine` are.
  * - `measure`: the size of a picked face, edge or corner, and for two picks the distance, the nearest points, the distance
  *   between centres or axes and the angle, worked out on the exact shapes.
  *
@@ -451,6 +452,51 @@ hc_status hc_show_area(hc_context *context, double area, const char **text);
 
 /** Frees a mesh; null does nothing. */
 void hc_free_mesh(const hc_mesh *mesh);
+
+/** Bodies to write as STL files (R-XCH-001 to R-XCH-003): their shapes as they were when it was taken, and then their triangles. */
+typedef struct hc_export hc_export;
+
+/**
+ * Takes the shapes of bodies as the last rebuild left them, for the other functions of an export. Those need no context, work on any
+ * thread, one at a time for one hc_export, and change neither the document nor what was taken. A body that a failed step left behind is
+ * taken as one that cannot be exported; one that does not exist is left out. HC_BUSY while a rebuild runs, waits or has news.
+ * @param request JSON as `export_request` in hc_schema.json: the bodies and the quality
+ * @param taken receives the export, or null when the call fails; free it with hc_free_export()
+ */
+hc_status hc_take_export(hc_context *context, const char *request, hc_export **taken);
+
+/**
+ * Makes the triangles and checks that they close; on the calling thread.
+ * @param stop asked between two bodies, may be null; when it says so, the call ends with HC_STOPPED and nothing changed
+ * @param report receives JSON as `export_report`: of each body how many triangles, and the edges that are open or another problem. It
+ * belongs to the export until the next call
+ */
+hc_status hc_make_export(hc_export *taken, hc_stop stop, void *user, const char **report);
+
+/** Gives the triangles of a body to draw them: each flat, with its three sides as lines. Free the mesh with hc_free_mesh(). */
+hc_status hc_export_mesh(const hc_export *taken, const char *body, const hc_mesh **mesh);
+
+/**
+ * Tells the files that hc_write_export() would write, with their sizes and whether the folder has one of that name; writes nothing. Bodies
+ * that do not close are in none.
+ * @param options JSON as `export_options`
+ * @param files receives JSON as `export_files`. It belongs to the export until the next call
+ */
+hc_status hc_plan_export(hc_export *taken, const char *options, const char **files);
+
+/** Told how much of a file is written, from 0 to 1; files count from 0. Not 0 stops the export. */
+typedef int (*hc_export_progress)(void *user, size_t file, double done);
+
+/**
+ * Writes the files, all or none: after an error or a stop the folder is as it was. HC_BAD_FILE with the reason when a file cannot be
+ * written, or is there already and `existing` is `ask`; HC_STOPPED when `progress` said so.
+ * @param options as for hc_plan_export()
+ * @param files receives what was written, as hc_plan_export() gives it
+ */
+hc_status hc_write_export(hc_export *taken, const char *options, hc_export_progress progress, void *user, const char **files);
+
+/** Frees an export; null does nothing. */
+void hc_free_export(hc_export *taken);
 
 #ifdef __cplusplus
 }

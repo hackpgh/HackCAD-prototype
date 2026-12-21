@@ -241,6 +241,17 @@ std::shared_ptr<hc_apart> Project::queryApart(const QString &view, const QByteAr
     return {apart, &hc_free_apart};
 }
 
+std::shared_ptr<hc_export> Project::takeExport(const QByteArray &request, QString *reason) const {
+    Q_ASSERT(onWindowThread());
+    hc_export *taken = nullptr;
+    if (hc_take_export(m_context, request.constData(), &taken) != HC_OK) {
+        if (reason)
+            *reason = QString::fromUtf8(hc_last_error());
+        return nullptr;
+    }
+    return {taken, &hc_free_export};
+}
+
 std::optional<QByteArray> Project::readApart(hc_apart &apart, const std::atomic<bool> &stop) {
     const char *text = nullptr;
     const auto asked = [](void *flag) { return static_cast<const std::atomic<bool> *>(flag)->load() ? 1 : 0; };

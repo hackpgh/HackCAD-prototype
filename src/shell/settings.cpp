@@ -7,12 +7,14 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
 
 #include <algorithm>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <system_error>
 #include <utility>
 
@@ -23,7 +25,7 @@ constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP
     BODIES("sketchBodies"), GRID("groundGrid"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
-    PANELS("panels");
+    PANELS("panels"), EXPORTS("exports");
 constexpr QLatin1StringView REPORT_REPOSITORY("reports/repository"), DEFAULT_REPOSITORY("hackpgh/HackCAD-prototype");
 /** The themes by the names they have in the profile. */
 constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::System, QLatin1StringView("system")},
@@ -34,7 +36,7 @@ constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::Sy
 constexpr std::pair<MarkFilter, QLatin1StringView> MARK_FILTERS[] = {{MarkFilter::All, QLatin1StringView("all")},
                                                                      {MarkFilter::Dimensions, QLatin1StringView("dimensions")},
                                                                      {MarkFilter::None, QLatin1StringView("none")}};
-constexpr int RECENT_COUNT = 10, RECENT_TOOL_COUNT = 5;
+constexpr int RECENT_COUNT = 10, RECENT_TOOL_COUNT = 5, EXPORT_COUNT = 30;
 
 /** Whether two absolute paths are spellings of one file: where letter case makes no difference, the file system says so. */
 bool sameFile(const QString &a, const QString &b) {
@@ -43,6 +45,9 @@ bool sameFile(const QString &a, const QString &b) {
            || (a.compare(b, Qt::CaseInsensitive) == 0
                && std::filesystem::equivalent(QFileInfo(a).filesystemFilePath(), QFileInfo(b).filesystemFilePath(), error));
 }
+
+/** An entry of the last exports as it is kept. */
+QJsonObject exportEntry(const QString &kept) { return QJsonDocument::fromJson(kept.toUtf8()).object(); }
 
 } // namespace
 
@@ -94,6 +99,7 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
     }
     m_profile.setFolder(m_file->value(PROFILE_FOLDER).toString());
     m_recentTools = m_file->value(RECENT_TOOLS).toStringList();
+    m_exports = m_file->value(EXPORTS).toStringList();
     m_spaceFolder = m_file->value(SPACE_FOLDER).toString();
     if (const auto repository = m_file->value(REPORT_REPOSITORY).toString(); report::isRepository(repository.toStdString()))
         m_reportRepository = repository;
@@ -325,6 +331,29 @@ void Settings::setWindow(const QRect &place, bool maximized) {
     m_maximized = maximized;
     write(PLACE, place);
     write(MAXIMIZED, maximized);
+}
+
+std::optional<Settings::Export> Settings::lastExport(const QString &project) const {
+    for (const auto &kept : m_exports)
+        if (const auto entry = exportEntry(kept); sameFile(entry[QLatin1String("project")].toString(), project))
+            return Export{.format = entry[QLatin1String("format")].toString(),
+                          .quality = entry[QLatin1String("quality")].toString(),
+                          .folder = entry[QLatin1String("folder")].toString()};
+    return {};
+}
+
+void Settings::setLastExport(const QString &project, const Export &used) {
+    if (project.isEmpty())
+        return; // a project without a file has no name to find it by
+    m_exports.removeIf([&](const QString &kept) { return sameFile(exportEntry(kept)[QLatin1String("project")].toString(), project); });
+    const QJsonObject entry{{QStringLiteral("project"), project},
+                            {QStringLiteral("format"), used.format},
+                            {QStringLiteral("quality"), used.quality},
+                            {QStringLiteral("folder"), used.folder}};
+    m_exports.prepend(QString::fromUtf8(QJsonDocument(entry).toJson(QJsonDocument::Compact)));
+    if (m_exports.size() > EXPORT_COUNT)
+        m_exports.resize(EXPORT_COUNT);
+    write(EXPORTS, m_exports);
 }
 
 void Settings::setPanelSize(const QString &panel, int size) {

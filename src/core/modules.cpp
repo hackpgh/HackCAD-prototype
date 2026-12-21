@@ -2,6 +2,7 @@
 
 #include "core/attach/commands.h"
 #include "core/attach/views.h"
+#include "core/exchange/views.h"
 #include "core/features/edge_profile_commands.h"
 #include "core/features/extrude_commands.h"
 #include "core/features/extrude_views.h"
@@ -66,6 +67,7 @@ const std::vector<Module> &modules() {
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},
         {"print", {}, print::views(), {}},
+        {"exchange", {}, exchange::views(), {}},
     };
     return all;
 }

@@ -2935,6 +2935,83 @@
         }
       }
     },
+    "query:export": { "description": "The arguments of the view `export` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:export": {
+      "description": "What hc_query() gives for `export` (R-XCH-003): each body of the project, but those combined into another, and the qualities of a mesh (R-XCH-001 C3): the farthest it is from the true surface in mm, and the largest angle between neighbouring facets in degrees.",
+      "type": "object",
+      "required": ["bodies", "qualities"],
+      "additionalProperties": false,
+      "properties": {
+        "bodies": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+        "qualities": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "distance", "angle"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/export_quality" }, "distance": { "type": "number" }, "angle": { "type": "number" } } }
+        }
+      }
+    },
+    "export_quality": { "enum": ["draft", "normal", "fine"] },
+    "export_request": {
+      "description": "What hc_take_export() takes.",
+      "type": "object",
+      "required": ["bodies", "quality"],
+      "additionalProperties": false,
+      "properties": { "bodies": { "$ref": "#/$defs/ids" }, "quality": { "$ref": "#/$defs/export_quality" } }
+    },
+    "export_report": {
+      "description": "What hc_make_export() gives: each body with its triangles. `problem` tells why it has none; `openEdges` are the edges that have not exactly two triangles, each with the x, y and z of its two ends in mm. A body with either is not written.",
+      "type": "object",
+      "required": ["bodies"],
+      "additionalProperties": false,
+      "properties": {
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "triangles", "openEdges"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "triangles": { "type": "number" },
+              "problem": { "type": "string" },
+              "openEdges": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+            }
+          }
+        }
+      }
+    },
+    "export_options": {
+      "description": "What hc_plan_export() and hc_write_export() take. The files are `<project>-<body>.stl`, or `<project>.stl` with all bodies in one; `names` are others instead, one for each file, with or without a character that a file name cannot hold but without `.stl`. `existing` is what happens to files with the same names.",
+      "type": "object",
+      "required": ["project", "folder", "onePerBody", "units", "encoding", "existing"],
+      "additionalProperties": false,
+      "properties": {
+        "project": { "type": "string" },
+        "folder": { "type": "string", "minLength": 1 },
+        "onePerBody": { "type": "boolean" },
+        "units": { "enum": ["mm", "in"] },
+        "encoding": { "enum": ["binary", "ascii"] },
+        "names": { "type": "array", "items": { "type": "string" } },
+        "existing": { "enum": ["ask", "replace", "keep_both"] }
+      }
+    },
+    "export_files": {
+      "description": "What hc_plan_export() and hc_write_export() give: each file with the bodies in it, its triangles and its size in bytes. `exists` tells that the folder had one with this name.",
+      "type": "object",
+      "required": ["files"],
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "bodies", "triangles", "size", "exists"],
+            "additionalProperties": false,
+            "properties": { "name": { "$ref": "#/$defs/name" }, "bodies": { "$ref": "#/$defs/ids" }, "triangles": { "type": "number" }, "size": { "type": "number" }, "exists": { "type": "boolean" } }
+          }
+        }
+      }
+    },
     "query:matching_regions": {
       "description": "The arguments of the view `matching_regions` of hc_query(): a sketch and the name of one of its regions.",
       "type": "object",

@@ -1,6 +1,7 @@
 #include "step_pictures.h"
 
 #include "interface_scale.h"
+#include "render_image.h"
 #include "theme.h"
 
 #include <QApplication>
@@ -27,10 +28,6 @@ render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF()
 
 constexpr float SKETCH_PLANE = 0.12F, SKETCH_FILL = 0.15F; // as a selected sketch in the model (R-SKT-047 C2)
 constexpr double SKETCH_LINE = 1.5;                         // units of the desktop: its shapes in a picture
-
-QImage toQt(const render::Image &image) {
-    return QImage(image.pixels.data(), int(image.width), int(image.height), int(image.width * 4), QImage::Format_RGBX8888).copy();
-}
 
 } // namespace
 
@@ -232,10 +229,7 @@ std::vector<render::Vec3> StepPictures::corners() const {
                 }
     if (!box)
         return {};
-    std::vector<render::Vec3> points;
-    for (const int corner : {0, 1, 2, 3, 4, 5, 6, 7})
-        points.push_back({corner & 1 ? box->high.x : box->low.x, corner & 2 ? box->high.y : box->low.y, corner & 4 ? box->high.z : box->low.z});
-    return points;
+    return cornersOf(*box);
 }
 
 render::Camera StepPictures::camera(const render::Size &size) const {
@@ -324,7 +318,7 @@ std::optional<QImage> StepPictures::render(const StepShape &one, const QSize &pi
     const auto image = m_renderer.picture(sceneOf(one.id), view);
     if (!image)
         return std::nullopt;
-    auto picture = toQt(*image);
+    auto picture = qtImage(*image);
     picture.setDevicePixelRatio(ratio);
     return picture;
 }

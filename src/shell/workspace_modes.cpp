@@ -3,6 +3,7 @@
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bed_line.h"
 #include "bottom_view.h"
+#include "export_mode.h"
 #include "extrude_mode.h"
 #include "edge_profile_mode.h"
 #include "fit_mode.h"
@@ -46,6 +47,7 @@ void buildModes(const ModeHost &host) {
     new PatternMode(host);
     new BottomView(host.viewport);
     new BedLine(host);
+    new ExportMode(host);
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
     new StepViews(host);

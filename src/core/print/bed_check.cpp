@@ -67,14 +67,6 @@ std::optional<Size> bed_of(const Model &model) {
 
 json::Value size_json(const Size &size) { return {json::Object{{"x", {size.x}}, {"y", {size.y}}, {"z", {size.z}}}}; }
 
-/** The name a body goes by: its own, as a split gives it, or that of its part. */
-std::string name_of(const Model &model, const eval::Body &body) {
-    if (!body.name.empty())
-        return body.name;
-    const auto part = std::find_if(model.parts.begin(), model.parts.end(), [&](const auto &one) { return one->id == body.part; });
-    return part == model.parts.end() ? body.id : (*part)->name;
-}
-
 /** One body and what the check says of it; nothing when it has no shape now. */
 std::optional<json::Value> body_json(const Model &model, const eval::Body &body, const Size &bed) {
     const auto made = shape(model, body.id);
@@ -89,7 +81,7 @@ std::optional<json::Value> body_json(const Model &model, const eval::Body &body,
     for (const auto &one : fit.over)
         over.push_back({json::Object{{"axis", {std::string(1, one.axis)}}, {"by", {one.by}}}});
     return json::Value{json::Object{{"id", {body.id}},
-                                    {"name", {name_of(model, body)}},
+                                    {"name", {body_name(model, body.id, body.name, body.part)}},
                                     {"part", {body.part}},
                                     {"size", size_json(size)},
                                     {"fits", {fit.fits}},

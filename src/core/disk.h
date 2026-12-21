@@ -38,6 +38,12 @@ using File = std::unique_ptr<std::FILE, Close>;
 /** Opens a file with a mode of `fopen`; null, and the error, when that fails. */
 File open(const std::filesystem::path &path, const char *mode, std::error_code &error);
 
+/** Closes a file when all of it is on the disk and not only with the system; tells what went wrong. The file is closed either way. */
+std::error_code finish(File &file);
+
+/** Moves a file over another one, and tries again where another program looks at it for a moment. */
+std::error_code move(const std::filesystem::path &from, const std::filesystem::path &to);
+
 /** Where bytes go. Tests put in one that fails. */
 class Disk {
   public:

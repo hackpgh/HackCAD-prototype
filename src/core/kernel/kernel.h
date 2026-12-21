@@ -256,6 +256,20 @@ Result<double> edge_length(const Shape &shape, std::uint32_t edge);
  */
 Result<Mesh> tessellate(const Shape &shape, double chord, double angle);
 
+/** A mesh and how exact it came out. */
+struct AccurateMesh {
+    Mesh mesh;
+    double distance = 0; ///< The farthest that a curved face is from its triangles, in mm, as measured at their middles and sides.
+    double angle = 0;    ///< The largest angle between two neighbouring triangles of a curved face, in degrees.
+};
+
+/**
+ * As tessellate(), but measures what the kernel made and meshes again more finely where it is over, for files (R-XCH-001 C3). The kernel's
+ * own mesh goes over its tolerance on leaning and cut round faces.
+ * @param quick whether by the mesher that is ten times as fast on a face with ten thousand points; the other is that of tessellate()
+ */
+Result<AccurateMesh> accurate_mesh(const Shape &shape, double chord, double angle, bool quick = true);
+
 /**
  * The faces of `after` that are new against `before`: neither the same as one of its faces nor in the surface of one, which a
  * face that a boolean only cut down or merged is; and the faces of `before` that are gone in that way, such as the top of a slab

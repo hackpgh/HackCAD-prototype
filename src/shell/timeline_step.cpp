@@ -2,10 +2,10 @@
 
 #include "interface_scale.h"
 #include "theme.h"
+#include "warning_sign.h"
 
 #include <QFontMetrics>
 #include <QPainter>
-#include <QPainterPath>
 #include <QStyle>
 #include <QStyleOptionToolButton>
 
@@ -135,19 +135,7 @@ void TimelineStep::paintPicture(QPainter &painter) {
         const auto inner = QRectF(at).adjusted(scaled(8.0), scaled(8.0), -scaled(8.0), -scaled(8.0));
         painter.drawLine(inner.topLeft(), inner.bottomRight());
         painter.drawLine(inner.topRight(), inner.bottomLeft());
-        const double side = scaled(18.0);
-        const QPointF corner(at.left() + scaled(4.0), at.bottom() - scaled(4.0));
-        QPainterPath triangle;
-        triangle.moveTo(corner.x() + side / 2, corner.y() - side * 0.87);
-        triangle.lineTo(corner.x() + side, corner.y());
-        triangle.lineTo(corner);
-        triangle.closeSubpath();
-        painter.setPen(QPen(palette().color(QPalette::Base), scaled(1.0)));
-        painter.setBrush(red);
-        painter.drawPath(triangle);
-        painter.setPen(QPen(palette().color(QPalette::Base), scaled(1.6), Qt::SolidLine, Qt::RoundCap));
-        painter.drawLine(QPointF(corner.x() + side / 2, corner.y() - side * 0.6), QPointF(corner.x() + side / 2, corner.y() - side * 0.3));
-        painter.drawPoint(QPointF(corner.x() + side / 2, corner.y() - side * 0.14));
+        drawWarningSign(painter, {at.left() + scaled(4.0), at.bottom() - scaled(4.0)}, palette());
     }
     if (m_pending) { // a small wheel in the upper right corner (S7)
         const double size = scaled(12.0);

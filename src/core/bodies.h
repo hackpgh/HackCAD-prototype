@@ -10,6 +10,7 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 
 namespace core {
@@ -24,5 +25,8 @@ std::optional<kernel::Result<kernel::Shape>> shape(const Model &model, std::stri
 
 /** The same with the names of its faces. */
 std::optional<kernel::Result<std::shared_ptr<const eval::Solid>>> solid(const Model &model, std::string_view body);
+
+/** The name a body goes by: its own, as a split gives it, or that of its part; its ID when it has neither. */
+std::string body_name(const Model &model, const std::string &id, const std::string &own, const std::string &part);
 
 } // namespace core

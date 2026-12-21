@@ -1,0 +1,72 @@
+/**
+ * @file
+ * Export in the window: its place in the menu and the search, and the open edges that it shows (R-XCH-002 C5, R-XCH-003).
+ */
+#pragma once
+
+#include "export_dialog.h"
+#include "view_layer.h"
+#include "workspace_mode.h"
+
+#include "renderer.h"
+
+#include <QList>
+#include <QObject>
+#include <QSize>
+#include <QString>
+
+#include <functional>
+#include <memory>
+#include <optional>
+#include <utility>
+
+class QAction;
+
+/**
+ * "Export…" in the File menu, Ctrl+E (Cmd+E) in every workspace, and "Export" in the search open DLG-EXPORT-01 for the bodies that are
+ * selected, or for every body in the view when none is.
+ *
+ * "Show me" for a body that is not closed leaves its open edges in the view: red and thick over everything, with a warning triangle, and
+ * the view moves to them. They go with Esc, and when the bodies change.
+ */
+class ExportMode : public QObject, public ViewLayer, public WorkspaceMode {
+    Q_OBJECT
+public:
+    /** Adds itself to the view, and joins the list of the host. */
+    explicit ExportMode(const ModeHost &host);
+
+    std::optional<QString> hint() const override;
+    bool hintIsNeeded() const override { return isShown(); }
+    bool wantsEscape() const override { return isShown(); }
+    void escape() override { hideOpenEdges(); }
+    QList<SearchEntry> searchEntries() const override;
+    bool useEntry(const QString &id) override;
+    QList<ModeMenuItem> menuItems() const override;
+    void projectStarted() override { hideOpenEdges(); }
+    void draw(render::View &view, const ViewColours &colours) override;
+
+    /** What the dialog has others do, from now on; for tests. */
+    void setWork(ExportDialog::Work work) { m_work = std::move(work); }
+    /** Opens the dialog, and does what the member asked for there. */
+    void open();
+    /** Shows where a body is open, and moves the view there. */
+    void showOpenEdges(const ExportBody &body);
+
+private:
+    void hideOpenEdges();
+    void split(const QString &body);
+
+    Project &m_project;
+    Settings &m_settings;
+    Selection &m_selection;
+    ToolRegister &m_tools;
+    Viewport &m_viewport;
+    std::function<void()> m_showModel;
+    ExportDialog::Work m_work = ExportDialog::systemWork();
+    QAction *m_action;
+    QString m_name; ///< Of the body whose open edges are shown.
+    std::shared_ptr<const render::Body> m_edges;
+    render::Vec3 m_middle; ///< Of the open edges.
+    std::shared_ptr<const render::Image> m_sign;
+    double m_signScale = 0;
+};

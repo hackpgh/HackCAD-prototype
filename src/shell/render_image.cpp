@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 std::shared_ptr<render::Image> renderImage(const QImage &picture) {
     auto image = std::make_shared<render::Image>();
@@ -21,6 +22,17 @@ std::shared_ptr<render::Image> renderImage(const QImage &picture) {
     for (int y = 0; y < picture.height(); ++y)
         image->pixels.insert(image->pixels.end(), picture.constScanLine(y), picture.constScanLine(y) + picture.width() * 4);
     return image;
+}
+
+QImage qtImage(const render::Image &image) {
+    return QImage(image.pixels.data(), int(image.width), int(image.height), int(image.width * 4), QImage::Format_RGBX8888).copy();
+}
+
+std::vector<render::Vec3> cornersOf(const render::Bounds &box) {
+    std::vector<render::Vec3> points;
+    for (const int corner : {0, 1, 2, 3, 4, 5, 6, 7})
+        points.push_back({corner & 1 ? box.high.x : box.low.x, corner & 2 ? box.high.y : box.low.y, corner & 4 ? box.high.z : box.low.z});
+    return points;
 }
 
 /** The value in a small rounded box, after the icon of a cut when it cuts: a circle with a bar, as a minus. */

@@ -269,8 +269,9 @@ void StartWindow::showModeMenus() {
         if (menu == m_insert)
             continue;
         const auto items = modeItems(menu->objectName());
+        auto *before = menu->findChild<QAction *>(QStringLiteral("fileClose"), Qt::FindDirectChildrenOnly); // the end of a project, and of the app, stay last
         for (auto *action : items) {
-            menu->addAction(action);
+            menu->insertAction(before, action);
             m_modeItems << action;
         }
         if (!items.isEmpty())

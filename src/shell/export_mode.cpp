@@ -1,0 +1,183 @@
+#include "export_mode.h"
+
+#include "interface_scale.h"
+#include "project.h"
+#include "render_image.h"
+#include "selection.h"
+#include "theme.h"
+#include "tool_register.h"
+#include "viewport.h"
+#include "warning_sign.h"
+
+#include "drawing.h"
+#include "renderer.h"
+
+#include <QAction>
+#include <QGuiApplication>
+#include <QImage>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QKeySequence>
+#include <QPainter>
+#include <QStringList>
+
+#include <algorithm>
+#include <cmath>
+#include <memory>
+#include <optional>
+
+namespace {
+
+const QString SPLIT = QStringLiteral("split");
+const QString EXPORT_ENTRY = QStringLiteral("export");
+constexpr double EDGE_WIDTH = 4;
+/** The view shows so much more than the open edges, for one to see which part of the body it is, and never less than so many mm. */
+constexpr double AROUND = 3, LEAST_AROUND = 10;
+
+/** The warning triangle as a label of the view. */
+std::shared_ptr<const render::Image> signPicture(double ratio) {
+    const auto size = int(std::ceil(scaled(WARNING_SIGN + 2) * ratio));
+    QImage picture(size, size, QImage::Format_RGBA8888_Premultiplied);
+    picture.fill(Qt::transparent);
+    QPainter painter(&picture);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.scale(ratio, ratio);
+    drawWarningSign(painter, {scaled(1.0), scaled(WARNING_SIGN + 1)}, QGuiApplication::palette());
+    painter.end();
+    return renderImage(picture);
+}
+
+} // namespace
+
+ExportMode::ExportMode(const ModeHost &host)
+    : m_project(host.project), m_settings(host.settings), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
+      m_showModel(host.showModel), m_action(new QAction(tr("&Export…"), this)) {
+    setParent(&host.owner);
+    m_action->setObjectName(QStringLiteral("fileExport"));
+    m_action->setShortcut(Qt::CTRL | Qt::Key_E); // Qt turns Ctrl into Cmd on macOS
+    m_action->setMenuRole(QAction::NoRole);
+    m_action->setEnabled(!m_project.isClosed());
+    connect(m_action, &QAction::triggered, this, &ExportMode::open);
+    const auto follow = [this] { m_action->setEnabled(!m_project.isClosed()); };
+    connect(&m_project, &Project::opened, this, follow);
+    connect(&m_project, &Project::changed, this, follow);
+    connect(&m_project, &Project::bodiesChanged, this, &ExportMode::hideOpenEdges);
+    setShown(false);
+    m_viewport.addLayer(*this, Rank::OpenEdges);
+    join(host.modes);
+}
+
+std::optional<QString> ExportMode::hint() const {
+    if (!isShown())
+        return {};
+    return tr("%1 is open along the red edges. Close it there, then export it · Esc hides them").arg(m_name);
+}
+
+QList<SearchEntry> ExportMode::searchEntries() const {
+    if (m_project.isClosed())
+        return {};
+    return {SearchEntry{.id = EXPORT_ENTRY,
+                        .name = tr("Export"),
+                        .line = tr("Save bodies as STL files for a slicer"),
+                        .otherNames = {tr("STL"), tr("Save as STL"), tr("Slicer")},
+                        .key = m_action->shortcut().toString(QKeySequence::NativeText),
+                        .place = tr("File"),
+                        .picture = {},
+                        .reason = {}}};
+}
+
+bool ExportMode::useEntry(const QString &id) {
+    if (id != EXPORT_ENTRY)
+        return false;
+    open();
+    return true;
+}
+
+QList<ModeMenuItem> ExportMode::menuItems() const { return {{QStringLiteral("fileMenu"), m_action}}; }
+
+void ExportMode::open() {
+    if (m_project.isClosed())
+        return;
+    hideOpenEdges();
+    QStringList selected;
+    for (const auto &item : m_selection.items())
+        if (item.kind == render::Kind::body)
+            selected << QString::fromStdString(item.body);
+    const auto view = m_project.query(QStringLiteral("export"));
+    const auto &shown = m_viewport.scene().bodies();
+    QList<ExportDialog::Choice> choices;
+    for (const auto &value : (view ? QJsonDocument::fromJson(*view).object() : QJsonObject())[QLatin1String("bodies")].toArray()) {
+        const auto id = value.toObject()[QLatin1String("id")].toString();
+        const bool isShown = shown.contains(id.toStdString());
+        if (isShown || selected.contains(id))
+            choices << ExportDialog::Choice{.id = id,
+                                            .name = value.toObject()[QLatin1String("name")].toString(),
+                                            .chosen = selected.isEmpty() || selected.contains(id)};
+    }
+    ExportDialog dialog(m_project, m_settings, choices, selected.isEmpty(), m_work, m_viewport.window());
+    dialog.exec();
+    if (dialog.openBody())
+        showOpenEdges(*dialog.openBody());
+    else if (!dialog.splitBody().isEmpty())
+        split(dialog.splitBody());
+}
+
+/** The Split tool on a body that is larger than the bed (S2). */
+void ExportMode::split(const QString &body) {
+    if (!m_tools.isBuilt(SPLIT))
+        return;
+    m_showModel();
+    m_selection.set({render::Item{.body = body.toStdString(), .kind = render::Kind::body, .number = 0}});
+    m_tools.start(SPLIT);
+}
+
+void ExportMode::showOpenEdges(const ExportBody &body) {
+    if (body.openEdges.empty())
+        return;
+    render::Drawing lines(render::Plane{});
+    auto low = body.openEdges.front().from, high = low;
+    for (const auto &edge : body.openEdges) {
+        lines.line_in_space({edge.from, edge.to});
+        for (const auto &point : {edge.from, edge.to}) {
+            low = {std::min(low.x, point.x), std::min(low.y, point.y), std::min(low.z, point.z)};
+            high = {std::max(high.x, point.x), std::max(high.y, point.y), std::max(high.z, point.z)};
+        }
+    }
+    m_edges = lines.body();
+    m_name = body.name;
+    m_middle = {(low.x + high.x) / 2, (low.y + high.y) / 2, (low.z + high.z) / 2};
+    m_showModel();
+    setShown(true);
+    const double half = std::max(LEAST_AROUND, std::max({high.x - low.x, high.y - low.y, high.z - low.z}) * AROUND) / 2;
+    auto camera = m_viewport.camera();
+    camera.fit(
+        cornersOf({{m_middle.x - half, m_middle.y - half, m_middle.z - half}, {m_middle.x + half, m_middle.y + half, m_middle.z + half}}),
+        {double(m_viewport.width()), double(m_viewport.height())});
+    m_viewport.goTo({.camera = camera, .untouched = false});
+    m_viewport.update();
+    announce();
+}
+
+void ExportMode::hideOpenEdges() {
+    if (!isShown())
+        return;
+    setShown(false);
+    m_edges.reset();
+    m_viewport.update();
+    announce();
+}
+
+void ExportMode::draw(render::View &view, const ViewColours &colours) {
+    const auto &red = colours.ghostFailed;
+    view.layers.push_back(
+        {.body = m_edges, .fill = {0, 0, 0, 0}, .line = render::Colour{red.redF(), red.greenF(), red.blueF(), 1}, .width = EDGE_WIDTH, .over = true});
+    const auto seen = view.camera.project(m_middle, view.size);
+    if (view.camera.perspective && seen.depth <= 0)
+        return; // behind the eye
+    if (!m_sign || m_signScale != view.scale) {
+        m_signScale = view.scale;
+        m_sign = signPicture(view.scale / interfaceScale());
+    }
+    view.labels.push_back({{std::round(seen.at.x - m_sign->width / 2.0), std::round(seen.at.y - m_sign->height / 2.0)}, m_sign});
+}

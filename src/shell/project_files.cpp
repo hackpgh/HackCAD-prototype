@@ -36,11 +36,11 @@ ProjectFiles::ProjectFiles(Project &project, Settings &settings, const ProjectTy
 }
 
 /** Where files are looked for first: beside the project, or the last one. */
-QString ProjectFiles::folder() const {
-    if (!m_project.path().isEmpty())
-        return QFileInfo(m_project.path()).path();
-    if (!m_settings.recent().isEmpty())
-        if (const auto last = QFileInfo(m_settings.recent().first().path).path(); QFileInfo(last).isDir())
+QString ProjectFiles::folderOf(const Project &project, const Settings &settings) {
+    if (!project.path().isEmpty())
+        return QFileInfo(project.path()).path();
+    if (!settings.recent().isEmpty())
+        if (const auto last = QFileInfo(settings.recent().first().path).path(); QFileInfo(last).isDir())
             return last;
     return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
 }
@@ -94,7 +94,7 @@ bool ProjectFiles::saveAs() {
     if (m_project.isClosed())
         return false;
     const auto name = nameOr(m_project.name()) + QLatin1Char('.') + SUFFIX;
-    auto suggested = QDir(folder()).filePath(name);
+    auto suggested = QDir(folderOf(m_project, m_settings)).filePath(name);
     for (;;) {
         QString path;
         {
@@ -134,7 +134,7 @@ bool ProjectFiles::chooseAndOpen() {
     QString path;
     {
         const QScopedValueRollback asking(m_asking, true);
-        path = askWhatToOpen(folder());
+        path = askWhatToOpen(folderOf(m_project, m_settings));
     }
     return !path.isEmpty() && open(path);
 }

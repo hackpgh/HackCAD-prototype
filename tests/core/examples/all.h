@@ -4,6 +4,7 @@
 #include "attach.h"
 #include "example.h"
 #include "edge_profiles.h"
+#include "exchange.h"
 #include "extrude.h"
 #include "history.h"
 #include "holes.h"
@@ -23,6 +24,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), edge_profiles(), print()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), edge_profiles(), print(), exchange()}; }
 
 } // namespace examples

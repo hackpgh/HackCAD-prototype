@@ -46,6 +46,8 @@ public slots:
     bool close();
 
 public:
+    /** Where files that belong to a project go unless the member says otherwise: beside it, else where the last project was. */
+    static QString folderOf(const Project &project, const Settings &settings);
     /** Makes a new project. */
     bool create(const Project::Start &start);
     /** Opens a file. */
@@ -60,7 +62,6 @@ signals:
 private:
     enum class Answer { First, Second, Cancel };
     Answer ask(const char *name, const QString &text, const QString &more, const QString &first, const QString &second = {});
-    QString folder() const;
 
     Project &m_project;
     Settings &m_settings;

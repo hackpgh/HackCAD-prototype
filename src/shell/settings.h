@@ -16,6 +16,7 @@
 #include <QVariant>
 
 #include <memory>
+#include <optional>
 
 /** Which mouse buttons move the camera. */
 enum class Navigation {
@@ -176,6 +177,15 @@ public:
     /** Sends them elsewhere; false, and nothing changes, when the name is not in the form owner/name (R-APP-014 C7). */
     bool setReportRepository(const QString &repository);
 
+    /** How a project was exported last. */
+    struct Export {
+        QString format, quality, folder;
+    };
+    /** That of the project with this file; nothing when it was never exported. */
+    std::optional<Export> lastExport(const QString &project) const;
+    /** Remembers it, for the projects that were exported last. */
+    void setLastExport(const QString &project, const Export &used);
+
     /** The size of a panel that the member gave it, or the other number. */
     int panelSize(const QString &panel, int otherwise) const { return m_panels.value(panel, otherwise).toInt(); }
     /** Remembers the size of a panel. */
@@ -233,4 +243,5 @@ private:
     QRect m_place;
     bool m_maximized = false;
     QVariantMap m_panels;
+    QStringList m_exports; ///< The path of each project with its last export, as JSON; the last one first.
 };

@@ -7,12 +7,19 @@
 #include "renderer.h"
 
 #include <memory>
+#include <vector>
 
 class QImage;
 class QString;
 
 /** The pixels of a picture in QImage::Format_RGBA8888_Premultiplied, row by row from the top, as the renderer takes them. */
 std::shared_ptr<render::Image> renderImage(const QImage &picture);
+
+/** A picture of the renderer for Qt, with pixels of its own; its background covers it all. */
+QImage qtImage(const render::Image &image);
+
+/** The corners of a box, for Camera::fit(). */
+std::vector<render::Vec3> cornersOf(const render::Bounds &box);
 
 /**
  * A value in a small rounded box, as the labels in the 3D view have it (SCR-MODEL-05 E8, SCR-SHELL-10 E5); a cut puts its icon, a

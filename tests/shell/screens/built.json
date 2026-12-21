@@ -52,6 +52,35 @@
       ]
     }
   },
+  "DLG-EXPORT-01": {
+    "E1": {
+      "except": {
+        "What to export": "the spoken name of the line; export_dialog_test checks it",
+        "Every visible body": "shown with nothing selected; export_dialog_test checks it"
+      }
+    },
+    "E2": {
+      "except": {
+        "DXF": "not built yet: a face or a sketch comes with its own issue",
+        "SVG": "the same",
+        "PDF": "the same",
+        "Comes in a later version": "the tooltip of 3MF and STEP; export_dialog_test checks it"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {},
+    "E6": {},
+    "E7": {},
+    "E8": {
+      "except": {
+        "Bambu Studio": "not built yet: the slicers come with their own issue",
+        "PrusaSlicer": "the same",
+        "Don't open": "the same"
+      }
+    },
+    "E9": {}
+  },
   "DLG-PRINT-01": {
     "E1": {},
     "E2": {
