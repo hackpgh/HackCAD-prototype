@@ -72,7 +72,7 @@ SketchTools::SketchTools(Project &project, Viewport &viewport, SketchValues &val
     m_option->setFocusPolicy(Qt::TabFocus);
     m_option->hide();
     whenScaled(*m_option, [option = m_option] {
-        option->move(scaled(8), scaled(8));
+        option->move(scaled(64), scaled(8)); // beside the ruler at the left edge
         option->resize(option->sizeHint() + scaled(QSize(8, 4)));
     });
     connect(m_option, &QCheckBox::toggled, this, &SketchTools::refresh);

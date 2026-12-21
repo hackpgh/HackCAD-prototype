@@ -50,11 +50,16 @@ void Renderer::Inside::Pen::edges() const {
 }
 
 void Renderer::Inside::Pen::layers() const {
+    std::size_t under = 0; // the labels under the layers before this one are there
     for (const bool over : {false, true}) {
         for (std::size_t i = 0; i < std::min(view.layers.size(), LAYERS); ++i) {
             const Layer &layer = view.layers[i];
             if (layer.over != over)
                 continue;
+            if (over) {
+                labels(under, i + 1);
+                under = i + 1;
+            }
             const Uploaded &mine = in.upload(layer.body);
             if (layer.fill.alpha > 0) {
                 pass.SetPipeline(in.glass);
@@ -66,7 +71,26 @@ void Renderer::Inside::Pen::layers() const {
             segments(mine, all_segments(*layer.body));
         }
     }
+    labels(under, ON_TOP);
     pass.SetPipeline(in.lines);
+}
+
+/** Those that say the numbers from `from` until before `to` for the layer over them. */
+void Renderer::Inside::Pen::labels(std::size_t from, std::size_t to) const {
+    bool ready = false;
+    for (std::size_t i = 0; i < view.labels.size(); ++i) {
+        const Label &label = view.labels[i];
+        if (label.under < from || label.under >= to)
+            continue;
+        if (!ready) {
+            pass.SetPipeline(in.flats);
+            use(FACE);
+            pass.SetVertexBuffer(0, in.flat_buffer);
+            ready = true;
+        }
+        pass.SetBindGroup(1, in.paste(label.image));
+        pass.Draw(6, 1, 0, static_cast<std::uint32_t>(view.areas.size() + i));
+    }
 }
 
 void Renderer::Inside::Pen::dots(const Dots &found) const {
@@ -86,11 +110,12 @@ void Renderer::Inside::Pen::flats(std::size_t count) const {
     use(FACE);
     pass.SetVertexBuffer(0, in.flat_buffer);
     pass.SetBindGroup(1, in.paste(in.white));
-    const auto areas = static_cast<std::uint32_t>(view.areas.size());
-    pass.Draw(6, areas);
-    for (std::uint32_t i = 0; i < view.labels.size(); ++i) {
+    pass.Draw(6, static_cast<std::uint32_t>(view.areas.size()));
+    for (std::size_t i = 0; i < view.labels.size(); ++i) {
+        if (view.labels[i].under != ON_TOP)
+            continue;
         pass.SetBindGroup(1, in.paste(view.labels[i].image));
-        pass.Draw(6, 1, 0, areas + i);
+        pass.Draw(6, 1, 0, static_cast<std::uint32_t>(view.areas.size() + i));
     }
 }
 

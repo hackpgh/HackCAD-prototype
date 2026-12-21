@@ -152,6 +152,7 @@ struct Renderer::Inside::Pen {
     void faces() const;
     void edges() const;
     void layers() const;
+    void labels(std::size_t from, std::size_t to) const;
     void dots(const Dots &found) const;
     void flats(std::size_t count) const;
 };

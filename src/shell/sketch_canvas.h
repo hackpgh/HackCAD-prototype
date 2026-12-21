@@ -8,6 +8,7 @@
 #include "project.h"
 #include "renderer.h"
 #include "sketch_axes.h"
+#include "sketch_rulers.h"
 #include "sketch_rules.h"
 
 #include <QHash>
@@ -82,7 +83,7 @@ render::Camera straightOn(const SketchState &sketch, const render::Camera &now, 
                           const std::optional<render::Vec3> &also = {});
 
 /**
- * Adds the grid, the regions, the axes, the origin and the shapes of a sketch to the view, SCR-SKETCH-01.E3 and E10, and a plane that is on
+ * Adds the grid, the regions, the axes, the rulers, the origin and the shapes of a sketch to the view, SCR-SKETCH-01.E3 and E10, and a plane that is on
  * offer. How a shape is held shows by its colour and by its handles; what is only there to help is thin and dashed.
  */
 class SketchCanvas {
@@ -96,7 +97,9 @@ public:
     /** Draws the outline of a region thicker, as the pointer is in it, or none. */
     void hover(std::optional<std::size_t> region);
     /** Adds them to a picture; dimmed while the pointer is on a rule, but for the shapes in conflict (R-SKT-050 C3). */
-    void draw(render::View &view, const ViewColours &colours, render::GridSteps steps, bool dimmed = false);
+    void draw(render::View &view, const ViewColours &colours, const Project &project, bool dimmed = false);
+    /** What the edges of the view say, SCR-SKETCH-01.E17. */
+    const SketchRulers &rulers() const { return m_rulers; }
 
 private:
     void drawGrid(render::View &view, const ViewColours &colours, render::GridSteps steps);
@@ -108,6 +111,7 @@ private:
     std::shared_ptr<const render::Body> m_grid, m_origin, m_fills, m_outline, m_crossings, m_offered;
     std::function<ShapeState(const QString &)> m_stateOf = [](const QString &) { return ShapeState::Free; };
     SketchAxes m_axes;
+    SketchRulers m_rulers;
     /** Lines of one state, or the handles of one. */
     struct Shapes {
         ShapeState state;

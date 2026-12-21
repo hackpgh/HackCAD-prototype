@@ -217,6 +217,8 @@ void SketchCanvas::show(std::optional<SketchState> sketch) {
     m_crossings.reset();
     m_grid.reset();
     m_origin.reset();
+    if (!m_sketch)
+        m_rulers = {};
 }
 
 void SketchCanvas::setStates(std::function<ShapeState(const QString &)> stateOf) {
@@ -241,15 +243,16 @@ void SketchCanvas::offer(std::optional<render::Plane> plane) {
     m_offered.reset();
 }
 
-void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::GridSteps steps, bool dimmed) {
+void SketchCanvas::draw(render::View &view, const ViewColours &colours, const Project &project, bool dimmed) {
     if (m_sketch) {
-        drawGrid(view, colours, steps);
+        drawGrid(view, colours, gridSteps(project));
         if (m_fills) {
             auto fill = colour(colours.accent);
             fill.alpha = dimmed ? 0.16F * DIMMED : 0.16F;
             view.layers.push_back({.body = m_fills, .fill = fill, .line = {}, .width = 0, .over = true});
         }
         m_axes.draw(view, colours, m_sketch->place);
+        m_rulers.draw(view, colours, project, m_sketch->place, m_step);
         const double pixel = view.camera.pixel(m_sketch->place.origin, view.size) * view.scale;
         if (!m_origin || pixel != m_originPixel) {
             m_originPixel = pixel;

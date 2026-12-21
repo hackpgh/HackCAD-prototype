@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -62,10 +63,14 @@ struct Image {
     std::vector<std::uint8_t> pixels;
 };
 
+/** Label::under of what is over all layers and areas. */
+inline constexpr std::size_t ON_TOP = std::numeric_limits<std::size_t>::max();
+
 /** A picture over the model, with its upper left corner at a pixel. Its colours are already multiplied by its alpha. */
 struct Label {
     Vec2 at;
     std::shared_ptr<const Image> image; ///< Kept on the device for as long as the same one is drawn.
+    std::size_t under = ON_TOP;         ///< The number of the first layer that is drawn over it; it is over the model as well.
 };
 
 /** An area of one colour over the model. */
@@ -97,7 +102,7 @@ struct View {
     double plane_half = 50;    ///< From the middle of each origin plane to its sides, in mm (origin_plane_half()).
     std::vector<Layer> layers; ///< Later ones over earlier ones.
     std::vector<Area> areas;
-    std::vector<Label> labels; ///< Over the areas.
+    std::vector<Label> labels; ///< Over the areas, or among the layers.
 };
 
 /** Why nothing can be drawn. */
