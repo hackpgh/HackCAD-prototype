@@ -624,6 +624,10 @@ hackcad_add_build_test(build.acceptance_scripts buildsystem/test_acceptance_scri
 hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
 hackcad_add_build_test(build.benchmarks buildsystem/test_benchmarks.py)
 hackcad_add_build_test(build.portable_names buildsystem/test_portable_names.py)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC) # MSVC says it itself, as C4458 under /W4 (#308)
+    hackcad_add_build_test(build.shadowed_members buildsystem/test_shadowed_members.py "BUILD_DIR=${CMAKE_BINARY_DIR}")
+    set_tests_properties(build.shadowed_members PROPERTIES RUN_SERIAL ON) # it uses all processors
+endif()
 # clang-tidy on every file of src/ (#185); skipped where it is missing. It uses all processors, so it runs alone.
 hackcad_add_build_test(lint buildsystem/test_lint.py "BUILD_DIR=${CMAKE_BINARY_DIR}" "CLANG_TIDY=${HACKCAD_CLANG_TIDY}")
 set_tests_properties(lint PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL ON)

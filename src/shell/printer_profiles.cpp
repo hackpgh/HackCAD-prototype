@@ -20,8 +20,8 @@ QString memberFolderOf(const Settings &settings) {
 
 } // namespace
 
-const PrinterProfiles::Gap *PrinterProfiles::Printer::gap(const QString &name) const {
-    const auto found = std::ranges::find(gaps, name, &Gap::name);
+const PrinterProfiles::Gap *PrinterProfiles::Printer::gap(const QString &gapName) const {
+    const auto found = std::ranges::find(gaps, gapName, &Gap::name);
     return found == gaps.end() ? nullptr : &*found;
 }
 

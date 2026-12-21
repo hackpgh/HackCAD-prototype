@@ -46,7 +46,7 @@ public:
         QJsonObject source;             ///< What set_printer takes.
 
         /** A gap by its name; null when there is none. */
-        const Gap *gap(const QString &name) const;
+        const Gap *gap(const QString &gapName) const;
     };
 
     /** Reads the printers of the space folder and the member's folder of the settings. */
