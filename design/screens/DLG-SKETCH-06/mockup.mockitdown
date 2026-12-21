@@ -26,8 +26,9 @@ SketchWindow() tools: {
     Popup(width: 300) {
       Text("Sketch origin").bold()
       Text("Counts from the plane's 0,0 until you set one").font(.caption)
-      HStack(spacing: 8) { Label("X"); LineEdit("40").frame(width: 90).id("E1"); Label("Y"); LineEdit("25").frame(width: 90).id("E2"); Callout(1) }
-      HStack(spacing: 8) { PushButton("Reset").id("E3"); PushButton("Done").id("E4"); Spacer() }
+      HStack(spacing: 8) { Label("X"); LineEdit("40").frame(width: 230).id("E1"); Callout(1) }
+      HStack(spacing: 8) { Label("Y"); LineEdit("25").frame(width: 230).id("E2") }
+      HStack(spacing: 8) { PushButton("Reset").id("E3"); Spacer(); PushButton("Done").id("E4") }
     }
     .position(x: 684, y: 510)
   }

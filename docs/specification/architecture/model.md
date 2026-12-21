@@ -1,8 +1,8 @@
 ---
 title: "Data model"
-spec_version: 0.20.0
+spec_version: 0.20.4
 status: draft
-updated: 2026-12-20
+updated: 2026-12-21
 page_id: ARCH.2
 ---
 
@@ -381,7 +381,7 @@ The highest numbers ever given to an entity and to a constraint are saved when t
 | F1 | id: string · key — for example sketch-2 |
 | F2 | attachment: Attachment — an origin plane with an optional offset, a datum plane, or the feature and persistent name of a face, with the touching point on a curved one; origin and axes follow from it and are not stored |
 | F3 | entities: list<SketchEntity> — points, lines, arcs, circles, ellipses, splines and text, each with an ID; a projected entity also has `reference: true` and `source` — the step, the path of the two faces that meet in the edge, `hole` for a hole's name, and while the source is lost `lost: true` with `part`, and the fingerprint `seen` of what the edge looked like |
-| F4 | constraints: list<Constraint> — id, type, entity references, value, driving or reference (`driving: false`, only measures), hidden mark, and where it applies: `locked` (the position that Lock position holds), `position` (the ID of the first rule of one Lock position action, which a member sees as one rule), `turned` (which of the four angles between two lines) and `label` (where the label of a dimension stands, in mm from what it measures); the formula of a value stays in the formulas of the feature, by the ID of the rule; a corner group is stored as in I4 |
+| F4 | constraints: list<Constraint> — id, type, entity references, value, driving or reference (`driving: false`, only measures), hidden mark, and where it applies: `locked` (the position that Lock position holds), `position` (the ID of the first rule of one Lock position action, which a member sees as one rule), `turned` (which of the four angles between two lines), `label` (where the label of a dimension stands, in mm from what it measures) and `from` (of a distance from the origin and of a lock: the origin at the time of making, in the sketch's axes and mm; absent for the plane's 0,0); the formula of a value stays in the formulas of the feature, by the ID of the rule; a corner group is stored as in I4 |
 | F5 | use.mode: enum · optional — copy, linked or reference, when it comes from another sketch |
 | F6 | use.placement: Placement · optional — face, anchor, rotation and mirror of that use |
 | F7 | overlays: list<SketchUse> · optional — other sketches shown as violet reference lines |
@@ -736,6 +736,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
@@ -746,6 +747,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |

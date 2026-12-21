@@ -163,6 +163,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 | `add_plane` | `part`, `base` (`top`, `front` or `right`), `offset`; a datum plane | Undo Plane 1 |
+| `set_origin` | `feature`, and `x` and `y` or neither, `create`: [the origin of a sketch](sketches.md#the-origin) | Undo Sketch 1 |
 | `attach_sketch` | `feature`, `attachment`: [what the sketch lies on](sketches.md#what-the-file-says) | Undo Sketch 1 |
 | `add_sketch` | `part`, `entities`, `constraints`; optional `attachment`, and `onto` for a projected sketch; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
 | `drag_sketch` | `feature`, `entity`, `at` (`start`, `end` or `center`; none for a point), `to` as x and y in mm; one step of a drag | Undo Sketch 1 |

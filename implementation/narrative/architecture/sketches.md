@@ -5,7 +5,7 @@ title: Sketches on planes and faces
 # Sketches on planes and faces
 
 How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
-R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051, R-SKT-054 and R-SKT-055, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
+R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051, R-SKT-054, R-SKT-055 and R-SKT-056, and builds DLG-SKETCH-01, DLG-SKETCH-06 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a sketch
 
@@ -39,6 +39,8 @@ flowchart TD
 | `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
 | `src/shell/sketch_axes.h` | `axesOf()` and `SketchAxes`: [the axes](#the-axes) of an open sketch |
 | `src/shell/sketch_rulers.h` | `SketchRulers`: [the rulers](#the-rulers) along two edges of the view |
+| `src/shell/sketch_origin.h` | `SketchOrigin`: [the ways to set the origin](#the-origin), with DLG-SKETCH-06 |
+| `src/shell/sketch_origin_mark.h` | `SketchOriginMark`: the mark, its letter and the cross that stays at the plane's 0,0 |
 | `src/shell/sketch_bar.h` | The toolbar of the sketch with Finish sketch, and the banner of a lost face |
 | `src/shell/sketch_offer.h` | The pop-over with the offers |
 
@@ -202,7 +204,41 @@ rulers are always those of the picture they are in. `labels()` tells what the la
   grid and the model and under the shapes: it is the number of the first layer that is drawn over the label. They are no widgets, so no click meets them.
 
 The checkbox "From the centre" (E12) stands beside the left ruler, not on it. The origin that `draw()` takes is a point of the plane, by default its 0,0; the
-grid is drawn from 0,0, so whoever gives the rulers another origin moves the grid with it.
+grid is drawn from the same point.
+
+### The origin
+
+What a sketch counts from is the 0,0 of its plane until the member sets another point (R-SKT-056, SCR-SKETCH-01.E18 and S13). It is `Sketch::origin` in the
+core: a point in mm in the plane's axes, absent while none is set, so files from before need no change. It is part of the sketch and so of undo, saving and
+rebuilding; on a face it moves with the sketch.
+
+```mermaid
+flowchart LR
+  menu["Right-click: SketchConstrain::menuOpens"] --> ways["SketchOrigin::addTo"]
+  ways -->|Set origin here| command["set_origin"]
+  ways -->|"Set origin…"| dialog["DLG-SKETCH-06"] --> command
+  ways -->|Reset origin| command
+  command --> origin["Sketch::origin"]
+  origin --> view["view sketch: origin"] --> state["SketchState::originAt(), counted()"]
+  state --> drawn["Grid, axes, rulers, mark"]
+  origin -->|when a rule is made| from["Constraint::from"]
+```
+
+- **The command.** `set_origin` takes `feature` and `x` and `y`, numbers or formulas; without both it is the plane's 0,0 again. It changes nothing else, and refuses the point
+  where the origin is already. A formula is worked out once: the origin does not follow the parameter later.
+- **Inside the shell all coordinates stay those of the plane.** Only what shows a number or a line that counts asks: `SketchState::originAt()` is the point, `counted()` the plane
+  with that point as its origin. The grid and `axesOf()` take `counted()`; the rulers take the plane and the point, so their names stay those of the plane.
+- **Rules keep their point.** `count_from_origin()` writes the origin into `Constraint::from` when a distance from it or a lock is made; `base_of()` reads it, and the solver, the
+  labels and the words use that. So a later origin changes neither a value nor a shape. The rule list says "from the origin" while the two are the same, else "from the plane's 0,0" or
+  "from where the origin was".
+- **What does not follow it:** where the sketch lies in the model, the axes *Sketch x* and *Sketch y* of Revolve, and the arrows of a selected sketch.
+- **The menu.** *Set origin here* takes the point of a shape, else the crossing of the grid as drawn that is nearest (`SketchCanvas::crossingNear()`). It is disabled with its reason
+  where the origin is, and while the plane is seen from the side. A line or a curve has no entry.
+- **The dialog** closes on Esc, on a click elsewhere, and when the origin or the sketch changes from elsewhere (`setSketch()`); then nothing changes. A field that nobody touched sends the
+  exact number and not the rounded text. A formula shows its result below the field, so the dialog grows and moves up when it would leave the screen.
+- **The mark** is 5 px in radius with arms of 10 px at 100 %. The letter O stands at its lower right: at the lower left is the badge of a rectangle's corner, the most
+  common place for an origin.
+
 
 ### Families of tools
 
@@ -260,16 +296,19 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane, and the part of an endless line in the view |
 | `viewport_bodies_test` | R-SKT-048 TC-1 to TC-5: the bodies switch, its place, look and tooltips by pointer and Tab, the view without bodies, the model rebuilt behind it, Project and From part, and the choice of two members; TC-1 and TC-2 a second time at 200 % as `shell.viewport_bodies_test_at_200_percent`. Needs a graphics device, no display |
 | `viewport_sketch_axes_test` | R-SKT-054 TC-1 to TC-3: the axes on the three planes and a face, their colour, width, order and ends, at 100 and 200 %, bodies shown and hidden, Project and From part, no planes; `axesOf()` alone; turned, near and far views; the picture in every theme. Again at 200 % of the screen as `shell.viewport_sketch_axes_test_at_200_percent`. Needs a graphics device, no display |
+| `sketch_origin.*` in `tests/core/sketch_origin_test.cpp` | R-SKT-056 TC-1, TC-3 and TC-4: the default on three planes and a face, set and reset, shapes and rules unchanged, distances and locks from it, rebuild, saving, undo |
+| `viewport_sketch_origin_test`, partly also at 200 % | R-SKT-056 TC-2, TC-3 and TC-5: the menu, the dialog with refusals, formulas and a new name, the mark, what counts from it and what does not, a dimension to it, wide letters |
 | `viewport_sketch_test` | Picking, the pop-over, the banner, a tilted view, held tools, the lists, undo, all in the window. Needs a graphics device, no display |
 | `closing_test` | The view, the sketch mode and the window deleted in either order, in the middle of something; no helper left over, with a key and a mouse event to each; a call that still waits in the queue. Best run with the address sanitizer |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 empty, with shapes and with a lost face, DLG-SKETCH-01 flat and curved, at every [scale](window.md#interface-scale) and in every theme |
 
 ## Known limits
 
+- **R-SKT-056, axis names:** on Front or Right with a local origin, the rulers keep the names of the plane's axes, although the lines through the origin are no longer the project's own.
+- **The origin is not linked** to the corner it was set on, nor to a parameter: when that corner is moved, the origin stays.
 - **R-SKT-005.C1:** library parts cannot be inserted yet, so no sketch lies on one. Datum planes have the command `add_plane` and no control in the window.
 - **R-SKT-007, curved faces:** no command makes one yet. The core's tests use cylinders, and the pop-over is tested with made answers.
 - **SCR-SKETCH-01:** the count of what is free comes with issue 18.
 - **R-SKT-015.C8:** C is Circle in a sketch. Chamfer, its meaning outside, is not built, so only half of the shared key can be seen.
 - A finished sketch is not drawn in the model, only named in the tree and the timeline.
 - **Rulers in inch fractions:** the lines are labelled in steps of 1, 2, 5, 10 …, so with a grid of 1/4 in the labels can be 1 1/4 in apart.
-- **R-SKT-056:** a sketch has no origin of its own yet; the rulers count from the plane's 0,0.

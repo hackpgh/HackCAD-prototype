@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.20.3
+spec_version: 0.20.4
 status: draft
 updated: 2026-12-21
 page_id: REQ.SKT
@@ -1225,9 +1225,9 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.3 | 2026-12-21 | as built (#299): rulers only while the view looks straight at the plane, plates behind the texts, names in the text colour, no unit, and what gives way at the ends of an edge |
 | 0.20.2 | 2026-12-21 | as built (#298): the origin planes come back while a new place is asked for the open sketch, because they are what can be clicked (C4, TC-3) |
-| 0.20.0 | 2026-12-20 | New R-SKT-056: A sketch has an origin that the member can set |
 | 0.19.7 | 2026-12-19 | as built (#277): a step after the sketch that fails neither moves the sketch to the origin nor marks it face lost, when the face is found, settled or the project opened |
 | 0.19.6 | 2026-12-19 | as built (#276): the sketch plane is found on its face as the body stood before the sketch, in the place shown and in every feature built from it; a later feature on that face moves neither |
 | 0.19.3 | 2026-12-19 | as built (#265): TC-2 has a length on the seventh side, as two horizontal rules on sides 1 and 7 of an octagon fight; the prose says where the record is kept, what Width reads, and that rounded corners block a new count |
@@ -1266,8 +1266,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.3 | 2026-12-21 | as built (#299): rulers only while the view looks straight at the plane, plates behind the texts, names in the text colour, no unit, and what gives way at the ends of an edge |
 | 0.20.2 | 2026-12-21 | as built (#298): the origin planes come back while a new place is asked for the open sketch, because they are what can be clicked (C4, TC-3) |
-| 0.20.0 | 2026-12-20 | New R-SKT-056: A sketch has an origin that the member can set |
 | 0.19.7 | 2026-12-19 | as built (#277): a step after the sketch that fails neither moves the sketch to the origin nor marks it face lost, when the face is found, settled or the project opened |
 | 0.19.6 | 2026-12-19 | as built (#276): the sketch plane is found on its face as the body stood before the sketch, in the place shown and in every feature built from it; a later feature on that face moves neither |
 | 0.19.3 | 2026-12-19 | as built (#265): TC-2 has a length on the seventh side, as two horizontal rules on sides 1 and 7 of an octagon fight; the prose says where the record is kept, what Width reads, and that rounded corners block a new count |

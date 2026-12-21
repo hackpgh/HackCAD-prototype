@@ -124,7 +124,7 @@ One arrow with two heads stands for each direction, a curved one for a turn (R-S
 ### Lock position
 
 `lock_position` adds what is missing to hold shapes where they are: a Lock on the anchor, a distance where only one way is free, and an angle when the shape can still turn. The anchor is the centre of a centred shape, or its lowest left point.
-With a projected point selected too, it measures from that. With nothing selected, it means every shape. Sizes stay free.
+It measures from the [origin of the sketch](sketches.md#the-origin) and keeps that point when the origin is set anew. With a projected point selected too, it measures from that. With nothing selected, it means every shape. Sizes stay free.
 
 These rules are one undo step and one row, `Position is locked to the origin` or, for example, `Position is locked to Motor hole 1`. Each carries the ID of the first in its field `position`, and removing the row removes them all. An ID is never given out twice, so the field stays right when an edit takes some of them away.
 

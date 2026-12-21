@@ -356,7 +356,7 @@
 1. Read the labels along the bottom and left edges; they give the coordinate of the grid lines from the plane's 0,0, and the axes stay in view (SCR-SKETCH-01).
 2. Right-click the corner ▸ Set origin here. The mark moves to the corner, the labels read 0 there, and nothing in the sketch moves.
 3. To type the place instead, right-click ▸ Set origin…, type X and Y, press Enter (DLG-SKETCH-06).
-4. Dimension from a point to the origin; it reads the distance from the corner.
+4. Take Dimension, click a point and then the origin mark, and place the label; it reads the distance from the corner.
 5. To go back, right-click the mark ▸ Reset origin.
 
 **Alternatives and exceptions.**
@@ -1048,8 +1048,9 @@ SketchWindow() tools: {
     Popup(width: 300) {
       Text("Sketch origin").bold()
       Text("Counts from the plane's 0,0 until you set one").font(.caption)
-      HStack(spacing: 8) { Label("X"); LineEdit("40").frame(width: 90).id("E1"); Label("Y"); LineEdit("25").frame(width: 90).id("E2"); Callout(1) }
-      HStack(spacing: 8) { PushButton("Reset").id("E3"); PushButton("Done").id("E4"); Spacer() }
+      HStack(spacing: 8) { Label("X"); LineEdit("40").frame(width: 230).id("E1"); Callout(1) }
+      HStack(spacing: 8) { Label("Y"); LineEdit("25").frame(width: 230).id("E2") }
+      HStack(spacing: 8) { PushButton("Reset").id("E3"); Spacer(); PushButton("Done").id("E4") }
     }
     .position(x: 684, y: 510)
   }
@@ -1070,7 +1071,7 @@ SketchWindow() tools: {
 
 **States.**
 
-- state refused: a field holds something that is not a number, a parameter or a formula → the field is red with its reason under it, and the origin stays as it was
+- state refused: a field holds something that is not a number, a parameter or a formula → the field is red with its reason under it, the focus goes back to it, and the origin stays as it was; a name that the project does not have is asked about and made, as SCR-PARAM-02 does, in the same undo step
 - state unchanged: the fields equal the origin now in force → Done only closes
 
 **Elements.**
@@ -1079,17 +1080,17 @@ SketchWindow() tools: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| X field | the origin's x in the sketch's own axes, in the project's units | a number, a parameter or a formula as SCR-PARAM-02 takes it; shows the plane's 0,0 as 0 until an origin is set |
-| Y field | the origin's y in the sketch's own axes, in the project's units | as E1; on the Front plane its label reads Z, and on the Right plane the labels read Y and Z, as the rulers' axis names (SCR-SKETCH-01.E17) |
-| Reset button | fixed label | puts the origin back at the plane's 0,0 and closes the dialog |
-| Done button | fixed label | keeps the origin as typed and closes the dialog |
+| X field | the origin's x in the sketch's own axes, in the project's units | the letter of the axis stands left of it, the same as at the end of the bottom ruler (SCR-SKETCH-01.E17); a number, a parameter or a formula as SCR-PARAM-02 takes it, with what a formula comes to below the field; shows the plane's 0,0 as 0 until an origin is set |
+| Y field | the origin's y in the sketch's own axes, in the project's units | below E1 and as E1; its letter is that at the top of the left ruler, so Z on the Front plane, and Y and Z on the Right plane, and x and y on a face or a plane beside the project's origin |
+| Reset button | fixed label | at the left; puts the origin back at the plane's 0,0 and closes the dialog; disabled while no origin is set |
+| Done button | fixed label | at the right, the default button; keeps the origin as typed and closes the dialog |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Set origin… in the right-click menu of the origin mark, a point or an empty place of the sketch (SCR-SKETCH-01.I21), opened beside the point clicked inside the view, with the fields holding the origin in force
-- Enter or Done sets the origin as one undo step and moves no shape; the rulers count from it at once; Esc or a click elsewhere changes nothing
+- entry: Set origin… in the right-click menu of the origin mark, a point or an empty place of the sketch (SCR-SKETCH-01.I21); a small window with a title bar, at least 300 px wide, beside the point clicked and wholly on the screen, with the fields holding the origin in force; it grows when a result or a reason appears below a field
+- Enter or Done sets the origin as one undo step and moves no shape; the rulers count from it at once; a formula is worked out once, so the origin does not follow its parameters later; Esc, a click elsewhere, or a change of the origin or the sketch from elsewhere closes the dialog and changes nothing
 
 ### SCR-SKETCH-01 Sketch mode { #scr-sketch-01 }
 
@@ -1194,7 +1195,7 @@ SketchWindow() tools: {
 - state bodies hidden: E13 is off → the bodies of every part are gone from the view; the sketch, its grid, its projected geometry and its marks stay; every edit still rebuilds the model behind it; while Project, From part, Pick a new source or the picking of a new face for a lost face is on the bodies show, and they go again when it ends
 - state rule hovered: the pointer rests on a glyph (E5) or a row of SCR-SKETCH-02 → the geometry the rule ties together is drawn 4 px wide in the hover colour over a 12 px halo of the hover colour at 35 % opacity, each point it ties is a 9 px dot of the hover colour ringed in the background colour, and the rest of the sketch, its glyphs and its size labels are drawn at 35 % opacity, except the marks of rules that fight; the rule's glyph and its row are lit together; it ends when the pointer leaves
 - state final result: the sketch feeds later steps → the view shows the finished part, not the sketch alone, with the Result / At this step switch of SCR-MODEL-04 in the banner; a drag runs each move at once and the rebuild waits until the pointer rests (about 150 ms) or is released, and after a rebuild of over 1 s only on release, with the hint "Large part: it rebuilds when you let go"
-- state local origin: the member set an origin other than the plane's 0,0 → E18 sits there with the letter O, E17 reads 0 at it, the axes of E19 through it are drawn as before and the plane's own 0,0 keeps a smaller cross in the grid colour; the status bar says nothing more
+- state local origin: the member set an origin other than the plane's 0,0 → E18 sits there with the letter O, E17 reads 0 at it, the grid and the axes of E19 go through it, the project's own lines in the plane stay where they are, and the plane's own 0,0 keeps a smaller cross in the grid colour; the status bar says nothing more
 - state rulers crowded: the zoom puts neighbouring grid lines less than 48 px apart → E17 labels every second, fifth or tenth line and so on, whichever first gives at least 48 px, and always the line through the origin; zooming in brings the others back at 56 px (more for wide labels, which always keep 12 px between them), so they do not flicker at the edge
 
 **Elements.**
@@ -1220,7 +1221,7 @@ SketchWindow() tools: {
 | Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"; where the hint bar has no room for the words it says "14 hidden" and the tooltip starts with the words, so it never takes the room of E6 |
 | Typing hint | how to use E4 | one line in the small font, the last line of E4 under its fields and the reason line: "Type a value · Tab for the next · Enter to place"; shown whenever E4 shows, until the member has placed three shapes with a typed value, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always |
 | Rulers | the coordinate of the grid lines | small labels, along the bottom edge of the canvas for the vertical grid lines and along the left edge for the horizontal ones, in the project's units and measured from the sketch's origin (E18), each at its line with a short tick; the sketch's axes are named at the ends, such as X at the right end of the bottom ruler and Y at the top of the left ruler, or X and Z on the Front plane and Y and Z on the Right plane; the names are bold, a capital only where the axis is the project's own line; no unit is written, each text lies on a plate of the canvas colour, and the label of the origin moves in from the end of an edge so that zero is always found; they follow zoom and pan, are drawn over the grid and under the shapes, never take a click, and are away while the view does not look straight at the sketch |
-| Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O beside it; right-click it for I21 and I22 |
+| Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O, bold, at its lower right, clear of the rule badge that a rectangle's corner has at its lower left; right-click it for I21 and I22; with Dimension on, a click takes it as the second point, or as the first (a point of a shape at the same place comes first) |
 | Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open |
 
 </div>
@@ -1247,7 +1248,7 @@ SketchWindow() tools: {
 - right-click a projected edge ▸ Break link: makes it an ordinary shape that is locked in place; for one that lost its source also ▸ Pick a new source, then click the edge it follows from now on
 - click E13 → hides or shows the bodies at once (S10), keeping the camera, the tool and the selection; the choice is saved for the member and holds for every sketch and project, starting at shown; the Model workspace always shows the bodies
 - Polygon: click the centre, then a corner; while the corner follows the pointer, Up and Down, or the − and + buttons of E4, change the number of sides by one within 3 to 64 without moving the pointer, and the tool keeps the last count for the next polygon of the same open sketch; after drawing, the number of sides and the width stay changeable in the Polygon section of the panel (SCR-SKETCH-02.E8)
-- right-click the origin mark, a point of the sketch or an empty place ▸ Set origin here (the point, or the nearest grid crossing for an empty place), or ▸ Set origin… which opens DLG-SKETCH-06; the origin changes at once as one undo step, and no shape moves
+- right-click the origin mark, a point of the sketch or an empty place ▸ Set origin here (the point, or the nearest grid crossing for an empty place), or ▸ Set origin… which opens DLG-SKETCH-06; the origin changes at once as one undo step, and no shape moves; Set origin here is disabled with its reason where the origin is already ("It is here already") and while the plane is seen from the side ("Turn the view to the sketch first"); a line or a curve has neither, as it is no point
 - right-click the origin mark when it is local ▸ Reset origin, or the Reset button of DLG-SKETCH-06: the origin goes back to the plane's own 0,0 as one undo step
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }

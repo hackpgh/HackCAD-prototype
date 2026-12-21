@@ -2,21 +2,21 @@
 id: M-SKT-1
 title: Sketch
 status: active
-version: 0.20.0
-rev: 4
+version: 0.20.4
+rev: 5
 page: ARCH.2
 slot: entities
 order: 5
 level: entity
 realizes: [F-SKT-12, F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-7, F-SKT-10, F-SKT-11]
-hash: 0bb732ea4994
+hash: d0a0f7140776
 refs: [M-ASM-2]
 ---
 
 F1: id: string · key — for example sketch-2
 F2: attachment: Attachment — an origin plane with an optional offset, a datum plane, or the feature and persistent name of a face, with the touching point on a curved one; origin and axes follow from it and are not stored
 F3: entities: list<SketchEntity> — points, lines, arcs, circles, ellipses, splines and text, each with an ID; a projected entity also has `reference: true` and `source` — the step, the path of the two faces that meet in the edge, `hole` for a hole's name, and while the source is lost `lost: true` with `part`, and the fingerprint `seen` of what the edge looked like
-F4: constraints: list<Constraint> — id, type, entity references, value, driving or reference (`driving: false`, only measures), hidden mark, and where it applies: `locked` (the position that Lock position holds), `position` (the ID of the first rule of one Lock position action, which a member sees as one rule), `turned` (which of the four angles between two lines) and `label` (where the label of a dimension stands, in mm from what it measures); the formula of a value stays in the formulas of the feature, by the ID of the rule; a corner group is stored as in I4
+F4: constraints: list<Constraint> — id, type, entity references, value, driving or reference (`driving: false`, only measures), hidden mark, and where it applies: `locked` (the position that Lock position holds), `position` (the ID of the first rule of one Lock position action, which a member sees as one rule), `turned` (which of the four angles between two lines), `label` (where the label of a dimension stands, in mm from what it measures) and `from` (of a distance from the origin and of a lock: the origin at the time of making, in the sketch's axes and mm; absent for the plane's 0,0); the formula of a value stays in the formulas of the feature, by the ID of the rule; a corner group is stored as in I4
 F5: use.mode: enum · optional — copy, linked or reference, when it comes from another sketch
 F6: use.placement: Placement · optional — face, anchor, rotation and mirror of that use
 F7: overlays: list<SketchUse> · optional — other sketches shown as violet reference lines
