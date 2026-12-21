@@ -2,14 +2,14 @@
 id: M-SKT-1
 title: Sketch
 status: active
-version: 0.10.15
-rev: 3
+version: 0.20.0
+rev: 4
 page: ARCH.2
 slot: entities
 order: 5
 level: entity
-realizes: [F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-7, F-SKT-10, F-SKT-11]
-hash: 8d24a6c4ca6c
+realizes: [F-SKT-12, F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-7, F-SKT-10, F-SKT-11]
+hash: 0bb732ea4994
 refs: [M-ASM-2]
 ---
 
@@ -24,6 +24,7 @@ F8: lastPlane: Plane · optional — where the sketch lay last; present only whi
 F9: onto: FaceReference · optional — the curved face a projected sketch is meant for
 F10: lastEntity: int · optional — the highest number of an entity ever given in this sketch, kept only when it is higher than the highest number present, so that the number of a removed entity is not given out again
 F11: lastConstraint: int · optional — the same for constraints
+F12: origin: Point2 · optional — the sketch's local origin, in its own axes and millimetres; present only when the member set one, and none means the 0,0 of the plane; it moves no entity and changes no constraint, and a rule made to the origin counts from the origin at the time of making
 R1: source: → M-SKT-1 (0..1) — the sketch a linked or reference use follows
 R2: ownerJoint: → M-ASM-2 (0..1) — set on an interface sketch
 I1: When the attached face moves the sketch MUST follow it; when the face is gone the sketch MUST be flagged, not deleted

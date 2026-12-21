@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.19.7
+spec_version: 0.20.0
 status: draft
-updated: 2026-12-19
+updated: 2026-12-20
 page_id: REQ.SKT
 ---
 
@@ -1169,10 +1169,63 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 **Verification.** Qt Test with the Polygon and Rectangle tools, reading the fields and the profile.
 
+---
+
+### R-SKT-054 — Axes stay visible while a sketch is open
+
+**Requires:** R-SKT-015
+
+**Requirement.** While a sketch is open the axes stay in the view. The sketch's own x and y run through its origin across the whole view; where the X, Y or Z line of the project's origin lies in the sketch's plane it is drawn too, in its own colour: X red, Y green, Z blue. On the Top plane the sketch's axes are the X and Y lines, on the Front plane X and Z, on the Right plane Y and Z. A line that crosses the plane is only the origin mark. The grey reference planes, the rectangle of a selected sketch and the ground grid stay out of an open sketch.
+
+**Rationale.** An earlier request hid the grey reference planes while sketching (SRC-43); the axes went with them, because only the ground grid of R-VIEW-016, which is for the 3D view without a sketch, drew the X and Y lines, and the sketch drew nothing but a small cross. The axes are what tells a maker where zero is, so they stay.
+
+**Verification.** The layers of the view are read on each plane and on a face, with the bodies shown and hidden.
+
+- TC-1 (Qt Test): The Top, Front and Right planes.
+- TC-2 (Qt Test): A sketch on a face.
+- TC-3 (Qt Test): No plane, bodies shown and hidden, 200 %.
+
+---
+
+### R-SKT-055 — Rulers along the edges of the sketch view
+
+**Requires:** R-SKT-015, R-SKT-054
+
+**Requirement.** Along the bottom and left edges of an open sketch, small labels give the coordinate of the grid lines in the sketch's own axes, in the project's units, counted from the sketch's origin. They follow zoom and pan. They are spread so that they never touch: at most one label to 48 px of line, and wide labels such as 1 31/32 in are given more room. The line through the origin is always labelled, so zero is always found.
+
+**Rationale.** A grid says how far apart things are but not what the lines are worth (SRC-43). The labels let a maker read a size or a place without dimensioning it, and are kept small and plain so that they do not take the view from the drawing.
+
+**Verification.** The labels are read at many zooms, units, planes and looks.
+
+- TC-1 (Qt Test): Values and units on each plane.
+- TC-2 (Qt Test): Spacing at every zoom.
+- TC-3 (Qt Test): The looks, the scale and picking.
+
+---
+
+### R-SKT-056 — A sketch has an origin that the member can set
+
+**Requires:** R-SKT-005, R-SKT-055
+
+**Requirement.** Every sketch has an origin. It starts as the 0,0 of the plane: the project's origin for a sketch on Top, Front or Right, the centroid of the face for a sketch on a face. A member can set a local origin by right-clicking a point, the mark or an empty place, or by typing its x and y; the rulers, the dimensions to the origin and the origin mark then count from it. Reset origin goes back to the plane's own 0,0. The origin is kept with the sketch through rebuilds, saving and opening.
+
+**Setting the origin moves nothing.** No shape moves, no rule or dimension changes its value, and the sketch stays where it lies in the model: a local origin is a reference inside the sketch, not an attachment. Rules made earlier, such as Lock position, keep the point they were made to; a rule made afterwards to the origin counts from the new one. Extrude, the Sketch x and Sketch y axes of Revolve and the arrows of a selected sketch keep the plane's own 0,0.
+
+**Rationale.** Plans are measured from a corner or a centre, not from where the plane puts zero, and every measurement from one common point is easier to read and to check (SRC-43).
+
+**Verification.** See V1.
+
+- TC-1 (Qt Test): The default origin.
+- TC-2 (Qt Test): Setting and resetting by each route.
+- TC-3 (Qt Test): Nothing moves, rules keep their point.
+- TC-4 (Qt Test): Rebuild, save, open and undo.
+- TC-5 (Qt Test): Measuring from the origin.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.0 | 2026-12-20 | New R-SKT-054: Axes stay visible while a sketch is open; New R-SKT-055: Rulers along the edges of the sketch view; New R-SKT-056: A sketch has an origin that the member can set |
 | 0.19.7 | 2026-12-19 | as built (#277): a step after the sketch that fails neither moves the sketch to the origin nor marks it face lost, when the face is found, settled or the project opened |
 | 0.19.6 | 2026-12-19 | as built (#276): the sketch plane is found on its face as the body stood before the sketch, in the place shown and in every feature built from it; a later feature on that face moves neither |
 | 0.19.3 | 2026-12-19 | as built (#265): TC-2 has a length on the seventh side, as two horizontal rules on sides 1 and 7 of an octagon fight; the prose says where the record is kept, what Width reads, and that rounded corners block a new count |
@@ -1211,6 +1264,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.7 | 2026-12-19 | as built (#277): a step after the sketch that fails neither moves the sketch to the origin nor marks it face lost, when the face is found, settled or the project opened |
 | 0.19.6 | 2026-12-19 | as built (#276): the sketch plane is found on its face as the body stood before the sketch, in the place shown and in every feature built from it; a later feature on that face moves neither |
 | 0.19.3 | 2026-12-19 | as built (#265): TC-2 has a length on the seventh side, as two horizontal rules on sides 1 and 7 of an octagon fight; the prose says where the record is kept, what Width reads, and that rounded corners block a new count |
 | 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9); SRC-41 (#269): keep TC-2 (filters), the rename test is TC-5; TC-4 opens with Enter; New R-SKT-053: The value fields show that they take typing |

@@ -16,6 +16,10 @@ SketchWindow() tools: {
 } viewport: {
   CanvasStage(picture: "SCR-SKETCH-01/canvas.svg") {
     Area(width: 520, height: 350).position(x: 422, y: 338).id("E10")
+    Area(width: 740, height: 20).position(x: 455, y: 666).id("E17")
+    Area(width: 20, height: 590).position(x: 62, y: 350)
+    Area(width: 28, height: 28).position(x: 170, y: 500).id("E18")
+    Area(width: 740, height: 4).position(x: 455, y: 500).id("E19")
     Area(width: 190, height: 124).position(x: 305, y: 412).id("E9")
     Area(width: 60, height: 26).position(x: 434, y: 186).id("E5")
     Area(width: 200, height: 150).position(x: 545, y: 262).id("E7")

@@ -335,6 +335,43 @@
 
 **UX requirements.** _To link._ · **Sources.** _To cite._
 
+### UC-SKETCH-10 Measure a sketch from a point of my own { #uc-sketch-10 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-06](#dlg-sketch-06) | — |
+
+**Serves.** [F-SKT-12](../definition/features/skt.md#f-skt-12-sketch-rulers-and-origin), [F-SKT-1](../definition/features/skt.md#f-skt-1-sketch-on-any-face-or-plane) (S1) · **Satisfies.** F-SKT-12.AC1, F-SKT-12.AC2, F-SKT-12.AC3, F-SKT-12.AC4, F-SKT-12.AC5, F-SKT-12.AC6, F-SKT-1.AC11
+
+**Goal.** Read and place things in a sketch from the point where the plan puts zero.
+
+**Preconditions.**
+
+1. A sketch is open, with a shape drawn.
+
+**Trigger.** The member wants the corner of the plan to be zero.
+
+**Main success scenario.**
+
+1. Read the labels along the bottom and left edges; they give the coordinate of the grid lines from the plane's 0,0, and the axes stay in view (SCR-SKETCH-01).
+2. Right-click the corner ▸ Set origin here. The mark moves to the corner, the labels read 0 there, and nothing in the sketch moves.
+3. To type the place instead, right-click ▸ Set origin…, type X and Y, press Enter (DLG-SKETCH-06).
+4. Dimension from a point to the origin; it reads the distance from the corner.
+5. To go back, right-click the mark ▸ Reset origin.
+
+**Alternatives and exceptions.**
+
+- **3a** a field holds something that is not a number → the field says why and the origin stays.
+- **2a** the sketch has rules made to the old origin, such as Lock position → they keep their point and the sketch does not move.
+
+**Postconditions and record.** The sketch counts from the chosen point, and keeps it when the project is saved, opened or rebuilt.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
 ## Flows
 
 ### FL-SKETCH-01 Which plane a new sketch gets { #fl-sketch-01 }
@@ -974,9 +1011,89 @@ SketchWindow() tools: {
 - hovering a choice shows it in place
 - Esc or a click elsewhere adds nothing
 
+### DLG-SKETCH-06 Sketch origin { #dlg-sketch-06 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-10](#uc-sketch-10) · **Status:** draft
+
+**Purpose.** Type where the sketch's zero should be. The numbers are in the sketch's own axes and the project's units, counted from the plane's own 0,0 (the centre of the face for a sketch on a face). Nothing you drew moves; only what the rulers, typed coordinates and dimensions to the origin count from.
+
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "DLG-SKETCH-06", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Sketches") {
+    Tab("Parts") { Label("") }
+    Tab("Sketches") {
+      VStack(alignment: .leading, spacing: 8) {
+        SketchCard(picture: "SCR-SKETCH-06/openings.svg", name: "Case openings", part: "Case", used: "Used 3 times", selected: true)
+        SketchCard(picture: "SCR-SKETCH-06/board.svg", name: "Board outline", part: "Main board", used: "Used 2 times")
+        SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times")
+        Spacer()
+      }
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-06/canvas.svg") {
+    Popup(width: 300) {
+      Text("Sketch origin").bold()
+      Text("Counts from the plane's 0,0 until you set one").font(.caption)
+      HStack(spacing: 8) { Label("X"); LineEdit("40").frame(width: 90).id("E1"); Label("Y"); LineEdit("25").frame(width: 90).id("E2"); Callout(1) }
+      HStack(spacing: 8) { PushButton("Reset").id("E3"); PushButton("Done").id("E4"); Spacer() }
+    }
+    .position(x: 684, y: 510)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 4) {
+    Text("Board outline").bold(); RuleRow(glyph: "—", rule: "Top edge is horizontal"); RuleRow(glyph: "|", rule: "Right edge is vertical"); RuleRow(glyph: "↔", rule: "Width is 120"); RuleRow(glyph: "↕", rule: "Height is 65")
+  }
+} history: {
+  Step(label: "Case shell"); Step(label: "Sketch: board outline", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
+
+**States.**
+
+- state refused: a field holds something that is not a number, a parameter or a formula → the field is red with its reason under it, and the origin stays as it was
+- state unchanged: the fields equal the origin now in force → Done only closes
+
+**Elements.**
+
+<div class="hp-elements" markdown>
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| X field | the origin's x in the sketch's own axes, in the project's units | a number, a parameter or a formula as SCR-PARAM-02 takes it; shows the plane's 0,0 as 0 until an origin is set |
+| Y field | the origin's y in the sketch's own axes, in the project's units | as E1; on the Front plane its label reads Z, and on the Right plane the labels read Y and Z, as the rulers' axis names (SCR-SKETCH-01.E17) |
+| Reset button | fixed label | puts the origin back at the plane's 0,0 and closes the dialog |
+| Done button | fixed label | keeps the origin as typed and closes the dialog |
+
+</div>
+
+**Entry and exit.**
+
+- entry: Set origin… in the right-click menu of the origin mark, a point or an empty place of the sketch (SCR-SKETCH-01.I21), opened beside the point clicked inside the view, with the fields holding the origin in force
+- Enter or Done sets the origin as one undo step and moves no shape; the rulers count from it at once; Esc or a click elsewhere changes nothing
+
 ### SCR-SKETCH-01 Sketch mode { #scr-sketch-01 }
 
-**Kind:** — · **Use cases:** [UC-SKETCH-01](#uc-sketch-01), [UC-SKETCH-02](#uc-sketch-02), [UC-SKETCH-03](#uc-sketch-03), [UC-SKETCH-04](#uc-sketch-04), [UC-SKETCH-06](#uc-sketch-06), [UC-SKETCH-08](#uc-sketch-08) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-SKETCH-01](#uc-sketch-01), [UC-SKETCH-02](#uc-sketch-02), [UC-SKETCH-03](#uc-sketch-03), [UC-SKETCH-04](#uc-sketch-04), [UC-SKETCH-06](#uc-sketch-06), [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-10](#uc-sketch-10) · **Status:** draft
 
 **Purpose.**
 
@@ -1002,6 +1119,8 @@ A hovered rule must be seen at a glance (S11, SRC-38). The thin highlight that w
 
 **Fields that look like fields (SRC-41).** That the sizes beside the pointer take typing was not obvious to testers. The fields now have frames and labels, a short line under them says what to do until the member has used them a few times, and a polygon's number of sides can be stepped with Up and Down or small − and + buttons. A double-click on a sketch's name in the lists now renames it, so the lists open a sketch with Enter or Edit sketch instead.
 
+**Axes and rulers (SRC-43).** While a sketch is open the axes stay in the view: the sketch's own x and y, and the red, green and blue lines of the origin where they lie in its plane. Only the grey reference planes are left out. Small labels along the bottom and left edges give the coordinate of the grid lines, in the project's units and the sketch's own axes, so a size or a place can be read without dimensioning it. A sketch has an origin point, at first the plane's own 0,0; a right-click on the origin mark, a point or an empty place sets a local one, and the labels count from it. Nothing in the sketch moves when it is set, and Reset origin brings back the plane's 0,0.
+
 **Mockup.**
 
 ```mockitdown
@@ -1023,6 +1142,10 @@ SketchWindow() tools: {
 } viewport: {
   CanvasStage(picture: "SCR-SKETCH-01/canvas.svg") {
     Area(width: 520, height: 350).position(x: 422, y: 338).id("E10")
+    Area(width: 740, height: 20).position(x: 455, y: 666).id("E17")
+    Area(width: 20, height: 590).position(x: 62, y: 350)
+    Area(width: 28, height: 28).position(x: 170, y: 500).id("E18")
+    Area(width: 740, height: 4).position(x: 455, y: 500).id("E19")
     Area(width: 190, height: 124).position(x: 305, y: 412).id("E9")
     Area(width: 60, height: 26).position(x: 434, y: 186).id("E5")
     Area(width: 200, height: 150).position(x: 545, y: 262).id("E7")
@@ -1071,6 +1194,8 @@ SketchWindow() tools: {
 - state bodies hidden: E13 is off → the bodies of every part are gone from the view; the sketch, its grid, its projected geometry and its marks stay; every edit still rebuilds the model behind it; while Project, From part, Pick a new source or the picking of a new face for a lost face is on the bodies show, and they go again when it ends
 - state rule hovered: the pointer rests on a glyph (E5) or a row of SCR-SKETCH-02 → the geometry the rule ties together is drawn 4 px wide in the hover colour over a 12 px halo of the hover colour at 35 % opacity, each point it ties is a 9 px dot of the hover colour ringed in the background colour, and the rest of the sketch, its glyphs and its size labels are drawn at 35 % opacity, except the marks of rules that fight; the rule's glyph and its row are lit together; it ends when the pointer leaves
 - state final result: the sketch feeds later steps → the view shows the finished part, not the sketch alone, with the Result / At this step switch of SCR-MODEL-04 in the banner; a drag runs each move at once and the rebuild waits until the pointer rests (about 150 ms) or is released, and after a rebuild of over 1 s only on release, with the hint "Large part: it rebuilds when you let go"
+- state local origin: the member set an origin other than the plane's 0,0 → E18 sits there with the letter O, E17 reads 0 at it, the axes of E19 through it are drawn as before and the plane's own 0,0 keeps a smaller cross in the grid colour; the status bar says nothing more
+- state rulers crowded: the zoom puts neighbouring grid lines less than 48 px apart → E17 labels every second, fifth or tenth line, whichever first gives at least 48 px, and always the line through the origin; zooming in brings the others back at 56 px, so they do not flicker at the edge
 
 **Elements.**
 
@@ -1080,7 +1205,7 @@ SketchWindow() tools: {
 |---|---|---|
 | Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text and Sketch pattern are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does |
 | Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
-| Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
+| Sketch canvas | the open sketch, seen straight on, with a grid in project units, its axes (E19) and its origin marked (E18) | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
 | Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas; each field is drawn as a field, with a frame, its label before it ("Width", "Sides") and its value selected while the pointer sets it, so that it plainly takes typing; a count such as Sides has small − and + buttons after it, and Up and Down step it by one while the pointer draws (I20) |
 | Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together (S11); click selects the rule; while the sketch is small on screen some give way (S9) |
 | Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay; where the hint bar has no room for these words beside its other parts at their smallest, once E14 has its short form, the buttons say All / Dimensions / None and their tooltips start with their words, which screen readers still hear |
@@ -1094,6 +1219,9 @@ SketchWindow() tools: {
 | Plane buttons "Top (XY)", "Front (XZ)", "Right (YZ)" | the origin planes | three small buttons in the hint bar after its sentence, only while Sketch waits for a face or plane (I9); hovering or focusing one lights that plane in the view as a face does under the pointer; a click or Enter starts the sketch on it; tooltips "Sketch on the Top plane (XY)" and so on |
 | Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"; where the hint bar has no room for the words it says "14 hidden" and the tooltip starts with the words, so it never takes the room of E6 |
 | Typing hint | how to use E4 | one line in the small font, the last line of E4 under its fields and the reason line: "Type a value · Tab for the next · Enter to place"; shown whenever E4 shows, until the member has placed three shapes with a typed value, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always |
+| Rulers | the coordinate of the grid lines | small labels, along the bottom edge of the canvas for the vertical grid lines and along the left edge for the horizontal ones, in the project's units and measured from the sketch's origin (E18), each at its line with a short tick; the sketch's axes are named at the ends, such as X at the right end of the bottom ruler and Y at the top of the left ruler, or X and Z on the Front plane and Y and Z on the Right plane; they follow zoom and pan, are drawn over the grid and under the shapes, and never take a click |
+| Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O beside it; right-click it for I21 and I22 |
+| Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open |
 
 </div>
 
@@ -1119,6 +1247,8 @@ SketchWindow() tools: {
 - right-click a projected edge ▸ Break link: makes it an ordinary shape that is locked in place; for one that lost its source also ▸ Pick a new source, then click the edge it follows from now on
 - click E13 → hides or shows the bodies at once (S10), keeping the camera, the tool and the selection; the choice is saved for the member and holds for every sketch and project, starting at shown; the Model workspace always shows the bodies
 - Polygon: click the centre, then a corner; while the corner follows the pointer, Up and Down, or the − and + buttons of E4, change the number of sides by one within 3 to 64 without moving the pointer, and the tool keeps the last count for the next polygon of the same open sketch; after drawing, the number of sides and the width stay changeable in the Polygon section of the panel (SCR-SKETCH-02.E8)
+- right-click the origin mark, a point of the sketch or an empty place ▸ Set origin here (the point, or the nearest grid crossing for an empty place), or ▸ Set origin… which opens DLG-SKETCH-06; the origin changes at once as one undo step, and no shape moves
+- right-click the origin mark when it is local ▸ Reset origin, or the Reset button of DLG-SKETCH-06: the origin goes back to the plane's own 0,0 as one undo step
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
 

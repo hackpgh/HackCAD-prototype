@@ -1,0 +1,1 @@
+Type where the sketch's zero should be. The numbers are in the sketch's own axes and the project's units, counted from the plane's own 0,0 (the centre of the face for a sketch on a face). Nothing you drew moves; only what the rulers, typed coordinates and dimensions to the origin count from.

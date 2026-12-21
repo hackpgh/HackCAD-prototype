@@ -53,7 +53,7 @@ M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.2.0 r0 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.2.0 r0 | ARCH.2 | Printer profile and plate
-M-SKT-1 | model | active | 0.10.15 r3 | ARCH.2 | Sketch
+M-SKT-1 | model | active | 0.20.0 r4 | ARCH.2 | Sketch
 M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
@@ -386,6 +386,9 @@ R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands 
 R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
 R-SKT-052 | requirements | active | 0.19.3 r1 | REQ.SKT | A polygon keeps its number of sides and width
 R-SKT-053 | requirements | active | 0.18.0 r0 | REQ.SKT | The value fields show that they take typing
+R-SKT-054 | requirements | active | 0.20.0 r0 | REQ.SKT | Axes stay visible while a sketch is open
+R-SKT-055 | requirements | active | 0.20.0 r0 | REQ.SKT | Rulers along the edges of the sketch view
+R-SKT-056 | requirements | active | 0.20.0 r0 | REQ.SKT | A sketch has an origin that the member can set
 R-TYPE-001 | requirements | active | 0.19.12 r3 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen

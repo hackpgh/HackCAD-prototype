@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.19.16
+spec_version: 0.20.0
 status: draft
 updated: 2026-12-20
 page_id: ARCH.2
@@ -208,6 +208,7 @@ erDiagram
     FaceReference onto
     int lastEntity
     int lastConstraint
+    Point2 origin
   }
   Stockmaterial {
     string id PK
@@ -373,7 +374,7 @@ The attachment says what the sketch lies on, never where that is. While its face
 
 The highest numbers ever given to an entity and to a constraint are saved when they are higher than any that is left, so that a number that was freed by a deletion is never given out again, also after the file is opened.
 
-**Level.** entity · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-7, F-SKT-10, F-SKT-11
+**Level.** entity · **Realizes.** F-SKT-12, F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-7, F-SKT-10, F-SKT-11
 
 | | Statement |
 |---|---|
@@ -388,6 +389,7 @@ The highest numbers ever given to an entity and to a constraint are saved when t
 | F9 | onto: FaceReference · optional — the curved face a projected sketch is meant for |
 | F10 | lastEntity: int · optional — the highest number of an entity ever given in this sketch, kept only when it is higher than the highest number present, so that the number of a removed entity is not given out again |
 | F11 | lastConstraint: int · optional — the same for constraints |
+| F12 | origin: Point2 · optional — the sketch's local origin, in its own axes and millimetres; present only when the member set one, and none means the 0,0 of the plane; it moves no entity and changes no constraint, and a rule made to the origin counts from the origin at the time of making |
 | R1 | source: → M-SKT-1 (0..1) — the sketch a linked or reference use follows |
 | R2 | ownerJoint: → M-ASM-2 (0..1) — set on an interface sketch |
 | I1 | When the attached face moves the sketch MUST follow it; when the face is gone the sketch MUST be flagged, not deleted |
@@ -734,6 +736,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
@@ -743,6 +746,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |

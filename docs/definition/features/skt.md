@@ -1,8 +1,8 @@
 ---
 title: "Features: Sketching"
-def_version: 0.10.1
+def_version: 0.11.0
 status: draft
-updated: 2026-12-19
+updated: 2026-12-20
 page_id: FEAT.SKT
 ---
 
@@ -21,6 +21,8 @@ When a face is too small to draw on or faces away, HackCAD offers a plane throug
 Select a finished sketch, in the model tree or the Sketches tab, and the 3D view shows where it lies: its plane around its shapes, its shapes, and which way an extrude from it would go. You can see where the next step will happen before you choose it. Clicking the sketch where it is drawn keeps it selected, as clicking any other thing in the view does. A click or a box on empty space beside it keeps it too, so that a stray click does not lose it; pick something else, press Esc or Shift+click it to let it go.
 
 While drawing, the solid model can be hidden with one click and shown again with the next. The model still follows every change you make in the sketch, so it is up to date when it comes back.
+
+While a sketch is open the axes stay in the view: the red X, green Y and blue Z lines of the origin where they lie in the sketch's plane, and the sketch's own two axes through its origin. Only the grey reference planes are left out, so the picture is not crowded but you can always see where zero is.
 
 **F-SKT-1.UC-1 — Draw on a face of the model**
 
@@ -310,10 +312,29 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 **Outcome.** One part carries the shape and the other its clearance-fitted counterpart, and both change together.
 
+### F-SKT-12 — Sketch rulers and origin
+
+**Requires:** F-SKT-1, F-SKT-3
+
+**Problem.** A sketch shows its grid, but not what the lines are worth, so the only way to know where something is, is to dimension it. And every measurement counts from the point where the plane or face puts zero, which is rarely the point the maker thinks from.
+
+**Change.** Small labels along the left and bottom edges of the sketch give the coordinate of each grid line, in the sketch's own axes and the project's units. Every sketch has an origin, at first the 0,0 of its plane (the centre of the face for a sketch on a face). Choose another point as the origin, by clicking it or typing its coordinates, and the labels, typed coordinates and dimensions to the origin all count from it; a small mark shows where it is. Nothing in the sketch moves when the origin does, and resetting brings back the plane's own 0,0.
+
+**F-SKT-12.UC-1 — Measure from a point of my own**
+
+**Actor.** A member drawing parts to a plan whose measurements start from one corner.
+
+**Precondition.** A sketch is open, on a plane or a face.
+
+**Goal.** Read and place things from the point where the plan puts zero, without doing sums.
+
+**Outcome.** The edges of the view read the coordinates of the grid lines, the member has set the corner of the plan as the origin, the labels now count from it, and dimensions to the origin read from it. The shapes did not move, and the origin is still there when the project is opened again.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.0 | 2026-12-20 | axes stay visible while a sketch is open (C9, AC11); rulers and the sketch origin are F-SKT-12 (#298 #299 #300, SRC-43); New F-SKT-12: Sketch rulers and origin |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC10 names the selection box as Shift + drag, as SRC-41 built it |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.0 | 2026-12-18 | SRC-40 (#257): a click or a box beside a selected sketch, on anything that is not a part, keeps it selected and shown; only another pick, Shift+click, Esc or the lists end it (AC10) |
@@ -324,6 +345,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.1 | 2026-12-19 | definition audit (#278): AC10 names the selection box as Shift + drag, as SRC-41 built it |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.0 | 2026-12-18 | SRC-40 (#257): a click or a box beside a selected sketch, on anything that is not a part, keeps it selected and shown; only another pick, Shift+click, Esc or the lists end it (AC10) |
 | 0.6.0 | 2026-12-18 | SRC-38 (#240): clicking a sketch where the view shows it keeps it selected (AC10); SRC-38 (#244): an origin plane is offered by name when nothing, or a body, is selected (AC9); SRC-38 (#239): never a second size where the sketch has one or its other sizes give it (C8, AC10, AC11, N3); SRC-38 (#241): a hovered rule's geometry stands out at a glance, in every theme and without colour (AC8) |
