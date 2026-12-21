@@ -485,12 +485,7 @@
       "E14": "Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: \"14 marks hidden at this zoom\"; tooltip \"Zoom in to see them, or select a shape to see its marks\"; where the hint bar has no room for the words it says \"14 hidden\" and the tooltip starts with the words, so it never takes the room of E6",
       "E16": "Typing hint | how to use E4 | one line in the small font, the last line of E4 under its fields and the reason line: \"Type a value · Tab for the next · Enter to place\"; shown whenever E4 shows, until the member has placed three shapes with a typed value, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always"
     },
-    "not_in_mockup": [
-      "E12",
-      "E15",
-      "E14",
-      "E16"
-    ]
+    "not_in_mockup": []
   },
   "SCR-SKETCH-02": {
     "title": "Constraints list",
