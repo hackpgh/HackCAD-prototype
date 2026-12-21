@@ -2,7 +2,7 @@
 id: F-FEAT-8
 title: Fits and sockets on features
 status: active
-version: pending
+version: 0.10.2
 rev: 1
 page: FEAT.FEAT
 slot: features

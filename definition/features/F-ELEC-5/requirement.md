@@ -10,7 +10,7 @@ order: 5
 source: [SRC-15#p8, SRC-15#p9, SRC-15#p20, SRC-15#p28, SRC-15#p32, SRC-16#p23, SRC-19#p7, SRC-19#p17, SRC-19#p18, SRC-19#p19, SRC-19#p27, SRC-19#p28, SRC-23#p13, SRC-27#p21, SRC-28#p19]
 requires: [F-ELEC-1, F-ELEC-2, F-ELEC-9, F-FEAT-4, F-FEAT-5, F-ASM-4, F-SKT-10, F-PRT-1, F-LIB-3]
 hash: e37be6a430ce
-pins: [definition@0.3.1]
+pins: [definition@0.10.2]
 ---
 
 G1: A member wants a case that fits the real board the first time, with every port, button and screen in the right place.

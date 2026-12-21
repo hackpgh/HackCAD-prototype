@@ -2,7 +2,7 @@
 id: F-FEAT-7.CR-1
 target: F-FEAT-7
 kind: clarification
-version: pending
+version: 0.10.2
 date: 2026-12-20
 issue: "#292"
 summary: "as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292)"

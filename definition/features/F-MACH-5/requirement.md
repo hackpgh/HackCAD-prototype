@@ -10,6 +10,7 @@ order: 5
 source: [SRC-15#p13, SRC-15#p21, SRC-15#p22, SRC-15#p26, SRC-15#p27, SRC-22#p9, SRC-22#p10, SRC-22#p11, SRC-22#p12, SRC-22#p14, SRC-22#p16, SRC-22#p19, SRC-22#p21]
 requires: [F-MACH-4, F-FEAT-4, F-FAB-1, F-DRW-4]
 hash: 3dcf7af65d3a
+pins: [definition@0.10.2]
 ---
 
 G1: A casting pattern is the part, but a little larger, tapered and thicker in places; made by hand it loses its link to the part.

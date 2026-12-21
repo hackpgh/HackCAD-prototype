@@ -1,8 +1,8 @@
 ---
 title: "Features: Parameters and variants"
-def_version: 0.2.0
+def_version: 0.10.2
 status: draft
-updated: 2026-12-14
+updated: 2026-12-20
 page_id: FEAT.PRM
 ---
 
@@ -122,4 +122,6 @@ A switched-off feature stays in the history, greyed, and shows its condition, so
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

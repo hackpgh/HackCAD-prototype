@@ -2,7 +2,7 @@
 id: F-PRM-4
 title: Conditional features
 status: active
-version: pending
+version: 0.10.2
 rev: 1
 page: FEAT.PRM
 slot: features

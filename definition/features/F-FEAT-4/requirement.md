@@ -2,7 +2,7 @@
 id: F-FEAT-4
 title: Shell, draft, two-part enclosure
 status: active
-version: pending
+version: 0.10.2
 rev: 2
 page: FEAT.FEAT
 slot: features

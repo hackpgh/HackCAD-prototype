@@ -2,7 +2,7 @@
 id: F-FEAT-7
 title: Split a body
 status: active
-version: pending
+version: 0.10.2
 rev: 2
 page: FEAT.FEAT
 slot: features

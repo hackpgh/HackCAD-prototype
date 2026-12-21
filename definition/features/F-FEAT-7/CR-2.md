@@ -2,7 +2,7 @@
 id: F-FEAT-7.CR-2
 target: F-FEAT-7
 kind: clarification
-version: pending
+version: 0.10.2
 date: 2026-12-20
 issue: "#292"
 summary: "as built: draft pull plane, 12 ribs, red preview instead of refusal, toolbar wording (#292)"

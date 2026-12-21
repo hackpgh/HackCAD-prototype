@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.2 | 2026-12-20 | `FEAT.FEAT`, `FEAT.HIST`, `FEAT.PRM` | definition audit: shell, draft, split, fit, edge profile, conditions and final-result criteria as built (#292) |
 | 0.10.1 | 2026-12-19 | `FEAT.SKT`, `FEAT.VIEW` | definition audit (#278): AC16 turn by drag as built, AC10 box as Shift + drag; suspects reviewed and re-pinned |
 | 0.10.0 | 2026-12-19 | `FEAT.VIEW` | SRC-42: the chosen step comes to the middle of the view (F-VIEW-1 C12, C13, AC17-AC19, UC-4) |
 | 0.9.0 | 2026-12-19 | `FEAT.APP`, `FEAT.SKT`, `FEAT.VIEW` | SRC-41: names for parts, sketches and steps (F-APP-6); polygon sides as a property and plain typed fields (F-SKT-2); sideways scroll pans, drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1) |

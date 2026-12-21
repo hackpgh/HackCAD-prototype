@@ -10,6 +10,7 @@ order: 12
 requires: [F-FEAT-7, F-FEAT-8]
 source: [SRC-15#p14, SRC-15#p21, SRC-18#p33, SRC-23#p13, SRC-24#p9, SRC-24#p19, SRC-29#p4, SRC-29#p9]
 hash: f4f0f6b9c0b0
+pins: [definition@0.10.2]
 ---
 
 G1: A member adds the small printed mechanisms that plastic parts need, without modelling them by hand.

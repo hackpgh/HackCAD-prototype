@@ -2,7 +2,7 @@
 id: F-HIST-5
 title: Final result while sketching
 status: active
-version: pending
+version: 0.10.2
 rev: 3
 page: FEAT.HIST
 slot: features

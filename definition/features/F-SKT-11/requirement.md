@@ -10,6 +10,7 @@ order: 11
 source: [SRC-15#p31, SRC-15#p46, SRC-15#p48, SRC-18#p21, SRC-18#p22, SRC-18#p37, SRC-28#p8, SRC-28#p9]
 requires: [F-SKT-10, F-FEAT-8]
 hash: 48c6b5e23d67
+pins: [definition@0.10.2]
 ---
 
 G1: Shapes shared between parts are drawn once, so the parts always match.
