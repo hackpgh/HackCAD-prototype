@@ -15,7 +15,7 @@ A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and rout
 A-EVAL-1 | architecture | active | 0.19.16 r6 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
-A-KERN-1 | architecture | active | 0.20.6 r2 | ARCH.1 | Kernel adapter
+A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
@@ -231,7 +231,7 @@ R-FEAT-015 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add draft to faces
 R-FEAT-016 | requirements | active | 0.14.3 r1 | REQ.FEAT | Make holes by screw or insert
 R-FEAT-017 | requirements | active | 0.14.3 r1 | REQ.FEAT | Show or model threads
 R-FEAT-018 | requirements | active | 0.14.5 r1 | REQ.FEAT | Repeat steps or bodies in a line, a circle or along a path
-R-FEAT-019 | requirements | active | 0.14.5 r1 | REQ.FEAT | Mirror a step or body and keep it linked
+R-FEAT-019 | requirements | active | 0.20.8 r2 | REQ.FEAT | Mirror a step or body and keep it linked
 R-FEAT-020 | requirements | active | 0.14.5 r1 | REQ.FEAT | Make an idler end from a mirrored motor mount
 R-FEAT-021 | requirements | active | 0.2.0 r0 | REQ.FEAT | Split a body with pins, dovetails or screw bosses
 R-FEAT-022 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a two-part enclosure in one go
@@ -448,7 +448,7 @@ R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are 
 R-XCH-003 | requirements | active | 0.20.5 r1 | REQ.XCH | Export sheet: choose, name and save
 R-XCH-004 | requirements | active | 0.2.0 r0 | REQ.XCH | Write 3MF with colours and slots
 R-XCH-005 | requirements | active | 0.2.0 r0 | REQ.XCH | 3MF plates and opening the slicer
-R-XCH-006 | requirements | active | 0.20.6 r1 | REQ.XCH | Bring in STEP files
+R-XCH-006 | requirements | active | 0.20.8 r2 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
 R-XCH-008 | requirements | active | 0.20.7 r1 | REQ.XCH | Meshes as references
 R-XCH-009 | requirements | active | 0.2.0 r0 | REQ.XCH | Drawing sheets to PDF

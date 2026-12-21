@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Import and export"
-spec_version: 0.20.7
+spec_version: 0.20.8
 status: draft
 updated: 2026-12-21
 page_id: REQ.XCH
@@ -82,7 +82,7 @@ The sources name the presets but not their values; the values above are assumed.
 
 **Requirement.** STEP files (AP203, AP214 and AP242) come in at true size, whatever units they use. An assembly becomes one part per distinct product, with names and colours, and each occurrence is placed as in the file. The import is a single step that can be undone, and new features can be built on the part; its original history is not in the file. The geometry is stored in the project, so the original file is no longer needed. A file that cannot be read changes nothing and gives the reason; if only some faces fail, their number is reported and the member decides. Reading happens in the background and can be cancelled. Small gaps are repaired; a body that stays open is marked as a surface.
 
-Until assemblies exist (stage S12), the occurrences are separate bodies at their positions, each with its own "Import" step in the part of its product; the geometry of a product is stored once. After that they become instances. AP203 is assumed, because many older files use it.
+Until assemblies exist (stage S12), the occurrences are separate bodies at their positions, each with its own "Import" step in the part of its product; the geometry of a product is stored once. After that they become instances. The kept geometry is not trusted either: it is checked in full before the kernel gets it, because somebody who alters it can make a fitting checksum. AP203 is assumed, because many older files use it.
 
 **Rationale.** Members move from Fusion with STEP geometry; their feature history is not needed (EX-2).
 
@@ -174,10 +174,12 @@ The layer names, colours and line width are assumed: the sources say that the la
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.7 | 2026-12-21 | as built (#53): the progress bar stands beside its words; what snaps to a mesh is a sketch's point or line, on the sketch's plane |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.7 | 2026-12-21 | as built (#53): the progress bar stands beside its words; what snaps to a mesh is a sketch's point or line, on the sketch's plane |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.2.0 | 2026-12-14 | Page created |

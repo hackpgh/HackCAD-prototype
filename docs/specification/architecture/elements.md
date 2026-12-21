@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.20.6
+spec_version: 0.20.8
 status: draft
 updated: 2026-12-21
 page_id: ARCH.1
@@ -272,6 +272,8 @@ The layer exists for two reasons. If a better kernel matures, it can replace OCC
 
 Kernel failures on fillets and booleans are a known high risk (SRC-15#p61), so each operation catches OCCT exceptions, checks that the result is valid, retries with a wider tolerance where that is safe, and otherwise returns a reason the user can act on, such as the largest fillet radius that still works.
 
+Catching exceptions is not enough for stored shapes: the kernel's reader of its own text format trusts every count, reference and number, and a damaged text ends the process with an invalid memory access (#306). `shape_read.*`, `shape_words.*` and `shape_sound.*` therefore read that format themselves: counts are bounded by the text that is left, a shape refers only to earlier shapes, nesting and numbers have limits, and edges, corners and faces must fit together before any other operation sees the shape. A second process for each shape was weighed and rejected, because the app would still have to read what that process sends back, and every rebuild would wait for it.
+
 **Level.** component · **Realizes.** F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-7, F-FEAT-9, F-XCH-3, F-DRW-1
 
 | | Statement |
@@ -287,6 +289,7 @@ Kernel failures on fillets and booleans are a known high risk (SRC-15#p61), so e
 | K3 | A result that fails the kernel's validity check MUST be returned as an error, not as a shape |
 | K4 | OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT use its viewer: it includes and links no viewer module itself, and loads no drawing backend; `TKService`, `TKV3d` and `TKVCAF` are loaded only because the kernel's STEP module links them |
 | K5 | Operations MUST be safe to call from several worker threads on separate shapes |
+| K6 | A shape kept as text MUST be read by HackCAD's own checked reader, never by the kernel's, and a text that is not a consistent shape MUST be returned as an error, whatever it holds |
 
 ---
 
@@ -958,6 +961,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
@@ -999,6 +1003,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.19.9 | 2026-12-19 | as built (#282): the steps of Step::after reach a step by ID in Inputs::left and are read with model_steps::solid_of(); left_by() is gone, and after_ also serves Step::repeats |

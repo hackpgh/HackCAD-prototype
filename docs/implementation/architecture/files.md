@@ -50,6 +50,7 @@ flowchart TD
 - **What HackCAD does not know stays.** Unknown fields are kept in `Feature::unknown`, `Part::unknown`, `Model::unknown` and the
   manifest, and unknown entries stay packed. A feature of an unknown type is kept but has no shape.
 - **Damaged files** give an error, never a crash. `zip_test` changes random bytes in 10,000 archives to check it.
+  A damaged [shape in a project](kernel.md#shapes-kept-as-text) makes its step fail, and the rest opens.
 
 Saving writes a new file in the same folder, hands it to the disk and then puts it in the place of the old one. Whatever happens,
 the file is the old or the new one, never half of each.

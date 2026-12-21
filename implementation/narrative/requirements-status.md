@@ -57,7 +57,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
-| R-FEAT-019 | Mirror a step or body and keep it linked | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
+| R-FEAT-019 | Mirror a step or body and keep it linked | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
 | R-FEAT-021 | Split a body with pins, dovetails or screw bosses | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-FEAT-022 | Make a two-part enclosure in one go | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
@@ -422,5 +422,5 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | 0.19.0 | 0.19.0 | 2026-12-19 | #272 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
-| R-XCH-006 | Bring in STEP files | 0.20.6 | 0.20.6 | 2026-12-21 | #53 |
+| R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
 | R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |

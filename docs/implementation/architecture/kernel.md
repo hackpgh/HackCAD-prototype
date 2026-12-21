@@ -43,6 +43,7 @@ flowchart TD
 | `kernel/tessellate.cpp`, `kernel/meshing.h` | Solid to triangles and edge lines |
 | `kernel/accurate_mesh.cpp` | The same for a file, measured and made finer where it is over the tolerance ([Export](export.md#how-exact-a-mesh-is)) |
 | `kernel/step.h`, `kernel/step_common.h`, `kernel/step_read.cpp`, `kernel/step_write.cpp` | STEP files, from bytes and to bytes ([Import](import.md), [Export](export.md#step)). Reading checks the text before the kernel sees it |
+| `kernel/shape_read.h`, `kernel/shape_words.h`, `kernel/shape_sound.h`, each with its `.cpp` | [Shapes kept as text](#shapes-kept-as-text): the reader, its numbers, curves and surfaces, and whether the parts fit together |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types: `guarded()`, `checked()`, and `oriented_solid()`, which turns a solid the kernel made inside out (extrude, revolve, sweep and loft call it before `checked()`) |
@@ -89,6 +90,30 @@ pair of faces. A join that only touches the body is found this way in well under
 
 Open CASCADE's check accepts outlines that touch at a corner or run back over themselves, so `corners_touch()` and
 `folds_back()` look for those first.
+
+## Shapes kept as text
+
+A mirror that is no longer linked and every imported body keep their shape in the project, as text in Open CASCADE's own format. The kernel's
+reader, `BRepTools::Read`, trusts that text: a number that points at a surface that is not there, or a count that is too large, ended the app
+(#306). `guarded()` does not help, because an invalid memory access is not an exception.
+
+`shape_of()` reads the same format instead, so older projects open as before. It is the only reader; `shape_from_text()` (`motion.cpp`) and
+`kept_shape()` (`step_read.cpp`) call it. Any text gives a shape or a `Failure`:
+
+| Part | What it refuses |
+|---|---|
+| `shape_words` | Numbers that are not finite, counts larger than the text that is left could hold, curves and surfaces inside one another more than 12 deep, sizes of 0, weights outside 0.001 to 1,000, points of a curve beyond 10 km |
+| `shape_read` | References to a table entry or a shape that is not there or comes later, places that are not a turn, shift or mirror, shapes that are not made of the next smaller kind, one shape used more than 100 times per entry, a tolerance above 10 mm, words left over |
+| `shape_sound` | An edge that ends beyond its curve or goes round a circle more than once, an edge without its two corners or with corners elsewhere, an edge whose line on a face is not where the edge is |
+
+A mirror whose list of face names does not fit its number of faces is refused too (`kept_copy()` in `model_mirrors.cpp`). Switching Keep linked off
+reads the text back before the link is given up, so a copy that could not be read later stays linked.
+
+Compared with the kernel's reader on 1,256 shapes that the core tests make, every shape that the kernel reads came back the same. It takes as
+long as before or less for shapes up to 100 KB; one of 800 KB takes 6 ms instead of 4 (Apple silicon).
+
+**To take a new kind of curve or surface,** or a change of the format in a newer Open CASCADE: add it to `shape_words.cpp`, and a shape that has it
+to `SHAPES` in `tests/core/kept_shape_test.cpp`. That test reads every shape with 150 random changes in a process of its own.
 
 ## Threads
 
@@ -150,5 +175,8 @@ one `finish_loft()` (since #237).
 - **Revolve, sweep and loft:** no edge of a body as an axis or a path yet; a followed face must start flat. Laying a
   path onto faces is the slow part: the test that follows a face round a corner takes about 1 s, the loft with a guide
   0.3 s, every other revolve, sweep and loft test 0.02 to 0.07 s (Apple silicon, `ctest`).
+- **A kept shape made to do harm** cannot make the reader fail in any way that was found, in 1.45 million altered texts. A consistent shape of extreme
+  size can still be slow to draw (about 20 s for a round surface with one point of it moved 1 km away), and the kernel may have faults that
+  a consistent shape reaches.
 - **Not there yet:** the history of faces through an operation (A-KERN-1 P6).
 - The memory checks cover HackCAD's code, not the inside of Open CASCADE.

@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.19.15
+spec_version: 0.20.8
 status: draft
-updated: 2026-12-20
+updated: 2026-12-21
 page_id: REQ.FEAT
 ---
 
@@ -232,7 +232,7 @@ The first tables hold M2 to M8, #4 to 1/4 in, #10, M2 to M5 heat-set inserts and
 
 **Requires:** R-HIST-004, R-FEAT-009
 
-**Requirement.** Mirror makes a matching copy on the other side of a plane, a flat face or the middle plane of a body, such as a rail. The middle plane is taken from the body's size, so a longer rail moves the copy. The copy is an exact mirror image and nothing more: holes stay holes of the same size. It follows the original until the member switches Keep linked off; it then keeps its present shape and can no longer be linked again (assumed). Its description says "Makes a matching copy on the other side"; the card of its toolbar button says it in short, "Copy to the other side".
+**Requirement.** Mirror makes a matching copy on the other side of a plane, a flat face or the middle plane of a body, such as a rail. The middle plane is taken from the body's size, so a longer rail moves the copy. The copy is an exact mirror image and nothing more: holes stay holes of the same size. It follows the original until the member switches Keep linked off; it then keeps its present shape and can no longer be linked again (assumed). The shape it keeps is read back once before the link is given up, so that no work is lost, and checked in full whenever the project is opened. Its description says "Makes a matching copy on the other side"; the card of its toolbar button says it in short, "Copy to the other side".
 
 **Rationale.** Earlier drafts made Mirror change the part, which surprised members (UF-13 in SRC-18#p32). Left and right parts that drift apart are a common mistake when copies are not linked.
 
@@ -445,6 +445,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.19.15 | 2026-12-20 | as built (#47): Edge profile picks a sketch from a drop-down and tangent chains of edges; fits grow a cut and shrink a join; Turn row; red in the panel; edges of another body read at the step; no thumbnails or Sketch a new one |
 | 0.19.13 | 2026-12-20 | as built (#45): Fit panel with a fit drop-down, the gap section in the panel, Test fit as OK and five gap buttons; the Part it holds field of Extrude makes a socket; held parts are bodies made before; milled corners get reliefs; test pieces in a part of their own with the gap on a tab; values saved to the project's printer |
 | 0.19.11 | 2026-12-20 | as built (#41): the shell's section is drawn in the panel and the 3D view is left as it was (SCR-MODEL-07 E5, I2, R-FEAT-013 C4, TC-4); a closed hollow ghost needs a selected body (S1); the thinnest place and a face that cannot lean are outlined in red with the core's reason (S2, S3); ribs lie along the longest side (R-FEAT-014 C2) |
@@ -458,6 +459,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.15 | 2026-12-20 | as built (#47): Edge profile picks a sketch from a drop-down and tangent chains of edges; fits grow a cut and shrink a join; Turn row; red in the panel; edges of another body read at the step; no thumbnails or Sketch a new one |
 | 0.19.13 | 2026-12-20 | as built (#45): Fit panel with a fit drop-down, the gap section in the panel, Test fit as OK and five gap buttons; the Part it holds field of Extrude makes a socket; held parts are bodies made before; milled corners get reliefs; test pieces in a part of their own with the gap on a tab; values saved to the project's printer |
 | 0.19.11 | 2026-12-20 | as built (#41): the shell's section is drawn in the panel and the 3D view is left as it was (SCR-MODEL-07 E5, I2, R-FEAT-013 C4, TC-4); a closed hollow ghost needs a selected body (S1); the thinnest place and a face that cannot lean are outlined in red with the core's reason (S2, S3); ribs lie along the longest side (R-FEAT-014 C2) |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |

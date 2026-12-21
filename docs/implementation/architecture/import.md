@@ -64,9 +64,10 @@ The command `import` puts the shapes into `Model.geometry`: text by its SHA-256,
 there is one step of type `import` with the hash, the place (nine numbers of a rotation, three of a shift), the scale of a mesh, the
 name, the colour and the name of the file. The project does not need the file afterwards.
 
-`eval::model_imports::import()` takes the shape back. It computes the SHA-256 first and reads only text that is as it was written, because the kernel
-crashes on changed text. That holds against damage; a project file that somebody made to do harm, with the right hash for a harmful text, is
-read inside the app. The faces are named `import` with a number, in the order of the file.
+`eval::model_imports::import()` takes the shape back. It computes the SHA-256 first, which finds damage by accident. Because somebody who alters a
+project can also write a fitting hash, the text is then read by a [checked reader](kernel.md#shapes-kept-as-text) and never by the kernel's own. A text that
+is refused makes the step say so; the rest of the project opens. The same reader is used during the import, so a file whose shape could not be read
+back later is refused at once, with the reason. The faces are named `import` with a number, in the order of the file.
 
 The view `imports` lists the bodies that came from files, with file, colour, place, and whether they are references or meshes.
 
@@ -109,7 +110,8 @@ deleted.
 |---|---|
 | `tests/core/step_file_test.cpp` | Units, products, places, names and colours; missing faces and gaps; circles, deep chains, assemblies in themselves or doubling themselves, parts in other files; bytes changed at random; `kept_shape()` |
 | `tests/core/mesh_file_test.cpp` | STL of both kinds, OBJ, 3MF with units, uses and places; every file cut off at each place or changed at random; too many triangles; an archive that unpacks to too much |
-| `tests/core/import_test.cpp` | The command, undo, saving and opening, equal shapes kept once, damaged geometry in a project, references that stay, moving, meshes that are measured but not cut |
+| `tests/core/import_test.cpp` | The command, undo, saving and opening, equal shapes kept once, geometry whose hash does not fit, references that stay, moving, meshes that are measured but not cut |
+| `tests/core/kept_shape_test.cpp` | Shapes come back as they were; damaged ones, with a fitting hash too, make the step fail and never end the program ([Kernel adapter](kernel.md#shapes-kept-as-text)) |
 | `tests/shell/import_dialog_test.cpp` | The dialog with the real second process: kinds, sizes, units, damaged and wrongly named files, missing faces, a reader that crashes, Cancel in a large file, dropping several files, moving and hiding |
 | `tests/shell/viewport_import_test.cpp` | Colours and see-through references in the picture, and the corners of a mesh that attract the pointer |
 | `tests/shell/screens/dlg_import.cpp` | The states of both dialogs for the pictures, the focus order, the idle test and the comparison with the mockups |
@@ -129,3 +131,4 @@ deleted.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-21 | The page: import of STEP, STL, OBJ and 3MF, and references (#53) |
+| 2 | 2026-12-21 | Kept geometry is read by a checked reader, not trusted because of its hash (#306) |
