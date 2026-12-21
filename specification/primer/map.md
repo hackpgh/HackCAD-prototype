@@ -231,7 +231,7 @@ R-FEAT-015 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add draft to faces
 R-FEAT-016 | requirements | active | 0.14.3 r1 | REQ.FEAT | Make holes by screw or insert
 R-FEAT-017 | requirements | active | 0.14.3 r1 | REQ.FEAT | Show or model threads
 R-FEAT-018 | requirements | active | 0.14.5 r1 | REQ.FEAT | Repeat steps or bodies in a line, a circle or along a path
-R-FEAT-019 | requirements | active | 0.20.8 r2 | REQ.FEAT | Mirror a step or body and keep it linked
+R-FEAT-019 | requirements | active | 0.20.10 r3 | REQ.FEAT | Mirror a step or body and keep it linked
 R-FEAT-020 | requirements | active | 0.14.5 r1 | REQ.FEAT | Make an idler end from a mirrored motor mount
 R-FEAT-021 | requirements | active | 0.2.0 r0 | REQ.FEAT | Split a body with pins, dovetails or screw bosses
 R-FEAT-022 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a two-part enclosure in one go

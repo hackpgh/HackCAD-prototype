@@ -2,9 +2,9 @@
 requirement: R-VIEW-002
 title: Move the camera
 status: partial
-version: 0.19.5
-date: 2026-12-19
-issue: 271
+version: 0.19.8
+date: 2026-12-21
+issue: 307
 ---
 
 # R-VIEW-002 — Move the camera
@@ -13,6 +13,7 @@ issue: 271
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.19.8 | 2026-12-21 | partial | #307 | Audit of the implementation site: the clauses were reworded or added by later specification audits to match the code as built; the code was read again and is unchanged by this. What is recorded before still holds. | [3D view](../narrative/architecture/viewport.md) |
 | 0.19.5 | 2026-12-19 | partial | #271 | Choosing a step ends the whole-model fit that a new or opened project starts with (C9), as a move by the member does; before, every rebuild in a view never moved refitted the whole model. Not met in full: C3 where the system reports no phases of a two-finger drag (Alt then turns only about the vertical) | [3D view](../narrative/architecture/viewport.md) |
 | 0.19.5 | 2026-12-19 | partial | #268 | A plain left drag orbits in both styles from wherever it starts, over the model or empty space and in an open sketch, unless the corner, a tool's handle or a sketch shape takes the press; Option (Alt) + drag pans, also with Shift and while Pan or Orbit is on; the hint bar says how the left button works once the project has a step; Settings lists Left drag, Option + left drag and Shift + left drag. Not met in full: C3 where the system reports no phases of a two-finger drag (Alt then turns only about the vertical). Tested with made events on macOS | [3D view](../narrative/architecture/viewport.md), [Units and project types](../narrative/architecture/units-and-types.md) |
 | 0.19.4 | 2026-12-19 | partial | #267 | With no key held, a two-finger drag that begins sideways pans, following the fingers both ways until its momentum ends, and one that begins up or down zooms (a tie pans); a sideways wheel notch, or Shift + wheel on macOS, pans by a tenth of the view's width; Settings names the table Mouse and trackpad and lists scrolling up and down and sideways. Not met in full: C3 where the system reports no phases of a two-finger drag (Alt then turns only about the vertical); C12, C16, C18 and the left-drag rows of C13 come with #268. Tested with made events, not with a real trackpad or tilt wheel | [3D view](../narrative/architecture/viewport.md), [Units and project types](../narrative/architecture/units-and-types.md) |

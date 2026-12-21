@@ -4,67 +4,36 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (32)
-
-| Requirement | Title | Implemented | Specification | Date | Issue |
-|---|---|---|---|---|---|
-| R-APP-026 | Scale, themes, contrast and motion | 0.10.28 | 0.12.5 | 2026-12-18 | #219 |
-| R-APP-028 | Rename a part, a sketch or a step in place | 0.19.1 | 0.19.2 | 2026-12-19 | #264 |
-| R-APP-029 | A Name field in Properties | 0.18.0 | 0.19.2 | 2026-12-19 | #264 |
-| R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
-| R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.14.9 | 0.19.8 | 2026-12-19 | #263 |
-| R-FEAT-010 | Fillet edges in groups | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
-| R-FEAT-011 | Chamfer by distance, two distances or angle | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
-| R-FEAT-012 | Blend corners smoothly | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
-| R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
-| R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.17.2 | 2026-12-16 | #28 |
-| R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.19.8 | 2026-12-19 | #263 |
-| R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.19.8 | 2026-12-19 | #263 |
-| R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
-| R-HIST-014 | List the steps built on an open sketch | 0.14.11 | 0.17.2 | 2026-12-18 | #34 |
-| R-PRT-001 | Printer profiles and the two that ship | 0.2.0 | 0.20.1 | 2026-12-20 | #48 |
-| R-PRT-002 | Printer clearances by name | 0.2.0 | 0.20.1 | 2026-12-20 | #48 |
-| R-PRT-003 | Bed check | 0.2.0 | 0.20.1 | 2026-12-20 | #48 |
-| R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.14.7 | 2026-12-18 | #239 |
-| R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
-| R-SKT-034 | Corner groups: one value for many corners | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
-| R-SKT-035 | The Corners panel and the corner badges | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
-| R-SKT-036 | A corner that is too large names the largest that fits | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
-| R-SKT-037 | Pick a part's named features to project | 0.2.0 | 0.17.2 | 2026-12-17 | #37 |
-| R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.3 | 0.12.7 | 2026-12-18 | #228 |
-| R-SKT-049 | The Dimension tool never places a size twice | 0.13.0 | 0.14.7 | 2026-12-18 | #239 |
-| R-SKT-052 | A polygon keeps its number of sides and width | 0.18.0 | 0.19.3 | 2026-12-19 | #265 |
-| R-TYPE-001 | The four built-in project types | 0.4.4 | 0.19.12 | 2026-12-14 | #7 |
-| R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
-| R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
-| R-TYPE-015 | Shrink groups of the Show all tools bar | 0.14.11 | 0.17.2 | 2026-12-18 | #255 |
-| R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.19.12 | 2026-12-18 | #249 |
-| R-VIEW-002 | Move the camera | 0.19.5 | 0.19.8 | 2026-12-19 | #271 |
-
-## Partly implemented (44)
+## Partly implemented (54)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
+| R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-21 | #307 |
+| R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-007 | Blend two or more profiles with a loft | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-008 | Compute previews fast against cached results | 0.2.0 | 0.2.0 | 2026-12-18 | #247 |
 | R-FEAT-009 | Show a ghost while dragging or typing | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
+| R-FEAT-010 | Fillet edges in groups | 0.14.4 | 0.14.4 | 2026-12-21 | #307 |
 | R-FEAT-014 | Make a shell with two layers | 0.19.11 | 0.19.11 | 2026-12-20 | #41 |
 | R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
-| R-FEAT-019 | Mirror a step or body and keep it linked | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
+| R-FEAT-019 | Mirror a step or body and keep it linked | 0.20.10 | 0.20.10 | 2026-12-21 | #310 |
 | R-FEAT-021 | Split a body with pins, dovetails or screw bosses | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-FEAT-022 | Make a two-part enclosure in one go | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
+| R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
+| R-HIST-006 | Repair a lost or likely reference | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-008 | Show the history and roll it back | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-010 | Explain a failed step and offer fixes that work | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
+| R-HIST-012 | Enlarge a step and compare it side by side | 0.10.38 | 0.10.38 | 2026-12-21 | #307 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -79,12 +48,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
 | R-SKT-024 | Three ways out of a clash | 0.12.6 | 0.12.6 | 2026-12-18 | #220 |
 | R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
+| R-SKT-037 | Pick a part's named features to project | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-SKT-038 | The Sketches panel lists every sketch | 0.18.0 | 0.18.0 | 2026-12-19 | #269 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
+| R-TYPE-011 | Show or hide toolbar pictures | 0.12.0 | 0.12.0 | 2026-12-21 | #307 |
+| R-TYPE-012 | One picture per tool | 0.11.1 | 0.11.1 | 2026-12-21 | #307 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
+| R-VIEW-002 | Move the camera | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
@@ -327,7 +300,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (93)
+## Implemented (115)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -343,6 +316,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
 | R-APP-013 | Send the report to GitHub | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
+| R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
+| R-APP-029 | A Name field in Properties | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-902 | Core tests run with GoogleTest | 0.2.0 | 0.2.0 | 2026-12-14 | #1 |
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
@@ -354,7 +329,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
+| R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
+| R-FEAT-011 | Chamfer by distance, two distances or angle | 0.14.4 | 0.14.4 | 2026-12-21 | #307 |
+| R-FEAT-012 | Blend corners smoothly | 0.14.4 | 0.14.4 | 2026-12-21 | #307 |
 | R-FEAT-013 | Hollow a body | 0.19.11 | 0.19.11 | 2026-12-20 | #41 |
 | R-FEAT-015 | Add draft to faces | 0.2.0 | 0.2.0 | 2026-12-20 | #41 |
 | R-FEAT-020 | Make an idler end from a mirrored motor mount | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
@@ -363,9 +341,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
+| R-HIST-004 | Name faces and edges by how they were made | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
+| R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-011 | Draw a picture of every step | 0.16.0 | 0.16.0 | 2026-12-18 | #253 |
 | R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
+| R-HIST-014 | List the steps built on an open sketch | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-016 | Show the finished part while its sketch is edited | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
 | R-HIST-017 | Rebuild on release when a part is heavy | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
@@ -377,6 +358,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-011 | Copy a set of parameters between projects | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-012 | A condition switches a feature on and off | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
 | R-PRM-013 | The Condition row and the greyed step | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
+| R-PRT-001 | Printer profiles and the two that ship | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
+| R-PRT-002 | Printer clearances by name | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
+| R-PRT-003 | Bed check | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
@@ -392,6 +376,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-019 | Only the rules that fit the selection are offered | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-020 | Arrows show how free geometry can move | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-022 | Lock position in one step | 0.2.0 | 0.2.0 | 2026-12-16 | #20 |
+| R-SKT-023 | A clash is explained before anything changes | 0.14.7 | 0.14.7 | 2026-12-21 | #307 |
+| R-SKT-025 | Rules that are already implied are dropped | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-SKT-026 | Project edges and faces into a sketch, linked | 0.10.9 | 0.10.9 | 2026-12-16 | #20 |
 | R-SKT-027 | Projected geometry outlives its source | 0.10.9 | 0.10.9 | 2026-12-16 | #28 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.10.15 | 0.10.15 | 2026-12-19 | #270 |
@@ -399,19 +385,28 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
+| R-SKT-034 | Corner groups: one value for many corners | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
+| R-SKT-035 | The Corners panel and the corner badges | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
+| R-SKT-036 | A corner that is too large names the largest that fits | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
+| R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.7 | 0.12.7 | 2026-12-21 | #307 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
+| R-SKT-049 | The Dimension tool never places a size twice | 0.14.7 | 0.14.7 | 2026-12-21 | #307 |
 | R-SKT-050 | A hovered rule stands out from the rest of the sketch | 0.13.0 | 0.13.0 | 2026-12-18 | #241 |
 | R-SKT-051 | Sketch on an origin plane without selecting one first | 0.13.0 | 0.13.0 | 2026-12-18 | #244 |
+| R-SKT-052 | A polygon keeps its number of sides and width | 0.19.3 | 0.19.3 | 2026-12-21 | #307 |
 | R-SKT-053 | The value fields show that they take typing | 0.18.0 | 0.18.0 | 2026-12-19 | #266 |
 | R-SKT-054 | Axes stay visible while a sketch is open | 0.20.2 | 0.20.2 | 2026-12-21 | #298 |
 | R-SKT-055 | Rulers along the edges of the sketch view | 0.20.3 | 0.20.3 | 2026-12-21 | #299 |
 | R-SKT-056 | A sketch has an origin that the member can set | 0.20.4 | 0.20.4 | 2026-12-21 | #300 |
+| R-TYPE-001 | The four built-in project types | 0.19.12 | 0.19.12 | 2026-12-21 | #307 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
+| R-TYPE-017 | Common tools in every project type | 0.19.12 | 0.19.12 | 2026-12-21 | #307 |
 | R-VIEW-003 | Highlight and select | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-19 | #268 |

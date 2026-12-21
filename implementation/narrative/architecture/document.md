@@ -93,6 +93,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `idler_offer` | `mirror` | Whether Make idler end can be used on the mirror, and why not ([Patterns, mirror and combine](patterns.md)) |
 | `fit` | `holds` (the body that goes in), `fit`, `part` | Its size as `part` text, the gap with its name and source (`from`, `source`, `tested`), the `result` and the `sum` as text, how many `uses` the fit has, the four `fits`, or a `problem` ([Fits and sockets](fits.md)) |
 | `measure` | `picks`: one or two | The size of each pick and, for two, what lies between them, in mm and degrees; `gone` when a picked part no longer exists ([Measure](measure.md)) |
+| `bed_check` | `{}` | Whether each body fits the build volume of the chosen printer, how much too wide on each axis, and whether turning it would help ([Printers and the bed check](printers.md#the-bed-check)) |
 | `export` | `{}` | The bodies that can be exported, and how exact the three qualities are ([Export](export.md)) |
 | `imports` | `{}` | The bodies that came from files: file, name, colour, place, and whether each is a reference or a mesh ([Import and references](import.md)) |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
@@ -325,8 +326,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Views.** `hc_query` reads the views of the table above, 40 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 82 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Views.** `hc_query` reads the views of the table above, 43 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
+- **Commands without a tool.** The schema has 85 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

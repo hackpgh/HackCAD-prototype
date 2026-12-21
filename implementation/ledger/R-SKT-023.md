@@ -2,9 +2,9 @@
 requirement: R-SKT-023
 title: A clash is explained before anything changes
 status: implemented
-version: 0.10.29
-date: 2026-12-18
-issue: 239
+version: 0.14.7
+date: 2026-12-21
+issue: 307
 ---
 
 # R-SKT-023 — A clash is explained before anything changes
@@ -13,6 +13,7 @@ issue: 239
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.14.7 | 2026-12-21 | implemented | #307 | Audit of the implementation site: the clauses were reworded or added by later specification audits to match the code as built; the code was read again and is unchanged by this. What is recorded before still holds. | [Dimensions of a sketch](../narrative/architecture/dimensions.md) |
 | 0.10.29 | 2026-12-18 | implemented | #239 | TC-3 adds the clashing width as a rule, since the Dimension tool places a decided width as a reference (#239) | [Dimensions of a sketch](../narrative/architecture/dimensions.md) |
 | 0.10.29 | 2026-12-17 | partial | #191 | clash_wishes.cards_in_time and sketch_clash_wishes multiply the limits of C8 by how many times slower the computer runs a fixed piece of work that uses no code of HackCAD (timing::slower(), at least 1), so a slower machine is judged by the same measure and a slower core still fails; the mean counts every card; a known slow card fails over 3 s unless it was over them before (10/14); times are not judged in the iPadOS simulator. C8 partial as before: 10/14, the frame, takes 4.7 s | [Rules of a sketch](../narrative/architecture/sketch-rules.md) |
 | 0.10.27 | 2026-12-17 | partial | #191 | The time of C8 is tested in ctest: clash_wishes.cards_in_time over the first four wishes of each sketch (27 clashes, mean 68 ms) holds the mean under 0.2 s and fails on a card over 1 s that is not one of the 8 known slow ones, listed by name in wishes::SLOW and printed; clash_wishes.all_440 does the same for all 440 when HACKCAD_LONG_TESTS=1 is set (mean 83 ms). C8 partial as before: 10/14, the frame, takes 4.7 s | [Rules of a sketch](../narrative/architecture/sketch-rules.md) |

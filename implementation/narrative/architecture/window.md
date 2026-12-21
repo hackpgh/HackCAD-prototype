@@ -75,6 +75,7 @@ flowchart TD
 | `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
 | `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
 | `scroll_dialog.h` | `scroll_dialog::fill`, `wantedSize` and `fit`: the frame of the export, import and printer dialogs (a `SteadyScrollArea` above the buttons) and the size that they ask for, written once (#309) |
+| `warning_sign.h` | `drawWarningSign()` and `WARNING_SIGN`: the red triangle with an exclamation mark, scaled with the interface, drawn on a failed step of the timeline (`timeline_step.cpp`) and as a label in the view of the export mode (`export_mode.cpp`) |
 | `wrapped_label.h` | `WrappedLabel`: a plain text that goes on in the next line also within a name without spaces, with "…" when it has fewer lines than it needs, its tooltip holding all of it |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 | `latest_job.h`, `window_thread.h` | `LatestJob`: [work beside the window](#state-and-threads) whose latest result alone counts; `onWindowThread()`, the check that the shell's state is touched on the window's thread |
@@ -512,5 +513,5 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
 - **Toolbar:** 32 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
-- **Printer and bed check** (SCR-SHELL-04.E5) is missing, since there are no printers yet.
+- **Printer and bed check** (SCR-SHELL-04.E5) is built ([Printers and the bed check](printers.md)); its "Orient" button is disabled ("Comes in a later version").
 - **Most tools cannot be used yet.** [Sketch](sketches.md) can; each other one comes with its own issue, so "Show all tools" is mostly a list of what is coming.
