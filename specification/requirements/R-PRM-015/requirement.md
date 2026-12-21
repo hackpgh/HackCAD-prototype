@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-EVAL-1, A-REND-1, A-UI-1]
 requires: [R-PRM-014]
 design: [SCR-PARAM-03.E4, SCR-PARAM-03.E5, SCR-PARAM-03.S3, SCR-PARAM-03.S4, SCR-PARAM-03.I2]
 hash: 9a3f54ac22ec
-pins: [specification@0.19.8]
+pins: [specification@0.19.16]
 ---
 
 C1: A-DOC-1 MUST set the varied parameters to a variant's values when its row is clicked, as one undo step.

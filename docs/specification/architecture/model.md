@@ -1,8 +1,8 @@
 ---
 title: "Data model"
-spec_version: 0.10.15
+spec_version: 0.19.16
 status: draft
-updated: 2026-12-16
+updated: 2026-12-20
 page_id: ARCH.2
 ---
 
@@ -135,7 +135,7 @@ erDiagram
     list_PersistentRef_ inputs
     map params
     bool suppressed
-    string condition
+    object condition
     MachiningIntent machining
   }
   Librarycomponent {
@@ -354,10 +354,10 @@ One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores 
 | F4 | inputs: list<PersistentRef> — faces, edges, regions or bodies it uses; each is a generator path plus a tag, and the fingerprint `seen` of what the part looked like (geometry type, centre, direction, size, neighbour names, the diagonal of the bounding box and how many parts had the name), with which a lost or likely reference is told from a found one |
 | F5 | params: map — each setting as a number, choice or expression |
 | F6 | suppressed: bool — switched off by the user |
-| F7 | condition: string · optional — name of a yes/no parameter; the feature runs only when it is yes |
+| F7 | condition: object · optional — the ID of a yes/no parameter and the wanted value, yes or no; the feature runs only while the parameter has that value, and a parameter with no value does not meet it |
 | F8 | machining: MachiningIntent · optional — operation, tool, depth and side; also the marked-as-machined flag |
 | R1 | sketches: → M-SKT-1 (0..*) — profiles it consumes |
-| I1 | A suppressed feature, or one whose condition is no, MUST pass its input through unchanged |
+| I1 | A suppressed feature, or one whose condition is not met, MUST pass its input through unchanged |
 | I2 | An input MUST be stored as a persistent reference, never as an index into a shape |
 | I3 | A failed feature MUST keep its settings and inputs so it can be repaired |
 
@@ -734,6 +734,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |
@@ -742,6 +743,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |

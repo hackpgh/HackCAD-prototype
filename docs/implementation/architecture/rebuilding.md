@@ -115,7 +115,7 @@ window stays usable and can save, but no further shape appears, and ending the a
 | `src/core/eval/key.h` | `Hasher` and SHA-256 |
 | `src/core/eval/cache.h` | `Solid`, `Kept` and the `Cache` |
 | `src/core/eval/steps.h` | `Step`, the registry of types (`StepType`: version, function, `sizes`, `place`, `read`, `either_way`), `run()`, which contains exceptions, and the probe for tests |
-| `src/core/eval/model_steps.*`, `model_reads.cpp` | The functions, places and reads of the two types of the Model tab, `extrude` (version 3) and `push_pull` (version 1); `model_reads.cpp` also has the readers the shapes share with them (`drawing_of()`, `take_plane_as()`, `take_drawing_regions()`, `take_body()`, `numbers()`), and `cut_by()`, the cut of a tool from a body with the names of both, which holes and the idler's slot use (#248) |
+| `src/core/eval/model_steps.*`, `model_reads.cpp` | The functions, places and reads of the two types of the Model tab, `extrude` (version 3) and `push_pull` (version 1); `model_reads.cpp` also has the readers the shapes share with them (`drawing_of()`, `take_plane_as()`, `take_drawing_regions()`, `take_body()`, `numbers()`), and `cut_by()`, the cut of a tool from a body with the names of both, which holes and the idler's slot use (#248); `moved_by()`, the vector helpers `dot()`, `times()`, `plus()`, `minus()`, `join_into()` and `default_gap()`, which lips, splits, mirrors, patterns, edge profiles, shapes and fits share (#293) |
 | `src/core/eval/plan.h` | From a document to bodies and steps |
 | `src/core/eval/evaluator.h` | `evaluate()`: states, last good shapes, meshes, and `advice()` |
 | `src/core/eval/worker.h` | The thread, the jobs and their events |

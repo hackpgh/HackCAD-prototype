@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-UI-1, M-FEAT-1]
 design: [DLG-WOOD-01.E1, DLG-WOOD-01.E2, DLG-WOOD-01.E3, DLG-WOOD-01.S1, DLG-WOOD-01.S2, DLG-WOOD-01.I2, DLG-WOOD-01.I3, DLG-WOOD-01.I1, DLG-WOOD-01.A1]
 requires: [R-WOOD-005]
 hash: 668324fe066e
-pins: [specification@0.19.8]
+pins: [specification@0.19.16]
 ---
 
 C1: A-EVAL-1 MUST make from width, depth, height and a sheet stock five parts: left and right side, top, bottom and back, whose outer size is exactly the given one.

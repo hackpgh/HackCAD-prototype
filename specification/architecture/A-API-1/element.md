@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.19.8
-rev: 15
+version: 0.19.16
+rev: 16
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: 7196f9efbddc
+hash: 53e8bb9068b3
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -53,6 +53,7 @@ U20: uses A-RPT-1 — builds and sends problem reports
 P18: provides: `hc_on_rebuild` and `hc_wait_rebuild` — wake the thread of a shell when a rebuild has news, and wait for a rebuild up to a given time, for callers without a window
 P20: provides: `hc_fetch_shape_mesh` — the mesh of a shape that a view named by its key, on any thread and without a context, for the pictures of the steps of a part
 P21: provides: `hc_request_preview`, `hc_take_preview` and `hc_cancel_preview` — ask for the ghost of what a command would make, computed beside the rebuild and announced by the event `preview_ready`, take it once with its mesh, and drop what waits; they change neither the document, its revision nor its undo list, and `HC_NOTHING_TO_DO` answers a command that makes no step with a shape
+P22: provides: `hc_execute_later` and `hc_request_rebuild` — run a command as `hc_execute` does but leave the rebuild it calls for waiting, until `hc_request_rebuild`, the next call that changes the document or `hc_wait_rebuild`, so that each move of a drag in an open sketch is drawn at once and the model is rebuilt when the pointer rests or the drag ends
 P19: provides: `hc_query_apart`, `hc_read_apart` and `hc_free_apart` — take what a slow view needs of the document as it is, read it on any thread with a way to stop it early (`HC_STOPPED`), and free it; the context goes on meanwhile
 K1: Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface
 K2: A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message

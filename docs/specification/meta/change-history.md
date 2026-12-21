@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.16 | 2026-12-20 | `ARCH.1`, `ARCH.2` | specification audit: M-FEAT-1 condition, A-API-1 hc_execute_later, A-EVAL-1 step types and modules as built; suspects settled (#292) |
 | 0.19.15 | 2026-12-20 | `REQ.FEAT` | R-FEAT-026 as built (#47): the profile in the sketch's own X and Y; the gap grows a cut and shrinks a join or new body; C7 the edges of another body read as it was at the step; TC-2 and TC-3 givens as built |
 | 0.19.14 | 2026-12-20 | `REQ.PRM` | Conditional features as built (#46): the condition on the Magnet holes cut, replacement by another parameter, Only when on the history menu |
 | 0.19.13 | 2026-12-20 | `REQ.FEAT` | As built (#45): named fits, sockets and test fits corrected to the build |

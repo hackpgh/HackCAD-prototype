@@ -12,7 +12,7 @@ source: [F-HIST-2.AC3, F-HIST-2.AC4, F-HIST-2.AC5, F-HIST-2.AC7, F-HIST-2.AC8]
 constrained_by: [A-NAME-1, A-EVAL-1, A-DOC-1, A-FILE-1, A-UI-1, M-FEAT-1, M-SKT-1]
 design: [DLG-MODEL-01.E7, DLG-MODEL-01.E8, DLG-MODEL-01.E9, DLG-MODEL-01.I2, DLG-MODEL-01.S2, DLG-MODEL-01.S3, DLG-MODEL-01.S4, DLG-MODEL-01.S5]
 hash: 66c83b0cb26f
-pins: [specification@0.17.2]
+pins: [specification@0.19.16]
 refs: [A-DOC-1, A-EVAL-1, A-FILE-1, A-NAME-1, A-UI-1, R-HIST-005]
 ---
 

@@ -11,7 +11,7 @@ source: [A-EVAL-1.K5, A-SOLV-1.K1, SRC-15#p57, SRC-15#p59, SRC-29#p7]
 constrained_by: [A-TEST-1, A-BLD-1]
 requires: [R-APP-904]
 hash: 7779cd7854da
-pins: [specification@0.19.8]
+pins: [specification@0.19.16]
 refs: [A-BLD-1, A-TEST-1]
 ---
 

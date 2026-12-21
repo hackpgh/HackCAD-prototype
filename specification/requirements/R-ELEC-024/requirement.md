@@ -12,7 +12,7 @@ requires: [R-ELEC-023]
 constrained_by: [A-EVAL-1, A-ELEC-1, A-UI-1]
 design: [DLG-ELEC-06.E1, DLG-ELEC-06.E2, DLG-ELEC-06.E3, DLG-ELEC-06.E4, DLG-ELEC-06.E5, DLG-ELEC-06.S1, DLG-ELEC-06.S3, DLG-ELEC-06.I1, DLG-ELEC-06.I2, DLG-ELEC-06.A1]
 hash: 3527c510025f
-pins: [specification@0.19.8]
+pins: [specification@0.19.16]
 ---
 
 C1: A-EVAL-1 MUST build from two or more selected modules, or one, a plate with one standoff centred under each mounting hole, with the module's hole size and the chosen fixing (heat-set insert or screw into plastic).

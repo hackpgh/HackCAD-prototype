@@ -12,7 +12,7 @@ source: [F-FEAT-11.AC3, F-FEAT-11.AC5, F-FEAT-11.C1]
 constrained_by: [A-XCH-1, A-EVAL-1, A-UI-1, A-FILE-1]
 design: [SCR-MODEL-14.E1, SCR-MODEL-14.E3, SCR-MODEL-14.E5, SCR-MODEL-14.E9, SCR-MODEL-14.S1, SCR-MODEL-14.S2, SCR-MODEL-14.S4]
 hash: 3d7a0c339592
-pins: [specification@0.19.8]
+pins: [specification@0.19.16]
 ---
 
 C1: A-XCH-1 MUST read lines, arcs, circles, ellipses, splines and Bézier paths from SVG and DXF files as exact curves, and filled SVG shapes as closed outlines.
