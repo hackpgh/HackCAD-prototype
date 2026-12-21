@@ -34,15 +34,15 @@ namespace {
 using kernel::Error;
 using kernel::Failure;
 using kernel::Vec3;
+using model_steps::dot;
+using model_steps::minus;
+using model_steps::plus;
 using model_steps::reference;
 using model_steps::refuse;
 using model_steps::text_of;
+using model_steps::times;
 using model_steps::value;
 
-double dot(const Vec3 &a, const Vec3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-Vec3 times(const Vec3 &v, double by) { return {v.x * by, v.y * by, v.z * by}; }
-Vec3 plus(const Vec3 &a, const Vec3 &b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
-Vec3 minus(const Vec3 &a, const Vec3 &b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 
 /** The normal of a plane of the project, or of an axis, by its name. */
 std::optional<Vec3> normal_named(const std::string &name) {

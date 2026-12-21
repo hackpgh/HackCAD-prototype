@@ -31,18 +31,18 @@ namespace {
 using kernel::Error;
 using kernel::Failure;
 using kernel::Vec3;
+using model_steps::dot;
+using model_steps::minus;
+using model_steps::plus;
 using model_steps::reference;
 using model_steps::refuse;
 using model_steps::text_of;
+using model_steps::times;
 using model_steps::value;
 
 /** The most copies in one direction, and in all (C2). */
 constexpr double MOST = 1000, MOST_IN_ALL = 10000;
 
-double dot(const Vec3 &a, const Vec3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-Vec3 times(const Vec3 &v, double by) { return {v.x * by, v.y * by, v.z * by}; }
-Vec3 plus(const Vec3 &a, const Vec3 &b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
-Vec3 minus(const Vec3 &a, const Vec3 &b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 Vec3 cross(const Vec3 &a, const Vec3 &b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
 Vec3 unit(const Vec3 &v) {
     const double length = std::sqrt(dot(v, v));

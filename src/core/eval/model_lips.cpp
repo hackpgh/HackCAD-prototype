@@ -31,25 +31,11 @@ using kernel::Error;
 using kernel::Failure;
 using kernel::From;
 using kernel::Vec3;
+using model_steps::moved_by;
 using model_steps::reference;
 using model_steps::refuse;
 using model_steps::text_of;
 using model_steps::value;
-
-/** A length as people write it, with one decimal at least: `0.3`, `1.0`, `0.25`. */
-std::string mm(double length) {
-    auto text = core::show_length(length, {}).text;
-    if (text.find('.') == std::string::npos)
-        text += ".0";
-    return text;
-}
-
-/** The plane moved along its normal. */
-kernel::Plane moved_by(const kernel::Plane &plane, double by) {
-    auto moved = plane;
-    moved.origin = {plane.origin.x + by * plane.normal.x, plane.origin.y + by * plane.normal.y, plane.origin.z + by * plane.normal.z};
-    return moved;
-}
 
 /** The name of a face of a lip or groove by what it was made from. */
 std::string ring_face(const From &one, const std::string &id, bool groove) {
@@ -111,8 +97,8 @@ kernel::Result<Solid> lip(const Inputs &in) {
         return Failure{Error::bad_input, "A lip needs a wall thicker than 0 and a clearance of 0 or more."};
     if (thick < nozzle - 1e-9) // R-FEAT-022 C5
         return Failure{Error::bad_input,
-                       "The lip would be " + mm(thick) + " mm thick, thinner than the nozzle (" + mm(nozzle) +
-                           " mm): the smallest wall for a lip is " + mm(2 * nozzle + clearance) + " mm.",
+                       "The lip would be " + core::show_mm(thick) + " mm thick, thinner than the nozzle (" + core::show_mm(nozzle) +
+                           " mm): the smallest wall for a lip is " + core::show_mm(2 * nozzle + clearance) + " mm.",
                        2 * nozzle + clearance};
     const bool groove = reference(step, "side") == "groove";
     const double way = reference(step, "on") != "front" ? 1 : -1; // the lip stands from its half towards the other one

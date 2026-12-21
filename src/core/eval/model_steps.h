@@ -13,6 +13,7 @@
 #include "core/eval/plan.h"
 #include "core/eval/steps.h"
 #include "core/features/extrude.h"
+#include "core/features/fits.h"
 #include "core/json.h"
 #include "core/naming/reference.h"
 
@@ -20,6 +21,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -62,6 +64,20 @@ kernel::Result<kernel::Plane> plane_of(const Inputs &inputs);
 kernel::Result<Solid> combined(const Inputs &inputs, const features::Named &tool);
 /** The body with the tool cut from it, its faces named after both. */
 kernel::Result<Solid> cut_by(const Solid &body, const features::Named &tool);
+
+/** The plane moved along its normal. */
+kernel::Plane moved_by(const kernel::Plane &plane, double by);
+
+// Small vector arithmetic of the steps that place copies of a shape (mirrors, patterns).
+double dot(const kernel::Vec3 &a, const kernel::Vec3 &b);
+kernel::Vec3 times(const kernel::Vec3 &v, double by);
+kernel::Vec3 plus(const kernel::Vec3 &a, const kernel::Vec3 &b);
+kernel::Vec3 minus(const kernel::Vec3 &a, const kernel::Vec3 &b);
+
+/** Joins `one` into the running `all` (the first becomes it) and carries the face names over; a failure of the join. */
+std::optional<kernel::Failure> join_into(std::optional<features::Named> &all, features::Named one);
+/** Puts the gap of `fit` for the part into the step's values["gap"], unless the step has one. */
+void default_gap(Step &step, const core::Model &model, std::string_view part, features::Fit fit);
 
 /** A text setting of a feature; null when it has none. */
 const std::string *text_of(const json::Object &params, std::string_view name);

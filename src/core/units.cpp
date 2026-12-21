@@ -264,6 +264,13 @@ ShownLength show_length(double length, const Display &display) {
     });
 }
 
+std::string show_mm(double length) {
+    auto text = show_length(length, {}).text;
+    if (text.find('.') == std::string::npos)
+        text += ".0";
+    return text;
+}
+
 std::string show_in_other_units(double length, const Display &display) {
     const auto millimetres = signed_length(length, [](double size) { return decimals(size, 1, 6, true); });
     const auto about = [](const ShownLength &shown, const char *unit) { return (shown.rounded ? "\xE2\x89\x88 " : "") + shown.text + unit; };

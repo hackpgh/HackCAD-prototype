@@ -37,6 +37,7 @@ using kernel::Error;
 using kernel::Failure;
 using kernel::From;
 using kernel::Point2;
+using model_steps::moved_by;
 using model_steps::reference;
 using model_steps::refuse;
 using model_steps::text_of;
@@ -56,13 +57,6 @@ features::Fit fit_of(const Step &step) { return features::fit_named(reference(st
 double growth(const Step &step) {
     const auto gap = value(step, "gap");
     return fit_of(step) == features::Fit::press ? -gap / 2 : gap;
-}
-
-/** The plane moved along its normal. */
-kernel::Plane moved_by(const kernel::Plane &plane, double by) {
-    auto moved = plane;
-    moved.origin = split_layout::at(plane, {0, 0}, by);
-    return moved;
 }
 
 /** A tool extruded from a profile, its faces named by what they were made from; an empty role leaves a face unnamed. */
@@ -287,6 +281,17 @@ kernel::Result<double> fitted_diameter(const Inputs &inputs) {
     return features::fitted(*size, fit_of(inputs.step), value(inputs.step, "gap"));
 }
 
+/** Cuts a tool out of the body; the failure of making the tool or of the cut. */
+std::optional<kernel::Failure> cut_away(Solid &made, const kernel::Result<features::Named> &cutter) {
+    if (!cutter)
+        return cutter.failure();
+    auto cut = model_steps::cut_by(made, *cutter);
+    if (!cut)
+        return cut.failure();
+    made = std::move(*cut);
+    return std::nullopt;
+}
+
 kernel::Result<Solid> socket(const Inputs &inputs) {
     const auto &step = inputs.step;
     if (!inputs.body)
@@ -337,22 +342,12 @@ kernel::Result<Solid> socket(const Inputs &inputs) {
     }
     Solid made = *inputs.body;
     for (const auto &pocket : pockets) {
-        const auto cutter = tool_of(pocket, down, depth + 0.01, step.id, "", "floor", "wall", "core");
-        if (!cutter)
-            return cutter.failure();
-        auto cut = model_steps::cut_by(made, *cutter);
-        if (!cut)
-            return cut.failure();
-        made = std::move(*cut);
+        if (auto bad = cut_away(made, tool_of(pocket, down, depth + 0.01, step.id, "", "floor", "wall", "core")))
+            return *bad;
     }
     for (const auto &corner : corners) {
-        const auto cutter = tool_of({corner, {}, top}, down, depth + 0.01, step.id, "", "floor", "corner", "");
-        if (!cutter)
-            return cutter.failure();
-        auto cut = model_steps::cut_by(made, *cutter);
-        if (!cut)
-            return cut.failure();
-        made = std::move(*cut);
+        if (auto bad = cut_away(made, tool_of({corner, {}, top}, down, depth + 0.01, step.id, "", "floor", "corner", "")))
+            return *bad;
     }
     return made;
 }
@@ -422,12 +417,7 @@ void take_fit(Step &step, const core::Feature &feature, const core::Model &model
     if (!holds)
         return refuse(step, Error::bad_input, "It names no part that goes in.");
     step.references["holds"] = *holds;
-    const core::Part *in = nullptr;
-    for (const auto &one : model.parts)
-        if (one->id == part)
-            in = one.get();
-    if (!step.values.contains("gap"))
-        step.values["gap"] = features::gap_of(model, in, *fit).value;
+    model_steps::default_gap(step, model, part, *fit);
     if (features::on_machine(model))
         if (const auto tool = model.machine->values.find("tool"); tool != model.machine->values.end())
             step.values["tool"] = tool->second;

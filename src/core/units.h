@@ -40,6 +40,9 @@ struct ShownLength {
 /** Writes a length in millimetres in the units of a project. */
 ShownLength show_length(double length, const Display &display);
 
+/** A length as people write it in a message, with one decimal at least: `0.3`, `1.0`, `0.25`. */
+std::string show_mm(double length);
+
 /**
  * The same length in the other system, with its unit, for when the pointer rests on it: `25 mm`, or `1 3/8 in` in a
  * project in millimetres. With "≈" when it is rounded. Millimetres that were rounded are repeated with all their places.

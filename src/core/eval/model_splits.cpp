@@ -37,6 +37,7 @@ using kernel::Error;
 using kernel::Failure;
 using kernel::From;
 using kernel::Vec3;
+using model_steps::moved_by;
 using model_steps::reference;
 using model_steps::refuse;
 using model_steps::text_of;
@@ -81,13 +82,6 @@ kernel::Result<Solid> combined(const Solid &first, kernel::Boolean how, const ke
     if (!made)
         return made.failure();
     return Solid{made->shape, naming::follow(made->faces, {&first.faces, &second->faces}), std::max(tolerance, first.tolerance)};
-}
-
-/** The plane moved along its normal. */
-kernel::Plane moved_by(const kernel::Plane &plane, double by) {
-    auto moved = plane;
-    moved.origin = at(plane, {0, 0}, by);
-    return moved;
 }
 
 /** A round tool at a spot, from `from` to `to` along the normal of the plane. */

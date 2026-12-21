@@ -60,14 +60,8 @@ kernel::Result<features::Named> joined(const std::vector<features::Region> &regi
         if (!made)
             return made.failure();
         features::Named one{made->shape, features::names(*made, step, region.name, region.pieces)};
-        if (!all) {
-            all = std::move(one);
-            continue;
-        }
-        const auto both = kernel::combine_traced(kernel::Boolean::join, all->shape, one.shape);
-        if (!both)
-            return both.failure();
-        all = features::Named{both->shape, naming::follow(both->faces, {&all->faces, &one.faces})};
+        if (auto bad = model_steps::join_into(all, std::move(one)))
+            return *bad;
     }
     if (!all)
         return Failure{Error::bad_input, "It has no region."};

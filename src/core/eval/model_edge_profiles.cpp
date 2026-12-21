@@ -121,14 +121,8 @@ kernel::Result<Solid> edge_profile(const Inputs &inputs) {
             return told(made.failure(), *index);
         for (const auto &chain : *made) {
             features::Named one{chain.shape, features::names(chain, step.id, region.name, region.pieces)};
-            if (!all) {
-                all = std::move(one);
-                continue;
-            }
-            const auto both = kernel::combine_traced(kernel::Boolean::join, all->shape, one.shape);
-            if (!both)
-                return both.failure();
-            all = features::Named{both->shape, naming::follow(both->faces, {&all->faces, &one.faces})};
+            if (auto bad = model_steps::join_into(all, std::move(one)))
+                return *bad;
         }
     }
     if (!all)
@@ -194,12 +188,7 @@ void read_edge_profile(Step &step, const core::Feature &feature, const core::Mod
         if (!fit)
             return refuse(step, Error::bad_input, "There is no fit " + *fit_name + ".");
         step.references["fit"] = std::string(features::name(*fit));
-        const core::Part *in = nullptr;
-        for (const auto &one : model.parts)
-            if (one->id == part)
-                in = one.get();
-        if (!step.values.contains("gap"))
-            step.values["gap"] = features::gap_of(model, in, *fit).value;
+        model_steps::default_gap(step, model, part, *fit);
     }
 }
 

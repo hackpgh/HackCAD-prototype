@@ -62,14 +62,6 @@ double printer_value(const Model &model, const char *name, double otherwise) {
     return found == model.printer->values.end() ? otherwise : found->second;
 }
 
-/** A length as people write it, with one decimal at least: `0.3`, `1.0`, `0.25`. */
-std::string mm(double length) {
-    auto text = core::show_length(length, {}).text;
-    if (text.find('.') == std::string::npos)
-        text += ".0";
-    return text;
-}
-
 /** Why the settings of a lip do not go together (R-FEAT-022); nothing when they do. */
 std::optional<Refusal> lip_refused(const Model &model, const json::Object &params) {
     if (text_of(params, "split").empty())
@@ -83,8 +75,8 @@ std::optional<Refusal> lip_refused(const Model &model, const json::Object &param
     const auto *clearance = given ? given->as<double>() : nullptr;
     const double gap = clearance ? *clearance : printer_value(model, "slip", 0.2), nozzle = printer_value(model, "nozzle", 0.4);
     if (wall && (!given || clearance) && (*wall - gap) / 2 < nozzle - 1e-9) // R-FEAT-022 C5; formulas are checked when computed
-        return Refusal{"The lip would be " + mm((*wall - gap) / 2) + " mm thick, thinner than the nozzle (" + mm(nozzle) +
-                       " mm): the smallest wall for a lip is " + mm(2 * nozzle + gap) + " mm."};
+        return Refusal{"The lip would be " + core::show_mm((*wall - gap) / 2) + " mm thick, thinner than the nozzle (" + core::show_mm(nozzle) +
+                       " mm): the smallest wall for a lip is " + core::show_mm(2 * nozzle + gap) + " mm."};
     return std::nullopt;
 }
 

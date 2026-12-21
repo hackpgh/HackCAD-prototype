@@ -17,6 +17,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -48,6 +49,38 @@ std::vector<double> numbers_of(const json::Value *value, std::size_t count) {
         numbers.push_back(*number);
     }
     return numbers;
+}
+
+kernel::Plane moved_by(const kernel::Plane &plane, double by) {
+    auto moved = plane;
+    moved.origin = {plane.origin.x + by * plane.normal.x, plane.origin.y + by * plane.normal.y, plane.origin.z + by * plane.normal.z};
+    return moved;
+}
+
+double dot(const kernel::Vec3 &a, const kernel::Vec3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+kernel::Vec3 times(const kernel::Vec3 &v, double by) { return {v.x * by, v.y * by, v.z * by}; }
+kernel::Vec3 plus(const kernel::Vec3 &a, const kernel::Vec3 &b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+kernel::Vec3 minus(const kernel::Vec3 &a, const kernel::Vec3 &b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+
+std::optional<kernel::Failure> join_into(std::optional<features::Named> &all, features::Named one) {
+    if (!all) {
+        all = std::move(one);
+        return std::nullopt;
+    }
+    const auto both = kernel::combine_traced(kernel::Boolean::join, all->shape, one.shape);
+    if (!both)
+        return both.failure();
+    all = features::Named{both->shape, naming::follow(both->faces, {&all->faces, &one.faces})};
+    return std::nullopt;
+}
+
+void default_gap(Step &step, const core::Model &model, std::string_view part, features::Fit fit) {
+    const core::Part *in = nullptr;
+    for (const auto &one : model.parts)
+        if (one->id == part)
+            in = one.get();
+    if (!step.values.contains("gap"))
+        step.values["gap"] = features::gap_of(model, in, fit).value;
 }
 
 namespace {
