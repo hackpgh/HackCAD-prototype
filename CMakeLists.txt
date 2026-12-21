@@ -111,7 +111,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/tool_card.cpp src/shell/tool_card.h src/shell/picture_offer.cpp src/shell/picture_offer.h
         src/shell/picture_toggle.cpp src/shell/picture_toggle.h
         src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
-        src/shell/sketch_arrows.cpp src/shell/sketch_arrows.h src/shell/sketch_axes.cpp src/shell/sketch_axes.h src/shell/sketch_rulers.cpp src/shell/sketch_rulers.h src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
+        src/shell/sketch_arrows.cpp src/shell/sketch_arrows.h src/shell/sketch_axes.cpp src/shell/sketch_axes.h src/shell/sketch_rulers.cpp src/shell/sketch_rulers.h src/shell/sketch_origin.cpp src/shell/sketch_origin.h src/shell/sketch_origin_mark.cpp src/shell/sketch_origin_mark.h src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
         src/shell/sketch_placement.cpp src/shell/sketch_placement.h
         src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_clash.cpp src/shell/sketch_clash.h src/shell/sketch_clash_card.cpp src/shell/sketch_clash_card.h src/shell/place_beside.cpp src/shell/place_beside.h
         src/shell/sketch_command.cpp src/shell/sketch_command.h

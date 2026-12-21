@@ -12,6 +12,7 @@
 #include <QHash>
 #include <QString>
 
+#include <cstddef>
 #include <memory>
 #include <vector>
 
@@ -27,6 +28,9 @@ struct RulerLabel {
     double line;     ///< Where the line meets the edge, along it; for a name the middle of its box.
     render::Rectangle box;
 };
+
+/** How a sketch calls its x (0) or y (1): as the project calls the line of its origin that it is, where the two are the same; else x or y. */
+QString axisName(const render::Plane &place, std::size_t axis);
 
 /** Writes the coordinates of the grid lines of a sketch along two edges of the view, and names its axes at their ends. */
 class SketchRulers {

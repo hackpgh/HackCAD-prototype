@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <iterator>
 #include <numbers>
 #include <optional>
 #include <set>
@@ -24,7 +25,8 @@ std::variant<Worked, Refusal> worked(const Model &before, const json::Value &arg
     const auto is_text = [](const json::Value *value) { return value && value->as<std::string>(); };
     const auto *values = out.args.member("values");
     const auto *list = values ? values->as<json::Array>() : nullptr;
-    if (!is_text(out.args.member("value")) && !is_text(out.args.member("size")) &&
+    static constexpr const char *SINGLE[] = {"value", "size", "x", "y"};
+    if (std::none_of(std::begin(SINGLE), std::end(SINGLE), [&](const char *name) { return is_text(out.args.member(name)); }) &&
         !(list && std::any_of(list->begin(), list->end(), [&](const json::Value &value) { return is_text(&value); })))
         return out;
 
@@ -56,7 +58,7 @@ std::variant<Worked, Refusal> worked(const Model &before, const json::Value &arg
         out.taken.emplace(place, std::move(kept));
         value = json::Value{kind == params::Kind::angle ? size * std::numbers::pi / 180 : size};
     };
-    for (const char *name : {"value", "size"})
+    for (const char *name : SINGLE)
         if (const auto found = numbers.find(name); found != numbers.end())
             take(found->second, name);
     if (list) {

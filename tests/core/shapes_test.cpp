@@ -97,6 +97,16 @@ TEST(revolve_command, turns_regions_about_an_axis_of_the_sketch) {
     EXPECT_EQ(turned.solids, 1);
 }
 
+// R-SKT-056 TC-5: the axes of a sketch go through the 0,0 of its plane, wherever the member has set its origin.
+TEST(revolve_command, turns_about_the_axis_of_the_plane_with_another_origin) {
+    Work work;
+    work.good(commands::part("Turned"));
+    ASSERT_EQ(work.sketch(fixtures::rectangle(10, 5, 10, 20)), "ok");
+    work.good(commands::make("set_origin", R"({"feature":"sketch-1","x":10,"y":5})"));
+    ASSERT_EQ(work.run(add("add_revolve", R"("sketch":"sketch-1","regions":[)" + work.region("sketch-1") + R"(],"axis":"y")")), "ok");
+    EXPECT_NEAR(work.measures("revolve-1").volume, PI * (20 * 20 - 10 * 10) * 20, 0.01);
+}
+
 // R-FEAT-005 TC-3 through the commands, and C5: with two construction lines and no axis named, the step asks for one.
 TEST(revolve_command, refuses_a_profile_across_the_axis_and_a_missing_axis) {
     Work work;

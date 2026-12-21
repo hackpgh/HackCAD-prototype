@@ -233,6 +233,8 @@ json::Value read_dimension(const Session &session, const json::Value &args) {
         pointing.at = *at;
     if (const auto *other = args.member("other"))
         pointing.other = *other->as<bool>();
+    if (const auto *origin = args.member("origin"))
+        pointing.origin = *origin->as<bool>();
     if (const auto *want = args.member("want"))
         pointing.want = *want->as<std::string>();
     const auto face = attach::place_of(*model, *attach::feature_of(*model, text(args, "feature"))).face;

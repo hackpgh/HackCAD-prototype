@@ -67,6 +67,8 @@ signals:
     void sourceWanted(const QString &entity);
     void breakWanted(const QStringList &entities);
     void said(const QString &note);
+    /** The menu of a right-click is about to open, and others can add to it: `at` is where in the view, `point` where on the screen. */
+    void menuOpens(QMenu &menu, const QPointF &at, const QPoint &point);
 
 private:
     void preview(const QString &rule);

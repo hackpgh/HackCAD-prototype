@@ -335,7 +335,12 @@ class Translation {
     void signed_distance(bool horizontal) {
         if (refs_.size() == 1 && shape(0) == Shape::point) {
             const auto p = m_.point_of(refs_[0]);
-            equal(horizontal ? p.x : p.y, value_);
+            const auto from = base_of(c_);
+            const std::size_t axis = horizontal ? 0 : 1;
+            if (from[axis] == 0)
+                equal(horizontal ? p.x : p.y, value_);
+            else
+                rule(new GCS::ConstraintDifference(m_.constant(from[axis]), horizontal ? p.x : p.y, value_));
             return;
         }
         auto a = refs_.size() == 1 ? m_.line(refs_[0]).p1 : m_.point_of(c_.refs[0]);
@@ -346,16 +351,27 @@ class Translation {
             rule(new GCS::ConstraintDifference(a.y, b.y, value_));
     }
 
+    /** The place from which a distance of one item counts, which nothing moves. */
+    GCS::Point base() {
+        const auto from = base_of(c_);
+        GCS::Point p;
+        p.x = m_.constant(from[0]);
+        p.y = m_.constant(from[1]);
+        return p;
+    }
+
     void distance() {
-        auto p = m_.point_of(refs_[0]);
-        if (shape(1) == Shape::point) {
-            auto q = m_.point_of(refs_[1]);
+        const bool alone = refs_.size() == 1; // from the origin
+        auto p = alone ? base() : m_.point_of(refs_[0]);
+        const std::size_t other = alone ? 0 : 1;
+        if (shape(other) == Shape::point) {
+            auto q = m_.point_of(refs_[other]);
             if (*value_ == 0)
                 same_point(p, q);
             else
                 rule(new GCS::ConstraintP2PDistance(p, q, value_));
-        } else if (shape(1) == Shape::line) {
-            auto &l = m_.line(refs_[1]);
+        } else if (shape(other) == Shape::line) {
+            auto &l = m_.line(refs_[other]);
             if (*value_ == 0)
                 rule(new GCS::ConstraintPointOnLine(p, l));
             else

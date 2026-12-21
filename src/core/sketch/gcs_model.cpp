@@ -21,7 +21,7 @@ Model::Model(const Sketch &sketch, std::size_t extra) : sketch_(sketch) {
     std::size_t room = extra;
     for (const auto &e : sketch.entities)
         room += e.numbers.size() + (e.kind == Kind::arc ? 4 : 0);
-    room += 6 * sketch.constraints.size();
+    room += 8 * sketch.constraints.size();
     values_.reserve(room);
     offsets_.reserve(sketch.entities.size());
     shapes_.reserve(sketch.entities.size());

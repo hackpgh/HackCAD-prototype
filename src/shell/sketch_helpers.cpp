@@ -7,7 +7,7 @@
 SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &viewport, QObject *parent)
     : QObject(parent), view(viewport), values(project, viewport, viewport.drawsIntoWindow()), field(project, viewport, viewport.drawsIntoWindow()), drawing(project, viewport, values, this),
       pace(project, this), picks(project, pace, viewport, this), marks(rules, viewport, this), corners(project, picks, viewport, this), clash(rules, marks, viewport, this), arrows(rules, picks, marks, viewport, this),
-      constrain(project, rules, picks, viewport, this), sizes(project, rules, marks, picks, field, viewport, this),
+      constrain(project, rules, picks, viewport, this), origin(project, picks, viewport, this), sizes(project, rules, marks, picks, field, viewport, this),
       measuring(project, rules, marks, picks, field, viewport, this), edits(project, viewport, values, this), projecting(project, viewport, this),
       fromPart(project, viewport, this),
       enter(&viewport) {
@@ -16,6 +16,7 @@ SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &vie
         const auto &items = picks.items();
         return (!shape.isEmpty() && shape == picks.hovered()) || std::any_of(items.begin(), items.end(), [&](const SketchItem &item) { return item.entity == shape; });
     });
+    connect(&constrain, &SketchConstrain::menuOpens, &origin, &SketchOrigin::addTo);
     enter.setObjectName(QStringLiteral("finishSketch"));
     enter.setShortcuts({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
     enter.setShortcutContext(Qt::WidgetShortcut); // a button or a field takes it first

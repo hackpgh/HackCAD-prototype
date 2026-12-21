@@ -76,11 +76,14 @@ private:
     struct Pick {
         SketchItem item;
         bool isEdge = false; ///< The edge itself, where it is the side of a slot (R-SKT-030 C3).
+        bool isOrigin = false; ///< The point that the sketch counts from (R-SKT-056 C6); then there is no item.
         bool operator==(const Pick &) const = default;
     };
     SketchSight sight() const;
     std::optional<Pick> pickAt(const QPointF &at, bool withEdge) const;
-    bool isPoint(const SketchItem &item) const;
+    bool isPoint(const Pick &pick) const;
+    std::optional<render::Vec2> spotOf(const Pick &pick) const;
+    bool isOriginAt(const QPointF &at) const;
     QJsonObject ask(const QList<Pick> &picks) const;
     void look();
     void showThere();

@@ -57,7 +57,7 @@ void SketchDimension::setSketch(const std::optional<SketchState> &sketch) {
         return;
     if (isOther)
         return end();
-    const auto isGone = [&](const Pick &pick) { return entityOf(m_sketch->entities, pick.item.entity).isEmpty(); };
+    const auto isGone = [&](const Pick &pick) { return !pick.isOrigin && entityOf(m_sketch->entities, pick.item.entity).isEmpty(); };
     if (std::any_of(m_picks.begin(), m_picks.end(), isGone))
         clear();
     look();
@@ -77,10 +77,10 @@ void SketchDimension::use(bool wanted, const QList<SketchItem> &selected) {
         return;
     m_on = true;
     for (const auto &item : selected) // which were clicked as edges, as no slot was asked about then
-        m_picks << Pick{item, true};
+        m_picks << Pick{.item = item, .isEdge = true};
     if (!m_picks.isEmpty()) {
         look();
-        if (m_offer.isEmpty() && !(m_picks.size() == 1 && isPoint(m_picks[0].item)))
+        if (m_offer.isEmpty() && !(m_picks.size() == 1 && isPoint(m_picks[0])))
             clear(); // they have nothing in common
     }
     m_viewport.modes().set(ViewMode::Select);
@@ -136,8 +136,21 @@ bool SketchDimension::enter() {
     return true;
 }
 
-bool SketchDimension::isPoint(const SketchItem &item) const {
-    return !item.at.isEmpty() || entityOf(m_sketch->entities, item.entity)[QLatin1String("type")] == QLatin1String("point");
+bool SketchDimension::isPoint(const Pick &pick) const {
+    return pick.isOrigin || !pick.item.at.isEmpty() || entityOf(m_sketch->entities, pick.item.entity)[QLatin1String("type")] == QLatin1String("point");
+}
+
+/** Where a pick is, when it is one point; nothing for a whole shape. */
+std::optional<Vec2> SketchDimension::spotOf(const Pick &pick) const {
+    if (pick.isOrigin)
+        return m_sketch->originAt();
+    return pick.item.at.isEmpty() ? std::nullopt : placeOf(m_sketch->entities, pick.item.entity, pick.item.at);
+}
+
+/** Whether a place in the view is on the mark at the origin. */
+bool SketchDimension::isOriginAt(const QPointF &at) const {
+    const auto seen = sight();
+    return seen.under(at) && QLineF(seen.seen(m_sketch->originAt()), at).length() <= scaled(REACH);
 }
 
 bool SketchDimension::isRound() const {
@@ -171,7 +184,7 @@ QString SketchDimension::hint() const {
     if (const auto says = m_offer.value(QLatin1String("says")).toString(); !says.isEmpty())
         return says; // it is there already, or the others give it (R-SKT-049 C1, C5)
     if (m_picks.isEmpty())
-        return m_over && m_offer.isEmpty() && !m_hint.isEmpty() && !isPoint(m_over->item) ? m_hint : tr("Click a line, a circle, or two points · Esc ends the tool");
+        return m_over && m_offer.isEmpty() && !m_hint.isEmpty() && !isPoint(*m_over) ? m_hint : tr("Click a line, a circle, or two points · Esc ends the tool");
     if (m_offer.isEmpty())
         return m_hint;
     QStringList all{tr("%1 %2: click where it should go").arg(name(), m_offer[QLatin1String("said")].toString())};
@@ -180,9 +193,9 @@ QString SketchDimension::hint() const {
     if (isRound())
         all << (m_offer[QLatin1String("type")] == QLatin1String("radius") ? tr("Right-click for the diameter") : tr("Right-click for the radius"));
     if (m_picks.size() == 1 && m_want.isEmpty() && !m_over) {
-        if (kind() == QLatin1String("line") && !isPoint(m_picks[0].item))
+        if (kind() == QLatin1String("line") && !isPoint(m_picks[0]))
             all << tr("A for its angle");
-        if (kind() == QLatin1String("arc") && !isPoint(m_picks[0].item))
+        if (kind() == QLatin1String("arc") && !isPoint(m_picks[0]))
             all << tr("L for the length of the arc");
         all << tr("or click a second shape");
     }
@@ -195,12 +208,14 @@ SketchSight SketchDimension::sight() const {
 
 std::optional<SketchDimension::Pick> SketchDimension::pickAt(const QPointF &at, bool withEdge) const {
     const auto item = m_under.itemAt(at);
+    if (!(item && isPoint({.item = *item})) && isOriginAt(at)) // a point of a shape that is there comes first, and the origin before a curve
+        return Pick{.item = {}, .isOrigin = true};
     if (!item)
         return {};
     bool isEdge = false;
     if (const auto point = withEdge ? sight().under(at) : std::nullopt)
         isEdge = distanceTo(outlineOf(entityOf(m_sketch->entities, item->entity)), *point) <= scaled(EDGE) * sight().pixel(*point);
-    return Pick{*item, isEdge};
+    return Pick{.item = *item, .isEdge = isEdge};
 }
 
 /** Asks the core what these give with the label at the pointer, or where it was placed. */
@@ -210,7 +225,12 @@ QJsonObject SketchDimension::ask(const QList<Pick> &picks) const {
     if (!at)
         return {{QStringLiteral("hint"), tr("The sketch is seen from the side. Turn the view to measure in it")}};
     QJsonArray items;
+    bool isFromOrigin = false;
     for (const auto &pick : picks) {
+        if (pick.isOrigin) {
+            isFromOrigin = true;
+            continue;
+        }
         QJsonObject one{{QStringLiteral("entity"), pick.item.entity}};
         if (!pick.item.at.isEmpty())
             one.insert(QStringLiteral("at"), pick.item.at);
@@ -219,6 +239,8 @@ QJsonObject SketchDimension::ask(const QList<Pick> &picks) const {
         items << one;
     }
     QJsonObject args{{QStringLiteral("feature"), m_sketch->id}, {QStringLiteral("items"), items}, {QStringLiteral("at"), writePoint(*at)}};
+    if (isFromOrigin)
+        args.insert(QStringLiteral("origin"), true);
     if (m_other)
         args.insert(QStringLiteral("other"), true);
     if (!m_want.isEmpty())
@@ -256,7 +278,7 @@ void SketchDimension::look() {
     auto picks = m_picks;
     // With one clicked shape the other one goes with it; on its own points, or after a key said what is wanted, a click is for the place.
     const bool takesMore = m_over && (m_picks.isEmpty() || (m_picks.size() == 1 && m_want.isEmpty() && m_over->item != m_picks[0].item));
-    const bool isOwn = takesMore && !m_picks.isEmpty() && m_over->item.entity == m_picks[0].item.entity && !isPoint(m_picks[0].item);
+    const bool isOwn = takesMore && !m_picks.isEmpty() && m_over->item.entity == m_picks[0].item.entity && !isPoint(m_picks[0]);
     if (takesMore && !isOwn) {
         picks << *m_over;
         use(ask(picks));
@@ -337,7 +359,7 @@ void SketchDimension::act() {
 
 /** Takes a shape, unless it has no size, or nothing in common with the other one (R-SKT-028 C7). */
 void SketchDimension::take(const Pick &pick) {
-    if (m_offer.isEmpty() && (!m_picks.isEmpty() || !isPoint(pick.item)))
+    if (m_offer.isEmpty() && (!m_picks.isEmpty() || !isPoint(pick)))
         return emit said(m_hint);
     m_picks << pick;
     m_over.reset();
@@ -405,7 +427,7 @@ bool SketchDimension::key(QKeyEvent &event) {
     if (m_field.isOpen())
         return m_field.take(event);
     const bool isLine = kind() == QLatin1String("line"), isArc = kind() == QLatin1String("arc");
-    const bool asks = m_picks.size() == 1 && !isPoint(m_picks[0].item) && !event.modifiers() && ((isLine && event.key() == Qt::Key_A) || (isArc && event.key() == Qt::Key_L));
+    const bool asks = m_picks.size() == 1 && !isPoint(m_picks[0]) && !event.modifiers() && ((isLine && event.key() == Qt::Key_A) || (isArc && event.key() == Qt::Key_L));
     if (!asks || event.type() == QEvent::KeyRelease)
         return false;
     event.accept(); // instead of the tools that have these letters
@@ -427,7 +449,7 @@ void SketchDimension::draw(render::View &view, const ViewColours &colours) {
     const auto shapes = [&](const QList<Pick> &picks, const QColor &ink) {
         render::Drawing lines(m_sketch->place);
         for (const auto &pick : picks)
-            if (pick.item.at.isEmpty())
+            if (!pick.isOrigin && pick.item.at.isEmpty())
                 lines.line(outlineOf(entityOf(m_sketch->entities, pick.item.entity)));
         if (!lines.empty())
             view.layers.push_back({.body = lines.body(), .fill = {}, .line = colour(ink), .width = 3.5, .over = true});
@@ -441,7 +463,7 @@ void SketchDimension::draw(render::View &view, const ViewColours &colours) {
         points << *m_over;
     render::Drawing spots(m_sketch->place);
     for (const auto &pick : points)
-        if (const auto at = pick.item.at.isEmpty() ? std::nullopt : placeOf(m_sketch->entities, pick.item.entity, pick.item.at)) {
+        if (const auto at = spotOf(pick)) {
             const double half = scaled(4.0) * seen.pixel(*at);
             spots.fill({{at->x - half, at->y - half}, {at->x + half, at->y - half}, {at->x + half, at->y + half}, {at->x - half, at->y + half}});
         }

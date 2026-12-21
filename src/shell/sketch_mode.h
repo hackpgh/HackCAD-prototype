@@ -71,6 +71,8 @@ public:
     void draw(render::View &view, const ViewColours &colours) override;
     /** What the edges of the view say of the open sketch, as last drawn. */
     const SketchRulers &rulers() const { return m_canvas.rulers(); }
+    /** The mark at the point that the sketch counts from, as the last picture has it. */
+    const SketchOriginMark &originMark() const { return m_canvas.originMark(); }
     /** Lights the region under the pointer. */
     void hover(const std::optional<QPointF> &at) override;
 

@@ -172,6 +172,8 @@ inline sketch::Wish wish(const Sketch &s, Dice &dice) {
         if (sort < 6) { // a new size
             const std::string type(sizes[dice.below(sizes.size())]);
             const double size = type == "angle" ? static_cast<double>(1 + dice.below(17)) * std::numbers::pi / 18 : static_cast<double>(1 + dice.below(200));
+            if (type == "distance" && items.size() == 1)
+                continue; // from the origin (R-SKT-056): newer than these wishes, whose numbers the tests name
             if (!sketch::problem(s, Constraint{"new", type, items, size, {}, true}))
                 return {.type = type, .items = items, .value = size};
             continue;
@@ -179,6 +181,8 @@ inline sketch::Wish wish(const Sketch &s, Dice &dice) {
         auto fitting = sketch::fits(s, items).fitting;
         std::erase(fitting, "construction");
         std::erase(fitting, "lock");
+        if (items.size() == 1)
+            std::erase(fitting, "distance"); // as above
         std::sort(fitting.begin(), fitting.end()); // how near the geometry is to a rule may be rounded differently elsewhere
         if (!fitting.empty())
             return {.type = fitting[dice.below(fitting.size())], .items = items};

@@ -118,6 +118,11 @@ struct Constraint {
      * Without one, whoever draws it finds a place.
      */
     std::optional<std::array<double, 2>> label = {};
+    /**
+     * Of a distance of one item alone and of the locks of Lock position: the place on the plane from which it counts, which is the
+     * sketch's origin when the rule was made. It stays with the rule for life (R-SKT-056 C6). Without one it is the plane's 0,0.
+     */
+    std::optional<std::array<double, 2>> from = {};
 };
 
 /** What a corner of a closed shape is made into (R-SKT-034 C2): Sharp is the same as nothing. */
@@ -166,6 +171,8 @@ struct Sketch {
     std::vector<Corners> corners = {};
     /** The polygons that keep their number of sides. One whose entities are gone is no polygon any more. */
     std::vector<Polygon> polygons = {};
+    /** The point that the member set as the origin, in mm in the plane's axes; without one it is the plane's 0,0 (R-SKT-056). */
+    std::optional<std::array<double, 2>> origin = {};
 
     /** The entity with an ID; null when there is none. */
     const Entity *find(std::string_view id) const;
@@ -173,6 +180,18 @@ struct Sketch {
 
 /** The names of all constraint types. */
 std::vector<std::string_view> rule_types();
+
+/** Where the sketch counts from: its own origin, or the plane's 0,0 (R-SKT-056). */
+std::array<double, 2> origin_of(const Sketch &sketch);
+
+/** Where a rule of one item counts from. */
+std::array<double, 2> base_of(const Constraint &rule);
+
+/** Whether a rule is a distance of one item from the origin: of a point, or of a line across it. */
+bool is_from_origin(const Sketch &sketch, const Constraint &rule);
+
+/** Makes a new rule count from the sketch's origin, when it is one that does. */
+void count_from_origin(const Sketch &sketch, Constraint &rule);
 
 /** What a reference stands for, as the constraint types accept it. */
 enum class Shape { point, line, circle, arc, ellipse, spline };

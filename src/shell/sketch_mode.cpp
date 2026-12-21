@@ -67,6 +67,8 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     });
     connect(&m_helpers->constrain, &SketchConstrain::said, this, &SketchMode::say);
     connect(&m_helpers->sizes, &SketchSizes::said, this, &SketchMode::say);
+    connect(&m_helpers->origin, &SketchOrigin::said, this, &SketchMode::say);
+    m_helpers->origin.setGrid([this](const render::Vec2 &point) { return m_canvas.crossingNear(point); });
     connect(&m_helpers->constrain, &SketchConstrain::constructionWanted, this, &SketchMode::switchConstruction);
     connect(&m_helpers->constrain, &SketchConstrain::breakWanted, &m_helpers->projecting, &SketchProject::breakLinks);
     connect(&m_helpers->constrain, &SketchConstrain::sourceWanted, this, [this](const QString &entity) {
@@ -266,6 +268,7 @@ void SketchMode::share() {
     m_helpers->constrain.setShown(isOpen);
     m_helpers->sizes.setShown(isOpen);
     m_helpers->constrain.setSketch(m_sketch);
+    m_helpers->origin.setSketch(isOpen ? m_sketch : std::nullopt);
     m_helpers->clash.setSketch(m_sketch);
     shareKeys();
     m_canvas.hover(m_helpers->picks.region());

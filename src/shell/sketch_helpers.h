@@ -12,6 +12,7 @@
 #include "sketch_edits.h"
 #include "sketch_from_part.h"
 #include "sketch_marks.h"
+#include "sketch_origin.h"
 #include "sketch_pace.h"
 #include "sketch_picks.h"
 #include "sketch_project.h"
@@ -55,6 +56,7 @@ public:
     SketchClash clash; ///< The card about a rule that fights others.
     SketchArrows arrows;
     SketchConstrain constrain;
+    SketchOrigin origin; ///< The ways to the point that the sketch counts from.
     SketchSizes sizes; ///< The menu of a size, and where else its value is used.
     SketchDimension measuring;
     SketchEdits edits;

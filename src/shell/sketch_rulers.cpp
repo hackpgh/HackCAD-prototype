@@ -50,14 +50,6 @@ render::Vec2 sizeOf(const QString &text, double scale, bool isName) {
     return {std::ceil(metrics.horizontalAdvance(text) + 2 * PAD * scale), std::ceil(metrics.height())};
 }
 
-/** How the sketch calls its x (0) or y (1): as the project calls the line of its origin that it is, where the two are the same. */
-QString nameOf(const render::Plane &place, std::size_t axis) {
-    const auto line = axesOf(place)[axis];
-    const std::array<double, 3> along{line.along.x, line.along.y, line.along.z};
-    const bool isProject = length(line.through) <= SAME && along[line.colour] > 1 - SAME;
-    return QString(QLatin1String(isProject ? "XYZ" : "xy")[qsizetype(isProject ? line.colour : axis)]);
-}
-
 /** A length as a dimension has it, with a real minus. */
 QString written(const Project::Length &length) {
     auto text = length.text;
@@ -73,6 +65,13 @@ std::shared_ptr<const render::Image> tick(double width, double height, const QCo
 }
 
 } // namespace
+
+QString axisName(const render::Plane &place, std::size_t axis) {
+    const auto line = axesOf(place)[axis];
+    const std::array<double, 3> along{line.along.x, line.along.y, line.along.z};
+    const bool isProject = length(line.through) <= SAME && along[line.colour] > 1 - SAME;
+    return QString(QLatin1String(isProject ? "XYZ" : "xy")[qsizetype(isProject ? line.colour : axis)]);
+}
 
 /** Along an edge from its left or upper end. */
 struct SketchRulers::Edge {
@@ -103,7 +102,7 @@ void SketchRulers::draw(render::View &view, const ViewColours &colours, const Pr
         m_ticks[1] = tick(scale, TICK * scale, look.ink);
     }
 
-    const QString names[]{nameOf(place, level), nameOf(place, 1 - level)};
+    const QString names[]{axisName(place, level), axisName(place, 1 - level)};
     const auto across = sizeOf(names[0], scale, true), upward = sizeOf(names[1], scale, true);
     const double edge = std::ceil((TICK + GAP) * scale), gap = std::ceil(GAP * scale);
     const double top = view.size.height - edge - across.y; // of the labels at the bottom

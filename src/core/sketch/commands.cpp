@@ -154,6 +154,22 @@ Outcome lock_position(const Model &before, const json::Value &args) {
     });
 }
 
+/** Sets the point that the sketch counts from, or puts it back to the plane's 0,0. Nothing drawn and no rule changes (R-SKT-056). */
+Outcome set_origin(const Model &before, const json::Value &args) {
+    return with_work(before, args, [&](const Worked &work, const sketch::Sketch &was, Kept &) -> Changed {
+        const auto *x = work.args.member("x"), *y = work.args.member("y");
+        if (!x != !y)
+            return Refusal{"`args` needs both `x` and `y`, or neither"};
+        auto changed = was;
+        changed.origin.reset();
+        if (x)
+            changed.origin = {*x->as<double>(), *y->as<double>()};
+        if (changed.origin == was.origin)
+            return Refusal{"The origin is there already"};
+        return changed;
+    });
+}
+
 /** Takes rules out. */
 Outcome remove_rules(const Model &before, const json::Value &args) {
     return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
@@ -182,7 +198,7 @@ Outcome hide_rules(const Model &before, const json::Value &args) {
 
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
     auto changed = feature;
-    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons"})
+    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons", "origin"})
         changed.params.erase(only_sometimes);
     for (auto &[name, value] : sketch::to_json(drawing))
         changed.params.insert_or_assign(name, std::move(value));
@@ -278,6 +294,7 @@ std::vector<Command> commands() {
             {"restate_rule", &restate_rule},
             {"set_construction", &set_construction},
             {"set_corners", &set_corners},
+            {"set_origin", &set_origin},
             {"set_polygon_sides", &set_polygon_sides}};
 }
 

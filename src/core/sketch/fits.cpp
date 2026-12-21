@@ -265,6 +265,7 @@ Asked asked_for(const Sketch &sketch, const Wish &wish) {
         rule = {{}, wish.type, wish.items, 1.0, {}, true};
         rule.turned = wish.turned;
         rule.label = wish.label;
+        count_from_origin(sketch, rule);
         if (problem(sketch, rule)) // no dimension either, or not of these items
             return out;
         out.was = measured(sketch, rule);

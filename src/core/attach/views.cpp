@@ -36,7 +36,7 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
                         {"place", to_json(place.face.plane)},
                         {"width", {place.face.width}},
                         {"height", {place.face.height}}};
-    for (const char *name : {"entities", "constraints", "attachment", "onto"})
+    for (const char *name : {"entities", "constraints", "attachment", "onto", "origin"})
         if (const auto found = feature->params.find(name); found != feature->params.end())
             result.emplace(name, found->second);
     // The face it lies on as people call it, such as "Side 2" (R-SKT-047 C6).

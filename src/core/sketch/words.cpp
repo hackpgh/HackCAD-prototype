@@ -4,6 +4,7 @@
 #include "core/sketch/outlines.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <functional>
@@ -51,19 +52,25 @@ std::vector<Ref> in_order(const Constraint &rule, const Sketch &sketch) {
     return refs;
 }
 
+/** What the templates of rules that count from a place end in: the origin, the plane's 0,0, or where the origin was (R-SKT-056 C6). */
+std::string place_of(const Sketch &sketch, const std::array<double, 2> &base) {
+    return base == origin_of(sketch) ? ".origin" : base == std::array{0.0, 0.0} ? ".plane" : ".before";
+}
+
 /** Which template says it. */
 std::string template_of(const Constraint &rule, const Sketch &sketch, const std::vector<Ref> &refs) {
     if (rule.type == "coincident") {
         const bool ends = std::all_of(refs.begin(), refs.end(), [](const Ref &ref) { return ref.spot == Spot::start || ref.spot == Spot::end; });
         return ends ? "coincident.ends" : "coincident";
     }
-    if (rule.type == "lock" && rule.locked == std::vector<double>{0, 0} && shape_of(sketch, refs[0]) == Shape::point)
-        return "lock.origin";
+    if (rule.type == "lock" && shape_of(sketch, refs[0]) == Shape::point)
+        if (const auto place = place_of(sketch, {rule.locked[0], rule.locked[1]}); place != ".before")
+            return "lock" + place;
     const bool one = refs.size() == 1;
     if (rule.type == "angle" && one)
         return "angle.one";
-    if ((rule.type == "horizontal_distance" || rule.type == "vertical_distance") && one && shape_of(sketch, refs[0]) == Shape::point)
-        return rule.type + ".origin";
+    if (is_from_origin(sketch, rule))
+        return rule.type + place_of(sketch, base_of(rule));
     if (rule.type == "horizontal" || rule.type == "vertical" || rule.type == "horizontal_distance" || rule.type == "vertical_distance")
         return rule.type + (one ? "" : ".points");
     return rule.type;
@@ -213,15 +220,23 @@ const Words &english() {
         {"on", "{A} is on {b}"},
         {"lock", "{A} is locked in place"},
         {"lock.origin", "{A} is locked to the origin"},
+        {"lock.plane", "{A} is locked to the plane's 0,0"},
 
         {"length", "{A} is {size} long"},
         {"horizontal_distance", "{A} is {size} wide"},
         {"horizontal_distance.points", "{A} and {b} are {size} apart sideways"},
         {"horizontal_distance.origin", "{A} is {size} from the origin sideways"},
+        {"horizontal_distance.plane", "{A} is {size} from the plane's 0,0 sideways"},
+        {"horizontal_distance.before", "{A} is {size} from where the origin was sideways"},
         {"vertical_distance", "{A} is {size} high"},
         {"vertical_distance.origin", "{A} is {size} from the origin in height"},
+        {"vertical_distance.plane", "{A} is {size} from the plane's 0,0 in height"},
+        {"vertical_distance.before", "{A} is {size} from where the origin was in height"},
         {"vertical_distance.points", "{A} and {b} are {size} apart in height"},
         {"distance", "{A} and {b} are {size} apart"},
+        {"distance.origin", "{A} is {size} from the origin"},
+        {"distance.plane", "{A} is {size} from the plane's 0,0"},
+        {"distance.before", "{A} is {size} from where the origin was"},
         {"radius", "{A} has a radius of {size}"},
         {"diameter", "{A} has a diameter of {size}"},
         {"angle", "{A} and {b} are at {size}"},
@@ -277,13 +292,16 @@ const Words &english() {
         {"free.many", "{n} things free: {a}"},
         {"defined", "Fully defined"},
         {"disagree", "Two rules disagree"},
-        {"lock.position", "{A} is locked to the origin"},
+        {"lock.position.origin", "{A} is locked to the origin"},
+        {"lock.position.plane", "{A} is locked to the plane's 0,0"},
+        {"lock.position.before", "{A} is locked to where the origin was"},
         {"lock.position.to", "{A} is locked to {b}"},
         {"in_place", "Already in place"},
         {"already.all", "Everything is held in place already"},
         {"gone", "The drawing has changed, so this can't be done any longer"},
         {"dimension.first", "Click a line, a circle, or two points"},
         {"dimension.second", "Click another point, a line or a circle to measure the distance to it"},
+        {"dimension.origin", "Click a point, a line or a circle to measure the distance from the origin"},
         {"dimension.none", "These have no size that can be shown. Click a line, a circle, or two points"},
         {"dimension.there", "{A} already has a size, {size}. Click to change it"},
         {"dimension.there.two", "{A} and {b} already have a size, {size}. Click to change it"},
@@ -376,12 +394,16 @@ namespace {
 /** The sentence of the rules of one Lock position: they say together what they are for. */
 std::string position_text(const std::string &position, const Sketch &sketch, const Names &names, const Words &words, Place place) {
     Values values{{"a", fill(words, "position", {})}};
+    auto base = origin_of(sketch);
     for (const auto &rule : sketch.constraints)
-        if (rule.position == position)
+        if (rule.position == position) {
+            if (rule.type == "lock" || is_from_origin(sketch, rule))
+                base = base_of(rule);
             for (const auto &ref : rule.refs)
                 if (const auto *entity = sketch.find(ref.entity); entity && entity->reference)
                     values["b"] = names.of(ref.entity);
-    return fill(words, values.count("b") ? "lock.position.to" : "lock.position", values, place);
+        }
+    return fill(words, "lock.position" + (values.count("b") ? ".to" : place_of(sketch, base)), values, place);
 }
 
 } // namespace

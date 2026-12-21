@@ -213,6 +213,8 @@ class Chooser {
             if (!shape || *shape == Shape::spline)
                 return say("dimension.none");
         }
+        if (pointing_.origin)
+            return pointing_.picks.empty() ? say("dimension.origin") : pointing_.picks.size() == 1 ? from_origin(pointing_.picks[0]) : say("dimension.none");
         if (pointing_.picks.empty())
             return say("dimension.first");
         if (pointing_.picks.size() == 1)
@@ -256,13 +258,24 @@ class Chooser {
         say("dimension.none");
     }
 
-    /** What a pick means beside another one: the centre of something round, or the centre line of a slot. */
-    Item meant(const Picked &pick, const Picked &beside) const {
+    /** From the sketch's origin to a point, a centre or a line (R-SKT-056 C6). */
+    void from_origin(const Picked &pick) {
+        const auto item = meant(pick);
+        Sketch with = sketch_;
+        const auto refs = with_middles(with, {item});
+        if (!refs)
+            return say("dimension.none");
+        const auto to = position(with, (*refs)[0]);
+        take(to ? straight_type(vec(origin_of(sketch_)), vec(*to), pointing_.at, "distance") : "distance", {item});
+    }
+
+    /** What a pick means beside another one, or beside the origin: the centre of something round, or the centre line of a slot. */
+    Item meant(const Picked &pick, const std::optional<Picked> &beside = {}) const {
         const auto is = shape(pick.item);
         if (is == Shape::point)
             return {pick.item};
         if (!pick.edge && (is == Shape::line || is == Shape::arc))
-            if (const auto slot = slot_of(sketch_, pick.item.entity, pointing_.face); slot && !is_part(*slot, beside.item.entity) && fits(*slot, beside.item))
+            if (const auto slot = slot_of(sketch_, pick.item.entity, pointing_.face); slot && (!beside || (!is_part(*slot, beside->item.entity) && fits(*slot, beside->item))))
                 return {{slot->sides[0]}, true};
         return is == Shape::line ? Item{pick.item} : Item{{pick.item.entity, Spot::center}};
     }
@@ -359,8 +372,9 @@ std::optional<Measure> measure_of(const Sketch &sketch, const Constraint &rule) 
         const std::size_t point = is_point(0) ? 0 : 1;
         to = at(both ? 1 : point);
         from = both ? at(0) : foot(entity(1 - point), to);
-    } else if (is_point(0)) {
-        to = at(0);
+    } else if (is_from_origin(sketch, rule)) {
+        from = vec(base_of(rule));
+        to = is_point(0) ? at(0) : foot(entity(0), from);
     } else {
         from = start_of(entity(0));
         to = end_of(entity(0));
@@ -422,7 +436,7 @@ const Constraint *sized_already(const Sketch &sketch, const Constraint &rule) {
     const auto items = on(rule);
     const auto found = std::find_if(sketch.constraints.begin(), sketch.constraints.end(), [&](const Constraint &one) {
         const bool isKind = one.type == rule.type || (round(one.type) && round(rule.type));
-        return one.value && isKind && on(one) == items;
+        return one.value && isKind && on(one) == items && base_of(one) == base_of(rule);
     });
     return found == sketch.constraints.end() ? nullptr : &*found;
 }
@@ -442,6 +456,7 @@ std::variant<Offer, std::string> offered(const Sketch &sketch, const Pointing &p
         if (out.items[i].centre)
             out.middles.push_back((*refs)[i].entity);
     out.rule = {{}, chosen.type, *refs, 1.0, {}, true};
+    count_from_origin(sketch, out.rule);
     if (chosen.type == "angle" && refs->size() == 2) {
         out.turns = angles(out.sketch, (*refs)[0], (*refs)[1]);
         if (out.turns.empty())

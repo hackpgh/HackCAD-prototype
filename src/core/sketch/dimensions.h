@@ -61,6 +61,7 @@ struct Pointing {
     Vec at;                ///< Where the pointer is.
     bool other = false;    ///< The radius of a circle, or the diameter of an arc (R-SKT-028 C4).
     std::string want = {}; ///< `angle` or `arc_length` when that was asked for (R-SKT-028 C3).
+    bool origin = false;   ///< The sketch's origin is one of the picks (R-SKT-056 C6).
     Vec face = {};         ///< The width and height of the face that it lies on; 0 without one.
 };
 

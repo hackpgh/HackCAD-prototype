@@ -64,7 +64,11 @@ std::optional<std::pair<Vec, Vec>> span(const Sketch &sketch, const Constraint &
             ends = {middle(other) + unit(point - middle(other)) * other.numbers[2], point};
         }
     } else if (is_point(0)) {
-        ends = {Vec{}, at(sketch, refs[0])};
+        ends = {vec(base_of(rule)), at(sketch, refs[0])};
+    } else if (rule.type == "distance") { // a line and the origin
+        const auto &line = *sketch.find(refs[0].entity);
+        const auto from = vec(base_of(rule)), along = unit(end_of(line) - start_of(line));
+        ends = {from, start_of(line) + along * dot(from - start_of(line), along)};
     } else {
         const auto &line = *sketch.find(refs[0].entity);
         ends = {start_of(line), end_of(line)};

@@ -143,6 +143,7 @@ bool SketchConstrain::release(const QMouseEvent &event) {
                                     [this, ids] { emit breakWanted(ids); });
         end->setObjectName(QStringLiteral("breakLink"));
     }
+    emit menuOpens(*menu, event.position(), point);
     menu->popup(point);
     return true;
 }

@@ -8,6 +8,7 @@
 #include "project.h"
 #include "renderer.h"
 #include "sketch_axes.h"
+#include "sketch_origin_mark.h"
 #include "sketch_rulers.h"
 #include "sketch_rules.h"
 
@@ -30,6 +31,11 @@ struct SketchState {
     QString id, name, part;
     bool lostFace = false; ///< Then the place is the last one that is known.
     render::Plane place;
+    std::optional<render::Vec2> origin; ///< Where the member has set the point that the sketch counts from (R-SKT-056); else it is 0,0.
+    /** The point that the sketch counts from, in the axes of its plane, as everything here is. */
+    render::Vec2 originAt() const { return origin.value_or(render::Vec2{}); }
+    /** The plane with that point as its origin, for what counts from there: the grid and the axes. */
+    render::Plane counted() const { return {place.at(originAt()), place.x, place.normal}; }
     double width = 0, height = 0; ///< Of the face, along x and across; 0 on a plane.
     QJsonArray entities, constraints, crossings;
     QJsonArray dimensions; ///< Where each size measures, for dimension_lines.h.
@@ -100,6 +106,10 @@ public:
     void draw(render::View &view, const ViewColours &colours, const Project &project, bool dimmed = false);
     /** What the edges of the view say, SCR-SKETCH-01.E17. */
     const SketchRulers &rulers() const { return m_rulers; }
+    /** The mark at the origin, SCR-SKETCH-01.E18. */
+    const SketchOriginMark &originMark() const { return m_mark; }
+    /** The crossing of the grid, as it was drawn last, that is nearest to a point of the sketch. */
+    render::Vec2 crossingNear(const render::Vec2 &point) const;
 
 private:
     void drawGrid(render::View &view, const ViewColours &colours, render::GridSteps steps);
@@ -108,10 +118,11 @@ private:
 
     std::optional<SketchState> m_sketch;
     std::optional<render::Plane> m_offer;
-    std::shared_ptr<const render::Body> m_grid, m_origin, m_fills, m_outline, m_crossings, m_offered;
+    std::shared_ptr<const render::Body> m_grid, m_fills, m_outline, m_crossings, m_offered;
     std::function<ShapeState(const QString &)> m_stateOf = [](const QString &) { return ShapeState::Free; };
     SketchAxes m_axes;
     SketchRulers m_rulers;
+    SketchOriginMark m_mark;
     /** Lines of one state, or the handles of one. */
     struct Shapes {
         ShapeState state;
@@ -120,7 +131,7 @@ private:
         std::shared_ptr<const render::Body> body;
     };
     std::vector<Shapes> m_shapes;
-    double m_step = 0, m_originPixel = 0, m_shapesPixel = 0, m_crossingPixel = 0, m_offerPixel = 0;
+    double m_step = 0, m_shapesPixel = 0, m_crossingPixel = 0, m_offerPixel = 0;
     render::Vec2 m_middle;
     int m_lines = 0;
 };

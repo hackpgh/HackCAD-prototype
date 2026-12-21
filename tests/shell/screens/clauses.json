@@ -159,6 +159,16 @@
     },
     "not_in_mockup": []
   },
+  "DLG-SKETCH-06": {
+    "title": "Sketch origin",
+    "clauses": {
+      "E1": "X field | the origin's x in the sketch's own axes, in the project's units | the letter of the axis stands left of it, the same as at the end of the bottom ruler (SCR-SKETCH-01.E17); a number, a parameter or a formula as SCR-PARAM-02 takes it, with what a formula comes to below the field; shows the plane's 0,0 as 0 until an origin is set",
+      "E2": "Y field | the origin's y in the sketch's own axes, in the project's units | below E1 and as E1; its letter is that at the top of the left ruler, so Z on the Front plane, and Y and Z on the Right plane, and x and y on a face or a plane beside the project's origin",
+      "E3": "Reset button | fixed label | at the left; puts the origin back at the plane's 0,0 and closes the dialog; disabled while no origin is set",
+      "E4": "Done button | fixed label | at the right, the default button; keeps the origin as typed and closes the dialog"
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-01": {
     "title": "Model workspace",
     "clauses": {
@@ -496,7 +506,7 @@
       "E14": "Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: \"14 marks hidden at this zoom\"; tooltip \"Zoom in to see them, or select a shape to see its marks\"; where the hint bar has no room for the words it says \"14 hidden\" and the tooltip starts with the words, so it never takes the room of E6",
       "E16": "Typing hint | how to use E4 | one line in the small font, the last line of E4 under its fields and the reason line: \"Type a value · Tab for the next · Enter to place\"; shown whenever E4 shows, until the member has placed three shapes with a typed value, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always",
       "E17": "Rulers | the coordinate of the grid lines | small labels, along the bottom edge of the canvas for the vertical grid lines and along the left edge for the horizontal ones, in the project's units and measured from the sketch's origin (E18), each at its line with a short tick; the sketch's axes are named at the ends, such as X at the right end of the bottom ruler and Y at the top of the left ruler, or X and Z on the Front plane and Y and Z on the Right plane; the names are bold, a capital only where the axis is the project's own line; no unit is written, each text lies on a plate of the canvas colour, and the label of the origin moves in from the end of an edge so that zero is always found; they follow zoom and pan, are drawn over the grid and under the shapes, never take a click, and are away while the view does not look straight at the sketch",
-      "E18": "Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O beside it; right-click it for I21 and I22",
+      "E18": "Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O, bold, at its lower right, clear of the rule badge that a rectangle's corner has at its lower left; right-click it for I21 and I22; with Dimension on, a click takes it as the second point, or as the first (a point of a shape at the same place comes first)",
       "E19": "Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open"
     },
     "not_in_mockup": []

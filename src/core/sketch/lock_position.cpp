@@ -37,6 +37,9 @@ Constraint distance(const Sketch &sketch, bool sideways, const std::optional<Ref
     if (from) {
         rule.refs = {*from, to};
         rule.value = *rule.value - position(sketch, *from).value()[axis];
+    } else {
+        rule.value = *rule.value - origin_of(sketch)[axis];
+        rule.from = sketch.origin;
     }
     return rule;
 }
@@ -78,8 +81,11 @@ std::optional<Constraint> next_rule(const Sketch &sketch, const Figure &figure, 
     for (const auto &way : ways)
         if (way.kind == Freedom::Kind::move)
             moves.push_back(&way);
-    if (moves.size() == 2 && !from)
-        return lock(sketch, {}, figure.anchor);
+    if (moves.size() == 2 && !from) {
+        auto rule = lock(sketch, {}, figure.anchor);
+        rule.from = sketch.origin;
+        return rule;
+    }
     if (!moves.empty())
         return distance(sketch, std::abs(moves[0]->x) >= std::abs(moves[0]->y), from, figure.anchor);
     return ways.empty() ? std::nullopt : heading(sketch, figure);

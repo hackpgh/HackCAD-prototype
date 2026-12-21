@@ -132,7 +132,7 @@ const std::vector<Type> &types() {
         {"length", "a line", {"L"}, Value::positive},
         {"horizontal_distance", "one or two points, or a line", {"P", "PP", "L"}, Value::any},
         {"vertical_distance", "one or two points, or a line", {"P", "PP", "L"}, Value::any},
-        {"distance", "two points, or a point and a line, circle or arc", {"PP", "LP", "CP", "AP"}, Value::non_negative},
+        {"distance", "one or two points, a line, or a point and a line, circle or arc", {"P", "L", "PP", "LP", "CP", "AP"}, Value::non_negative},
         {"radius", "a circle or arc", {"C", "A"}, Value::positive},
         {"diameter", "a circle or arc", {"C", "A"}, Value::positive},
         {"angle", "one or two lines, two points or an ellipse", {"LL", "L", "PP", "E"}, Value::any},
@@ -210,6 +210,21 @@ std::vector<std::string_view> rule_types() {
     for (const auto &type : types())
         names.push_back(type.name);
     return names;
+}
+
+std::array<double, 2> origin_of(const Sketch &sketch) { return sketch.origin.value_or(std::array{0.0, 0.0}); }
+
+std::array<double, 2> base_of(const Constraint &rule) { return rule.from.value_or(std::array{0.0, 0.0}); }
+
+bool is_from_origin(const Sketch &sketch, const Constraint &rule) {
+    if (rule.refs.size() != 1)
+        return false;
+    return rule.type == "distance" || ((rule.type == "horizontal_distance" || rule.type == "vertical_distance") && shape_of(sketch, rule.refs[0]) == Shape::point);
+}
+
+void count_from_origin(const Sketch &sketch, Constraint &rule) {
+    if (is_from_origin(sketch, rule))
+        rule.from = sketch.origin;
 }
 
 std::string new_entity(Sketch &sketch, Kind kind) {
@@ -379,6 +394,8 @@ std::optional<std::string> problem(const Sketch &sketch, const Constraint &c) {
         return c.type + ": has no line to turn round";
     if (c.label && (!c.value || !std::isfinite((*c.label)[0]) || !std::isfinite((*c.label)[1])))
         return c.type + ": has no such label";
+    if (c.from && (!std::isfinite((*c.from)[0]) || !std::isfinite((*c.from)[1]) || (c.type != "lock" && !is_from_origin(sketch, c))))
+        return c.type + ": does not count from a place";
     if (c.type == "tangent" && c.driving)
         for (const std::size_t k : {0U, 1U})
             if (const auto &e = *sketch.find(c.refs[k].entity); e.kind == Kind::spline)
@@ -409,6 +426,8 @@ std::optional<std::string> problem(const Sketch &sketch) {
         if (auto found = problem(sketch, c))
             return found;
     }
+    if (sketch.origin && (!std::isfinite((*sketch.origin)[0]) || !std::isfinite((*sketch.origin)[1])))
+        return std::string("the origin: a number is not finite");
     return {};
 }
 

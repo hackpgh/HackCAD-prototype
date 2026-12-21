@@ -1,5 +1,5 @@
 // The changes of the module sketch in the random walk: shapes, edits, rules and their labels, in turn on a sketch that chance picks,
-// and changes of rules and of circles at steps of their own.
+// and changes of rules, of circles and of the origin at steps of their own.
 #pragma once
 
 #include "core/json.h"
@@ -100,6 +100,11 @@ inline std::string change_of_sketch(const core::Feature &sketch, std::size_t cho
     }
 }
 
+// Sets the origin of the sketch, or puts it back.
+inline std::string change_of_origin(const core::Feature &sketch) {
+    return commands::make("set_origin", R"({"feature":")" + sketch.id + (sketch.params.count("origin") ? "\"}" : R"(","x":12,"y":7})"));
+}
+
 // The changes of the last sketch of the document, if there is one, at the steps `when` picks.
 template <typename When, typename Change>
 std::optional<std::string> of_sketches(const Step &step, When when, Change change) {
@@ -119,7 +124,7 @@ inline Walk sketch() {
     walk.own["sketch"] = [turn](const Step &step, const Part &part, const core::Feature &feature) -> std::optional<std::string> {
         return change_of_sketch(feature, (*turn)++ % 8, part.length, step.below(2) == 0, top_of_a_body(step.model));
     };
-    // What chance could leave out comes now and then whatever it says: changes of rules, and of circles.
+    // What chance could leave out comes now and then whatever it says: changes of rules, of circles and of the origin.
     walk.scheduled = {
         [](const Step &step) {
             return of_sketches(step, [](std::size_t number) { return number % 25 == 10; },
@@ -137,6 +142,7 @@ inline Walk sketch() {
             return of_sketches(step, [](std::size_t number) { return number % 25 == 23; },
                                [&](const core::Feature &feature) { return change_of_polygon(feature, step.number / 25); });
         },
+        [](const Step &step) { return of_sketches(step, [](std::size_t number) { return number % 25 == 1; }, change_of_origin); },
     };
     return walk;
 }

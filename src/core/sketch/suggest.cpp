@@ -79,7 +79,7 @@ std::optional<Target> target(const Sketch &sketch, Vec point, double reach) {
             take("coincident", ref, vec(*position(sketch, ref)));
     if (best)
         return best;
-    take("lock", {}, {0, 0});
+    take("lock", {}, vec(origin_of(sketch)));
     if (best)
         return best;
     for (const auto &entity : sketch.entities)

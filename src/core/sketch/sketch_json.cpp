@@ -115,6 +115,8 @@ json::Object to_json(const Constraint &c) {
         o["turned"] = {double(c.turned)};
     if (c.label)
         o["label"] = number_list({(*c.label)[0], (*c.label)[1]});
+    if (c.from)
+        o["from"] = number_list({(*c.from)[0], (*c.from)[1]});
     return o;
 }
 
@@ -281,6 +283,12 @@ std::variant<Constraint, std::string> constraint_from(const json::Object &o, con
             return r.error;
         c.label = {at[0], at[1]};
     }
+    if (r.get("from")) {
+        std::vector<double> at;
+        if (!r.pair("from", at))
+            return r.error;
+        c.from = {at[0], at[1]};
+    }
     if (const auto *locked = r.get("locked")) {
         if (!locked->as<json::Array>())
             return "`" + where + ".locked` must be a list of numbers";
@@ -417,6 +425,8 @@ json::Object to_json(const Sketch &sketch) {
         out.emplace("corners", corners_json(sketch.corners));
     if (!sketch.polygons.empty())
         out.emplace("polygons", polygons_json(sketch.polygons));
+    if (sketch.origin)
+        out.emplace("origin", number_list({(*sketch.origin)[0], (*sketch.origin)[1]}));
     return out;
 }
 
@@ -461,6 +471,12 @@ std::variant<Sketch, std::string> from_json(const json::Object &params) {
     sketch.corners = corners_from(corners == params.end() ? nullptr : &corners->second);
     const auto polygons = params.find("polygons");
     sketch.polygons = polygons_from(polygons == params.end() ? nullptr : &polygons->second);
+    if (Reader r{params, "sketch", {}}; r.get("origin")) {
+        std::vector<double> at;
+        if (!r.pair("origin", at))
+            return r.error;
+        sketch.origin = {at[0], at[1]};
+    }
     return sketch;
 }
 

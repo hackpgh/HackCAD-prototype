@@ -16,7 +16,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/print.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
-    core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
+    core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp core/sketch_origin_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
     core/sketch_commands_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
     core/units_test.cpp core/zip_test.cpp)
@@ -309,6 +309,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_sketch_rulers_test)
     add_test(NAME shell.viewport_sketch_rulers_test_at_200_percent COMMAND viewport_sketch_rulers_test valuesOnEachPlane spacingAtEveryZoom underTheShapes)
     hackcad_set_shell_environment(shell.viewport_sketch_rulers_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_sketch_origin_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dialogs.h shell/dimension_fixture.h shell/plane_sketch_fixture.h shell/waiting.h shell/viewport_sketch_origin_test.cpp)
+    target_include_directories(viewport_sketch_origin_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_sketch_origin_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_sketch_origin_test)
+    add_test(NAME shell.viewport_sketch_origin_test_at_200_percent COMMAND viewport_sketch_origin_test fromTheMenu typed theMark whatCountsFromIt aDimensionToIt)
+    hackcad_set_shell_environment(shell.viewport_sketch_origin_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_freedom_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_freedom_test.cpp)
     target_link_libraries(viewport_freedom_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_freedom_test)
@@ -443,6 +449,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_rule_hover_test shell.viewport_rule_hover_test_at_200_percent
         shell.viewport_sketch_axes_test shell.viewport_sketch_axes_test_at_200_percent
         shell.viewport_sketch_rulers_test shell.viewport_sketch_rulers_test_at_200_percent
+        shell.viewport_sketch_origin_test shell.viewport_sketch_origin_test_at_200_percent
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_polygon_test shell.viewport_family_test
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent shell.viewport_grid_test shell.viewport_grid_test_at_200_percent

@@ -20,7 +20,6 @@
 namespace {
 
 constexpr double DISTANCE = 20;  ///< At least between two lines of the grid, in units of the desktop at 100 %.
-constexpr double ORIGIN = 5;     ///< The radius of the circle around the origin, likewise.
 constexpr double DASH = 7;       ///< The dashes of a construction line, likewise.
 constexpr double HANDLE = 8;     ///< Across a handle, likewise.
 constexpr double CROSSING = 10;  ///< The radius of the circle around a crossing, likewise.
@@ -62,6 +61,8 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
     sketch.part = json[QLatin1String("part")].toString();
     sketch.lostFace = json[QLatin1String("status")].toString() == QLatin1String("face lost");
     sketch.place = readPlane(json[QLatin1String("place")].toObject());
+    if (json.contains(QLatin1String("origin")))
+        sketch.origin = readPoint(json[QLatin1String("origin")]);
     sketch.width = json[QLatin1String("width")].toDouble();
     sketch.height = json[QLatin1String("height")].toDouble();
     sketch.entities = json[QLatin1String("entities")].toArray();
@@ -216,7 +217,6 @@ void SketchCanvas::show(std::optional<SketchState> sketch) {
     m_outline.reset();
     m_crossings.reset();
     m_grid.reset();
-    m_origin.reset();
     if (!m_sketch)
         m_rulers = {};
 }
@@ -251,19 +251,10 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, const Pr
             fill.alpha = dimmed ? 0.16F * DIMMED : 0.16F;
             view.layers.push_back({.body = m_fills, .fill = fill, .line = {}, .width = 0, .over = true});
         }
-        m_axes.draw(view, colours, m_sketch->place);
-        m_rulers.draw(view, colours, project, m_sketch->place, m_step);
+        m_axes.draw(view, colours, m_sketch->counted());
+        m_rulers.draw(view, colours, project, m_sketch->place, m_step, m_sketch->originAt());
         const double pixel = view.camera.pixel(m_sketch->place.origin, view.size) * view.scale;
-        if (!m_origin || pixel != m_originPixel) {
-            m_originPixel = pixel;
-            const double radius = ORIGIN * pixel, arm = 2 * radius;
-            render::Drawing origin(m_sketch->place);
-            origin.arc({}, {radius, 0}, radius, 0, 2 * std::numbers::pi);
-            origin.line({{-arm, 0}, {arm, 0}});
-            origin.line({{0, -arm}, {0, arm}});
-            m_origin = origin.body();
-        }
-        view.layers.push_back({.body = m_origin, .fill = {}, .line = colour(colours.planeEdge), .width = 1.25, .over = true});
+        m_mark.draw(view, colours, m_sketch->place, m_sketch->origin);
         drawShapes(view, colours, pixel, dimmed);
         if (m_outline)
             view.layers.push_back({.body = m_outline, .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
@@ -285,6 +276,13 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, const Pr
         fill.alpha = 0.45;
         view.layers.push_back({.body = m_offered, .fill = fill, .line = colour(colours.hoverEdge), .width = 2, .over = true});
     }
+}
+
+render::Vec2 SketchCanvas::crossingNear(const render::Vec2 &point) const {
+    if (!m_sketch || m_step <= 0)
+        return point;
+    const auto from = m_sketch->originAt();
+    return {from.x + std::round((point.x - from.x) / m_step) * m_step, from.y + std::round((point.y - from.y) / m_step) * m_step};
 }
 
 /** Adds the shapes by how they are held, R-SKT-016, and the handles over them. */
@@ -347,7 +345,7 @@ void SketchCanvas::drawCrossings(render::View &view, double pixel) {
 
 /** Adds the lines that the view can show, as far apart as the zoom asks for. */
 void SketchCanvas::drawGrid(render::View &view, const ViewColours &colours, render::GridSteps steps) {
-    const auto &place = m_sketch->place;
+    const auto place = m_sketch->counted();
     const render::Vec2 middle{view.size.width / 2, view.size.height / 2};
     auto seen = place.origin; // when the view looks along the plane
     if (std::abs(dot(view.camera.back(), place.normal)) > 0.2)

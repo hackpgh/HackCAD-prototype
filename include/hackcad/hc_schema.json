@@ -83,6 +83,7 @@
         { "$ref": "#/$defs/command:set_condition" },
         { "$ref": "#/$defs/command:set_construction" },
         { "$ref": "#/$defs/command:set_corners" },
+        { "$ref": "#/$defs/command:set_origin" },
         { "$ref": "#/$defs/command:set_polygon_sides" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
@@ -1269,6 +1270,23 @@
         }
       }
     },
+    "command:set_origin": {
+      "description": "Sets the point `x`, `y` on the plane of the sketch, in the plane's own axes, from which the sketch counts: rulers, grid and the rules that are made to the origin from now on (R-SKT-056). Without `x` and `y` it is the plane's 0,0 again. No shape and no rule changes. It is refused when the origin is there already.",
+      "properties": {
+        "type": { "const": "set_origin" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "x": { "$ref": "#/$defs/number_or_formula" },
+            "y": { "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:set_corners": {
       "description": "Sets the corners of the closed shape that `entity` is part of, as one change (R-SKT-034 to R-SKT-036). One of: `preset` groups the corners anew (`all`, `top_bottom`, `left_right`, `diagonals`, `each`; the last four only for four corners), with `value` for every group; `group` with `value` (above 0 rounds a sharp group, 0 makes it sharp) or `finish`; `own` gives a corner a group of its own with what it had; `join` puts corners in the group of the first of them; `corner` with `to` moves one into another group. Corners are counted clockwise from the top left one. A size that leaves too little room is refused with the largest that fits.",
       "properties": {
@@ -2285,7 +2303,8 @@
             "lastEntity": { "description": "The highest number in the ID of an entity that was ever there, when that one is gone: no number is given twice.", "type": "number", "minimum": 1 },
             "lastConstraint": { "description": "The same of the constraints.", "type": "number", "minimum": 1 },
             "corners": { "$ref": "#/$defs/sketch_corners" },
-            "polygons": { "$ref": "#/$defs/sketch_polygons" }
+            "polygons": { "$ref": "#/$defs/sketch_polygons" },
+            "origin": { "description": "The point that the member set as the origin of the sketch, x and y in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" }
           }
         }
       }
@@ -2408,7 +2427,7 @@
       }
     },
     "sketch_constraints": {
-      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds; `hidden: true` hides the mark; the constraints that one Lock position made share `position`, the ID of the first of them. An angle at two lines counts counter-clockwise from the first to the second, each in the way in which it is drawn; `turned` says which of them counts the other way: 1 the first, 2 the second, 3 both. `label` is where its label was put: from the middle of what is measured along and across the dimension line, or from the centre or corner in x and y, in mm.",
+      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds; `hidden: true` hides the mark; the constraints that one Lock position made share `position`, the ID of the first of them. An angle at two lines counts counter-clockwise from the first to the second, each in the way in which it is drawn; `turned` says which of them counts the other way: 1 the first, 2 the second, 3 both. `label` is where its label was put: from the middle of what is measured along and across the dimension line, or from the centre or corner in x and y, in mm. `from` is the place on the plane from which a distance of one item, or a Lock position, counts: the origin of the sketch when it was made (R-SKT-056); without it, the plane's 0,0.",
       "type": "array",
       "items": {
         "type": "object",
@@ -2423,7 +2442,8 @@
           "locked": { "type": "array", "items": { "type": "number" } },
           "position": { "$ref": "#/$defs/id" },
           "turned": { "enum": [1, 2, 3] },
-          "label": { "$ref": "#/$defs/coordinates" }
+          "label": { "$ref": "#/$defs/coordinates" },
+          "from": { "$ref": "#/$defs/coordinates" }
         }
       }
     },
@@ -3121,7 +3141,7 @@
       }
     },
     "query:sketch_dimension": {
-      "description": "The arguments of the view `sketch_dimension` of hc_query(): what somebody has pointed at in the sketch `feature`, and where the pointer `at` is. An item with `edge` is that edge itself and not the centre line of its slot. `other` asks for the radius of a circle or the diameter of an arc; `want` for the angle of one line to the horizontal or the length of an arc.",
+      "description": "The arguments of the view `sketch_dimension` of hc_query(): what somebody has pointed at in the sketch `feature`, and where the pointer `at` is. An item with `edge` is that edge itself and not the centre line of its slot. `origin` when the origin of the sketch is pointed at too, so that the size is the distance from it. `other` asks for the radius of a circle or the diameter of an arc; `want` for the angle of one line to the horizontal or the length of an arc.",
       "type": "object",
       "required": ["feature", "items", "at"],
       "additionalProperties": false,
@@ -3141,6 +3161,7 @@
           }
         },
         "at": { "$ref": "#/$defs/coordinates" },
+        "origin": { "type": "boolean" },
         "other": { "type": "boolean" },
         "want": { "enum": ["angle", "arc_length"] }
       }
@@ -3337,6 +3358,7 @@
         "attachment": { "$ref": "#/$defs/attachment" },
         "face_words": { "description": "The face of `attachment` as people call it, such as Side 2 or Top face (R-SKT-047 C6); missing on a plane.", "type": "string" },
         "onto": { "$ref": "#/$defs/face_name" },
+        "origin": { "description": "The point that the member set as the origin, in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" },
         "entities": { "$ref": "#/$defs/sketch_entities" },
         "constraints": { "$ref": "#/$defs/sketch_constraints" },
         "regions": {
