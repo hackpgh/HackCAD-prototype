@@ -10,7 +10,7 @@ serves: [F-FEAT-4]
 satisfies: [F-FEAT-4.AC1, F-FEAT-4.AC2, F-FEAT-4.AC4, F-FEAT-4.AC6]
 source: [SRC-18#p25, SRC-18#p33, SRC-22#p10, SRC-24#p7, SRC-25#p8]
 hash: 1d60ccce3d99
-pins: [definition@0.10.1]
+pins: [definition@0.10.2, design@0.15.10]
 ---
 
 E1: Wall | value | accepts =name.

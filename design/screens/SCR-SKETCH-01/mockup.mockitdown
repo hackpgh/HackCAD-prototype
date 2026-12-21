@@ -24,10 +24,14 @@ SketchWindow() tools: {
     }
     .position(x: 704, y: 470).id("E4")
     Callout(4).position(x: 794, y: 470)
+    Label("Type a value · Tab for the next · Enter to place").position(x: 704, y: 500).id("E16")
   }
   .id("E3")
 } hint: {
   Label("Click the centre, then drag the long axis").id("E11"); Callout(11)
+  Label("From the centre").id("E12")
+  Label("14 marks hidden at this zoom").id("E14")
+  Label("Top (XY)").id("E15")
   Spacer()
   Callout(6); ShowToggle().id("E6")
   ToolButton("◼").id("E13"); Callout(13)

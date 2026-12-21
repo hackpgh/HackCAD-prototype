@@ -2,15 +2,15 @@
 id: SCR-MODEL-04
 title: Editing banner and Used by strip
 status: active
-version: 0.15.5
-rev: 3
+version: 0.15.11
+rev: 4
 area: MODEL
 maturity: draft
 serves: [F-HIST-4, F-HIST-5 (E3 S3 S4 S5 I3)]
 satisfies: [F-HIST-4.AC1, F-HIST-4.AC2, F-HIST-4.AC3, F-HIST-5.AC1, F-HIST-5.AC3, F-HIST-5.AC4]
 source: [SRC-16#p7, SRC-16#p28, SRC-16#p29, SRC-28#p5, SRC-28#p7, SRC-28#p8]
-hash: 6c2b72899890
-pins: [definition@0.10.1]
+hash: 3b011d18641e
+pins: [definition@0.10.2]
 refs: [DLG-MODEL-01, SCR-MODEL-02]
 ---
 
@@ -26,6 +26,7 @@ S3: rebuilding: a small spinner on the chips being rebuilt; the last good solid 
 S4: on release: after a rebuild of more than about 1 s → the hint bar says "Large part: it rebuilds when you let go".
 S5: At this step: the part as it was before the later steps; E6 is hidden.
 S6: more chips than fit: the strip ends in "+3", which opens the full list.
+S7: narrow window or wide letters: the banner text, with Result / At this step and Back to latest beside it, ends in an ellipsis where there is no room, and its tooltip has all of it.
 I1: entry: double-click a step (SCR-MODEL-02), right-click a face ▸ Edit, or a face in Split view.
 I2: exit: Back to latest, or Finish sketch when the sketch was opened from the end; the banner disappears.
 I3: dragging in the sketch never waits for the solid.

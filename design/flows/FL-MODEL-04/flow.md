@@ -10,7 +10,7 @@ serves: [F-FEAT-8]
 realizes: [UC-MODEL-08]
 source: [SRC-18#p26, SRC-27#p15]
 hash: 1ad8a8ea2b18
-pins: [definition@0.2.0]
+pins: [definition@0.10.2, design@0.15.10]
 ---
 
 N1: start "Hole, socket or part selected" → N2

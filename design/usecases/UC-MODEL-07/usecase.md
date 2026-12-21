@@ -13,7 +13,7 @@ satisfies: [F-FEAT-4.AC1, F-FEAT-4.AC2, F-FEAT-4.AC4, F-FEAT-4.AC5, F-FEAT-7.AC1
 screens: [SCR-MODEL-07, SCR-MODEL-10]
 source: [SRC-19#p15, SRC-22#p10, SRC-24#p7, SRC-24#p12]
 hash: da35c1fe39da
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.10.2, design@0.15.10]
 ---
 
 G1: Get an even wall, or two hollow halves that lock together.

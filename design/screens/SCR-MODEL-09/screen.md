@@ -10,7 +10,7 @@ serves: [F-FEAT-8]
 satisfies: [F-FEAT-8.AC1, F-FEAT-8.AC2, F-FEAT-8.AC3, F-FEAT-8.AC4]
 source: [SRC-18#p26, SRC-18#p40, SRC-25#p7, SRC-27#p7, SRC-27#p15]
 hash: a707a85213c5
-pins: [definition@0.10.1]
+pins: [definition@0.10.2, design@0.15.10]
 refs: [SCR-MODEL-05, SCR-MODEL-12]
 ---
 

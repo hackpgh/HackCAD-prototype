@@ -14,7 +14,7 @@ screens: [SCR-MODEL-02, SCR-MODEL-04]
 flow: FL-MODEL-03
 source: [SRC-16#p29, SRC-28#p5, SRC-28#p7, SRC-28#p8]
 hash: d7a4871f5df6
-pins: [definition@0.10.1, design@0.15.4]
+pins: [definition@0.10.2, design@0.15.11]
 refs: [SCR-MODEL-02, SCR-MODEL-04]
 ---
 

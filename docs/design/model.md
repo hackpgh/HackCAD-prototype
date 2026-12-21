@@ -1226,6 +1226,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - on release: after a rebuild of more than about 1 s → the hint bar says "Large part: it rebuilds when you let go".
 - At this step: the part as it was before the later steps; E6 is hidden.
 - more chips than fit: the strip ends in "+3", which opens the full list.
+- narrow window or wide letters: the banner text, with Result / At this step and Back to latest beside it, ends in an ellipsis where there is no room, and its tooltip has all of it.
 
 **Elements.**
 

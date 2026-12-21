@@ -1031,10 +1031,14 @@ SketchWindow() tools: {
     }
     .position(x: 704, y: 470).id("E4")
     Callout(4).position(x: 794, y: 470)
+    Label("Type a value · Tab for the next · Enter to place").position(x: 704, y: 500).id("E16")
   }
   .id("E3")
 } hint: {
   Label("Click the centre, then drag the long axis").id("E11"); Callout(11)
+  Label("From the centre").id("E12")
+  Label("14 marks hidden at this zoom").id("E14")
+  Label("Top (XY)").id("E15")
   Spacer()
   Callout(6); ShowToggle().id("E6")
   ToolButton("◼").id("E13"); Callout(13)
@@ -1066,6 +1070,7 @@ SketchWindow() tools: {
 - state small on screen: the sketch is zoomed out until its marks would crowd → a glyph whose shortest curve is under 36 px on screen, and a size label whose measured length is under 24 px, are left out, and no mark is drawn over another; the marks of rules that fight and of the selected or hovered shapes stay; E14 shows the count; zooming in brings them back at 40 px and 28 px, so they do not flicker at the edge
 - state bodies hidden: E13 is off → the bodies of every part are gone from the view; the sketch, its grid, its projected geometry and its marks stay; every edit still rebuilds the model behind it; while Project, From part, Pick a new source or the picking of a new face for a lost face is on the bodies show, and they go again when it ends
 - state rule hovered: the pointer rests on a glyph (E5) or a row of SCR-SKETCH-02 → the geometry the rule ties together is drawn 4 px wide in the hover colour over a 12 px halo of the hover colour at 35 % opacity, each point it ties is a 9 px dot of the hover colour ringed in the background colour, and the rest of the sketch, its glyphs and its size labels are drawn at 35 % opacity, except the marks of rules that fight; the rule's glyph and its row are lit together; it ends when the pointer leaves
+- state final result: the sketch feeds later steps → the view shows the finished part, not the sketch alone, with the Result / At this step switch of SCR-MODEL-04 in the banner; a drag runs each move at once and the rebuild waits until the pointer rests (about 150 ms) or is released, and after a rebuild of over 1 s only on release, with the hint "Large part: it rebuilds when you let go"
 
 **Elements.**
 

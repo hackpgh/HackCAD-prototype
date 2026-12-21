@@ -125,7 +125,7 @@ SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.15.1 r12 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.15.4 r8 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
-SCR-MODEL-04 | screens | active | 0.15.5 r3 | - | Editing banner and Used by strip
+SCR-MODEL-04 | screens | active | 0.15.11 r4 | - | Editing banner and Used by strip
 SCR-MODEL-05 | screens | active | 0.15.8 r5 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.12.3 r2 | - | Fillet and Chamfer
 SCR-MODEL-07 | screens | active | 0.15.6 r2 | - | Shell and Draft
@@ -155,7 +155,7 @@ SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.15.2 r17 | - | Sketch mode
+SCR-SKETCH-01 | screens | active | 0.15.11 r18 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.14.0 r4 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels

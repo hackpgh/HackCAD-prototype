@@ -10,7 +10,7 @@ serves: [F-FEAT-9, F-FEAT-8 (E4)]
 satisfies: [F-FEAT-9.AC1, F-FEAT-9.AC2, F-FEAT-9.AC3]
 source: [SRC-18#p31, SRC-18#p32, SRC-25#p5, SRC-25#p7, SRC-25#p9]
 hash: 00eb0f7a6644
-pins: [definition@0.10.1]
+pins: [definition@0.10.2, design@0.15.10]
 ---
 
 E1: Profile | drop-down of the sketches of the part, newest first, "Pick a sketch" while none is chosen | the profile is read in the sketch's own X and Y, whatever plane it lies on.
