@@ -6,7 +6,7 @@ verifies: [C4, C6, C7]
 
 Framework: Qt Test.
 
-**Given** an open sketch with its bodies shown and hidden, at 100 % and at 200 % interface scale, in the light, dark and high contrast looks.
+**Given** an open sketch with its bodies shown and hidden, at 100, 125, 150 and 200 % interface scale, in the light, dark and high contrast looks.
 
 **When** the view is panned and zoomed, a click is made on a label, and the contrast of the text against the canvas is read.
 

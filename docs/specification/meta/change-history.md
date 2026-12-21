@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.20.3 | 2026-12-21 | `REQ.SKT` | R-SKT-055 as built: the rulers show only while the view looks straight at the plane, on plates of the canvas colour, named in the text colour, without the unit; zero moves in at the ends of an edge (#299) |
 | 0.20.2 | 2026-12-21 | `REQ.SKT` | R-SKT-054 as built: the origin planes show while a new place is picked for the open sketch (#298) |
 | 0.20.1 | 2026-12-20 | `REQ.PRT` | Printer profiles and bed check as built: R-PRT-001 C7 and TC-4, R-PRT-002 C5, R-PRT-003 C1 C2 C4 C5 C6 |
 | 0.20.0 | 2026-12-20 | `ARCH.2`, `REQ.SKT` | Axes, rulers and sketch origin: R-SKT-054, R-SKT-055, R-SKT-056, M-SKT-1 F12 (#298 #299 #300) |

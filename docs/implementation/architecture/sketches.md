@@ -5,7 +5,7 @@ title: Sketches on planes and faces
 # Sketches on planes and faces
 
 How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
-R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051 and R-SKT-054, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
+R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051, R-SKT-054 and R-SKT-055, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a sketch
 
@@ -38,6 +38,7 @@ flowchart TD
 | `src/shell/sketch_tool.h` | `SketchTool`: what every [family of tools](#families-of-tools) offers to the mode |
 | `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
 | `src/shell/sketch_axes.h` | `axesOf()` and `SketchAxes`: [the axes](#the-axes) of an open sketch |
+| `src/shell/sketch_rulers.h` | `SketchRulers`: [the rulers](#the-rulers) along two edges of the view |
 | `src/shell/sketch_bar.h` | The toolbar of the sketch with Finish sketch, and the banner of a lost face |
 | `src/shell/sketch_offer.h` | The pop-over with the offers |
 
@@ -182,6 +183,27 @@ size of the view or the plane changes. A line that the view cannot show is left 
 `SketchAxis::colour` is an index into `ViewColours::axes` and stands for the letter too, so what names the axes elsewhere asks `axesOf()` rather than
 looking at the plane again. A plane with another origin gives the axes through that point, and the project's own lines beside them.
 
+### The rulers
+
+Along the bottom and the left edge of the view the grid lines carry their coordinate (SCR-SKETCH-01.E17, R-SKT-055). `SketchCanvas::draw()` calls
+`SketchRulers::draw(view, colours, project, place, step, origin)` for every picture, right after the axes, with the step the grid has at this zoom. So the
+rulers are always those of the picture they are in. `labels()` tells what the last picture has; the tests read it.
+
+- **When.** Only while the view looks straight at the plane, in perspective too. Each edge asks which axis has its lines standing on it, so a view turned by a
+  quarter or from the other side is right as well. At any other angle the lines do not meet the edges squarely, and there are no rulers.
+- **Which lines.** Every n-th from the origin, n the smallest of 1, 2, 5, 10, 20, 50 and 100 with labelled lines 48 px apart and 12 px more than the widest label.
+  A smaller n comes back only at 56 px and 20 px more, so nothing flickers. When the grid takes another step, n is chosen anew. An n whose values the
+  units would round (`Project::Length::rounded`) is passed over, as two lines could then say the same.
+- **At the ends.** A label that has no room at its line is left out with its tick. The one of the origin moves in from the end instead, and what it would touch
+  gives way: zero is always found while its line is in view.
+- **What is written.** `Project::show()` without the unit, with a real minus sign, 11 px high at 100 %, on a plate of the canvas colour at 90 %, since each text
+  lies on its own line. The names at the far ends are bold: X, Y or Z where `axesOf()` says that the axis is the project's own line, else x and y.
+- **How it is drawn.** Texts and ticks are pictures (`render::Label`), kept by their text until the look or the scale changes. `Label::under` puts them over the
+  grid and the model and under the shapes: it is the number of the first layer that is drawn over the label. They are no widgets, so no click meets them.
+
+The checkbox "From the centre" (E12) stands beside the left ruler, not on it. The origin that `draw()` takes is a point of the plane, by default its 0,0; the
+grid is drawn from 0,0, so whoever gives the rulers another origin moves the grid with it.
+
 ### Families of tools
 
 The tools of an open sketch come in five families: `SketchEdits` (Offset, Trim, Fillet, Mirror), `SketchTools` (the shapes), `SketchDimension`, `SketchProject` and `SketchFromPart` (Project ▸ From part).
@@ -249,4 +271,5 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 - **SCR-SKETCH-01:** the count of what is free comes with issue 18.
 - **R-SKT-015.C8:** C is Circle in a sketch. Chamfer, its meaning outside, is not built, so only half of the shared key can be seen.
 - A finished sketch is not drawn in the model, only named in the tree and the timeline.
-- The grid does not label its distances.
+- **Rulers in inch fractions:** the lines are labelled in steps of 1, 2, 5, 10 …, so with a grid of 1/4 in the labels can be 1 1/4 in apart.
+- **R-SKT-056:** a sketch has no origin of its own yet; the rulers count from the plane's 0,0.

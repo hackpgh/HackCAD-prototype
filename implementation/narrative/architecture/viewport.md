@@ -365,7 +365,7 @@ its features, bodies or units change:
   only the dashes show, and elsewhere they lie on the solid lines.
 - **The label**: the sketch's name and what it lies on, the face in the core's words (`face_words` of the view `sketch`, from `naming::words`), centred 4 units under the
   corner lowest in the view, above it where there is no room, kept inside the view. It is a picture in the frame (`render::Label`, painted with Qt and handed over by `renderImage()`); a hidden `QLabel`
-  named `SCR-MODEL-01.E7` with the same text, where the picture is, is for screen readers and tests. The renderer draws labels last, over
+  named `SCR-MODEL-01.E7` with the same text, where the picture is, is for screen readers and tests. The renderer draws labels last (unless `Label::under` names a layer that comes over them, as for the [rulers](sketches.md#the-rulers)), over
   the planes and bodies, so the label can be read from every side. Where the renderer draws into the window (`drawsIntoWindow()`), Qt would
   paint the place of that widget as an empty box over the picture, a moment behind the camera; `Viewport::keepUnseen()` gives it a window of
   its own that stays unseen, as the view corner has, and the labels of the [view from below](#the-view-from-below) get the same (#250).

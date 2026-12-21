@@ -2,14 +2,14 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.16.0
-rev: 19
+version: 0.16.2
+rev: 20
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-APP-6 (I1), F-SKT-3 (E5 E6 E14 S2 S9 S11 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6), F-SKT-12 (E17 E18 E19 S13 S14 I21 I22 A5)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4, F-SKT-3.AC7, F-SKT-1.AC8, F-SKT-3.AC8, F-SKT-1.AC9, F-SKT-2.AC9, F-SKT-1.AC11, F-SKT-12.AC1, F-SKT-12.AC2, F-SKT-12.AC3, F-SKT-12.AC4, F-SKT-12.AC5, F-SKT-12.AC6]
 source: [SRC-43, SRC-41, SRC-38, SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
-hash: 8cd15ac146ea
+hash: df83c7010221
 pins: [definition@0.11.0]
 refs: [DLG-SHELL-03, DLG-SKETCH-01, DLG-SKETCH-03, DLG-SKETCH-06, SCR-MODEL-01, SCR-MODEL-04, SCR-SKETCH-02, SCR-SKETCH-03]
 ---
@@ -25,12 +25,12 @@ E8: Status bar text | "2 things free: height, position", "Fully defined" or "Two
 E9: Projected geometry | copied edges | long blue dashes with a link mark; takes rules and can be snapped to, cannot be dragged; the hint bar names a selected one with its part, for example "Projected edge 3 of Motor follows the part"
 E10: Region shading | closed regions | light fill; hovering one thickens its outline
 E11: Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example "Click the centre, then drag the long axis"
-E12: From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same
+E12: From the centre | checkbox in the upper left corner of the canvas, beside the ruler (E17), only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same
 E13: Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown, with neither while hidden, also under the pointer (a press fills it); tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch
 E15: Plane buttons "Top (XY)", "Front (XZ)", "Right (YZ)" | the origin planes | three small buttons in the hint bar after its sentence, only while Sketch waits for a face or plane (I9); hovering or focusing one lights that plane in the view as a face does under the pointer; a click or Enter starts the sketch on it; tooltips "Sketch on the Top plane (XY)" and so on
 E14: Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"; where the hint bar has no room for the words it says "14 hidden" and the tooltip starts with the words, so it never takes the room of E6
 E16: Typing hint | how to use E4 | one line in the small font, the last line of E4 under its fields and the reason line: "Type a value · Tab for the next · Enter to place"; shown whenever E4 shows, until the member has placed three shapes with a typed value, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always
-E17: Rulers | the coordinate of the grid lines | small labels, along the bottom edge of the canvas for the vertical grid lines and along the left edge for the horizontal ones, in the project's units and measured from the sketch's origin (E18), each at its line with a short tick; the sketch's axes are named at the ends, such as X at the right end of the bottom ruler and Y at the top of the left ruler, or X and Z on the Front plane and Y and Z on the Right plane; they follow zoom and pan, are drawn over the grid and under the shapes, and never take a click
+E17: Rulers | the coordinate of the grid lines | small labels, along the bottom edge of the canvas for the vertical grid lines and along the left edge for the horizontal ones, in the project's units and measured from the sketch's origin (E18), each at its line with a short tick; the sketch's axes are named at the ends, such as X at the right end of the bottom ruler and Y at the top of the left ruler, or X and Z on the Front plane and Y and Z on the Right plane; the names are bold, a capital only where the axis is the project's own line; no unit is written, each text lies on a plate of the canvas colour, and the label of the origin moves in from the end of an edge so that zero is always found; they follow zoom and pan, are drawn over the grid and under the shapes, never take a click, and are away while the view does not look straight at the sketch
 E18: Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O beside it; right-click it for I21 and I22
 E19: Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open
 S1: state empty: the sketch has no geometry → grid and origin only; the hint bar reads "Pick a tool and draw your first shape"
@@ -68,7 +68,7 @@ I22: right-click the origin mark when it is local ▸ Reset origin, or the Reset
 S11: state rule hovered: the pointer rests on a glyph (E5) or a row of SCR-SKETCH-02 → the geometry the rule ties together is drawn 4 px wide in the hover colour over a 12 px halo of the hover colour at 35 % opacity, each point it ties is a 9 px dot of the hover colour ringed in the background colour, and the rest of the sketch, its glyphs and its size labels are drawn at 35 % opacity, except the marks of rules that fight; the rule's glyph and its row are lit together; it ends when the pointer leaves
 S12: state final result: the sketch feeds later steps → the view shows the finished part, not the sketch alone, with the Result / At this step switch of SCR-MODEL-04 in the banner; a drag runs each move at once and the rebuild waits until the pointer rests (about 150 ms) or is released, and after a rebuild of over 1 s only on release, with the hint "Large part: it rebuilds when you let go"
 S13: state local origin: the member set an origin other than the plane's 0,0 → E18 sits there with the letter O, E17 reads 0 at it, the axes of E19 through it are drawn as before and the plane's own 0,0 keeps a smaller cross in the grid colour; the status bar says nothing more
-S14: state rulers crowded: the zoom puts neighbouring grid lines less than 48 px apart → E17 labels every second, fifth or tenth line, whichever first gives at least 48 px, and always the line through the origin; zooming in brings the others back at 56 px, so they do not flicker at the edge
+S14: state rulers crowded: the zoom puts neighbouring grid lines less than 48 px apart → E17 labels every second, fifth or tenth line and so on, whichever first gives at least 48 px, and always the line through the origin; zooming in brings the others back at 56 px (more for wide labels, which always keep 12 px between them), so they do not flicker at the edge
 A1: free and defined geometry differ by handle shape (open or solid), conflicts by a triangle, and projected geometry by its dashes, so no state relies on colour
 A2: every toolbar tool is reachable by Tab and arrow keys and announces its name and key; the status bar text is a live region
 A3: with reduce motion set in the OS, the camera cuts to the sketch plane instead of turning
