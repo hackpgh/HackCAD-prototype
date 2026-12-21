@@ -45,6 +45,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - Build: `cmake -S . -B build && cmake --build build`, or `cmake --preset mac-arm64` and
   `cmake --build --preset mac-arm64` ([where the libraries come from](architecture/build.md))
 - Test: `ctest --test-dir build`
+- Faster, on your own computer: `python3 tools/run_tests.py` runs the tests of the preset side by side, in about 13 minutes instead of 16 on a Mac with 18 processors
+  ([which tests run alone](architecture/build.md#tests-side-by-side))
 - The plain command builds with the libraries that are installed on the computer. On a Mac none are (Homebrew's Open CASCADE is 7.9.3, too old), so it stops
   and names what is missing; the preset needs `VCPKG_ROOT` and Ninja, and without `VCPKG_ROOT` it stops and says so.
 - Test with a preset: `ctest --preset mac-arm64` (also `linux-x64`, `win-x64`). The presets need Ninja and `VCPKG_ROOT`.

@@ -38,7 +38,8 @@ flowchart TD
 | `cmake/HackCADData.cmake` | Builds `hc_schema.json` and the files in `data/` into the core; see [Document store](document.md) and [Units and project types](units-and-types.md). |
 | `cmake/HackCADLibraryList.cmake` | Writes the list of static libraries the core is made of, for the pack of the iPad ([Smoke builds](smoke-builds.md)). |
 | `cmake/HackCADSmoke.cmake`, `cmake/triplets/`, `cmake/ports-wasm/` | What only the builds for iPadOS and WebAssembly need ([Smoke builds](smoke-builds.md)). |
-| `cmake/HackCADTests.cmake` | The functions that register tests with their label. |
+| `cmake/HackCADTests.cmake` | The functions that register tests with their label, and the big ones in parts. |
+| `cmake/HackCADAlone.cmake`, `cmake/IsolateCoreTests.cmake.in` | Which tests run alone, read from their sources ([Tests side by side](#tests-side-by-side)). |
 
 ## Options
 
@@ -82,7 +83,8 @@ compile in shell code.
 
 ## Tests
 
-`ctest --test-dir build` runs everything; `-L <label>` picks a group.
+`ctest --test-dir build` runs everything; `-L <label>` picks a group. One test runs after another.
+`python3 tools/run_tests.py` runs the same tests side by side ([below](#tests-side-by-side)).
 
 | Label | Tests | Registered with |
 |---|---|---|
@@ -104,6 +106,9 @@ compile in shell code.
 | `build.portable_names` | A function defined outside a named namespace with the name of a POSIX or Windows function (`write`, `read`, `open`, `close`, `link`, `index`, `time`, `signal`, `min`, `max`), a name the headers of Windows define (`near`, `far`, `small`, `interface`, `ERROR`) anywhere, or a call with a leading `::` that is not on its list with a reason (#185) |
 | `build.shadowed_members` | A parameter or variable in `src/` (not `src/render`, whose lambdas MSVC passes) that hides a member of its class: MSVC stops on it as C4458 under `/W4 /WX`, clang says it under `-Wshadow`. Two probes (`shadowed_member.cpp`, `unshadowed_member.cpp`) show that the old line is found and the repaired one is not; only on clang, and it uses all processors (#308) |
 | `lint` | clang-tidy on every file of `src/` in the compile database: a variable read after it was moved, also in one call such as `keep(rule.count(), std::move(rule))`, whose order differs between compilers (`bugprone-use-after-move`); a name of the standard library without the include of its header (`misc-include-cleaner`, for names of the standard library only). Each has a probe in `tests/buildsystem/probes` that must fail. Skipped without clang-tidy 18 or later, except where `HACKCAD_REQUIRE_LINT=1`. About 12 s with 18 processors on a Mac; runs serially (#185) |
+| `build.isolation` | A test program that measures or waits for time, or that uses the settings folder of Qt's test mode, and may run beside others; one that draws with the graphics card and does not hold the lock `graphics` or run alone. It reads the sources and what they include, and compares them with what `ctest --show-only=json-v1` says (#311) |
+| `build.shards` | A row of `screens_test`, `appearance_test` or `idle_test` that no part looks at, or that two parts look at. It asks the programs themselves for their rows, so a new screen needs no entry anywhere (#311) |
+| `build.run_tests` | `tools/run_tests.py` starting more tests than the computer has room for, or hiding a failure (#311) |
 | `build.sanitizers` | A read past an array or a signed overflow that `HACKCAD_SANITIZE` lets pass |
 | `build.coverage_report` | Untested code missing from the report, or a low percentage that fails it |
 | `build.comment_report` | An uncommented class or function missing from the report. Skipped without Doxygen |
@@ -111,6 +116,38 @@ compile in shell code.
 | `build.workflow` | A missing preset, trigger, cache key part or download in the workflow, or more than read access |
 | `build.benchmarks` | `tools/benchmarks.py` letting a case over its budget or more than 10% slower than the version before pass, failing on a slowdown seen in one run only, or failing without naming the case; see [Automatic builds](ci.md#the-comparison-of-times) |
 | `build.dependency_check`, `dependency_record` | A library or GitHub action without a complete entry in `docs/dependencies.md`, a licence that is not allowed, a static LGPL library, an action not named by a commit hash |
+
+### Tests side by side
+
+`python3 tools/run_tests.py [--preset <preset>] [--jobs <n>] [arguments for ctest]` runs `ctest --preset … --parallel <n>`. Without
+`--jobs` it takes half of the processors, or fewer when the computer is busy already: never more than the processors that are free when it
+starts. It is for the developer's computer. Plain `ctest`, and so GitHub's machines and the build with sanitizers, still runs one test
+after another: their time limits were set under that load, and side by side has not been tried there.
+
+On a Mac with 18 processors, with another build running beside it, all 1001 tests took 755 to 811 s side by side and 956 s one after
+another (#311). Most of the time is still in tests that run alone or hold the lock `graphics` (about 800 s of the 811), so more
+processors do not help much: without the lock it would be about 520 s.
+
+What a test may run beside is not on a list. `cmake/HackCADAlone.cmake` reads each program's sources, with the headers of `tests/` they
+include, when CMake runs:
+
+| The sources | The test |
+|---|---|
+| Read a clock or wait (`steady_clock`, `QElapsedTimer`, `sleep_for`) | Runs alone (`RUN_SERIAL`). For the core, whose cases are found after the build, `cmake/IsolateCoreTests.cmake.in` does this when `ctest` starts |
+| Draw with the graphics card (`missingGraphics()`) | Runs alone; it is skipped where there is no graphics device |
+| Use the settings folder of Qt's test mode (`setTestModeEnabled`) | Runs alone, as that folder is one for all programs |
+
+`screens_test`, `appearance_test` (also with wider letters) and `idle_test` were half of the time of all tests. `hackcad_add_sharded_test`
+registers each of them in parts:
+
+| Part | Looks at | Beside others |
+|---|---|---|
+| `<test>.graphics_1_of_4` … `4_of_4` | A quarter each of the rows whose screen shows the model | Yes, but one at a time among all that hold the lock `graphics` |
+| `<test>.plain_1_of_2`, `2_of_2` | Half each of the other rows | Yes |
+| `<test>.others` | The test functions that are not one row per screen | Alone |
+
+`tests/shell/shard.h` deals the rows out in turn, by `HACKCAD_TEST_SHARD` in the environment (`graphics 2/4`, `plain 1/2`, `others`). A
+program started without it looks at everything. A part prints one skipped row, "looked at by other runs", where a function has none for it.
 
 ## What changes how the tests run
 

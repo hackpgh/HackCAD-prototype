@@ -68,7 +68,7 @@ flowchart TD
    `statePrefixes` takes every state that begins so, `keepsRebuiltTimer` leaves the 'Rebuilt in' note of the status bar showing, and
    `morePictures` adds pictures that no clause describes. A screen of the design with no file fails `screens_test` ("no file in
    screens/ registers how to open it"); a file for a screen that is not in `built.json`, or twice for one, fails it too.
-5. Run `ctest`, then put the picture from `build/<preset>/screens/` beside the mockup. The check cannot see order, place, size or kind.
+5. Run `ctest` (the screens alone: `-R 'shell.screens_test'`), then put the picture from `build/<preset>/screens/` beside the mockup. The check cannot see order, place, size or kind.
 
 ## What built.json can say
 
@@ -99,7 +99,7 @@ Rules that are easy to run into:
 ## Pictures
 
 A window is taken at 1440 × 900 without its title bar, a dialog or panel at its natural size, in the light theme at scale 1. The test
-writes them to `screens/` in the build folder, with `report.txt`; GitHub offers them as `screens-<preset>` for 14 days. They show the menu
+writes them to `screens/` in the build folder, with a `report ….txt` from each [part of the test](build.md#tests-side-by-side) (`report.txt` when the program is started by itself); GitHub offers them as `screens-<preset>` for 14 days. They show the menu
 bar in the window on macOS too, because there is no system menu bar without a display.
 
 `appearance_test` adds each screen at 125 %, 150 % and 200 %, such as `SCR-SHELL-02 at 200 %.png`, and in high contrast. The test screen is 1280 × 800 there, the
