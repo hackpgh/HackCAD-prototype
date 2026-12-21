@@ -124,6 +124,10 @@ compile in shell code.
 starts. It is for the developer's computer. Plain `ctest`, and so GitHub's machines and the build with sanitizers, still runs one test
 after another: their time limits were set under that load, and side by side has not been tried there.
 
+On a Mac with 18 processors, with another build running beside it, all 1001 tests took 755 to 811 s side by side and 956 s one after
+another (#311). Most of the time is still in tests that run alone or hold the lock `graphics` (about 800 s of the 811), so more
+processors do not help much: without the lock it would be about 520 s.
+
 What a test may run beside is not on a list. `cmake/HackCADAlone.cmake` reads each program's sources, with the headers of `tests/` they
 include, when CMake runs:
 

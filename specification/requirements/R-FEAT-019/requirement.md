@@ -2,8 +2,8 @@
 id: R-FEAT-019
 title: Mirror a step or body and keep it linked
 status: active
-version: 0.20.8
-rev: 2
+version: 0.20.10
+rev: 3
 page: REQ.FEAT
 slot: reqs
 order: 19
@@ -11,7 +11,7 @@ requires: [R-HIST-004, R-FEAT-009]
 source: [F-FEAT-6.AC3, F-FEAT-6.AC5, F-FEAT-6.C4, F-FEAT-6.C5]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-FEAT-1, M-PART-1, A-DOC-1]
 design: [SCR-MODEL-11.E8, SCR-MODEL-11.E9, SCR-MODEL-11.E12]
-hash: d8d4e8a717e6
+hash: 7e3e1d87a624
 pins: [specification@0.19.16]
 refs: [A-DOC-1, A-EVAL-1, A-UI-1]
 ---

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.20.10 | 2026-12-21 | `REQ.FEAT` | R-FEAT-019 TC-4 verifies C8 and names the tests of its refusal (#310) |
 | 0.20.9 | 2026-12-21 | `ARCH.2` | specification audit (#307): kept geometry in M-DOC-1, suspects settled |
 | 0.20.8 | 2026-12-21 | `ARCH.1`, `REQ.FEAT`, `REQ.XCH` | Shapes kept in a project are read by a checked reader (#306) |
 | 0.20.7 | 2026-12-21 | `REQ.XCH` | R-XCH-008 as built: a mesh corner attracts within 6 px as it is seen on the sketch's plane; DLG-EXPORT-05 is its dialog |
