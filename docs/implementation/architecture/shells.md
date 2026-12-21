@@ -49,6 +49,7 @@ panel (`opens()`, `replace_step`).
 | File in `src/core/` | What it does |
 |---|---|
 | `features/shell_commands.cpp` | The module `shells`: `add_shell`, `edit_shell`, `add_draft`, `edit_draft`, through `add_step()` and `edit_step()` of `shape_commands.h`, with what the settings cannot be (`refused()`) |
+| `features/command_params.h` | `param()` and `text_of()`, the two readers of a setting of a feature that the commands of fits, shells, splits, edge profiles and revolve, sweep and loft all use (A-API-1) |
 | `eval/model_shells.cpp` | `read_shell()` and `read_draft()` take the body and the picks; `shell()` and `draft()` build the step; `through_layers()` gives the depth of the extent "Through all layers" of a cut (R-FEAT-014 C4, read in `model_reads.cpp`) |
 | `eval/steps.cpp` | The entries `shell` (sizes `wall`, `gap`, `liner`, number `ribs`) and `draft` (number `angle`), version 1, placed onto the body |
 | `kernel/shells.h`, `kernel/shell.cpp` | `hollow()`: one layer inwards or outwards, or two layers with ribs as thick as the liner, evenly spaced along the longest side in the gap under the face opposite the opening (the top of a closed body). Without ribs the body holds two solids, wall and liner. A wall that does not fit fails with `wall_too_thick`, the face of the thinnest place and the largest wall that builds, rounded down to 0.1 mm, found with at most 8 tries within 2 s (R-HIST-010); layers that do not fit fail with `layers_do_not_fit` and their sum |

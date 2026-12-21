@@ -62,6 +62,7 @@ body was at this step (`model_steps::last_before()`, in `model_reads.cpp`), so t
 | `kernel/edge_profiles.h`, `kernel/edge_profile.cpp` | `EdgeRun`, `edge_frames()` and `along_edges()`: chains of the picked edges, the frame at the start of each, the corner check and the sweep, with the sides named from the pieces of the profile as an extrude names them |
 | `eval/model_edge_profiles.cpp` | `read_edge_profile()` reads the sketch, the edges by their lasting names, the operation, the fit and the turns; `edge_profile()` builds the step and joins, cuts or keeps the result as its own body |
 | `features/edge_profile_commands.cpp` | The module `edge_profiles`: `add_edge_profile` and `edit_edge_profile`; IDs `edge_profile-1`, `edge_profile-2` and so on |
+| `features/command_params.h` | `param()` and `text_of()`, the two readers of a setting of a feature that the commands of fits, shells, splits, edge profiles and revolve, sweep and loft all use (A-API-1) |
 | `kernel/kernel.h`, `eval/evaluator.cpp` | The error `corner_too_tight` and its advice: "Make the profile narrower, round the corner more, or move the profile with Inset." |
 
 ## Tests

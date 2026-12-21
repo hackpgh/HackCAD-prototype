@@ -62,6 +62,7 @@ so the source line reads "From MK4 · tested 2026-12-20".
 |---|---|
 | `features/fits.h` | The four fits, their feel and gap names, `gap_of()`, `fitted()`, `round_size()` and the sum as text |
 | `features/fit_commands.cpp` | The module `fits`: `add_socket`, `edit_socket`, `add_fit_test` (a new part "Test fit · Slip" with five `fit_piece` steps, gaps 0.05 mm apart, the order reversed for press), `save_fit`, `set_machine`, and the view `fit` |
+| `features/command_params.h` | `param()` and `text_of()`, the two readers of a setting of a feature that the commands of fits, shells, splits, edge profiles and revolve, sweep and loft all use (A-API-1) |
 | `eval/model_fits.cpp` | `socket`: the outline of the held part where it crosses the face, grown by the gap, cut to the depth; inner holes left out unless `keepHoles`; reliefs in the inner corners for a milled part (a circle of the tool's radius 0.01 mm past the corner); refused with "The part does not reach this face." or with the place of a wall under 0.4 mm. `fit_piece`: a ring 5 mm high with a 3 mm wall, or a frame with a 5 mm wall, and a tab with the gap engraved |
 | `eval/model_holes.cpp` | A hole of custom size with `fit` and `holds` takes its diameter from the held part and the fit |
 | `eval/plan.cpp` | `put_before()` and `onto_body_after_uses()`: a body that a socket or a fitted hole uses is computed before the body it is cut into |
