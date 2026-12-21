@@ -2272,11 +2272,11 @@ entries:
   - seq: 253
     issue: 296
     action: implement
-    state: waiting
+    state: in-progress
     run: vibe-20261214-013149
     queued: 2026-12-21T00:59:48Z
     queued-by: agent:code-auditor
-    started:
+    started: 2026-12-21T02:57:27Z
     finished:
 ---
 
