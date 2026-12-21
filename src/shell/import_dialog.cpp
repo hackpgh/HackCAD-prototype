@@ -6,9 +6,9 @@
 #include "interface_scale.h"
 #include "project.h"
 #include "screen_part.h"
+#include "scroll_dialog.h"
 #include "short_label.h"
 #include "sketch_command.h"
-#include "steady_scroll_area.h"
 #include "theme.h"
 
 #include "hackcad/hc_api.h"
@@ -133,18 +133,8 @@ ImportDialog::ImportDialog(Project &project, const QString &path, Read read, QWi
     setScaledSpacing(*notes, 6);
     m_notes->hide();
     column->addWidget(m_notes);
-    m_scroll = new SteadyScrollArea; // for large letters on a small screen
-    m_scroll->setWidget(m_content);
-    m_scroll->setFocusPolicy(Qt::NoFocus);
-
-    auto *layout = new QVBoxLayout(this);
-    setScaledMargins(*layout, 16);
-    setScaledSpacing(*layout, 14);
-    layout->addWidget(m_scroll, 1);
-    layout->addLayout(makeButtons());
-    makeRoomToHit(*this);
-    fitToScreen(*this, wantedSize());
-    fitWhenScaled(*this, [this] { return wantedSize(); });
+    m_scroll = scroll_dialog::fill(*this, m_content, makeButtons()); // for large letters on a small screen
+    scroll_dialog::fit(*this, [this] { return wantedSize(); });
 
     auto done = std::make_shared<std::atomic<double>>(0);
     m_look.setInterval(LOOK_EVERY);
@@ -154,8 +144,7 @@ ImportDialog::ImportDialog(Project &project, const QString &path, Read read, QWi
 }
 
 QSize ImportDialog::wantedSize() const {
-    const int width = std::min(std::max(m_content->sizeHint().width(), scaled(516)), roomFor(*this).width() - scaled(34));
-    return {width + scaled(34), m_scroll->contentHeight(width) + m_import->sizeHint().height() + scaled(48)};
+    return scroll_dialog::wantedSize(*this, *m_content, *m_scroll, *m_import, 516);
 }
 
 /** Makes room for what has come into the dialog; it never gets smaller under the pointer. */

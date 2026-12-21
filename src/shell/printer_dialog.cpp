@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "project.h"
 #include "screen_part.h"
+#include "scroll_dialog.h"
 #include "sketch_command.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
@@ -99,10 +100,6 @@ PrinterDialog::PrinterDialog(Project &project, const Settings &settings, QWidget
     setScaledSpacing(*columns, 20);
     columns->addLayout(left, 1);
     columns->addWidget(makeDetails(), 2);
-    m_scroll = new SteadyScrollArea; // for many printers, or large letters on a small screen
-    m_scroll->setWidget(m_content);
-    m_scroll->setFocusPolicy(Qt::NoFocus);
-
     // E5, and Cancel for I3.
     auto *cancel = new QPushButton(tr("Cancel"));
     cancel->setObjectName(QStringLiteral("cancelPrinter"));
@@ -115,25 +112,17 @@ PrinterDialog::PrinterDialog(Project &project, const Settings &settings, QWidget
     buttons->addWidget(cancel);
     buttons->addWidget(m_use);
 
-    auto *layout = new QVBoxLayout(this);
-    setScaledMargins(*layout, 16);
-    setScaledSpacing(*layout, 14);
-    layout->addWidget(m_scroll, 1);
-    layout->addLayout(buttons);
+    m_scroll = scroll_dialog::fill(*this, m_content, buttons); // for many printers, or large letters on a small screen
 
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     connect(m_use, &QPushButton::clicked, this, &PrinterDialog::use);
     showCards();
     select(m_chosen);
-    makeRoomToHit(*this);
-    fitToScreen(*this, wantedSize());
-    fitWhenScaled(*this, [this] { return wantedSize(); });
+    scroll_dialog::fit(*this, [this] { return wantedSize(); });
 }
 
 QSize PrinterDialog::wantedSize() const {
-    const int width = std::min(std::max(m_content->sizeHint().width(), scaled(846)), roomFor(*this).width() - scaled(34));
-    const int height = std::min(m_scroll->contentHeight(width), scaled(560)); // more printers than that scroll
-    return {width + scaled(34), height + m_use->sizeHint().height() + scaled(48)};
+    return scroll_dialog::wantedSize(*this, *m_content, *m_scroll, *m_use, 846, 560); // more printers than 560 scroll
 }
 
 /** Makes room for what has come into the dialog; it never gets smaller under the pointer. */

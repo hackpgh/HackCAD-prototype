@@ -5,6 +5,7 @@
 #include "export_preview.h"
 #include "form_rows.h"
 #include "interface_scale.h"
+#include "scroll_dialog.h"
 #include "printer_profiles.h"
 #include "project.h"
 #include "project_files.h"
@@ -146,15 +147,7 @@ ExportDialog::ExportDialog(Project &project, Settings &settings, const QList<Cho
     setScaledSpacing(*m_notes, 6);
     column->addLayout(m_notes);
     column->addStretch();
-    m_scroll = new SteadyScrollArea; // for many bodies, or large letters on a small screen
-    m_scroll->setWidget(m_content);
-    m_scroll->setFocusPolicy(Qt::NoFocus);
-
-    auto *layout = new QVBoxLayout(this);
-    setScaledMargins(*layout, 16);
-    setScaledSpacing(*layout, 14);
-    layout->addWidget(m_scroll, 1);
-    layout->addLayout(makeButtons());
+    m_scroll = scroll_dialog::fill(*this, m_content, makeButtons()); // for many bodies, or large letters on a small screen
 
     m_look.setInterval(LOOK_EVERY);
     connect(&m_look, &QTimer::timeout, this, &ExportDialog::showProgress);
@@ -172,15 +165,11 @@ ExportDialog::ExportDialog(Project &project, Settings &settings, const QList<Cho
     });
     showWhat();
     make();
-    makeRoomToHit(*this);
-    fitToScreen(*this, wantedSize());
-    fitWhenScaled(*this, [this] { return wantedSize(); });
+    scroll_dialog::fit(*this, [this] { return wantedSize(); });
 }
 
 QSize ExportDialog::wantedSize() const {
-    const int width = std::min(std::max(m_content->sizeHint().width(), scaled(812)), roomFor(*this).width() - scaled(34));
-    const int height = std::min(m_scroll->contentHeight(width), scaled(560)); // more bodies than that scroll
-    return {width + scaled(34), height + m_export->sizeHint().height() + scaled(48)};
+    return scroll_dialog::wantedSize(*this, *m_content, *m_scroll, *m_export, 812, 560); // more bodies than 560 scroll
 }
 
 /** Makes room for what has come into the dialog; it never gets smaller under the pointer. */
