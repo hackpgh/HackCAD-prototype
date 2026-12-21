@@ -27,12 +27,7 @@
 
 namespace {
 
-using render::Camera;
-using render::Item;
-using render::Kind;
-using render::StandardView;
-using render::Vec2;
-using render::Vec3;
+using namespace viewport_names;
 
 constexpr int MARGIN = 12;             // around the corner
 

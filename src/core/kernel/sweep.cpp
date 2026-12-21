@@ -218,23 +218,6 @@ Result<Made> piped(const Spine &spine, const Drawn &outline, std::uint32_t numbe
     return Made{*good, std::move(trace).faces()};
 }
 
-/** What the faces of a cut come from, in terms of what its operands came from. */
-Made through_cut(const Made &cut, const Made &first, const Made &second) {
-    Made made{cut.shape, {}};
-    for (const auto &froms : cut.faces) {
-        std::vector<From> all;
-        for (const From &from : froms) {
-            const Made &operand = from.operand == 0 ? first : second;
-            if (from.what == From::What::face && from.number >= 1 && from.number <= operand.faces.size())
-                all.insert(all.end(), operand.faces[from.number - 1].begin(), operand.faces[from.number - 1].end());
-        }
-        std::sort(all.begin(), all.end());
-        all.erase(std::unique(all.begin(), all.end()), all.end());
-        made.faces.push_back(std::move(all));
-    }
-    return made;
-}
-
 } // namespace
 
 Result<Made> sweep_traced(const Profile &profile, const Path &path, const Sweep &how) {
@@ -286,7 +269,7 @@ Result<Made> sweep_traced(const Profile &profile, const Path &path, const Sweep 
             const auto cut = combine_traced(Boolean::cut, made->shape, inside->shape);
             if (!cut)
                 return cut.failure();
-            made = through_cut(*cut, *made, *inside);
+            made = kernel::through_cut(*cut, *made, *inside);
         }
         return made;
     });

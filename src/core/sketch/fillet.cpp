@@ -159,16 +159,7 @@ void move_rules(Sketch &sketch, const Side (&sides)[2], const bool (&whole)[2], 
         sketch.constraints.push_back(std::move(rule));
     }
     // What joined the sides joins the point with itself now, or says the same twice.
-    std::vector<Constraint> kept;
-    for (auto &rule : sketch.constraints) {
-        const bool joins = rule.type == "coincident" && rule.refs.size() == 2 && (rule.refs[0] == point || rule.refs[1] == point);
-        const bool again = joins && std::any_of(kept.begin(), kept.end(), [&](const Constraint &other) {
-            return other.type == "coincident" && (other.refs == rule.refs || (other.refs[0] == rule.refs[1] && other.refs[1] == rule.refs[0]));
-        });
-        if (!joins || (rule.refs[0] != rule.refs[1] && !again))
-            kept.push_back(std::move(rule));
-    }
-    sketch.constraints = std::move(kept);
+    drop_repeated_joins(sketch, [&](const Constraint &rule) { return rule.refs[0] == point || rule.refs[1] == point; });
 }
 
 } // namespace

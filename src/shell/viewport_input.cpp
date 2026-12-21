@@ -15,12 +15,7 @@
 
 namespace {
 
-using render::Camera;
-using render::Item;
-using render::Kind;
-using render::StandardView;
-using render::Vec2;
-using render::Vec3;
+using namespace viewport_names;
 
 constexpr double DEGREES = 0.4;       // per pixel of an orbit
 constexpr double ZOOM_PER_STEP = 1.2; // of the mouse wheel

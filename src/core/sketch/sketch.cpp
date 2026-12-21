@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 #include <cstdlib>
+#include <functional>
 #include <initializer_list>
 #include <numbers>
 #include <optional>
@@ -221,6 +222,19 @@ std::string new_rule(Sketch &sketch) {
     for (const auto &rule : sketch.constraints)
         sketch.last_rule = std::max(sketch.last_rule, number_of(rule.id));
     return "c-" + std::to_string(++sketch.last_rule);
+}
+
+void drop_repeated_joins(Sketch &sketch, const std::function<bool(const Constraint &)> &concerned) {
+    std::vector<Constraint> kept;
+    for (auto &rule : sketch.constraints) {
+        const bool joins = rule.type == "coincident" && rule.refs.size() == 2 && concerned(rule);
+        const bool again = joins && std::any_of(kept.begin(), kept.end(), [&](const Constraint &other) {
+            return other.type == "coincident" && (other.refs == rule.refs || (other.refs[0] == rule.refs[1] && other.refs[1] == rule.refs[0]));
+        });
+        if (!joins || (rule.refs[0] != rule.refs[1] && !again))
+            kept.push_back(std::move(rule));
+    }
+    sketch.constraints = std::move(kept);
 }
 
 std::optional<Shape> shape_of(const Sketch &sketch, const Ref &ref) {

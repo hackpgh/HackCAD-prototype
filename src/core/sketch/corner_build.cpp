@@ -62,16 +62,7 @@ void free_corners(Sketch &sketch, const Corners &shape) {
             for (const auto &corner : shape.corners)
                 if (ref == corner.in || ref == corner.out)
                     ref = {corner.point, Spot::whole};
-    std::vector<Constraint> kept;
-    for (auto &rule : sketch.constraints) {
-        const bool joins = rule.type == "coincident" && rule.refs.size() == 2;
-        const bool again = joins && std::any_of(kept.begin(), kept.end(), [&](const Constraint &other) {
-            return other.type == "coincident" && (other.refs == rule.refs || (other.refs[0] == rule.refs[1] && other.refs[1] == rule.refs[0]));
-        });
-        if (!joins || (rule.refs[0] != rule.refs[1] && !again))
-            kept.push_back(std::move(rule));
-    }
-    sketch.constraints = std::move(kept);
+    drop_repeated_joins(sketch, [](const Constraint &) { return true; });
 }
 
 /** Puts what is known about the whole of a side that gets shorter on the points at its ends, as the fillet does. */

@@ -51,4 +51,20 @@ std::vector<std::vector<From>> Trace::faces() && {
     return std::move(faces_);
 }
 
+Made through_cut(const Made &cut, const Made &first, const Made &second) {
+    Made made{cut.shape, {}};
+    for (const auto &froms : cut.faces) {
+        std::vector<From> all;
+        for (const From &one : froms) {
+            const Made &operand = one.operand == 0 ? first : second;
+            if (one.what == From::What::face && one.number >= 1 && one.number <= operand.faces.size())
+                all.insert(all.end(), operand.faces[one.number - 1].begin(), operand.faces[one.number - 1].end());
+        }
+        std::sort(all.begin(), all.end());
+        all.erase(std::unique(all.begin(), all.end()), all.end());
+        made.faces.push_back(std::move(all));
+    }
+    return made;
+}
+
 } // namespace kernel

@@ -29,6 +29,16 @@
 class QAction;
 class QLabel;
 
+/** The names of the renderer that the viewport's own files use; `using namespace` of it in an unnamed namespace of a .cpp. */
+namespace viewport_names {
+using render::Camera;
+using render::Item;
+using render::Kind;
+using render::StandardView;
+using render::Vec2;
+using render::Vec3;
+} // namespace viewport_names
+
 /**
  * The viewport, SCR-SHELL-02.E7, with the view controls of SCR-SHELL-06. It shows the bodies of a project, moves the camera and
  * turns clicks into a selection.

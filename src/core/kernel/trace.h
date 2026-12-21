@@ -37,4 +37,7 @@ class Trace {
     std::vector<std::vector<From>> faces_;
 };
 
+/** What the faces of a cut come from, in terms of what its operands came from. */
+Made through_cut(const Made &cut, const Made &first, const Made &second);
+
 } // namespace kernel

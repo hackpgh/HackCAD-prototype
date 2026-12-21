@@ -2,10 +2,7 @@
  * @file
  * Hollowing a body to a wall, in one layer or two (R-FEAT-013, R-FEAT-014).
  */
-#include "core/kernel/history.h"
-#include "core/kernel/inside.h"
-#include "core/kernel/shells.h"
-#include "core/kernel/trace.h"
+#include "core/kernel/shell_work.h"
 
 #include <BRepAdaptor_Surface.hxx>
 #include <BRepBndLib.hxx>
@@ -37,11 +34,7 @@
 
 namespace {
 
-using kernel::Error;
-using kernel::Failure;
-using kernel::From;
-using kernel::Made;
-using kernel::Result;
+using namespace kernel::work;
 using History = std::vector<std::vector<From>>;
 
 /** How often, and for how long at most, the largest wall that fits is looked for (R-HIST-010 C2). */

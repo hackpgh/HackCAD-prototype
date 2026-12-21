@@ -2,10 +2,7 @@
  * @file
  * Leaning faces at a draft angle (R-FEAT-015).
  */
-#include "core/kernel/history.h"
-#include "core/kernel/inside.h"
-#include "core/kernel/shells.h"
-#include "core/kernel/trace.h"
+#include "core/kernel/shell_work.h"
 
 #include <BRepOffsetAPI_DraftAngle.hxx>
 #include <TopoDS.hxx>
@@ -21,11 +18,7 @@
 
 namespace {
 
-using kernel::Error;
-using kernel::Failure;
-using kernel::From;
-using kernel::Made;
-using kernel::Result;
+using namespace kernel::work;
 
 constexpr double PI = 3.14159265358979323846;
 

@@ -9,6 +9,7 @@
 
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -189,6 +190,12 @@ std::optional<std::vector<double>> lockable(const Sketch &sketch, const Ref &ref
 std::string new_entity(Sketch &sketch, Kind kind);
 /** The same for a constraint. */
 std::string new_rule(Sketch &sketch);
+
+/**
+ * Takes out the constraints that are two-point `coincident` ones for which `concerned` says yes and that join a point with
+ * itself or say the same as one kept before (in either order of their points). Every other constraint stays.
+ */
+void drop_repeated_joins(Sketch &sketch, const std::function<bool(const Constraint &)> &concerned);
 
 /** A point with every other one that `coincident` constraints hold in its place. */
 std::vector<Ref> joined_with(const Sketch &sketch, const Ref &point);
