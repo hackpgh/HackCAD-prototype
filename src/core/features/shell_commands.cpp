@@ -4,6 +4,7 @@
  */
 #include "core/features/shell_commands.h"
 
+#include "core/features/command_params.h"
 #include "core/features/shape_commands.h"
 #include "core/kernel/shells.h"
 
@@ -17,19 +18,8 @@ namespace core::shell_commands {
 namespace {
 
 using Outcome = std::variant<Applied, Refusal>;
-
-/** A setting of a feature, or null. */
-const json::Value *param(const json::Object &params, const char *name) {
-    const auto found = params.find(name);
-    return found == params.end() ? nullptr : &found->second;
-}
-
-/** A text setting, or empty. */
-std::string text_of(const json::Object &params, const char *name) {
-    const auto *value = param(params, name);
-    const auto *text = value ? value->as<std::string>() : nullptr;
-    return text ? *text : std::string();
-}
+using ::features::param;
+using ::features::text_of;
 
 /** Why the settings of a shell do not go together (R-FEAT-013, R-FEAT-014); nothing when they do. */
 std::optional<Refusal> shell_refused(const json::Object &params) {

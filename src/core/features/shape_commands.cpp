@@ -5,6 +5,7 @@
 #include "core/features/shape_commands.h"
 
 #include "core/command_support.h"
+#include "core/features/command_params.h"
 #include "core/params/commands.h"
 
 #include <cstddef>
@@ -19,11 +20,7 @@ namespace {
 
 using namespace command_support;
 
-/** A setting of the feature; null when it has none. */
-const json::Value *param(const json::Object &params, const char *name) {
-    const auto found = params.find(name);
-    return found == params.end() ? nullptr : &found->second;
-}
+using ::features::param;
 
 /** Why the settings of a revolve, sweep or loft do not go together; nothing when they do. */
 std::optional<Refusal> refused(const Model &model, const std::string &type, const json::Object &params) {

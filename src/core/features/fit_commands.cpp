@@ -7,6 +7,7 @@
 #include "core/attach/body.h"
 #include "core/project_commands.h"
 #include "core/features/fits.h"
+#include "core/features/command_params.h"
 #include "core/features/shape_commands.h"
 #include "core/kernel/kernel.h"
 #include "core/params/parameters.h"
@@ -26,22 +27,11 @@ namespace core::fit_commands {
 namespace {
 
 using Outcome = std::variant<Applied, Refusal>;
+using ::features::param;
+using ::features::text_of;
 
 /** How far the five test pieces reach either side of the gap (R-FEAT-025 C2): 0.10 mm, in steps of 0.05. */
 constexpr double REACH = 0.10;
-
-/** A setting, or null. */
-const json::Value *param(const json::Object &params, const char *name) {
-    const auto found = params.find(name);
-    return found == params.end() ? nullptr : &found->second;
-}
-
-/** A text setting, or empty. */
-std::string text_of(const json::Object &params, const char *name) {
-    const auto *value = param(params, name);
-    const auto *text = value ? value->as<std::string>() : nullptr;
-    return text ? *text : std::string();
-}
 
 /** Why the settings of a socket do not go together (R-FEAT-024); nothing when they do. */
 std::optional<Refusal> socket_refused(const Model &, const std::string &, const json::Object &params) {

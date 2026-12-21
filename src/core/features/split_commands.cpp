@@ -4,6 +4,7 @@
  */
 #include "core/features/split_commands.h"
 
+#include "core/features/command_params.h"
 #include "core/features/shape_commands.h"
 #include "core/features/shell_commands.h"
 #include "core/units.h"
@@ -20,25 +21,14 @@ namespace core::split_commands {
 namespace {
 
 using Outcome = std::variant<Applied, Refusal>;
+using ::features::param;
+using ::features::text_of;
 
 /** The most pins, bosses or dovetails of one split. */
 constexpr double MOST = 12;
 
 /** The name of the group of a two-part enclosure (R-FEAT-022 C1). */
 constexpr const char *ENCLOSURE = "Two-part enclosure";
-
-/** A setting of a feature, or null. */
-const json::Value *param(const json::Object &params, const char *name) {
-    const auto found = params.find(name);
-    return found == params.end() ? nullptr : &found->second;
-}
-
-/** A text setting, or empty. */
-std::string text_of(const json::Object &params, const char *name) {
-    const auto *value = param(params, name);
-    const auto *text = value ? value->as<std::string>() : nullptr;
-    return text ? *text : std::string();
-}
 
 /** Why the settings of a split do not go together (R-FEAT-021); nothing when they do. */
 std::optional<Refusal> split_refused(const json::Object &params) {

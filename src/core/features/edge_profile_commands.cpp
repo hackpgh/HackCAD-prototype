@@ -5,6 +5,7 @@
 #include "core/features/edge_profile_commands.h"
 
 #include "core/features/fits.h"
+#include "core/features/command_params.h"
 #include "core/features/shape_commands.h"
 
 #include <optional>
@@ -16,12 +17,7 @@ namespace core::edge_profile_commands {
 namespace {
 
 using Outcome = std::variant<Applied, Refusal>;
-
-/** A setting of a feature, or null. */
-const json::Value *param(const json::Object &params, const char *name) {
-    const auto found = params.find(name);
-    return found == params.end() ? nullptr : &found->second;
-}
+using ::features::param;
 
 /** Why the settings of an edge profile do not go together; nothing when they do. */
 std::optional<Refusal> refused(const Model &, const std::string &, const json::Object &params) {
