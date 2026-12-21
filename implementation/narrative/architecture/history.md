@@ -48,7 +48,7 @@ the list.
 
 ## The timeline in the window
 
-`src/shell/timeline.h/.cpp` is the history bar (SCR-SHELL-02.E11, SCR-MODEL-02); it was part of `model_tree.cpp` before #32. It reads the view `history` on
+`src/shell/timeline.h/.cpp` is the history bar (SCR-SHELL-02.E11, SCR-MODEL-02; `timeline_history.cpp` reads the view `history` into `HistoryPart` and `HistoryStep`, with each step's condition and whether it is off); it was part of `model_tree.cpp` before #32. It reads the view `history` on
 every change of the project and shows the steps of one part: the one chosen in the tree, or the part of what was selected, and else the part where the
 work goes on (a new part, or one that got a new step).
 

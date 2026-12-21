@@ -70,8 +70,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 7 s, `cmake --build --preset mac-arm64` ran 544 steps in 44 s (the libraries came from vcpkg's cache), and
   `ctest --preset mac-arm64` ran 625 tests in about 6.5 minutes on the first run: 621 passed, `clash_wishes.all_440`, `build.comment_report` and `screen_clauses` were skipped
   (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone), and `lint` ran, since the clang-tidy of Homebrew's LLVM is found without being on the `PATH`.
-  **`build.header_self_contained` failed** because the clone was under `/tmp`, which on a Mac is a link to `/private/tmp`: the test names the headers by their real
-  path and the generated checks by the path that CMake was given, so it finds no check for any header. It passed in a clone at a real path (tried under `/private/tmp`).
+  **`build.header_self_contained` failed** because the clone was under `/tmp`, which on a Mac is a link to another folder: the test names the headers by their real
+  path and the generated checks by the path that CMake was given, so it finds no check for any header. It passed in a clone at a real path (tried at the real path of the scratch folder).
   Fixed in #227: the test compares real paths on both sides, so a clone behind a link passes.
 - Followed again on 18 December 2026 in a new clone of `main` (after #38), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named the missing
   libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says. With `VCPKG_ROOT`,

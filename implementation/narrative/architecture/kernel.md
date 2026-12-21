@@ -37,6 +37,9 @@ flowchart TD
 | `kernel/follow.cpp` | A path laid onto a flat face and the flat or round faces that join it smoothly, as a sticker is put on |
 | `kernel/loft.cpp` | A solid through profiles in order, with guide curves |
 | `kernel/solid.cpp` | Box, join, cut, intersect, measuring, and the check of every shape that leaves the adapter |
+| `kernel/shell.cpp`, `kernel/draft.cpp` | Hollowing a body and leaning its faces ([Shell and draft](shells.md)) |
+| `kernel/split.cpp` | The loops where a plane cuts a shape, and the halves ([Split and two-part enclosure](splits.md)) |
+| `kernel/edge_profile.cpp` | A profile swept along picked edges ([Edge profile](edge-profiles.md)) |
 | `kernel/tessellate.cpp` | Solid to triangles and edge lines |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
