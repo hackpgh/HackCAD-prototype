@@ -46,7 +46,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-MOTION-02](#dlg-motion-02), [SCR-MOTION-02](#scr-motion-02) | — |
+| All personas | — | — | [DLG-MOTION-02](#dlg-motion-02), [SCR-MOTION-02](#scr-motion-02) | [FL-MOTION-02](#fl-motion-02) |
 
 **Serves.** [F-MOT-1](../definition/features/mot.md#f-mot-1-gear-belt-lead-screw-and-rack-links-drive) · **Satisfies.** F-MOT-1.AC3, F-MOT-1.AC6
 
@@ -84,7 +84,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MOTION-01](#scr-motion-01) | — |
+| All personas | — | — | [SCR-MOTION-01](#scr-motion-01) | [FL-MOTION-03](#fl-motion-03) |
 
 **Serves.** [F-MOT-2](../definition/features/mot.md#f-mot-2-drag-to-test-and-motion-studies) · **Satisfies.** F-MOT-2.AC1, F-MOT-2.AC2, F-MOT-2.AC3, F-MOT-2.AC4, F-MOT-2.AC5
 
@@ -122,7 +122,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-MOTION-03](#dlg-motion-03), [DLG-MOTION-04](#dlg-motion-04), [DLG-MOTION-05](#dlg-motion-05), [DLG-MOTION-01](#dlg-motion-01) | — |
+| All personas | — | — | [DLG-MOTION-03](#dlg-motion-03), [DLG-MOTION-04](#dlg-motion-04), [DLG-MOTION-05](#dlg-motion-05), [DLG-MOTION-01](#dlg-motion-01) | [FL-MOTION-04](#fl-motion-04) |
 
 **Serves.** [F-MOT-3](../definition/features/mot.md#f-mot-3-linkages-and-mechanism-mirroring) · **Satisfies.** F-MOT-3.AC1, F-MOT-3.AC2, F-MOT-3.AC3, F-MOT-3.AC4, F-MOT-3.AC5, F-MOT-3.AC6
 
@@ -160,7 +160,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-MOTION-06](#dlg-motion-06) | — |
+| All personas | — | — | [DLG-MOTION-06](#dlg-motion-06) | [FL-MOTION-05](#fl-motion-05) |
 
 **Serves.** [F-MOT-4](../definition/features/mot.md#f-mot-4-spring-and-lift-hardware-check) · **Satisfies.** F-MOT-4.AC1, F-MOT-4.AC2, F-MOT-4.AC3, F-MOT-4.AC4
 
@@ -228,6 +228,174 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** The panel never shows an error without a button that leads to a working pair.
+
+### FL-MOTION-02 Lay out a belt drive { #fl-motion-02 }
+
+Use case [UC-MOTION-02](#uc-motion-02) · screens [DLG-MOTION-02](#dlg-motion-02), [SCR-MOTION-02](#scr-motion-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member drags a motor near a rail end"])
+  N2["The motor snaps to the rail end; the member chooses Belt side: Back and drags…"]
+  N3["The member turns on Add pulley: GT2 20T on shaft and clicks Place"]
+  N4["The member clicks Belt drive, then the motor's pulley, the idler and the…"]
+  N5{"a closed belt is chosen and no stock length fits?"}
+  N6{"the pulleys are not in one plane?"}
+  N7{"the belt would pass through a part?"}
+  N8{"the axis uses a lead screw or rack?"}
+  N9["The panel shows 40 mm per motor turn, the loop length, the length to buy and…"]
+  N10(["The belt, its clamp and the link are stored, and the belt is on the BOM with…"]):::done
+  N11(["the nearest stock length is used, with how far to move the idler"]):::done
+  N12(["the panel gives the offset and offers Line up pulleys"]):::done
+  N13(["the part is named and the belt is drawn in red"]):::done
+  N14(["the member picks Lead screw or Rack in Links instead, and its pitch is read…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  N5 -- "yes" --> N11
+  N5 -- "no" --> N6
+  N6 -- "yes" --> N12
+  N6 -- "no" --> N7
+  N7 -- "yes" --> N13
+  N7 -- "no" --> N8
+  N8 -- "yes" --> N14
+  N8 -- "no" --> N9
+  N9 --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MOTION-03 Test and tune a mechanism { #fl-motion-03 }
+
+Use case [UC-MOTION-03](#uc-motion-03) · screens [SCR-MOTION-01](#scr-motion-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Motion in the Assembly workspace"])
+  N2["The member clicks Test full travel; each joint runs to both limits, then all…"]
+  N3{"a joint has no limits?"}
+  N4{"the case has buttons?"}
+  N5["The panel lists collisions and tight clearances"]
+  N6{"a collision is found?"}
+  N7["The member chooses One turn of motor and Plot ▸ Rocker angle, then drags the…"]
+  N8["The member changes rocker_l in Parameters and clicks Run again"]
+  N9{"the mechanism can no longer move?"}
+  N10(["The study is stored and can be run again; its result shows the values that it…"]):::done
+  N11(["it is run through one turn if it is revolute, and left out with a note if it…"]):::done
+  N12(["Press buttons checks each cap against its switch"]):::done
+  N13(["playback stops at the first contact and both parts are outlined in red"]):::done
+  N14(["the study says at which angle it stops"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N11
+  N3 -- "no" --> N4
+  N4 -- "yes" --> N12
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N13
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 --> N9
+  N9 -- "yes" --> N14
+  N9 -- "no" --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MOTION-04 Design a linkage and mirror it { #fl-motion-04 }
+
+Use case [UC-MOTION-04](#uc-motion-04) · screens [DLG-MOTION-03](#dlg-motion-03), [DLG-MOTION-04](#dlg-motion-04), [DLG-MOTION-05](#dlg-motion-05), [DLG-MOTION-01](#dlg-motion-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Linkage in the Motion group"])
+  N2["The member clicks the two fixed pivots and types the lengths (DLG-MOTION-03)"]
+  N3{"the member needs a cam, bevel pair or worm?"}
+  N4["The Check row reads 'Crank-rocker · crank turns fully · rocker swings 43°'"]
+  N5{"the lengths do not close?"}
+  N6{"the member knows the swing but not the lengths?"}
+  N7["The member finishes the sketch and clicks Make links with thickness, width…"]
+  N8["After joints and a motor are added, the member selects the mechanism and…"]
+  N9{"the mirrored crank cannot sit on the same shaft?"}
+  N10(["The linkage, its bars and the mirrored mechanism are stored and linked to the…"]):::done
+  N11(["Gear ▸ Cam, Bevel pair or Worm opens its own panel"]):::done
+  N12(["'These bars cannot meet: the ground is longer than the other three together'"]):::done
+  N13(["Suggest takes the angle and proposes a rocker length to accept"]):::done
+  N14(["Shared input is turned off, with the reason, and a separate drive is offered"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N11
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N12
+  N5 -- "no" --> N6
+  N6 -- "yes" --> N13
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 --> N9
+  N9 -- "yes" --> N14
+  N9 -- "no" --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MOTION-05 Check a lift against its spring { #fl-motion-05 }
+
+Use case [UC-MOTION-05](#uc-motion-05) · screens [DLG-MOTION-06](#dlg-motion-06)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member drags Lift-top mechanism, spring assist (pair) onto the panel"])
+  N2["The member snaps the base plates to the frame; the mounting rules are shown…"]
+  N3["The member reads the weight bar, which is amber: 10.2 lb against 14 to 22 lb"]
+  N4{"the panel has no material?"}
+  N5["The member clicks Use the light-duty mechanism, and the bar turns green"]
+  N6{"no model in the library suits?"}
+  N7["The member drags the panel up and checks the clearance"]
+  N8(["The chosen mechanism is in the assembly and on the BOM"]):::done
+  N9(["'Weight unknown. Set a material for Lift panel.'"]):::done
+  N10(["the bar stays as it is, and the dialog says what range to look for"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N9
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N10
+  N6 -- "no" --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

@@ -44,7 +44,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-ASM-01](#scr-asm-01), [SCR-ASM-02](#scr-asm-02) | — |
+| All personas | — | — | [SCR-ASM-01](#scr-asm-01), [SCR-ASM-02](#scr-asm-02) | [FL-ASM-02](#fl-asm-02) |
 
 **Serves.** [F-ASM-1](../definition/features/asm.md#f-asm-1-instances-and-sub-assemblies), [F-ASM-3](../definition/features/asm.md#f-asm-3-explode-interference-bom-by-process-and-printed-bom) · **Satisfies.** F-ASM-1.AC1, F-ASM-1.AC2, F-ASM-1.AC3, F-ASM-1.AC4, F-ASM-3.AC1, F-ASM-3.AC2
 
@@ -82,7 +82,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-ASM-01](#scr-asm-01), [SCR-ASM-04](#scr-asm-04) | — |
+| All personas | — | — | [SCR-ASM-01](#scr-asm-01), [SCR-ASM-04](#scr-asm-04) | [FL-ASM-03](#fl-asm-03) |
 
 **Serves.** [F-ASM-4](../definition/features/asm.md#f-asm-4-part-positioning-constraints) · **Satisfies.** F-ASM-4.AC1, F-ASM-4.AC2, F-ASM-4.AC3, F-ASM-4.AC4, F-ASM-4.AC5
 
@@ -119,7 +119,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-ASM-03](#scr-asm-03), [SCR-ASM-01](#scr-asm-01) | — |
+| All personas | — | — | [SCR-ASM-03](#scr-asm-03), [SCR-ASM-01](#scr-asm-01) | [FL-ASM-04](#fl-asm-04) |
 
 **Serves.** [F-ASM-3](../definition/features/asm.md#f-asm-3-explode-interference-bom-by-process-and-printed-bom) · **Satisfies.** F-ASM-3.AC3, F-ASM-3.AC4, F-ASM-3.AC5
 
@@ -189,6 +189,124 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** Escape keeps the part. Undo removes the joint and any holes that were cut, in one step.
+
+### FL-ASM-02 Build and check a large assembly { #fl-asm-02 }
+
+Use case [UC-ASM-02](#uc-asm-02) · screens [SCR-ASM-01](#scr-asm-01), [SCR-ASM-02](#scr-asm-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks New sub-assembly in the Assembly workspace"])
+  N2["The member names the group Gantry and drags in the side plate twice, turning…"]
+  N3{"the group would contain itself?"}
+  N4["The member joins the beam with Fixed joints and the whole group to the rails…"]
+  N5["The member folds the group; it is drawn in simplified form while other work…"]
+  N6["The member clicks Explode and drags the slider to see the build order…"]
+  N7["The member clicks Interference and reads the overlaps and the tightest gap"]
+  N8{"parts overlap?"}
+  N9{"an overlap is a press fit?"}
+  N10(["The sub-assembly is stored; interference results are shown with the time they…"]):::done
+  N11(["'Gantry is already inside this group' and the drag is cancelled"]):::done
+  N12(["each pair is listed with the volume, and clicking one shows the overlap in…"]):::done
+  N13(["it is listed under Intended fits, not as a problem"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N11
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 --> N8
+  N8 -- "yes" --> N12
+  N8 -- "no" --> N9
+  N9 -- "yes" --> N13
+  N9 -- "no" --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-ASM-03 Position whole parts with constraints { #fl-asm-03 }
+
+Use case [UC-ASM-03](#uc-asm-03) · screens [SCR-ASM-01](#scr-asm-01), [SCR-ASM-04](#scr-asm-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member selects a part and clicks Position"])
+  N2["The panel offers the constraints that fit the selection (SCR-ASM-04); the…"]
+  N3["The member clicks the screen opening; the part moves to it and turns solid"]
+  N4{"the constraint contradicts another?"}
+  N5["For four buttons, the member picks Equal spacing and types one value"]
+  N6["The status block reads '6 placed · 2 free'; the member drags a free part"]
+  N7{"the part is only partly placed?"}
+  N8{"the part is placed?"}
+  N9(["The constraints are stored with the parts and listed with each one"]):::done
+  N10(["the conflict card names both in words, and nothing moves"]):::done
+  N11(["it moves along its arrows only"]):::done
+  N12(["it does not move, and the hint bar says what is holding it"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N10
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 -- "yes" --> N11
+  N7 -- "no" --> N8
+  N8 -- "yes" --> N12
+  N8 -- "no" --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-ASM-04 Print the bill of materials { #fl-asm-04 }
+
+Use case [UC-ASM-04](#uc-asm-04) · screens [SCR-ASM-03](#scr-asm-03), [SCR-ASM-01](#scr-asm-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Print BOM"])
+  N2["The list opens grouped by process with quantities and lengths (SCR-ASM-03)"]
+  N3{"a part has no process?"}
+  N4{"the member wants to find these parts in the model?"}
+  N5["The member checks the cut list and clicks Print"]
+  N6{"the list is longer than a page?"}
+  N7(["A printed page or PDF; the project is not changed"]):::done
+  N8(["it is listed first under Not decided, with a chip to set it"]):::done
+  N9(["Show in tree filters the tree to the group's process (SCR-ASM-01)"]):::done
+  N10(["it continues with the group heading repeated, and the page count is shown"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N8
+  N3 -- "no" --> N4
+  N4 -- "yes" --> N9
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N10
+  N6 -- "no" --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

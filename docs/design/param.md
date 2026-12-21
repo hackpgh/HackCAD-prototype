@@ -6,7 +6,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-PARAM-01](#scr-param-01), [SCR-PARAM-02](#scr-param-02), [DLG-PARAM-02](#dlg-param-02) | — |
+| All personas | — | — | [SCR-PARAM-01](#scr-param-01), [SCR-PARAM-02](#scr-param-02), [DLG-PARAM-02](#dlg-param-02) | [FL-PARAM-02](#fl-param-02) |
 
 **Serves.** [F-PRM-1](../definition/features/prm.md#f-prm-1-named-parameters-and-name-fields), [F-PRM-2](../definition/features/prm.md#f-prm-2-parameter-scopes-and-sets) · **Satisfies.** F-PRM-1.AC1, F-PRM-1.AC2, F-PRM-1.AC6, F-PRM-1.AC7, F-PRM-2.AC1, F-PRM-2.AC2, F-PRM-2.AC3
 
@@ -82,7 +82,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-PARAM-01](#scr-param-01), [DLG-PARAM-03](#dlg-param-03) | — |
+| All personas | — | — | [SCR-PARAM-01](#scr-param-01), [DLG-PARAM-03](#dlg-param-03) | [FL-PARAM-03](#fl-param-03) |
 
 **Serves.** [F-PRM-2](../definition/features/prm.md#f-prm-2-parameter-scopes-and-sets) · **Satisfies.** F-PRM-2.AC4
 
@@ -116,7 +116,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-PARAM-03](#scr-param-03), [DLG-PARAM-04](#dlg-param-04) | — |
+| All personas | — | — | [SCR-PARAM-03](#scr-param-03), [DLG-PARAM-04](#dlg-param-04) | [FL-PARAM-04](#fl-param-04) |
 
 **Serves.** [F-PRM-3](../definition/features/prm.md#f-prm-3-design-tables-variants-and-configurator) · **Satisfies.** F-PRM-3.AC1, F-PRM-3.AC2, F-PRM-3.AC3, F-PRM-3.AC4
 
@@ -155,7 +155,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-PARAM-04](#scr-param-04), [SCR-PARAM-01](#scr-param-01) | — |
+| All personas | — | — | [SCR-PARAM-04](#scr-param-04), [SCR-PARAM-01](#scr-param-01) | [FL-PARAM-05](#fl-param-05) |
 
 **Serves.** [F-PRM-4](../definition/features/prm.md#f-prm-4-conditional-features) · **Satisfies.** F-PRM-4.AC1, F-PRM-4.AC2, F-PRM-4.AC3
 
@@ -224,6 +224,154 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** The text is never thrown away: whatever goes wrong, the member corrects it where it stands.
+
+### FL-PARAM-02 Change one value and let the model follow { #fl-param-02 }
+
+Use case [UC-PARAM-01](#uc-param-01) · screens [SCR-PARAM-01](#scr-param-01), [SCR-PARAM-02](#scr-param-02), [DLG-PARAM-02](#dlg-param-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Parameters on the toolbar"])
+  N2["Click + Add, type travel and 500, then press Enter. The next empty row is…"]
+  N3["Add rail_len with the formula travel + 100. The row shows 600"]
+  N4{"the formula loops back?"}
+  N5["Later, change travel to 1000. Every use updates, and the status bar says how…"]
+  N6{"a printer or material value is clicked?"}
+  N7{"the new value breaks a feature?"}
+  N8["Hover travel to see where it is used; click a use to go there"]
+  N9{"a parameter in use is deleted?"}
+  N10(["The value is stored once, and every dimension, distance and count that names…"]):::done
+  N11(["the field stays open and names the loop: 'a → b → a'"]):::done
+  N12(["it is read-only, with a link to the profile or stock where it can be changed"]):::done
+  N13(["the value is kept, and that feature turns red in the history"]):::done
+  N14(["DLG-PARAM-02 asks what replaces it"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N11
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N12
+  N6 -- "no" --> N7
+  N7 -- "yes" --> N13
+  N7 -- "no" --> N8
+  N8 --> N9
+  N9 -- "yes" --> N14
+  N9 -- "no" --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-PARAM-03 Copy a set of parameters to another project { #fl-param-03 }
+
+Use case [UC-PARAM-03](#uc-param-03) · screens [SCR-PARAM-01](#scr-param-01), [DLG-PARAM-03](#dlg-param-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member opens the group's menu in the Parameters panel"])
+  N2["Choose Copy set. The set is on the clipboard"]
+  N3["Open the other project and choose Paste set in its Parameters panel"]
+  N4{"the clipboard holds no set?"}
+  N5["Check the list of what will be added, and settle any name that exists already…"]
+  N6(["The second project has its own copies. Changing one project does not change…"]):::done
+  N7(["Paste set stays on, and a red line below the list says 'This isn't a set of…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N7
+  N4 -- "no" --> N5
+  N5 --> N6
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-PARAM-04 Build and export a family of sizes { #fl-param-04 }
+
+Use case [UC-PARAM-04](#uc-param-04) · screens [SCR-PARAM-03](#scr-param-03), [DLG-PARAM-04](#dlg-param-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Parameters ▸ Variants"])
+  N2["Tick the parameters that vary; each becomes a column (SCR-PARAM-03)"]
+  N3["Add a row per variant: a name, its values and a quantity. A thumbnail appears…"]
+  N4["Click a row. The model animates to those sizes"]
+  N5["Click Show all. Every variant is shown side by side, and one that fails has a…"]
+  N6{"a variant cannot be built?"}
+  N7["Choose Export ▸ Batch, pick 3MF, and build the name with the parameter…"]
+  N8{"two variants would get the same file name?"}
+  N9["Tick Include baseplate and click Export"]
+  N10{"a variant fails?"}
+  N11(["One file per variant and one for the baseplate are in the chosen folder. The…"]):::done
+  N12(["its row and its place in the view show the reason; the others are unaffected"]):::done
+  N13(["Export is disabled and both rows are named"]):::done
+  N14(["its file is skipped, the rest are written, and the result lists it"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 -- "yes" --> N12
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 -- "yes" --> N13
+  N8 -- "no" --> N9
+  N9 --> N10
+  N10 -- "yes" --> N14
+  N10 -- "no" --> N11
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-PARAM-05 Let a switch turn a feature on or off { #fl-param-05 }
+
+Use case [UC-PARAM-05](#uc-param-05) · screens [SCR-PARAM-04](#scr-param-04), [SCR-PARAM-01](#scr-param-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member opens the pattern's panel, or right-clicks the feature ▸ Only when"])
+  N2["In the Condition row choose magnets = yes (SCR-PARAM-04)"]
+  N3{"there is no yes/no parameter yet?"}
+  N4["In the Parameters panel switch magnets to no. The holes disappear, and the…"]
+  N5["Hover the greyed step to read its condition"]
+  N6(["One switch adds and removes the holes"]):::done
+  N7(["the row offers New yes/no parameter"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N7
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

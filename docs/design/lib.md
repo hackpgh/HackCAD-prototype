@@ -86,7 +86,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-LIB-02](#dlg-lib-02), [SCR-LIB-03](#scr-lib-03) | — |
+| All personas | — | — | [DLG-LIB-02](#dlg-lib-02), [SCR-LIB-03](#scr-lib-03) | [FL-LIB-03](#fl-lib-03) |
 
 **Serves.** [F-LIB-3](../definition/features/lib.md#f-lib-3-publishing-sample-gallery-space-library) · **Satisfies.** F-LIB-3.AC4
 
@@ -122,7 +122,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-LIB-01](#scr-lib-01), [DLG-LIB-04](#dlg-lib-04) | — |
+| All personas | — | — | [SCR-LIB-01](#scr-lib-01), [DLG-LIB-04](#dlg-lib-04) | [FL-LIB-04](#fl-lib-04) |
 
 **Serves.** [F-LIB-3](../definition/features/lib.md#f-lib-3-publishing-sample-gallery-space-library) · **Satisfies.** F-LIB-3.AC6
 
@@ -157,7 +157,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-LIB-01](#scr-lib-01), [DLG-LIB-03](#dlg-lib-03) | — |
+| All personas | — | — | [SCR-LIB-01](#scr-lib-01), [DLG-LIB-03](#dlg-lib-03) | [FL-LIB-05](#fl-lib-05) |
 
 **Serves.** [F-LIB-1](../definition/features/lib.md#f-lib-1-built-in-library-and-templates) · **Satisfies.** F-LIB-1.AC4, F-LIB-1.AC5
 
@@ -268,6 +268,102 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** Approval is on by default and is a setting of the space library.
+
+### FL-LIB-03 Publish and use a sample project { #fl-lib-03 }
+
+Use case [UC-LIB-03](#uc-lib-03) · screens [DLG-LIB-02](#dlg-lib-02), [SCR-LIB-03](#scr-lib-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Library ▸ Publish as sample project, or opens the start…"])
+  N2["The member picks the gallery and ticks what goes along, such as the motion…"]
+  N3["The member clicks Publish; the card appears in the gallery"]
+  N4{"the network drive cannot be reached?"}
+  N5["Another member clicks the card on the start screen (SCR-LIB-03) and then…"]
+  N6{"the sample was made with a newer HackCAD?"}
+  N7["A new project opens with a name based on the sample"]
+  N8(["The sample is never changed by those who use it"]):::done
+  N9(["Publish is refused and nothing is written"]):::done
+  N10(["'Made with a newer version', and opening it follows the normal rules for…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N9
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N10
+  N6 -- "no" --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-LIB-04 Suggest a change to a shared part { #fl-lib-04 }
+
+Use case [UC-LIB-04](#uc-lib-04) · screens [SCR-LIB-01](#scr-lib-01), [DLG-LIB-04](#dlg-lib-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member opens the part's card (SCR-LIB-01) and clicks Suggest change"])
+  N2["The member writes what should change, and attaches a changed copy if there is…"]
+  N3{"no text?"}
+  N4["The member clicks Send"]
+  N5["The owner sees the suggestion on the card and opens it (DLG-LIB-04)"]
+  N6["The owner takes it over as a new version, or closes it with a reply"]
+  N7(["The suggestion is kept with the part; the part itself changes only when its…"]):::done
+  N8(["Send is off"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N8
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-LIB-05 Use a router base or measure a plate { #fl-lib-05 }
+
+Use case [UC-LIB-05](#uc-lib-05) · screens [SCR-LIB-01](#scr-lib-01), [DLG-LIB-03](#dlg-lib-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member opens the Hardware shelf ▸ Router bases"])
+  N2["The member picks the model; its hole pattern and plate size are shown…"]
+  N3{"the model is not listed?"}
+  N4["The member uses the pattern in the Hole tool or inserts the plate as a…"]
+  N5(["The holes match the base; a measured plate is kept in My library"]):::done
+  N6(["'Measure from my plate' opens DLG-LIB-03"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N6
+  N3 -- "no" --> N4
+  N4 --> N5
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

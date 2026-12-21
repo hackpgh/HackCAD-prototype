@@ -163,7 +163,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-02](#scr-model-02) | — |
+| All personas | — | — | [SCR-MODEL-02](#scr-model-02) | [FL-MODEL-05](#fl-model-05) |
 
 **Serves.** [F-HIST-1](../definition/features/hist.md#f-hist-1-editable-history-timeline) · **Satisfies.** F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-1.AC7
 
@@ -198,7 +198,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-06](#scr-model-06) | — |
+| All personas | — | — | [SCR-MODEL-06](#scr-model-06) | [FL-MODEL-06](#fl-model-06) |
 
 **Serves.** [F-FEAT-3](../definition/features/feat.md#f-feat-3-fillet-and-chamfer-edge-groups) · **Satisfies.** F-FEAT-3.AC1, F-FEAT-3.AC2, F-FEAT-3.AC3, F-FEAT-3.AC4, F-FEAT-3.AC5, F-FEAT-3.AC6
 
@@ -237,7 +237,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-07](#scr-model-07), [SCR-MODEL-10](#scr-model-10) | — |
+| All personas | — | — | [SCR-MODEL-07](#scr-model-07), [SCR-MODEL-10](#scr-model-10) | [FL-MODEL-07](#fl-model-07) |
 
 **Serves.** [F-FEAT-4](../definition/features/feat.md#f-feat-4-shell-draft-two-part-enclosure), [F-FEAT-7](../definition/features/feat.md#f-feat-7-split-a-body), [F-FEAT-12](../definition/features/feat.md#f-feat-12-print-features-snap-fit-living-hinge-diffuser-lip) (S5) · **Satisfies.** F-FEAT-4.AC1, F-FEAT-4.AC2, F-FEAT-4.AC4, F-FEAT-4.AC5, F-FEAT-7.AC1, F-FEAT-12.AC5
 
@@ -314,7 +314,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-11](#scr-model-11) | — |
+| All personas | — | — | [SCR-MODEL-11](#scr-model-11) | [FL-MODEL-08](#fl-model-08) |
 
 **Serves.** [F-FEAT-6](../definition/features/feat.md#f-feat-6-patterns-mirror-multi-body) · **Satisfies.** F-FEAT-6.AC1, F-FEAT-6.AC2, F-FEAT-6.AC3, F-FEAT-6.AC4, F-FEAT-6.AC6
 
@@ -350,7 +350,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-12](#scr-model-12), [SCR-MODEL-13](#scr-model-13) | — |
+| All personas | — | — | [SCR-MODEL-12](#scr-model-12), [SCR-MODEL-13](#scr-model-13) | [FL-MODEL-09](#fl-model-09) |
 
 **Serves.** [F-FEAT-9](../definition/features/feat.md#f-feat-9-edge-profile), [F-FEAT-1](../definition/features/feat.md#f-feat-1-push-pull-extrude-revolve-sweep-loft) · **Satisfies.** F-FEAT-9.AC1, F-FEAT-9.AC2, F-FEAT-9.AC3, F-FEAT-1.AC5, F-FEAT-1.AC6
 
@@ -386,7 +386,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-14](#scr-model-14) | — |
+| All personas | — | — | [SCR-MODEL-14](#scr-model-14) | [FL-MODEL-10](#fl-model-10) |
 
 **Serves.** [F-FEAT-11](../definition/features/feat.md#f-feat-11-decoration-import-emboss-engrave-scales) · **Satisfies.** F-FEAT-11.AC1, F-FEAT-11.AC2, F-FEAT-11.AC3, F-FEAT-11.AC4, F-FEAT-11.AC5
 
@@ -422,7 +422,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-15](#scr-model-15) | — |
+| All personas | — | — | [SCR-MODEL-15](#scr-model-15) | [FL-MODEL-11](#fl-model-11) |
 
 **Serves.** [F-FEAT-12](../definition/features/feat.md#f-feat-12-print-features-snap-fit-living-hinge-diffuser-lip) · **Satisfies.** F-FEAT-12.AC1, F-FEAT-12.AC2, F-FEAT-12.AC3, F-FEAT-12.AC4
 
@@ -457,7 +457,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-01](#scr-model-01), [SCR-SKETCH-06](sketch.md#scr-sketch-06), [SCR-SKETCH-02](sketch.md#scr-sketch-02), [SCR-MODEL-02](#scr-model-02) | — |
+| All personas | — | — | [SCR-MODEL-01](#scr-model-01), [SCR-SKETCH-06](sketch.md#scr-sketch-06), [SCR-SKETCH-02](sketch.md#scr-sketch-02), [SCR-MODEL-02](#scr-model-02) | [FL-MODEL-12](#fl-model-12) |
 
 **Serves.** [F-APP-6](../definition/features/app.md#f-app-6-names-for-parts-sketches-and-steps) · **Satisfies.** F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC3, F-APP-6.AC4, F-APP-6.AC5, F-APP-6.AC6
 
@@ -496,7 +496,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MODEL-02](#scr-model-02), [SCR-MODEL-01](#scr-model-01), [SCR-SHELL-06](shell.md#scr-shell-06), [DLG-SHELL-03](shell.md#dlg-shell-03) | — |
+| All personas | — | — | [SCR-MODEL-02](#scr-model-02), [SCR-MODEL-01](#scr-model-01), [SCR-SHELL-06](shell.md#scr-shell-06), [DLG-SHELL-03](shell.md#dlg-shell-03) | [FL-MODEL-13](#fl-model-13) |
 
 **Serves.** [F-VIEW-1](../definition/features/view.md#f-view-1-3d-viewport-view-cube-standard-views) · **Satisfies.** F-VIEW-1.AC17, F-VIEW-1.AC18, F-VIEW-1.AC19
 
@@ -698,6 +698,362 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** Testing is offered, never forced.
+
+### FL-MODEL-05 Reorder or switch off a step { #fl-model-05 }
+
+Use case [UC-MODEL-05](#uc-model-05) · screens [SCR-MODEL-02](#scr-model-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member right-clicks or drags a step in the History bar (SCR-MODEL-02)"])
+  N2["The member chooses Suppress; the step turns grey with a strike-through and…"]
+  N3{"later steps need the suppressed step?"}
+  N4["The member drags another step to a new place; a bar shows where it will land"]
+  N5{"the place is before something the step depends on?"}
+  N6["The member releases it; the part is rebuilt in the new order"]
+  N7(["The new order or the suppressed state is stored in the project and can be…"]):::done
+  N8(["they turn red, and the coach offers to switch it on again"]):::done
+  N9(["the bar turns red and the hint bar says 'Fillet 2 needs an edge made by…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N8
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N9
+  N5 -- "no" --> N6
+  N6 --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-06 Round and bevel edges { #fl-model-06 }
+
+Use case [UC-MODEL-06](#uc-model-06) · screens [SCR-MODEL-06](#scr-model-06)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member presses F (Fillet) or C (Chamfer)"])
+  N2["The member clicks an edge; the whole smooth chain is picked as group A…"]
+  N3{"all inside corners are wanted?"}
+  N4{"only one edge of a chain is wanted?"}
+  N5["The member types the radius, or =name"]
+  N6{"the radius is too large?"}
+  N7["The member clicks Add group and picks more edges as group B"]
+  N8{"B must equal A?"}
+  N9["The member presses Enter; one step appears in the history"]
+  N10{"three rounds meet in a pinched corner?"}
+  N11(["One step holds all groups; each value can be edited or named later"]):::done
+  N12(["the member clicks 'Inside corners'"]):::done
+  N13(["the member switches 'Tangent chain' off"]):::done
+  N14(["red ghost and 'Too large for this edge · Try 1.5 mm'"]):::done
+  N15(["the member sets 'Same as A'"]):::done
+  N16(["the member sets Corners to 'Smooth blend' first"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N12
+  N3 -- "no" --> N4
+  N4 -- "yes" --> N13
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N14
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 -- "yes" --> N15
+  N8 -- "no" --> N9
+  N9 --> N10
+  N10 -- "yes" --> N16
+  N10 -- "no" --> N11
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-07 Hollow a body or make a two-part case { #fl-model-07 }
+
+Use case [UC-MODEL-07](#uc-model-07) · screens [SCR-MODEL-07](#scr-model-07), [SCR-MODEL-10](#scr-model-10)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Shell, Draft, Split or Two-part enclosure"])
+  N2["For Shell, the member clicks the faces to leave open and types the wall…"]
+  N3{"two layers are wanted?"}
+  N4{"the wall is too thick?"}
+  N5["For Draft, the member picks the walls, the angle and the pull direction"]
+  N6["For Split, the member picks the body and the plane, and chooses pins…"]
+  N7{"the plane misses the body?"}
+  N8["For Two-part enclosure, the member types Wall, Split at and Lip clearance in…"]
+  N9["For halves that are already split, the member clicks Lip and picks the two…"]
+  N10(["The steps are in the history; the two-part enclosure is one group whose parts…"]):::done
+  N11(["Layers '2: outer + liner' adds Gap, Liner and Ribs"]):::done
+  N12(["red ghost, 'Wall too thick here · Try 2.4 mm', with the thin place marked"]):::done
+  N13(["'The plane does not cross this body'"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N11
+  N3 -- "no" --> N4
+  N4 -- "yes" --> N12
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 -- "yes" --> N13
+  N7 -- "no" --> N8
+  N8 --> N9
+  N9 --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-08 Repeat, mirror and combine { #fl-model-08 }
+
+Use case [UC-MODEL-09](#uc-model-09) · screens [SCR-MODEL-11](#scr-model-11)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member selects it and clicks Pattern or Mirror"])
+  N2["The member chooses Linear, Circular or Along path and types the counts and…"]
+  N3{"the copies should fill the space?"}
+  N4["The member ticks 'Merge into one body' if the copies belong together, and…"]
+  N5["For Mirror, the member picks a plane or a part's 'Mid-plane'; 'Keep linked'…"]
+  N6{"the copy is a motor mount that should hold an idler?"}
+  N7{"the plane lies inside the body and Merge is on?"}
+  N8(["One step holds the copies; changing the original changes them"]):::done
+  N9(["Spacing 'Fit evenly'"]):::done
+  N10(["right-click the copy ▸ 'Make this an idler end'"]):::done
+  N11(["the result is one symmetrical body"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N9
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 -- "yes" --> N10
+  N6 -- "no" --> N7
+  N7 -- "yes" --> N11
+  N7 -- "no" --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-09 Run a profile around edges { #fl-model-09 }
+
+Use case [UC-MODEL-10](#uc-model-10) · screens [SCR-MODEL-12](#scr-model-12), [SCR-MODEL-13](#scr-model-13)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Edge profile, or Sweep, Revolve or Loft"])
+  N2["The member picks the profile, then the edges (SCR-MODEL-12); the ghost runs…"]
+  N3{"the profile does not touch the first edge?"}
+  N4["The member sets Operation to Cut, Join or New body, and a Fit if the shape…"]
+  N5{"an inside corner is tighter than the profile?"}
+  N6["The member presses Enter"]
+  N7["For a free path, an axis or a second profile, the member uses Sweep, Revolve…"]
+  N8(["The edges carry the profile; redrawing it changes every place where it is used"]):::done
+  N9(["HackCAD moves it to the edge and shows the point used for the alignment"]):::done
+  N10(["red ghost at that corner, 'Profile too wide for this corner'"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N9
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N10
+  N5 -- "no" --> N6
+  N6 --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-10 Put lettering, artwork or a scale on a part { #fl-model-10 }
+
+Use case [UC-MODEL-11](#uc-model-11) · screens [SCR-MODEL-14](#scr-model-14)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Text or Engrave, or drops an SVG or DXF file on a face"])
+  N2["The member types the text, or the width of the artwork (SCR-MODEL-14)"]
+  N3{"the artwork has an open outline?"}
+  N4{"the text does not fit on the face?"}
+  N5["The member picks Emboss or Engrave and the height or depth"]
+  N6["For a scale, the member picks 'Scale' or 'Fence scale' and clicks the zero…"]
+  N7["The member presses Enter"]
+  N8(["The face carries the shape as one step, and the text and size stay editable"]):::done
+  N9(["'2 outlines are open' with 'Show' and 'Close gaps under 0.01 mm'"]):::done
+  N10(["amber outline and 'Text runs over the edge'; Enter still works"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N9
+  N3 -- "no" --> N4
+  N4 -- "yes" --> N10
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-11 Add a clip, hinge, spring or light window { #fl-model-11 }
+
+Use case [UC-MODEL-12](#uc-model-12) · screens [SCR-MODEL-15](#scr-model-15)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member opens the Print features group on the toolbar"])
+  N2["The member picks Snap fit, Living hinge, Spring or Diffuser (SCR-MODEL-15)"]
+  N3["The member picks the two bodies, or the edge of the opening"]
+  N4["The member checks the few values, which are filled in from the printer, and…"]
+  N5{"a section is thinner than the printer can make?"}
+  N6{"no test piece has been printed for this printer?"}
+  N7(["Both bodies have matching geometry in one step"]):::done
+  N8(["red ghost and 'Thinnest this printer can make is 0.4 mm'"]):::done
+  N9(["a Test fit button is offered next to Clearance"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  N5 -- "yes" --> N8
+  N5 -- "no" --> N6
+  N6 -- "yes" --> N9
+  N6 -- "no" --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-12 Name a sketch or a part { #fl-model-12 }
+
+Use case [UC-MODEL-13](#uc-model-13) · screens [SCR-MODEL-01](#scr-model-01), [SCR-SKETCH-06](sketch.md#scr-sketch-06), [SCR-SKETCH-02](sketch.md#scr-sketch-02), [SCR-MODEL-02](#scr-model-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member double-clicks the name of the sketch or part in the model tree or…"])
+  N2["The name turns into a field with the whole name selected (SCR-MODEL-01.I6)"]
+  N3["The member types the new name and presses Enter; the field closes and the row…"]
+  N4{"the name is empty, or another part (for a part) or another sketch or step of…?"}
+  N5{"the member presses Esc or clicks elsewhere?"}
+  N6["The new name stands at once in the Sketches tab, the history bar…"]
+  N7{"the member undoes?"}
+  N8(["The sketch or part has the member's name everywhere it is named; the rename…"]):::done
+  N9(["the field stays open with the reason under it, such as 'Another sketch is…"]):::done
+  N10(["the old name stays"]):::done
+  N11(["the old name comes back everywhere in one step"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N9
+  N4 -- "no" --> N5
+  N5 -- "yes" --> N10
+  N5 -- "no" --> N6
+  N6 --> N7
+  N7 -- "yes" --> N11
+  N7 -- "no" --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-MODEL-13 Step through a part's history { #fl-model-13 }
+
+Use case [UC-MODEL-14](#uc-model-14) · screens [SCR-MODEL-02](#scr-model-02), [SCR-MODEL-01](#scr-model-01), [SCR-SHELL-06](shell.md#scr-shell-06), [DLG-SHELL-03](shell.md#dlg-shell-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks a step in the history bar (SCR-MODEL-02.E1), or moves to it…"])
+  N2["The history rolls back to the step and its shape shows (SCR-MODEL-02.I1)"]
+  N3["The view glides, in about a fifth of a second, until what the step drew or…"]
+  N4{"what the step drew or changed is already near the middle and inside the view…?"}
+  N5{"it is too large to fit with room around it?"}
+  N6{"the system asks for less motion?"}
+  N7{"the member starts turning or moving the view during the glide?"}
+  N8{"the member turned the automatic move off (DLG-SHELL-03.E7)?"}
+  N9["The member clicks the next step; its shape shows and the view glides to it in…"]
+  N10{"the step is already chosen and the member wants it centred again, or the view…?"}
+  N11(["What the chosen step drew or changed is in the middle of the view, nothing of…"]):::done
+  N12(["the view does not move"]):::done
+  N13(["the view also moves back, just far enough; it never comes closer by itself"]):::done
+  N14(["the view jumps there at once (SCR-SHELL-06.S3)"]):::done
+  N15(["the glide stops where it is and the member's move goes on"]):::done
+  N16(["the view stays where it is; Shift+F brings the step into view when wanted…"]):::done
+  N17(["Shift+F, or View ▸ Bring into view, centres it even when it is near the…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N12
+  N4 -- "no" --> N5
+  N5 -- "yes" --> N13
+  N5 -- "no" --> N6
+  N6 -- "yes" --> N14
+  N6 -- "no" --> N7
+  N7 -- "yes" --> N15
+  N7 -- "no" --> N8
+  N8 -- "yes" --> N16
+  N8 -- "no" --> N9
+  N9 --> N10
+  N10 -- "yes" --> N17
+  N10 -- "no" --> N11
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

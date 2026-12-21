@@ -6,7 +6,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-CAM-01](#scr-cam-01), [DLG-CAM-01](#dlg-cam-01), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-06](#scr-cam-06), [DLG-CAM-02](#dlg-cam-02), [SCR-CAM-03](#scr-cam-03) | — |
+| All personas | — | — | [SCR-CAM-01](#scr-cam-01), [DLG-CAM-01](#dlg-cam-01), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-06](#scr-cam-06), [DLG-CAM-02](#dlg-cam-02), [SCR-CAM-03](#scr-cam-03) | [FL-CAM-03](#fl-cam-03) |
 
 **Serves.** [F-CAM-1](../definition/features/cam.md#f-cam-1-jobs-setups-and-two-sided-flips), [F-CAM-2](../definition/features/cam.md#f-cam-2-25d-operations), [F-CAM-3](../definition/features/cam.md#f-cam-3-tool-library-feeds-and-speeds), [F-CAM-4](../definition/features/cam.md#f-cam-4-toolpath-and-stock-simulation) · **Satisfies.** F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC4, F-CAM-1.AC6, F-CAM-2.AC1, F-CAM-2.AC2, F-CAM-2.AC5, F-CAM-3.AC1, F-CAM-3.AC2, F-CAM-3.AC3, F-CAM-4.AC1
 
@@ -48,7 +48,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-CAM-01](#scr-cam-01), [DLG-CAM-05](#dlg-cam-05), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-03](#scr-cam-03) | — |
+| All personas | — | — | [SCR-CAM-01](#scr-cam-01), [DLG-CAM-05](#dlg-cam-05), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-03](#scr-cam-03) | [FL-CAM-04](#fl-cam-04) |
 
 **Serves.** [F-CAM-7](../definition/features/cam.md#f-cam-7-relief-from-depth-maps) · **Satisfies.** F-CAM-7.AC1, F-CAM-7.AC2, F-CAM-7.AC3, F-CAM-7.AC4
 
@@ -86,7 +86,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-CAM-05](#scr-cam-05), [DLG-CAM-06](#dlg-cam-06), [SCR-CAM-03](#scr-cam-03), [DLG-CAM-03](#dlg-cam-03) | — |
+| All personas | — | — | [SCR-CAM-05](#scr-cam-05), [DLG-CAM-06](#dlg-cam-06), [SCR-CAM-03](#scr-cam-03), [DLG-CAM-03](#dlg-cam-03) | [FL-CAM-05](#fl-cam-05) |
 
 **Serves.** [F-CAM-8](../definition/features/cam.md#f-cam-8-pcb-isolation-milling), [F-CAM-6](../definition/features/cam.md#f-cam-6-machine-setup-and-air-cut) (S3) · **Satisfies.** F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.AC3, F-CAM-8.AC4, F-CAM-8.AC5, F-CAM-6.AC5
 
@@ -204,7 +204,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-CAM-01](#dlg-cam-01), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-03](#scr-cam-03) | — |
+| All personas | — | — | [DLG-CAM-01](#dlg-cam-01), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-03](#scr-cam-03) | [FL-CAM-06](#fl-cam-06) |
 
 **Serves.** [F-CAM-2](../definition/features/cam.md#f-cam-2-25d-operations), [F-CAM-4](../definition/features/cam.md#f-cam-4-toolpath-and-stock-simulation) · **Satisfies.** F-CAM-2.AC3, F-CAM-2.AC4, F-CAM-4.AC4
 
@@ -319,6 +319,188 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** The test file contains no bit change, so it can run before the bit-change commands are known.
+
+### FL-CAM-03 Set up and simulate a two-sided job { #fl-cam-03 }
+
+Use case [UC-CAM-01](#uc-cam-01) · screens [SCR-CAM-01](#scr-cam-01), [DLG-CAM-01](#dlg-cam-01), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-06](#scr-cam-06), [DLG-CAM-02](#dlg-cam-02), [SCR-CAM-03](#scr-cam-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks the CAM tab, or selects a face in Model and switches to CAM"])
+  N2["The empty CAM workspace (SCR-CAM-01) offers Job setup; the member clicks it"]
+  N3["In Job setup (DLG-CAM-01) the member picks the machine, the stock and the…"]
+  N4{"the blank is larger than the machine's travel?"}
+  N5["Setup A appears with one operation per machining feature; the member opens…"]
+  N6{"the space has no suitable bit?"}
+  N7["The member clicks Add setup and chooses On X axis (DLG-CAM-02), watches the…"]
+  N8{"a pin hole does not return to its place?"}
+  N9{"the member uses other CAM software?"}
+  N10["The member clicks Simulate and watches the cut (SCR-CAM-03)"]
+  N11{"the simulation has findings?"}
+  N12["The panel reads 0 warnings for both setups, and Post G-code becomes available"]
+  N13{"the model is edited afterwards?"}
+  N14(["A job with two setups, a current clean simulation and a run time for each is…"]):::done
+  N15(["the size line turns red with both sizes, and Create job is unavailable"]):::done
+  N16(["an amber card offers the substitute with its consequence, or Add bit"]):::done
+  N17(["the check names the pin and the distance, and offers Put pins on the axis"]):::done
+  N18(["Export side saves DXF or SVG for the chosen setup"]):::done
+  N19(["each is listed; clicking one jumps to the move and selects the operation"]):::done
+  N20(["toolpaths refresh, the result is marked out of date, and Simulate is offered…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N15
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N16
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 -- "yes" --> N17
+  N8 -- "no" --> N9
+  N9 -- "yes" --> N18
+  N9 -- "no" --> N10
+  N10 --> N11
+  N11 -- "yes" --> N19
+  N11 -- "no" --> N12
+  N12 --> N13
+  N13 -- "yes" --> N20
+  N13 -- "no" --> N14
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-CAM-04 Carve a relief { #fl-cam-04 }
+
+Use case [UC-CAM-02](#uc-cam-02) · screens [SCR-CAM-01](#scr-cam-01), [DLG-CAM-05](#dlg-cam-05), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-03](#scr-cam-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Relief in the CAM toolbar"])
+  N2["In the Relief dialog (DLG-CAM-05) the member picks an image, or From a model"]
+  N3{"the file is not an image that can be read?"}
+  N4["The member sets width, maximum depth, base, which shade is high and smoothing…"]
+  N5["The member clicks Create relief; a relief body appears, with a Relief rough…"]
+  N6["The member reads the recommended finishing bit and the marked places that it…"]
+  N7{"detail is finer than the bit?"}
+  N8["The calculation runs in the background with its progress shown; the member…"]
+  N9{"the member cancels?"}
+  N10(["A relief body and two operations are stored; the carved result has been seen…"]):::done
+  N11(["the dialog names the formats it accepts, and nothing is created"]):::done
+  N12(["Use a smaller bit offers the next smaller tapered ball the space owns"]):::done
+  N13(["the operations stay, marked as not calculated"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N11
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 -- "yes" --> N12
+  N7 -- "no" --> N8
+  N8 --> N9
+  N9 -- "yes" --> N13
+  N9 -- "no" --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-CAM-05 Mill a circuit board { #fl-cam-05 }
+
+Use case [UC-CAM-03](#uc-cam-03) · screens [SCR-CAM-05](#scr-cam-05), [DLG-CAM-06](#dlg-cam-06), [SCR-CAM-03](#scr-cam-03), [DLG-CAM-03](#dlg-cam-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Mill this board on the board, or Import copper layers in…"])
+  N2["CAM opens with the space's desktop CNC and copper-clad stock chosen…"]
+  N3{"an imported layer has an open outline?"}
+  N4["The member reviews the operations: isolation, one drill pass per hole size…"]
+  N5{"a gap is narrower than the bit's cut?"}
+  N6{"two nets touch?"}
+  N7["The member turns on Height map and probes or touches off the grid points…"]
+  N8{"the machine has no probe?"}
+  N9["The member simulates each side (SCR-CAM-03) and posts (DLG-CAM-03)"]
+  N10{"the machine profile is not complete?"}
+  N11(["A job linked to the board is stored, with one file per side on a machine that…"]):::done
+  N12(["the layer is named and the gap is marked"]):::done
+  N13(["it is marked on the board, with Use a finer bit and Go to the board"]):::done
+  N14(["the job says which, and it cannot be posted until the board is fixed"]):::done
+  N15(["the manual Z-touch steps are shown instead"]):::done
+  N16(["posting lists what is missing and opens the machine setup"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N12
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N13
+  N5 -- "no" --> N6
+  N6 -- "yes" --> N14
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 -- "yes" --> N15
+  N8 -- "no" --> N9
+  N9 --> N10
+  N10 -- "yes" --> N16
+  N10 -- "no" --> N11
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-CAM-06 Machine a casting held in a vise { #fl-cam-06 }
+
+Use case [UC-CAM-06](#uc-cam-06) · screens [DLG-CAM-01](#dlg-cam-01), [SCR-CAM-02](#scr-cam-02), [SCR-CAM-03](#scr-cam-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Job setup with the casting selected"])
+  N2["The member sets Stock to As-cast body and Workholding to Vise, soft jaws, and…"]
+  N3["The member clicks the inner face's centre as Zero and reads the grip check"]
+  N4{"the gripped face is thin or rough, or the contact is small?"}
+  N5["The member adds Face, then Drill on the tapped-hole group, then Bore on the…"]
+  N6{"no tap of that size is in the space library?"}
+  N7["The member simulates and reads the final sizes (SCR-CAM-03)"]
+  N8(["The job removes only the machining allowance and reaches the holes' thread…"]):::done
+  N9(["an amber line says which and by how much; the member picks another face or…"]):::done
+  N10(["the tap operation offers Add bit and cannot be posted without one"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N9
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N10
+  N6 -- "no" --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

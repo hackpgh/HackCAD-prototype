@@ -371,7 +371,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-10](#scr-shell-10) | — |
+| All personas | — | — | [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-10](#scr-shell-10) | [FL-SHELL-09](#fl-shell-09) |
 
 **Serves.** [F-VIEW-7](../definition/features/view.md#f-view-7-measure) · **Satisfies.** F-VIEW-7.AC1, F-VIEW-7.AC3, F-VIEW-7.AC4
 
@@ -711,6 +711,44 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** Settings on the "Files" page belong to the computer instead and are stored there.
+
+### FL-SHELL-09 Measure something in the model { #fl-shell-09 }
+
+Use case [UC-SHELL-11](#uc-shell-11) · screens [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-10](#scr-shell-10)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member wants to know a size, an angle or a gap"])
+  N2["The member starts Measure from the toolbar, View ▸ Measure, command search or…"]
+  N3["The member clicks a point, edge or face; its own size appears at once"]
+  N4{"the wanted face is hidden?"}
+  N5["The member clicks a second thing; the distance or angle between the two…"]
+  N6{"the two picks touch or overlap?"}
+  N7["The member copies the value, or clicks something else to start the next…"]
+  N8["The member presses Esc to finish"]
+  N9(["The member has read the value; the project is unchanged"]):::done
+  N10(["the member orbits or turns on a section or X-ray; the measurement stays on"]):::done
+  N11(["the panel says 'Touching' or 'Overlapping', with distance 0"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N10
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N11
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

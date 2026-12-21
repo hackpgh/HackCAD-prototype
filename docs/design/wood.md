@@ -45,7 +45,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-WOOD-01](#dlg-wood-01), [SCR-WOOD-05](#scr-wood-05) | — |
+| All personas | — | — | [DLG-WOOD-01](#dlg-wood-01), [SCR-WOOD-05](#scr-wood-05) | [FL-WOOD-02](#fl-wood-02) |
 
 **Serves.** [F-WOOD-4](../definition/features/wood.md#f-wood-4-cabinet-drawers-glue-up-mill-to) · **Satisfies.** F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC3, F-WOOD-4.AC4, F-WOOD-4.AC5
 
@@ -81,7 +81,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-WOOD-06](#scr-wood-06), [DLG-WOOD-02](#dlg-wood-02) | — |
+| All personas | — | — | [SCR-WOOD-06](#scr-wood-06), [DLG-WOOD-02](#dlg-wood-02) | [FL-WOOD-03](#fl-wood-03) |
 
 **Serves.** [F-WOOD-5](../definition/features/wood.md#f-wood-5-turning-profile-and-11-template) · **Satisfies.** F-WOOD-5.AC1, F-WOOD-5.AC2, F-WOOD-5.AC3, F-WOOD-5.AC4
 
@@ -118,7 +118,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-WOOD-07](#scr-wood-07) | — |
+| All personas | — | — | [SCR-WOOD-07](#scr-wood-07) | [FL-WOOD-04](#fl-wood-04) |
 
 **Serves.** [F-WOOD-6](../definition/features/wood.md#f-wood-6-inlay) · **Satisfies.** F-WOOD-6.AC1, F-WOOD-6.AC2, F-WOOD-6.AC3
 
@@ -153,7 +153,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-WOOD-01](#scr-wood-01), [SCR-WOOD-08](#scr-wood-08), [DLG-WOOD-03](#dlg-wood-03) | — |
+| All personas | — | — | [SCR-WOOD-01](#scr-wood-01), [SCR-WOOD-08](#scr-wood-08), [DLG-WOOD-03](#dlg-wood-03) | [FL-WOOD-05](#fl-wood-05) |
 
 **Serves.** [F-WOOD-1](../definition/features/wood.md#f-wood-1-stock-library), [F-WOOD-2](../definition/features/wood.md#f-wood-2-cut-parts-from-stock-with-grain), [F-WOOD-7](../definition/features/wood.md#f-wood-7-plans-cut-list-lumber-order-sheet-layout) · **Satisfies.** F-WOOD-1.AC4, F-WOOD-2.AC3, F-WOOD-2.AC5, F-WOOD-7.AC1, F-WOOD-7.AC2, F-WOOD-7.AC3, F-WOOD-7.AC4, F-WOOD-7.AC5, F-WOOD-7.AC6
 
@@ -190,7 +190,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-WOOD-09](#scr-wood-09) | — |
+| All personas | — | — | [SCR-WOOD-09](#scr-wood-09) | [FL-WOOD-06](#fl-wood-06) |
 
 **Serves.** [F-FAB-1](../definition/features/fab.md#f-fab-1-fabrication-process-per-part) · **Satisfies.** F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4
 
@@ -258,6 +258,188 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** The loop closes on the test, never on the edit.
+
+### FL-WOOD-02 Cabinet with drawers, and a wide top { #fl-wood-02 }
+
+Use case [UC-WOOD-02](#uc-wood-02) · screens [DLG-WOOD-01](#dlg-wood-01), [SCR-WOOD-05](#scr-wood-05)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Cabinet"])
+  N2["In DLG-WOOD-01 the member types width, depth and height, and clicks OK"]
+  N3{"a panel must differ?"}
+  N4["The member hovers the panel list and sees each panel light up"]
+  N5["The member clicks the front opening, then Drawers; sets 3, Graduated and the…"]
+  N6{"the slides are too long?"}
+  N7["The member clicks Panel from boards; in SCR-WOOD-05 sets 44 × 22 and boards…"]
+  N8(["Panels, boxes, fronts and boards, each a part with its stock, follow the…"]):::done
+  N9(["Edit panel changes only that one"]):::done
+  N10(["the next shorter one is offered"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N9
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 -- "yes" --> N10
+  N6 -- "no" --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-WOOD-03 Design a turned leg and print its template { #fl-wood-03 }
+
+Use case [UC-WOOD-03](#uc-wood-03) · screens [SCR-WOOD-06](#scr-wood-06), [DLG-WOOD-02](#dlg-wood-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks the blank's face ▸ Sketch ▸ Turning profile"])
+  N2["On SCR-WOOD-06 the member draws half the outline beside the centre line; the…"]
+  N3["The member adds diameters and stations"]
+  N4{"a diameter is larger than the blank?"}
+  N5["The member types 5 in Keep square above and clicks Revolve leg"]
+  N6["The member opens DLG-WOOD-02 and clicks Print"]
+  N7["The member reads the reminder, continues, and chooses Actual size in the…"]
+  N8{"the printed square does not measure 1 in?"}
+  N9(["A leg in the model, and a paper template with stations"]):::done
+  N10(["it turns red with the blank's size"]):::done
+  N11(["the member prints again at actual size"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N10
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 --> N8
+  N8 -- "yes" --> N11
+  N8 -- "no" --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-WOOD-04 Inlay a compass rose { #fl-wood-04 }
+
+Use case [UC-WOOD-04](#uc-wood-04) · screens [SCR-WOOD-07](#scr-wood-07)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member selects the shape and clicks Inlay"])
+  N2["On SCR-WOOD-07 the member sets the depth, the insert's stock and the fit"]
+  N3{"the shape is open?"}
+  N4["The member hovers the minimum inside radius and sees which bit sets it"]
+  N5{"a detail is finer than the bit?"}
+  N6["The member clicks OK; the pocket and the insert appear"]
+  N7(["A pocket and a matching insert, both marked CNC"]):::done
+  N8(["the gap is marked and OK is disabled"]):::done
+  N9(["it is marked, and the member enlarges the shape or accepts the loss"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N8
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N9
+  N5 -- "no" --> N6
+  N6 --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-WOOD-05 Cut list, shopping and plans { #fl-wood-05 }
+
+Use case [UC-WOOD-05](#uc-wood-05) · screens [SCR-WOOD-01](#scr-wood-01), [SCR-WOOD-08](#scr-wood-08), [DLG-WOOD-03](#dlg-wood-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Cut list"])
+  N2["On SCR-WOOD-01, earlier, the member set Mill to for rough boards"]
+  N3["On SCR-WOOD-08 the member checks the list and turns on Rough sizes"]
+  N4{"a part has no stock?"}
+  N5["The member opens Lumber order and picks the grade"]
+  N6["The member opens Sheet layout and checks kerf and grain"]
+  N7{"a part does not fit a sheet?"}
+  N8["The member opens DLG-WOOD-03, looks over the sheets and exports the PDF"]
+  N9(["A cut list, an order, sheet layouts and plans that match the model"]):::done
+  N10(["its row is amber; the member picks one"]):::done
+  N11(["it is listed in red with its size"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N10
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 -- "yes" --> N11
+  N7 -- "no" --> N8
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-WOOD-06 One project, several shops { #fl-wood-06 }
+
+Use case [UC-WOOD-06](#uc-wood-06) · screens [SCR-WOOD-09](#scr-wood-09)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks the chip of a body"])
+  N2["On SCR-WOOD-09 the member chooses laser for the acrylic face"]
+  N3["The member filters the tree by print to check nothing is missing"]
+  N4["The member clicks Export ▸ By process and reads the groups"]
+  N5{"a body is in the wrong group?"}
+  N6["The member clicks Export all"]
+  N7{"a group cannot be written?"}
+  N8(["A folder with one folder per process"]):::done
+  N9(["clicking it selects it, and its chip can be changed there"]):::done
+  N10(["the others are, and the message names the group and the reason"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  N5 -- "yes" --> N9
+  N5 -- "no" --> N6
+  N6 --> N7
+  N7 -- "yes" --> N10
+  N7 -- "no" --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

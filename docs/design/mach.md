@@ -6,7 +6,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-MACH-01](#scr-mach-01), [SCR-MACH-02](#scr-mach-02), [SCR-MACH-03](#scr-mach-03), [SCR-MACH-04](#scr-mach-04) | — |
+| All personas | — | — | [SCR-MACH-01](#scr-mach-01), [SCR-MACH-02](#scr-mach-02), [SCR-MACH-03](#scr-mach-03), [SCR-MACH-04](#scr-mach-04) | [FL-MACH-02](#fl-mach-02) |
 
 **Serves.** [F-MACH-1](../definition/features/mach.md#f-mach-1-metal-stock-library), [F-MACH-2](../definition/features/mach.md#f-mach-2-tolerances-and-iso-286-fits), [F-MACH-3](../definition/features/mach.md#f-mach-3-hole-wizard-with-thread-standards), [F-MACH-4](../definition/features/mach.md#f-mach-4-mark-as-machined) · **Satisfies.** F-MACH-1.AC1, F-MACH-1.AC2, F-MACH-1.AC3, F-MACH-2.AC1, F-MACH-2.AC2, F-MACH-2.AC3, F-MACH-2.AC4, F-MACH-3.AC1, F-MACH-3.AC2, F-MACH-3.AC3, F-MACH-3.AC4, F-MACH-4.AC1, F-MACH-4.AC2, F-MACH-4.AC3
 
@@ -115,6 +115,44 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** Each step can be repeated; the pattern is worked out again from the finished part every time.
+
+### FL-MACH-02 A plate with toleranced holes { #fl-mach-02 }
+
+Use case [UC-MACH-01](#uc-mach-01) · screens [SCR-MACH-01](#scr-mach-01), [SCR-MACH-02](#scr-mach-02), [SCR-MACH-03](#scr-mach-03), [SCR-MACH-04](#scr-mach-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member opens the Metal stock shelf"])
+  N2["On SCR-MACH-01 the member drags in a plate and types its length"]
+  N3["The member presses H; on SCR-MACH-03 picks Tapped, M5 × 0.8 and clicks four…"]
+  N4{"the drill would come out of the other side?"}
+  N5["The member selects a bore; on SCR-MACH-02 picks Press or H7 and reads the…"]
+  N6{"the bore is larger than 120 mm?"}
+  N7["On SCR-MACH-04 the member marks the faces that will be machined"]
+  N8["The member makes the shop drawing"]
+  N9(["A part with stock, threads, limits and machined faces, all of which the…"]):::done
+  N10(["the panel offers a through hole"]):::done
+  N11(["the member types limits instead"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N10
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N11
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

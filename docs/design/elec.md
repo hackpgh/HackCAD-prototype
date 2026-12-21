@@ -6,7 +6,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-ELEC-03](#dlg-elec-03), [DLG-ELEC-04](#dlg-elec-04), [SCR-ELEC-02](#scr-elec-02) | — |
+| All personas | — | — | [DLG-ELEC-03](#dlg-elec-03), [DLG-ELEC-04](#dlg-elec-04), [SCR-ELEC-02](#scr-elec-02) | [FL-ELEC-05](#fl-elec-05) |
 
 **Serves.** [F-ELEC-5](../definition/features/elec.md#f-elec-5-enclosure-from-board-place-from-case) · **Satisfies.** F-ELEC-5.AC1, F-ELEC-5.AC2, F-ELEC-5.AC3, F-ELEC-5.AC4, F-ELEC-5.AC5, F-ELEC-5.AC6
 
@@ -172,7 +172,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-ELEC-01](#scr-elec-01), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-03](#scr-elec-03) | — |
+| All personas | — | — | [SCR-ELEC-01](#scr-elec-01), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-03](#scr-elec-03) | [FL-ELEC-06](#fl-elec-06) |
 
 **Serves.** [F-ELEC-3](../definition/features/elec.md#f-elec-3-one-netlist-three-views-proto-boards) · **Satisfies.** F-ELEC-3.AC6, F-ELEC-3.AC7, F-ELEC-3.AC10, F-ELEC-3.AC11, F-ELEC-3.AC12
 
@@ -251,7 +251,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-ELEC-06](#dlg-elec-06), [DLG-ELEC-07](#dlg-elec-07), [DLG-ELEC-08](#dlg-elec-08), [SCR-ELEC-09](#scr-elec-09) | — |
+| All personas | — | — | [DLG-ELEC-06](#dlg-elec-06), [DLG-ELEC-07](#dlg-elec-07), [DLG-ELEC-08](#dlg-elec-08), [SCR-ELEC-09](#scr-elec-09) | [FL-ELEC-07](#fl-elec-07) |
 
 **Serves.** [F-ELEC-9](../definition/features/elec.md#f-elec-9-modules-and-measured-boards-on-a-mounting-plate), [F-ELEC-7](../definition/features/elec.md#f-elec-7-electronics-part-checks-cables-and-helpers) · **Satisfies.** F-ELEC-9.AC1, F-ELEC-9.AC2, F-ELEC-9.AC3, F-ELEC-9.AC4, F-ELEC-9.AC5, F-ELEC-7.AC5, F-ELEC-7.AC6, F-ELEC-7.AC7
 
@@ -288,7 +288,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-ELEC-04](#scr-elec-04), [SCR-ELEC-02](#scr-elec-02) | — |
+| All personas | — | — | [SCR-ELEC-04](#scr-elec-04), [SCR-ELEC-02](#scr-elec-02) | [FL-ELEC-08](#fl-elec-08) |
 
 **Serves.** [F-ELEC-1](../definition/features/elec.md#f-elec-1-kicad-board-link) · **Satisfies.** F-ELEC-1.AC3, F-ELEC-1.AC4, F-ELEC-1.AC6, F-ELEC-1.AC7
 
@@ -325,7 +325,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-ELEC-02](#scr-elec-02) | — |
+| All personas | — | — | [SCR-ELEC-02](#scr-elec-02) | [FL-ELEC-09](#fl-elec-09) |
 
 **Serves.** [F-ELEC-5](../definition/features/elec.md#f-elec-5-enclosure-from-board-place-from-case) · **Satisfies.** F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9, F-ELEC-5.AC10
 
@@ -362,7 +362,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-ELEC-08](#scr-elec-08) | — |
+| All personas | — | — | [SCR-ELEC-08](#scr-elec-08) | [FL-ELEC-10](#fl-elec-10) |
 
 **Serves.** [F-ELEC-8](../definition/features/elec.md#f-elec-8-printable-build-sheet) · **Satisfies.** F-ELEC-8.AC1, F-ELEC-8.AC2, F-ELEC-8.AC3, F-ELEC-8.AC4, F-ELEC-8.AC5
 
@@ -550,6 +550,228 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** The question about the cable is asked only when a joint can move one of its ends.
+
+### FL-ELEC-05 Fit an enclosure around a board { #fl-elec-05 }
+
+Use case [UC-ELEC-01](#uc-elec-01) · screens [DLG-ELEC-03](#dlg-elec-03), [DLG-ELEC-04](#dlg-elec-04), [SCR-ELEC-02](#scr-elec-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Enclosure, or right-clicks the board and chooses Enclosure…"])
+  N2["The member picks the board; DLG-ELEC-03 shows a preview with standoffs under…"]
+  N3{"the board has no mounting holes?"}
+  N4["The member checks wall, clearance, standoffs and lid, which are filled in…"]
+  N5["The member checks the list of openings, one for each port that meets a wall"]
+  N6{"a port is not wanted?"}
+  N7{"a port does not reach the wall?"}
+  N8["The member clicks OK; the base and the lid appear with the print chip"]
+  N9["For a board with buttons, the member chooses Cutout ▸ From board and picks…"]
+  N10["The member watches the section while setting the clearance, and clicks OK"]
+  N11{"the cap would sit below the case?"}
+  N12(["The project has a base and a lid that follow the board. History shows one…"]):::done
+  N13(["corner supports are used, and the dialog says so"]):::done
+  N14(["the member unticks it and its opening disappears"]):::done
+  N15(["it is listed with its distance and left unticked; the member moves the part…"]):::done
+  N16(["the row is amber and suggests a taller cap or a thinner shell"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N13
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 -- "yes" --> N14
+  N6 -- "no" --> N7
+  N7 -- "yes" --> N15
+  N7 -- "no" --> N8
+  N8 --> N9
+  N9 --> N10
+  N10 --> N11
+  N11 -- "yes" --> N16
+  N11 -- "no" --> N12
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-ELEC-06 Check the circuit in another view { #fl-elec-06 }
+
+Use case [UC-ELEC-05](#uc-elec-05) · screens [SCR-ELEC-01](#scr-elec-01), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-03](#scr-elec-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks another view in the switcher"])
+  N2["The member clicks Schematic; SCR-ELEC-03 shows the circuit with ANSI symbols"]
+  N3{"the project has no breadboard?"}
+  N4["The member selects R1; it lights up here, on the breadboard and in the tree"]
+  N5{"a view lacks a connection or has one too many?"}
+  N6["The member drags a symbol to tidy the drawing"]
+  N7{"the member tries to change a connection?"}
+  N8["The member clicks Split to see the schematic beside the board"]
+  N9(["Nothing in the circuit has changed; symbol positions and the breadboard…"]):::done
+  N10(["Show as breadboard draws one from the netlist; it is kept and can be tidied"]):::done
+  N11(["a dashed line or an 'Extra connection' marker shows it"]):::done
+  N12(["the hint bar says that the schematic is read-only"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N10
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N11
+  N5 -- "no" --> N6
+  N6 --> N7
+  N7 -- "yes" --> N12
+  N7 -- "no" --> N8
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-ELEC-07 Mount modules and boards that are not in the library { #fl-elec-07 }
+
+Use case [UC-ELEC-07](#uc-elec-07) · screens [DLG-ELEC-06](#dlg-elec-06), [DLG-ELEC-07](#dlg-elec-07), [DLG-ELEC-08](#dlg-elec-08), [SCR-ELEC-09](#scr-elec-09)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member drags modules from the Electronics shelf into the view"])
+  N2["The member clicks Mounting plate; DLG-ELEC-06 shows a plate with a standoff…"]
+  N3["The member checks that modules which were too close have moved apart to 2 mm"]
+  N4["The member clicks OK; the plate appears with the print chip"]
+  N5(["The boards are in the project with their real holes and ports, ready for a…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-ELEC-08 Keep a case in step with KiCad { #fl-elec-08 }
+
+Use case [UC-ELEC-08](#uc-elec-08) · screens [SCR-ELEC-04](#scr-elec-04), [SCR-ELEC-02](#scr-elec-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member saves the board in KiCad"])
+  N2["HackCAD reloads the board, and the banner in SCR-ELEC-04 says what changed"]
+  N3{"the file was moved or deleted?"}
+  N4{"the file is half written or damaged?"}
+  N5["The member clicks Show changes and looks at the moved parts"]
+  N6{"the member wants to change the board here?"}
+  N7["The member checks the case, whose openings have moved with the connectors"]
+  N8{"a connector was removed in KiCad?"}
+  N9(["The board and the case match the KiCad file"]):::done
+  N10(["the last version stays, and the banner offers Locate file"]):::done
+  N11(["the last good version stays, and the reload is tried again"]):::done
+  N12(["Make a copy creates an editable board that no longer follows KiCad"]):::done
+  N13(["its opening turns red in History and is named in the banner"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N10
+  N3 -- "no" --> N4
+  N4 -- "yes" --> N11
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N12
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 -- "yes" --> N13
+  N8 -- "no" --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-ELEC-09 Place a part from the case { #fl-elec-09 }
+
+Use case [UC-ELEC-09](#uc-elec-09) · screens [SCR-ELEC-02](#scr-elec-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member selects the display on the board"])
+  N2["The member clicks Place from case; the case's openings light up"]
+  N3["The member clicks the screen window; the display is centred on it and its…"]
+  N4{"the part's position should decide instead?"}
+  N5["The member does the same for the D-pad and the buttons"]
+  N6(["The parts are positioned from the case and stay there when auto layout runs"]):::done
+  N7(["the member clicks the arrow; the chip reads Part → Case and the opening…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N7
+  N4 -- "no" --> N5
+  N5 --> N6
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-ELEC-10 Build the board at the bench { #fl-elec-10 }
+
+Use case [UC-ELEC-10](#uc-elec-10) · screens [SCR-ELEC-08](#scr-elec-08)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Build sheet"])
+  N2["The member checks the top view and the mirrored underside in SCR-ELEC-08"]
+  N3{"connections are still open?"}
+  N4["The member checks that the listed jumper lengths are in stock"]
+  N5["The member clicks Print at 1:1, and measures the 50 mm line on the paper"]
+  N6{"the line is not 50 mm?"}
+  N7["The member lays the board on the paper and solders in the printed order: J1…"]
+  N8(["A soldered board"]):::done
+  N9(["the sheet says how many"]):::done
+  N10(["the printer scaled the page; the member prints again at 100%"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N9
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 -- "yes" --> N10
+  N6 -- "no" --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

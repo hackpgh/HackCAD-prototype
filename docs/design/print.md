@@ -46,7 +46,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-PRINT-01](#dlg-print-01), [SCR-PRINT-01](#scr-print-01) | — |
+| All personas | — | — | [DLG-PRINT-01](#dlg-print-01), [SCR-PRINT-01](#scr-print-01) | [FL-PRINT-02](#fl-print-02) |
 
 **Serves.** [F-PRT-1](../definition/features/prt.md#f-prt-1-printer-profiles-clearances-bed-check) · **Satisfies.** F-PRT-1.AC1, F-PRT-1.AC2, F-PRT-1.AC3, F-PRT-1.AC4, F-PRT-1.AC5
 
@@ -115,6 +115,40 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** Bodies loop back to orientation until the member accepts the supports that remain.
+
+### FL-PRINT-02 Choose a printer and keep the part on its bed { #fl-print-02 }
+
+Use case [UC-PRINT-02](#uc-print-02) · screens [DLG-PRINT-01](#dlg-print-01), [SCR-PRINT-01](#scr-print-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member starts a 3D print project, or clicks the printer chip"])
+  N2["In DLG-PRINT-01 the member picks the Prusa MK4 and clicks Use this printer"]
+  N3{"the gaps of this printer were measured with a test print?"}
+  N4["The member goes on modelling; the status bar line of SCR-PRINT-01 (E6) is…"]
+  N5["The member makes the plate one cell larger; the line changes as the plate…"]
+  N6{"the body becomes too big?"}
+  N7(["The project records the printer; fits and checks use it"]):::done
+  N8(["the member clicks Edit clearances and saves them to their printers"]):::done
+  N9(["the line turns red with the excess and offers Split for printing"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N8
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 -- "yes" --> N9
+  N6 -- "no" --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

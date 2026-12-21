@@ -154,7 +154,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-SKETCH-03](#scr-sketch-03) | — |
+| All personas | — | — | [SCR-SKETCH-03](#scr-sketch-03) | [FL-SKETCH-06](#fl-sketch-06) |
 
 **Serves.** [F-SKT-7](../definition/features/skt.md#f-skt-7-corners-panel) · **Satisfies.** F-SKT-7.AC1, F-SKT-7.AC2, F-SKT-7.AC3, F-SKT-7.AC4, F-SKT-7.AC6
 
@@ -229,7 +229,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-SKETCH-05](#scr-sketch-05) | — |
+| All personas | — | — | [SCR-SKETCH-05](#scr-sketch-05) | [FL-SKETCH-07](#fl-sketch-07) |
 
 **Serves.** [F-SKT-9](../definition/features/skt.md#f-skt-9-sketch-text) · **Satisfies.** F-SKT-9.AC1, F-SKT-9.AC2
 
@@ -339,7 +339,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-06](#dlg-sketch-06) | — |
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-06](#dlg-sketch-06) | [FL-SKETCH-08](#fl-sketch-08) |
 
 **Serves.** [F-SKT-12](../definition/features/skt.md#f-skt-12-sketch-rulers-and-origin), [F-SKT-1](../definition/features/skt.md#f-skt-1-sketch-on-any-face-or-plane) (S1) · **Satisfies.** F-SKT-12.AC1, F-SKT-12.AC2, F-SKT-12.AC3, F-SKT-12.AC4, F-SKT-12.AC5, F-SKT-12.AC6, F-SKT-1.AC11
 
@@ -566,6 +566,112 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** Projected edges follow their source part. When the source is lost the lines are kept where they were, so that what was dimensioned to them is not lost with them.
+
+### FL-SKETCH-06 Round corners in groups { #fl-sketch-06 }
+
+Use case [UC-SKETCH-05](#uc-sketch-05) · screens [SCR-SKETCH-03](#scr-sketch-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member selects the rectangle; the Corners panel opens on the right…"])
+  N2["Choose All the same and type =r_corner; give it 12 when asked. All four…"]
+  N3["Choose Top / bottom. The bottom pair becomes group B at the same value"]
+  N4["In group B's field type =r_grip and give it 30. The bottom corners grow; the…"]
+  N5{"the value is too large for its side?"}
+  N6["Click the top-right corner's button and choose Own value, or Alt-click it. It…"]
+  N7["To link corners again, Shift-click two corner buttons and choose Make equal…"]
+  N8(["Three groups exist: A r_corner = 12, B r_grip = 30, C 4. The constraint list…"]):::done
+  N9(["the corners and the side turn red and the card offers 'Largest that fits…"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  N5 -- "yes" --> N9
+  N5 -- "no" --> N6
+  N6 --> N7
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-SKETCH-07 Put words on a panel { #fl-sketch-07 }
+
+Use case [UC-SKETCH-07](#uc-sketch-07) · screens [SCR-SKETCH-05](#scr-sketch-05)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member clicks Text on the sketch toolbar"])
+  N2["Click where the text starts and type STOP (SCR-SKETCH-05)"]
+  N3{"the field is empty?"}
+  N4["Pick a font and type a height. The outlines update as each is changed"]
+  N5{"the font lacks a letter?"}
+  N6["Click OK. The text can be dimensioned and aligned by its anchor point"]
+  N7(["The letters are closed regions. Double-clicking the text opens the same panel…"]):::done
+  N8(["OK is disabled and the hint bar says 'Type the words first'"]):::done
+  N9(["that letter is drawn in the built-in font and named under the field"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N8
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N9
+  N5 -- "no" --> N6
+  N6 --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-SKETCH-08 Measure a sketch from a point of my own { #fl-sketch-08 }
+
+Use case [UC-SKETCH-10](#uc-sketch-10) · screens [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-06](#dlg-sketch-06)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member wants the corner of the plan to be zero"])
+  N2["Read the labels along the bottom and left edges; they give the coordinate of…"]
+  N3["Right-click the corner ▸ Set origin here. The mark moves to the corner, the…"]
+  N4{"the sketch has rules made to the old origin, such as Lock position?"}
+  N5["To type the place instead, right-click ▸ Set origin…, type X and Y, press…"]
+  N6{"a field holds something that is not a number?"}
+  N7["Take Dimension, click a point and then the origin mark, and place the label…"]
+  N8["To go back, right-click the mark ▸ Reset origin"]
+  N9(["The sketch counts from the chosen point, and keeps it when the project is…"]):::done
+  N10(["they keep their point and the sketch does not move"]):::done
+  N11(["the field says why and the origin stays"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N10
+  N4 -- "no" --> N5
+  N5 --> N6
+  N6 -- "yes" --> N11
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 

@@ -46,7 +46,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-DRAW-01](#scr-draw-01) | — |
+| All personas | — | — | [SCR-DRAW-01](#scr-draw-01) | [FL-DRAW-02](#fl-draw-02) |
 
 **Serves.** [F-DRW-1](../definition/features/drw.md#f-drw-1-drawing-sheets-and-projected-views) · **Satisfies.** F-DRW-1.AC4, F-DRW-1.AC5
 
@@ -81,7 +81,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-DRAW-01](#scr-draw-01) | — |
+| All personas | — | — | [SCR-DRAW-01](#scr-draw-01) | [FL-DRAW-03](#fl-draw-03) |
 
 **Serves.** [F-DRW-3](../definition/features/drw.md#f-drw-3-hole-tables-and-thread-callouts), [F-DRW-4](../definition/features/drw.md#f-drw-4-gdt-basics-and-general-tolerance-block), [F-DRW-2](../definition/features/drw.md#f-drw-2-section-views-and-model-dimensions-on-sheets) · **Satisfies.** F-DRW-2.AC3, F-DRW-3.AC1, F-DRW-3.AC2, F-DRW-3.AC3, F-DRW-4.AC1, F-DRW-4.AC2, F-DRW-4.AC3, F-DRW-4.AC4
 
@@ -154,6 +154,78 @@ flowchart TD
 **Sequence.** _To draw, if the task crosses the app boundary._
 
 **Notes.** The only loop is the last check, which repeats until nothing is missing.
+
+### FL-DRAW-02 Change the model and bring the sheet along { #fl-draw-02 }
+
+Use case [UC-DRAW-02](#uc-draw-02) · screens [SCR-DRAW-01](#scr-draw-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member changes the model and returns to the Drawing tab"])
+  N2["On SCR-DRAW-01 the views and values have changed already"]
+  N3{"the model fails to rebuild?"}
+  N4["The member looks at anything amber"]
+  N5{"nothing is amber?"}
+  N6["The member clicks an amber dimension and picks another edge, or removes it"]
+  N7(["The sheet matches the model, with no silent losses"]):::done
+  N8(["the sheet keeps its last good views and says so"]):::done
+  N9(["there is nothing to do"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N8
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 -- "yes" --> N9
+  N5 -- "no" --> N6
+  N6 --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-DRAW-03 Finish a shop drawing with holes and tolerances { #fl-draw-03 }
+
+Use case [UC-DRAW-03](#uc-draw-03) · screens [SCR-DRAW-01](#scr-draw-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["The member opens the sheet"])
+  N2["The member selects the top view and clicks Hole table"]
+  N3{"the view has no holes?"}
+  N4["The member clicks Import model dims; fits and tolerances come along"]
+  N5["The member checks the general tolerance in the title block"]
+  N6["The member selects a face and clicks Tolerance ▸ Datum, then a bore and…"]
+  N7{"no datum exists yet?"}
+  N8["The member exports the sheet"]
+  N9(["The sheet has a hole table, callouts, finish symbols and tolerances that…"]):::done
+  N10(["'No holes face this view'"]):::done
+  N11(["the panel asks for a datum face first"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N10
+  N3 -- "no" --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N7 -- "yes" --> N11
+  N7 -- "no" --> N8
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
 
 ## Screens
 
