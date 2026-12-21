@@ -66,7 +66,7 @@ F-PRM-1 | requirements | active | 0.2.0 r0 | FEAT.PRM | Named parameters and =na
 F-PRM-2 | requirements | active | 0.2.0 r0 | FEAT.PRM | Parameter scopes and sets
 F-PRM-3 | requirements | active | 0.2.0 r0 | FEAT.PRM | Design tables, variants and configurator
 F-PRM-4 | requirements | active | 0.10.2 r1 | FEAT.PRM | Conditional features
-F-PRT-1 | requirements | active | 0.2.0 r0 | FEAT.PRT | Printer profiles, clearances, bed check
+F-PRT-1 | requirements | active | 0.11.1 r1 | FEAT.PRT | Printer profiles, clearances, bed check
 F-PRT-2 | requirements | active | 0.2.0 r0 | FEAT.PRT | Colour and filament slot per body and face
 F-PRT-3 | requirements | active | 0.2.0 r0 | FEAT.PRT | Print prep: orient, supports, plate packing
 F-SKT-1 | requirements | active | 0.11.0 r6 | FEAT.SKT | Sketch on any face or plane
@@ -101,7 +101,7 @@ F-WOOD-5 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Turning profile and 1:
 F-WOOD-6 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Inlay
 F-WOOD-7 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Plans, cut list, lumber order, sheet layout
 F-WOOD-8 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Test fit and exploded build order
-F-XCH-1 | requirements | active | 0.2.0 r0 | FEAT.XCH | STL export
+F-XCH-1 | requirements | active | 0.11.1 r1 | FEAT.XCH | STL export
 F-XCH-2 | requirements | active | 0.2.0 r0 | FEAT.XCH | 3MF with colours and plates
-F-XCH-3 | requirements | active | 0.2.0 r0 | FEAT.XCH | STEP import/export; mesh references
+F-XCH-3 | requirements | active | 0.11.1 r1 | FEAT.XCH | STEP import/export; mesh references
 F-XCH-4 | requirements | active | 0.2.0 r0 | FEAT.XCH | DXF, SVG and PDF export

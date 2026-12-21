@@ -1,8 +1,8 @@
 ---
 title: "Features: Import and export"
-def_version: 0.2.0
+def_version: 0.11.1
 status: draft
-updated: 2026-12-14
+updated: 2026-12-21
 page_id: FEAT.XCH
 ---
 
@@ -10,7 +10,7 @@ page_id: FEAT.XCH
 
 ### F-XCH-1 — STL export
 
-**Requires:** F-FEAT-1, F-VIEW-1
+**Requires:** F-FEAT-1, F-PRT-1, F-VIEW-1
 
 **Problem.** Prints fail because of holes in the mesh, the wrong scale or facets that are too coarse, and members find out only in the slicer or on the printer.
 
@@ -54,7 +54,7 @@ page_id: FEAT.XCH
 
 ### F-XCH-3 — STEP import/export; mesh references
 
-**Requires:** F-FEAT-1
+**Requires:** F-FEAT-1, F-XCH-1
 
 **Problem.** Members have years of parts in Fusion and sculpted shapes in Blender. Leaving those behind would keep them from changing tools.
 
@@ -108,4 +108,6 @@ page_id: FEAT.XCH
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.1 | 2026-12-21 | as built: printer profiles and bed check (#48), STL export sheet (#51), STEP exchange, mesh references and damaged stored shapes (#53, #306); criteria made measurable (#307) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

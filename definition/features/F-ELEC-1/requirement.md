@@ -10,7 +10,7 @@ order: 1
 source: [SRC-15#p7, SRC-15#p20, SRC-15#p45, SRC-15#p61, SRC-16#p22, SRC-19#p4, SRC-19#p5]
 requires: [F-XCH-3, F-LIB-2, F-ASM-2, F-ELEC-2]
 hash: 12c72bc08a73
-pins: [definition@0.3.1]
+pins: [definition@0.11.1]
 ---
 
 G1: A member whose board is designed in KiCad and made by a fab house wants a case that keeps matching the board, without re-importing or re-measuring it after each revision.

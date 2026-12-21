@@ -10,6 +10,7 @@ order: 3
 source: [SRC-15#p19, SRC-15#p28, SRC-19#p23, SRC-22#p13, SRC-24#p23, SRC-25#p16, SRC-27#p23]
 requires: [F-PRT-1, F-PRT-2]
 hash: 43d11c6dc140
+pins: [definition@0.11.1]
 ---
 
 G1: Laying parts on the bed the wrong way gives rough surfaces, needless supports and weak parts, and arranging many copies by hand in a slicer is slow.

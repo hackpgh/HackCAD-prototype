@@ -10,6 +10,7 @@ order: 2
 source: [SRC-15#p7, SRC-15#p18, SRC-15#p19, SRC-15#p52, SRC-15#p59, SRC-24#p24, SRC-19#p24]
 requires: [F-XCH-1]
 hash: 40ddca2b489e
+pins: [definition@0.11.1]
 ---
 
 G1: A multicolour print opens in the member's slicer with its colours and plates already set.
