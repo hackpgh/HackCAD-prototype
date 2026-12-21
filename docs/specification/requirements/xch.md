@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Import and export"
-spec_version: 0.2.0
+spec_version: 0.20.5
 status: draft
-updated: 2026-12-14
+updated: 2026-12-21
 page_id: REQ.XCH
 ---
 
@@ -174,4 +174,6 @@ The layer names, colours and line width are assumed: the sources say that the la
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

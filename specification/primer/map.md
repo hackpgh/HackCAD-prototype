@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.19.16 r16 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.20.5 r17 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -28,7 +28,7 @@ A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | 0.10.32 r11 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
-A-XCH-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Importers and exporters
+A-XCH-1 | architecture | active | 0.20.5 r1 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
 ADR-2 | decisions | active | 0.2.0 r0 | ARCH.3 | A C++20 core behind a C interface
 ADR-3 | decisions | active | 0.2.0 r0 | ARCH.3 | Open CASCADE behind a kernel adapter
@@ -443,9 +443,9 @@ R-WOOD-016 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut list
 R-WOOD-017 | requirements | active | 0.2.0 r0 | REQ.WOOD | Board feet and lumber order
 R-WOOD-018 | requirements | active | 0.2.0 r0 | REQ.WOOD | Sheet layout
 R-WOOD-019 | requirements | active | 0.2.0 r0 | REQ.WOOD | Printed plan set
-R-XCH-001 | requirements | active | 0.2.0 r0 | REQ.XCH | Write STL files
-R-XCH-002 | requirements | active | 0.2.0 r0 | REQ.XCH | Check that meshes are closed
-R-XCH-003 | requirements | active | 0.2.0 r0 | REQ.XCH | Export sheet: choose, name and save
+R-XCH-001 | requirements | active | 0.20.5 r1 | REQ.XCH | Write STL files
+R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are closed
+R-XCH-003 | requirements | active | 0.20.5 r1 | REQ.XCH | Export sheet: choose, name and save
 R-XCH-004 | requirements | active | 0.2.0 r0 | REQ.XCH | Write 3MF with colours and slots
 R-XCH-005 | requirements | active | 0.2.0 r0 | REQ.XCH | 3MF plates and opening the slicer
 R-XCH-006 | requirements | active | 0.2.0 r0 | REQ.XCH | Bring in STEP files

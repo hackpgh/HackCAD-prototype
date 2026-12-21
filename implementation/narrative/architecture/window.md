@@ -35,7 +35,8 @@ flowchart TD
 |---|---|
 | `start_window.h` | `StartWindow`: puts the others together. An issue should rarely need to change it |
 | `start_screen.h`, `cards.h`, `pictures.h` | The start screen, its cards, and the pictures on them, drawn by code in the colours of the theme |
-| `project_files.h` | `ProjectFiles`: everything that replaces or closes the open project, with its questions |
+| `project_files.h` | `ProjectFiles`: everything that replaces or closes the open project, with its questions; `folderOf()`, the folder suggested for its files |
+| `export_mode.h`, `export_dialog.h` | "Export…" in the File menu and its dialog: [Export](export.md) |
 | `project_name.h` | Which names a project may have |
 | `workspace_frame.h` | `WorkspaceFrame`: the regions, and the shortcuts between them |
 | `workspace_tabs.h` | `WorkspaceTabs` and `WorkspaceSwitch`: the workspace tabs, their shortcuts Ctrl+1 to Ctrl+5, and the camera place each workspace keeps |

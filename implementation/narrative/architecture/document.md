@@ -93,6 +93,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `idler_offer` | `mirror` | Whether Make idler end can be used on the mirror, and why not ([Patterns, mirror and combine](patterns.md)) |
 | `fit` | `holds` (the body that goes in), `fit`, `part` | Its size as `part` text, the gap with its name and source (`from`, `source`, `tested`), the `result` and the `sum` as text, how many `uses` the fit has, the four `fits`, or a `problem` ([Fits and sockets](fits.md)) |
 | `measure` | `picks`: one or two | The size of each pick and, for two, what lies between them, in mm and degrees; `gone` when a picked part no longer exists ([Measure](measure.md)) |
+| `export` | `{}` | The bodies that can be exported, and how exact the three qualities are ([Export](export.md)) |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
@@ -212,6 +213,8 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
 | `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps`, and `replace_step` (`history/replace_step.cpp`) | `history/views.cpp`: `history`, `history_move`; `history/face_steps.cpp`: `face_steps`, `step_settings`; `history/step_shapes.cpp`: `step_shapes` (also read apart) | `tests/core/examples/history.h` |
 | `measure` | none | `measure_views.cpp`: `measure` ([Measure](measure.md)) | `tests/core/examples/measure.h` |
+| `print` | none | `print/bed_check.cpp`: `bed_check` ([Printers and the bed check](printers.md)) | `tests/core/examples/print.h` |
+| `exchange` | none; the functions of `hc_export.cpp` ([Export](export.md)) | `exchange/views.cpp`: `export` | `tests/core/examples/exchange.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;

@@ -2,14 +2,15 @@
 id: A-XCH-1
 title: Importers and exporters
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.5
+rev: 1
 page: ARCH.1
 slot: elements
 order: 11
 level: component
 realizes: [F-XCH-1, F-XCH-2, F-XCH-3, F-XCH-4, F-FEAT-11]
-hash: cf6b29d04d0d
+hash: 81c9af79cc11
+refs: [A-DRW-1, A-KERN-1, A-PRT-1]
 ---
 
 P1: provides: mesh export — STL and 3MF from tessellated bodies with colours, slots and plates
@@ -21,7 +22,7 @@ P6: provides: pre-export check — open loops, unit and size problems
 U1: uses A-KERN-1 — tessellation, STEP and face outlines
 U2: uses A-DRW-1 — sheets as flat graphics
 U3: uses A-PRT-1 — plates, placement and filament slots for 3MF
-K1: An exporter MUST NOT change the document, read the clock or write to disk; it returns bytes
+K1: An exporter MUST NOT change the document, read the clock or write to disk; it returns bytes, and a writer that knows no format puts the files of one export on the disk, all or none
 K2: The same input and options MUST give the same bytes
 K3: Flat exports MUST be at true scale: DXF sets `$INSUNITS`, SVG sets width and height in mm, and a 100 mm line measures 100 mm within 0.01 mm
 K4: Circles and arcs MUST be written to DXF and SVG as true arcs, not as line segments

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.20.5 | 2026-12-21 | `ARCH.1`, `REQ.XCH` | as built (#51): STL export, the check of closed solids and the export functions of the C interface |
 | 0.20.4 | 2026-12-21 | `ARCH.2`, `REQ.SKT` | as built (#300): the origin of a sketch, its mark, its menu and its dialog; rules keep the origin of their making |
 | 0.20.3 | 2026-12-21 | `REQ.SKT` | R-SKT-055 as built: the rulers show only while the view looks straight at the plane, on plates of the canvas colour, named in the text colour, without the unit; zero moves in at the ends of an edge (#299) |
 | 0.20.2 | 2026-12-21 | `REQ.SKT` | R-SKT-054 as built: the origin planes show while a new place is picked for the open sketch (#298) |

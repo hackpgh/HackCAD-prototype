@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.19.16
+spec_version: 0.20.5
 status: draft
-updated: 2026-12-20
+updated: 2026-12-21
 page_id: ARCH.1
 ---
 
@@ -153,7 +153,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P3 | provides: `hc_poll_events` — returns the events queued since the last call, in order, each with its document revision |
 | P4 | provides: `hc_fetch_mesh` — triangles, normals, face names and edge polylines of one body at a given revision and quality |
 | P5 | provides: `hc_query` — read-only views as JSON: model tree, history, parameters, constraints, warnings, tables and toolpaths |
-| P6 | provides: `hc_export` and `hc_import` — run an exporter or importer and return bytes or a list of problems |
+| P6 | provides: `hc_take_export`, `hc_make_export`, `hc_export_mesh`, `hc_plan_export`, `hc_write_export` and `hc_free_export` — take the shapes of bodies as they are, and then on any thread without the context make and check their triangles, give them to draw, tell the files with their sizes, and write the files, all or none, with progress and a way to stop; and `hc_import` — run an importer and return a list of problems |
 | P7 | provides: the schema of all commands and events, with its version number, as one JSON Schema file beside the header, `hc_schema.json`; queries join it with `hc_query` |
 | P8 | provides: `hc_app_name` — the app's name, for window titles |
 | P9 | provides: `hc_last_error` — the reason of the last failed call in plain words, and `hc_free_mesh` — gives back a fetched mesh |
@@ -476,7 +476,7 @@ Two checks run before any 2D file is written, because they cause most real failu
 | U1 | uses A-KERN-1 — tessellation, STEP and face outlines |
 | U2 | uses A-DRW-1 — sheets as flat graphics |
 | U3 | uses A-PRT-1 — plates, placement and filament slots for 3MF |
-| K1 | An exporter MUST NOT change the document, read the clock or write to disk; it returns bytes |
+| K1 | An exporter MUST NOT change the document, read the clock or write to disk; it returns bytes, and a writer that knows no format puts the files of one export on the disk, all or none |
 | K2 | The same input and options MUST give the same bytes |
 | K3 | Flat exports MUST be at true scale: DXF sets `$INSUNITS`, SVG sets width and height in mm, and a 100 mm line measures 100 mm within 0.01 mm |
 | K4 | Circles and arcs MUST be written to DXF and SVG as true arcs, not as line segments |
@@ -956,6 +956,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.19.9 | 2026-12-19 | as built (#282): the steps of Step::after reach a step by ID in Inputs::left and are read with model_steps::solid_of(); left_by() is gone, and after_ also serves Step::repeats |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
@@ -995,6 +996,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.19.9 | 2026-12-19 | as built (#282): the steps of Step::after reach a step by ID in Inputs::left and are read with model_steps::solid_of(); left_by() is gone, and after_ also serves Step::repeats |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |

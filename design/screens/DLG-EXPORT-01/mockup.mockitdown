@@ -5,7 +5,7 @@ import "hackcad/output"
 
 VStack(alignment: .leading, spacing: 14) {
   HStack(spacing: 8) {
-    HStack(spacing: 10) { Text("3 bodies · Front, Back, Lid").bold(); Link("Change", destination: "#") }.id("E1"); Callout(1)
+    HStack(spacing: 10) { Text("3 bodies · Front, Back, Lid").bold(); Spacer(); PushButton("Change") }.id("E1"); Callout(1)
   }
   HStack(alignment: .top, spacing: 20) {
     FormLayout {
@@ -16,9 +16,9 @@ VStack(alignment: .leading, spacing: 14) {
       FormRow("Save to:") {
         VStack(alignment: .leading, spacing: 5) {
           HStack(spacing: 5) { LineEdit("Documents/HackCAD/retro handheld").frame(width: 226); PushButton("…") }
-          LineEdit("Front.stl").frame(width: 226)
-          LineEdit("Back.stl").frame(width: 226)
-          LineEdit("Lid.stl").frame(width: 226)
+          LineEdit("retro handheld-Front.stl").frame(width: 226)
+          LineEdit("retro handheld-Back.stl").frame(width: 226)
+          LineEdit("retro handheld-Lid.stl").frame(width: 226)
         }
         .id("E7")
         Callout(7)

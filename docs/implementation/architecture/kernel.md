@@ -40,7 +40,8 @@ flowchart TD
 | `kernel/shell.cpp`, `kernel/draft.cpp`, `kernel/shell_work.h` | Hollowing a body and leaning its faces ([Shell and draft](shells.md)); the header holds the kernel headers and names the two share |
 | `kernel/split.cpp` | The loops where a plane cuts a shape, and the halves ([Split and two-part enclosure](splits.md)) |
 | `kernel/edge_profile.cpp` | A profile swept along picked edges ([Edge profile](edge-profiles.md)) |
-| `kernel/tessellate.cpp` | Solid to triangles and edge lines |
+| `kernel/tessellate.cpp`, `kernel/meshing.h` | Solid to triangles and edge lines |
+| `kernel/accurate_mesh.cpp` | The same for a file, measured and made finer where it is over the tolerance ([Export](export.md#how-exact-a-mesh-is)) |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types: `guarded()`, `checked()`, and `oriented_solid()`, which turns a solid the kernel made inside out (extrude, revolve, sweep and loft call it before `checked()`) |

@@ -129,6 +129,7 @@ nav:
       - Split and two-part enclosure: implementation/architecture/splits.md
       - Fits and sockets: implementation/architecture/fits.md
       - Printers and the bed check: implementation/architecture/printers.md
+      - Export: implementation/architecture/export.md
       - Edge profile: implementation/architecture/edge-profiles.md
       - Conditions on features: implementation/architecture/conditions.md
       - The history of a part: implementation/architecture/history.md

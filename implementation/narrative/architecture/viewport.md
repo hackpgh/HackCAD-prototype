@@ -279,6 +279,7 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 
 | Rank, the highest first | Layer | What it takes |
 |---|---|---|
+| `OpenEdges` | [Where a body that cannot be exported is open](export.md#the-dialog) | Nothing; Esc takes the edges away |
 | `SketchEdits` | Changing shapes, and above it [the card of a clash](sketch-rules.md#when-a-rule-clashes) | The left button while one of its tools is on or T is held; T, and the keys of a typed size. While the card is open, it takes every press that is not for the camera |
 | `SketchTools` | Drawing shapes, and the [Dimension tool](dimensions.md) | The left button while such a tool is on, with Dimension the right one too; the keys of a typed size |
 | `SketchMarks` | [Marks of rules](sketch-rules.md#marks), the [labels of sizes](dimensions.md), the [arrows](sketch-rules.md#arrows), which take nothing, and the picker of rules | The left button on a mark, the right button on a shape, Space, Tab, F2, Alt with an arrow, the menu key and Delete, while no tool is on |

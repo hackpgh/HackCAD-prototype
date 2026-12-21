@@ -41,7 +41,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.19.12 | 2026-12-18 | #249 |
 | R-VIEW-002 | Move the camera | 0.19.5 | 0.19.8 | 2026-12-19 | #271 |
 
-## Partly implemented (42)
+## Partly implemented (43)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -87,8 +87,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
+| R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 
-## Not started (239)
+## Not started (235)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -289,7 +290,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
-| R-SKT-056 | A sketch has an origin that the member can set | — | 0.20.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
@@ -318,9 +318,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-017 | Board feet and lumber order | — | 0.2.0 |  |  |
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
-| R-XCH-001 | Write STL files | — | 0.2.0 |  |  |
-| R-XCH-002 | Check that meshes are closed | — | 0.2.0 |  |  |
-| R-XCH-003 | Export sheet: choose, name and save | — | 0.2.0 |  |  |
 | R-XCH-004 | Write 3MF with colours and slots | — | 0.2.0 |  |  |
 | R-XCH-005 | 3MF plates and opening the slicer | — | 0.2.0 |  |  |
 | R-XCH-006 | Bring in STEP files | — | 0.2.0 |  |  |
@@ -332,7 +329,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (88)
+## Implemented (91)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -411,6 +408,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-053 | The value fields show that they take typing | 0.18.0 | 0.18.0 | 2026-12-19 | #266 |
 | R-SKT-054 | Axes stay visible while a sketch is open | 0.20.2 | 0.20.2 | 2026-12-21 | #298 |
 | R-SKT-055 | Rulers along the edges of the sketch view | 0.20.3 | 0.20.3 | 2026-12-21 | #299 |
+| R-SKT-056 | A sketch has an origin that the member can set | 0.20.4 | 0.20.4 | 2026-12-21 | #300 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
@@ -424,3 +422,5 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-016 | A grid on the ground plane shows the size of things | 0.14.6 | 0.14.6 | 2026-12-18 | #242 |
 | R-VIEW-017 | Bring a chosen step into view | 0.19.0 | 0.19.0 | 2026-12-19 | #271 |
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | 0.19.0 | 0.19.0 | 2026-12-19 | #272 |
+| R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
+| R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
