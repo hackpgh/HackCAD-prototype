@@ -1,0 +1,1 @@
+Type where the zero point of the reference's file is in the project. It keeps the way it is turned. A mesh often has its zero point far from the shape, so this is how it gets beside the part that is to fit it.

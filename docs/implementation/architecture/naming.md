@@ -42,7 +42,7 @@ which each system that runs the tests has to reproduce.
 | Changing a size, renaming, or adding a step keeps the names of all faces that are still there | A line that is deleted and drawn again has another ID. Its face has another name and can only be guessed |
 | The same document has the same names on each system, also after opening | A weak name: another shape can give it to another part |
 | A reference is never moved to another face without saying so | That it is found. Two equal candidates are lost, although a person could tell which was meant |
-| A file with names of an older rule opens with its references whole | Faces of imported shapes: nothing imports yet, and such shapes have no history |
+| A file with names of an older rule opens with its references whole | Faces of a new version of an imported file: they are numbered in the order of the file, and nothing connects two files |
 
 A part made from a reference is called after the name **that is stored**, not after the one that the reference finds today. And the ends of an extrude keep the region as it was chosen. So when a line of the
 outline is drawn anew and accepted, only the face of that line is new, and what hangs on the ends and on the fillet stays found.
@@ -134,7 +134,7 @@ A file of a newer HackCAD that is opened all the same keeps its number. Names th
 | Works on chosen edges or faces (fillet, chamfer, shell, draft, hole) | `Step::picks`, with `Takes::several` where all pieces are meant. `Inputs::picks` has them found. Names through `made_from()`, with the stored name |
 | Copies (pattern, mirror, instance) | `copied()` with a place in the pattern that does not change when the pattern grows |
 | Divides a body | Which piece is which body, by a name and not by an order |
-| Imports | Names of its own. There is no history; the fingerprint then does most of the work |
+| Imports | `import-1/face-7`: the step and the number of the face in the kept shape, which is the same each time. There is no history; a changed file is a new step |
 | Is cut by itself or joined | Nothing: `combine_traced()` gives the history |
 
 If Open CASCADE reports too little, add it in `trace.cpp`, which is the only place that reads its history. Never fill a gap by looking for a similar place: a gap has to be seen as one.

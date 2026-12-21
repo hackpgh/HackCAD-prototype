@@ -146,7 +146,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [DLG-EXPORT-04](#dlg-export-04) | [FL-EXPORT-03](#fl-export-03) |
+| All personas | — | — | [DLG-EXPORT-04](#dlg-export-04), [DLG-EXPORT-05](#dlg-export-05) | [FL-EXPORT-03](#fl-export-03) |
 
 **Serves.** [F-XCH-3](../definition/features/xch.md#f-xch-3-step-importexport-mesh-references) · **Satisfies.** F-XCH-3.AC1, F-XCH-3.AC2, F-XCH-3.AC3, F-XCH-3.AC4, F-XCH-3.AC5
 
@@ -168,6 +168,7 @@
 
 - **1a** the size looks wrong for a mesh → the member changes the file's units
 - **1b** the file cannot be read → the reason is shown and nothing is added
+- **3a** a reference stands in the wrong place → the member moves it with DLG-EXPORT-05
 
 **Postconditions and record.** The part or reference is in the project, and the import can be undone.
 
@@ -262,7 +263,7 @@ flowchart TD
 
 ### FL-EXPORT-03 Import a file { #fl-export-03 }
 
-Use case [UC-EXPORT-05](#uc-export-05) · screens [DLG-EXPORT-04](#dlg-export-04)
+Use case [UC-EXPORT-05](#uc-export-05) · screens [DLG-EXPORT-04](#dlg-export-04), [DLG-EXPORT-05](#dlg-export-05)
 
 **Flow chart.**
 
@@ -364,7 +365,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 **States.**
 
-- state nothing to export: no visible body that can be made → "There's nothing to export yet. Reference parts are left out", and "Export" is disabled; with every body unticked it reads "Choose at least one body"
+- state nothing to export: no visible body that can be made → "There's nothing to export yet. Reference parts are left out", and "Export" is disabled; with every body unticked it reads "Choose at least one body"; when bodies are exported and references are among those chosen, a line still says "Reference parts are left out"
 - state too large: a body exceeds the printer's bed → amber "Lid is 262 mm long; the Prusa MK4 bed is 250 mm" with "Split for printing", which closes the dialog and starts the Split tool on that body; at most four bodies are named, then "2 more are larger than the bed"
 - state not closed: a body's mesh is open → red "Front isn't a closed solid. It is left out" with "Show me"; that body is not exported, nor one whose step failed: "Front is left out: ‹reason›"
 - state working: → a progress bar per file with "Cancel", which stops the export and keeps the dialog open: "Cancelled. No file was written"
@@ -372,6 +373,7 @@ VStack(alignment: .leading, spacing: 14) {
 - state slicer missing: → "Bambu Studio wasn't found" with "Choose the program…"; the file is saved either way
 - state cannot write: → "Can't save to ‹folder›: ‹reason›" with "Choose another folder"; no partial file is left; without a folder it reads "Choose the folder for the files" with "Choose a folder"
 - state done: → "3 files saved", or "‹name› saved" for one, with "Show in folder"; the dialog stays open and "Cancel" becomes "Close"
+- state plain threads: STEP, and a body has threads that are only shown → "2 threads are plain holes in the file"
 
 **Elements.**
 
@@ -380,11 +382,11 @@ VStack(alignment: .leading, spacing: 14) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | "What to export" line, such as "3 bodies · Front, Back, Lid" | the selection | with nothing selected, "Every visible body"; the "Change" button at the right folds out a list of the visible and selected bodies with check boxes under the line; a long line of names is shortened, with all of them in its tooltip |
-| "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; a format that is not built yet is disabled with "Comes in a later version", today 3MF and STEP, and DXF, SVG and PDF are not shown until a face, a sketch or a sheet can be exported |
-| "Quality" choice "Draft", "Normal", "Fine" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres |
-| "One file per body" check box | — | STL; on at first; off merges everything into one file |
-| "Units" choice "Millimetres" / "Inches" | — | STL only; millimetres at first |
-| Preview with visible facets, triangle count and file size | the meshes | updates with E1, E3 and E4; the bodies from the front, right and above, each triangle flat with its sides as lines; the size is that of all files together |
+| "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; a format that is not built yet is disabled with "Comes in a later version", today 3MF, and DXF, SVG and PDF are not shown until a face, a sketch or a sheet can be exported; with "STEP" a second choice stands beside it, "AP242" at first or "AP214" |
+| "Quality" choice "Draft", "Normal", "Fine" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres; with STEP it is disabled and reads "exact" |
+| "One file per body" check box | — | STL and STEP; on at first for STL and off for STEP, whose one file has every part once and each body at its place; off merges everything into one file; remembered for each format |
+| "Units" choice "Millimetres" / "Inches" | — | STL only; millimetres at first; with STEP it is disabled, since that file is always in millimetres and says so |
+| Preview with visible facets, triangle count and file size | the meshes | updates with E1, E3 and E4; the bodies from the front, right and above, each triangle flat with its sides as lines; the size is that of all files together; for STEP the line reads "12 faces · exact, in millimetres" and the picture shows the bodies as triangles all the same |
 | "Save to" folder and file names | the project's folder and body names | names can be edited and keep what was typed; the folder has a "…" button; one row per file, or one for the merged file |
 | "Open with" choice "Bambu Studio", "PrusaSlicer" or "Don't open" | slicers found on this computer | the printer profile's slicer at first; until the slicers are built it is disabled and reads "Comes in a later version" |
 | "Export" and "Save and open" buttons | — | "Save and open" when E8 names a slicer, disabled until then; Cancel stands left of them, and "Export" is the default button |
@@ -569,7 +571,10 @@ VStack(alignment: .leading, spacing: 14) {
   }
   FormLayout {
     FormRow("Bring in as:") {
-      HStack(spacing: 14) { RadioButton("Part").disabled(); RadioButton("Reference", checked: true); Text("A mesh has no exact faces to change").foregroundStyle(.secondary) }.id("E2")
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 14) { RadioButton("Part").disabled(); RadioButton("Reference", checked: true) }
+        Text("A mesh has no exact faces to change").foregroundStyle(.secondary)
+      }.id("E2")
       Callout(2)
     }
     FormRow("The file's units:") { ComboBox(items: ["Millimetres", "Inches"], currentText: "Millimetres").frame(width: 150).id("E3"); Callout(3) }
@@ -583,11 +588,11 @@ VStack(alignment: .leading, spacing: 14) {
 
 **States.**
 
-- state reading: → a progress bar with "Cancel"
-- state unreadable: → "Can't read ‹file›: ‹reason›"; nothing is added
-- state partly read: some faces could not be read → "2 of 140 faces couldn't be read" with "Import anyway" and "Cancel"
-- state suspicious size: smaller than 1 mm or larger than 10 m → amber "That's very small. Are the units right?"
-- state imported: → a Part joins the tree as one "Import" step; a Reference is grey, see-through and has a lock icon
+- state reading: → "Reading the file…" with a progress bar beside it, and "Cancel", which stops the reading at once
+- state unreadable: → "Can't read ‹file›: ‹reason›"; nothing is added, and "Cancel" becomes "Close"
+- state partly read: some faces could not be read → "2 of 140 faces couldn't be read" with "Import anyway" in place of "Import"; a body that is not closed, for that or another reason, is named with "1 body is not closed and comes in as a surface"
+- state suspicious size: smaller than 1 mm or larger than 10 m → amber "That's very small. Are the units right?" or "That's very large. Are the units right?"
+- state imported: → a Part joins the tree as one "Import" step; a Reference is grey, see-through and has a lock icon; an assembly gives one part per product, with one "Import" step for each place it has
 
 **Elements.**
 
@@ -595,18 +600,69 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| File name and kind, such as "bracket.step · 1 part" | the file | with the size it will have, such as "80 × 40 × 12 mm" |
-| "Bring in as": "Part" or "Reference" | the kind of file | STEP can be either; meshes are always "Reference", with the reason beside it |
-| "The file's units" choice | the file | only for a mesh with no units; "Millimetres" at first; E1's size updates |
-| Preview | the file | beside a 100 mm scale bar |
-| "Import" and "Cancel" buttons | — | — |
+| File name and kind, such as "bracket.step · 1 part" | the file | with the size it will have, such as "80 × 40 × 12 mm", in the project's units; "2 parts, 5 bodies" when a part comes more than once, "1 mesh" for a mesh |
+| "Bring in as": "Part" or "Reference" | the kind of file | STEP can be either; "Part" at first; a tooltip on each says what it is for; meshes are always "Reference", with the reason below it: "A mesh has no exact faces to change" |
+| "The file's units" choice | the file | only for a mesh with no units, STL and OBJ; "Millimetres" at first, or "Inches"; E1's size and E4 update |
+| Preview | the file | the bodies from the front, right and above, beside a 100 mm scale bar in the same scale; the bar takes at most four fifths of the width, so a small part is drawn small |
+| "Import" and "Cancel" buttons | — | at the right; "Import" is the default button, disabled until the file is read |
 
 </div>
 
 **Entry and exit.**
 
-- entry: File ▸ Import, or dropping a .step, .stp, .stl, .obj or .3mf file on the viewport
-- Import can be undone in one step
+- entry: File ▸ Import, or dropping a .step, .stp, .stl, .obj or .3mf file on the viewport; several dropped files are asked about one after the other, and a drop never takes the file away
+- Import can be undone in one step, however many parts it brought
+
+### DLG-EXPORT-05 Move a reference { #dlg-export-05 }
+
+**Kind:** — · **Use cases:** [UC-EXPORT-05](#uc-export-05) · **Status:** draft
+
+**Purpose.** Type where the zero point of the reference's file is in the project. It keeps the way it is turned. A mesh often has its zero point far from the shape, so this is how it gets beside the part that is to fit it.
+
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Move a reference", id: "DLG-EXPORT-05", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 10) {
+  Text("Move a reference").bold()
+  Text("Where the zero point of the file is in the project").foregroundStyle(.secondary)
+  HStack(spacing: 8) {
+    FormLayout {
+      FormRow("X") { LineEdit("20").frame(width: 230) }
+      FormRow("Y") { LineEdit("0").frame(width: 230) }
+      FormRow("Z") { LineEdit("-12").frame(width: 230) }
+    }.id("E1")
+    Callout(1)
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Move", default: true).id("E2"); Callout(2) }
+}
+.padding(16).frame(width: 340)
+```
+
+**States.**
+
+- state refused: a field holds something that is not a length → the reason stands in amber under the fields, the focus goes back to that field, and nothing moves
+- state unchanged: the fields equal the place now → Move only closes, without a step
+
+**Elements.**
+
+<div class="hp-elements" markdown>
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Position group | the reference's place | three fields with the letters X, Y and Z at their left: where the zero point of the file is in the project, in the project's units; the caption above says so |
+| "Move" button | fixed label | the default button, at the right, with a Cancel button left of it |
+
+</div>
+
+**Entry and exit.**
+
+- entry: "Move…" in the right-click menu of a reference in the model tree, or a double-click on its Import step in the history strip
+- Move changes the place as one undo step and keeps the way the reference is turned; sketches and parts made on it are rebuilt; Esc or Cancel changes nothing
 
 ## UX requirements
 

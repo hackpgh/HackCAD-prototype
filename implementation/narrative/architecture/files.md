@@ -38,7 +38,7 @@ flowchart TD
 | Entry | What HackCAD does with it |
 |---|---|
 | `manifest.json` | Format version, app version, the version of the [rules for names](naming.md#in-the-file) (`naming`), units, the [project type](units-and-types.md) and the built-in type it is based on, the added tool sets (`toolSets`, only when there are any), title, author, licence |
-| `document.json` | Parts and features |
+| `document.json` | Parts and features; `geometry` has the shapes of [imported bodies](import.md#in-the-project), each once, by its SHA-256 |
 | `library/` | An empty folder in a new file; what is in it is kept |
 | `cache/` | Dropped. The [cache of shapes](rebuilding.md) is in memory only, so a file that is opened is built anew |
 | anything else, also `thumb.png` | Kept as it is in the archive |

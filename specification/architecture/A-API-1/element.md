@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.20.5
-rev: 17
+version: 0.20.6
+rev: 18
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: e7b5be7f1339
+hash: 7ed14da1fb33
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -18,7 +18,7 @@ P2: provides: `hc_execute` — runs one schema-valid command (JSON) and returns 
 P3: provides: `hc_poll_events` — returns the events queued since the last call, in order, each with its document revision
 P4: provides: `hc_fetch_mesh` — triangles, normals, face names and edge polylines of one body at a given revision and quality
 P5: provides: `hc_query` — read-only views as JSON: model tree, history, parameters, constraints, warnings, tables and toolpaths
-P6: provides: `hc_take_export`, `hc_make_export`, `hc_export_mesh`, `hc_plan_export`, `hc_write_export` and `hc_free_export` — take the shapes of bodies as they are, and then on any thread without the context make and check their triangles, give them to draw, tell the files with their sizes, and write the files, all or none, with progress and a way to stop; and `hc_import` — run an importer and return a list of problems
+P6: provides: `hc_take_export`, `hc_make_export`, `hc_export_mesh`, `hc_plan_export`, `hc_write_export` and `hc_free_export` — take the shapes of bodies as they are, and then on any thread without the context make and check their triangles, give them to draw, tell the files with their sizes, and write the files, all or none, with progress and a way to stop; and `hc_read_import`, `hc_pack_import`, `hc_open_import`, `hc_report_import`, `hc_import_mesh`, `hc_import_command` and `hc_free_import` — read a file on any thread without the context, with progress and a way to stop, hand the result from one process to another as text, tell what it has, give it to draw, and give the arguments of the command `import`
 P7: provides: the schema of all commands and events, with its version number, as one JSON Schema file beside the header, `hc_schema.json`; queries join it with `hc_query`
 P8: provides: `hc_app_name` — the app's name, for window titles
 P9: provides: `hc_last_error` — the reason of the last failed call in plain words, and `hc_free_mesh` — gives back a fetched mesh

@@ -2,24 +2,24 @@
 id: A-KERN-1
 title: Kernel adapter
 status: active
-version: 0.3.3
-rev: 1
+version: 0.20.6
+rev: 2
 page: ARCH.1
 slot: elements
 order: 4
 level: component
 realizes: [F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-7, F-FEAT-9, F-XCH-3, F-DRW-1]
-hash: 1278b3c9696d
+hash: 39384ba52143
 ---
 
 P1: provides: solids — make, extrude, revolve, sweep, loft, boolean, fillet, chamfer, shell, draft, split, thread
 P2: provides: measure — volume, area, bounding box, centre of mass, distance, interference volume, face and edge counts
 P3: provides: `tessellate(shape, chord, angle)` — triangles per face and polylines per edge
 P4: provides: hidden-line projection of a shape on a plane, as visible and hidden 2D curves
-P5: provides: STEP read and write (AP214 and AP242), and binary shape storage for the cache
+P5: provides: STEP read (AP203, AP214 and AP242) and write (AP242 and AP214), and binary shape storage for the cache
 P6: provides: operation history — for every operation, which input faces and edges were modified, generated or deleted
 K1: OCCT headers and types MUST NOT appear outside this element
 K2: Every operation MUST return a result or an error value; no kernel exception leaves the adapter
 K3: A result that fails the kernel's validity check MUST be returned as an error, not as a shape
-K4: OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT load its viewer modules
+K4: OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT use its viewer: it includes and links no viewer module itself, and loads no drawing backend; `TKService`, `TKV3d` and `TKVCAF` are loaded only because the kernel's STEP module links them
 K5: Operations MUST be safe to call from several worker threads on separate shapes

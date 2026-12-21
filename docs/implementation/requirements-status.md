@@ -41,7 +41,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.19.12 | 2026-12-18 | #249 |
 | R-VIEW-002 | Move the camera | 0.19.5 | 0.19.8 | 2026-12-19 | #271 |
 
-## Partly implemented (43)
+## Partly implemented (44)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -87,9 +87,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
-| R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
+| R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
+| R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 
-## Not started (235)
+## Not started (232)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -320,16 +321,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-004 | Write 3MF with colours and slots | — | 0.2.0 |  |  |
 | R-XCH-005 | 3MF plates and opening the slicer | — | 0.2.0 |  |  |
-| R-XCH-006 | Bring in STEP files | — | 0.2.0 |  |  |
-| R-XCH-007 | Send out STEP files | — | 0.2.0 |  |  |
-| R-XCH-008 | Meshes as references | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 | R-XCH-010 | Write DXF files | — | 0.2.0 |  |  |
 | R-XCH-011 | Write SVG files | — | 0.2.0 |  |  |
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (91)
+## Implemented (93)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -424,3 +422,5 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | 0.19.0 | 0.19.0 | 2026-12-19 | #272 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
+| R-XCH-006 | Bring in STEP files | 0.20.6 | 0.20.6 | 2026-12-21 | #53 |
+| R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |

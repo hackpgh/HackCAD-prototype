@@ -9,7 +9,10 @@ VStack(alignment: .leading, spacing: 14) {
   }
   FormLayout {
     FormRow("Bring in as:") {
-      HStack(spacing: 14) { RadioButton("Part").disabled(); RadioButton("Reference", checked: true); Text("A mesh has no exact faces to change").foregroundStyle(.secondary) }.id("E2")
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 14) { RadioButton("Part").disabled(); RadioButton("Reference", checked: true) }
+        Text("A mesh has no exact faces to change").foregroundStyle(.secondary)
+      }.id("E2")
       Callout(2)
     }
     FormRow("The file's units:") { ComboBox(items: ["Millimetres", "Inches"], currentText: "Millimetres").frame(width: 150).id("E3"); Callout(3) }

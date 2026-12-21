@@ -18,10 +18,11 @@ DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
 DLG-ELEC-06 | screens | active | 0.4.0 r1 | - | Mounting plate
 DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
-DLG-EXPORT-01 | screens | active | 0.16.4 r2 | - | Export sheet
+DLG-EXPORT-01 | screens | active | 0.16.5 r3 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.4.0 r1 | - | Cutting file options
 DLG-EXPORT-03 | screens | active | 0.4.0 r1 | - | PDF options
-DLG-EXPORT-04 | screens | active | 0.4.0 r1 | - | Import
+DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
+DLG-EXPORT-05 | screens | active | 0.16.5 r0 | - | Move a reference
 DLG-HELP-01 | screens | active | 0.4.9 r2 | - | Report a problem
 DLG-HELP-02 | screens | active | 0.4.9 r2 | - | Tester reports settings
 DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
@@ -123,7 +124,7 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.15.1 r12 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.16.5 r13 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.15.4 r8 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.15.11 r4 | - | Editing banner and Used by strip
@@ -200,7 +201,7 @@ UC-EXPORT-01 | usecases | active | 0.1.0 r0 | - | Export bodies to STL
 UC-EXPORT-02 | usecases | active | 0.1.0 r0 | - | Export a face or sketch for the laser or CNC
 UC-EXPORT-03 | usecases | active | 0.1.0 r0 | - | Send a multicolour print to the slicer
 UC-EXPORT-04 | usecases | active | 0.1.0 r0 | - | Print a plan at true scale
-UC-EXPORT-05 | usecases | active | 0.1.0 r0 | - | Bring in a part or a mesh
+UC-EXPORT-05 | usecases | active | 0.16.5 r1 | - | Bring in a part or a mesh
 UC-HELP-01 | usecases | active | 0.1.0 r0 | - | Make a part with guidance
 UC-HELP-02 | usecases | active | 0.1.0 r0 | - | Build a first part in the tutorial
 UC-HELP-03 | usecases | active | 0.1.0 r0 | - | Repair a failed step

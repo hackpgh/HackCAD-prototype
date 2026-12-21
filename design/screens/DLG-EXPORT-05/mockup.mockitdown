@@ -1,0 +1,19 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Move a reference", id: "DLG-EXPORT-05", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 10) {
+  Text("Move a reference").bold()
+  Text("Where the zero point of the file is in the project").foregroundStyle(.secondary)
+  HStack(spacing: 8) {
+    FormLayout {
+      FormRow("X") { LineEdit("20").frame(width: 230) }
+      FormRow("Y") { LineEdit("0").frame(width: 230) }
+      FormRow("Z") { LineEdit("-12").frame(width: 230) }
+    }.id("E1")
+    Callout(1)
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Move", default: true).id("E2"); Callout(2) }
+}
+.padding(16).frame(width: 340)

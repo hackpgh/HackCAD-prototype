@@ -2,33 +2,33 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.20.5 r17 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.20.6 r18 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
-A-DOC-1 | architecture | active | 0.10.30 r5 | ARCH.1 | Document store and command log
+A-DOC-1 | architecture | active | 0.20.6 r6 | ARCH.1 | Document store and command log
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
 A-EVAL-1 | architecture | active | 0.19.16 r6 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
-A-KERN-1 | architecture | active | 0.3.3 r1 | ARCH.1 | Kernel adapter
+A-KERN-1 | architecture | active | 0.20.6 r2 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
-A-REND-1 | architecture | active | 0.17.2 r4 | ARCH.1 | Viewport renderer
+A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | 0.10.32 r11 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
-A-XCH-1 | architecture | active | 0.20.5 r1 | ARCH.1 | Importers and exporters
+A-XCH-1 | architecture | active | 0.20.6 r2 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
 ADR-2 | decisions | active | 0.2.0 r0 | ARCH.3 | A C++20 core behind a C interface
 ADR-3 | decisions | active | 0.2.0 r0 | ARCH.3 | Open CASCADE behind a kernel adapter
@@ -448,9 +448,9 @@ R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are 
 R-XCH-003 | requirements | active | 0.20.5 r1 | REQ.XCH | Export sheet: choose, name and save
 R-XCH-004 | requirements | active | 0.2.0 r0 | REQ.XCH | Write 3MF with colours and slots
 R-XCH-005 | requirements | active | 0.2.0 r0 | REQ.XCH | 3MF plates and opening the slicer
-R-XCH-006 | requirements | active | 0.2.0 r0 | REQ.XCH | Bring in STEP files
+R-XCH-006 | requirements | active | 0.20.6 r1 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
-R-XCH-008 | requirements | active | 0.2.0 r0 | REQ.XCH | Meshes as references
+R-XCH-008 | requirements | active | 0.20.7 r1 | REQ.XCH | Meshes as references
 R-XCH-009 | requirements | active | 0.2.0 r0 | REQ.XCH | Drawing sheets to PDF
 R-XCH-010 | requirements | active | 0.2.0 r0 | REQ.XCH | Write DXF files
 R-XCH-011 | requirements | active | 0.2.0 r0 | REQ.XCH | Write SVG files

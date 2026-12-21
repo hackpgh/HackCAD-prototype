@@ -2,14 +2,14 @@
 id: A-DOC-1
 title: Document store and command log
 status: active
-version: 0.10.30
-rev: 5
+version: 0.20.6
+rev: 6
 page: ARCH.1
 slot: elements
 order: 2
 level: component
 realizes: [F-APP-1, F-APP-2, F-TYPE-1, F-HIST-1, F-FAB-1, F-SKT-10, F-SKT-11]
-hash: d977787dba44
+hash: 4f225e4a1fe8
 refs: [A-FILE-1, A-PRM-1]
 ---
 
@@ -19,6 +19,7 @@ P3: provides: `snapshot()` — an immutable view of the document as it is now, f
 P4: provides: command registry — modules register command types with a schema, a check and an apply function
 P5: provides: change events — which parts, features and parameters a command touched
 P6: provides: reference graph — which items use an item, and a refusal that names the loop when a link would create a cycle
+P8: provides: kept geometry — the shapes and meshes of imported bodies as texts under the hash of their content, saved with the project, each once however many steps use it
 P7: provides: `preview(command)` — what the document would be after a command, without a log entry or event
 U1: uses A-FILE-1 — appends each committed command to the journal; loads and saves the document
 U2: uses A-PRM-1 — checks expressions, names and parameter cycles before a command is accepted

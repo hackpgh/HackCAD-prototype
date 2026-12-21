@@ -114,6 +114,7 @@ nav:
       - Fits and sockets: implementation/architecture/fits.md
       - Printers and the bed check: implementation/architecture/printers.md
       - Export: implementation/architecture/export.md
+      - Import and references: implementation/architecture/import.md
       - Edge profile: implementation/architecture/edge-profiles.md
       - Conditions on features: implementation/architecture/conditions.md
       - The history of a part: implementation/architecture/history.md

@@ -42,6 +42,7 @@ flowchart TD
 | `kernel/edge_profile.cpp` | A profile swept along picked edges ([Edge profile](edge-profiles.md)) |
 | `kernel/tessellate.cpp`, `kernel/meshing.h` | Solid to triangles and edge lines |
 | `kernel/accurate_mesh.cpp` | The same for a file, measured and made finer where it is over the tolerance ([Export](export.md#how-exact-a-mesh-is)) |
+| `kernel/step.h`, `kernel/step_common.h`, `kernel/step_read.cpp`, `kernel/step_write.cpp` | STEP files, from bytes and to bytes ([Import](import.md), [Export](export.md#step)). Reading checks the text before the kernel sees it |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types: `guarded()`, `checked()`, and `oriented_solid()`, which turns a solid the kernel made inside out (extrude, revolve, sweep and loft call it before `checked()`) |
@@ -56,8 +57,9 @@ flowchart TD
 
 CMake compiles the adapter as `hackcad_kernel` and gives Open CASCADE's headers to nothing else; its objects then become
 part of `hackcad_core`. Code outside `src/core/kernel/` that includes one does not compile, and the test
-`build.kernel_boundary` checks that, and that the programs load Open CASCADE as shared libraries and none of its viewer
-modules.
+`build.kernel_boundary` checks that, that the programs load Open CASCADE as shared libraries and none of its modules that draw,
+and that nothing in HackCAD uses its viewer. Three viewer modules (TKService, TKV3d, TKVCAF) are loaded all the same, because the kernel's
+STEP module is linked to them; with it a program loads 27 libraries of the kernel instead of 16.
 
 Every operation returns a `kernel::Result<T>`: the value, or a `Failure` with an error and a sentence for people.
 `guarded()` turns every exception into a `Failure`, and `checked()` refuses a shape that fails Open CASCADE's own check or

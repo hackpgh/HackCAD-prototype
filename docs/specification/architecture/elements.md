@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.20.5
+spec_version: 0.20.6
 status: draft
 updated: 2026-12-21
 page_id: ARCH.1
@@ -153,7 +153,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P3 | provides: `hc_poll_events` — returns the events queued since the last call, in order, each with its document revision |
 | P4 | provides: `hc_fetch_mesh` — triangles, normals, face names and edge polylines of one body at a given revision and quality |
 | P5 | provides: `hc_query` — read-only views as JSON: model tree, history, parameters, constraints, warnings, tables and toolpaths |
-| P6 | provides: `hc_take_export`, `hc_make_export`, `hc_export_mesh`, `hc_plan_export`, `hc_write_export` and `hc_free_export` — take the shapes of bodies as they are, and then on any thread without the context make and check their triangles, give them to draw, tell the files with their sizes, and write the files, all or none, with progress and a way to stop; and `hc_import` — run an importer and return a list of problems |
+| P6 | provides: `hc_take_export`, `hc_make_export`, `hc_export_mesh`, `hc_plan_export`, `hc_write_export` and `hc_free_export` — take the shapes of bodies as they are, and then on any thread without the context make and check their triangles, give them to draw, tell the files with their sizes, and write the files, all or none, with progress and a way to stop; and `hc_read_import`, `hc_pack_import`, `hc_open_import`, `hc_report_import`, `hc_import_mesh`, `hc_import_command` and `hc_free_import` — read a file on any thread without the context, with progress and a way to stop, hand the result from one process to another as text, tell what it has, give it to draw, and give the arguments of the command `import` |
 | P7 | provides: the schema of all commands and events, with its version number, as one JSON Schema file beside the header, `hc_schema.json`; queries join it with `hc_query` |
 | P8 | provides: `hc_app_name` — the app's name, for window titles |
 | P9 | provides: `hc_last_error` — the reason of the last failed call in plain words, and `hc_free_mesh` — gives back a fetched mesh |
@@ -219,6 +219,7 @@ Readers get an immutable snapshot of the document at a revision. That is what le
 | P4 | provides: command registry — modules register command types with a schema, a check and an apply function |
 | P5 | provides: change events — which parts, features and parameters a command touched |
 | P6 | provides: reference graph — which items use an item, and a refusal that names the loop when a link would create a cycle |
+| P8 | provides: kept geometry — the shapes and meshes of imported bodies as texts under the hash of their content, saved with the project, each once however many steps use it |
 | P7 | provides: `preview(command)` — what the document would be after a command, without a log entry or event |
 | U1 | uses A-FILE-1 — appends each committed command to the journal; loads and saves the document |
 | U2 | uses A-PRM-1 — checks expressions, names and parameter cycles before a command is accepted |
@@ -279,12 +280,12 @@ Kernel failures on fillets and booleans are a known high risk (SRC-15#p61), so e
 | P2 | provides: measure — volume, area, bounding box, centre of mass, distance, interference volume, face and edge counts |
 | P3 | provides: `tessellate(shape, chord, angle)` — triangles per face and polylines per edge |
 | P4 | provides: hidden-line projection of a shape on a plane, as visible and hidden 2D curves |
-| P5 | provides: STEP read and write (AP214 and AP242), and binary shape storage for the cache |
+| P5 | provides: STEP read (AP203, AP214 and AP242) and write (AP242 and AP214), and binary shape storage for the cache |
 | P6 | provides: operation history — for every operation, which input faces and edges were modified, generated or deleted |
 | K1 | OCCT headers and types MUST NOT appear outside this element |
 | K2 | Every operation MUST return a result or an error value; no kernel exception leaves the adapter |
 | K3 | A result that fails the kernel's validity check MUST be returned as an error, not as a shape |
-| K4 | OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT load its viewer modules |
+| K4 | OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT use its viewer: it includes and links no viewer module itself, and loads no drawing backend; `TKService`, `TKV3d` and `TKVCAF` are loaded only because the kernel's STEP module links them |
 | K5 | Operations MUST be safe to call from several worker threads on separate shapes |
 
 ---
@@ -471,7 +472,7 @@ Two checks run before any 2D file is written, because they cause most real failu
 | P2 | provides: solid exchange — STEP in and out |
 | P3 | provides: flat export — DXF, SVG and PDF from faces, sketches, sheets and layers |
 | P4 | provides: table export — CSV from named columns and rows |
-| P5 | provides: import — meshes as reference bodies; SVG and DXF as curves with their layers |
+| P5 | provides: import — STEP as parts or references, and STL, OBJ and 3MF meshes as reference bodies, as the arguments of one command with the geometry in it; SVG and DXF as curves with their layers |
 | P6 | provides: pre-export check — open loops, unit and size problems |
 | U1 | uses A-KERN-1 — tessellation, STEP and face outlines |
 | U2 | uses A-DRW-1 — sheets as flat graphics |
@@ -481,6 +482,7 @@ Two checks run before any 2D file is written, because they cause most real failu
 | K3 | Flat exports MUST be at true scale: DXF sets `$INSUNITS`, SVG sets width and height in mm, and a 100 mm line measures 100 mm within 0.01 mm |
 | K4 | Circles and arcs MUST be written to DXF and SVG as true arcs, not as line segments |
 | K5 | A contour that is open by more than 0.001 mm MUST be reported before the file is written |
+| K6 | A file to import is untrusted: a shell MUST read it in a process of its own, so that a file that breaks the kernel's reader ends that process and not the app |
 
 ---
 
@@ -782,7 +784,7 @@ Large models are kept smooth by drawing repeated parts once with many transforms
 | | Statement |
 |---|---|
 | P1 | provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view |
-| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; a ghost preview as one more body drawn translucent; toolpaths, height fields and display modes are not built yet |
+| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; a ghost preview as one more body drawn translucent; a colour of its own for a body, see-through when it is (a reference is neutral grey at 40 %), each pixel mixed once; toolpaths, height fields and display modes are not built yet |
 | P3 | provides: camera — orbit, pan, zoom, trackball turning and tilt, standard views, perspective and orthographic; linked cameras are not built yet |
 | P4 | provides: `pick(camera, size, point)` of the scene — the vertex, edge or face under the pointer by name, the point of a face, and the bodies inside a rectangle |
 | P5 | provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; the history step pictures are drawn this way (R-HIST-011); file thumbnails are not built yet |
@@ -956,6 +958,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.19.9 | 2026-12-19 | as built (#282): the steps of Step::after reach a step by ID in Inputs::left and are read with model_steps::solid_of(); left_by() is gone, and after_ also serves Step::repeats |
@@ -996,6 +999,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.19.9 | 2026-12-19 | as built (#282): the steps of Step::after reach a step by ID in Inputs::left and are read with model_steps::solid_of(); left_by() is gone, and after_ also serves Step::repeats |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
