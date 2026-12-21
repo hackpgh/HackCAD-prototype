@@ -23,7 +23,7 @@ ZStack(alignment: .topLeading) {
     ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }
   } viewport: {
     ZStack(alignment: .topLeading) {
-      Image("SCR-SHELL-06/viewport.svg").resizable().frame(width: 904, height: 682).id("E5").ref("F-VIEW-1.AC2")
+      ZStack { Image("SCR-SHELL-06/viewport.svg").resizable().frame(width: 904, height: 682).id("E5").ref("F-VIEW-1.AC2") }.id("E12")
       At(x: 20, y: 520) {
         VStack(alignment: .leading, spacing: 6) {
           Text("Axes chosen (S4): drag the ring to turn freely").font(.caption)
@@ -61,8 +61,14 @@ ZStack(alignment: .topLeading) {
       }
       .frame(width: 150).id("E6").ref("F-VIEW-6.AC3")
       Callout(6)
+      VStack(alignment: .leading, spacing: 9) {
+        MenuRow(name: "Show grid", checked: true).id("E13")
+        MenuRow(name: "Bring into view   Shift+F").id("E14")
+      }
+      .frame(width: 170)
+      VStack(spacing: 9) { Callout(13); Callout(14) }
     }
-    .padding(10).frame(width: 210).background(.surface).border(.separator).shadow(radius: 4)
+    .padding(10).frame(width: 420).background(.surface).border(.separator).shadow(radius: 4)
   }
   .zIndex(20)
 }

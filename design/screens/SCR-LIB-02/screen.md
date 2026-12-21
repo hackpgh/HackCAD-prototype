@@ -2,15 +2,15 @@
 id: SCR-LIB-02
 title: Insert and join panel
 status: active
-version: 0.4.0
-rev: 1
+version: 0.16.7
+rev: 2
 area: LIB
 maturity: draft
 serves: [F-LIB-2]
 satisfies: [F-LIB-2.AC1, F-LIB-2.AC2, F-LIB-2.AC4, F-LIB-2.AC5, F-LIB-2.AC6, F-LIB-2.AC7]
 source: [SRC-15#p37, SRC-15#p51, SRC-16#p14, SRC-16#p15, SRC-18#p40, SRC-23#p10]
-hash: 0982f08b8ff5
-pins: [definition@0.3.0]
+hash: 2689a390b5f1
+pins: [definition@0.11.1]
 refs: [SCR-LIB-01]
 ---
 

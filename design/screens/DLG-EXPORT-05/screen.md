@@ -11,7 +11,7 @@ satisfies: [F-XCH-3.AC4]
 over: SCR-SHELL-02
 source: [SRC-15#p18]
 hash: d4bc134ef718
-pins: [definition@0.11.0]
+pins: [definition@0.11.1, design@0.16.6]
 ---
 
 E1: Position group | the reference's place | three fields with the letters X, Y and Z at their left: where the zero point of the file is in the project, in the project's units; the caption above says so

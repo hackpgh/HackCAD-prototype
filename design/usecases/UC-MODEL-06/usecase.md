@@ -2,8 +2,8 @@
 id: UC-MODEL-06
 title: Round and bevel edges
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: MODEL
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-FEAT-3]
 realizes: [F-FEAT-3.UC-1, F-FEAT-3.UC-2]
 satisfies: [F-FEAT-3.AC1, F-FEAT-3.AC2, F-FEAT-3.AC3, F-FEAT-3.AC4, F-FEAT-3.AC5, F-FEAT-3.AC6]
 screens: [SCR-MODEL-06]
+flow: FL-MODEL-06
 source: [SRC-18#p24, SRC-19#p14, SRC-22#p8, SRC-24#p6, SRC-25#p10]
-hash: 28872523540b
-pins: [definition@0.8.1, design@0.13.4]
+hash: 7e245386c8b1
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-MODEL-06]
 ---
 
 G1: Give several sets of edges their own radius or bevel in one step.

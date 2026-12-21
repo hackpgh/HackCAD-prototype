@@ -2,8 +2,8 @@
 id: UC-MODEL-09
 title: Repeat, mirror and combine
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: MODEL
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-FEAT-6]
 realizes: [F-FEAT-6.UC-1, F-FEAT-6.UC-2, F-FEAT-6.UC-3, F-FEAT-6.UC-4]
 satisfies: [F-FEAT-6.AC1, F-FEAT-6.AC2, F-FEAT-6.AC3, F-FEAT-6.AC4, F-FEAT-6.AC6]
 screens: [SCR-MODEL-11]
+flow: FL-MODEL-08
 source: [SRC-25#p6, SRC-25#p11, SRC-27#p9]
-hash: 7e1475e9c49e
-pins: [definition@0.8.1, design@0.13.4]
+hash: 53c1004360dd
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-MODEL-11]
 ---
 
 G1: Make copies that follow the original.

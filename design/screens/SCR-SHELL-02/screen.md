@@ -2,15 +2,15 @@
 id: SCR-SHELL-02
 title: Main window
 status: active
-version: 0.8.13
-rev: 7
+version: 0.16.7
+rev: 8
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3, F-TYPE-1 (E2 I4), F-TYPE-4 (E9), F-VIEW-1 (E7 E8), F-APP-1 (E13 S7), F-APP-2 (E13 S6 I6), F-HIST-1 (E11), F-LIB-1 (E6), F-FAB-1 (E5)]
 satisfies: [F-TYPE-3.AC1, F-TYPE-3.AC3, F-TYPE-3.AC4]
 source: [SRC-16#p2, SRC-16#p3, SRC-16#p4, SRC-16#p5, SRC-16#p6, SRC-16#p10, SRC-15#p35, SRC-34]
-hash: 3ff1d32f6c0d
-pins: [definition@0.10.1, design@0.15.4]
+hash: 54f879c67209
+pins: [definition@0.11.1]
 refs: [DLG-EXPORT-01, DLG-SHELL-01, SCR-HELP-01, SCR-HELP-02, SCR-HELP-03, SCR-SHELL-01, SCR-SHELL-03, SCR-SHELL-04, SCR-SHELL-05, SCR-SHELL-06]
 ---
 

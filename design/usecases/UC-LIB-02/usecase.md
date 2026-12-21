@@ -14,7 +14,7 @@ screens: [SCR-LIB-01, SCR-LIB-02]
 flow: FL-LIB-01
 source: [SRC-15#p10 UC-03, SRC-16#p14, SRC-16#p15]
 hash: 5400b233d34a
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.1, design@0.16.7]
 ---
 
 G1: A real part in the right place, with its holes cut where they are needed.

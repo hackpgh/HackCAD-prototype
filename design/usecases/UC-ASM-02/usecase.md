@@ -2,8 +2,8 @@
 id: UC-ASM-02
 title: Build and check a large assembly
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: ASM
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-ASM-1, F-ASM-3]
 realizes: [F-ASM-1.UC-1, F-ASM-1.UC-2, F-ASM-3.UC-1]
 satisfies: [F-ASM-1.AC1, F-ASM-1.AC2, F-ASM-1.AC3, F-ASM-1.AC4, F-ASM-3.AC1, F-ASM-3.AC2]
 screens: [SCR-ASM-01, SCR-ASM-02]
+flow: FL-ASM-02
 source: [SRC-22#p16, SRC-19#p22, SRC-23#p16]
-hash: b2742e9708f8
-pins: [definition@0.3.0, design@0.4.8]
+hash: a4d98bb75c0b
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-ASM-01, SCR-ASM-02]
 ---
 
 G1: Group parts, keep the view quick, and find clashes.

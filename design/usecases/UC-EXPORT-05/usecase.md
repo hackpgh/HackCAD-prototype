@@ -14,7 +14,7 @@ screens: [DLG-EXPORT-04, DLG-EXPORT-05]
 flow: FL-EXPORT-03
 source: [SRC-15#p18, SRC-15#p2]
 hash: 29e2444e305a
-pins: [definition@0.11.0]
+pins: [definition@0.11.1, design@0.16.6]
 refs: [DLG-EXPORT-04, DLG-EXPORT-05]
 ---
 

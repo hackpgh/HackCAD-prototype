@@ -14,7 +14,7 @@ screens: [SCR-SHELL-01, DLG-SHELL-02, SCR-SHELL-02]
 flow: FL-SHELL-02
 source: [SRC-15#p57]
 hash: e5e8e5899b41
-pins: [definition@0.5.1, design@0.10.8]
+pins: [definition@0.11.1, design@0.16.7]
 ---
 
 G1: Carry on from the last finished change.

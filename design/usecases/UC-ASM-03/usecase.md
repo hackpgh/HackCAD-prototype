@@ -2,8 +2,8 @@
 id: UC-ASM-03
 title: Position whole parts with constraints
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: ASM
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-ASM-4]
 realizes: [F-ASM-4.UC-1, F-ASM-4.UC-2]
 satisfies: [F-ASM-4.AC1, F-ASM-4.AC2, F-ASM-4.AC3, F-ASM-4.AC4, F-ASM-4.AC5]
 screens: [SCR-ASM-01, SCR-ASM-04]
+flow: FL-ASM-03
 source: [SRC-28#p19, SRC-18#p37]
-hash: 1b0fb2a1a33a
-pins: [definition@0.3.0, design@0.4.8]
+hash: cea5e30c6aaf
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-ASM-04]
 ---
 
 G1: Line parts up with the case, and see what is still free.

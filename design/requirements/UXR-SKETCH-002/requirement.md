@@ -10,7 +10,7 @@ applies_to: [SCR-SKETCH-01, DLG-SKETCH-02, SCR-SKETCH-04]
 source: [SRC-16#p34, SRC-16#p35, SRC-18#p8, SRC-18#p18, SRC-20#p7]
 maturity: draft
 hash: a3abe204ffc0
-pins: [definition@0.10.2, design@0.15.11]
+pins: [definition@0.11.1, design@0.16.6]
 ---
 
 C1: In sketch mode a plain letter MUST start a drawing tool and Shift with a letter MUST apply a constraint.

@@ -2,8 +2,8 @@
 id: UC-CAM-02
 title: Carve a relief
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: CAM
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-CAM-7]
 realizes: [F-CAM-7.UC-1, F-CAM-7.UC-2]
 satisfies: [F-CAM-7.AC1, F-CAM-7.AC2, F-CAM-7.AC3, F-CAM-7.AC4]
 screens: [SCR-CAM-01, DLG-CAM-05, SCR-CAM-02, SCR-CAM-03]
+flow: FL-CAM-04
 source: [SRC-15#p10, SRC-16#p25]
-hash: b45db69bc867
-pins: [definition@0.3.2, design@0.4.8]
+hash: 33d401612fec
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-CAM-05, SCR-CAM-02, SCR-CAM-03, UC-17]
 ---
 
 G1: Carve a grayscale picture or a sculpted model (SRC-15's UC-17).

@@ -29,6 +29,8 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       }
       .id("E5")
       FormLayout {
+        FormRow("Follow face") { Text("not in the panel yet").font(.caption).foregroundStyle(.secondary); Callout(6) }.id("E6")
+        FormRow("Guide curves") { Text("Loft: not in the panel yet").font(.caption).foregroundStyle(.secondary); Callout(8) }.id("E8")
         FormRow("Circle Ø") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
         FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "Join"); Callout(9) }.id("E9")
       }

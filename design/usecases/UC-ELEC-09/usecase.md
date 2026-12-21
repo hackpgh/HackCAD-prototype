@@ -2,8 +2,8 @@
 id: UC-ELEC-09
 title: Place a part from the case
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: ELEC
 source: [SRC-28#p19, SRC-16#p30, SRC-19#p7, SRC-19#p27]
 persona: all
@@ -11,9 +11,10 @@ serves: [F-ELEC-5]
 realizes: [F-ELEC-5.UC-3, F-ELEC-5.UC-4]
 satisfies: [F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9, F-ELEC-5.AC10]
 screens: [SCR-ELEC-02]
+flow: FL-ELEC-09
 maturity: draft
-hash: 658840bb6121
-pins: [definition@0.3.0, design@0.4.8]
+hash: c09e3644b11a
+pins: [definition@0.11.1, design@0.16.6]
 ---
 
 G1: Make a screen or button sit exactly at its opening.

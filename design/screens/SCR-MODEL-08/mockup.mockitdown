@@ -62,6 +62,7 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
         .id("E7")
         Callout(7)
       }
+      HStack(spacing: 6) { Text("Pattern from a part: not in the panel yet").font(.caption).foregroundStyle(.secondary).id("E8"); Callout(8) }
       Spacer()
       OkCancel()
     }

@@ -2,8 +2,8 @@
 id: UC-LIB-05
 title: Use a router base or measure a plate
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: LIB
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-LIB-1]
 realizes: [F-LIB-1.UC-2]
 satisfies: [F-LIB-1.AC4, F-LIB-1.AC5]
 screens: [SCR-LIB-01, DLG-LIB-03]
+flow: FL-LIB-05
 source: [SRC-18#p34, SRC-20#p11]
-hash: 96d9d0e3b1e9
-pins: [definition@0.3.0, design@0.4.8]
+hash: 526e076d2795
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-LIB-03, SCR-LIB-01]
 ---
 
 G1: The right holes for a router.

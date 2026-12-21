@@ -2,18 +2,20 @@
 id: UC-PARAM-01
 title: Change one value and let the model follow
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: PARAM
 serves: [F-PRM-1, F-PRM-2]
 realizes: [F-PRM-1.UC-1, F-PRM-2.UC-1]
 satisfies: [F-PRM-1.AC1, F-PRM-1.AC2, F-PRM-1.AC6, F-PRM-1.AC7, F-PRM-2.AC1, F-PRM-2.AC2, F-PRM-2.AC3]
 persona: all
 screens: [SCR-PARAM-01, SCR-PARAM-02, DLG-PARAM-02]
+flow: FL-PARAM-02
 source: [SRC-15#p8 UC-02, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-25#p3, SRC-27#p3]
 maturity: draft
-hash: 6fb33659d569
-pins: [definition@0.5.1, design@0.10.8]
+hash: daa7f2aa1b6c
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-PARAM-02, SCR-PARAM-01]
 ---
 
 G1: Set the sizes a project depends on, and change them later in one place.

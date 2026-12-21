@@ -2,8 +2,8 @@
 id: UC-ELEC-08
 title: Keep a case in step with KiCad
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: ELEC
 source: [SRC-19#p5]
 persona: all
@@ -11,9 +11,11 @@ serves: [F-ELEC-1]
 realizes: [F-ELEC-1.UC-2, F-ELEC-1.UC-3]
 satisfies: [F-ELEC-1.AC3, F-ELEC-1.AC4, F-ELEC-1.AC6, F-ELEC-1.AC7]
 screens: [SCR-ELEC-04, SCR-ELEC-02]
+flow: FL-ELEC-08
 maturity: draft
-hash: decf5304b420
-pins: [definition@0.3.0, design@0.4.8]
+hash: 442bf8fafc92
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-ELEC-04]
 ---
 
 G1: Get a new board revision into the project without redoing the case.

@@ -2,8 +2,8 @@
 id: UC-DRAW-03
 title: Finish a shop drawing with holes and tolerances
 status: active
-version: 0.8.11
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: DRAW
 persona: all
@@ -11,9 +11,10 @@ serves: [F-DRW-3, F-DRW-4, F-DRW-2]
 realizes: [F-DRW-3.UC-1, F-DRW-4.UC-1]
 satisfies: [F-DRW-2.AC3, F-DRW-3.AC1, F-DRW-3.AC2, F-DRW-3.AC3, F-DRW-4.AC1, F-DRW-4.AC2, F-DRW-4.AC3, F-DRW-4.AC4]
 screens: [SCR-DRAW-01]
+flow: FL-DRAW-03
 source: [SRC-15#p9, SRC-16#p24, SRC-22#p19]
-hash: 168eb9e8cabb
-pins: [definition@0.4.5, design@0.8.10]
+hash: 2fc05511a293
+pins: [definition@0.11.1]
 refs: [UC-15]
 ---
 

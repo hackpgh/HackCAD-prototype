@@ -2,8 +2,8 @@
 id: UC-MODEL-05
 title: Reorder or switch off a step
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: MODEL
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-HIST-1]
 realizes: [F-HIST-1.UC-2]
 satisfies: [F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-1.AC7]
 screens: [SCR-MODEL-02]
+flow: FL-MODEL-05
 source: [SRC-15#p35, SRC-16#p14, SRC-18#p20]
-hash: acfe4741579f
-pins: [definition@0.10.1, design@0.15.4]
+hash: 84a7e32d8a27
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-MODEL-02]
 ---
 
 G1: Try the part without a step, or with two steps in another order.

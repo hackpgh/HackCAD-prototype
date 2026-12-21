@@ -2,8 +2,8 @@
 id: UC-CAM-01
 title: Set up and simulate a two-sided job
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: CAM
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-CAM-1, F-CAM-2, F-CAM-3, F-CAM-4]
 realizes: [F-CAM-1.UC-1, F-CAM-1.UC-2, F-CAM-1.UC-3, F-CAM-2.UC-1, F-CAM-2.UC-3, F-CAM-3.UC-1, F-CAM-3.UC-2, F-CAM-4.UC-1, F-CAM-4.UC-2]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC4, F-CAM-1.AC6, F-CAM-2.AC1, F-CAM-2.AC2, F-CAM-2.AC5, F-CAM-3.AC1, F-CAM-3.AC2, F-CAM-3.AC3, F-CAM-4.AC1]
 screens: [SCR-CAM-01, DLG-CAM-01, SCR-CAM-02, SCR-CAM-06, DLG-CAM-02, SCR-CAM-03]
+flow: FL-CAM-03
 source: [SRC-15#p9, SRC-16#p24, SRC-16#p25, SRC-20#p18]
-hash: 82278bc6212a
-pins: [definition@0.3.0, design@0.4.8]
+hash: fb7a8c6f4706
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-CAM-01, DLG-CAM-02, SCR-CAM-01, SCR-CAM-02, SCR-CAM-03, UC-16]
 ---
 
 G1: Turn a model with pockets, text and holes into a simulated two-sided job (SRC-15's UC-16).

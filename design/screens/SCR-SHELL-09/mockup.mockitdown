@@ -34,7 +34,8 @@ AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "5
       Text("Translucent").font(.headline)
       HStack(spacing: 4) { Swatch(color: "#dfeef5", name: "PETG translucent", width: 124) }
       Text("Glowing").font(.headline)
-      HStack(spacing: 4) { Swatch(color: "#ffe9a8", name: "Warm white"); Swatch(color: "#ff6b5e", name: "Red") }
+      HStack(spacing: 4) { Swatch(color: "#ffe9a8", name: "Warm white", current: true); Swatch(color: "#ff6b5e", name: "Red") }
+      HStack(spacing: 8) { Label("Brightness"); LineEdit("60 %"); Label("Colour"); LineEdit("Warm white"); Callout(4) }.id("E4")
     }
     .id("E1")
     Spacer()

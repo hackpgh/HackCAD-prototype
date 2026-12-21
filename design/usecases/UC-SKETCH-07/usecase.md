@@ -2,18 +2,20 @@
 id: UC-SKETCH-07
 title: Put words on a panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: SKETCH
 serves: [F-SKT-9]
 realizes: [F-SKT-9.UC-1]
 satisfies: [F-SKT-9.AC1, F-SKT-9.AC2]
 persona: all
 screens: [SCR-SKETCH-05]
+flow: FL-SKETCH-07
 source: [SRC-18#p18, SRC-23#p12, SRC-24#p22]
 maturity: draft
-hash: 1522cadfcdde
-pins: [definition@0.3.0, design@0.4.8]
+hash: 315b340487ef
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-SKETCH-05]
 ---
 
 G1: Put readable labels on a face as outlines.

@@ -11,7 +11,7 @@ satisfies: [F-XCH-3.AC2, F-XCH-3.AC4, F-XCH-3.AC5]
 over: SCR-SHELL-02
 source: [SRC-15#p18, SRC-15#p52, SRC-16#p9]
 hash: 49a9679f8d75
-pins: [definition@0.11.0]
+pins: [definition@0.11.1, design@0.16.6]
 ---
 
 E1: File name and kind, such as "bracket.step · 1 part" | the file | with the size it will have, such as "80 × 40 × 12 mm", in the project's units; "2 parts, 5 bodies" when a part comes more than once, "1 mesh" for a mesh

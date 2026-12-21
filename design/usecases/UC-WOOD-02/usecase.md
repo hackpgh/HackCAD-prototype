@@ -2,8 +2,8 @@
 id: UC-WOOD-02
 title: Cabinet with drawers, and a wide top
 status: active
-version: 0.8.11
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: WOOD
 persona: all
@@ -11,9 +11,10 @@ serves: [F-WOOD-4]
 realizes: [F-WOOD-4.UC-1, F-WOOD-4.UC-2, F-WOOD-4.UC-3]
 satisfies: [F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC3, F-WOOD-4.AC4, F-WOOD-4.AC5]
 screens: [DLG-WOOD-01, SCR-WOOD-05]
+flow: FL-WOOD-02
 source: [SRC-23#p6, SRC-23#p7, SRC-26#p11]
-hash: 403042d800c7
-pins: [definition@0.4.5, design@0.8.10]
+hash: 77b3c64c7cf1
+pins: [definition@0.11.1]
 refs: [DLG-WOOD-01, SCR-WOOD-05]
 ---
 

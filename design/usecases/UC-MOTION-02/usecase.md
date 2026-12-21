@@ -2,8 +2,8 @@
 id: UC-MOTION-02
 title: Lay out a belt drive
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: MOTION
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-MOT-1]
 realizes: [F-MOT-1.UC-2, F-MOT-1.UC-4]
 satisfies: [F-MOT-1.AC3, F-MOT-1.AC6]
 screens: [DLG-MOTION-02, SCR-MOTION-02]
+flow: FL-MOTION-02
 source: [SRC-15#p9, SRC-16#p17, SRC-27#p5, SRC-27#p13, SRC-22#p17]
-hash: 0649960d5115
-pins: [definition@0.3.0, design@0.4.8]
+hash: a5e823888f41
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-MOTION-02, SCR-MOTION-02, UC-14]
 ---
 
 G1: Connect a motor to a sliding part with a belt, or a screw (SRC-15's UC-14).

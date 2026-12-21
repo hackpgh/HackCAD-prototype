@@ -892,6 +892,7 @@ SketchWindow() tools: {
       HStack(spacing: 6) { Text("Width is 50, but the two halves are 30 + 30 = 60").id("E2"); Callout(2) }
       HStack(spacing: 6) { PushButton("Keep 50 · removes: right half is 30").frame(maxWidth: .infinity).id("E3"); Callout(3) }
       HStack(spacing: 6) { PushButton("Remove another rule instead ▾").frame(maxWidth: .infinity).id("E6"); Callout(6) }
+      HStack(spacing: 6) { Text("Looking for other ways…").font(.caption).foregroundStyle(.secondary).id("E7"); Callout(7) }
       HStack(spacing: 6) { PushButton("Keep 60").frame(maxWidth: .infinity).id("E4"); Callout(4) }
       HStack(spacing: 6) { PushButton("Show (60), don't enforce it").frame(maxWidth: .infinity).id("E5"); Callout(5) }
     }
@@ -1391,6 +1392,13 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
   Spacer()
   ShowToggle()
 } right: {
+  HStack(spacing: 6) { Label("Name").frame(width: 50); LineEdit("Sketch: pod side").id("E7"); Callout(7) }
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 6) { Text("Polygon").bold(); Callout(8) }
+    HStack(spacing: 6) { Label("Sides").frame(width: 50); PushButton("−"); LineEdit("6").frame(width: 50); PushButton("+") }
+    HStack(spacing: 6) { Label("Width").frame(width: 50); LineEdit("40") }
+  }
+  .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
   HStack(spacing: 6) { Label("Constraints (10)").bold().id("E1"); Callout(1) }
   VStack(alignment: .leading, spacing: 5) {
     HStack(spacing: 6) { Text("Pod outline").bold().id("E2"); Callout(2) }

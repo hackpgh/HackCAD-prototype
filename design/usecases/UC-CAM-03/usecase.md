@@ -2,8 +2,8 @@
 id: UC-CAM-03
 title: Mill a circuit board
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: CAM
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-CAM-8, F-CAM-6 (S3)]
 realizes: [F-CAM-8.UC-1, F-CAM-8.UC-2, F-CAM-8.UC-3, F-CAM-6.UC-2]
 satisfies: [F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.AC3, F-CAM-8.AC4, F-CAM-8.AC5, F-CAM-6.AC5]
 screens: [SCR-CAM-05, DLG-CAM-06, SCR-CAM-03, DLG-CAM-03]
+flow: FL-CAM-05
 source: [SRC-15#p10, SRC-16#p26, SRC-19#p25, SRC-21#p14]
-hash: 28b239873e7b
-pins: [definition@0.3.0, design@0.4.8]
+hash: 79e0e6ee537f
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-CAM-03, DLG-CAM-06, SCR-CAM-03, SCR-CAM-05, UC-18]
 ---
 
 G1: Go from a board to a checked board-milling job (SRC-15's UC-18).

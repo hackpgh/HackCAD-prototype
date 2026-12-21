@@ -2,8 +2,8 @@
 id: UC-ELEC-05
 title: Check the circuit in another view
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: ELEC
 source: [SRC-21#p8, SRC-28#p12, SRC-28#p15]
 persona: all
@@ -11,9 +11,11 @@ serves: [F-ELEC-3]
 realizes: [F-ELEC-3.UC-2]
 satisfies: [F-ELEC-3.AC6, F-ELEC-3.AC7, F-ELEC-3.AC10, F-ELEC-3.AC11, F-ELEC-3.AC12]
 screens: [SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-03]
+flow: FL-ELEC-06
 maturity: draft
-hash: 178b4aec8cd3
-pins: [definition@0.3.0, design@0.4.8]
+hash: 0c447c0a5e6a
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-ELEC-03]
 ---
 
 G1: See the same circuit as a schematic, a breadboard or a board.

@@ -2,18 +2,20 @@
 id: UC-SKETCH-05
 title: Round corners in groups
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: SKETCH
 serves: [F-SKT-7]
 realizes: [F-SKT-7.UC-1]
 satisfies: [F-SKT-7.AC1, F-SKT-7.AC2, F-SKT-7.AC3, F-SKT-7.AC4, F-SKT-7.AC6]
 persona: all
 screens: [SCR-SKETCH-03]
+flow: FL-SKETCH-06
 source: [SRC-18#p14, SRC-18#p15, SRC-18#p16]
 maturity: draft
-hash: 3c7a06f694a8
-pins: [definition@0.5.1, design@0.10.8]
+hash: 80db385d9c12
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-SKETCH-03]
 ---
 
 G1: Give a handheld case outline 12 mm top corners, 30 mm grip corners and one tighter corner.

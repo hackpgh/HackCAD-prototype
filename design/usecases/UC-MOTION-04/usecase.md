@@ -2,8 +2,8 @@
 id: UC-MOTION-04
 title: Design a linkage and mirror it
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: MOTION
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-MOT-3]
 realizes: [F-MOT-3.UC-1, F-MOT-3.UC-2, F-MOT-3.UC-3, F-MOT-3.UC-4]
 satisfies: [F-MOT-3.AC1, F-MOT-3.AC2, F-MOT-3.AC3, F-MOT-3.AC4, F-MOT-3.AC5, F-MOT-3.AC6]
 screens: [DLG-MOTION-03, DLG-MOTION-04, DLG-MOTION-05, DLG-MOTION-01]
+flow: FL-MOTION-04
 source: [SRC-24#p14, SRC-24#p15, SRC-24#p17, SRC-15#p21]
-hash: ad0cbd159daa
-pins: [definition@0.3.0, design@0.4.8]
+hash: 8ad305026621
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-MOTION-03, DLG-MOTION-04, DLG-MOTION-05]
 ---
 
 G1: Find lengths that give the motion, make the bars, and copy the mechanism to the other side.

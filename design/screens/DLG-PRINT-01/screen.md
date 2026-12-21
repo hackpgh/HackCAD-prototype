@@ -10,7 +10,7 @@ serves: [F-PRT-1]
 satisfies: [F-PRT-1.AC1, F-PRT-1.AC2, F-PRT-1.AC4, F-PRT-1.AC5]
 source: [SRC-24#p22, SRC-27#p23, SRC-18#p5]
 hash: b08b7ccefbc2
-pins: [definition@0.11.0]
+pins: [definition@0.11.1, design@0.16.6]
 refs: [SCR-PRINT-01]
 ---
 

@@ -14,7 +14,7 @@ screens: [SCR-SHELL-02, SCR-SHELL-04, SCR-SHELL-01]
 flow: FL-SHELL-02
 source: [SRC-15#p48, SRC-16#p10]
 hash: a9f8a8162757
-pins: [definition@0.8.1, design@0.13.4]
+pins: [definition@0.11.1, design@0.16.7]
 ---
 
 G1: Carry on with the same project on another computer.

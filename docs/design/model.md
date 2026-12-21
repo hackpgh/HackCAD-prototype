@@ -1235,6 +1235,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   .id("E5")
   ZStack(alignment: .topLeading) {
     ModelView(picture: "SCR-MODEL-01/viewport.svg", cube: "shared/cube-iso.svg", height: 648).id("E4")
+    At(x: 470, y: 520) {
+      HStack(spacing: 6) { Text("Sketch 1 · on Side 1 of Extrude 1").font(.caption).padding(4).background(.surface).border(.separator).cornerRadius(8).id("E7"); Callout(7) }
+    }
     HStack(alignment: .top, spacing: 6) {
       FloatCard(width: 130) {
         Text("Rename    F2"); Divider(); Text("Delete")
@@ -1967,6 +1970,7 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
         .id("E7")
         Callout(7)
       }
+      HStack(spacing: 6) { Text("Pattern from a part: not in the panel yet").font(.caption).foregroundStyle(.secondary).id("E8"); Callout(8) }
       Spacer()
       OkCancel()
     }
@@ -2519,6 +2523,8 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       }
       .id("E5")
       FormLayout {
+        FormRow("Follow face") { Text("not in the panel yet").font(.caption).foregroundStyle(.secondary); Callout(6) }.id("E6")
+        FormRow("Guide curves") { Text("Loft: not in the panel yet").font(.caption).foregroundStyle(.secondary); Callout(8) }.id("E8")
         FormRow("Circle Ø") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
         FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "Join"); Callout(9) }.id("E9")
       }

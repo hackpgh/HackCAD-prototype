@@ -2,8 +2,8 @@
 id: UC-MODEL-10
 title: Run a profile around edges
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: MODEL
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-FEAT-9, F-FEAT-1]
 realizes: [F-FEAT-9.UC-1, F-FEAT-1.UC-2]
 satisfies: [F-FEAT-9.AC1, F-FEAT-9.AC2, F-FEAT-9.AC3, F-FEAT-1.AC5, F-FEAT-1.AC6]
 screens: [SCR-MODEL-12, SCR-MODEL-13]
+flow: FL-MODEL-09
 source: [SRC-25#p5, SRC-25#p7, SRC-25#p9, SRC-24#p10]
-hash: e7080b80fae4
-pins: [definition@0.10.2, design@0.15.10]
+hash: 057ce96727e0
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-MODEL-12, SCR-MODEL-13]
 ---
 
 G1: The same shape along every picked edge, or along a path.

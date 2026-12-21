@@ -2,8 +2,8 @@
 id: UC-ASM-04
 title: Print the bill of materials
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: ASM
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-ASM-3]
 realizes: [F-ASM-3.UC-2, F-ASM-3.UC-3]
 satisfies: [F-ASM-3.AC3, F-ASM-3.AC4, F-ASM-3.AC5]
 screens: [SCR-ASM-03, SCR-ASM-01]
+flow: FL-ASM-04
 source: [SRC-27#p24, SRC-19#p26, SRC-22#p20]
-hash: d62b9ef31412
-pins: [definition@0.3.0, design@0.4.8]
+hash: 6bedd15e60e1
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-ASM-01, SCR-ASM-03]
 ---
 
 G1: Leave with one page of what to print, cut and buy.

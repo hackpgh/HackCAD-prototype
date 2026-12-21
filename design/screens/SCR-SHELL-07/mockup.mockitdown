@@ -20,7 +20,10 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   Label("Library")
   ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Gridfinity") }
 } viewport: {
-  VStack { Viewport(picture: "SCR-SHELL-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E2").ref("F-VIEW-3.AC1")
+  ZStack(alignment: .top) {
+    VStack { Viewport(picture: "SCR-SHELL-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E2").ref("F-VIEW-3.AC1")
+    HStack(spacing: 6) { Text("Section on").bold().padding(5).background(.surface).border(.blue).cornerRadius(10).id("E6"); Callout(6) }.padding(10)
+  }
 } right: {
   Label("Section view").bold()
   VBoxLayout(spacing: 12) {

@@ -2,8 +2,8 @@
 id: UC-PRINT-02
 title: Choose a printer and keep the part on its bed
 status: active
-version: 0.8.11
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: PRINT
 persona: all
@@ -11,9 +11,10 @@ serves: [F-PRT-1]
 realizes: [F-PRT-1.UC-1, F-PRT-1.UC-2]
 satisfies: [F-PRT-1.AC1, F-PRT-1.AC2, F-PRT-1.AC3, F-PRT-1.AC4, F-PRT-1.AC5]
 screens: [DLG-PRINT-01, SCR-PRINT-01]
+flow: FL-PRINT-02
 source: [SRC-25#p6, SRC-27#p23]
-hash: 4b97eaab72e2
-pins: [definition@0.4.5, design@0.8.10]
+hash: c5ecace9e09d
+pins: [definition@0.11.1, design@0.16.6]
 refs: [DLG-PRINT-01, SCR-PRINT-01]
 ---
 

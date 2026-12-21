@@ -2,8 +2,8 @@
 id: UC-ELEC-01
 title: Fit an enclosure around a board
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: ELEC
 source: [SRC-15#p9, SRC-16#p23, SRC-19#p17, SRC-19#p18, SRC-23#p13, SRC-27#p21]
 persona: all
@@ -11,9 +11,11 @@ serves: [F-ELEC-5]
 realizes: [F-ELEC-5.UC-1, F-ELEC-5.UC-2]
 satisfies: [F-ELEC-5.AC1, F-ELEC-5.AC2, F-ELEC-5.AC3, F-ELEC-5.AC4, F-ELEC-5.AC5, F-ELEC-5.AC6]
 screens: [DLG-ELEC-03, DLG-ELEC-04, SCR-ELEC-02]
+flow: FL-ELEC-05
 maturity: draft
-hash: 478441147e85
-pins: [definition@0.3.0, design@0.4.8]
+hash: 3a781bf4aa51
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-ELEC-03, DLG-ELEC-04]
 ---
 
 G1: Print a case that fits the board, its ports and its buttons.

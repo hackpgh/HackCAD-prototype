@@ -908,6 +908,8 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     }
     .id("E3")
     Separator()
+    HStack(spacing: 6) { Toggle("Show travel envelope (machine references)", isOn: false).id("E9"); Callout(9) }
+    Separator()
     HStack(spacing: 6) { Text("Holes in"); Callout(7) }
     VStack(alignment: .leading, spacing: 6) { CheckBox("Far end plate", checked: true); CheckBox("Carriage"); CheckBox("2040 V-slot rail") }.id("E7")
     Spacer()

@@ -897,29 +897,37 @@ import "hackcad/shell"
 import "hackcad/help"
 @Screen(title: "Settings", id: "DLG-SHELL-03", device: .fit, chrome: "windows", window: "dialog")
 
-HStack(alignment: .top, spacing: 16) {
-  VStack(alignment: .leading, spacing: 6) {
-    HStack(spacing: 6) { PageRow(name: "Appearance", current: true) }
-    HStack(spacing: 6) { PageRow(name: "Navigation").id("E2"); Callout(2) }
-    HStack(spacing: 6) { PageRow(name: "Learning").id("E3").ref("F-TYPE-4.AC3"); Callout(3) }
-    HStack(spacing: 6) { PageRow(name: "Files").id("E4"); Callout(4) }
-    HStack(spacing: 6) { PageRow(name: "Tester reports").id("E5"); Callout(5) }
-    HStack(spacing: 6) { PageRow(name: "Network").id("E6"); Callout(6) }
-    Spacer()
-  }
-  .padding(8).frame(width: 186, height: 250).background(.surface).border(.separator)
-  VStack(alignment: .leading, spacing: 14) {
-    HStack(spacing: 8) { Text("Appearance").font(.headline); Callout(1) }
-    FormLayout {
-      FormRow("Theme:") { HStack(spacing: 12) { RadioButton("System", checked: true); RadioButton("Light"); RadioButton("Dark"); RadioButton("High contrast") } }
-      FormRow("Interface scale:") { ComboBox(items: ["100 %", "125 %", "150 %", "175 %", "200 %"], currentText: "100 %").frame(width: 160) }
-      FormRow("Language:") { ComboBox(items: ["English"], currentText: "English").frame(width: 220) }
+VStack(alignment: .leading, spacing: 10) {
+  HStack(alignment: .top, spacing: 16) {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { PageRow(name: "Appearance", current: true) }
+      HStack(spacing: 6) { PageRow(name: "Navigation").id("E2"); Callout(2) }
+      HStack(spacing: 6) { PageRow(name: "Learning").id("E3").ref("F-TYPE-4.AC3"); Callout(3) }
+      HStack(spacing: 6) { PageRow(name: "Files").id("E4"); Callout(4) }
+      HStack(spacing: 6) { PageRow(name: "Tester reports").id("E5"); Callout(5) }
+      HStack(spacing: 6) { PageRow(name: "Network").id("E6"); Callout(6) }
+      Spacer()
     }
-    Spacer()
+    .padding(8).frame(width: 186, height: 250).background(.surface).border(.separator)
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(spacing: 8) { Text("Appearance").font(.headline); Callout(1) }
+      FormLayout {
+        FormRow("Theme:") { HStack(spacing: 12) { RadioButton("System", checked: true); RadioButton("Light"); RadioButton("Dark"); RadioButton("High contrast") } }
+        FormRow("Interface scale:") { ComboBox(items: ["100 %", "125 %", "150 %", "175 %", "200 %"], currentText: "100 %").frame(width: 160) }
+        FormRow("Language:") { ComboBox(items: ["English"], currentText: "English").frame(width: 220) }
+      }
+      Spacer()
+    }
+    .frame(width: 440, height: 250).id("E1").ref("F-APP-5.AC5")
   }
-  .frame(width: 440, height: 250).id("E1").ref("F-APP-5.AC5")
+  .padding(16).frame(width: 680)
+  VStack(alignment: .leading, spacing: 6) {
+    Text("Page Navigation, under the table Mouse and trackpad").font(.caption).foregroundStyle(.secondary)
+    HStack(spacing: 6) { CheckBox("Bring a chosen step into view", checked: true).id("E7"); Callout(7) }
+    Text("When you choose a step, the view moves to it without zooming in. Shift+F does it any time.").font(.caption).foregroundStyle(.secondary)
+  }
+  .padding(8).background(.surface).border(.separator)
 }
-.padding(16).frame(width: 680)
 ```
 
 **States.**
@@ -1099,45 +1107,104 @@ import QtWidgets
 import "hackcad/shell"
 @Screen(title: "bookshelf — HackCAD", id: "SCR-SHELL-02", device: .wide)
 
-AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dado depth, then press Enter", numbered: true) tools: {
-  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock")
-  ToolButton("Joinery", checked: true)
-  ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
-} left: {
-  HBoxLayout { Callout(5); Label("Model tree") }
-  TabWidget(selection: "Parts") {
-    Tab("Parts") {
-      TreeWidget {
-        TreeWidgetItem("Side panel L") { ProcessChip(process: "cut") }
-        TreeWidgetItem("Side panel R") { ProcessChip(process: "cut") }
-        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "cut", on: true) }.selected()
-        TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
-        TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
-      }
-    }
-    Tab("Sketches") { Label("") }
+// The shared window of AppWindow, written out so that every region carries its clause (E1-E13).
+MainWindow {
+  MenuBar {
+    Menu("File"); Menu("Edit"); Menu("View"); Menu("Insert"); Menu("Project"); Menu("Help")
+    Callout(13)
   }
-  .id("E5").frame(maxHeight: .infinity)
-  HBoxLayout { Callout(6); Label("Library") }
-  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }.id("E6")
-} viewport: {
-  Viewport(picture: "SCR-SHELL-02/viewport.svg", numbered: true)
-} right: {
-  HBoxLayout { Callout(9); Label("Properties") }
-  VBoxLayout(spacing: 10) {
-    StepCard(title: "Dado joint", done: ["1 Pick the joint", "2 Pick the side panel", "3 Pick the shelf"], now: "4 Set the depth")
-    FormLayout {
-      FormRow("Depth:") { LineEdit("1/4 in").state(.focused) }
-      FormRow("Width:") { LineEdit("23/32 in") }
-      FormRow("Fit:") { ComboBox(items: ["Snug", "Loose"], currentText: "Snug") }
-    }
+  .id("E13")
+  ToolBar {
+    TabBar(items: ["Model", "Assembly", "Drawing", "CAM"], selection: "Model").id("E1")
+    Callout(1)
+    ToolButton("Woodworking ▾").id("E2")
+    Callout(2)
     Spacer()
-    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+    LineEdit(placeholderText: "Search tools, parts, settings, help   Ctrl+K").frame(width: 330).id("E3")
+    Callout(3)
+    Spacer()
   }
-  .padding(6).frame(maxHeight: .infinity).id("E9")
-} history: {
-  Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1 · preview", state: "active")
-  RollbackBar()
+  ToolBar {
+    HBoxLayout(spacing: 4) {
+      ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock")
+      ToolButton("Joinery", checked: true)
+      ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+    }
+    .id("E4")
+    Callout(4)
+  }
+  HBoxLayout(spacing: 4) {
+    VBoxLayout(spacing: 4) {
+      HBoxLayout { Callout(5); Label("Model tree") }
+      TabWidget(selection: "Parts") {
+        Tab("Parts") {
+          TreeWidget {
+            TreeWidgetItem("Side panel L") { ProcessChip(process: "cut") }
+            TreeWidgetItem("Side panel R") { ProcessChip(process: "cut") }
+            TreeWidgetItem("Shelf × 3") { ProcessChip(process: "cut", on: true) }.selected()
+            TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
+            TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
+          }
+        }
+        Tab("Sketches") { Label("") }
+      }
+      .id("E5").frame(maxHeight: .infinity)
+      HBoxLayout { Callout(6); Label("Library") }
+      ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }.id("E6")
+    }
+    .frame(width: 250)
+    VBoxLayout(spacing: 0) {
+      ZStack(alignment: .topTrailing) {
+        Image("SCR-SHELL-02/viewport.svg").resizable().frame(width: 904, height: 682).id("E7")
+        HStack(spacing: 6) {
+          Callout(8)
+          Image("shared/cube.svg").frame(width: 64, height: 64).id("E8")
+        }
+        .padding(10)
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      HBoxLayout(spacing: 6) {
+        Label("Type the dado depth, then press Enter")
+        Callout(10)
+      }
+      .padding(6).frame(maxWidth: .infinity, alignment: .leading).id("E10")
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    VBoxLayout(spacing: 4) {
+      HBoxLayout { Callout(9); Label("Properties") }
+      VBoxLayout(spacing: 10) {
+        StepCard(title: "Dado joint", done: ["1 Pick the joint", "2 Pick the side panel", "3 Pick the shelf"], now: "4 Set the depth")
+        FormLayout {
+          FormRow("Depth:") { LineEdit("1/4 in").state(.focused) }
+          FormRow("Width:") { LineEdit("23/32 in") }
+          FormRow("Fit:") { ComboBox(items: ["Snug", "Loose"], currentText: "Snug") }
+        }
+        Spacer()
+        HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+      }
+      .padding(6).frame(maxHeight: .infinity).id("E9")
+    }
+    .frame(width: 270)
+  }
+  .frame(maxHeight: .infinity)
+  ToolBar {
+    Label("History").bold()
+    HBoxLayout(spacing: 4) {
+      Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1 · preview", state: "active")
+      RollbackBar()
+    }
+    Callout(11)
+  }
+  .id("E11")
+  StatusBar {
+    Label("Saved")
+    Spacer()
+    Label("in · 1/32")
+    Spacer()
+    Label("2 parts selected")
+    Callout(12)
+  }
+  .id("E12")
 }
 ```
 
@@ -1538,7 +1605,7 @@ ZStack(alignment: .topLeading) {
     ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }
   } viewport: {
     ZStack(alignment: .topLeading) {
-      Image("SCR-SHELL-06/viewport.svg").resizable().frame(width: 904, height: 682).id("E5").ref("F-VIEW-1.AC2")
+      ZStack { Image("SCR-SHELL-06/viewport.svg").resizable().frame(width: 904, height: 682).id("E5").ref("F-VIEW-1.AC2") }.id("E12")
       At(x: 20, y: 520) {
         VStack(alignment: .leading, spacing: 6) {
           Text("Axes chosen (S4): drag the ring to turn freely").font(.caption)
@@ -1576,8 +1643,14 @@ ZStack(alignment: .topLeading) {
       }
       .frame(width: 150).id("E6").ref("F-VIEW-6.AC3")
       Callout(6)
+      VStack(alignment: .leading, spacing: 9) {
+        MenuRow(name: "Show grid", checked: true).id("E13")
+        MenuRow(name: "Bring into view   Shift+F").id("E14")
+      }
+      .frame(width: 170)
+      VStack(spacing: 9) { Callout(13); Callout(14) }
     }
-    .padding(10).frame(width: 210).background(.surface).border(.separator).shadow(radius: 4)
+    .padding(10).frame(width: 420).background(.surface).border(.separator).shadow(radius: 4)
   }
   .zIndex(20)
 }
@@ -1669,7 +1742,10 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   Label("Library")
   ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Gridfinity") }
 } viewport: {
-  VStack { Viewport(picture: "SCR-SHELL-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E2").ref("F-VIEW-3.AC1")
+  ZStack(alignment: .top) {
+    VStack { Viewport(picture: "SCR-SHELL-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E2").ref("F-VIEW-3.AC1")
+    HStack(spacing: 6) { Text("Section on").bold().padding(5).background(.surface).border(.blue).cornerRadius(10).id("E6"); Callout(6) }.padding(10)
+  }
 } right: {
   Label("Section view").bold()
   VBoxLayout(spacing: 12) {
@@ -1873,7 +1949,8 @@ AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "5
       Text("Translucent").font(.headline)
       HStack(spacing: 4) { Swatch(color: "#dfeef5", name: "PETG translucent", width: 124) }
       Text("Glowing").font(.headline)
-      HStack(spacing: 4) { Swatch(color: "#ffe9a8", name: "Warm white"); Swatch(color: "#ff6b5e", name: "Red") }
+      HStack(spacing: 4) { Swatch(color: "#ffe9a8", name: "Warm white", current: true); Swatch(color: "#ff6b5e", name: "Red") }
+      HStack(spacing: 8) { Label("Brightness"); LineEdit("60 %"); Label("Colour"); LineEdit("Warm white"); Callout(4) }.id("E4")
     }
     .id("E1")
     Spacer()

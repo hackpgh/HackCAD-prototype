@@ -2,16 +2,16 @@
 id: SCR-SHELL-07
 title: Section view panel
 status: active
-version: 0.4.0
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: SHELL
 serves: [F-VIEW-3]
 satisfies: [F-VIEW-3.AC1, F-VIEW-3.AC2, F-VIEW-3.AC3]
 over: SCR-SHELL-02
 source: [SRC-15#p18, SRC-18#p28]
-hash: d8f54144c2b8
-pins: [definition@0.3.0]
+hash: d821dc9348b0
+pins: [definition@0.11.1]
 ---
 
 E1: "Plane" choices "Front", "Top", "Right", "Pick a face" | origin planes or a flat face | starts on the plane most square to the view

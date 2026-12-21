@@ -2,8 +2,8 @@
 id: UC-WOOD-04
 title: Inlay a compass rose
 status: active
-version: 0.8.11
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: WOOD
 persona: all
@@ -11,9 +11,10 @@ serves: [F-WOOD-6]
 realizes: [F-WOOD-6.UC-1]
 satisfies: [F-WOOD-6.AC1, F-WOOD-6.AC2, F-WOOD-6.AC3]
 screens: [SCR-WOOD-07]
+flow: FL-WOOD-04
 source: [SRC-26#p15]
-hash: 44497e8f11bb
-pins: [definition@0.4.5, design@0.8.10]
+hash: a1ae5b04e31a
+pins: [definition@0.11.1]
 refs: [SCR-WOOD-07]
 ---
 

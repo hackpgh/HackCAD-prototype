@@ -2,8 +2,8 @@
 id: UC-SKETCH-10
 title: Measure a sketch from a point of my own
 status: active
-version: 0.16.3
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: SKETCH
 serves: [F-SKT-12, F-SKT-1 (S1)]
@@ -11,9 +11,10 @@ realizes: [F-SKT-12.UC-1]
 satisfies: [F-SKT-12.AC1, F-SKT-12.AC2, F-SKT-12.AC3, F-SKT-12.AC4, F-SKT-12.AC5, F-SKT-12.AC6, F-SKT-1.AC11]
 persona: all
 screens: [SCR-SKETCH-01, DLG-SKETCH-06]
+flow: FL-SKETCH-08
 source: [SRC-43]
-hash: 0134d0f205ed
-pins: [definition@0.11.0]
+hash: 9013c76669a5
+pins: [definition@0.11.1]
 refs: [DLG-SKETCH-06, SCR-SKETCH-01]
 ---
 

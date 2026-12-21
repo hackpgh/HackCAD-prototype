@@ -2,8 +2,8 @@
 id: UC-ELEC-07
 title: Mount modules and boards that are not in the library
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: ELEC
 source: [SRC-27#p19, SRC-24#p20, SRC-23#p13, SRC-19#p16]
 persona: all
@@ -11,9 +11,11 @@ serves: [F-ELEC-9, F-ELEC-7]
 realizes: [F-ELEC-9.UC-1, F-ELEC-9.UC-2, F-ELEC-9.UC-3, F-ELEC-7.UC-3]
 satisfies: [F-ELEC-9.AC1, F-ELEC-9.AC2, F-ELEC-9.AC3, F-ELEC-9.AC4, F-ELEC-9.AC5, F-ELEC-7.AC5, F-ELEC-7.AC6, F-ELEC-7.AC7]
 screens: [DLG-ELEC-06, DLG-ELEC-07, DLG-ELEC-08, SCR-ELEC-09]
+flow: FL-ELEC-07
 maturity: draft
-hash: de7cd21506e3
-pins: [definition@0.3.0, design@0.4.8]
+hash: c3bedc423adf
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-ELEC-06, DLG-ELEC-07, DLG-ELEC-08]
 ---
 
 G1: Hold ready-made boards in place without measuring hole patterns by hand.

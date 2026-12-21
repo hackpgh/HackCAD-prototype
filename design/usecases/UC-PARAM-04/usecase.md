@@ -2,18 +2,20 @@
 id: UC-PARAM-04
 title: Build and export a family of sizes
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: PARAM
 serves: [F-PRM-3]
 realizes: [F-PRM-3.UC-1, F-PRM-3.UC-2]
 satisfies: [F-PRM-3.AC1, F-PRM-3.AC2, F-PRM-3.AC3, F-PRM-3.AC4]
 persona: all
 screens: [SCR-PARAM-03, DLG-PARAM-04]
+flow: FL-PARAM-04
 source: [SRC-18#p31, SRC-25#p13, SRC-25#p14, SRC-25#p15]
 maturity: draft
-hash: cf59b1c20c48
-pins: [definition@0.3.0, design@0.4.8]
+hash: 692d6ee53a19
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-PARAM-04, SCR-PARAM-03]
 ---
 
 G1: Define the sizes needed, check them and export them all.

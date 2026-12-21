@@ -2,15 +2,15 @@
 id: SCR-MODEL-01
 title: Model workspace
 status: active
-version: 0.16.5
-rev: 13
+version: 0.16.7
+rev: 14
 area: MODEL
 maturity: draft
 serves: [F-TYPE-1 (E3), F-HIST-2 (E5 S3 S4), F-FEAT-6 (E1 E2), F-SKT-1 (E7 S5 I4 I5), F-APP-6 (E1 E2 E6 I4 I6 S6)]
 satisfies: [F-HIST-2.AC4, F-HIST-2.AC7, F-SKT-1.AC7, F-SKT-1.AC10, F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC4, F-APP-6.AC5, F-APP-6.AC6]
 source: [SRC-41, SRC-40, SRC-38, SRC-15#p34, SRC-15#p35, SRC-16#p4, SRC-16#p5, SRC-16#p14, SRC-37]
-hash: 47ec934343cf
-pins: [definition@0.11.0]
+hash: d4b542ef856e
+pins: [definition@0.11.1]
 refs: [DLG-EXPORT-05, DLG-MODEL-01, SCR-SHELL-05]
 ---
 

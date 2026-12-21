@@ -2,8 +2,8 @@
 id: UC-LIB-04
 title: Suggest a change to a shared part
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: LIB
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-LIB-3]
 realizes: [F-LIB-3.UC-3]
 satisfies: [F-LIB-3.AC6]
 screens: [SCR-LIB-01, DLG-LIB-04]
+flow: FL-LIB-04
 source: [SRC-15#p29, SRC-18#p40, SRC-25#p17]
-hash: a013426f4900
-pins: [definition@0.3.0, design@0.4.8]
+hash: d1b6fd21fe7b
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-LIB-04, SCR-LIB-01]
 ---
 
 G1: Tell the owner about a better size or a mistake.

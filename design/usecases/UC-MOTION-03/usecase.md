@@ -2,8 +2,8 @@
 id: UC-MOTION-03
 title: Test and tune a mechanism
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: MOTION
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-MOT-2]
 realizes: [F-MOT-2.UC-1, F-MOT-2.UC-2, F-MOT-2.UC-3]
 satisfies: [F-MOT-2.AC1, F-MOT-2.AC2, F-MOT-2.AC3, F-MOT-2.AC4, F-MOT-2.AC5]
 screens: [SCR-MOTION-01]
+flow: FL-MOTION-03
 source: [SRC-27#p22, SRC-24#p18, SRC-16#p17, SRC-15#p28]
-hash: 029cf45d3420
-pins: [definition@0.3.0, design@0.4.8]
+hash: 0137db50add5
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-MOTION-01]
 ---
 
 G1: See the whole movement, find clashes, and tune it.

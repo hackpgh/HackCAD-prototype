@@ -11,7 +11,7 @@ satisfies: [F-XCH-1.AC2, F-XCH-1.AC4, F-XCH-2.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p3, SRC-16#p18, SRC-15#p38, SRC-15#p52, SRC-19#p24, SRC-24#p24]
 hash: 026475f34c08
-pins: [definition@0.11.0]
+pins: [definition@0.11.1, design@0.16.6]
 refs: [DLG-EXPORT-02, DLG-EXPORT-03]
 ---
 

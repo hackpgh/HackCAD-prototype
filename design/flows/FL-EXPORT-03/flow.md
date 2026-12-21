@@ -9,7 +9,7 @@ area: EXPORT
 realizes: [UC-EXPORT-05]
 source: [SRC-15#p18]
 hash: 99d8f58d9c69
-pins: [definition@0.2.0]
+pins: [definition@0.11.1, design@0.16.6]
 ---
 
 N1: start "File chosen or dropped" → N2

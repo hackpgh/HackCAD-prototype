@@ -2,8 +2,8 @@
 id: UC-MODEL-13
 title: Name a sketch or a part
 status: active
-version: 0.14.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: MODEL
 persona: all
@@ -11,9 +11,11 @@ serves: [F-APP-6]
 realizes: [F-APP-6.UC-1]
 satisfies: [F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC3, F-APP-6.AC4, F-APP-6.AC5, F-APP-6.AC6]
 screens: [SCR-MODEL-01, SCR-SKETCH-06, SCR-SKETCH-02, SCR-MODEL-02]
+flow: FL-MODEL-12
 source: [SRC-41]
-hash: 84b596e38d89
-pins: [definition@0.10.1, design@0.15.4]
+hash: e87772da6845
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-MODEL-01, SCR-MODEL-02, SCR-SKETCH-02, SCR-SKETCH-06]
 ---
 
 G1: Call a sketch or a part by what it is, such as "Hinge holes" or "Lid", and find it again by that name.

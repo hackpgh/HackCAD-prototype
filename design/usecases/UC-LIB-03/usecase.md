@@ -2,8 +2,8 @@
 id: UC-LIB-03
 title: Publish and use a sample project
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: LIB
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-LIB-3]
 realizes: [F-LIB-3.UC-2]
 satisfies: [F-LIB-3.AC4]
 screens: [DLG-LIB-02, SCR-LIB-03]
+flow: FL-LIB-03
 source: [SRC-15#p18, SRC-24#p25]
-hash: 07f3037cfdf3
-pins: [definition@0.3.0, design@0.4.8]
+hash: e660f9db7991
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-LIB-02, SCR-LIB-03]
 ---
 
 G1: Give others a whole project to start from, or start from one.

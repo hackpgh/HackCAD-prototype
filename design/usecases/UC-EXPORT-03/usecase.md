@@ -14,7 +14,7 @@ screens: [DLG-EXPORT-01]
 flow: FL-EXPORT-01
 source: [SRC-19#p24, SRC-24#p24, SRC-16#p21]
 hash: 8dde027f0274
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.1, design@0.16.6]
 ---
 
 G1: Slice without setting colours or plates again.

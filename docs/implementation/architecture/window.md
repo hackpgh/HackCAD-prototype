@@ -74,6 +74,7 @@ flowchart TD
 | `rebuild_mode.h`, `rebuild_state.h` | [Rebuilding the model](rebuilding.md): the banner of the last good model, the progress line, and the marks in the tree and the timeline |
 | `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
 | `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
+| `scroll_dialog.h` | `scroll_dialog::fill`, `wantedSize` and `fit`: the frame of the export, import and printer dialogs (a `SteadyScrollArea` above the buttons) and the size that they ask for, written once (#309) |
 | `wrapped_label.h` | `WrappedLabel`: a plain text that goes on in the next line also within a name without spaces, with "…" when it has fewer lines than it needs, its tooltip holding all of it |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 | `latest_job.h`, `window_thread.h` | `LatestJob`: [work beside the window](#state-and-threads) whose latest result alone counts; `onWindowThread()`, the check that the shell's state is touched on the window's thread |
@@ -283,7 +284,7 @@ window of the 3D view a second time. The price is a rule for everyone who writes
 | Painted in `paintEvent()`, or returned from `sizeHint()` | `scaled(8)`, asked for each time |
 | Set once on a widget or a layout | `setScaledMargins()`, `setScaledFixedWidth()` and the like, or `whenScaled(owner, fit)` for anything else |
 | A font | Nothing, when it is the app's or comes from `smallFont()`. One that was set on a widget has to be set again in `whenScaled()` |
-| The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `SteadyScrollArea`. A pop-over (the rule list, the offers) opens with `showBeside()` |
+| The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `SteadyScrollArea`; the export, import and printer dialogs do both through `scroll_dialog::fit()` and ask `scroll_dialog::wantedSize()` for the size. A pop-over (the rule list, the offers) opens with `showBeside()` |
 | The room between the label and the field of a form whose long rows wrap | A margin of the label; the spacing of the form is 0 |
 | A position of the mouse, or how far a drag goes before it counts | Never scaled. Only the reach for picking a vertex or an edge is |
 

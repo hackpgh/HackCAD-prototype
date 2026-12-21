@@ -2,8 +2,8 @@
 id: UC-SHELL-11
 title: Measure something in the model
 status: active
-version: 0.2.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: SHELL
 maturity: draft
 serves: [F-VIEW-7]
@@ -11,9 +11,11 @@ realizes: [F-VIEW-7.UC-1, F-VIEW-7.UC-2]
 satisfies: [F-VIEW-7.AC1, F-VIEW-7.AC3, F-VIEW-7.AC4]
 persona: [all]
 screens: [SCR-SHELL-02, SCR-SHELL-10]
+flow: FL-SHELL-09
 source: [SRC-18#p28, SRC-32]
-hash: 035eeebcd64e
-pins: [definition@0.8.1, design@0.13.4]
+hash: 92de4e1b6067
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-SHELL-10]
 ---
 
 G1: Read a size from the model without changing it.

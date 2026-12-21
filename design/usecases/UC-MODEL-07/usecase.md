@@ -2,8 +2,8 @@
 id: UC-MODEL-07
 title: Hollow a body or make a two-part case
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: MODEL
 maturity: draft
 persona: all
@@ -11,9 +11,11 @@ serves: [F-FEAT-4, F-FEAT-7, F-FEAT-12 (S5)]
 realizes: [F-FEAT-4.UC-1, F-FEAT-4.UC-2, F-FEAT-4.UC-3, F-FEAT-7.UC-1, F-FEAT-12.UC-3]
 satisfies: [F-FEAT-4.AC1, F-FEAT-4.AC2, F-FEAT-4.AC4, F-FEAT-4.AC5, F-FEAT-7.AC1, F-FEAT-12.AC5]
 screens: [SCR-MODEL-07, SCR-MODEL-10]
+flow: FL-MODEL-07
 source: [SRC-19#p15, SRC-22#p10, SRC-24#p7, SRC-24#p12]
-hash: da35c1fe39da
-pins: [definition@0.10.2, design@0.15.10]
+hash: ca80139d7c6e
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-MODEL-07, SCR-MODEL-10]
 ---
 
 G1: Get an even wall, or two hollow halves that lock together.

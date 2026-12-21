@@ -2,8 +2,8 @@
 id: UC-MACH-01
 title: A plate with toleranced holes
 status: active
-version: 0.8.11
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: MACH
 persona: all
@@ -11,9 +11,10 @@ serves: [F-MACH-1, F-MACH-2, F-MACH-3, F-MACH-4]
 realizes: [F-MACH-1.UC-1, F-MACH-2.UC-1, F-MACH-3.UC-1, F-MACH-4.UC-1]
 satisfies: [F-MACH-1.AC1, F-MACH-1.AC2, F-MACH-1.AC3, F-MACH-2.AC1, F-MACH-2.AC2, F-MACH-2.AC3, F-MACH-2.AC4, F-MACH-3.AC1, F-MACH-3.AC2, F-MACH-3.AC3, F-MACH-3.AC4, F-MACH-4.AC1, F-MACH-4.AC2, F-MACH-4.AC3]
 screens: [SCR-MACH-01, SCR-MACH-02, SCR-MACH-03, SCR-MACH-04]
+flow: FL-MACH-02
 source: [SRC-15#p9, SRC-16#p23, SRC-16#p24, SRC-22#p8]
-hash: c965da69be09
-pins: [definition@0.4.5, design@0.8.10]
+hash: f70d5258ee70
+pins: [definition@0.11.1]
 refs: [SCR-MACH-01, SCR-MACH-02, SCR-MACH-03, SCR-MACH-04, UC-15]
 ---
 

@@ -2,8 +2,8 @@
 id: UC-WOOD-03
 title: Design a turned leg and print its template
 status: active
-version: 0.8.11
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: WOOD
 persona: all
@@ -11,9 +11,10 @@ serves: [F-WOOD-5]
 realizes: [F-WOOD-5.UC-1, F-WOOD-5.UC-2]
 satisfies: [F-WOOD-5.AC1, F-WOOD-5.AC2, F-WOOD-5.AC3, F-WOOD-5.AC4]
 screens: [SCR-WOOD-06, DLG-WOOD-02]
+flow: FL-WOOD-03
 source: [SRC-26#p6, SRC-26#p7, SRC-26#p8]
-hash: c909240342c4
-pins: [definition@0.4.5, design@0.8.10]
+hash: 6750041ffcc8
+pins: [definition@0.11.1]
 refs: [DLG-WOOD-02, SCR-WOOD-06]
 ---
 

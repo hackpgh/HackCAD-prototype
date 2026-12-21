@@ -2,8 +2,8 @@
 id: UC-WOOD-06
 title: One project, several shops
 status: active
-version: 0.8.11
-rev: 1
+version: 0.16.7
+rev: 2
 maturity: draft
 area: WOOD
 persona: all
@@ -11,9 +11,10 @@ serves: [F-FAB-1]
 realizes: [F-FAB-1.UC-1, F-FAB-1.UC-2]
 satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4]
 screens: [SCR-WOOD-09]
+flow: FL-WOOD-06
 source: [SRC-23#p9, SRC-23#p17]
-hash: e82bce4dd01c
-pins: [definition@0.4.5, design@0.8.10]
+hash: b557a1de2bcf
+pins: [definition@0.11.1]
 refs: [SCR-WOOD-09]
 ---
 

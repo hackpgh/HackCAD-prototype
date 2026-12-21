@@ -2,8 +2,8 @@
 id: UC-MODEL-14
 title: Step through a part's history
 status: active
-version: 0.15.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: MODEL
 persona: all
@@ -11,9 +11,11 @@ serves: [F-VIEW-1]
 realizes: [F-VIEW-1.UC-4]
 satisfies: [F-VIEW-1.AC17, F-VIEW-1.AC18, F-VIEW-1.AC19]
 screens: [SCR-MODEL-02, SCR-MODEL-01, SCR-SHELL-06, DLG-SHELL-03]
+flow: FL-MODEL-13
 source: [SRC-42]
-hash: aa05dcc6d0b6
-pins: [definition@0.10.1, design@0.15.4]
+hash: 34cda5253fb0
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-SHELL-03, SCR-MODEL-01, SCR-MODEL-02, SCR-SHELL-06]
 ---
 
 G1: Go from one step of a part to another and see, each time, what that step drew or changed, from the angle the member chose.

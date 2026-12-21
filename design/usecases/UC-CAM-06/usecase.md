@@ -2,8 +2,8 @@
 id: UC-CAM-06
 title: Machine a casting held in a vise
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: CAM
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-CAM-2, F-CAM-4]
 realizes: [F-CAM-2.UC-2, F-CAM-4.UC-3]
 satisfies: [F-CAM-2.AC3, F-CAM-2.AC4, F-CAM-4.AC4]
 screens: [DLG-CAM-01, SCR-CAM-02, SCR-CAM-03]
+flow: FL-CAM-06
 source: [SRC-22#p14, SRC-22#p15]
-hash: 9470e2f7bb97
-pins: [definition@0.3.0, design@0.4.8]
+hash: f3591d150784
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-CAM-01, SCR-CAM-02, SCR-CAM-03]
 ---
 
 G1: Finish a casting on its own shape, held in soft jaws.

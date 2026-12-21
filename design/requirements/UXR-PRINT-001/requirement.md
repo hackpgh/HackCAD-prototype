@@ -11,7 +11,7 @@ satisfies: [F-PRT-1.AC4]
 applies_to: [DLG-PRINT-01, SCR-PRINT-01, SCR-PRINT-02]
 source: [SRC-16#p32]
 hash: 12359010f1ce
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.1, design@0.16.6]
 ---
 
 C1: Every clearance, finish and support result MUST show a plain word and its number together, such as "Normal · 0.2 mm".

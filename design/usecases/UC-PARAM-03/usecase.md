@@ -2,18 +2,19 @@
 id: UC-PARAM-03
 title: Copy a set of parameters to another project
 status: active
-version: 0.8.1
-rev: 1
+version: 0.16.7
+rev: 2
 area: PARAM
 serves: [F-PRM-2]
 realizes: [F-PRM-2.UC-2]
 satisfies: [F-PRM-2.AC4]
 persona: all
 screens: [SCR-PARAM-01, DLG-PARAM-03]
+flow: FL-PARAM-03
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
-hash: 3bdf47316de9
-pins: [definition@0.5.1, design@0.10.8]
+hash: d23d3e1999c4
+pins: [definition@0.11.1, design@0.16.6]
 refs: [DLG-PARAM-03]
 ---
 

@@ -2,8 +2,8 @@
 id: UC-ELEC-10
 title: Build the board at the bench
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 area: ELEC
 source: [SRC-21#p13, SRC-28#p11]
 persona: all
@@ -11,9 +11,11 @@ serves: [F-ELEC-8]
 realizes: [F-ELEC-8.UC-1]
 satisfies: [F-ELEC-8.AC1, F-ELEC-8.AC2, F-ELEC-8.AC3, F-ELEC-8.AC4, F-ELEC-8.AC5]
 screens: [SCR-ELEC-08]
+flow: FL-ELEC-10
 maturity: draft
-hash: 7f06064cb496
-pins: [definition@0.3.0, design@0.4.8]
+hash: 18d40e17b76b
+pins: [definition@0.11.1, design@0.16.6]
+refs: [SCR-ELEC-08]
 ---
 
 G1: Solder every part in the right place without the computer.

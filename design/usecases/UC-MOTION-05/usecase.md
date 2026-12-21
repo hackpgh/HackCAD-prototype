@@ -2,8 +2,8 @@
 id: UC-MOTION-05
 title: Check a lift against its spring
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.7
+rev: 1
 maturity: draft
 area: MOTION
 persona: [all]
@@ -11,9 +11,11 @@ serves: [F-MOT-4]
 realizes: [F-MOT-4.UC-1]
 satisfies: [F-MOT-4.AC1, F-MOT-4.AC2, F-MOT-4.AC3, F-MOT-4.AC4]
 screens: [DLG-MOTION-06]
+flow: FL-MOTION-05
 source: [SRC-26#p13, SRC-26#p14]
-hash: d30cff2b707c
-pins: [definition@0.3.0, design@0.4.8]
+hash: ee32a037647e
+pins: [definition@0.11.1, design@0.16.6]
+refs: [DLG-MOTION-06]
 ---
 
 G1: Choose lift hardware that suits the panel it carries.
