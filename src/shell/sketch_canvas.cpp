@@ -249,6 +249,7 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::
             fill.alpha = dimmed ? 0.16F * DIMMED : 0.16F;
             view.layers.push_back({.body = m_fills, .fill = fill, .line = {}, .width = 0, .over = true});
         }
+        m_axes.draw(view, colours, m_sketch->place);
         const double pixel = view.camera.pixel(m_sketch->place.origin, view.size) * view.scale;
         if (!m_origin || pixel != m_originPixel) {
             m_originPixel = pixel;

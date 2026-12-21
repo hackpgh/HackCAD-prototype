@@ -297,6 +297,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_rule_hover_test)
     add_test(NAME shell.viewport_rule_hover_test_at_200_percent COMMAND viewport_rule_hover_test aRowLightsItsShapes aGlyphLightsItsRow)
     hackcad_set_shell_environment(shell.viewport_rule_hover_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_sketch_axes_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/waiting.h shell/viewport_sketch_axes_test.cpp)
+    target_include_directories(viewport_sketch_axes_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_sketch_axes_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_sketch_axes_test)
+    add_test(NAME shell.viewport_sketch_axes_test_at_200_percent COMMAND viewport_sketch_axes_test theThreePlanes onAFace fromEverySide everyTheme)
+    hackcad_set_shell_environment(shell.viewport_sketch_axes_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_freedom_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_freedom_test.cpp)
     target_link_libraries(viewport_freedom_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_freedom_test)
@@ -429,6 +435,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_typing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
         shell.viewport_rule_hover_test shell.viewport_rule_hover_test_at_200_percent
+        shell.viewport_sketch_axes_test shell.viewport_sketch_axes_test_at_200_percent
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_polygon_test shell.viewport_family_test
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent shell.viewport_grid_test shell.viewport_grid_test_at_200_percent

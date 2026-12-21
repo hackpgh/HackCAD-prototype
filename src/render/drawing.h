@@ -32,6 +32,16 @@ struct Plane {
 /** Where a line meets a plane, also behind the beginning of the line; nothing when they run beside each other. */
 std::optional<Vec3> meet(const Ray &ray, const Plane &plane);
 
+/** A line from one point to another. */
+struct Stretch {
+    Vec3 from, to;
+};
+/**
+ * The part of a line without ends that a view shows, and a little more on both sides, so that it goes across the whole picture;
+ * nothing when it is out of sight. A line that runs away from the eye ends far behind the centre of the view.
+ */
+std::optional<Stretch> part_in_view(const Camera &camera, const Size &size, const Ray &line);
+
 /** Points along a part of an ellipse, as Drawing::arc() takes it, so close that no corner can be seen. */
 std::vector<Vec2> arc_points(const Vec2 &middle, const Vec2 &long_half, double short_half, double from, double by);
 

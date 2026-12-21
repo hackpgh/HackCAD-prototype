@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <numbers>
 #include <numeric>
@@ -17,6 +18,42 @@ std::optional<Vec3> meet(const Ray &ray, const Plane &plane) {
     if (std::abs(towards) < 1e-6)
         return {};
     return ray.from + ray.direction * (dot(plane.origin - ray.from, plane.normal) / towards);
+}
+
+std::optional<Stretch> part_in_view(const Camera &camera, const Size &size, const Ray &line) {
+    constexpr double ROOM = 1.5;              // times half of the view, to each side of its middle
+    constexpr double CLOSEST = 0.05, FARTHEST = 20; // times the distance of the centre from the eye
+    const double distance = camera.height / 2 / HALF_VIEW, aspect = size.width / size.height;
+    // Where the line is seen from the eye, as a + b · t at t millimetres along it.
+    struct Along {
+        double a, b;
+    };
+    const Vec3 start = line.from - camera.centre;
+    const auto along = [&](const Vec3 &axis) { return Along{dot(start, axis), dot(line.direction, axis)}; };
+    const Along right = along(camera.right()), up = along(camera.up()), back = along(camera.back());
+    const Along depth{distance - back.a, -back.b};
+    const Along half = camera.perspective ? Along{depth.a * HALF_VIEW * ROOM, depth.b * HALF_VIEW * ROOM} : Along{camera.height / 2 * ROOM, 0};
+    const Along wide{half.a * aspect, half.b * aspect};
+    const Along inside[] = {{wide.a - right.a, wide.b - right.b},
+                            {wide.a + right.a, wide.b + right.b},
+                            {half.a - up.a, half.b - up.b},
+                            {half.a + up.a, half.b + up.b},
+                            {depth.a - (camera.perspective ? CLOSEST : -FARTHEST) * distance, depth.b},
+                            {FARTHEST * distance - depth.a, -depth.b}};
+    double from = -std::numeric_limits<double>::infinity(), to = -from;
+    for (const auto &[a, b] : inside) { // all of them are above 0 in the view
+        if (std::abs(b) < 1e-12) {
+            if (a < 0)
+                return {};
+        } else if (b > 0) {
+            from = std::max(from, -a / b);
+        } else {
+            to = std::min(to, -a / b);
+        }
+    }
+    if (!(from < to) || !std::isfinite(from) || !std::isfinite(to))
+        return {};
+    return Stretch{line.from + line.direction * from, line.from + line.direction * to};
 }
 
 void Drawing::add(std::vector<float> &to, const Vec3 &point) {

@@ -170,6 +170,28 @@ TEST(drawing, a_grid_spans_the_view_about_the_point_seen) {
     EXPECT_DOUBLE_EQ(inches.step, 25.4 / 8);
 }
 
+// The part of a line without ends that a view shows, with some room on both sides (R-SKT-054 C1).
+TEST(drawing, a_line_goes_across_the_view) {
+    const render::Size size{1000, 500};
+    render::Camera camera{{0, 0, 0}, 0, 90, 100, false}; // from above, 200 x 100 mm
+    const auto level = render::part_in_view(camera, size, {{7, 10, 0}, {1, 0, 0}});
+    ASSERT_TRUE(level);
+    EXPECT_NEAR(level->from.x, -150, 1e-6);
+    EXPECT_NEAR(level->to.x, 150, 1e-6);
+    EXPECT_DOUBLE_EQ(level->from.y, 10);
+    EXPECT_FALSE(render::part_in_view(camera, size, {{0, 80, 0}, {1, 0, 0}})); // out of sight
+    // Towards the eye it is a point in the picture, and has an end in front of and behind it.
+    EXPECT_TRUE(render::part_in_view(camera, size, {{0, 10, 0}, {0, 0, 1}}));
+    camera.perspective = true;
+    camera.elevation = 0; // along the ground from the front, 20 mm over the line
+    camera.centre = {0, 0, 20};
+    const auto away = render::part_in_view(camera, size, {{0, 0, 0}, {0, 1, 0}});
+    ASSERT_TRUE(away);
+    EXPECT_GT(camera.project(away->from, size).depth, 0); // in front of the eye
+    EXPECT_GT(camera.project(away->from, size).at.y, size.height);
+    EXPECT_GT(away->to.y, 1000);
+}
+
 // Bands of a grid share no line, and the lines through the origin come apart (R-VIEW-016 C2, C4).
 TEST(drawing, the_bands_of_a_grid_share_no_line) {
     const Plane ground;

@@ -18,6 +18,7 @@ enum class StandardView { front, top, right, isometric, back, bottom, left };
 /** The size of a view in pixels. */
 struct Size {
     double width = 1, height = 1;
+    bool operator==(const Size &) const = default;
 };
 
 /** Where the eye is, as two angles; see Camera. */

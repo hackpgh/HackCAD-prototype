@@ -7,6 +7,7 @@
 #include "drawing.h"
 #include "project.h"
 #include "renderer.h"
+#include "sketch_axes.h"
 #include "sketch_rules.h"
 
 #include <QHash>
@@ -81,7 +82,7 @@ render::Camera straightOn(const SketchState &sketch, const render::Camera &now, 
                           const std::optional<render::Vec3> &also = {});
 
 /**
- * Adds the grid, the origin, the regions and the shapes of a sketch to the view, SCR-SKETCH-01.E3 and E10, and a plane that is on
+ * Adds the grid, the regions, the axes, the origin and the shapes of a sketch to the view, SCR-SKETCH-01.E3 and E10, and a plane that is on
  * offer. How a shape is held shows by its colour and by its handles; what is only there to help is thin and dashed.
  */
 class SketchCanvas {
@@ -106,6 +107,7 @@ private:
     std::optional<render::Plane> m_offer;
     std::shared_ptr<const render::Body> m_grid, m_origin, m_fills, m_outline, m_crossings, m_offered;
     std::function<ShapeState(const QString &)> m_stateOf = [](const QString &) { return ShapeState::Free; };
+    SketchAxes m_axes;
     /** Lines of one state, or the handles of one. */
     struct Shapes {
         ShapeState state;
