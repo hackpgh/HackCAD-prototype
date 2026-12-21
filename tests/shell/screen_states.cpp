@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "left_behind.h"
+#include "printer_profiles.h"
 #include "project.h"
 #include "screen_check.h"
 #include "settings.h"
@@ -49,6 +50,12 @@ const ScreenSetup *setupOf(const QString &screen) {
 
 bool addParameter(Project &project, const QByteArray &name, const QByteArray &formula) {
     return runCommand(project, "add_parameter", R"({"name":")" + name + R"(","formula":")" + formula + R"(","kind":"length"})");
+}
+
+bool choosePrinter(Project &project, const Settings &settings, const QString &id) {
+    const PrinterProfiles profiles(settings);
+    const auto *printer = profiles.find(id);
+    return printer && runCommand(project, "set_printer", QJsonDocument(QJsonObject{{u"printer"_s, printer->source}}).toJson(QJsonDocument::Compact));
 }
 
 void addValue(Project &project, const QByteArray &name, const QByteArray &formula, const QByteArray &kind, const QByteArray &group,

@@ -1,0 +1,15 @@
+{
+  "id": "prusa-mk4",
+  "name": "Prusa MK4",
+  "slicer": "prusaslicer",
+  "build_volume": { "x": 250, "y": 210, "z": 220 },
+  "nozzle": 0.4,
+  "slots": 1,
+  "clearances": { "press": 0.05, "slip": 0.2, "run": 0.22, "hinge": 0.4, "clear": 0.25 },
+  "sources": {
+    "build_volume": "Bed: the HackCAD tutorial on storage bins. Height: the maker's specification, still to be checked.",
+    "nozzle": "Nozzle: the one the printer ships with, from the maker's specification, still to be checked.",
+    "slots": "Slots: one filament at a time.",
+    "clearances": "Defaults of HackCAD: the gaps of its printing tutorials (bins, desk toy, handheld, camera slider); the gap for turning parts is an estimate."
+  }
+}

@@ -91,7 +91,8 @@ void forgetSizes() {
     QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
 }
 
-/** Gives everything in a window its own letters, and forgets the sizes that layouts keep from before. Qt does so when the window shows. */
+} // namespace
+
 void askSizesAgain(QWidget &window) {
     window.ensurePolished();
     for (auto *widget : window.findChildren<QWidget *>()) {
@@ -101,8 +102,6 @@ void askSizesAgain(QWidget &window) {
     for (auto *layout : window.findChildren<QLayout *>())
         layout->invalidate();
 }
-
-} // namespace
 
 int nearestScale(int percent) {
     const int steps = int(std::lround((std::clamp(percent, SMALLEST_SCALE, LARGEST_SCALE) - SMALLEST_SCALE) / double(SCALE_STEP)));

@@ -1695,8 +1695,17 @@
           "description": "The gaps that a test fit set (R-FEAT-025 C4): by the name of the value, such as `slip`, the date it was saved.",
           "type": "object",
           "additionalProperties": { "type": "object", "required": ["date"], "properties": { "date": { "type": "string" } } }
-        }
+        },
+        "buildVolume": { "description": "Of a printer: its bed and height in mm, which the bed check reads (R-PRT-003).", "$ref": "#/$defs/build_volume" },
+        "slots": { "description": "Of a printer: how many filaments it loads at once (R-PRT-001 C1).", "type": "integer", "minimum": 1 }
       }
+    },
+    "build_volume": {
+      "description": "What a printer can make, in mm.",
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "additionalProperties": false,
+      "properties": { "x": { "type": "number", "exclusiveMinimum": 0 }, "y": { "type": "number", "exclusiveMinimum": 0 }, "z": { "type": "number", "exclusiveMinimum": 0 } }
     },
 
     "command:set_type": {
@@ -2864,6 +2873,48 @@
         }
       }
     },
+    "query:bed_check": {
+      "description": "The arguments of the view `bed_check` of hc_query(): none.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "view:bed_check": {
+      "description": "What hc_query() gives for `bed_check` (R-PRT-003): each body of the project, but those combined into another, with the size of its box along the axes of the project and whether it fits the build volume of the chosen printer, as it lies or turned a quarter about Z. Up to 0.01 mm over counts as a fit. Without a printer, or with one chosen before printers had a bed, only `message` and no bodies.",
+      "type": "object",
+      "required": ["bodies"],
+      "additionalProperties": false,
+      "properties": {
+        "message": { "type": "string" },
+        "printer": {
+          "type": "object",
+          "required": ["id", "name", "buildVolume"],
+          "additionalProperties": false,
+          "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "buildVolume": { "$ref": "#/$defs/build_volume" } }
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "part", "size", "fits", "turned", "over", "fitsIfTurned"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "description": "Its own, as a split names its halves, else that of its part.", "type": "string" },
+              "part": { "$ref": "#/$defs/id" },
+              "size": { "type": "object", "required": ["x", "y", "z"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } } },
+              "fits": { "type": "boolean" },
+              "turned": { "description": "It fits, or is the least too large, turned a quarter about Z.", "type": "boolean" },
+              "over": {
+                "description": "When it does not fit: each axis of the bed it is too large along, in mm to 0.01, x first.",
+                "type": "array",
+                "items": { "type": "object", "required": ["axis", "by"], "additionalProperties": false, "properties": { "axis": { "enum": ["x", "y", "z"] }, "by": { "type": "number" } } }
+              },
+              "fitsIfTurned": { "description": "When it does not fit: it would, laid on another side.", "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
     "query:matching_regions": {
       "description": "The arguments of the view `matching_regions` of hc_query(): a sketch and the name of one of its regions.",
       "type": "object",
@@ -4011,6 +4062,67 @@
           }
         },
         "notes": { "description": "Lines for the log.", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "printer_change": {
+      "description": "What hc_save_printer() takes: the ID of a printer, the gaps to change in mm, and the date to mark them with.",
+      "type": "object",
+      "required": ["printer", "clearances", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "printer": { "$ref": "#/$defs/id" },
+        "clearances": { "description": "By name: press, slip, run, hinge or clear.", "type": "object", "additionalProperties": { "type": "number" } },
+        "date": { "description": "YYYY-MM-DD.", "type": "string", "minLength": 10 }
+      }
+    },
+    "printers": {
+      "description": "What hc_load_printers() gives (R-PRT-001, R-PRT-002): the built-in printer profiles, changed and extended by those of the space and then by the member's own, and the files that were ignored.",
+      "type": "object",
+      "required": ["printers", "problems", "reached"],
+      "additionalProperties": false,
+      "properties": {
+        "printers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "slicer", "buildVolume", "nozzle", "slots", "clearances", "sources", "owner", "file", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "slicer": { "description": "`prusaslicer` or `bambustudio`; empty when the file has none.", "type": "string" },
+              "buildVolume": { "$ref": "#/$defs/build_volume" },
+              "nozzle": { "description": "Its diameter in mm.", "type": "number", "exclusiveMinimum": 0 },
+              "slots": { "description": "Filaments it loads at once.", "type": "integer", "minimum": 1, "maximum": 16 },
+              "clearances": {
+                "description": "The gaps press, slip, run, hinge and clear in mm, each with where it came from (R-PRT-002 C8).",
+                "type": "object",
+                "required": ["press", "slip", "run", "hinge", "clear"],
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["value", "origin", "date"],
+                  "additionalProperties": false,
+                  "properties": { "value": { "type": "number", "minimum": 0, "maximum": 2 }, "origin": { "description": "`default`, `edited` or `Test fit`.", "type": "string" }, "date": { "description": "YYYY-MM-DD; empty for a default.", "type": "string" } }
+                }
+              },
+              "sources": { "description": "By field of the file, such as `build_volume`, where its numbers come from.", "type": "object", "additionalProperties": { "type": "string" } },
+              "owner": { "description": "Whose it is: only the member's own (`member`) is changed in place; an edit of another makes the member's copy.", "enum": ["builtIn", "space", "member"] },
+              "file": { "description": "Its file, without the folder; empty for a built-in one.", "type": "string" },
+              "source": { "description": "What set_printer takes to choose it.", "$ref": "#/$defs/source" }
+            }
+          }
+        },
+        "problems": {
+          "description": "The files that were ignored, with the field that is wrong.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "additionalProperties": false,
+            "properties": { "file": { "$ref": "#/$defs/name" }, "reason": { "$ref": "#/$defs/name" } }
+          }
+        },
+        "reached": { "description": "False when the space folder is not there or did not answer in time.", "type": "boolean" }
       }
     },
     "named": {

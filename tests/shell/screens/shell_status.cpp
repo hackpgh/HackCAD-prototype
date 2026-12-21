@@ -1,10 +1,11 @@
-// The status bar (SCR-SHELL-04), after a copy of the project was saved.
+// The status bar (SCR-SHELL-04), after a copy of the project was saved, and with the bed check of a 3D print project.
 #include "screen_states.h"
 
 #include "left_behind.h"
 #include "project.h"
 #include "selection.h"
 #include "settings.h"
+#include "start_window.h"
 #include "status_bar.h"
 
 #include <QDateTime>
@@ -17,7 +18,20 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void openState(Opened &opened, const QString &) {
+const QString PRINT_PROJECT = u"3D print project"_s;
+
+// The whole window, as the line of the bed check comes from a mode of it.
+void openPrintProject(Opened &opened) {
+    opened.folder = std::make_unique<QTemporaryDir>();
+    opened.settings->setProfileFolder(opened.folder->path());
+    opened.project->create(u"print3d"_s);
+    if (choosePrinter(*opened.project, *opened.settings, u"prusa-mk4"_s))
+        opened.window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
+}
+
+void openState(Opened &opened, const QString &state) {
+    if (state == PRINT_PROJECT)
+        return openPrintProject(opened);
     opened.folder = std::make_unique<QTemporaryDir>();
     auto now = std::make_shared<QDateTime>(QDate::currentDate(), QTime(14, 31));
     opened.project = std::make_unique<Project>(Project::Recovery{opened.folder->path(), [now] { return *now; }});
@@ -43,6 +57,7 @@ const ScreenRegistration reg([] {
     ScreenSetup screen;
     screen.id = u"SCR-SHELL-04"_s;
     screen.keepsRebuiltTimer = true;
+    screen.states = QStringList{PRINT_PROJECT};
     screen.open = openState;
     return screen;
 }());

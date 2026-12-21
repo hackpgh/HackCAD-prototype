@@ -38,6 +38,9 @@ StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
     m_pages->addWidget(m_frame);
     m_status = new StatusBar(project, &m_selection, this);
     setStatusBar(m_status);
+    for (const auto *mode : m_frame->modes().all())
+        if (auto *part = mode->statusPart())
+            m_status->addPart(*part);
     const auto navigate = [this] { viewport().setNavigation(m_settings.navigation()); };
     connect(&settings, &Settings::navigationChanged, this, navigate);
     navigate();

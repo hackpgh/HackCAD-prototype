@@ -1,0 +1,15 @@
+{
+  "id": "bambu-p1s-ams",
+  "name": "Bambu P1S + AMS",
+  "slicer": "bambustudio",
+  "build_volume": { "x": 256, "y": 256, "z": 256 },
+  "nozzle": 0.4,
+  "slots": 4,
+  "clearances": { "press": 0.05, "slip": 0.2, "run": 0.22, "hinge": 0.4, "clear": 0.25 },
+  "sources": {
+    "build_volume": "Bed and height: the maker's specification, still to be checked.",
+    "nozzle": "Nozzle: the one the printer ships with, from the maker's specification, still to be checked.",
+    "slots": "Slots: the four of one AMS.",
+    "clearances": "Defaults of HackCAD: the gaps of its printing tutorials (bins, desk toy, handheld, camera slider); the gap for turning parts is an estimate."
+  }
+}

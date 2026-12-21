@@ -231,6 +231,9 @@ std::uint32_t face_count(const Shape &shape);
 /** Volume, surface, bounding box and counts. */
 Result<Measures> measure(const Shape &shape);
 
+/** Only the bounding box of measure(), the rest left 0: the size of a body on a printer's bed (R-PRT-003). */
+Result<Measures> bounding_box(const Shape &shape);
+
 /** Only the volume and the bounding box of measure(), the rest left 0: what a ghost needs, without measuring the surface. */
 Result<Measures> volume_and_box(const Shape &shape);
 

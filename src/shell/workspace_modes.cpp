@@ -1,6 +1,7 @@
 // The modes of the window: the one place that lists them. A mode that an issue adds is built here, with one line, and brings its
 // own files; WorkspaceFrame and StartWindow ask the list (workspace_mode.h) and are not changed for it. What only adds to the 3D view
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
+#include "bed_line.h"
 #include "bottom_view.h"
 #include "extrude_mode.h"
 #include "edge_profile_mode.h"
@@ -44,6 +45,7 @@ void buildModes(const ModeHost &host) {
     new EdgesMode(host);
     new PatternMode(host);
     new BottomView(host.viewport);
+    new BedLine(host);
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
     new StepViews(host);

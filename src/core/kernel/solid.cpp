@@ -192,21 +192,29 @@ std::uint32_t kernel::face_count(const Shape &shape) {
 
 std::string_view kernel::version() { return "adapter 1, Open CASCADE " OCC_VERSION_COMPLETE; }
 
+kernel::Result<kernel::Measures> kernel::bounding_box(const Shape &shape) {
+    return guarded([&]() -> Result<Measures> {
+        Measures result;
+        Bnd_Box box;
+        BRepBndLib::AddOptimal(shape.content().shape, box, false, false); // from the surfaces, without the safety margin of Add()
+        box.SetGap(0);
+        box.Get(result.low.x, result.low.y, result.low.z, result.high.x, result.high.y, result.high.z);
+        return result;
+    });
+}
+
 kernel::Result<kernel::Measures> kernel::volume_and_box(const Shape &shape) {
     return guarded([&]() -> Result<Measures> {
-        const TopoDS_Shape &solid = shape.content().shape;
-        Measures result;
+        const auto box = bounding_box(shape);
+        if (!box)
+            return box;
+        auto result = *box;
         GProp_GProps volume;
         // Of the kernel's ways to find a volume, this one is exact enough where round faces cut each other: plain
         // VolumeProperties() was off by 16 parts in a million there, this by less than one.
-        if (BRepGProp::VolumePropertiesGK(solid, volume, 1e-8) < 0)
+        if (BRepGProp::VolumePropertiesGK(shape.content().shape, volume, 1e-8) < 0)
             return Failure{Error::kernel_failure, "The geometry kernel could not measure the shape."};
         result.volume = volume.Mass();
-
-        Bnd_Box box;
-        BRepBndLib::AddOptimal(solid, box, false, false); // from the surfaces, without the safety margin of Add()
-        box.SetGap(0);
-        box.Get(result.low.x, result.low.y, result.low.z, result.high.x, result.high.y, result.high.z);
         return result;
     });
 }

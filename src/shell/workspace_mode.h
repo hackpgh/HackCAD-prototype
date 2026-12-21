@@ -15,6 +15,7 @@
 
 class Project;
 class ModelTree;
+class ProjectTypes;
 class QAction;
 class QBoxLayout;
 class QObject;
@@ -25,6 +26,7 @@ class Timeline;
 class ToolRegister;
 class Viewport;
 class WorkspaceModes;
+class WorkspaceSwitch;
 
 /** A menu item that a mode adds, to the menu with this object name of the menu bar, such as "editMenu". */
 struct ModeMenuItem {
@@ -63,6 +65,11 @@ public:
     virtual std::optional<ModeStatus> status() const { return {}; }
     /** The text of status() was clicked. Asked only when it has a use. */
     virtual void useStatus() {}
+    /**
+     * A part of the status bar that the mode keeps up itself, after the message, such as the check of the printer bed; the same one
+     * every time, or null. The window puts it there once and it goes with the status bar; the mode shows and hides it.
+     */
+    virtual QWidget *statusPart() const { return nullptr; }
     /** What the properties panel names, instead of the selection (a tool still wins over it). */
     virtual std::optional<QString> name() const { return {}; }
     /** What the properties panel says under the name, instead of the standard text. */
@@ -165,6 +172,8 @@ struct ModeHost {
     std::function<bool(bool)> openProperties;
     /** Calls the function each time the window becomes narrow or wide, which closes the panels over the view. */
     std::function<void(std::function<void()>)> onNarrowChanged;
+    const ProjectTypes &types;    ///< The project types, of which the one the project is based on decides what it has.
+    WorkspaceSwitch &workspaces; ///< The tabs: which workspace is shown, and when that changes.
 };
 
 /** Builds the modes of the window; the one place that lists them (workspace_modes.cpp). */

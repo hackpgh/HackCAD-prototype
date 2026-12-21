@@ -11,9 +11,9 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/history_test.cpp core/step_shapes_test.cpp core/face_steps_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
-    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/preview_test.cpp core/preview_work.h core/process.cpp
+    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/bed_check_test.cpp core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
-    core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
+    core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/print.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
@@ -23,6 +23,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
 add_dependencies(core_tests crash_child)
 target_compile_definitions(core_tests PRIVATE
     "HACKCAD_CRASH_CHILD=\"$<TARGET_FILE:crash_child>\""
+    "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_SAMPLES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/samples\""
     "HACKCAD_SCHEMA_FILE=\"${PROJECT_SOURCE_DIR}/include/hackcad/hc_schema.json\"")
 target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
@@ -144,6 +145,10 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(member_profile_test shell/model.h shell/member_profile_test.cpp)
     target_link_libraries(member_profile_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(member_profile_test)
+    add_executable(printer_test shell/dialogs.h shell/printer_test.cpp)
+    target_include_directories(printer_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(printer_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(printer_test)
     add_executable(status_bar_test shell/model.h shell/status_bar_test.cpp)
     target_link_libraries(status_bar_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(status_bar_test)

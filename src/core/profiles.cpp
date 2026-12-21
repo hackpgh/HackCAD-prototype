@@ -162,29 +162,15 @@ Profiles only_built_in() {
     return loaded;
 }
 
-/** Reads the text of a space's file; a reason when it cannot be used. */
-std::variant<json::Value, std::string> read_file(std::string_view source) {
-    constexpr std::string_view BYTE_ORDER_MARK = "\xEF\xBB\xBF"; // some editors on Windows write it
-    if (source.starts_with(BYTE_ORDER_MARK))
-        source.remove_prefix(BYTE_ORDER_MARK.size());
-    auto value = json::parse(source);
-    if (!value)
-        return "The text is not complete JSON.";
-    if (auto problem = schema::check(*value, *schema::definition("profile")))
-        return *std::move(problem);
-    return *std::move(value);
-}
-
 /** Puts a file of the space into the profiles, or says why not. */
 std::optional<std::string> add(Profiles &profiles, const ProfileFile &file,
                                std::map<std::string, std::string> &file_of) {
-    if (const auto *refusal = std::get_if<Refusal>(&file.text))
-        return refusal->reason;
-    const auto read = read_file(std::get<std::string>(file.text));
+    const auto read = json_of(file);
     if (const auto *problem = std::get_if<std::string>(&read))
         return *problem;
-
     const auto &content = std::get<json::Value>(read);
+    if (auto problem = schema::check(content, *schema::definition("profile")))
+        return *std::move(problem);
     const auto &id = text(content, "id");
     if (const auto other = file_of.find(id); other != file_of.end())
         return "`id` is " + id + ", which " + other->second + " has too.";
@@ -207,14 +193,6 @@ std::optional<std::string> add(Profiles &profiles, const ProfileFile &file,
     return {};
 }
 
-/** What the two threads of load_profiles() share. The one that reads may outlive the one that waits. */
-struct Reading {
-    std::mutex mutex;
-    std::condition_variable done;
-    bool finished = false;
-    std::optional<std::vector<ProfileFile>> files;
-};
-
 /** IDs as JSON. */
 json::Value ids(const std::vector<std::string> &list) {
     json::Array result;
@@ -234,14 +212,17 @@ json::Value with_names(const std::vector<Named> &list) {
 } // namespace
 
 std::optional<std::vector<ProfileFile>> read_profile_files(const std::string &space_folder) {
+    return read_json_files(space_folder, "profiles", "The file is too large for a project type.");
+}
+
+std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root, std::string_view folder, std::string_view too_large) {
     namespace fs = std::filesystem;
     std::error_code error;
-    const auto root = disk::native(space_folder);
-    if (!fs::is_directory(root, error))
+    const auto top = disk::native(root);
+    if (!fs::is_directory(top, error))
         return {};
     std::vector<ProfileFile> result;
-    const auto folder = root / "profiles";
-    for (fs::directory_iterator at(folder, error), end; !error && at != end; at.increment(error)) {
+    for (fs::directory_iterator at(top / disk::native(std::string(folder)), error), end; !error && at != end; at.increment(error)) {
         const auto name = disk::utf8(at->path().filename());
         auto extension = disk::utf8(at->path().extension());
         for (auto &c : extension)
@@ -251,15 +232,56 @@ std::optional<std::vector<ProfileFile>> read_profile_files(const std::string &sp
             continue;
         const auto size = fs::file_size(at->path(), unknown);
         if (!unknown && size > LARGEST_FILE)
-            result.push_back({name, Refusal{"The file is too large for a project type."}});
+            result.push_back({.name = name, .text = Refusal{std::string(too_large)}});
         else
-            result.push_back({name, disk::read(disk::utf8(at->path()))});
+            result.push_back({.name = name, .text = disk::read(disk::utf8(at->path()))});
     }
     // Without the folder there is nothing to read. Any other error is a drive that went away.
     if (error && error != std::errc::no_such_file_or_directory)
         return {};
     std::sort(result.begin(), result.end(), [](const auto &a, const auto &b) { return a.name < b.name; });
     return result;
+}
+
+std::optional<std::vector<ProfileFile>> read_in_time(const ReadProfiles &read, const std::string &folder,
+                                                     std::chrono::milliseconds patience) {
+    /** What the two threads share. The one that reads may outlive the one that waits. */
+    struct Reading {
+        std::mutex mutex;
+        std::condition_variable done;
+        bool finished = false;
+        std::optional<std::vector<ProfileFile>> files;
+    };
+    const auto reading = std::make_shared<Reading>();
+    std::thread([reading, read, folder] {
+        std::optional<std::vector<ProfileFile>> files;
+        try {
+            files = read(folder);
+        } catch (const std::exception &) {
+            files.reset(); // the same as a folder that is not there
+        }
+        const std::lock_guard lock(reading->mutex);
+        reading->files = std::move(files);
+        reading->finished = true;
+        reading->done.notify_all();
+    }).detach();
+
+    std::unique_lock lock(reading->mutex);
+    reading->done.wait_for(lock, patience, [&] { return reading->finished; });
+    return reading->files;
+}
+
+std::variant<json::Value, std::string> json_of(const ProfileFile &file) {
+    if (const auto *refusal = std::get_if<Refusal>(&file.text))
+        return refusal->reason;
+    std::string_view source = std::get<std::string>(file.text);
+    constexpr std::string_view BYTE_ORDER_MARK = "\xEF\xBB\xBF"; // some editors on Windows write it
+    if (source.starts_with(BYTE_ORDER_MARK))
+        source.remove_prefix(BYTE_ORDER_MARK.size());
+    auto value = json::parse(source);
+    if (!value)
+        return std::string("The text is not complete JSON.");
+    return *std::move(value);
 }
 
 Profiles make_profiles(const std::vector<ProfileFile> &files) {
@@ -279,26 +301,8 @@ const Profiles &builtin_profiles() {
 Profiles load_profiles(const std::string &space_folder, const ReadProfiles &read, std::chrono::milliseconds patience) {
     if (space_folder.empty())
         return make_profiles({});
-    // A drive that is gone can keep a program waiting for minutes, and such a wait cannot be broken off. So another
-    // thread does it, and nobody waits for that.
-    const auto reading = std::make_shared<Reading>();
-    std::thread([reading, read, space_folder] {
-        std::optional<std::vector<ProfileFile>> files;
-        try {
-            files = read(space_folder);
-        } catch (const std::exception &) {
-            files.reset(); // the same as a folder that is not there
-        }
-        const std::lock_guard lock(reading->mutex);
-        reading->files = std::move(files);
-        reading->finished = true;
-        reading->done.notify_all();
-    }).detach();
-
-    std::unique_lock lock(reading->mutex);
-    reading->done.wait_for(lock, patience, [&] { return reading->finished; });
-    if (reading->files)
-        return make_profiles(*reading->files);
+    if (const auto files = read_in_time(read, space_folder, patience))
+        return make_profiles(*files);
     auto result = make_profiles({});
     result.reached = false;
     return result;

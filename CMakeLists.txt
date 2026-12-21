@@ -43,10 +43,10 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
     src/core/eval/model_edge_profiles.cpp src/core/eval/model_fits.cpp src/core/eval/model_holes.cpp src/core/eval/model_mirrors.cpp src/core/eval/model_patterns.cpp src/core/eval/model_reads.cpp src/core/eval/model_rounds.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_lips.cpp src/core/eval/model_shells.cpp src/core/eval/model_splits.cpp src/core/eval/model_steps.cpp src/core/eval/split_layout.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/edge_profile_commands.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/features/fit_commands.cpp src/core/features/fits.cpp src/core/features/hole.cpp src/core/features/hole_commands.cpp src/core/features/hole_sizes.cpp src/core/features/pattern_commands.cpp src/core/features/round_commands.cpp src/core/features/shell_commands.cpp src/core/features/split_commands.cpp
-    src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_preview.cpp src/core/history/face_steps.cpp src/core/history/replace_step.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
+    src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_preview.cpp src/core/hc_printers.cpp src/core/history/face_steps.cpp src/core/history/replace_step.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
-    src/core/measure_views.cpp src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
+    src/core/measure_views.cpp src/core/modules.cpp src/core/printers.cpp src/core/print/bed_check.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/dimension_commands.cpp src/core/sketch/dimensions.cpp
     src/core/sketch/corners.cpp src/core/sketch/corner_build.cpp src/core/sketch/corner_commands.cpp src/core/sketch/polygons.cpp src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
     src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp src/core/sketch/matching.cpp
@@ -138,6 +138,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/section_view.cpp src/shell/section_view.h src/shell/shell_mode.cpp src/shell/shell_mode.h src/shell/shell_panel.cpp src/shell/shell_panel.h
         src/shell/edge_pick.cpp src/shell/edge_pick.h src/shell/panel_status.cpp src/shell/panel_status.h src/shell/edge_profile_mode.cpp src/shell/edge_profile_mode.h src/shell/edge_profile_panel.cpp src/shell/edge_profile_panel.h
         src/shell/split_mode.cpp src/shell/split_mode.h src/shell/split_panel.cpp src/shell/split_panel.h
+        src/shell/printer_profiles.cpp src/shell/printer_profiles.h src/shell/printer_dialog.cpp src/shell/printer_dialog.h
+        src/shell/bed_line.cpp src/shell/bed_line.h
         src/shell/fit_mode.cpp src/shell/fit_mode.h src/shell/fit_panel.cpp src/shell/fit_panel.h
         src/shell/pattern_mode.cpp src/shell/pattern_mode.h src/shell/pattern_panel.cpp src/shell/pattern_panel.h
         src/shell/preview_ghost.cpp src/shell/preview_ghost.h)

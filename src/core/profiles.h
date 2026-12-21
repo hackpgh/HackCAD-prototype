@@ -83,6 +83,24 @@ using ReadProfiles = std::function<std::optional<std::vector<ProfileFile>>(const
 /** The real ReadProfiles: the `.json` files in `profiles`, without hidden ones. No such folder is no files. */
 std::optional<std::vector<ProfileFile>> read_profile_files(const std::string &space_folder);
 
+/**
+ * The `.json` files in a folder of another one, without hidden ones, in the order of their names; also for printers
+ * (printers.h). Nothing when `root` is not there; no such folder in it is no files.
+ * @param too_large the reason given for a file of more than a megabyte
+ */
+std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root, std::string_view folder, std::string_view too_large);
+
+/**
+ * `read(folder)` on another thread, waited for at most `patience`. A drive that is gone can keep a program waiting for
+ * minutes, and such a wait cannot be broken off, so nobody waits for that thread. Nothing when the folder is not there,
+ * did not answer in time, or could not be read.
+ */
+std::optional<std::vector<ProfileFile>> read_in_time(const ReadProfiles &read, const std::string &folder,
+                                                     std::chrono::milliseconds patience);
+
+/** The JSON of a file, without the byte order mark some editors write; the reason when it cannot be read or is not JSON. */
+std::variant<json::Value, std::string> json_of(const ProfileFile &file);
+
 /** The built-in types, changed and extended by the files. A faulty file is ignored as a whole. */
 Profiles make_profiles(const std::vector<ProfileFile> &files);
 

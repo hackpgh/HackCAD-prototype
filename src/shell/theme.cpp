@@ -67,6 +67,10 @@ QColor wrongColour(const QPalette &palette) {
     return palette.window().color().lightness() < 128 ? QColor(0xff9a92) : QColor(0xb3261e);
 }
 
+QColor rightColour(const QPalette &palette) {
+    return palette.window().color().lightness() < 128 ? QColor(0x8ce99a) : QColor(0x2b7a3b);
+}
+
 QColor checkColour(const QPalette &palette) {
     return palette.window().color().lightness() < 128 ? QColor(0xffb74d) : QColor(0x9a5b00);
 }

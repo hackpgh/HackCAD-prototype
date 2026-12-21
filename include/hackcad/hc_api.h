@@ -45,6 +45,9 @@ typedef struct hc_context hc_context;
 /** The project types and tool sets: the built-in ones and those of a space. Nothing in it changes. */
 typedef struct hc_profiles hc_profiles;
 
+/** The printer profiles: the built-in ones, those of a space and the member's own. Nothing in it changes. */
+typedef struct hc_printers hc_printers;
+
 /** Triangles and edge lines of one body. Nothing in it changes until hc_free_mesh(). */
 typedef struct hc_mesh {
     size_t point_count;
@@ -144,6 +147,32 @@ const char *hc_profiles_text(const hc_profiles *profiles);
 
 /** Frees profiles; null does nothing. */
 void hc_free_profiles(hc_profiles *profiles);
+
+/**
+ * Reads the printer profiles (R-PRT-001): the built-in ones, then the files in the folder `printers` of a space's shared folder,
+ * then those in `printers` of the member's own folder; a profile with the ID of one before takes its place. A faulty file is
+ * ignored and reported, naming the field. Waits at most two seconds for each folder. Belongs to no context and can be called on
+ * any thread.
+ * @param space_folder, member_folder null or empty when there is none
+ * @return null when there is no memory. Free it with hc_free_printers()
+ */
+hc_printers *hc_load_printers(const char *space_folder, const char *member_folder);
+
+/** The printers as JSON: `printers` in the schema. The text lives as long as the printers. */
+const char *hc_printers_text(const hc_printers *printers);
+
+/** Frees printers; null does nothing. */
+void hc_free_printers(hc_printers *printers);
+
+/**
+ * Changes gaps of a printer and saves the result as the member's own profile, `printers/<id>.json` in their folder, which is made
+ * when it is not there (R-PRT-002 C6 to C8). A gap that changes is marked `edited` with the date; the shipped profiles and those of
+ * the space stay as they are. hc_load_printers() then gives the member's copy in their place.
+ * @param change `printer_change` in the schema
+ * @return HC_BAD_COMMAND, with the reason in hc_last_error(), when the printer is not among them or a gap is out of range;
+ * HC_BAD_FILE when the file cannot be written
+ */
+hc_status hc_save_printer(const hc_printers *printers, const char *member_folder, const char *change);
 
 /**
  * hc_new() for a project of a type. The project remembers the type, and the built-in type that was made from.

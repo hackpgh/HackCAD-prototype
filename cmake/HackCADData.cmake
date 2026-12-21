@@ -1,5 +1,5 @@
 # Writes the bytes of the data files that are part of the core as lists of numbers, which C++ files include: the schema,
-# so that the core checks commands against exactly the one that is published, and the project types. Numbers, because
+# so that the core checks commands against exactly the one that is published, the project types and the printers. Numbers, because
 # compilers limit the length of a text. Not C++ files of their own: llvm-cov cannot read a library with an object file
 # that has no functions.
 set(HACKCAD_GENERATED "${PROJECT_BINARY_DIR}/generated")
@@ -21,3 +21,4 @@ hackcad_embed(profiles.inc "${PROJECT_SOURCE_DIR}/data/catalogue.json" "${PROJEC
     "${PROJECT_SOURCE_DIR}/data/profiles/woodworking.json" "${PROJECT_SOURCE_DIR}/data/profiles/print3d.json"
     "${PROJECT_SOURCE_DIR}/data/profiles/electronics.json" "${PROJECT_SOURCE_DIR}/data/profiles/machining.json"
     "${PROJECT_SOURCE_DIR}/data/common_tools.json")
+hackcad_embed(printers.inc "${PROJECT_SOURCE_DIR}/data/printers/prusa-mk4.json" "${PROJECT_SOURCE_DIR}/data/printers/bambu-p1s-ams.json")

@@ -22,6 +22,9 @@ double smallestText();
 /** The colour of a text about what is wrong, readable on the window and in a field. */
 QColor wrongColour(const QPalette &palette);
 
+/** The colour of a text about what is right, such as a body that fits: green, readable on the window. */
+QColor rightColour(const QPalette &palette);
+
 /** The colour of what is to be checked: amber, readable on the window, in a field and on the model. */
 QColor checkColour(const QPalette &palette);
 

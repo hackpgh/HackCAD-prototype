@@ -64,6 +64,9 @@ void setScaledMaximumWidth(QWidget &widget, int width);
  *  Then asks everything how large it is: a window has the size that it has when the scale changes to this one. */
 void makeRoomToHit(QWidget &dialog);
 
+/** Gives everything in a window its own letters, and forgets the sizes that layouts keep from before. Qt does so when the window shows. */
+void askSizesAgain(QWidget &window);
+
 /** The size that a window's contents ask for, with as many lines as its texts need at that width. */
 QSize naturalSize(const QWidget &window);
 /** How large a window may be on its screen, with its frame and title bar. */

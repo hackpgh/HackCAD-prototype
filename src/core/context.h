@@ -6,6 +6,7 @@
 
 #include "core/eval/preview.h"
 #include "core/eval/worker.h"
+#include "core/printers.h"
 #include "core/profiles.h"
 #include "core/queries.h"
 #include "core/session.h"
@@ -39,4 +40,10 @@ struct hc_context {
 struct hc_profiles {
     core::Profiles profiles;
     std::string text; ///< For hc_profiles_text().
+};
+
+/** The printer profiles of a shell. */
+struct hc_printers {
+    core::Printers printers;
+    std::string text; ///< For hc_printers_text().
 };

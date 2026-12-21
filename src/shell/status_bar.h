@@ -17,7 +17,7 @@ class QLabel;
 class QMenu;
 class QToolButton;
 
-/** The status bar, SCR-SHELL-04, without the check of the printer bed. */
+/** The status bar, SCR-SHELL-04; the check of the printer bed (E5) is a part that its mode adds with addPart(). */
 class StatusBar : public QStatusBar {
     Q_OBJECT
 public:
@@ -31,6 +31,8 @@ public:
     void setMessage(const QString &message, const QString &use = {});
     /** Shows after the units the step of the grid on the ground, such as "1 in", while it is drawn; empty while it is not (R-VIEW-016 C6). */
     void setGridStep(const QString &step);
+    /** Adds a part that a mode keeps up, after the message (WorkspaceMode::statusPart()); it belongs to the status bar from then on. */
+    void addPart(QWidget &part) { addWidget(&part); }
 
 signals:
     /** The message of the workspace was clicked, or chosen with the keys. */

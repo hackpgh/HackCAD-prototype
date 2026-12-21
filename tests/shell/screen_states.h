@@ -83,6 +83,9 @@ double contrast(const QColor &a, const QColor &b);
 /** For the openers: add_parameter of a length with this name and formula. */
 bool addParameter(Project &project, const QByteArray &name, const QByteArray &formula);
 
+/** For the openers: chooses a printer that comes with HackCAD, with the member's own profiles in the folder of the settings. */
+bool choosePrinter(Project &project, const Settings &settings, const QString &id);
+
 /** A value as the Parameters panel and a set have it: with a group, and in a part when one is given. */
 void addValue(Project &project, const QByteArray &name, const QByteArray &formula, const QByteArray &kind, const QByteArray &group = {},
               const QByteArray &more = {});

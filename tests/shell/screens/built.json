@@ -52,6 +52,27 @@
       ]
     }
   },
+  "DLG-PRINT-01": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "A profile of the space": "a printer of the space's folder; printers_test checks the owner",
+        "Your own profile": "after a copy was saved; printer_test checks it"
+      }
+    },
+    "E3": {
+      "except": {
+        "edited, 20 Dec": "after a copy was saved; printer_test checks it",
+        "from Test fit, 3 Dec": "not built yet: Test fit comes with its own issue"
+      }
+    },
+    "E4": {
+      "except": {
+        "Save to my printers": "while the clearances are edited; printer_test checks it"
+      }
+    },
+    "E5": {}
+  },
   "DLG-SHELL-01": {
     "E1": {},
     "E2": {
@@ -263,7 +284,16 @@
         "3 bodies": "another selection; status_bar_test checks it"
       }
     },
-    "E4": {}
+    "E4": {},
+    "E5": {
+      "state": "3D print project",
+      "except": {
+        "Baseplate is 44 mm too wide": "with a body that does not fit; printer_test checks it",
+        "Split for printing": "with a body that does not fit; printer_test checks it",
+        "Orient": "with a body that does not fit; printer_test checks it",
+        "Pick a printer to check the bed": "without a printer; printer_test checks it"
+      }
+    }
   },
   "SCR-SHELL-05": {
     "E1": {
