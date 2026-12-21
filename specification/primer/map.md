@@ -324,9 +324,9 @@ R-PRM-013 | requirements | active | 0.19.14 r1 | REQ.PRM | The Condition row and
 R-PRM-014 | requirements | active | 0.2.0 r0 | REQ.PRM | A table of variants
 R-PRM-015 | requirements | active | 0.2.0 r0 | REQ.PRM | See a variant, or all of them
 R-PRM-016 | requirements | active | 0.2.0 r0 | REQ.PRM | Export every variant with names built from its values
-R-PRT-001 | requirements | active | 0.2.0 r0 | REQ.PRT | Printer profiles and the two that ship
-R-PRT-002 | requirements | active | 0.2.0 r0 | REQ.PRT | Printer clearances by name
-R-PRT-003 | requirements | active | 0.2.0 r0 | REQ.PRT | Bed check
+R-PRT-001 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer profiles and the two that ship
+R-PRT-002 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer clearances by name
+R-PRT-003 | requirements | active | 0.20.1 r1 | REQ.PRT | Bed check
 R-PRT-004 | requirements | active | 0.2.0 r0 | REQ.PRT | Filament slot per body and face
 R-PRT-005 | requirements | active | 0.2.0 r0 | REQ.PRT | Filament list with grams
 R-PRT-006 | requirements | active | 0.2.0 r0 | REQ.PRT | Orientation candidates side by side

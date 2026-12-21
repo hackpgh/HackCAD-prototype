@@ -354,8 +354,9 @@ registered one when anything changes (`showModes()`).
 
 Every answer has a default of "nothing to say", so a mode overrides only what it has. A mode is a `QObject` listed before `WorkspaceMode`, and its
 last act in the constructor is `join(host.modes)`. `ModeHost` gives it the project, the settings, the selection, the tools, the 3D view, the tree and the
-timeline, and the layouts to build into (`bars`, `aboveView`, `hintRow`, `properties`). It adds its widgets there and keeps them in `QPointer`s that its
-destructor deletes.
+timeline, the project types and the workspace switch, and the layouts to build into (`bars`, `aboveView`, `hintRow`, `properties`). It adds its widgets
+there and keeps them in `QPointer`s that its destructor deletes. A part of the status bar is given by `statusPart()`, which `StartWindow` adds with
+`StatusBar::addPart()` once the frame is built (the bed check, SCR-SHELL-04.E5: [Printers and the bed check](printers.md)).
 
 **Lifetime.** A mode may keep references to everything in `ModeHost`: a mode is a child of the frame, and `~WorkspaceFrame()` deletes its modes, the last one first, while the tree, the timeline, the
 view and the bars are still whole. A mode that is deleted earlier leaves the list and announces the change, so the toolbar, the hint and the menus come back

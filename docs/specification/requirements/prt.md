@@ -1,8 +1,8 @@
 ---
 title: "Requirements: 3D printing"
-spec_version: 0.2.0
+spec_version: 0.20.1
 status: draft
-updated: 2026-12-14
+updated: 2026-12-20
 page_id: REQ.PRT
 ---
 
@@ -10,7 +10,7 @@ page_id: REQ.PRT
 
 ### R-PRT-001 — Printer profiles and the two that ship
 
-**Requirement.** A printer profile is a data file. It holds the printer's name, build volume (X × Y × Z in mm), nozzle diameter, number of filament slots, clearances, and where each number came from. Two ship with the app: **Prusa MK4**, 250 × 210 × 220 mm, one slot; and **Bambu P1S + AMS**, 256 × 256 × 256 mm, four slots. Both have a 0.4 mm nozzle. A file with a missing or impossible value (a size of 0, or a slot count outside 1–16) is skipped with a message that names the file and the field; the other profiles still load. The project remembers which printer was chosen, and choosing one can be undone.
+**Requirement.** A printer profile is a data file. It holds the printer's name, build volume (X × Y × Z in mm), nozzle diameter, number of filament slots, clearances, and where each number came from. Two ship with the app: **Prusa MK4**, 250 × 210 × 220 mm, one slot; and **Bambu P1S + AMS**, 256 × 256 × 256 mm, four slots. Both have a 0.4 mm nozzle. A file with a missing or impossible value (a size of 0, or a slot count outside 1–16) is skipped with a message that names the file and the field; the other profiles still load. The project remembers which printer was chosen, and choosing one can be undone. A space adds printers in the `printers` folder of its shared folder, and a member's own copies are kept in `printers` of their profile folder (on this computer while they have none); a file with the ID of a shipped or shared profile takes its place in the list.
 
 **Rationale.** Space admins can add a printer by adding a file. The 250 × 210 mm bed is from SRC-25#p6 and the four slots from SRC-24#p22. The MK4 height, the P1S volume and the nozzle sizes are not in the sources: verify them against the makers' published specifications before release. The 16-slot limit is assumed (four AMS units of four).
 
@@ -32,7 +32,7 @@ page_id: REQ.PRT
 | `printer.hinge` | Loose | 0.4 mm per side | hinges and springs printed in place |
 | `printer.clear` | — | 0.25 mm per side | parts that drop in, such as a bin in its baseplate |
 
-`printer.nozzle` is also available. They are read-only inside a project; when the printer or its gaps change, everything that uses them follows. Without a printer, the field says "No printer chosen" and keeps its last value. Gaps are changed in the printer profile, between 0 and 2 mm; changing a shipped or shared profile makes the member's own copy. Each value remembers whether it is the default, was edited, or came from a test fit.
+`printer.nozzle` is also available. They are read-only inside a project; when the printer or its gaps change, everything that uses them follows. Without a printer, the field says "No printer is chosen" and keeps its last value. Gaps are changed in the printer profile, between 0 and 2 mm; changing a shipped or shared profile makes the member's own copy, which then replaces it in the member's list; only the gaps that changed are marked edited, with the date. Each value remembers whether it is the default, was edited, or came from a test fit.
 
 **Rationale.** The values come from the tutorials: 0.2 (SRC-19#p15, SRC-27#p7), 0.25 (SRC-25#p7), 0.4 print-in-place (SRC-24#p9), and a 22 mm bearing in a 21.95 mm bore (SRC-27#p15). The sources name `printer.slip`, `printer.press`, `printer.clear` and `printer.nozzle`; the name `printer.hinge`, the `printer.run` value and the 0–2 mm range are assumed. The bearing value is a difference in diameter; the others are per side.
 
@@ -44,7 +44,7 @@ page_id: REQ.PRT
 
 **Requires:** R-PRT-001
 
-**Requirement.** Every body that will be printed is compared with the printer's build volume, in the orientation chosen for it and turned a quarter turn if that helps. If it fits, the status bar says so, for example "fits the Prusa MK4 (250 × 210)". If not, it says which direction is too long and by how much, outlines the body in red, and offers Split for printing and Orient; if standing it another way would do, it says "fits if turned". The check runs again after each change to the body, its orientation, its process or the printer. Without a printer it asks for one.
+**Requirement.** Every body of the project is compared with the printer's build volume, as it is modelled and turned a quarter turn if that helps (until bodies get a print process and an orientation of their own). If it fits, the status bar says so, for example "fits the Prusa MK4 (250 × 210)". If not, it says which direction is too long and by how much, outlines the body in red, and offers Split for printing and Orient (Orient comes in a later version); with several bodies too big, the line names the first and counts the others ("· 2 more do not fit"); if standing it another way would do, it says "fits if turned". The check runs again after each change to a body or the printer, once the model is rebuilt. Without a printer it asks for one, and clicking the line opens the printer picker. The line is in the status bar of 3D print projects only.
 
 **Rationale.** The member should learn this while the part grows, not at the printer (SRC-25#p6). The comparison allows 0.01 mm of rounding (assumed). A body that would only fit diagonally is reported as too big; members can turn it by hand in the slicer.
 
@@ -126,4 +126,6 @@ page_id: REQ.PRT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.1 | 2026-12-20 | as built (#48): printer profiles in layers (shipped, space, member), the gap message 'No printer is chosen', the bed check of every body in the status bar of 3D print projects, Orient to come, five clearance rows in the picker |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

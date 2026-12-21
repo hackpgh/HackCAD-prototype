@@ -1277,7 +1277,7 @@ VStack(alignment: .leading, spacing: 0) {
     HStack(spacing: 8) { Label("2 things free: height, position").id("E4"); Callout(4) }
     Spacer()
     Separator()
-    HStack(spacing: 8) { Label("Prusa MK4 · fits").id("E5"); Callout(5) }
+    HStack(spacing: 8) { Label("✓ fits the Prusa MK4 (250 × 210)").foregroundStyle(.green).id("E5"); Callout(5) }
   }
   .frame(maxWidth: .infinity)
 }
@@ -1301,7 +1301,7 @@ VStack(alignment: .leading, spacing: 0) {
 | Units and precision, such as "mm · 0.01" or "in · 1/32", followed while the ground grid shows by its step, such as "mm · 0.01 · grid 10 mm" or "in · 1/32 · grid 1 in" (SCR-SHELL-06.E12) | the document and the camera | the step changes with the zoom; a click opens a menu: "Millimetres", "Inches (fractions)", "Inches (decimals)" |
 | Selection summary | the selection | such as "1 face · 1,600 mm²", "3 bodies", counting solid bodies only; blank with no selection and with only sketches selected |
 | Message area | the active workspace | what is still free in a sketch ("2 things free: height, position"), and for a few seconds the time of the last rebuild, after it or alone; where a click does something the text is underlined and its tooltip says what |
-| Printer and bed check | the chosen printer profile | such as "Prusa MK4 · fits"; only in projects with a printer |
+| Printer and bed check | the bed check of the project's printer (SCR-PRINT-01.E6) | "fits the Prusa MK4 (250 × 210)" in green with a check mark, "Baseplate is 44 mm too wide" in red with a warning sign and the buttons "Split for printing" and "Orient", or "Pick a printer to check the bed"; clicking the text opens DLG-PRINT-01; only in 3D print projects, on the Model and Print tabs |
 
 </div>
 

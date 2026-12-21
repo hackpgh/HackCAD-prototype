@@ -112,8 +112,9 @@ that profile. The commands for parameters refuse to change such a value and say 
 given any more shows the reason and keeps the last value beside it.
 
 !!! note "Who sends the values"
-    HackCAD brings no printer, material or library values. Until the printer profiles (#48) and the material library (#73, #84) exist,
-    only tests send `set_printer` and `set_stock`. Nothing is made up in their place: a formula with `printer.slip` is an error that says so.
+    The printer picker sends `set_printer` ([Printers and the bed check](printers.md), #48). Until the material library (#73, #84)
+    exists, only tests send `set_stock`. Nothing is made up in their place: a formula with `printer.slip` in a project without a printer
+    is an error that says so ("No printer is chosen").
 
 ## Sets
 
@@ -180,8 +181,8 @@ only keeps that place out of the list of other uses; the host then calls `setFor
 ## Known limits
 
 - **No template values and no variants.** They wait for parts made from templates (R-PRM-009 C1) and for the Variants tab.
-- **No printer or stock can be chosen in the app**, and the link from a locked value to where it is set is disabled (R-PRM-010 C7). See
-  [Values from outside](#values-from-outside).
+- **No stock can be chosen in the app**, and the link from a locked value to where it is set is disabled (R-PRM-010 C7); the printer
+  is chosen in the printer picker. See [Values from outside](#values-from-outside).
 - **Only the extrude and the sizes of a sketch take formulas.** There are no dialogs for features yet, so a size of an extrude can be given a name
   by a command only (R-PRM-006 TC-3). The number of sides of a polygon takes none. The test cases that name a shell (R-PRM-002 TC-3, R-PRM-003 TC-4, R-PRM-004 TC-1 and TC-2) run
   with extrudes until there are shells.

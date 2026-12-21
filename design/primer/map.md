@@ -39,7 +39,7 @@ DLG-PARAM-01 | screens | active | 0.8.6 r2 | - | New parameter
 DLG-PARAM-02 | screens | active | 0.6.1 r2 | - | Delete a parameter in use
 DLG-PARAM-03 | screens | active | 0.7.1 r2 | - | Paste a parameter set
 DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
-DLG-PRINT-01 | screens | active | 0.4.0 r1 | - | Printer picker and printer profile
+DLG-PRINT-01 | screens | active | 0.16.1 r2 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
 DLG-SHELL-03 | screens | active | 0.15.0 r5 | - | Settings
@@ -149,7 +149,7 @@ SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
-SCR-SHELL-04 | screens | active | 0.13.1 r5 | - | Status bar
+SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.15.3 r13 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel

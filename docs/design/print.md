@@ -122,7 +122,11 @@ flowchart TD
 
 **Kind:** — · **Use cases:** [UC-PRINT-02](#uc-print-02) · **Status:** draft
 
-**Purpose.** Where a member says which printer they will use, and where the numbers behind fits live. Clearances are edited here and nowhere else, because they describe the machine and not the project.
+**Purpose.**
+
+Where a member says which printer they will use, and where the numbers behind fits live. Clearances are edited here and nowhere else, because they describe the machine and not the project.
+
+As built, every card shows the picture of the 3D print project type; pictures of each kind of printer (the bed slinger and the enclosed printer of the mockup) are still to come. A member who saves changed clearances gets their own copy of that printer, which takes the place of the shipped or shared card in their list under the same name; the details then say "Your own profile". Only the gaps that changed are marked edited, with the day.
 
 **Mockup.**
 
@@ -155,27 +159,27 @@ VStack(alignment: .leading, spacing: 14) {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) { Text("Printers").bold(); Callout(1) }
       VStack(spacing: 8) {
-        PrinterCard(picture: "DLG-PRINT-01/bedslinger.svg", name: "Prusa MK4", bed: "250 × 210 × 220 mm", slots: "1 slot")
-        PrinterCard(picture: "DLG-PRINT-01/enclosed.svg", name: "Bambu P1S + AMS", bed: "256 × 256 × 256 mm", slots: "4 slots")
-        PrinterCard(picture: "DLG-PRINT-01/bedslinger.svg", name: "My Prusa MK4", bed: "250 × 210 × 220 mm", slots: "1 slot", selected: true)
+        PrinterCard(picture: "DLG-PRINT-01/bedslinger.svg", name: "Prusa MK4", bed: "250 × 210 × 220 mm · 1 slot", slots: "", selected: true)
+        PrinterCard(picture: "DLG-PRINT-01/enclosed.svg", name: "Bambu P1S + AMS", bed: "256 × 256 × 256 mm · 4 slots", slots: "")
       }
       .id("E1")
     }
     .frame(width: 310)
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) { Text("My Prusa MK4").bold(); Callout(2) }
+      HStack(spacing: 8) { Text("Prusa MK4").bold(); Text("Your own profile").foregroundStyle(.secondary); Callout(2) }
       TableWidget(columns: ["Setting", "Value", "From"], rows: [["Build volume", "250 × 210 × 220 mm", "Prusa MK4 profile"], ["Nozzle", "0.4 mm", "Prusa MK4 profile"], ["Slots", "1", "Prusa MK4 profile"]]).id("E2")
       HStack(spacing: 8) { Text("Clearances").bold(); Callout(3) }.padding(.top, 8)
       TableWidget(columns: ["Clearance", "Value", "Name", "From"], rows: [
         ["Tight · press fits", "0.05 mm", "printer.press", "Prusa MK4 profile"],
-        ["Normal · sliding fits", "0.22 mm", "printer.slip", "from Test fit, 3 Dec"],
-        ["Loose · print-in-place hinges", "0.3 mm", "printer.run", "from Test fit, 3 Dec"],
+        ["Normal · sliding fits", "0.15 mm", "printer.slip", "edited, 20 Dec"],
+        ["Running · turning parts", "0.22 mm", "printer.run", "Prusa MK4 profile"],
+        ["Loose · print-in-place hinges", "0.3 mm", "printer.hinge", "from Test fit, 3 Dec"],
         ["Clearance · drop-in parts", "0.25 mm", "printer.clear", "Prusa MK4 profile"]]).id("E3")
       HStack(spacing: 8) { PushButton("Edit clearances").id("E4"); Callout(4) }
     }
     .frame(width: 560)
   }
-  HStack(spacing: 8) { Spacer(); PushButton("Use this printer", default: true).state(.focused).id("E5"); Callout(5) }
+  HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Use this printer", default: true).state(.focused).id("E5"); Callout(5) }
 }
 .padding(16).frame(width: 924)
 ```
@@ -183,7 +187,7 @@ VStack(alignment: .leading, spacing: 14) {
 **States.**
 
 - state no printer yet: the project has none → the list opens with nothing selected and the line "Pick the printer you will use. You can change it later."
-- state read-only: a shipped or space profile → values are plain text; E4 explains "Saved as your own copy"
+- state read-only: a shipped or space profile → values are plain text; beside E4 "Saved as your own copy"
 - state error: a value is empty, not a number or outside 0–2 mm → the field turns red with "Enter a gap between 0 and 2 mm" and Save is disabled
 
 **Elements.**
@@ -192,9 +196,9 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Printer list | shipped and space profiles | one card per printer with picture, name, bed size ("250 × 210 × 220 mm") and slots ("1 slot", "4 slots"); single choice |
-| Profile details | the selected profile | build volume, nozzle, slots, and where each number comes from |
-| Clearances table | the selected profile | rows "Tight · press fits", "Normal · sliding fits", "Loose · print-in-place hinges" and "Clearance · drop-in parts", each with its value, its name (printer.press …) and "from Test fit, 3 Dec" when measured |
+| Printer list | shipped, space and the member's own profiles | one card per printer with picture, name, and bed size and slots in one line ("250 × 210 × 220 mm · 1 slot"); single choice; the member's own copy of a printer takes the place of its card |
+| Profile details | the selected profile | name, whose profile it is ("Comes with HackCAD", "A profile of the space", "Your own profile"), build volume, nozzle, slots, and where the numbers come from |
+| Clearances table | the selected profile | rows "Tight · press fits" (printer.press), "Normal · sliding fits" (printer.slip), "Running · turning parts" (printer.run), "Loose · print-in-place hinges" (printer.hinge) and "Clearance · drop-in parts" (printer.clear), each with its value, its name and where it comes from: "Prusa MK4 profile", "edited, 20 Dec" or "from Test fit, 3 Dec" |
 | Edit clearances | — | button; turns the values into fields; "Save to my printers" keeps them |
 | Use this printer | — | default button |
 
@@ -202,9 +206,9 @@ VStack(alignment: .leading, spacing: 14) {
 
 **Entry and exit.**
 
-- entry: click the printer chip on the Print tab, "Printer" in search, or the bed-check message in the status bar
+- entry: "Printer" in search, or the bed-check message in the status bar (the printer chip of the Print tab comes with SCR-PRINT-01)
 - double-click a card, or select it and press Enter → uses it and closes
-- Esc or Cancel → closes with the project's printer unchanged
+- Esc or Cancel → closes with the project's printer unchanged; clearances saved before stay saved
 
 ### SCR-PRINT-01 Print tab { #scr-print-01 }
 

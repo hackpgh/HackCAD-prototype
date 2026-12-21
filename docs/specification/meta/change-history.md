@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.20.1 | 2026-12-20 | `REQ.PRT` | Printer profiles and bed check as built: R-PRT-001 C7 and TC-4, R-PRT-002 C5, R-PRT-003 C1 C2 C4 C5 C6 |
 | 0.20.0 | 2026-12-20 | `ARCH.2`, `REQ.SKT` | Axes, rulers and sketch origin: R-SKT-054, R-SKT-055, R-SKT-056, M-SKT-1 F12 (#298 #299 #300) |
 | 0.19.16 | 2026-12-20 | `ARCH.1`, `ARCH.2` | specification audit: M-FEAT-1 condition, A-API-1 hc_execute_later, A-EVAL-1 step types and modules as built; suspects settled (#292) |
 | 0.19.15 | 2026-12-20 | `REQ.FEAT` | R-FEAT-026 as built (#47): the profile in the sketch's own X and Y; the gap grows a cut and shrinks a join or new body; C7 the edges of another body read as it was at the step; TC-2 and TC-3 givens as built |

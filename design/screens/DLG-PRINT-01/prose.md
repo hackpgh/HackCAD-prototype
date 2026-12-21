@@ -1,1 +1,3 @@
 Where a member says which printer they will use, and where the numbers behind fits live. Clearances are edited here and nowhere else, because they describe the machine and not the project.
+
+As built, every card shows the picture of the 3D print project type; pictures of each kind of printer (the bed slinger and the enclosed printer of the mockup) are still to come. A member who saves changed clearances gets their own copy of that printer, which takes the place of the shipped or shared card in their list under the same name; the details then say "Your own profile". Only the gaps that changed are marked edited, with the day.

@@ -20,7 +20,7 @@ VStack(alignment: .leading, spacing: 0) {
     HStack(spacing: 8) { Label("2 things free: height, position").id("E4"); Callout(4) }
     Spacer()
     Separator()
-    HStack(spacing: 8) { Label("Prusa MK4 · fits").id("E5"); Callout(5) }
+    HStack(spacing: 8) { Label("✓ fits the Prusa MK4 (250 × 210)").foregroundStyle(.green).id("E5"); Callout(5) }
   }
   .frame(maxWidth: .infinity)
 }
