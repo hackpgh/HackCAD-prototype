@@ -2,15 +2,15 @@
 id: M-DOC-1
 title: Document
 status: active
-version: 0.10.15
-rev: 4
+version: 0.20.9
+rev: 5
 page: ARCH.2
 slot: entities
 order: 1
 level: entity
 realizes: [F-APP-1, F-TYPE-1, F-TYPE-3]
-hash: 58ce1ec31fbe
-refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2]
+hash: 0abf7b8fd94e
+refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2, R-XCH-006]
 ---
 
 F1: id: string · key — stable for the life of the project
@@ -25,6 +25,7 @@ F9: printerProfile: string · optional — the printer whose values fill the pri
 F10: linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file
 F11: basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType
 F12: namingVersion: int — the version of the rules by which faces and edges are named (`naming` in the manifest); stored names of an older rule are upgraded on open
+F13: geometry: map<string, string> · optional — the shapes and meshes that came from files, each as text under the SHA-256 of its content and kept once however many steps use it; only those a step still names are saved, and a step that names one that is not there or cannot be read says so (R-XCH-006 C8)
 R1: parameters: → M-PRM-1 (0..*) — project-scope named values
 R2: parameterSets: → M-PRM-2 (0..*) — copied sets and variant tables
 R3: parts: → M-PART-1 (0..*) — every part made in the project

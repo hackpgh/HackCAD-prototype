@@ -12,7 +12,7 @@ requires: [R-ELEC-020]
 constrained_by: [A-XCH-1, A-ELEC-1, A-NAME-1, A-EVAL-1, A-UI-1]
 design: [SCR-ELEC-04.E2, SCR-ELEC-04.E3, SCR-ELEC-04.E5, SCR-ELEC-04.S2, SCR-ELEC-04.S3, SCR-ELEC-04.S4, SCR-ELEC-04.A1]
 hash: 64d4825dc136
-pins: [specification@0.19.16]
+pins: [specification@0.20.9]
 ---
 
 C1: A-UI-1 MUST watch the linked file while the project is open and compare its hash when the project is opened, and start a reload within 2 s after the file has stopped changing.

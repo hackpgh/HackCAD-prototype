@@ -11,7 +11,7 @@ source: [F-SKT-3.C1, F-SKT-5.C3]
 constrained_by: [A-DOC-1, A-SOLV-1]
 requires: [R-SKT-001, R-SKT-002]
 hash: 987258a9709f
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-SOLV-1 MUST move a dragged point as close to the requested position as the sketch's constraints allow, and keep every constraint met as R-SKT-001.C3 states.

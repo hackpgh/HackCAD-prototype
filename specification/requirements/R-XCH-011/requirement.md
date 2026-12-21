@@ -11,6 +11,7 @@ source: [F-XCH-4.AC1, F-XCH-4.C1, F-XCH-4.C3, SRC-15#p52, SRC-16#p19]
 constrained_by: [A-XCH-1]
 design: [DLG-EXPORT-02.E1, DLG-EXPORT-02.E4]
 hash: e6f05fe499ed
+pins: [specification@0.20.9]
 ---
 
 C1: A-XCH-1 MUST write SVG 1.1 with `width` and `height` in mm on the root element and a `viewBox` in which one unit is one millimetre.

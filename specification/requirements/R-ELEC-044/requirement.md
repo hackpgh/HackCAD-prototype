@@ -12,7 +12,7 @@ requires: [R-ELEC-016, R-ELEC-018, R-ELEC-043]
 constrained_by: [A-ELEC-1, A-ELEC-2, A-REND-1, A-CAM-3, A-UI-1]
 design: [SCR-ELEC-02.E11, SCR-ELEC-02.S6, SCR-ELEC-05.E7, SCR-ELEC-05.E8, SCR-ELEC-05.S7, SCR-ELEC-05.A1, UXR-ELEC-002, UXR-ELEC-003]
 hash: b40a45fde772
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-ELEC-1 MUST report an overlap wherever copper of two nets touches or is closer than the clearance, with both nets, the area and the part whose move caused it, and none where traces of one net meet.

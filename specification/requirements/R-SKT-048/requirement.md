@@ -13,7 +13,7 @@ requires: [R-SKT-015]
 design: [SCR-SKETCH-01.E13, SCR-SKETCH-01.S10, SCR-SKETCH-01.I19, SCR-SKETCH-01.A4]
 hash: 1d17f063c4ea
 refs: [A-EVAL-1, A-REND-1, A-UI-1]
-pins: [specification@0.19.16]
+pins: [specification@0.20.9]
 ---
 
 C1: A-UI-1 MUST show, while a sketch is open, a toggle button of 24 × 24 px at 100 % interface scale, growing with the scale, at the right end of the hint bar after the mark filter and the Guided · Standard switch, picturing a small solid box without words.

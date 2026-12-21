@@ -11,7 +11,7 @@ source: [ADR-7.D1, A-TEST-1.K2, A-TEST-1.K3, SRC-29#p7]
 constrained_by: [A-TEST-1, A-REND-1]
 requires: [R-APP-906]
 hash: adcdea02773a
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 refs: [A-REND-1, A-TEST-1]
 ---
 

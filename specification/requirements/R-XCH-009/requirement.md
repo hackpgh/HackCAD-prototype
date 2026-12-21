@@ -11,6 +11,7 @@ source: [F-XCH-4.AC1, F-XCH-4.AC2, F-XCH-4.AC5, F-XCH-4.C6, SRC-15#p52, SRC-15#p
 constrained_by: [A-XCH-1, A-DRW-1]
 design: [DLG-EXPORT-03, UC-EXPORT-04]
 hash: efe1de47823c
+pins: [specification@0.20.9]
 ---
 
 C1: A-XCH-1 MUST write a PDF from a sheet's vector drawing, with no page content turned into an image other than pictures.

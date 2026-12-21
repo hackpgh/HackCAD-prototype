@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-UI-1]
 requires: [R-PRM-003]
 design: [DLG-PARAM-02]
 hash: 2fabb3a87924
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-PRM-1 MUST rename a parameter in every formula that uses it, as one undo step.

@@ -12,7 +12,7 @@ constrained_by: [A-PROF-1, A-XCH-1, A-UI-1]
 design: [DLG-EXPORT-02.E3, DLG-EXPORT-02.E5]
 requires: [R-XCH-012]
 hash: 738e6e3b1e2f
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-PROF-1 MUST hold export profiles as data files with a name, the default format, the layer name, colour and line width of cut, score and engrave, and a kerf, and let the space folder add or replace them.

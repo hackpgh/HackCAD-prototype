@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-EVAL-1, A-UI-1]
 requires: [R-SKT-043]
 design: [SCR-SKETCH-06.S3, SCR-SKETCH-06.S4]
 hash: 5909a7124d8c
-pins: [specification@0.19.16]
+pins: [specification@0.20.9]
 ---
 
 C1: A-EVAL-1 MUST refuse a link whose source depends, through any chain of features, on the part and step where the instance would go.

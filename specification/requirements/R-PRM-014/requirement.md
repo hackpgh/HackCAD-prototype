@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-UI-1]
 requires: [R-PRM-006]
 design: [SCR-PARAM-03.E1, SCR-PARAM-03.E2, SCR-PARAM-03.E3, SCR-PARAM-03.S1, SCR-PARAM-03.S2, SCR-PARAM-03.I3]
 hash: ed972251d634
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-DOC-1 MUST store for each variant a name that is unique in the project, a quantity of 0 or more, and one value for each varied parameter.

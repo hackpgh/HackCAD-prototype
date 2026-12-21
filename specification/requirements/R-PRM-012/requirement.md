@@ -11,7 +11,7 @@ source: [F-PRM-4.C1, F-PRM-4.AC1, F-PRM-4.AC3]
 constrained_by: [A-DOC-1, A-EVAL-1, A-PRM-1]
 requires: [R-PRM-003]
 hash: 82e1bd05e3eb
-pins: [specification@0.19.16]
+pins: [specification@0.20.9]
 refs: [A-DOC-1, A-EVAL-1, A-PRM-1]
 ---
 

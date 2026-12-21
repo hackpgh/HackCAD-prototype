@@ -11,7 +11,7 @@ requires: [R-LIB-006, R-FEAT-018]
 source: [F-LIB-2.AC3, F-LIB-2.AC4, F-LIB-2.C6]
 constrained_by: [A-EVAL-1, A-LIB-1, A-DOC-1]
 hash: b13475d0907f
-pins: [specification@0.19.16]
+pins: [specification@0.20.9]
 ---
 
 C1: A-EVAL-1 MUST repeat the footprint cut at every copy when an inserted part is patterned or mirrored.

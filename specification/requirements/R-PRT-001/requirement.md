@@ -11,7 +11,7 @@ source: [F-PRT-1.C1, F-PRT-1.C2, F-PRT-1.AC1, F-PRT-1.AC2]
 constrained_by: [A-PROF-1, A-UI-1, A-DOC-1, M-PRT-1]
 design: [DLG-PRINT-01.E1, DLG-PRINT-01.E2, DLG-PRINT-01.S1, DLG-PRINT-01.E5, DLG-PRINT-01.I1, DLG-PRINT-01.I2, DLG-PRINT-01.I3, DLG-PRINT-01.A1]
 hash: cb8e2e0dda52
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 refs: [A-DOC-1, A-PROF-1, A-UI-1]
 ---
 

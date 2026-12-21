@@ -13,7 +13,7 @@ design: [UXR-SHELL-005, SCR-SHELL-04.E2]
 requires: [R-APP-001]
 hash: 83ff84fa580e
 refs: [A-DOC-1, A-UI-1]
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-DOC-1 MUST store one display unit per document (millimetres, inches as fractions, or inches as decimals) and MUST NOT change any stored length when it changes.

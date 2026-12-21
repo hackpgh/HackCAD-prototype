@@ -12,6 +12,7 @@ requires: [R-ELEC-001]
 constrained_by: [A-ELEC-1, A-XCH-1]
 design: [SCR-ELEC-01.E15]
 hash: 64f10bdf1eea
+pins: [specification@0.20.9]
 ---
 
 C1: A-XCH-1 MUST export the project's circuit as UTF-8 JSON with the keys `format` ("hackcad-circuit"), `version` (1), `parts`, `nets` and `layouts`.

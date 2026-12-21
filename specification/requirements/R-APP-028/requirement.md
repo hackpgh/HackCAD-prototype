@@ -13,6 +13,7 @@ requires: [R-APP-002, R-SKT-038]
 design: [SCR-MODEL-01.E1, SCR-MODEL-01.E2, SCR-MODEL-01.S6, SCR-MODEL-01.I4, SCR-MODEL-01.I6, SCR-SKETCH-06.I2, SCR-SKETCH-06.I4, SCR-SKETCH-01.I1, UC-MODEL-13]
 hash: c860cc46168d
 refs: [A-DOC-1, A-UI-1, R-APP-029]
+pins: [specification@0.20.9]
 ---
 
 C1: A-UI-1 MUST put a name field over a row's name, with the whole name selected, on a double-click on the name of a part, step or sketch row in the model tree or on a row of the Sketches tab, on F2 with one such row selected, and on Rename in the row's right-click menu.

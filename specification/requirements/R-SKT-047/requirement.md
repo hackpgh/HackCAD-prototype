@@ -13,7 +13,7 @@ requires: [R-SKT-005, R-SKT-006, R-VIEW-003]
 design: [SCR-MODEL-01.E7, SCR-MODEL-01.S5, SCR-MODEL-01.I4, SCR-MODEL-01.I5]
 hash: 5deac4cbe396
 refs: [A-REND-1, A-UI-1, R-VIEW-003]
-pins: [specification@0.19.7]
+pins: [specification@0.20.9]
 ---
 
 C1: A-UI-1 MUST select a sketch outside sketch mode on a click on its row in the model tree or on its card in the Sketches tab, add a sketch to the selection on Shift+click, or take it out again, in either list, and keep it in the one selection of the document, marked in both lists.

@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-002]
 design: [SCR-SKETCH-01.E8, SCR-SKETCH-01.S3, UXR-SKETCH-004.C3]
 hash: 9e525b6d96bc
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-SOLV-1 MUST list the free quantities of a sketch in this order: width, height, length, diameter, radius, angle, position; and include a quantity only when fixing it, after those already listed, would lower the remaining freedom.

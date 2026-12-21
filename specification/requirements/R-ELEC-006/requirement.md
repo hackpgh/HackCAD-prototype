@@ -12,7 +12,7 @@ requires: [R-ELEC-004, R-ELEC-005]
 constrained_by: [A-ELEC-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-01.E9, SCR-ELEC-01.E12, SCR-ELEC-01.E13, SCR-ELEC-01.S5, SCR-ELEC-01.I4, SCR-ELEC-01.I5, SCR-ELEC-01.I6, SCR-ELEC-01.I7, SCR-ELEC-01.I8, UXR-ELEC-002, UXR-ELEC-004]
 hash: 6d1f12bd2cd1
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-ELEC-1 MUST add a wire between two free holes, with optional bends at holes in between, in the style `flat` or `flexible`.

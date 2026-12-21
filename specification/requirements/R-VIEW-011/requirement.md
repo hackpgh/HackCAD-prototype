@@ -10,7 +10,7 @@ order: 11
 source: [F-VIEW-7.AC1, F-VIEW-7.AC2, F-VIEW-7.AC3, F-VIEW-7.AC4, F-VIEW-7.C1, F-VIEW-7.C2, F-VIEW-7.C3, SRC-18#p28]
 constrained_by: [A-KERN-1, A-API-1]
 hash: 6da1c9486984
-pins: [specification@0.19.16]
+pins: [specification@0.20.9]
 refs: [A-API-1, A-KERN-1]
 ---
 

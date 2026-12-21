@@ -12,7 +12,7 @@ requires: [R-ELEC-006, R-ELEC-018]
 constrained_by: [A-ELEC-1, A-DRW-1, A-XCH-1, A-LIB-1, A-UI-1]
 design: [SCR-ELEC-08.E1, SCR-ELEC-08.E2, SCR-ELEC-08.E3, SCR-ELEC-08.E4, SCR-ELEC-08.E5, SCR-ELEC-08.E6, SCR-ELEC-08.E7, SCR-ELEC-08.E8, SCR-ELEC-08.E9, SCR-ELEC-08.E10, SCR-ELEC-08.E11, SCR-ELEC-08.S1, SCR-ELEC-08.S2, SCR-ELEC-08.S3, SCR-ELEC-08.I1, SCR-ELEC-08.I2, SCR-ELEC-08.A1, UXR-ELEC-004]
 hash: 9af890d7fdbd
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-DRW-1 MUST lay out for any milled board or proto board a sheet with the top view and the underside view at 1:1, the underside mirrored left to right with readable text.

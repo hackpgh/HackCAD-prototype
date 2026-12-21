@@ -13,7 +13,7 @@ requires: [R-SKT-018, R-SKT-032]
 design: [SCR-SKETCH-01.E5, SCR-SKETCH-01.E14, SCR-SKETCH-01.S9]
 hash: ce7a4e63f2ba
 refs: [A-DOC-1, A-REND-1, A-UI-1, R-SKT-018]
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-REND-1 MUST leave out the glyph of a rule while the shortest curve the rule ties is shorter than 36 px on screen at 100 % interface scale, growing with the scale, where a point counts as the shortest curve that ends at it, a closed curve (a circle, an ellipse, a closed outline) by its widest extent on screen, and the mark of a shape taken over from elsewhere by that shape; a rule that ties no curve is not left out by C1.

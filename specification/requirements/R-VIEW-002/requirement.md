@@ -13,7 +13,7 @@ design: [SCR-SHELL-06.E1, SCR-SHELL-06.E2, SCR-SHELL-06.S3, SCR-SHELL-06.I2, SCR
 requires: [R-VIEW-001]
 hash: 952b4c779026
 refs: [A-HELP-1, A-REND-1, A-UI-1, R-VIEW-003, R-VIEW-015, R-VIEW-017]
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-UI-1 MUST orbit with the middle button, pan with Shift and the middle button, and zoom with the wheel, keeping the point under the pointer in place.

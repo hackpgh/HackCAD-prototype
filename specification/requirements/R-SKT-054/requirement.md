@@ -13,6 +13,7 @@ requires: [R-SKT-015]
 design: [SCR-SKETCH-01.E3, SCR-SKETCH-01.E19, SCR-SKETCH-01.S10]
 hash: be509674d4ab
 refs: [A-REND-1, R-FEAT-005, R-SKT-048, R-VIEW-016, SCR-SKETCH-01]
+pins: [specification@0.20.9]
 ---
 
 C1: A-REND-1 MUST draw, while a sketch is open, the sketch's own x axis and y axis as lines through the sketch's origin and across the whole view, 1.5 px wide at 100 % interface scale and growing with it, at 70 % opacity, over the grid and the region fills and under every shape of the sketch.

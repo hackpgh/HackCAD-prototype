@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-017, R-SKT-018]
 design: [SCR-SKETCH-01.S11, SCR-SKETCH-01.E5, SCR-SKETCH-02.E3, UXR-SHELL-002.C1, UXR-SHELL-002.C3]
 hash: 359001eca344
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-REND-1 MUST draw, while a rule is hovered (R-SKT-017 C4, R-SKT-018 C3), the curves it ties together 4 px wide in the theme's hover edge colour, over a halo 12 px wide in the same colour at 35 % opacity.

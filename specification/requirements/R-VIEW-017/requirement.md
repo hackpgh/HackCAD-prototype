@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-REND-1]
 requires: [R-VIEW-002, R-HIST-008, R-HIST-011]
 design: [SCR-SHELL-06.S8, SCR-SHELL-06.I17, SCR-SHELL-06.S3, SCR-MODEL-02.I1, UC-MODEL-14]
 hash: 6693addc6d28
-pins: [specification@0.19.8]
+pins: [specification@0.20.9]
 ---
 
 C1: A-UI-1 MUST bring the area of interest of C2 and C3 into view, as C4 to C7 say, whenever steps become the chosen ones: by a click or the arrow keys in the history bar, by Roll back to here, by selecting their rows in the model tree, by dragging the rollback bar so that it stands just after a step, and by Roll to end.

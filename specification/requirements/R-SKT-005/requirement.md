@@ -11,7 +11,7 @@ source: [F-SKT-1.C1, F-SKT-1.C2, F-SKT-1.AC1, F-SKT-1.AC3]
 constrained_by: [A-DOC-1, A-KERN-1, A-NAME-1]
 design: [SCR-SKETCH-01.I1]
 hash: a2899abcaf31
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 refs: [A-DOC-1, A-KERN-1, A-NAME-1]
 ---
 

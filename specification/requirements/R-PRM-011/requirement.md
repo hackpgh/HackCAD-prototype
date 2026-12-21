@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-UI-1]
 requires: [R-PRM-009]
 design: [DLG-PARAM-03, SCR-PARAM-01.E5]
 hash: 07cbded59a67
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 refs: [A-DOC-1, A-PRM-1, A-UI-1]
 ---
 

@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-005, R-SKT-015]
 design: [SCR-SKETCH-01.E15, SCR-SKETCH-01.I1, SCR-SKETCH-01.I9]
 hash: 4262a35a8194
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-UI-1 MUST let the Sketch tool start whatever is selected, and drop a selection it cannot use (a body, an edge, a vertex, a sketch, or more than one face) when it starts, then wait for a face or plane as with nothing selected.

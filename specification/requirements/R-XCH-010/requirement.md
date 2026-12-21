@@ -11,6 +11,7 @@ source: [F-XCH-4.AC1, F-XCH-4.C1, F-XCH-4.C2, F-XCH-4.C3, SRC-15#p52]
 constrained_by: [A-XCH-1]
 design: [DLG-EXPORT-02.E2, UC-EXPORT-02]
 hash: c8119fc2fb76
+pins: [specification@0.20.9]
 ---
 
 C1: A-XCH-1 MUST write ASCII DXF in the 2000 form (AC1015) by default and R12 (AC1009) when chosen, from a flat face, a sketch or a drawing sheet.

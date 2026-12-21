@@ -11,7 +11,7 @@ source: [F-CAM-1.C1, F-CAM-1.C2]
 constrained_by: [A-CAM-1, A-DOC-1, A-FILE-1]
 design: [SCR-CAM-01.E1, SCR-CAM-01.E2, SCR-CAM-01.E3, SCR-CAM-01.S1, DLG-CAM-01.E8]
 hash: 25547845e2b3
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-CAM-1 MUST store a job with a name, a machine profile reference, one stock, one work zero and at least one setup, and a setup with a side, a flip (none, X or Y), registration pins and an ordered list of operations.

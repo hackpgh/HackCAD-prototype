@@ -12,6 +12,7 @@ constrained_by: [A-XCH-1, M-BODY-1, M-PRT-1]
 design: [DLG-EXPORT-01.E2, UC-EXPORT-03]
 requires: [R-XCH-002]
 hash: 019eeaac6a25
+pins: [specification@0.20.9]
 ---
 
 C1: A-XCH-1 MUST write valid 3MF in millimetres with one object per body, carrying the body's name.

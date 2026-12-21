@@ -13,6 +13,7 @@ requires: [R-SKT-015, R-SKT-054]
 design: [SCR-SKETCH-01.E17, SCR-SKETCH-01.S14, SCR-SKETCH-01.A5]
 hash: 55814423e95d
 refs: [A-REND-1, A-UI-1, R-SKT-056]
+pins: [specification@0.20.9]
 ---
 
 C1: A-REND-1 MUST label, while a sketch is open, the vertical grid lines along the bottom edge of the sketch view with their coordinate along the sketch's x axis and the horizontal grid lines along the left edge with their coordinate along its y axis, each label centred on its line with a 5 px tick, in the project's units written as dimensions are but without the unit, and measured from the sketch's origin (R-SKT-056, the plane's own 0,0 until one is set); each edge takes the axis whose lines stand on it, so a view turned by a quarter or from the other side is labelled too, and while the view does not look straight at the plane there are no rulers.

@@ -12,7 +12,7 @@ source: [F-LIB-2.AC1, F-LIB-2.C2, F-LIB-2.C3]
 constrained_by: [A-LIB-1, A-ASM-1, A-UI-1, A-REND-1, A-NAME-1, M-LIB-1, A-DOC-1]
 design: [SCR-LIB-02.E4, SCR-LIB-02.E6, SCR-LIB-02.S1, SCR-LIB-02.S2, SCR-LIB-02.S5, SCR-LIB-02.I2, SCR-LIB-02.A1]
 hash: 5fcb4ba16eb5
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-LIB-1 MUST compare the part's connectors with the holes, axes, flat faces and connectors within 24 px of the pointer, and return the matches, best first.

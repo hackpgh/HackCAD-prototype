@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-KERN-1, M-DRW-1]
 design: [SCR-DRAW-01.S5, SCR-DRAW-01.I5]
 requires: [R-DRW-002]
 hash: 04a54e965a2a
-pins: [specification@0.5.0]
+pins: [specification@0.20.9]
 ---
 
 C1: A-DRW-1 MUST make a section from a line through two points on a view, cutting the model with the plane through that line and square to the view.

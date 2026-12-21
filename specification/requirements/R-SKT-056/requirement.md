@@ -13,6 +13,7 @@ requires: [R-SKT-005, R-SKT-055]
 design: [SCR-SKETCH-01.E18, SCR-SKETCH-01.S13, SCR-SKETCH-01.I21, SCR-SKETCH-01.I22, DLG-SKETCH-06.E1, DLG-SKETCH-06.E2, DLG-SKETCH-06.E3, DLG-SKETCH-06.E4, DLG-SKETCH-06.S1, DLG-SKETCH-06.I1, DLG-SKETCH-06.I2, DLG-SKETCH-06.A1]
 hash: b788d2631ad2
 refs: [A-DOC-1, A-EVAL-1, A-REND-1, A-SOLV-1, A-UI-1, DLG-SKETCH-06, M-SKT-1, R-SKT-005, R-SKT-047, R-SKT-054, R-SKT-055, SCR-SKETCH-01]
+pins: [specification@0.20.9]
 ---
 
 C1: A-DOC-1 MUST give every sketch an origin, which is the 0,0 of its plane while none is set: the project's origin for a sketch on an origin plane, the point R-SKT-005 C3 gives for a sketch on a face.

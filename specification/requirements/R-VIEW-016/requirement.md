@@ -13,7 +13,7 @@ requires: [R-VIEW-001, R-VIEW-002]
 design: [SCR-SHELL-06.E12, SCR-SHELL-06.E13, SCR-SHELL-06.S2, SCR-SHELL-06.S7, SCR-SHELL-06.I15, SCR-SHELL-04.E2]
 hash: 1538b7014e50
 refs: [A-REND-1, A-UI-1, F-VIEW-1, R-SKT-015]
-pins: [specification@0.19.8]
+pins: [specification@0.20.9]
 ---
 
 C1: A-REND-1 MUST draw, in the 3D view while no sketch is open, a grid on the Top plane (z = 0) whose lines pass through the origin, depth-tested so that bodies hide it, 1 px wide in the theme's grid colour.

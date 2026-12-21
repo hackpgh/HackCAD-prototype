@@ -13,7 +13,7 @@ design: [DLG-SHELL-02, FL-SHELL-02, UC-SHELL-02]
 requires: [R-APP-002, R-APP-007]
 hash: 11701f620792
 refs: [A-DOC-1, A-UI-1]
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-DOC-1 MUST append every committed command, undo and redo to a journal file, and hand it to the operating system before reporting the command as done.

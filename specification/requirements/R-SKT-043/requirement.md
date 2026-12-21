@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-EVAL-1, A-UI-1]
 requires: [R-SKT-039]
 design: [SCR-SKETCH-06.E5, SCR-SKETCH-07]
 hash: 5086cd53f5c9
-pins: [specification@0.19.16]
+pins: [specification@0.20.9]
 ---
 
 C1: A-DOC-1 MUST create on Use here ▸ Linked an instance that holds a reference to its source and a placement, and no geometry of its own.

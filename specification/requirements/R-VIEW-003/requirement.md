@@ -13,7 +13,7 @@ design: [SCR-SHELL-06.I5, UXR-SHELL-002.C1, UXR-SHELL-002.C2]
 requires: [R-VIEW-001]
 hash: f51b5158d55a
 refs: [A-REND-1, A-UI-1]
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 ---
 
 C1: A-REND-1 MUST find the face, edge or vertex under the pointer, preferring a vertex and then an edge within 6 px over a face.

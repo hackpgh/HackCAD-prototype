@@ -11,7 +11,7 @@ source: [SRC-41, F-APP-6.AC6, F-SKT-10.C1, F-SKT-10.AC1]
 constrained_by: [A-DOC-1, A-REND-1, A-UI-1]
 design: [SCR-SKETCH-06.E1, SCR-SKETCH-06.E2, SCR-SKETCH-06.E3, SCR-SKETCH-06.S1, SCR-SKETCH-06.S2, SCR-SKETCH-06.I2, SCR-SKETCH-06.I4]
 hash: 045bc4eab622
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 refs: [A-DOC-1, A-REND-1, A-UI-1, R-APP-028]
 ---
 

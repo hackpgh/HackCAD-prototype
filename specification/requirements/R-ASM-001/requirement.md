@@ -11,7 +11,7 @@ source: [F-ASM-1.AC1, F-ASM-1.C1]
 constrained_by: [A-ASM-1, A-DOC-1, A-FILE-1]
 design: [SCR-ASM-01.E1, SCR-ASM-01.E2, SCR-ASM-01.S1, SCR-ASM-01.S3]
 hash: 03b4e9038da2
-pins: [specification@0.12.6]
+pins: [specification@0.20.9]
 ---
 
 C1: A-ASM-1 MUST store an instance as a source reference (part, library component, board, linked file or sub-assembly), a position and rotation, a size choice where the source has one, its insert mode and its name.

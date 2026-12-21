@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, A-DOC-1, A-REND-1]
 design: [DLG-EXPORT-05, DLG-EXPORT-04.E2, DLG-EXPORT-04.E3, DLG-EXPORT-04.S4, DLG-EXPORT-04.S5]
 requires: [R-XCH-006]
 hash: e409b153e467
-pins: [specification@0.17.2]
+pins: [specification@0.20.9]
 refs: [A-DOC-1, A-REND-1, A-UI-1, A-XCH-1]
 ---
 

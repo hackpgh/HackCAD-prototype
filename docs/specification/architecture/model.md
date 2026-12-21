@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.20.4
+spec_version: 0.20.9
 status: draft
 updated: 2026-12-21
 page_id: ARCH.2
@@ -96,6 +96,7 @@ erDiagram
     list_LinkedFile_ linkedFiles
     string basedOn
     int namingVersion
+    map_string geometry
   }
   Drawingsheet {
     string id PK
@@ -263,7 +264,7 @@ erDiagram
 
 #### M-DOC-1 — Document
 
-One project, stored as one `.hackcad` file. It holds intent only: parameters, parts with their feature lists, assemblies, drawings, jobs and electronics. Shapes are rebuilt from it and are not part of it (SRC-15#p46). The project type is a starting point and can be changed later without changing the model.
+One project, stored as one `.hackcad` file. It holds intent only: parameters, parts with their feature lists, assemblies, drawings, jobs and electronics. Shapes are rebuilt from it and are not part of it (SRC-15#p46), except the shapes that came from imported files, which have no recipe to rebuild them from and are kept as text. The project type is a starting point and can be changed later without changing the model.
 
 **Level.** entity · **Realizes.** F-APP-1, F-TYPE-1, F-TYPE-3
 
@@ -281,6 +282,7 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F10 | linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file |
 | F11 | basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType |
 | F12 | namingVersion: int — the version of the rules by which faces and edges are named (`naming` in the manifest); stored names of an older rule are upgraded on open |
+| F13 | geometry: map<string, string> · optional — the shapes and meshes that came from files, each as text under the SHA-256 of its content and kept once however many steps use it; only those a step still names are saved, and a step that names one that is not there or cannot be read says so (R-XCH-006 C8) |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
 | R2 | parameterSets: → M-PRM-2 (0..*) — copied sets and variant tables |
 | R3 | parts: → M-PART-1 (0..*) — every part made in the project |
@@ -736,6 +738,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.9 | 2026-12-21 | as built (#307): F13 geometry, the kept shapes of imported files, was in no entity |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
@@ -747,6 +750,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
