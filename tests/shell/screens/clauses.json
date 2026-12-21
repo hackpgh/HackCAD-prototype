@@ -145,9 +145,7 @@
       "E6": "Page \"Network\": \"Check for updates\" switch | the member's settings | off at first; a line says \"HackCAD sends nothing unless you ask it to\"",
       "E7": "Checkbox \"Bring a chosen step into view\" on page \"Navigation\", under the table \"Mouse and trackpad\" | the member's setting | checked at first; below it the line \"When you choose a step, the view moves to it without zooming in. Shift+F does it any time.\"; unchecked, choosing a step leaves the view where it is"
     },
-    "not_in_mockup": [
-      "E7"
-    ]
+    "not_in_mockup": []
   },
   "DLG-SKETCH-01": {
     "title": "Sketch on a plane through this",
@@ -179,9 +177,7 @@
       "E6": "Another rule button | \"Remove another rule instead\" with a menu arrow | opens a menu of the other ways to make room; shown when there are any; where the card has no room for the sentence it goes on in a second line, as E3 to E5 do",
       "E7": "Search note | \"Looking for other ways…\" in small grey letters, where E6 comes | stands there while the ways after the first are looked for; when they are all found, E6 takes its place, or it says \"No other rule can go instead\" when there are none; it takes no focus"
     },
-    "not_in_mockup": [
-      "E7"
-    ]
+    "not_in_mockup": []
   },
   "DLG-SKETCH-04": {
     "title": "Project from part",
@@ -214,9 +210,7 @@
       "E6": "Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel; for one selected part, sketch or step a \"Name\" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown.",
       "E7": "Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; under the rectangle's corner nearest the bottom of the screen (above it where there is no room), centred, the label in the small font on a rounded box of the background colour, such as \"Sketch 1 · on Side 1 of Extrude 1\", in the words the core gives the face; what a body hides of it is drawn dashed at half strength."
     },
-    "not_in_mockup": [
-      "E7"
-    ]
+    "not_in_mockup": []
   },
   "SCR-MODEL-03": {
     "title": "Split view",
@@ -297,9 +291,7 @@
       "E7": "Slot | Length (±), 5 mm by default, and Direction as an angle in degrees from X | Slot only; a line or an edge cannot be picked for the direction yet.",
       "E8": "Pattern from a part | a library part's hole pattern | places all holes of that pattern; not in the panel yet."
     },
-    "not_in_mockup": [
-      "E8"
-    ]
+    "not_in_mockup": []
   },
   "SCR-MODEL-09": {
     "title": "Fit",
@@ -372,10 +364,7 @@
       "E8": "Guide curves | optional | Loft only; not in the panel yet (the project file and the core have them).",
       "E9": "Operation | a list of New body, Join, Cut, Intersect | as for Extrude."
     },
-    "not_in_mockup": [
-      "E6",
-      "E8"
-    ]
+    "not_in_mockup": []
   },
   "SCR-PARAM-01": {
     "title": "Parameters panel",
@@ -502,11 +491,7 @@
       "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked",
       "E14": "View menu item \"Bring into view\", key Shift+F | the chosen steps, else the selection, else the whole model | right after \"Zoom to fit\"; no button in the viewport"
     },
-    "not_in_mockup": [
-      "E12",
-      "E13",
-      "E14"
-    ]
+    "not_in_mockup": []
   },
   "SCR-SHELL-10": {
     "title": "Measure panel",
@@ -557,10 +542,7 @@
       "E7": "Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled \"Name\"; renames the sketch as SCR-MODEL-01.I6 does (I3)",
       "E8": "Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading \"Polygon\", then \"Sides\" (3 to 64, with − and + buttons) and \"Width\" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4)"
     },
-    "not_in_mockup": [
-      "E7",
-      "E8"
-    ]
+    "not_in_mockup": []
   },
   "SCR-SKETCH-03": {
     "title": "Corners panel",
