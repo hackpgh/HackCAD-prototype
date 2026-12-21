@@ -135,7 +135,7 @@ std::variant<json::Value, Refusal> read_step_file(const std::string &name, std::
             return Refusal{text.failure().reason};
         const auto kept = kernel::kept_shape(*text);
         if (!kept)
-            return Refusal{kept.failure().reason};
+            return Refusal{"A shape in this file does not fit together well enough to be kept in a project."};
         auto mesh = kernel::tessellate(kept->shape, eval::SCREEN_CHORD, eval::SCREEN_ANGLE);
         if (!mesh)
             return Refusal{mesh.failure().reason};

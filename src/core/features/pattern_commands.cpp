@@ -93,6 +93,8 @@ std::variant<json::Value, Refusal> with_link(const Model &before, const json::Va
     const auto text = kernel::shape_text((**made)->shape);
     if (!text)
         return Refusal{"The mirror's shape cannot be kept: " + text.failure().reason};
+    if (const auto back = kernel::shape_from_text(*text); !back) // or the copy would be lost with its link
+        return Refusal{"The mirror's shape cannot be kept: " + back.failure().reason};
     json::Array faces;
     for (const auto &names : (**made)->faces) {
         json::Array one;

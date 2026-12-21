@@ -79,8 +79,7 @@ struct KeptShape {
     bool closed = false;
 };
 /**
- * A shape from shape_text(), which need not be closed. Only for a text that is known to be as it was written, as by its SHA-256: the kernel
- * reads these without looking, and a changed one can end the program.
+ * A shape from shape_text(), which need not be closed. The text may come from anybody: one that shape_text() did not write is refused.
  */
 Result<KeptShape> kept_shape(const std::string &text);
 

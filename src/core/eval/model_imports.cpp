@@ -49,7 +49,7 @@ kernel::Result<Solid> import(const Inputs &inputs) {
     const auto &step = inputs.step;
     if (!step.data)
         return gone(step, "missing");
-    // The kernel must not read what somebody changed: only what HackCAD wrote is known to be safe (see kernel::kept_shape()).
+    // Finds a damaged file. It keeps nobody out who changes the checksum too: that is for kernel::kept_shape() to refuse.
     if (text_of(sha256(*step.data)) != reference(step, "data"))
         return gone(step, "damaged");
     const auto at = motion_of(step);

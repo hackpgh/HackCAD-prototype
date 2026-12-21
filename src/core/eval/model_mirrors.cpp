@@ -99,6 +99,8 @@ kernel::Result<Solid> kept_copy(const Step &step) {
                     if (const auto *text = name.as<std::string>())
                         faces.back().push_back(*text);
         }
+    if (faces.size() != kernel::face_count(*shape)) // later steps look for the names of all faces
+        return Failure{Error::bad_input, "The names of the faces of the kept shape cannot be read."};
     return Solid{*shape, std::move(faces), 0, {}, 0};
 }
 

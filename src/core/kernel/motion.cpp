@@ -6,6 +6,7 @@
 
 #include "core/kernel/inside.h"
 #include "core/kernel/path.h"
+#include "core/kernel/shape_read.h"
 #include "core/kernel/trace.h"
 
 #include <BRepAdaptor_Curve.hxx>
@@ -181,10 +182,7 @@ Result<std::string> shape_text(const Shape &shape) {
 
 Result<Shape> shape_from_text(const std::string &text) {
     return guarded([&]() -> Result<Shape> {
-        std::istringstream read(text);
-        TopoDS_Shape shape;
-        BRep_Builder builder;
-        BRepTools::Read(shape, read, builder);
+        const auto shape = shape_of(text);
         if (shape.IsNull())
             return Failure{Error::bad_input, "The kept shape cannot be read."};
         return checked(shape);

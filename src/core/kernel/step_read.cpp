@@ -3,11 +3,11 @@
  * From a STEP file to bodies.
  */
 #include "core/kernel/inside.h"
+#include "core/kernel/shape_read.h"
 #include "core/kernel/step_common.h"
 
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_Sewing.hxx>
-#include <BRepTools.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
@@ -710,16 +710,9 @@ Result<StepFile> read_step(std::string_view bytes, const Watch &watch) {
 
 Result<KeptShape> kept_shape(const std::string &text) {
     return guarded([&]() -> Result<KeptShape> {
-        std::istringstream from(text);
-        from.exceptions(std::ios::failbit | std::ios::badbit); // the kernel would go on counting up to a damaged number
-        TopoDS_Shape shape;
-        const BRep_Builder builder;
-        BRepTools::Read(shape, from, builder);
+        const auto shape = shape_of(text);
         if (shape.IsNull() || !TopExp_Explorer(shape, TopAbs_FACE).More())
             return unreadable("The kept shape cannot be read.");
-        for (TopExp_Explorer face(shape, TopAbs_FACE); face.More(); face.Next())
-            if (!has_surface(face.Current()))
-                return unreadable("The kept shape cannot be read.");
         return KeptShape{Shape(std::make_shared<const Shape::Content>(Shape::Content{shape})), closed_shells(shape)};
     });
 }

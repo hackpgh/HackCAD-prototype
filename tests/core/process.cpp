@@ -3,6 +3,7 @@
 #include "core/disk.h"
 
 #include <stdexcept>
+#include <thread>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -57,5 +58,28 @@ void Process::kill() {
         waitpid(id_, nullptr, 0);
     }
     id_ = 0;
+#endif
+}
+
+std::optional<int> Process::ended(std::chrono::milliseconds limit) {
+#ifdef _WIN32
+    std::optional<int> result;
+    DWORD code = 0;
+    if (WaitForSingleObject(handle_, static_cast<DWORD>(limit.count())) == WAIT_OBJECT_0 && GetExitCodeProcess(handle_, &code))
+        result = code < 0x80000000u ? static_cast<int>(code) : -1; // 0xC0000005 and its like are crashes
+    kill();
+    return result;
+#else
+    const auto last = std::chrono::steady_clock::now() + limit;
+    int state = 0;
+    while (id_ && std::chrono::steady_clock::now() < last) {
+        if (waitpid(id_, &state, WNOHANG) == id_) {
+            id_ = 0;
+            return WIFEXITED(state) ? WEXITSTATUS(state) : -1;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    kill();
+    return std::nullopt;
 #endif
 }

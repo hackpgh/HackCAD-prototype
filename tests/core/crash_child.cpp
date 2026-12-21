@@ -1,12 +1,19 @@
-// A program for the tests to kill: it works on a project and never closes it.
+// A program for the tests to kill: it works on a project and never closes it. And one that may crash: it reads what is
+// damaged, and ends with 0 when it lived through all of it.
 //
 //   crash_child work <recovery folder> <report> <seed>   random changes; each ID goes into the report when it is done
 //   crash_child hold <recovery folder> <report> <file>   opens a project, changes it and keeps it open
 //   crash_child save <file> <report>                     stops in the middle of saving the project
+//   crash_child damaged <report> <file> <first> <last>   reads a kept shape with the damages of these numbers; each number
+//                                                        goes into the report before it is tried
+//   crash_child project <report> <file>                  opens a project; the report says why each body cannot be made
+#include "core/bodies.h"
 #include "core/disk.h"
+#include "core/files.h"
 #include "core/session.h"
 
 #include "commands.h"
+#include "damage.h"
 #include "random_work.h"
 
 #include <chrono>
@@ -50,15 +57,50 @@ std::unique_ptr<core::Session> open_session(const std::string &path, const core:
     return session;
 }
 
-void run(const std::vector<std::string> &arguments) {
+std::string bytes_of(const std::string &path) {
+    auto read = disk::read(path);
+    return std::get<std::string>(std::move(read));
+}
+
+void read_damaged(const std::string &report_path, const std::string &text, unsigned first, unsigned last) {
+    for (auto number = first; number <= last; ++number) {
+        report(report_path, std::to_string(number));
+        if (damage::read(damage::changed(text, number)))
+            report(report_path, "read");
+    }
+}
+
+void open_project(const std::string &report_path, const std::string &path) {
+    const auto opened = core::open(path);
+    const auto &model = std::get<core::Project>(opened).model;
+    report(report_path, "open");
+    for (const auto *body : {"extrude-1", "mirror-1", "import-1"})
+        if (const auto made = core::solid(model, body)) {
+            if (*made)
+                damage::use((**made)->shape);
+            report(report_path, body + std::string(": ") + (*made ? "ok" : made->failure().reason));
+        }
+}
+
+/** Whether it came to an end of its own. */
+bool run(const std::vector<std::string> &arguments) {
     const auto &mode = arguments.at(0);
+    if (mode == "damaged") {
+        read_damaged(arguments.at(1), bytes_of(arguments.at(2)), static_cast<unsigned>(std::stoul(arguments.at(3))),
+                     static_cast<unsigned>(std::stoul(arguments.at(4))));
+        return true;
+    }
+    if (mode == "project") {
+        open_project(arguments.at(1), arguments.at(2));
+        return true;
+    }
     core::Recovery recovery;
     if (mode == "save") {
         HalfDisk half;
         half.report_path = arguments.at(2);
         recovery.disk = &half;
         open_session(arguments.at(1), recovery)->save(arguments.at(1));
-        return;
+        return false;
     }
     recovery.folder = arguments.at(1);
     recovery.interval = 2000;
@@ -87,7 +129,8 @@ int main(int count, char **texts) {
         std::vector<std::string> arguments;
         for (int i = 1; i < count; ++i)
             arguments.push_back(disk::utf8(texts[i]));
-        run(arguments);
+        if (run(arguments))
+            return 0;
     } catch (const std::exception &problem) {
         std::cerr << "crash_child: " << problem.what() << "\n";
     }

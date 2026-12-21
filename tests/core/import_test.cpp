@@ -272,7 +272,7 @@ TEST(importing, the_command_refuses_what_no_reader_makes) {
     work.good(make("import", good));
 }
 
-// A project file whose kept shape was changed: the step fails with a reason, and the kernel never sees the text.
+// A project file whose kept shape was changed: the step fails with a reason (with a checksum that fits: kept_shape_test).
 TEST(importing, a_changed_shape_in_a_project_is_not_read) {
     for (const auto &[name, bytes, as] : {std::tuple<std::string, std::string, std::string>{"b.step", block_step(1, 2, 3), "part"},
                                           {"c.stl", mesh_text::binary_stl(10), "reference"}}) {

@@ -29,7 +29,7 @@ find_package(Threads REQUIRED)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
 add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/draft.cpp src/core/kernel/edge_profile.cpp src/core/kernel/edges.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/follow.cpp src/core/kernel/loft.cpp src/core/kernel/measure.cpp src/core/kernel/motion.cpp src/core/kernel/outline.cpp src/core/kernel/path.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp src/core/kernel/revolve.cpp src/core/kernel/thread.cpp
-    src/core/kernel/round.cpp src/core/kernel/shell.cpp src/core/kernel/solid.cpp src/core/kernel/split.cpp src/core/kernel/step_read.cpp src/core/kernel/step_write.cpp src/core/kernel/sweep.cpp src/core/kernel/tessellate.cpp src/core/kernel/accurate_mesh.cpp src/core/kernel/trace.cpp)
+    src/core/kernel/round.cpp src/core/kernel/shape_read.cpp src/core/kernel/shape_sound.cpp src/core/kernel/shape_words.cpp src/core/kernel/shell.cpp src/core/kernel/solid.cpp src/core/kernel/split.cpp src/core/kernel/step_read.cpp src/core/kernel/step_write.cpp src/core/kernel/sweep.cpp src/core/kernel/tessellate.cpp src/core/kernel/accurate_mesh.cpp src/core/kernel/trace.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat TKFillet TKMesh TKOffset TKPrim TKTopAlgo
     TKDESTEP TKXCAF TKLCAF TKXSBase TKShHealing) # STEP; TKDESTEP loads the kernel's viewer modules, which HackCAD does not use
