@@ -46,6 +46,8 @@ cmake --build --preset mac-arm64
 ctest --preset mac-arm64
 ```
 
+**Faster tests.** `python3 tools/run_tests.py` runs the same tests side by side, with as many at once as this computer has room for (`--preset` and `--jobs` choose otherwise; what follows goes to `ctest`, for example `-L core`). `ctest` alone runs them one after another, as CI does.
+
 **Plain commands.** These use vcpkg when `VCPKG_ROOT` is set, and otherwise the libraries installed on your computer (with your own build of Dawn, or with `-DHACKCAD_BUILD_SHELL=OFF`). When one is missing, the first command stops and says which.
 
 ```sh

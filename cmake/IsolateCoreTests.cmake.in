@@ -1,0 +1,17 @@
+# Read by ctest after the cases of the GoogleTest programs: those of a source that measures or waits a time run alone, the
+# benchmarks among them. See hackcad_isolate_tests() in HackCADTests.cmake. A name in a source that is no test here changes nothing.
+include("@PROJECT_SOURCE_DIR@/cmake/HackCADAlone.cmake")
+set(files_of_tests "@core@")
+foreach(file IN LISTS files_of_tests)
+    hackcad_test_sources(files "${file}")
+    hackcad_sources_match(alone "${HACKCAD_TIMES}" ${files})
+    if(NOT alone)
+        continue()
+    endif()
+    file(STRINGS "${file}" lines REGEX "^TEST(_F)?\\(")
+    foreach(line IN LISTS lines)
+        if(line MATCHES "^TEST(_F)?\\(([A-Za-z0-9_]+), *([A-Za-z0-9_]+)\\)")
+            set_tests_properties("${CMAKE_MATCH_2}.${CMAKE_MATCH_3}" PROPERTIES RUN_SERIAL ON)
+        endif()
+    endforeach()
+endforeach()

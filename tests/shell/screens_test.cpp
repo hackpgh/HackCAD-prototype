@@ -7,6 +7,7 @@
 #include "screen_check.h"
 #include "screen_states.h"
 #include "selection.h"
+#include "shard.h"
 #include "start_window.h"
 #include "theme.h"
 #include "viewport.h"
@@ -18,6 +19,7 @@
 #include <QDir>
 #include <QFile>
 #include <QLabel>
+#include <QList>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -53,6 +55,9 @@ class ScreensTest : public QObject {
 private slots:
     void init() { useTheme(Theme::Light); }
 
+    void cleanupTestCase();
+
+    void everyScreenMatchesItsClauses_data();
     void everyScreenMatchesItsClauses();
     void everyRegistrationIsOfAScreenInTheList();
     void aMissingOrRewordedElementFails();
@@ -65,85 +70,111 @@ private slots:
     void hiddenDoubleAndUnlistedControlsFail();
     void mistakesInTheListFail();
     void picturesShowLetters();
+
+private:
+    QList<Screen> m_screens;
+    QStringList m_report;
+    bool m_isFirst = true;
 };
 
-// Also takes the pictures that the CI run offers (C5), and writes the report beside them.
+void ScreensTest::everyScreenMatchesItsClauses_data() {
+    QTest::addColumn<QString>("id");
+    QTest::addColumn<QString>("state");
+    QStringList mistakes;
+    m_screens = readScreens(QStringLiteral(HACKCAD_SCREENS), mistakes);
+    Shard shard;
+    for (const auto &screen : std::as_const(m_screens))
+        for (const auto &state : screen.states())
+            if (shard.takes(needsGraphics(screen.id)))
+                QTest::newRow(qPrintable(screen.id + u' ' + state)) << screen.id << state;
+    if (shard.takesNone())
+        QTest::newRow(Shard::NOT_HERE) << QString() << QString();
+    QCOMPARE(mistakes, QStringList());
+    QVERIFY(!m_screens.isEmpty());
+}
+
+// Also takes the pictures that the CI run offers (C5); cleanupTestCase() puts the report beside them.
 void ScreensTest::everyScreenMatchesItsClauses() {
+    QFETCH(const QString, id);
+    QFETCH(const QString, state);
+    if (id.isEmpty())
+        QSKIP(Shard::NOT_HERE);
     const QDir pictures(QStringLiteral(HACKCAD_PICTURES));
-    QVERIFY(QDir(pictures).removeRecursively()); // a picture of a screen that is gone would look like a new one
+    // A picture of a screen that is gone would look like a new one. Runs that share the work share the folder too, and a test
+    // before them empties it (tests/CMakeLists.txt).
+    if (std::exchange(m_isFirst, false) && !Shard().isPart())
+        QVERIFY(QDir(pictures).removeRecursively());
     QVERIFY(pictures.mkpath(u"."_s));
 
-    Findings all;
-    const auto screens = readScreens(QStringLiteral(HACKCAD_SCREENS), all.failures);
-    QVERIFY(!screens.isEmpty());
-    QStringList ids;
-    for (const auto &screen : screens)
-        ids << screen.id;
     static const QRegularExpression partName(u"^((?:SCR|DLG)-[A-Z]+-\\d+)\\.E\\d+[a-z]?$"_s);
-    const auto noGraphics = missingGraphics(); // then the view shows a message instead of its controls
-    QVERIFY2(noGraphics.isEmpty() || !graphicsRequired(), qPrintable(noGraphics));
-    for (const auto &screen : screens) {
-        const auto *setup = setupOf(screen.id);
-        for (const auto &state : screen.states()) {
-            const auto name = state.isEmpty() ? screen.id : screen.id + u' ' + state;
-            if (!noGraphics.isEmpty() && setup && setup->needsGraphics) {
-                all.report << name + u" not checked, because it shows the model: "_s + noGraphics;
-                continue;
-            }
-            const auto opened = openScreen(screen.id, state);
-            if (!opened.window) {
-                all.failures << name + u": no file in screens/ registers how to open it"_s;
-                continue;
-            }
-            const auto image = pictureOf(opened);
-            if (image.isNull() || !image.save(pictures.filePath(name + u".png"_s)))
-                all.failures << name + u": no picture could be taken"_s;
-            const auto findings = checkScreen(screen, *opened.window, state);
-            all.failures << findings.failures;
-            all.report << findings.report;
-            for (const auto *part : opened.window->findChildren<QObject *>()) {
-                const auto match = partName.match(part->objectName());
-                if (match.hasMatch() && !ids.contains(match.captured(1)))
-                    all.failures << part->objectName() + u" has a control, but its screen is not in built.json"_s;
-            }
-            useTheme(Theme::Dark); // only to be looked at
-            if (const auto dark = openScreen(screen.id, state); dark.window)
-                pictureOf(dark).save(pictures.filePath(name + u" dark.png"_s));
-            useTheme(Theme::HighContrast);
-            if (const auto contrasting = openScreen(screen.id, state); contrasting.window)
-                pictureOf(contrasting).save(pictures.filePath(name + u" high contrast.png"_s));
-            useTheme(Theme::Light);
-            for (const int percent : {125, 150, 200}) { // R-APP-026 C2: in the smallest window
-                setInterfaceScale(percent);
-                if (const auto large = openScreen(screen.id, state); large.window)
-                    pictureOf(large, {1280, 800}).save(pictures.filePath(name + u" at %1 %.png"_s.arg(percent)));
-            }
-            setInterfaceScale(100);
-            if (const auto smaller = openScreen(screen.id, state); qobject_cast<StartWindow *>(smaller.window.get())) {
-                pictureOf(smaller, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
-            }
-            if (setup && setup->morePictures)
-                setup->morePictures(state, name, pictures);
-            for (const auto &other : state.isEmpty() && setup ? setup->pictureStates : QStringList()) { // in which no clause of its own has a control
-                const auto path = [&](const QString &what) { return pictures.filePath(screen.id + u' ' + other + what + u".png"_s); };
-                for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
-                    useTheme(theme);
-                    if (!pictureOf(openScreen(screen.id, other)).save(path(theme == Theme::Light ? u""_s : theme == Theme::Dark ? u" dark"_s : u" high contrast"_s)))
-                        all.failures << screen.id + u' ' + other + u": no picture could be taken"_s;
-                }
-                useTheme(Theme::Light);
-                setInterfaceScale(200);
-                pictureOf(openScreen(screen.id, other), {1280, 800}).save(path(u" at 200 %"_s));
-                setInterfaceScale(100);
-            }
-        }
+    const auto screenOf = [this](const QString &wanted) {
+        return std::find_if(m_screens.cbegin(), m_screens.cend(), [&](const Screen &one) { return one.id == wanted; });
+    };
+    const auto &screen = *screenOf(id);
+    const auto *setup = setupOf(id);
+    const auto name = state.isEmpty() ? id : id + u' ' + state;
+    // Without graphics the view shows a message instead of its controls.
+    if (const auto missing = needsGraphics(id) ? missingGraphics() : QString(); !missing.isEmpty()) {
+        QVERIFY2(!graphicsRequired(), qPrintable(missing));
+        m_report << name + u" not checked, because it shows the model: "_s + missing;
+        QSKIP(qPrintable(missing));
     }
-    const auto text = all.report.join(u'\n') + u'\n';
-    QFile report(pictures.filePath(u"report.txt"_s));
+    Findings all;
+    const auto opened = openScreen(screen.id, state);
+    QVERIFY2(opened.window, qPrintable(name + u": no file in screens/ registers how to open it"_s));
+    const auto image = pictureOf(opened);
+    if (image.isNull() || !image.save(pictures.filePath(name + u".png"_s)))
+        all.failures << name + u": no picture could be taken"_s;
+    const auto findings = checkScreen(screen, *opened.window, state);
+    all.failures << findings.failures;
+    all.report << findings.report;
+    for (const auto *part : opened.window->findChildren<QObject *>()) {
+        const auto match = partName.match(part->objectName());
+        if (match.hasMatch() && screenOf(match.captured(1)) == m_screens.cend())
+            all.failures << part->objectName() + u" has a control, but its screen is not in built.json"_s;
+    }
+    useTheme(Theme::Dark); // only to be looked at
+    if (const auto dark = openScreen(screen.id, state); dark.window)
+        pictureOf(dark).save(pictures.filePath(name + u" dark.png"_s));
+    useTheme(Theme::HighContrast);
+    if (const auto contrasting = openScreen(screen.id, state); contrasting.window)
+        pictureOf(contrasting).save(pictures.filePath(name + u" high contrast.png"_s));
+    useTheme(Theme::Light);
+    for (const int percent : {125, 150, 200}) { // R-APP-026 C2: in the smallest window
+        setInterfaceScale(percent);
+        if (const auto large = openScreen(screen.id, state); large.window)
+            pictureOf(large, {1280, 800}).save(pictures.filePath(name + u" at %1 %.png"_s.arg(percent)));
+    }
+    setInterfaceScale(100);
+    if (const auto smaller = openScreen(screen.id, state); qobject_cast<StartWindow *>(smaller.window.get()))
+        pictureOf(smaller, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
+    if (setup && setup->morePictures)
+        setup->morePictures(state, name, pictures);
+    for (const auto &other : state.isEmpty() && setup ? setup->pictureStates : QStringList()) { // in which no clause of its own has a control
+        const auto path = [&](const QString &what) { return pictures.filePath(screen.id + u' ' + other + what + u".png"_s); };
+        for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
+            useTheme(theme);
+            if (!pictureOf(openScreen(screen.id, other)).save(path(theme == Theme::Light ? u""_s : theme == Theme::Dark ? u" dark"_s : u" high contrast"_s)))
+                all.failures << screen.id + u' ' + other + u": no picture could be taken"_s;
+        }
+        useTheme(Theme::Light);
+        setInterfaceScale(200);
+        pictureOf(openScreen(screen.id, other), {1280, 800}).save(path(u" at 200 %"_s));
+        setInterfaceScale(100);
+    }
+    m_report << all.report;
+    QVERIFY2(all.failures.isEmpty(), qPrintable(all.failures.join(u'\n')));
+}
+
+void ScreensTest::cleanupTestCase() {
+    if (m_report.isEmpty())
+        return;
+    const auto text = m_report.join(u'\n') + u'\n';
+    const Shard shard;
+    QFile report(QDir(QStringLiteral(HACKCAD_PICTURES)).filePath(shard.isPart() ? u"report "_s + shard.name() + u".txt"_s : u"report.txt"_s));
     QVERIFY(report.open(QIODevice::WriteOnly));
     report.write(text.toUtf8());
     qInfo().noquote() << text;
-    QVERIFY2(all.failures.isEmpty(), qPrintable(all.failures.join(u'\n')));
 }
 
 // A file of screens/ that registers a screen no longer in built.json, or one screen twice, is a mistake that nothing else would show.

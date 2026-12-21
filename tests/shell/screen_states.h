@@ -71,6 +71,9 @@ const std::vector<ScreenSetup> &registeredScreens();
 /** The registration of a screen, or nothing when no file registers it. */
 const ScreenSetup *setupOf(const QString &screen);
 
+/** Whether a screen shows the model, so that the computer has to have a graphics device for it. */
+bool needsGraphics(const QString &screen);
+
 /** Opens a screen in a state that built.json names, or in that of its mockup. Without a window when no file registers the screen or the state. */
 Opened openScreen(const QString &screen, const QString &state);
 

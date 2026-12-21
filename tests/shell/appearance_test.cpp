@@ -6,6 +6,7 @@
 #include "screen_check.h"
 #include "screen_states.h"
 #include "settings_dialog.h"
+#include "shard.h"
 #include "short_label.h"
 #include "start_window.h"
 #include "theme.h"
@@ -271,9 +272,13 @@ void AppearanceTest::everyScreen_data() {
     QTest::addColumn<QString>("screen");
     QTest::addColumn<QString>("state");
     QStringList mistakes;
+    Shard shard;
     for (const auto &screen : readScreens(QStringLiteral(HACKCAD_SCREENS), mistakes))
         for (const auto &state : screen.states())
-            QTest::newRow(qPrintable(screen.id + u' ' + state)) << screen.id << state;
+            if (shard.takes(needsGraphics(screen.id)))
+                QTest::newRow(qPrintable(screen.id + u' ' + state)) << screen.id << state;
+    if (shard.takesNone())
+        QTest::newRow(Shard::NOT_HERE) << QString() << QString();
     QCOMPARE(mistakes, QStringList());
 }
 
@@ -281,7 +286,9 @@ void AppearanceTest::everyScreen_data() {
 void AppearanceTest::everyScreen() {
     QFETCH(const QString, screen);
     QFETCH(const QString, state);
-    if (const auto missing = missingGraphics(); !missing.isEmpty() && setupOf(screen) && setupOf(screen)->needsGraphics) {
+    if (screen.isEmpty())
+        QSKIP(Shard::NOT_HERE);
+    if (const auto missing = needsGraphics(screen) ? missingGraphics() : QString(); !missing.isEmpty()) {
         QVERIFY2(!graphicsRequired(), qPrintable(missing));
         QSKIP(qPrintable(missing));
     }

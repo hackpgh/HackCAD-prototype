@@ -48,6 +48,11 @@ const ScreenSetup *setupOf(const QString &screen) {
     return found == all.end() ? nullptr : &*found;
 }
 
+bool needsGraphics(const QString &screen) {
+    const auto *setup = setupOf(screen);
+    return setup && setup->needsGraphics;
+}
+
 bool addParameter(Project &project, const QByteArray &name, const QByteArray &formula) {
     return runCommand(project, "add_parameter", R"({"name":")" + name + R"(","formula":")" + formula + R"(","kind":"length"})");
 }

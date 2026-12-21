@@ -5,6 +5,7 @@
 #include "graphics.h"
 #include "interface_scale.h"
 #include "screen_states.h"
+#include "shard.h"
 #include "theme.h"
 #include "waiting.h"
 
@@ -140,15 +141,21 @@ private slots:
 void IdleTest::everyScreen_data() {
     QTest::addColumn<QString>("screen");
     QTest::addColumn<QString>("state");
-    for (const auto &setup : registeredScreens())
+    Shard shard;
+    for (const auto &setup : registeredScreens()) // in one order in every run of this program
         for (const auto &state : QStringList{QString()} + setup.states)
-            QTest::newRow(qPrintable(setup.id + u' ' + state)) << setup.id << state;
+            if (shard.takes(setup.needsGraphics))
+                QTest::newRow(qPrintable(setup.id + u' ' + state)) << setup.id << state;
+    if (shard.takesNone())
+        QTest::newRow(Shard::NOT_HERE) << QString() << QString();
 }
 
 void IdleTest::everyScreen() {
     QFETCH(const QString, screen);
     QFETCH(const QString, state);
-    if (const auto missing = missingGraphics(); !missing.isEmpty() && setupOf(screen)->needsGraphics) {
+    if (screen.isEmpty())
+        QSKIP(Shard::NOT_HERE);
+    if (const auto missing = needsGraphics(screen) ? missingGraphics() : QString(); !missing.isEmpty()) {
         QVERIFY2(!graphicsRequired(), qPrintable(missing));
         QSKIP(qPrintable(missing));
     }

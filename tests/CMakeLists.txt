@@ -56,6 +56,7 @@ foreach(benchmark sketch rebuild preview)
     target_link_libraries(${benchmark}_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
     hackcad_program_options(${benchmark}_benchmark)
     gtest_discover_tests(${benchmark}_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
+    hackcad_note_test_program(${benchmark}_benchmark)
 endforeach()
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
@@ -444,7 +445,7 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_grid_test)
     add_test(NAME shell.viewport_grid_test_at_200_percent COMMAND viewport_grid_test onTheGroundBehindTheBoard stepsThatStayApart)
     hackcad_set_shell_environment(shell.viewport_grid_test_at_200_percent "QT_SCALE_FACTOR=2")
-    # The same in a real window. Not together with others, because it measures times and shares the display.
+    # The same in a real window.
     add_executable(viewport_window_test shell/graphics.h shell/viewport_window_test.cpp)
     target_link_libraries(viewport_window_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_window_test)
@@ -458,23 +459,6 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
     add_test(NAME shell.viewport_label_test_in_window COMMAND viewport_label_test)
     hackcad_set_shell_environment(shell.viewport_label_test_in_window "QT_QPA_PLATFORM=${platform}")
-    set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test shell.viewport_step_framing_test
-        shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
-        shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_typing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
-        shell.viewport_rule_hover_test shell.viewport_rule_hover_test_at_200_percent
-        shell.viewport_sketch_axes_test shell.viewport_sketch_axes_test_at_200_percent
-        shell.viewport_sketch_rulers_test shell.viewport_sketch_rulers_test_at_200_percent
-        shell.viewport_sketch_origin_test shell.viewport_sketch_origin_test_at_200_percent
-        shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_polygon_test shell.viewport_family_test
-        shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
-        shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent shell.viewport_grid_test shell.viewport_grid_test_at_200_percent
-        shell.viewport_repair_test shell.viewport_repair_test_at_200_percent shell.viewport_extrude_test
-        shell.viewport_extrude_test_at_200_percent shell.viewport_ghost_test shell.viewport_ghost_test_at_200_percent shell.viewport_import_test shell.viewport_import_test_at_200_percent shell.viewport_fillet_test shell.viewport_fillet_test_at_200_percent shell.viewport_hole_test shell.viewport_hole_test_at_200_percent shell.viewport_shell_test shell.viewport_shell_test_at_200_percent shell.viewport_edge_profile_test shell.viewport_edge_profile_test_at_200_percent shell.viewport_split_test shell.viewport_split_test_at_200_percent shell.viewport_fit_test shell.viewport_fit_test_at_200_percent shell.viewport_pattern_test shell.viewport_pattern_test_at_200_percent shell.viewport_condition_test shell.viewport_condition_test_at_200_percent shell.viewport_measure_test shell.viewport_measure_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent shell.viewport_step_edit_test shell.viewport_step_edit_test_at_200_percent shell.viewport_used_by_test shell.viewport_used_by_test_at_200_percent
-        shell.viewport_final_result_test shell.viewport_final_result_test_at_200_percent
-        shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_sketch_place_test
-        shell.viewport_sketch_place_test_at_200_percent shell.model_tree_rename_test shell.viewport_marks_zoom_test shell.viewport_marks_zoom_test_at_200_percent
-        shell.viewport_window_test shell.viewport_label_test shell.viewport_label_test_at_200_percent shell.viewport_label_test_in_window PROPERTIES
-        RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : (Viewport[A-Za-z]*|ModelTreeRenameTest)::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
     # Skipped only where there is no openssl program (Git for Windows brings one); a server that does not start where
     # the tools are fails them.
@@ -496,57 +480,57 @@ hackcad_add_shell_test(focus_order_test)
         shell/screen_states.h ${screen_files})
     target_include_directories(hackcad_screens PUBLIC shell PRIVATE "${PROJECT_SOURCE_DIR}/src") # broken_project.h changes a file
     target_link_libraries(hackcad_screens PUBLIC hackcad_shell hackcad_warnings Qt6::Test PRIVATE hackcad_core)
-    add_executable(screens_test shell/screens_test.cpp)
+    # These programs are the longest tests there are, and each runs as several (hackcad_add_sharded_test).
+    add_executable(screens_test shell/shard.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
         "HACKCAD_PICTURES=\"${CMAKE_BINARY_DIR}/screens\"")
     target_link_libraries(screens_test PRIVATE hackcad_screens)
-    hackcad_add_shell_test(screens_test)
     # On a screen as large as the smallest one the app is for. The path may not have a colon, so it is one from where the tests run.
     configure_file(shell/screens/smallest_screen.json "${CMAKE_CURRENT_BINARY_DIR}/smallest_screen.json" COPYONLY)
-    hackcad_set_shell_environment(shell.screens_test "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json")
+    set(smallest_screen "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json")
+    # Emptied before the first of them, because a picture of a screen that is gone would look like a new one.
+    add_test(NAME shell.screens_folder COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_BINARY_DIR}/screens")
+    set_tests_properties(shell.screens_folder PROPERTIES LABELS shell FIXTURES_SETUP screens_folder)
+    hackcad_add_sharded_test(shell.screens_test screens_test ROWS everyScreenMatchesItsClauses ENVIRONMENT ${smallest_screen}
+        BEFORE screens_folder)
     # The same screens at every interface scale, live.
-    add_executable(appearance_test shell/graphics.h shell/appearance_test.cpp)
+    add_executable(appearance_test shell/graphics.h shell/shard.h shell/appearance_test.cpp)
     target_compile_definitions(appearance_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\"")
     target_link_libraries(appearance_test PRIVATE hackcad_screens)
-    hackcad_add_shell_test(appearance_test)
-    hackcad_set_shell_environment(shell.appearance_test "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json")
-    add_test(NAME shell.appearance_test_with_wide_letters COMMAND appearance_test everyScreen theSameWhicheverWay
-        noSizeIsLeftFromTheScaleBefore theTopRowFits)
-    hackcad_set_shell_environment(shell.appearance_test_with_wide_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
-        "HACKCAD_TEST_LETTERS=130")
+    hackcad_add_sharded_test(shell.appearance_test appearance_test ROWS everyScreen ENVIRONMENT ${smallest_screen})
+    hackcad_add_sharded_test(shell.appearance_test_with_wide_letters appearance_test ROWS everyScreen
+        OTHERS theSameWhicheverWay noSizeIsLeftFromTheScaleBefore theTopRowFits
+        ENVIRONMENT ${smallest_screen} "HACKCAD_TEST_LETTERS=130")
     # The card over the view holds names that people type, beside the widget of the view; with letters this wide the window around it
     # still fits the smallest screen, as the row of the workspace tabs gives way (#189).
     add_test(NAME shell.repair_card_with_wider_letters COMMAND appearance_test "everyScreen:DLG-MODEL-01 "
         "everyScreen:DLG-MODEL-01 matched by likeness" theTopRowFits)
-    hackcad_set_shell_environment(shell.repair_card_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
-        "HACKCAD_TEST_LETTERS=200")
+    hackcad_set_shell_environment(shell.repair_card_with_wider_letters ${smallest_screen} "HACKCAD_TEST_LETTERS=200")
     # The extrude properties in their narrow panel: the result under the distance wraps beside "To face" and keeps its text, as
     # Linux's wider letters showed (#29). Letters at 130 % on the Mac did not.
     add_test(NAME shell.extrude_panel_with_wider_letters COMMAND appearance_test "everyScreen:SCR-MODEL-05 ")
-    hackcad_set_shell_environment(shell.extrude_panel_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
-        "HACKCAD_TEST_LETTERS=200")
+    hackcad_set_shell_environment(shell.extrude_panel_with_wider_letters ${smallest_screen} "HACKCAD_TEST_LETTERS=200")
     # The Split panel with letters twice as wide (#288): its Make list and the clearance did not shrink, so the panel was wider than
     # its place and lay where it was put, not where the layout of the window put it, by whether the size changed while it was open.
     add_test(NAME shell.split_panel_with_wider_letters COMMAND appearance_test "everyScreen:SCR-MODEL-10 enclosure"
         "everyScreen:SCR-MODEL-10 lip")
-    hackcad_set_shell_environment(shell.split_panel_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
-        "HACKCAD_TEST_LETTERS=200")
+    hackcad_set_shell_environment(shell.split_panel_with_wider_letters ${smallest_screen} "HACKCAD_TEST_LETTERS=200")
     # The conflict card, the parameters panel and the start screen with letters twice as wide, up to 200 % (#219): the button of the
     # other ways wraps its sentence, the tabs of the panel go above the search instead of scrolling, and the tutorial card wraps its
     # lines. The card is checked on its own: the hint bar of the sketch around it (SCR-SKETCH-01) is made to fit such letters apart.
     add_test(NAME shell.three_screens_with_wider_letters COMMAND appearance_test theConflictCardSaysAll "everyScreen:SCR-PARAM-01 "
         "everyScreen:SCR-PARAM-01 uses" "everyScreen:SCR-SHELL-01 " theSameWhicheverWay:SCR-SHELL-01)
-    hackcad_set_shell_environment(shell.three_screens_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
-        "HACKCAD_TEST_LETTERS=200")
+    hackcad_set_shell_environment(shell.three_screens_with_wider_letters ${smallest_screen} "HACKCAD_TEST_LETTERS=200")
     # Wider still, so that the workspace tabs shorten their names too.
     add_test(NAME shell.top_row_with_widest_letters COMMAND appearance_test theTopRowFits)
-    hackcad_set_shell_environment(shell.top_row_with_widest_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
-        "HACKCAD_TEST_LETTERS=300")
+    hackcad_set_shell_environment(shell.top_row_with_widest_letters ${smallest_screen} "HACKCAD_TEST_LETTERS=300")
+    set_tests_properties(shell.repair_card_with_wider_letters shell.extrude_panel_with_wider_letters shell.split_panel_with_wider_letters
+        shell.three_screens_with_wider_letters shell.top_row_with_widest_letters PROPERTIES RESOURCE_LOCK graphics)
 
     # A window that nobody touches rests, on the same screens (#303).
-    add_executable(idle_test shell/graphics.h shell/waiting.h shell/idle_test.cpp)
+    add_executable(idle_test shell/graphics.h shell/shard.h shell/waiting.h shell/idle_test.cpp)
     target_link_libraries(idle_test PRIVATE hackcad_screens)
-    hackcad_add_shell_test(idle_test)
+    hackcad_add_sharded_test(shell.idle_test idle_test ROWS everyScreen)
 
     add_subdirectory(acceptance)
 endif()
@@ -554,9 +538,11 @@ endif()
 # --- build: the build description itself, checked on the desktop. The smoke builds for iPadOS and WebAssembly
 # (R-APP-908) run the core tests alone.
 if(CMAKE_CROSSCOMPILING)
+    hackcad_isolate_tests()
     return()
 endif()
 find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+
 
 # Sources that must not compile, or must, with exactly what shell code gets to see.
 foreach(probe IN ITEMS private_header kernel_header public_header)
@@ -601,6 +587,11 @@ hackcad_add_build_test(build.kernel_boundary buildsystem/test_kernel_boundary.py
     "CORE_TESTS=$<TARGET_FILE:core_tests>")
 set_tests_properties(build.kernel_boundary PROPERTIES RUN_SERIAL ON) # it builds in this same folder
 hackcad_add_build_test(build.labels buildsystem/test_labels.py ${tools})
+hackcad_add_build_test(build.isolation buildsystem/test_isolation.py ${tools})
+hackcad_add_build_test(build.run_tests buildsystem/test_run_tests.py)
+if(HACKCAD_BUILD_SHELL)
+    hackcad_add_build_test(build.shards buildsystem/test_shards.py ${tools})
+endif()
 set(fixture "GTEST_DIR=${GTest_DIR}" "CXX_COMPILER=${CMAKE_CXX_COMPILER}" "GENERATOR=${CMAKE_GENERATOR}"
     "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}")
 hackcad_add_build_test(build.failing_test_fails buildsystem/test_failing_test.py ${tools} ${fixture})
@@ -646,3 +637,5 @@ set_tests_properties(dependency_record PROPERTIES LABELS build)
 add_test(NAME screen_clauses
     COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/screen_clauses.py" --check)
 set_tests_properties(screen_clauses PROPERTIES LABELS build SKIP_RETURN_CODE 77)
+
+hackcad_isolate_tests()
