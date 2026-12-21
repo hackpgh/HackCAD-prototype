@@ -2,12 +2,14 @@
 // that needs one says so, and HackCAD goes on (A-KERN-1 K2, #306). What could crash runs in crash_child.
 #include "core/bodies.h"
 #include "core/eval/key.h"
+#include "core/features/pattern_commands.h"
 #include "core/files.h"
 #include "core/kernel/history.h"
 #include "core/kernel/motion.h"
 #include "core/kernel/step.h"
 #include "core/kernel/thread.h"
 #include "core/model.h"
+#include "core/commands.h"
 
 #include <chrono>
 #include <cmath>
@@ -254,4 +256,52 @@ TEST(kept_shape, no_damage_ends_the_program) {
         const auto ended = child(folder, {"damaged", folder.path("shape"), "1", "150"});
         EXPECT_EQ(ended.how, "well") << name << " after " << (ended.lines.empty() ? "nothing" : ended.lines.back());
     }
+}
+
+// R-FEAT-019 C8: a shape that cannot be read back is not kept; the reason is given.
+TEST(kept_shape, a_shape_that_cannot_be_read_back_is_refused) {
+    const eval::Solid solid{.shape = plate()};
+    const core::pattern_commands::ShapeReader bad = [](const std::string &) {
+        return Result<Shape>(Failure{.error = Error::bad_input, .reason = "unreadable on purpose"});
+    };
+    const auto refused = core::pattern_commands::keep_shape(solid, bad);
+    const auto *refusal = std::get_if<core::Refusal>(&refused);
+    ASSERT_NE(refusal, nullptr);
+    EXPECT_EQ(refusal->reason, "The mirror's shape cannot be kept: unreadable on purpose");
+    EXPECT_NE(refusal->reason.find("cannot be kept"), std::string::npos);
+    const auto kept = core::pattern_commands::keep_shape(solid);
+    ASSERT_TRUE(std::holds_alternative<core::pattern_commands::KeptShape>(kept));
+    EXPECT_EQ(std::get<core::pattern_commands::KeptShape>(kept).text, text_of(solid.shape));
+}
+
+// R-FEAT-019 C8: a refusal changes nothing in the project.
+TEST(kept_shape, unlinking_what_cannot_be_unlinked_is_refused_without_a_change) {
+    Work work;
+    work.good(commands::extrude("part-1", 100, 30, 5));
+    ++work.extrudes;
+    const auto mirror = [&](const std::string &args) {
+        work.good(commands::make("add_mirror", args));
+    };
+    mirror(R"({"part":"part-1","items":"steps","steps":["extrude-1"],"plane":{"plane":"right","offset":50}})");
+    const auto steps = work.model().parts.at(0)->features.back()->id;
+    const auto unlink = [&](const std::string &id) {
+        const auto before = core::write(work.model());
+        const auto reason = work.run(commands::make("edit_mirror", R"({"feature":")" + id + R"(","keepLinked":false})"));
+        EXPECT_EQ(core::write(work.model()), before) << "no change";
+        return reason;
+    };
+    EXPECT_EQ(unlink(steps), "Only a mirror of a whole body can be unlinked.");
+
+    Work other;
+    other.good(commands::extrude("part-1", 40, 30, 5));
+    other.good(commands::make("add_mirror", R"({"part":"part-1","body":"extrude-1","plane":{"plane":"right","offset":50}})"));
+    auto broken = other.model();
+    set(broken, "mirror-1", "body", "nothing-1"); // a mirror of a body that is not there
+    core::Document document{broken, core::builtin_commands()};
+    const auto before = core::write(*document.snapshot());
+    const auto done = document.execute(commands::make("edit_mirror", R"({"feature":"mirror-1","keepLinked":false})"));
+    const auto *again = std::get_if<core::Refusal>(&done);
+    ASSERT_NE(again, nullptr);
+    EXPECT_EQ(again->reason.rfind("The mirror has no shape to keep: ", 0), 0u) << again->reason;
+    EXPECT_EQ(core::write(*document.snapshot()), before) << "no change";
 }

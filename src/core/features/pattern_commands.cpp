@@ -90,20 +90,11 @@ std::variant<json::Value, Refusal> with_link(const Model &before, const json::Va
     const auto made = core::solid(before, id);
     if (!made || !*made)
         return Refusal{"The mirror has no shape to keep: " + (made ? made->failure().reason : std::string("it is not built."))};
-    const auto text = kernel::shape_text((**made)->shape);
-    if (!text)
-        return Refusal{"The mirror's shape cannot be kept: " + text.failure().reason};
-    if (const auto back = kernel::shape_from_text(*text); !back) // or the copy would be lost with its link
-        return Refusal{"The mirror's shape cannot be kept: " + back.failure().reason};
-    json::Array faces;
-    for (const auto &names : (**made)->faces) {
-        json::Array one;
-        for (const auto &name : names)
-            one.push_back(json::Value{name});
-        faces.push_back(json::Value{std::move(one)});
-    }
-    settings["frozen"] = json::Value{*text};
-    settings["frozenFaces"] = json::Value{std::move(faces)};
+    const auto kept = keep_shape(***made);
+    if (const auto *refusal = std::get_if<Refusal>(&kept))
+        return *refusal;
+    settings["frozen"] = json::Value{std::get<KeptShape>(kept).text};
+    settings["frozenFaces"] = json::Value{std::get<KeptShape>(kept).faces};
     return json::Value{std::move(settings)};
 }
 
@@ -137,6 +128,22 @@ json::Value read_idler_offer(const Session &session, const json::Value &args) {
 }
 
 } // namespace
+
+std::variant<KeptShape, Refusal> keep_shape(const eval::Solid &solid, const ShapeReader &read_back) {
+    const auto text = kernel::shape_text(solid.shape);
+    if (!text)
+        return Refusal{"The mirror's shape cannot be kept: " + text.failure().reason};
+    if (const auto back = read_back(*text); !back) // or the copy would be lost with its link
+        return Refusal{"The mirror's shape cannot be kept: " + back.failure().reason};
+    json::Array faces;
+    for (const auto &names : solid.faces) {
+        json::Array one;
+        for (const auto &name : names)
+            one.push_back(json::Value{name});
+        faces.push_back(json::Value{std::move(one)});
+    }
+    return KeptShape{*text, std::move(faces)};
+}
 
 std::vector<Command> commands() {
     return {{"add_pattern", &add_pattern, nullptr},       {"edit_pattern", &edit_pattern, nullptr},
