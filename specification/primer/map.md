@@ -386,7 +386,7 @@ R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands 
 R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
 R-SKT-052 | requirements | active | 0.19.3 r1 | REQ.SKT | A polygon keeps its number of sides and width
 R-SKT-053 | requirements | active | 0.18.0 r0 | REQ.SKT | The value fields show that they take typing
-R-SKT-054 | requirements | active | 0.20.0 r0 | REQ.SKT | Axes stay visible while a sketch is open
+R-SKT-054 | requirements | active | 0.20.2 r1 | REQ.SKT | Axes stay visible while a sketch is open
 R-SKT-055 | requirements | active | 0.20.0 r0 | REQ.SKT | Rulers along the edges of the sketch view
 R-SKT-056 | requirements | active | 0.20.0 r0 | REQ.SKT | A sketch has an origin that the member can set
 R-TYPE-001 | requirements | active | 0.19.12 r3 | REQ.TYPE | The four built-in project types

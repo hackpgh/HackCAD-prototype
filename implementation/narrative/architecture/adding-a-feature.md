@@ -128,7 +128,7 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
    (`SketchPart::showBodies()`).
    What is shown *in addition*, and has no body, does not go through `scene()`: a selected sketch (#229) is drawn by a `ViewLayer`
    (`SketchInPlace`, rank `SketchInPlace`) that adds `render::Layer`s and `render::Label`s to the picture in `draw()`. Such a layer
-   counts its layers against `render::LAYERS` (24 in all) and draws no more than fit. An item of the selection that is not a body
+   counts its layers against `render::LAYERS` (32 in all) and draws no more than fit. An item of the selection that is not a body
    (a sketch is `Kind::body` with the sketch's ID) must be kept by `Viewport`'s `bodiesChanged` handler, which otherwise drops what
    the new scene does not hold (`isSketch()` there). The model tree and the Sketches tab mark the one selection in both lists
    (`ModelTree::showSelection()`).

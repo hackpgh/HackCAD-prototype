@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (29)
+## Changes pending (32)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -22,6 +22,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.19.8 | 2026-12-19 | #263 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
 | R-HIST-014 | List the steps built on an open sketch | 0.14.11 | 0.17.2 | 2026-12-18 | #34 |
+| R-PRT-001 | Printer profiles and the two that ship | 0.2.0 | 0.20.1 | 2026-12-20 | #48 |
+| R-PRT-002 | Printer clearances by name | 0.2.0 | 0.20.1 | 2026-12-20 | #48 |
+| R-PRT-003 | Bed check | 0.2.0 | 0.20.1 | 2026-12-20 | #48 |
 | R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.14.7 | 2026-12-18 | #239 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-034 | Corner groups: one value for many corners | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
@@ -85,7 +88,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (241)
+## Not started (240)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -273,9 +276,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-014 | A table of variants | — | 0.2.0 |  |  |
 | R-PRM-015 | See a variant, or all of them | — | 0.2.0 |  |  |
 | R-PRM-016 | Export every variant with names built from its values | — | 0.2.0 |  |  |
-| R-PRT-001 | Printer profiles and the two that ship | — | 0.2.0 |  |  |
-| R-PRT-002 | Printer clearances by name | — | 0.2.0 |  |  |
-| R-PRT-003 | Bed check | — | 0.2.0 |  |  |
 | R-PRT-004 | Filament slot per body and face | — | 0.2.0 |  |  |
 | R-PRT-005 | Filament list with grams | — | 0.2.0 |  |  |
 | R-PRT-006 | Orientation candidates side by side | — | 0.2.0 |  |  |
@@ -289,6 +289,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
+| R-SKT-055 | Rulers along the edges of the sketch view | — | 0.20.0 |  |  |
+| R-SKT-056 | A sketch has an origin that the member can set | — | 0.20.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
@@ -331,7 +333,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (86)
+## Implemented (87)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -408,6 +410,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-050 | A hovered rule stands out from the rest of the sketch | 0.13.0 | 0.13.0 | 2026-12-18 | #241 |
 | R-SKT-051 | Sketch on an origin plane without selecting one first | 0.13.0 | 0.13.0 | 2026-12-18 | #244 |
 | R-SKT-053 | The value fields show that they take typing | 0.18.0 | 0.18.0 | 2026-12-19 | #266 |
+| R-SKT-054 | Axes stay visible while a sketch is open | 0.20.2 | 0.20.2 | 2026-12-21 | #298 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |

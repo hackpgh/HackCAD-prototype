@@ -5,7 +5,7 @@ title: Sketches on planes and faces
 # Sketches on planes and faces
 
 How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
-R-SKT-005, R-SKT-006, R-SKT-007 and R-SKT-051, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
+R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051 and R-SKT-054, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a sketch
 
@@ -37,6 +37,7 @@ flowchart TD
 | `src/shell/sketch_helpers.h` | `SketchHelpers`: all that the mode keeps in the view, and [the rule](#who-deletes-what) for what joins it |
 | `src/shell/sketch_tool.h` | `SketchTool`: what every [family of tools](#families-of-tools) offers to the mode |
 | `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
+| `src/shell/sketch_axes.h` | `axesOf()` and `SketchAxes`: [the axes](#the-axes) of an open sketch |
 | `src/shell/sketch_bar.h` | The toolbar of the sketch with Finish sketch, and the banner of a lost face |
 | `src/shell/sketch_offer.h` | The pop-over with the offers |
 
@@ -161,6 +162,26 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
 
+### The axes
+
+While a sketch is open its zero lines are in the view (SCR-SKETCH-01.E19, R-SKT-054). `axesOf(plane)` says which: the sketch's own x and y through its
+origin, then each X, Y or Z line of the project's origin that lies in the plane and on neither of them. An own axis on a line of the project's origin has that
+line's `colour`; any other x is red and y green.
+
+| Plane | x | y |
+|---|---|---|
+| Top | X, red | Y, green |
+| Front | X, red | Z, blue |
+| Right | Y, green | Z, blue |
+| A face beside the origin | red | green |
+
+`SketchAxes::draw()` adds at most one layer per colour, 1.5 wide at 70 %, called by `SketchCanvas::draw()` after the region fills and before the origin mark
+and the shapes. The lines have no end: `render::part_in_view()` cuts each to a little more than the camera sees, and they are made again when the camera, the
+size of the view or the plane changes. A line that the view cannot show is left out. They are helpers only: nothing snaps to them and no click finds them.
+
+`SketchAxis::colour` is an index into `ViewColours::axes` and stands for the letter too, so what names the axes elsewhere asks `axesOf()` rather than
+looking at the plane again. A plane with another origin gives the axes through that point, and the project's own lines beside them.
+
 ### Families of tools
 
 The tools of an open sketch come in five families: `SketchEdits` (Offset, Trim, Fillet, Mirror), `SketchTools` (the shapes), `SketchDimension`, `SketchProject` and `SketchFromPart` (Project ▸ From part).
@@ -214,8 +235,9 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 |---|---|
 | `attachment.*` in `tests/core/attach_test.cpp` | Origin, normal and axes; other parts; names; following, losing and finding a face; saving; refusals (R-SKT-005, R-SKT-006) |
 | `sketch_offers.*`, `sketch_views.*` | Narrow, turned away and curved faces, the order of the offers (R-SKT-007) |
-| `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane |
+| `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane, and the part of an endless line in the view |
 | `viewport_bodies_test` | R-SKT-048 TC-1 to TC-5: the bodies switch, its place, look and tooltips by pointer and Tab, the view without bodies, the model rebuilt behind it, Project and From part, and the choice of two members; TC-1 and TC-2 a second time at 200 % as `shell.viewport_bodies_test_at_200_percent`. Needs a graphics device, no display |
+| `viewport_sketch_axes_test` | R-SKT-054 TC-1 to TC-3: the axes on the three planes and a face, their colour, width, order and ends, at 100 and 200 %, bodies shown and hidden, Project and From part, no planes; `axesOf()` alone; turned, near and far views; the picture in every theme. Again at 200 % of the screen as `shell.viewport_sketch_axes_test_at_200_percent`. Needs a graphics device, no display |
 | `viewport_sketch_test` | Picking, the pop-over, the banner, a tilted view, held tools, the lists, undo, all in the window. Needs a graphics device, no display |
 | `closing_test` | The view, the sketch mode and the window deleted in either order, in the middle of something; no helper left over, with a key and a mouse event to each; a call that still waits in the queue. Best run with the address sanitizer |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 empty, with shapes and with a lost face, DLG-SKETCH-01 flat and curved, at every [scale](window.md#interface-scale) and in every theme |

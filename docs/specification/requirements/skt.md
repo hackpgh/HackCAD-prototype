@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.20.0
+spec_version: 0.20.2
 status: draft
-updated: 2026-12-20
+updated: 2026-12-21
 page_id: REQ.SKT
 ---
 
@@ -1175,7 +1175,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 **Requires:** R-SKT-015
 
-**Requirement.** While a sketch is open the axes stay in the view. The sketch's own x and y run through its origin across the whole view; where the X, Y or Z line of the project's origin lies in the sketch's plane it is drawn too, in its own colour: X red, Y green, Z blue. On the Top plane the sketch's axes are the X and Y lines, on the Front plane X and Z, on the Right plane Y and Z. A line that crosses the plane is only the origin mark. The grey reference planes, the rectangle of a selected sketch and the ground grid stay out of an open sketch.
+**Requirement.** While a sketch is open the axes stay in the view. The sketch's own x and y run through its origin across the whole view; where the X, Y or Z line of the project's origin lies in the sketch's plane it is drawn too, in its own colour: X red, Y green, Z blue. On the Top plane the sketch's axes are the X and Y lines, on the Front plane X and Z, on the Right plane Y and Z. A line that crosses the plane is only the origin mark. The grey reference planes, the rectangle of a selected sketch and the ground grid stay out of an open sketch, also in a project without bodies. Only while the member picks a new place for the open sketch do the planes come back, because they can be clicked.
 
 **Rationale.** An earlier request hid the grey reference planes while sketching (SRC-43); the axes went with them, because only the ground grid of R-VIEW-016, which is for the 3D view without a sketch, drew the X and Y lines, and the sketch drew nothing but a small cross. The axes are what tells a maker where zero is, so they stay.
 
@@ -1225,7 +1225,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
-| 0.20.0 | 2026-12-20 | New R-SKT-054: Axes stay visible while a sketch is open; New R-SKT-055: Rulers along the edges of the sketch view; New R-SKT-056: A sketch has an origin that the member can set |
+| 0.20.2 | 2026-12-21 | as built (#298): the origin planes come back while a new place is asked for the open sketch, because they are what can be clicked (C4, TC-3) |
+| 0.20.0 | 2026-12-20 | New R-SKT-055: Rulers along the edges of the sketch view; New R-SKT-056: A sketch has an origin that the member can set |
 | 0.19.7 | 2026-12-19 | as built (#277): a step after the sketch that fails neither moves the sketch to the origin nor marks it face lost, when the face is found, settled or the project opened |
 | 0.19.6 | 2026-12-19 | as built (#276): the sketch plane is found on its face as the body stood before the sketch, in the place shown and in every feature built from it; a later feature on that face moves neither |
 | 0.19.3 | 2026-12-19 | as built (#265): TC-2 has a length on the seventh side, as two horizontal rules on sides 1 and 7 of an octagon fight; the prose says where the record is kept, what Width reads, and that rounded corners block a new count |
@@ -1264,6 +1265,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.0 | 2026-12-20 | New R-SKT-055: Rulers along the edges of the sketch view; New R-SKT-056: A sketch has an origin that the member can set |
 | 0.19.7 | 2026-12-19 | as built (#277): a step after the sketch that fails neither moves the sketch to the origin nor marks it face lost, when the face is found, settled or the project opened |
 | 0.19.6 | 2026-12-19 | as built (#276): the sketch plane is found on its face as the body stood before the sketch, in the place shown and in every feature built from it; a later feature on that face moves neither |
 | 0.19.3 | 2026-12-19 | as built (#265): TC-2 has a length on the seventh side, as two horizontal rules on sides 1 and 7 of an octagon fight; the prose says where the record is kept, what Width reads, and that rounded corners block a new count |

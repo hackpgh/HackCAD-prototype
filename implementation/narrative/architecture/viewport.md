@@ -35,7 +35,7 @@ flowchart TD
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
 | `src/render/vec.h` | `Vec2` and `Vec3`: points and directions in millimetres or pixels |
-| `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch and of the ground (`grid_step()`, `grid_span()`, `grid_band()`) |
+| `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch and of the ground (`grid_step()`, `grid_span()`, `grid_band()`); `part_in_view()`: the part of an endless line that the view can show |
 | `src/render/ghosts.h` | `find_ghosts()`: the edges of the top that the model hides from below; `dashes()`: lines cut into dashes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/viewport_input.cpp` (it and `viewport.cpp` take the renderer names from `viewport_names` of `viewport.h`) | The pointer, hover, drag and wheel members of `Viewport` (`startDrag()`, the left, middle and wheel gestures [below](#scrolling-and-dragging)), with the helpers only they use; `viewport.cpp` keeps the rest and `viewport.h` is one header for both |
@@ -81,9 +81,9 @@ its row of buttons, the keys and gestures and the selection by click and box are
 - The picture is smoothed with four samples per pixel. The depth runs from 1 near to 0 far, which keeps far things exact.
 - Lines are as many times thicker as the [interface scale](window.md#interface-scale) says, and the picture still has every pixel of the screen, so they stay sharp.
 - Colours come from `viewColours()` in `theme.h`. Tests measure their contrast (UXR-SHELL-002.C3).
-- A project without bodies shows the three origin planes, 100 mm wide, in grey. While [Sketch](sketches.md) asks for a place they are shown in every project, reaching 10 % of the model beyond it on every side (`View::plane_half` from `render::origin_plane_half()`; `origin_planes(half)` keeps the last mesh), and the one under the pointer or a plane button lights up.
+- A project without bodies shows the three origin planes, 100 mm wide, in grey, but not while a sketch is open (`SketchMode::draw()`, R-SKT-054 C4). While [Sketch](sketches.md) asks for a place they are shown in every project, reaching 10 % of the model beyond it on every side (`View::plane_half` from `render::origin_plane_half()`; `origin_planes(half)` keeps the last mesh), and the one under the pointer or a plane button lights up.
 - A `Layer` is a body that is not part of the model, such as the grid and the shapes of an open sketch: not found by `pick()`, with its own colour and width, and on top of
-  everything if it has to be. `drawing.h` makes them. A picture has at most 24 (`render::LAYERS`).
+  everything if it has to be. `drawing.h` makes them. A picture has at most 32 (`render::LAYERS`).
 
 ### Window or picture
 

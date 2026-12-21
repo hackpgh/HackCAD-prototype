@@ -61,7 +61,7 @@ While the pointer rests on a glyph or on a row of the list, that rule is `Sketch
 |---|---|---|
 | The shapes that the rule ties (C1) | `SketchMarks::draw()` | Their outlines in one body, drawn twice: 12 px in the hover edge colour at 35 %, then 4 px at full strength |
 | The points that it ties (C2) | `pointsOf()` in `sketch_marks.cpp` | The points it names, and the ends and corners of the shapes it ties as a whole (not their centres): one line of length 0 each, which the renderer draws round, 12 px in the background colour under 9 px in the hover edge colour, so a 1.5 px ring |
-| The rest of the sketch (C3) | `SketchCanvas::draw(…, dimmed)` from `SketchMode::draw()` | Shapes, handles and region fills at `DIMMED` (35 %) of their opacity, but for shapes in conflict; the grid and the origin stay |
+| The rest of the sketch (C3) | `SketchCanvas::draw(…, dimmed)` from `SketchMode::draw()` | Shapes, handles and region fills at `DIMMED` (35 %) of their opacity, but for shapes in conflict; the grid, the [axes](sketches.md#the-axes) and the origin stay |
 | Glyphs and size labels (C3) | `SketchMarks::giveWay()` | Plain marks get `SketchSign::faded` and are painted at `DIMMED`; lit marks and those of rules that fight (`wrong`) stay. Plain size lines go from 70 % to 70 % × 35 % in `drawSizes()` |
 | Row and glyph together (C4) | `RuleList` rows, `SketchMarks::hover()` | Both set `light()`; the row takes the AlternateBase background and the glyph the lit tone |
 
