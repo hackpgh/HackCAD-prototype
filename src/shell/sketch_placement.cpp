@@ -254,20 +254,25 @@ void SketchPlacement::pick(const Target &target) {
 }
 
 /** Attaches to a face, or offers what there is instead (R-SKT-007). */
-void SketchPlacement::take(const render::Hit &face) {
-    const auto &camera = m_view.camera();
+QJsonObject askAboutFace(const Project &project, const render::Camera &camera, const render::Hit &face, QString &why) {
     const auto viewer = camera.perspective ? camera.eye() - face.point : camera.back();
     const QJsonObject args{{QStringLiteral("body"), QString::fromStdString(face.item.body)},
                            {QStringLiteral("face"), double(face.item.number)},
                            {QStringLiteral("at"), numbers(face.point)},
                            {QStringLiteral("viewer"), numbers(viewer)}};
     QString reason;
-    const auto text = m_project.query(QStringLiteral("sketch_face"), QJsonDocument(args).toJson(), &reason);
+    const auto text = project.query(QStringLiteral("sketch_face"), QJsonDocument(args).toJson(), &reason);
     const auto answer = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
-    if (!answer.contains(QLatin1String("offers"))) {
-        const auto why = text ? answer[QLatin1String("problem")].toString() : reason;
+    if (!answer.contains(QLatin1String("offers")))
+        why = text ? answer[QLatin1String("problem")].toString() : reason;
+    return answer;
+}
+
+void SketchPlacement::take(const render::Hit &face) {
+    QString why;
+    const auto answer = askAboutFace(m_project, m_view.camera(), face, why);
+    if (!answer.contains(QLatin1String("offers")))
         return m_note.say(tr("%1 Click another one or a plane · Esc ends it").arg(why));
-    }
     const auto fit = answer[QLatin1String("fit")].toString();
     QList<SketchOffer> offers;
     for (const auto &one : answer[QLatin1String("offers")].toArray()) {

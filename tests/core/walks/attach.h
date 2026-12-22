@@ -99,6 +99,25 @@ inline Walk attach() {
                     }
         return command;
     });
+    // After step 320 the first sketch is tagged and copied onto the top plane of its part, turned and mirrored, and the copy placed again
+    // (R-SKT-038, R-SKT-039), each once in the place of a command of a type that came before.
+    const auto copied = std::make_shared<int>(0);
+    walk.waiting.emplace_back([copied](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        if (*copied == 3 || step.number <= 320 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
+            return std::nullopt;
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features) {
+                if (feature->type != "sketch" || (*copied == 2) != feature->params.contains("placement"))
+                    continue;
+                if (++*copied == 3)
+                    return commands::make("place_copy", R"({"feature":")" + feature->id + R"(","position":[-2,1],"rotation":1,"mirrored":false})");
+                if (*copied == 1)
+                    return commands::make("tag_sketch", R"({"feature":")" + feature->id + R"(","tags":["walked"]})");
+                return commands::make("copy_sketch", R"({"from":")" + feature->id + R"(","part":")" + part->id +
+                                                         R"(","attachment":{"plane":"top"},"anchor":{"kind":"outline"},"position":[3,4],"rotation":2,"mirrored":true})");
+            }
+        return std::nullopt;
+    });
     return walk;
 }
 

@@ -24,6 +24,12 @@ class SketchNote;
 class ToolRegister;
 
 /**
+ * Asks the core what a sketch can lie on at a clicked point of a face, seen by a camera: the answer of the view `sketch_face`, with its
+ * `fit` and its `offers`; without offers when the face cannot take one, and then `why` says why.
+ */
+QJsonObject askAboutFace(const Project &project, const render::Camera &camera, const render::Hit &face, QString &why);
+
+/**
  * The question what a sketch lies on, FL-SKETCH-01: the tool Sketch, which makes a new sketch on a face or a plane (R-SKT-005,
  * R-SKT-007), and another face for the open sketch, SCR-SKETCH-01.S7. While it asks, it lights what the pointer is on, takes the
  * click and offers a plane through a face that does not fit (DLG-SKETCH-01). SketchMode asks it and is told by placed() and attached().

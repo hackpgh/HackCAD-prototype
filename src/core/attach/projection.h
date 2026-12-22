@@ -67,6 +67,9 @@ void follow_sources(const Model &before, Model &after);
 /** To be called with a project that was just opened: marks the projected edges that do not find their source. */
 void mark_lost_sources(Model &model);
 
+/** Whether the settings of a feature name another one; the source that a copy notes is no use of it (R-SKT-039 C6). */
+bool uses(const Feature &feature, const std::string &other);
+
 /** Whether a feature is made from another one, also through others (R-SKT-026 C8). */
 bool depends_on(const Model &model, const std::string &feature, const std::string &other);
 

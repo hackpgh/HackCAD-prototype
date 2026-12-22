@@ -38,6 +38,9 @@
         { "$ref": "#/$defs/command:add_sweep" },
         { "$ref": "#/$defs/command:arrange_parameters" },
         { "$ref": "#/$defs/command:attach_sketch" },
+        { "$ref": "#/$defs/command:copy_sketch" },
+        { "$ref": "#/$defs/command:place_copy" },
+        { "$ref": "#/$defs/command:tag_sketch" },
         { "$ref": "#/$defs/command:break_link" },
         { "$ref": "#/$defs/command:change_rule" },
         { "$ref": "#/$defs/command:create_part" },
@@ -1101,6 +1104,69 @@
             "attachment": { "$ref": "#/$defs/attachment" }
           }
         }
+      }
+    },
+    "command:copy_sketch": {
+      "description": "A new sketch made from another one, with its geometry, constraints and dimensions, on a face or plane (R-SKT-039). The anchor of the source goes to `position` in the new plane, mirrored left to right first when `mirrored`, then turned anticlockwise by `rotation` quarter turns. Projected geometry becomes ordinary locked geometry; formulas stay. The copy is independent of its source and notes it in `copiedFrom`.",
+      "properties": {
+        "type": { "const": "copy_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["from", "part", "attachment"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "description": "The sketch to copy.", "$ref": "#/$defs/id" },
+            "part": { "description": "The part that gets the copy.", "$ref": "#/$defs/id" },
+            "attachment": { "$ref": "#/$defs/attachment" },
+            "anchor": { "$ref": "#/$defs/sketch_anchor" },
+            "position": { "description": "Where the anchor goes, x and y in mm in the new plane; 0,0 when missing.", "$ref": "#/$defs/coordinates" },
+            "rotation": { "description": "Quarter turns anticlockwise.", "type": "integer", "minimum": 0, "maximum": 3 },
+            "mirrored": { "description": "Mirrored left to right before it is turned.", "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:place_copy": {
+      "description": "Places a copy again on its face (R-SKT-039 C5): another position, rotation or mirroring, each kept as it was when missing; the anchor and the face stay. Refused for a sketch that was not placed as a copy, and when its rules do not allow the turn.",
+      "properties": {
+        "type": { "const": "place_copy" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "position": { "$ref": "#/$defs/coordinates" },
+            "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
+            "mirrored": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:tag_sketch": {
+      "description": "Gives a sketch the tags that the Sketches panel filters by (R-SKT-038 C4); an empty list takes them away.",
+      "properties": {
+        "type": { "const": "tag_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "tags"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "tags": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "sketch_anchor": {
+      "description": "The point of a sketch that a copy is placed by (R-SKT-039 C2): its origin, a point of an entity (`entity` and `spot`, none for a point), the centre of a circle, arc or ellipse, or the centre of the box around its outline. The origin when missing.",
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["origin", "point", "centre", "outline"] },
+        "entity": { "$ref": "#/$defs/id" },
+        "spot": { "enum": ["start", "end", "center"] }
       }
     },
     "command:drag_sketch": {
@@ -2390,7 +2456,38 @@
             "lastConstraint": { "description": "The same of the constraints.", "type": "number", "minimum": 1 },
             "corners": { "$ref": "#/$defs/sketch_corners" },
             "polygons": { "$ref": "#/$defs/sketch_polygons" },
-            "origin": { "description": "The point that the member set as the origin of the sketch, x and y in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" }
+            "origin": { "description": "The point that the member set as the origin of the sketch, x and y in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" },
+            "tags": { "description": "What the Sketches panel filters by (R-SKT-038 C4).", "type": "array", "items": { "type": "string" } },
+            "placement": {
+              "description": "Of a copy (R-SKT-039 C5): the face or plane it was placed on, the anchor with where it was in the source (`at`), where it went, the quarter turns anticlockwise and whether it was mirrored first.",
+              "type": "object",
+              "required": ["face", "anchor", "position", "rotation", "mirrored"],
+              "additionalProperties": false,
+              "properties": {
+                "face": { "$ref": "#/$defs/attachment" },
+                "anchor": {
+                  "type": "object",
+                  "required": ["kind", "at"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": { "enum": ["origin", "point", "centre", "outline"] },
+                    "entity": { "$ref": "#/$defs/id" },
+                    "spot": { "enum": ["start", "end", "center"] },
+                    "at": { "$ref": "#/$defs/coordinates" }
+                  }
+                },
+                "position": { "$ref": "#/$defs/coordinates" },
+                "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
+                "mirrored": { "type": "boolean" }
+              }
+            },
+            "copiedFrom": {
+              "description": "Of a copy, its source as it was then (R-SKT-039 C7); only a note, the copy does not depend on it.",
+              "type": "object",
+              "required": ["sketch", "name"],
+              "additionalProperties": false,
+              "properties": { "sketch": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+            }
           }
         }
       }
@@ -3672,6 +3769,38 @@
         "problem": { "type": "string" },
         "edges": { "$ref": "#/$defs/edge_names" },
         "entities": { "$ref": "#/$defs/sketch_entities" }
+      }
+    },
+    "query:sketches": { "description": "The arguments of the view `sketches` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:sketches": {
+      "description": "What hc_query() gives for `sketches`: every sketch of the project in the order of the parts and their steps, with its part, tags, how many features use it (R-SKT-038 C2) and a key that changes when its shapes do (C5).",
+      "type": "object",
+      "required": ["sketches"],
+      "additionalProperties": false,
+      "properties": {
+        "sketches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "part", "partName", "uses", "key", "tags"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "part": { "$ref": "#/$defs/id" },
+              "partName": { "$ref": "#/$defs/name" },
+              "uses": { "type": "integer", "minimum": 0 },
+              "key": { "type": "string", "minLength": 1 },
+              "tags": { "type": "array", "items": { "type": "string" } },
+              "copiedFrom": {
+                "type": "object",
+                "required": ["sketch", "name"],
+                "additionalProperties": false,
+                "properties": { "sketch": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+              }
+            }
+          }
+        }
       }
     },
     "query:named_features": {

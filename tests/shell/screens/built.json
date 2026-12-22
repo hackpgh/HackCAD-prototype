@@ -934,5 +934,29 @@
     "E5": {
       "state": "part details"
     }
+  },
+  "SCR-SKETCH-06": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "in": "E1",
+      "except": {
+        "Used 3 times": "an example; sketch_shelf_test checks how often each sketch is used",
+        "Used once": "the words for one use; sketch_shelf_test checks how often each sketch is used"
+      }
+    },
+    "E5": {
+      "except": {
+        "Linked copies are not built yet": "the hover text of the grey Use here ▸ Linked"
+      }
+    },
+    "E6": {
+      "state": "placing",
+      "words": [
+        "Rotate 90°",
+        "Mirror",
+        "OK"
+      ]
+    }
   }
 }

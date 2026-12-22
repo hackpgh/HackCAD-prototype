@@ -557,6 +557,11 @@ void mark_lost_sources(Model &model) {
         }
 }
 
+bool uses(const Feature &feature, const std::string &other) {
+    return std::any_of(feature.params.begin(), feature.params.end(),
+                       [&](const auto &one) { return one.first != "copiedFrom" && mentions(one.second, other); });
+}
+
 bool depends_on(const Model &model, const std::string &feature, const std::string &other) {
     std::set<std::string> seen;
     std::vector<std::string> open{feature};
@@ -568,10 +573,9 @@ bool depends_on(const Model &model, const std::string &feature, const std::strin
         const auto found = feature_of(model, id);
         if (!found || !seen.insert(id).second)
             continue;
-        const json::Value settings{found->params};
         for (const auto &part : model.parts)
             for (const auto &one : part->features)
-                if (mentions(settings, one->id))
+                if (uses(*found, one->id))
                     open.push_back(one->id);
     }
     return false;

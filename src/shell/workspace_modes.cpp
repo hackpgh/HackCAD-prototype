@@ -22,6 +22,7 @@
 #include "properties_name.h"
 #include "rebuild_mode.h"
 #include "repair_mode.h"
+#include "sketch_copy_mode.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "step_edit.h"
@@ -33,6 +34,7 @@ void buildModes(const ModeHost &host) {
     auto *sketch = new SketchPart(host);
     new PropertiesName(host, sketch->mode()); // after SketchPart, so that it stays above the Constraints
     new StepEdit(host); // after SketchPart, before the tools that open steps again
+    new SketchCopyMode(host); // Use here ▸ Copy of the Sketches panel
     new ParametersMode(host);
     new RepairMode(host, *new RebuildMode(host));
     new ExtrudeMode(host);

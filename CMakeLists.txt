@@ -45,7 +45,7 @@ set_target_properties(hackcad_kernel PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 
 # The core: no Qt. Shells see include/ only.
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
-    src/core/attach/commands.cpp src/core/attach/named_features.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
+    src/core/attach/commands.cpp src/core/attach/copies.cpp src/core/attach/named_features.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
     src/core/eval/model_edge_profiles.cpp src/core/eval/model_fits.cpp src/core/eval/model_holes.cpp src/core/eval/kept_mesh.cpp src/core/eval/model_imports.cpp src/core/eval/model_mirrors.cpp src/core/eval/model_patterns.cpp src/core/eval/model_reads.cpp src/core/eval/model_rounds.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_lips.cpp src/core/eval/model_shells.cpp src/core/eval/model_splits.cpp src/core/eval/model_steps.cpp src/core/eval/split_layout.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/edge_profile_commands.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/features/fit_commands.cpp src/core/features/fits.cpp src/core/features/hole.cpp src/core/features/hole_commands.cpp src/core/features/hole_sizes.cpp src/core/features/pattern_commands.cpp src/core/features/round_commands.cpp src/core/features/shell_commands.cpp src/core/features/split_commands.cpp
@@ -54,7 +54,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
     src/core/measure_views.cpp src/core/modules.cpp src/core/printers.cpp src/core/exchange/facets.cpp src/core/exchange/files.cpp src/core/exchange/import_commands.cpp src/core/exchange/import_file.cpp src/core/exchange/mesh_file.cpp src/core/exchange/references.cpp src/core/exchange/names.cpp src/core/exchange/shapes.cpp src/core/exchange/step_export.cpp src/core/exchange/stl.cpp src/core/exchange/three_mf.cpp src/core/exchange/views.cpp src/core/print/bed_check.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/dimension_commands.cpp src/core/sketch/dimensions.cpp
-    src/core/sketch/corners.cpp src/core/sketch/corner_build.cpp src/core/sketch/corner_commands.cpp src/core/sketch/polygons.cpp src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
+    src/core/sketch/corners.cpp src/core/sketch/corner_build.cpp src/core/sketch/corner_commands.cpp src/core/sketch/polygons.cpp src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/placed.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
     src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp src/core/sketch/matching.cpp
     src/core/sketch/shapes.cpp src/core/sketch/sizes.cpp src/core/sketch/sketch.cpp
     src/core/sketch/sketch_json.cpp src/core/sketch/solver.cpp src/core/sketch/spline.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp src/core/sketch/words.cpp
@@ -118,7 +118,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/picture_toggle.cpp src/shell/picture_toggle.h
         src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
         src/shell/sketch_arrows.cpp src/shell/sketch_arrows.h src/shell/sketch_axes.cpp src/shell/sketch_axes.h src/shell/sketch_rulers.cpp src/shell/sketch_rulers.h src/shell/sketch_origin.cpp src/shell/sketch_origin.h src/shell/sketch_origin_mark.cpp src/shell/sketch_origin_mark.h src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
-        src/shell/sketch_placement.cpp src/shell/sketch_placement.h
+        src/shell/sketch_placement.cpp src/shell/sketch_placement.h src/shell/sketch_shelf.cpp src/shell/sketch_shelf.h src/shell/sketch_copy_mode.cpp src/shell/sketch_copy_mode.h
         src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_clash.cpp src/shell/sketch_clash.h src/shell/sketch_clash_card.cpp src/shell/sketch_clash_card.h src/shell/place_beside.cpp src/shell/place_beside.h
         src/shell/sketch_command.cpp src/shell/sketch_command.h
         src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h src/shell/sketch_helpers.cpp src/shell/sketch_helpers.h

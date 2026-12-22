@@ -5,13 +5,17 @@
 #include "name_field.h"
 #include "screen_part.h"
 #include "sketch_command.h"
+#include "sketch_shelf.h"
 
 #include <QEvent>
 #include <QIcon>
+#include <QInputDialog>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QScopedValueRollback>
@@ -74,12 +78,8 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
     m_sketches->setRootIsDecorated(false);
     m_sketches->setFrameShape(QFrame::NoFrame);
     m_sketches->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    auto *sketches = new QWidget;
-    auto *sketchesLayout = new QVBoxLayout(sketches);
-    sketchesLayout->setContentsMargins(0, 0, 0, 0);
-    sketchesLayout->addWidget(m_sketches);
-    sketchesLayout->addWidget(m_noSketches);
-    addTab(sketches, tr("Sketches"));
+    m_shelf = new SketchShelf(project, *m_sketches, *m_noSketches); // SCR-SKETCH-06
+    addTab(m_shelf, tr("Sketches"));
     whenScaled(*m_tree, [this] { m_tree->setIconSize(scaled(QSize(14, 14))); });
     m_tree->setExpandsOnDoubleClick(false); // only the arrow opens and closes a part (R-APP-028 C3)
     for (auto *list : {m_tree, m_sketches}) {
@@ -179,8 +179,7 @@ void ModelTree::showSketches() {
                 m_sketches->setCurrentItem(row, 0, QItemSelectionModel::NoUpdate);
         }
     showSelection();
-    m_sketches->setVisible(m_sketches->topLevelItemCount() > 0);
-    m_noSketches->setVisible(m_sketches->topLevelItemCount() == 0);
+    m_shelf->refresh();
     markRows();
 }
 
@@ -249,6 +248,7 @@ void ModelTree::showOpen(const QString &sketch) {
     if (sketch == m_open)
         return;
     m_open = sketch;
+    m_shelf->setSketchOpen(!sketch.isEmpty());
     showSketches();
 }
 
@@ -393,6 +393,21 @@ void ModelTree::placeField() {
         m_field->cancel();
 }
 
+/** Asks for the tags of a sketch, separated by commas, which the filter of the Sketches tab offers (R-SKT-038 C4). */
+void ModelTree::askTags(const QString &sketch) {
+    bool given = false;
+    const auto text = QInputDialog::getText(this, tr("Tags"), tr("Tags, separated by commas, such as openings, screws:"), QLineEdit::Normal,
+                                            m_shelf->tagsOf(sketch).join(QStringLiteral(", ")), &given);
+    if (!given)
+        return;
+    QJsonArray tags;
+    for (const auto &tag : text.split(QLatin1Char(','), Qt::SkipEmptyParts))
+        if (const auto trimmed = tag.trimmed(); !trimmed.isEmpty())
+            tags.append(trimmed);
+    if (!m_project.execute(commandText(QStringLiteral("tag_sketch"), {{QStringLiteral("feature"), sketch}, {QStringLiteral("tags"), tags}}, newId())))
+        QToolTip::showText(m_sketches->viewport()->mapToGlobal(m_sketches->viewport()->rect().center()), m_project.problem(), m_sketches);
+}
+
 QMenu *ModelTree::rowMenu(const QString &id) {
     auto *menu = new QMenu(this);
     menu->setObjectName(QStringLiteral("SCR-MODEL-01.E2"));
@@ -400,10 +415,12 @@ QMenu *ModelTree::rowMenu(const QString &id) {
     if (!row)
         return menu;
     const auto type = row->data(0, TYPE).toString();
-    if (type == QLatin1String("sketch"))
+    if (type == QLatin1String("sketch")) {
         menu->addAction(tr("Edit sketch"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit openWanted(id); }); })
             ->setObjectName(QStringLiteral("editSketch"));
-    else if (const auto reference = m_references.constFind(id); reference != m_references.constEnd()) {
+        menu->addAction(tr("Tags…"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { askTags(id); }); })
+            ->setObjectName(QStringLiteral("tags"));
+    } else if (const auto reference = m_references.constFind(id); reference != m_references.constEnd()) {
         const bool hides = !reference->isHidden;
         menu->addAction(tr("Move…"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit moveWanted(id); }); })
             ->setObjectName(QStringLiteral("move"));

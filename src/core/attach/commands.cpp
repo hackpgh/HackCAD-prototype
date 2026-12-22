@@ -2,6 +2,7 @@
 
 #include "core/attach/attachment.h"
 #include "core/attach/body.h"
+#include "core/attach/copies.h"
 #include "core/attach/named_features.h"
 #include "core/attach/projection_commands.h"
 #include "core/command_support.h"
@@ -17,12 +18,9 @@
 #include <vector>
 
 namespace core::attach {
-namespace {
 
 using namespace command_support;
-using project_commands::replace;
 
-/** What is wrong with what a sketch is to be attached to, in the arguments of a command. */
 std::optional<Refusal> attachment_problem(const Model &model, const json::Value &args) {
     const auto refused = [](const char *name, const std::string &why) {
         return Refusal{std::string("`args.") + name + "` cannot carry a sketch: " + why};
@@ -41,11 +39,14 @@ std::optional<Refusal> attachment_problem(const Model &model, const json::Value 
     return {};
 }
 
-/** Whether a sketch is to be attached to a face of a body by these arguments: `attachment` with a `face`. */
 bool attached_to_a_face(const json::Value &args) {
     const auto *attachment = args.member("attachment");
     return attachment && attachment->member("face");
 }
+
+namespace {
+
+using project_commands::replace;
 
 /** Whether a new sketch lies on a face of a body, or is projected onto one (`onto`). */
 bool add_sketch_needs_bodies(const json::Value &args) { return args.member("onto") || attached_to_a_face(args); }
@@ -86,6 +87,12 @@ Outcome attach_sketch(const Model &before, const json::Value &args) {
         replace(features[i], [&](Feature &feature) {
             feature.params.erase("lastPlane");
             feature.params.insert_or_assign("attachment", *args.member("attachment"));
+            if (const auto placement = feature.params.find("placement"); placement != feature.params.end())
+                if (const auto *fields = placement->second.as<json::Object>()) { // a placed copy notes its face (R-SKT-039 C5)
+                    auto moved = *fields;
+                    moved.insert_or_assign("face", *args.member("attachment"));
+                    placement->second = json::Value{std::move(moved)};
+                }
         });
     });
 }
@@ -97,6 +104,8 @@ std::vector<Command> commands() {
     for (const auto &command : projection_commands())
         all.push_back(command);
     for (const auto &command : named_feature_commands())
+        all.push_back(command);
+    for (const auto &command : copy_commands())
         all.push_back(command);
     return all;
 }

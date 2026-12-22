@@ -217,7 +217,7 @@
     "title": "Model workspace",
     "clauses": {
       "E1": "Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide; a part row has the usual arrow that opens and closes it on a single click; a double-click on a row's name renames it in place (I6); a reference has a lock icon, its file's name in the tooltip, and grey letters while it is hidden.",
-      "E2": "Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Rename (F2), Delete; for a part: Rename (F2), Delete; for a step: Edit, Rename (F2), Delete; for a reference: Move… (DLG-EXPORT-05), Hide or Show, Rename (F2), Delete, where Hide is for the view only: it is not saved and no undo step; Edit and Delete of a step and of a sketch do what they do in the history bar's menu, and Delete of a part takes it away at once as one undo step, or shows why not.",
+      "E2": "Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Tags…, Rename (F2), Delete; for a part: Rename (F2), Delete; for a step: Edit, Rename (F2), Delete; for a reference: Move… (DLG-EXPORT-05), Hide or Show, Rename (F2), Delete, where Hide is for the view only: it is not saved and no undo step; Edit and Delete of a step and of a sketch do what they do in the history bar's menu, and Delete of a part takes it away at once as one undo step, or shows why not.",
       "E3": "Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools.",
       "E4": "Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.",
       "E5": "Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | \"Showing the last good model · Shell 1 needs attention\", under it the reason and what to do, with Fix; for several failed steps \"Shell 1 and 2 more need attention\"; without a last good model only \"Shell 1 needs attention\".",
@@ -581,6 +581,18 @@
       "E5": "= A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round",
       "E6": "Dimensions switch | Guided · Standard, two small buttons in the hint bar after the switch of the marks, while a sketch is open | changes every label at once, and the sketches opened afterwards; saved for this member",
       "E7": "Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SKETCH-06": {
+    "title": "Sketches panel",
+    "clauses": {
+      "E1": "Sketches tab | beside the Model tree tab | shows every sketch in the project",
+      "E2": "Filter row | part, tag, and Used / Not used | filters combine",
+      "E3": "Sketch card | a thumbnail (the sketch seen straight on, drawn at 160 × 110 and shown at half that size), the name, the part and \"Used 3 times\", \"Used once\" or \"Not used\" | a row of a list; a click selects it",
+      "E4": "Choices with a sketch open | Add to this sketch, Show as reference | on the selected card",
+      "E5": "Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; Linked is grey with the hover text \"Linked copies are not built yet\"; Copy asks for a face in the hint row, then places the copy as E6 says",
+      "E6": "Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin"
     },
     "not_in_mockup": []
   }

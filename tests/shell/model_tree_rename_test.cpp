@@ -296,7 +296,7 @@ void ModelTreeRenameTest::arrowEnterF2AndMenu() {
     QTRY_VERIFY(!on.field());
     QVERIFY(!on.mode().sketch());
 
-    QCOMPARE(on.entries(u"sketch-1"_s), (QStringList{u"Edit sketch"_s, u"Rename"_s, u"Delete"_s}));
+    QCOMPARE(on.entries(u"sketch-1"_s), (QStringList{u"Edit sketch"_s, u"Tags…"_s, u"Rename"_s, u"Delete"_s}));
     QCOMPARE(on.entries(u"part-1"_s), (QStringList{u"Rename"_s, u"Delete"_s}));
     QCOMPARE(on.entries(u"extrude-1"_s), (QStringList{u"Edit"_s, u"Rename"_s, u"Delete"_s}));
     on.choose(u"sketch-1"_s, u"Edit sketch"_s);

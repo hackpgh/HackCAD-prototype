@@ -16,6 +16,7 @@
 #include <QTabWidget>
 
 class NameField;
+class SketchShelf;
 class QIcon;
 class QKeyEvent;
 class QLabel;
@@ -51,6 +52,8 @@ public:
     QMenu *rowMenu(const QString &id);
     /** The part whose row alone is selected in the tree, not one of its steps; none otherwise (R-APP-029 C1). */
     const QString &chosenPart() const { return m_chosenPart; }
+    /** The page of the Sketches tab, SCR-SKETCH-06. */
+    SketchShelf &shelf() const { return *m_shelf; }
 
 signals:
     /** A sketch is to be opened: Enter on its row, or Edit sketch in its menu (R-APP-028 C9). */
@@ -85,6 +88,7 @@ private:
     bool keyOfList(QTreeWidget &list, const QKeyEvent &key);
     QTreeWidgetItem *rowOf(const QString &id) const;
     void placeField();
+    void askTags(const QString &sketch);
 
     Project &m_project;
     Selection &m_selection;
@@ -92,6 +96,7 @@ private:
     QLabel *m_empty;
     QTreeWidget *m_sketches;
     QLabel *m_noSketches;
+    SketchShelf *m_shelf;
     QString m_open;
     StepMarks m_marks;
     QHash<QString, Reference> m_references;
