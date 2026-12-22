@@ -77,7 +77,7 @@ flowchart TD
 | `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
 | `scroll_dialog.h` | `scroll_dialog::fill`, `wantedSize` and `fit`: the frame of the export, import and printer dialogs (a `SteadyScrollArea` above the buttons) and the size that they ask for, written once (#309) |
 | `warning_sign.h` | `drawWarningSign()` and `WARNING_SIGN`: the red triangle with an exclamation mark, scaled with the interface, drawn on a failed step of the timeline (`timeline_step.cpp`) and as a label in the view of the export mode (`export_mode.cpp`) |
-| `wrapped_label.h` | `WrappedLabel`: a plain text that goes on in the next line also within a name without spaces, with "…" when it has fewer lines than it needs, its tooltip holding all of it |
+| `src/shell/wrapped_label.h`, `src/shell/wrapped_label.cpp` | `WrappedLabel` (A-UI-1; #28): a plain text that goes on in the next line also within a name without spaces, with "…" when it has fewer lines than it needs, its tooltip and its accessible text holding all of it. The repair card (`repair_card.cpp`, [naming](naming.md)) uses it for the sentences of its rows (`sentences()`), and `print_feature_panel.h` for the reason it gives (`m_why`) |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 | `latest_job.h`, `window_thread.h` | `LatestJob`: [work beside the window](#state-and-threads) whose latest result alone counts; `onWindowThread()`, the check that the shell's state is touched on the window's thread |
 

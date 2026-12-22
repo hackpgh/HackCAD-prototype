@@ -46,6 +46,7 @@ flowchart TD
 | `kernel/shape_read.h`, `kernel/shape_words.h`, `kernel/shape_sound.h`, each with its `.cpp` | [Shapes kept as text](#shapes-kept-as-text): the reader, its numbers, curves and surfaces, and whether the parts fit together |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
+| `kernel/shadows.h` | Shared by the files of the adapter that lay edges flat (`project.cpp`, `hidden_lines.cpp`, `cut_face.cpp`): `shadow_of(edge, plane)`, what an edge becomes on a plane at right angles to it, a true line, circle, arc or ellipse where it is one. It includes Open CASCADE, so nothing outside the folder may include it (#67) |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types: `guarded()`, `checked()`, and `oriented_solid()`, which turns a solid the kernel made inside out (extrude, revolve, sweep and loft call it before `checked()`) |
 | `kernel/retry.h` | Trying an operation again with a wider tolerance |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |

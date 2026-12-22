@@ -34,6 +34,7 @@ flowchart TD
 | `src/core/hc_support.h` | What the files of the C interface (`hc_api.cpp`, `hc_preview.cpp`) share: `hc_support::fail()` and `run()`, so that no exception gets out, the answer for a closed document, `preview_events()`, and meshes that own their arrays |
 | `src/core/schema.h` | Checks a JSON value against the schema |
 | `src/core/json.h` | Reads and writes JSON |
+| `src/core/json_fields.h` | `json_fields::text_of()`, `number_of()` and the helpers that keep unknown fields: the reading of a member that may be missing or of another type, shared by the records that keep fields from newer versions of the app (sheets, [the netlist and layouts](electronics.md), the circuit export, [import](import.md)) (#67, #115) |
 | `src/core/attach/` | Where [a sketch lies](sketches.md), worked out again after every command, and the views `sketch` and `sketch_face` |
 | `src/core/sketch/` | [Drawing](sketch-drawing.md) and [solving](sketch-solver.md) sketches, with their commands and views |
 | `src/core/sketch/args.h` | What commands and views read from their arguments: a text, a list of names, a point; the `problem` of a view; and `find_sketch()`, the sketch with an ID and its part |
@@ -97,6 +98,13 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `export` | `{}` | The bodies that can be exported, and how exact the three qualities are ([Export](export.md)) |
 | `imports` | `{}` | The bodies that came from files: file, name, colour, place, and whether each is a reference or a mesh ([Import and references](import.md)) |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
+| `sketches` | `{}` | Every sketch of the project in the order of the parts and their steps, with its part, tags, how many features use it and a key that changes when its shapes do ([The Sketches panel](sketch-copies.md), #61) |
+| `coach` | `feature` | Why a failed step failed in plain words with the measured sizes and, when a size decides it, the largest tidy size that builds, tried within a second; read apart ([the coach](hints-and-coach.md), #64) |
+| `sheets` | `{}` | The drawing sheets of the project in the order they were made, with size, orientation and parts ([Drawing sheets](drawings.md), #67) |
+| `sheet_plan` | optional `parts`, `size`, `portrait`, `projection`, `layout` | Where the views of a new sheet would go, the largest scale at which they fit, and why when nothing does; read apart (#67) |
+| `sheet` | `sheet` | A sheet as it is drawn: frame, title block and the lines of every view in mm on paper; read apart (#67) |
+| `netlist` | `{}` | The project's parts, nets with the name shown, connections and layouts; empty until a layout or part makes one ([the netlist](electronics.md), #115) |
+| `print_feature_sizes` | `{}` | The printer's name and the nozzle, slip and hinge sizes that snap fits, hinges and springs take when none is given, each with whether the printer gave it ([print features](print-features.md), #136) |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
 cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON, or that the view does not accept, are
@@ -326,8 +334,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Views.** `hc_query` reads the views of the table above, 43 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 85 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Views.** `hc_query` reads the views of the table above, 50 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
+- **Commands without a tool.** The schema has 105 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.
