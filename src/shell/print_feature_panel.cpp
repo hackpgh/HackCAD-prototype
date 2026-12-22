@@ -326,13 +326,13 @@ std::array<QString, 2> PrintFeaturePanel::bodyKeys() const {
 }
 
 QJsonObject PrintFeaturePanel::arguments() const {
+    const auto made = kind();
     QJsonObject args;
     QList<NewParameter> create;
-    const auto put = [&](const char *name, const ValueField &field) {
-        args.insert(QLatin1String(name), field.liveFormula());
+    const auto put = [&args, &create](const char *name, const ValueField &field) {
         create.append(field.create());
+        args.insert(QLatin1String(name), field.liveFormula());
     };
-    const auto made = kind();
     // A clearance that is still the printer's is left out, so that the step follows the printer (R-FEAT-030 C2, R-FEAT-032 C3).
     const bool ownClearance = m_clearance->isEdited() || m_clearance->formula() != m_suggestedClearance;
     if (made == u"snap_fit"_s) {

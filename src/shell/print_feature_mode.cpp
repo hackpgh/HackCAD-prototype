@@ -127,12 +127,13 @@ void PrintFeatureMode::showBodies() {
 }
 
 bool PrintFeatureMode::click(const QPointF &at) {
-    if (!isOn())
-        return false;
-    if (const auto hit = faceAt(m_viewport, at))
-        useBody(QString::fromStdString(hit->item.body));
-    show();
-    return true;
+    const bool on = isOn();
+    if (on) { // a click on a face takes its body; elsewhere it changes nothing
+        if (const auto hit = faceAt(m_viewport, at); hit.has_value())
+            useBody(QString::fromStdString(hit->item.body));
+        show();
+    }
+    return on;
 }
 
 /** Opens the panel over a narrow window once there is a body, and shows the ghost once there are two. */
