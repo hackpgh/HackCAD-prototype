@@ -10,7 +10,7 @@ serves: [F-ELEC-1 (E1 E3 I2), F-ELEC-2 (E1 E2 I2), F-ELEC-3 (E1 E4 E5 I3), F-ELE
 satisfies: [F-ELEC-1.AC1, F-ELEC-1.AC5, F-ELEC-3.AC1]
 maturity: draft
 hash: 0d5cc71648df
-pins: [definition@0.3.0]
+pins: [definition@0.11.2, design@0.16.15]
 refs: [DLG-ELEC-07, SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-04]
 ---
 

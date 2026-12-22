@@ -11,7 +11,7 @@ satisfies: [F-TYPE-4.AC1, F-TYPE-4.AC2]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p10, SRC-16#p11]
 hash: 8cc4c4326fc5
-pins: [definition@0.3.0]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 E1: Numbered steps of the active tool | the tool's step list | top of the properties panel; done steps have a check mark, the current one is bold

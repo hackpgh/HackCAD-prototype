@@ -11,7 +11,7 @@ satisfies: [F-DRW-1.AC1, F-DRW-1.AC2]
 over: [SCR-DRAW-01]
 source: [SRC-15#p11, SRC-16#p17, SRC-22#p19]
 hash: 7fcc1b992c24
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 E1: What to draw | parts and assemblies of the project | list with thumbnails; the selection in Model is chosen already

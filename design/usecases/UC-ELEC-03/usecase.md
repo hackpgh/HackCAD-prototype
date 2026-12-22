@@ -14,7 +14,7 @@ screens: [DLG-ELEC-01, SCR-ELEC-01]
 flow: FL-ELEC-02
 maturity: draft
 hash: 1aa74fe81bf2
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 G1: Plan the circuit so that it works when it is built exactly as drawn.

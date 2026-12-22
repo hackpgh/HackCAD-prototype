@@ -9,7 +9,7 @@ area: MODEL
 serves: [F-VIEW-1]
 realizes: [UC-MODEL-14]
 hash: ae39a386955f
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member clicks a step in the history bar (SCR-MODEL-02.E1), or moves to it…" [SCR-MODEL-02] → N2

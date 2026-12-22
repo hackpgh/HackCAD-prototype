@@ -9,7 +9,7 @@ area: MODEL
 serves: [F-FEAT-12]
 realizes: [UC-MODEL-12]
 hash: cc0a63cc3b78
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member opens the Print features group on the toolbar" [SCR-MODEL-15] → N2

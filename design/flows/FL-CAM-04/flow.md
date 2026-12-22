@@ -9,7 +9,7 @@ area: CAM
 serves: [F-CAM-7]
 realizes: [UC-CAM-02]
 hash: 71c71a198718
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member clicks Relief in the CAM toolbar" [SCR-CAM-01] → N2

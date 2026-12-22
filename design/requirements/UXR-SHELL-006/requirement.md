@@ -10,7 +10,7 @@ serves: [F-APP-4]
 satisfies: [F-APP-4.AC1]
 source: [SRC-16#p11, SRC-16#p31, SRC-16#p32]
 hash: 4d295d785b4e
-pins: [definition@0.2.0]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 C1: Every panel, tree and list MUST say what it is for when it is empty and offer the first action, such as "No parts yet · Drag stock from the library".

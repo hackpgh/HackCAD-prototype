@@ -9,7 +9,7 @@ area: LIB
 serves: [F-LIB-1]
 realizes: [UC-LIB-05]
 hash: cbd855e50426
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member opens the Hardware shelf ▸ Router bases" [SCR-LIB-01] → N2

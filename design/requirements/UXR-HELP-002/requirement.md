@@ -10,7 +10,7 @@ serves: [F-APP-4]
 satisfies: [F-APP-4.AC2, F-APP-4.AC3]
 source: [SRC-16#p6, SRC-16#p11, SRC-15#p40]
 hash: 5816bf7424e6
-pins: [definition@0.2.0]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 C1: A message MUST say what happened, then why, then what can be done, in words a newcomer knows.

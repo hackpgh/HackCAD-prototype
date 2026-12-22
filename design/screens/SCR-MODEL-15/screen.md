@@ -2,15 +2,15 @@
 id: SCR-MODEL-15
 title: Print features
 status: active
-version: 0.16.14
-rev: 2
+version: 0.16.15
+rev: 3
 area: MODEL
 maturity: draft
 serves: [F-FEAT-12]
 satisfies: [F-FEAT-12.AC1, F-FEAT-12.AC2, F-FEAT-12.AC3, F-FEAT-12.AC4]
 source: [SRC-18#p33, SRC-24#p9, SRC-24#p19]
-hash: 4c342b0b1990
-pins: [definition@0.11.1]
+hash: 36d42e7a92b3
+pins: [definition@0.11.2]
 refs: [SCR-MODEL-09]
 ---
 
@@ -26,4 +26,5 @@ S3: no room for the travel: red ghost, "The spring needs 12 mm more room for thi
 S4: opening not closed: "Pick the edge of a closed opening"; not built yet, with the diffuser.
 I1: entry: one Print features tool on the 3D-print toolbar; its Make choice picks Snap fit, Living hinge or Spring.
 I2: dragging in the viewport moves hooks or the spring along the edge; not built yet.
+I3: Add on each of the three makes one Undo step; the clearance is filled in from the printer profile, and the row names the profile it came from; a hinge strip thinner than the nozzle width is refused (S2).
 A1: sizes are listed as text as well as in the picture.

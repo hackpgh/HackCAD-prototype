@@ -9,7 +9,7 @@ area: MODEL
 serves: [F-FEAT-3]
 realizes: [UC-MODEL-06]
 hash: e7896c35cbba
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member presses F (Fillet) or C (Chamfer)" [SCR-MODEL-06] → N2

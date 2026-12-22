@@ -10,7 +10,7 @@ serves: [F-ELEC-2, F-ELEC-3, F-ELEC-4]
 applies_to: [SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-05]
 maturity: draft
 hash: 211437d6fe2e
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 C1: Every state on a board MUST differ in shape as well as colour: a good hole has a tick, a bad hole a cross, an airwire is dashed, an overlap is hatched, a free part is a dashed outline with the tag "free".

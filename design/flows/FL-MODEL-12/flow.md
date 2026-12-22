@@ -9,7 +9,7 @@ area: MODEL
 serves: [F-APP-6]
 realizes: [UC-MODEL-13]
 hash: 0c461e728829
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member double-clicks the name of the sketch or part in the model tree or…" [SCR-MODEL-01] → N2

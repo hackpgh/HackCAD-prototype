@@ -14,7 +14,7 @@ screens: [DLG-LIB-01, DLG-LIB-04, SCR-LIB-01]
 flow: FL-LIB-02
 source: [SRC-15#p9 UC-08, SRC-16#p15, SRC-25#p17]
 hash: 705208466b93
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 G1: Let others use a part at their own sizes without breaking it.

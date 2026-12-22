@@ -10,7 +10,7 @@ kind: Panel
 serves: [F-CAM-2, F-CAM-3 (E3 E4 E5 E6 S2), F-CAM-7 (E8)]
 satisfies: [F-CAM-2.AC3, F-CAM-2.AC4, F-CAM-2.AC6, F-CAM-3.AC1, F-CAM-3.AC2, F-CAM-3.AC3, F-CAM-3.AC4, F-CAM-7.AC4]
 hash: 3e98c55ac446
-pins: [definition@0.3.2, design@0.4.8]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 E1: Name and explanation | operation type | Such as "Bore: widens a hole to an exact size by circling inside it"

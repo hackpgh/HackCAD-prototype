@@ -14,7 +14,7 @@ screens: [SCR-LIB-01, DLG-LIB-03]
 flow: FL-LIB-05
 source: [SRC-18#p34, SRC-20#p11]
 hash: 526e076d2795
-pins: [definition@0.11.1, design@0.16.6]
+pins: [definition@0.11.2, design@0.16.15]
 refs: [DLG-LIB-03, SCR-LIB-01]
 ---
 

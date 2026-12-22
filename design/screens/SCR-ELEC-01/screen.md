@@ -10,7 +10,7 @@ serves: [F-ELEC-3, F-ELEC-4 (E10)]
 satisfies: [F-ELEC-3.AC2, F-ELEC-3.AC3, F-ELEC-3.AC4, F-ELEC-3.AC5, F-ELEC-3.AC7, F-ELEC-3.AC9, F-ELEC-3.AC13]
 maturity: draft
 hash: 5b233e1353ec
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 refs: [DLG-ELEC-02]
 ---
 

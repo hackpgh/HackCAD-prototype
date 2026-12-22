@@ -10,7 +10,7 @@ serves: [F-LIB-1]
 satisfies: [F-LIB-1.AC5]
 source: [SRC-15#p25, SRC-18#p34, SRC-20#p11]
 hash: eed376560de1
-pins: [definition@0.3.0]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 E1: Shape | Round or Rectangular | picture with numbered places to measure.

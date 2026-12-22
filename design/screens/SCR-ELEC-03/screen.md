@@ -10,7 +10,7 @@ serves: [F-ELEC-3]
 satisfies: [F-ELEC-3.AC6, F-ELEC-3.AC7, F-ELEC-3.AC11, F-ELEC-3.AC12]
 maturity: draft
 hash: a8a1b520bfcb
-pins: [definition@0.3.0]
+pins: [definition@0.11.2, design@0.16.15]
 refs: [SCR-ELEC-01]
 ---
 

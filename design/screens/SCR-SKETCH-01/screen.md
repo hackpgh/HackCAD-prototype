@@ -10,7 +10,7 @@ satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-S
 source: [SRC-43, SRC-41, SRC-38, SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
 hash: 658779ebbec3
-pins: [definition@0.11.0]
+pins: [definition@0.11.2, design@0.16.15]
 refs: [DLG-SHELL-03, DLG-SKETCH-01, DLG-SKETCH-03, DLG-SKETCH-06, SCR-MODEL-01, SCR-MODEL-04, SCR-SKETCH-02, SCR-SKETCH-03]
 ---
 

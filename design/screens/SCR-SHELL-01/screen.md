@@ -10,7 +10,7 @@ serves: [F-TYPE-1, F-APP-1 (E2 E3 E6 E7 E8), F-TYPE-3 (E4), F-LIB-3 (E9), F-APP-
 satisfies: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.AC5, F-APP-1.AC6]
 source: [SRC-15#p5, SRC-15#p38, SRC-16#p2, SRC-24#p2, SRC-25#p2, SRC-27#p2]
 hash: 5c0f6fa8572b
-pins: [definition@0.8.1, design@0.13.4]
+pins: [definition@0.11.2, design@0.16.15]
 refs: [SCR-HELP-04, SCR-SHELL-02]
 ---
 

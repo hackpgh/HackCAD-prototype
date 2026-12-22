@@ -10,7 +10,7 @@ serves: [F-DRW-1, F-DRW-2 (E4 E5 S5 I5 I6), F-DRW-3 (E6 I7), F-DRW-4 (E7 E8 S6)]
 satisfies: [F-DRW-1.AC1, F-DRW-1.AC3, F-DRW-1.AC4, F-DRW-1.AC5, F-DRW-1.AC6, F-DRW-2.AC1, F-DRW-2.AC2, F-DRW-2.AC4, F-DRW-3.AC1, F-DRW-3.AC3, F-DRW-4.AC1, F-DRW-4.AC2, F-DRW-4.AC4]
 source: [SRC-15#p38, SRC-16#p17, SRC-16#p18, SRC-18#p31, SRC-20#p16, SRC-20#p17]
 hash: fdf54e9b3498
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 E1: Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours

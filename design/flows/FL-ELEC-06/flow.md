@@ -9,7 +9,7 @@ area: ELEC
 serves: [F-ELEC-3]
 realizes: [UC-ELEC-05]
 hash: 4a46f575d4fa
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member clicks another view in the switcher" [SCR-ELEC-01] → N2

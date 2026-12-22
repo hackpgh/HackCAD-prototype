@@ -10,7 +10,7 @@ serves: [F-FEAT-3]
 satisfies: [F-FEAT-3.AC1, F-FEAT-3.AC2, F-FEAT-3.AC3, F-FEAT-3.AC4, F-FEAT-3.AC5, F-FEAT-3.AC6]
 source: [SRC-18#p24, SRC-18#p33, SRC-22#p8, SRC-24#p6, SRC-25#p10]
 hash: 8f472fd4192b
-pins: [definition@0.7.0]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 E1: Group row | letter badge in the group's colour, number of edges, value | "A · 8 edges ·" and the size field, "r_top = 12"; a click on the badge makes it the active group. Above the rows, Fillet and Chamfer switch the kind of the step.

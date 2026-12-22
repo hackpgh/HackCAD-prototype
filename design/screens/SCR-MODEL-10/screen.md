@@ -10,7 +10,7 @@ serves: [F-FEAT-7, F-FEAT-4 (E6 E7 E8 S3), F-FEAT-12 (E9)]
 satisfies: [F-FEAT-7.AC1, F-FEAT-7.AC3, F-FEAT-7.AC5, F-FEAT-4.AC5, F-FEAT-12.AC5]
 source: [SRC-16#p21, SRC-18#p25, SRC-18#p33, SRC-19#p15, SRC-24#p12]
 hash: 90ab53bbc0b2
-pins: [definition@0.10.2, design@0.15.10]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 E1: Bodies | picked bodies | bodies that share a shell are offered together: "Outer + liner, both".

@@ -11,7 +11,7 @@ satisfies: [F-ELEC-3.AC6]
 applies_to: [SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-03]
 maturity: draft
 hash: 6970fcd0b9e9
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 C1: Selecting a part, net or connection in one electronics view MUST highlight it in every other open view and in the model tree.

@@ -184,7 +184,7 @@ SCR-MODEL-11 | screens | active | 0.12.4 r2 | - | Pattern, Mirror and Combine
 SCR-MODEL-12 | screens | active | 0.15.10 r2 | - | Edge profile
 SCR-MODEL-13 | screens | active | 0.16.7 r5 | - | Revolve, Sweep and Loft
 SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
-SCR-MODEL-15 | screens | active | 0.16.14 r2 | - | Print features
+SCR-MODEL-15 | screens | active | 0.16.15 r3 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
 SCR-PARAM-01 | screens | active | 0.10.8 r5 | - | Parameters panel

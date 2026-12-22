@@ -14,7 +14,7 @@ screens: [SCR-DRAW-01]
 flow: FL-DRAW-03
 source: [SRC-15#p9, SRC-16#p24, SRC-22#p19]
 hash: 2fc05511a293
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 refs: [UC-15]
 ---
 

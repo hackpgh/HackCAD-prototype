@@ -2873,6 +2873,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 - entry: one Print features tool on the 3D-print toolbar; its Make choice picks Snap fit, Living hinge or Spring.
 - dragging in the viewport moves hooks or the spring along the edge; not built yet.
+- Add on each of the three makes one Undo step; the clearance is filled in from the printer profile, and the row names the profile it came from; a hinge strip thinner than the nozzle width is refused (S2).
 
 ## UX requirements
 

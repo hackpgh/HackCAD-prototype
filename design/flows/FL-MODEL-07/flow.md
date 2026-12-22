@@ -9,7 +9,7 @@ area: MODEL
 serves: [F-FEAT-4, F-FEAT-7, F-FEAT-12 (S5)]
 realizes: [UC-MODEL-07]
 hash: f643bdbc52bb
-pins: [definition@0.11.1]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 N1: start "The member clicks Shell, Draft, Split or Two-part enclosure" [SCR-MODEL-07] → N2

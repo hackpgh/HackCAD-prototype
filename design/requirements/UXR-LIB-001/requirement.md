@@ -10,7 +10,7 @@ serves: [F-LIB-1]
 satisfies: [F-LIB-1.AC1]
 source: [SRC-15#p51]
 hash: 41d8f7c76eda
-pins: [definition@0.2.0]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 C1: Every library part MUST show where its dimensions come from before it is inserted.

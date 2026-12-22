@@ -14,7 +14,7 @@ flow: FL-SKETCH-03
 source: [SRC-15#p30, SRC-15#p33, SRC-16#p7, SRC-16#p30, SRC-18#p21, SRC-18#p22]
 maturity: draft
 hash: 99e2c4606ffb
-pins: [definition@0.11.1, design@0.16.6]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 G1: Find an earlier sketch and either copy it to a new place or line up with it.

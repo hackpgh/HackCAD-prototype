@@ -11,7 +11,7 @@ satisfies: [F-TYPE-4.AC2, F-TYPE-4.AC3]
 source: [SRC-16#p11]
 applies_to: [SCR-HELP-01, SCR-HELP-02]
 hash: bfea7e37a0f4
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.11.2, design@0.16.15]
 ---
 
 C1: A tool's hints MUST shorten after three successful uses and stop after six, counted per tool and per member.
