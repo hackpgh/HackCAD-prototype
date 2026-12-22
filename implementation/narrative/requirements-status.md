@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (54)
+## Partly implemented (55)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -12,6 +12,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-21 | #307 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
+| R-APP-910 | Early releases are unsigned builds with an install note | 0.2.0 | 0.2.0 | 2026-12-21 | #57 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -63,7 +64,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 
-## Not started (229)
+## Not started (228)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -79,7 +80,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-024 | Speed on the hardware floor | — | 0.2.0 |  |  |
 | R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
 | R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
-| R-APP-910 | Early releases are unsigned builds with an install note | — | 0.2.0 |  |  |
 | R-APP-911 | Fast start on the slowest supported computer | — | 0.2.0 |  |  |
 | R-APP-912 | Smooth view with large models | — | 0.2.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |

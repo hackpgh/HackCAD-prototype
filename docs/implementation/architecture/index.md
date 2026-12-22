@@ -18,6 +18,7 @@ The build, a document that changes by commands, a first piece of geometry, a 3D 
 | `tests/core/`, `tests/naming/`, `tests/render/`, `tests/report/`, `tests/shell/`, `tests/buildsystem/` | Tests of the core, the scene and the report (GoogleTest), of the windows (Qt Test) and of the build itself (Python). |
 | `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `vcpkg.json` | The build description and the list of libraries. |
 | `.github/`, `tools/ci/` | The [automatic builds](ci.md) of every push. |
+| `.github/workflows/release.yml`, `tools/package.py`, `tools/pack/`, `cmake/HackCADPackage.cmake` | The [release packages](release.md) of a version, made by a tag or on your own computer. |
 | `tests/shell/screens/`, `tools/screen_clauses.py` | What of each screen is built, and the copy of its design that the tests compare it with: [Screens and mockups](screens.md). |
 | `tests/acceptance/`, `tools/baselines.py` | The tutorial steps that run as tests in the window, and the accepted pictures of each: [Tutorial steps as tests](acceptance.md). |
 | `docs/dependencies.md`, `tools/check_dependencies.py` | Why each library was accepted, and the check that keeps that record complete. |

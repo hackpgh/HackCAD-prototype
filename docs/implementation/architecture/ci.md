@@ -38,6 +38,9 @@ flowchart TD
 Two more jobs, `ios` and `wasm`, build only the core for the iPad simulator and for WebAssembly and may fail without
 failing the run; see [Smoke builds for iPadOS and WebAssembly](smoke-builds.md).
 
+A pushed tag `v1.2.3` also starts a second workflow, `release.yml`, which makes the packages of a version and publishes them;
+see [Release packages](release.md).
+
 The branches `docs` and `issues` do not contain the workflow, so a push to them starts none of this.
 
 | File | What it does |

@@ -58,6 +58,10 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   `echo 'export PATH="$(brew --prefix llvm)/bin:$PATH"' >> ~/.zshrc` and open a new terminal. The build on a Mac keeps Apple's compiler:
   the preset `mac-arm64` names none and CMake finds `/usr/bin/c++`, which LLVM on the PATH does not replace. clang-tidy is for a lint test
   (issue #185: moved-from arguments and missing includes); without it that test is skipped, and the build and the other tests do not need it.
+- Make a package to share: `python3 tools/package.py make build/mac-arm64` writes `HackCAD-<version>-macos-arm64.zip` into `build/mac-arm64/package`, and
+  `python3 tools/package.py check <that file> --version <version>` unpacks it in a temporary folder and starts it from there. The version is the project's unless
+  the build is configured with `-DHACKCAD_VERSION=1.2.3`; `HackCAD --version` prints it. On Linux and Windows the same commands make the `.tar.gz` and the `.zip`
+  of that system. A tag `v1.2.3` makes GitHub do this for all three systems and publish a pre-release ([Release packages](architecture/release.md)).
 - Progress is followed in the repository's GitHub Discussions, category Status Updates; see [Development process](learn/process.md#following-progress).
 - Followed on a Mac on 15 December 2026 (`cmake --preset mac-arm64`, `VCPKG_ROOT` set, Qt 6.12.1 in `CMAKE_PREFIX_PATH`): `ctest` with all tests passed except
   `build.comment_report`, which is skipped without Doxygen. The copy of the design in `tests/shell/screens/clauses.json` was made again with
