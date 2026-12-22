@@ -53,6 +53,9 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
         update();
     });
     connect(&m_turn, &CameraTurn::moved, this, &Viewport::cameraMoved);
+    m_settle.setSingleShot(true);
+    m_settle.setInterval(SETTLE_MS);
+    connect(&m_settle, &QTimer::timeout, this, qOverload<>(&QWidget::update)); // with the full meshes
     connect(&selection, &Selection::changed, this, qOverload<>(&QWidget::update));
     connect(&m_project, &Project::opened, this, [this] {
         m_selection.clear(); // the other project may use the same IDs
@@ -66,6 +69,7 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
         takeBodies(QStringList(project.bodies().begin(), project.bodies().end()), {});
     m_camera.perspective = true;
     cameraMoved();
+    m_settle.stop(); // it has not moved yet
 }
 
 Viewport::~Viewport() {
@@ -432,6 +436,7 @@ void Viewport::cameraMoved() {
     m_corner->setCamera(m_camera);
     m_perspective->setChecked(m_camera.perspective);
     m_corner->row().showProjection(m_camera.perspective);
+    m_settle.start();
     update();
     emit cameraChanged();
 }
@@ -525,6 +530,7 @@ void Viewport::addBox(render::View &view) const {
 render::View Viewport::view() {
     render::View view;
     view.camera = m_camera;
+    view.moving = m_settle.isActive();
     view.size = pixelSize();
     view.scale = devicePixelRatio() * interfaceScale(); // how thick lines are
     const auto colours = viewColours(palette());

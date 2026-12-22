@@ -9,6 +9,7 @@
 #include "camera.h"
 #include "scene.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -105,6 +106,14 @@ struct View {
     std::vector<Layer> layers; ///< Later ones over earlier ones.
     std::vector<Area> areas;
     std::vector<Label> labels; ///< Over the areas, or among the layers.
+    bool moving = false;       ///< The camera is moving: when the model has too many triangles, lighter meshes (detail.h).
+};
+
+/** What the last picture showed of the model. */
+struct Frame {
+    std::size_t triangles = 0;        ///< Of the bodies, each counted once.
+    std::size_t lighter = 0;          ///< How many bodies were drawn with a lighter mesh.
+    std::vector<std::string> bodies; ///< The IDs of the bodies drawn.
 };
 
 /** Why nothing can be drawn. */
@@ -149,6 +158,8 @@ public:
     void lose_device();
     /** How often a device was started. */
     int starts() const;
+    /** What the last picture showed of the model, for tests and measurements. */
+    const Frame &last_frame() const;
     /** The mistakes that WebGPU has reported, for tests: there should be none. */
     std::vector<std::string> mistakes() const;
 

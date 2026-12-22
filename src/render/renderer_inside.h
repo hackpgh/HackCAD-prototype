@@ -55,6 +55,7 @@ struct Renderer::Inside {
     std::shared_ptr<Mail> mail = std::make_shared<Mail>();
     std::function<void()> tell;
     int starts = 0;
+    Frame frame; // the last one
 
     wgpu::Instance instance;
     wgpu::Device device;

@@ -19,6 +19,7 @@
 #include <QImage>
 #include <QList>
 #include <QPointer>
+#include <QTimer>
 #include <QWidget>
 
 #include <functional>
@@ -123,6 +124,10 @@ public:
     void goTo(const Place &place);
     /** Whether the view is still turning. */
     bool isMoving() const { return m_turn.isRunning(); }
+    /** Whether the camera moved in the last SETTLE_MS, so that a large model may be drawn with lighter meshes. */
+    bool isSettling() const { return m_settle.isActive(); }
+    /** How long after the camera stops the full meshes come back: well within R-APP-912 C3's 500 ms. */
+    static constexpr int SETTLE_MS = 250;
     /** Asks this instead of the system whether less motion is wanted; for tests. */
     void setWantsNoMotion(std::function<bool()> wants) { m_turn.setWantsNoMotion(std::move(wants)); }
     /** What the pointer is on. */
@@ -252,6 +257,7 @@ private:
 
     render::Camera m_camera;
     CameraTurn m_turn{m_camera, *this};
+    QTimer m_settle; // runs from each move of the camera until it has stood still for SETTLE_MS
     bool m_untouched = true; // the member has not moved the camera, so it goes on framing the model
     Navigation m_navigation = Navigation::SketchUp;
 

@@ -60,10 +60,11 @@ target_include_directories(sketch_clash_wishes PRIVATE "${PROJECT_SOURCE_DIR}/sr
 target_link_libraries(sketch_clash_wishes PRIVATE hackcad_core hackcad_warnings)
 
 # The benchmarks, each a program of its own so that nothing else runs beside it in the same process: a drag step of a
-# 200-entity sketch (R-SKT-004), a part of 50 steps rebuilt (R-HIST-001) and the ghost of a step (R-FEAT-008). A build
+# 200-entity sketch (R-SKT-004), a part of 50 steps rebuilt (R-HIST-001), the ghost of a step (R-FEAT-008) and the lighter
+# meshes of an orbit round 500 000 and 2 million triangles (R-APP-024). A build
 # with sanitizers or without optimisation runs them but does not time them. Each writes its medians into
 # build/<preset>/benchmarks, which tools/benchmarks.py compares with the version before (R-APP-909).
-foreach(benchmark sketch rebuild preview)
+foreach(benchmark sketch rebuild preview orbit)
     add_executable(${benchmark}_benchmark benchmarks/${benchmark}_benchmark_test.cpp benchmarks/record.h)
     target_compile_definitions(${benchmark}_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
     target_include_directories(${benchmark}_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
@@ -72,9 +73,10 @@ foreach(benchmark sketch rebuild preview)
     gtest_discover_tests(${benchmark}_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
     hackcad_note_test_program(${benchmark}_benchmark)
 endforeach()
+target_link_libraries(orbit_benchmark PRIVATE hackcad_scene)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
-add_executable(scene_tests render/camera_test.cpp render/drawing_test.cpp render/ghosts_test.cpp render/scene_test.cpp render/section_test.cpp)
+add_executable(scene_tests render/camera_test.cpp render/detail_test.cpp render/drawing_test.cpp render/ghosts_test.cpp render/scene_test.cpp render/section_test.cpp)
 target_include_directories(scene_tests PRIVATE "${PROJECT_SOURCE_DIR}/src") # ghosts_test makes its shapes with the kernel
 target_link_libraries(scene_tests PRIVATE hackcad_scene hackcad_core hackcad_warnings)
 hackcad_add_core_tests(scene_tests)
@@ -193,6 +195,12 @@ if(HACKCAD_BUILD_SHELL)
     target_include_directories(import_dialog_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(import_dialog_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
     hackcad_add_shell_test(import_dialog_test)
+    # The app measuring its start and an orbit, in a process of its own (R-APP-911 C2, R-APP-912 TC-M1).
+    add_executable(self_measure_test shell/graphics.h shell/self_measure_test.cpp)
+    add_dependencies(self_measure_test HackCAD)
+    target_compile_definitions(self_measure_test PRIVATE "HACKCAD_APP=\"$<TARGET_FILE:HackCAD>\"")
+    target_link_libraries(self_measure_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(self_measure_test)
     add_executable(status_bar_test shell/model.h shell/status_bar_test.cpp)
     target_link_libraries(status_bar_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(status_bar_test)
@@ -235,6 +243,9 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_render_test)
     add_test(NAME shell.viewport_render_test_at_200_percent COMMAND viewport_render_test followsTheSize linesAreAsSharpAsTheScreen drawsABox)
     hackcad_set_shell_environment(shell.viewport_render_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_detail_test shell/graphics.h shell/viewport_fixture.h shell/viewport_detail_test.cpp)
+    target_link_libraries(viewport_detail_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_detail_test)
     add_executable(viewport_camera_test shell/graphics.h shell/viewport_fixture.h shell/viewport_camera_test.cpp)
     target_link_libraries(viewport_camera_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_camera_test)

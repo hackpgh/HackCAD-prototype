@@ -19,6 +19,8 @@
 
 namespace render {
 
+struct Level;
+
 /** The sorts of things a member can point at. */
 enum class Kind { face, edge, vertex, body };
 
@@ -78,6 +80,9 @@ public:
     std::vector<std::vector<std::uint32_t>> face_edges; ///< By face number: the edges around it.
     Bounds bounds;
 
+    /** Lighter versions of the mesh, from the finest to the coarsest, made when first asked for (detail.h). */
+    const std::vector<Level> &levels() const;
+
 private:
     friend class Scene;
     struct Tree;
@@ -90,6 +95,8 @@ private:
     std::vector<End> ends;
     mutable std::unique_ptr<Tree> tree_; // made when something is first looked for in this body, by whichever thread does so
     mutable std::once_flag tree_made_;
+    mutable std::shared_ptr<const std::vector<Level>> levels_; // like the tree
+    mutable std::once_flag levels_made_;
 };
 
 /** The bodies in the view. */

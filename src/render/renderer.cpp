@@ -1,5 +1,6 @@
 #include "renderer.h"
 
+#include "detail.h"
 #include "renderer_inside.h"
 #include "shaders.h"
 
@@ -496,8 +497,16 @@ void Renderer::Inside::record_pass(const wgpu::TextureView &target, const Scene 
     queue.Submit(1, &commands);
 }
 
-void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width, std::uint32_t height, const Scene &scene,
+void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width, std::uint32_t height, const Scene &whole,
                             const View &view) {
+    // While the camera moves, lighter meshes where the model has too many triangles (R-APP-912 C2 to C4).
+    const std::optional<Lightened> light = view.moving ? std::optional(lighten(whole, view.camera, view.size)) : std::nullopt;
+    const Scene &scene = light ? light->scene : whole;
+    frame = {.triangles = 0, .lighter = light ? light->lighter : 0, .bodies = {}};
+    for (const auto &[id, body] : scene.bodies()) {
+        frame.triangles += body->triangles.size() / 3;
+        frame.bodies.push_back(id);
+    }
     resize_canvas(width, height);
     write_tables(scene, view);
     // The dots at marked corners, all from one buffer.
@@ -512,6 +521,10 @@ void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width
     for (auto &[key, mine] : images)
         mine.used = false;
     record_pass(target, scene, view, marked, dots, flat.size());
+    if (light) // the full meshes stay on the device for when the camera stops
+        for (const auto &[id, body] : whole.bodies())
+            if (const auto kept = bodies.find(body.get()); kept != bodies.end())
+                kept->second.used = true;
     std::erase_if(bodies, [](const auto &entry) { return !entry.second.used; });
     std::erase_if(images, [](const auto &entry) { return !entry.second.used; });
 }
@@ -634,6 +647,8 @@ void Renderer::lose_device() {
 }
 
 int Renderer::starts() const { return in_->starts; }
+
+const Frame &Renderer::last_frame() const { return in_->frame; }
 
 std::vector<std::string> Renderer::mistakes() const {
     const std::lock_guard lock(in_->mail->guard);

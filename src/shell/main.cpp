@@ -6,6 +6,7 @@
 #include "file_open.h"
 #include "github_sink.h"
 #include "import_reader.h"
+#include "self_measure.h"
 #include "project.h"
 #include "restore_dialog.h"
 #include "settings.h"
@@ -29,6 +30,8 @@ int main(int argc, char *argv[]) {
         std::fputs("HackCAD " HACKCAD_VERSION "\n", stdout);
         return 0;
     }
+    if (const auto measured = self_measure::run(argc, argv)) // R-APP-911 C2, R-APP-912 TC-M1: no window of the member's
+        return *measured;
     QApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings); // only the 3D view has a window of its own
     QApplication app(argc, argv);
     QApplication::setApplicationName(QString::fromUtf8(hc_app_name())); // also names the folder for its data

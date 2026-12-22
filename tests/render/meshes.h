@@ -1,12 +1,14 @@
 // Meshes for tests of the view, as hc_fetch_mesh() would give them, for shapes that no command makes yet.
 #pragma once
 
+#include "ball_mesh.h"
 #include "hackcad/hc_api.h"
 
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numbers>
+#include <utility>
 #include <vector>
 
 namespace meshes {
@@ -112,25 +114,14 @@ inline Mesh block(double x, double y, double z, double width, double depth, doub
     return mesh;
 }
 
-// A ball of n * 2n quads, for measuring with many triangles. One face without edges.
-inline Mesh ball(double radius, std::uint32_t n) {
+// A ball of n * 2n quads round (x, y, z), for measuring with many triangles. One face without edges.
+inline Mesh ball(double radius, std::uint32_t n, double x = 0, double y = 0, double z = 0) {
+    auto made = render::ball_mesh(radius, n, x, y, z);
     Mesh mesh;
-    for (std::uint32_t i = 0; i <= n; ++i) {
-        for (std::uint32_t k = 0; k <= 2 * n; ++k) {
-            const double down = std::numbers::pi * i / n, round = std::numbers::pi * k / n;
-            const double normal[] = {std::sin(down) * std::cos(round), std::sin(down) * std::sin(round), std::cos(down)};
-            for (const double v : normal) {
-                mesh.normals.push_back(static_cast<float>(v));
-                mesh.positions.push_back(static_cast<float>(v * radius));
-            }
-            if (i == n || k == 2 * n)
-                continue;
-            const std::uint32_t a = i * (2 * n + 1) + k, b = a + 2 * n + 1;
-            for (const auto corner : {a, b, b + 1, a, b + 1, a + 1})
-                mesh.triangles.push_back(corner);
-            mesh.faces.insert(mesh.faces.end(), 2, 1);
-        }
-    }
+    mesh.positions = std::move(made.positions);
+    mesh.normals = std::move(made.normals);
+    mesh.triangles = std::move(made.triangles);
+    mesh.faces = std::move(made.faces);
     return mesh;
 }
 
