@@ -330,7 +330,7 @@ Both are Could items (UF-21, UF-22) and the first to be cut if time is short.
 
 **Requires:** R-VIEW-001
 
-**Requirement.** The hardware floor is a typical five-year-old lab PC: 8 GB of memory and integrated graphics with Direct3D 12, Metal or Vulkan. On it, an empty project appears within 3 seconds of starting, and a model of 500,000 triangles turns at 60 frames per second in a full-HD window. Larger models use coarser meshes for distant parts and stay at 30 frames per second or more at 2 million triangles. Full detail returns within half a second after the view stops. The flying toaster project stays below 1.5 GB of memory.
+**Requirement.** The hardware floor is a typical five-year-old lab PC: 8 GB of memory and integrated graphics with Direct3D 12, Metal or Vulkan. On it, an empty project appears within 3 seconds of starting, and a model of 500,000 triangles turns at 60 frames per second in a full-HD window. Larger models use coarser meshes for parts that look small, distant ones above all, while the view moves, and stay at 30 frames per second or more at 2 million triangles. Full detail returns within half a second after the view stops. The flying toaster project stays below 1.5 GB of memory.
 
 The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 seconds, the 60 frames and the need for coarser meshes beyond 500,000 triangles.
 
@@ -542,7 +542,7 @@ If there is no baseline yet, the step does not fail for that reason; it is liste
 
 **Requires:** R-APP-909
 
-**Requirement.** On the hardware floor, a PC with 8 GB of memory and an integrated graphics chip such as a typical five-year-old lab machine, HackCAD shows an empty document that answers to the mouse in under 3 seconds. The time runs from starting the program to the first drawn frame of the empty Model workspace, and it is the median of five starts after the computer has been restarted and has settled. The app can measure itself: `HackCAD --measure-startup` opens an empty document, prints the time of each phase and closes. The three speed budgets that CI watches must also hold on this machine.
+**Requirement.** On the hardware floor, a PC with 8 GB of memory and an integrated graphics chip such as a typical five-year-old lab machine, HackCAD shows an empty document that answers to the mouse in under 3 seconds. The time runs from starting the program to the first drawn frame of the empty Model workspace, and it is the median of five starts after the computer has been restarted and has settled. The app can measure itself: `HackCAD --measure-startup` opens an empty document of the first type on the start screen (woodworking), prints the time of each phase since the process started and closes; it uses a settings file and a recovery folder of its own, so that it never touches the member's. The three speed budgets that CI watches must also hold on this machine.
 
 **Rationale.** Shop PCs are shared and often old; a slow start is the first thing a new member sees (SRC-15#p57). CI machines are faster than the floor, so this must be measured on a real one. The measuring option, the median of five and the wait after restart are assumed.
 
@@ -554,7 +554,7 @@ If there is no baseline yet, the step does not fail for that reason; it is liste
 
 **Requires:** R-APP-909
 
-**Requirement.** Turning, moving and zooming a model of 500,000 triangles runs at 60 frames per second on the hardware floor. For larger models the renderer swaps parts that look small on screen for lighter versions, so that it never draws more than 500,000 triangles while the view is moving. When the view stops, the full detail comes back within half a second. A light version keeps the outline: no edge moves by more than one pixel on screen.
+**Requirement.** Turning, moving and zooming a model of 500,000 triangles runs at 60 frames per second on the hardware floor. For larger models the renderer swaps parts that look small on screen for lighter versions, so that it never draws more than 500,000 triangles while the view is moving. When the view stops, the full detail comes back within half a second. A light version keeps the outline: no edge moves by more than one pixel on screen. Only when the lightest such versions still come to more than 500,000 triangles do the parts smallest on screen get lighter versions than that, so that the limit holds.
 
 **Rationale.** A view that stutters makes every tool feel broken, and large assemblies are a Must (SRC-15#p57, SRC-15#p62). The sources give the frame rate, the 500,000 triangles and lighter meshes beyond that. The half second, the one-pixel limit and the way of measuring are assumed.
 

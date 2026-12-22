@@ -139,6 +139,7 @@ nav:
       - Parameters and formulas: implementation/architecture/parameters.md
       - Window and projects: implementation/architecture/window.md
       - 3D view: implementation/architecture/viewport.md
+      - Speed on the hardware floor: implementation/architecture/performance.md
       - Units and project types: implementation/architecture/units-and-types.md
       - Tester reports: implementation/architecture/reports.md
       - Screens and mockups: implementation/architecture/screens.md

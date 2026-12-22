@@ -421,7 +421,7 @@ On an Apple M5 Pro with macOS 27.2, a release build:
 | A lost device, until the model is drawn again | 2 s | 10 ms |
 | 501,264 triangles in a window of 3840 × 2110 pixels | 60 pictures per second | 114, about as fast as the screen |
 
-This is not the hardware floor of R-APP-024; that computer has not been tried.
+This is not the hardware floor of R-APP-024; that computer has not been tried. Orbits of 500,000 and 2 million triangles, and the start, are on [Speed on the hardware floor](performance.md).
 
 ## Tests
 
@@ -445,6 +445,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |
 | `viewport_grid_test` | A graphics device, no display. The ground grid (R-VIEW-016 TC-1 to TC-4): its layers and colours, that a board hides it, the steps and the status bar at four zooms, the fade near the plane and in a sketch, and the member's setting across a restart; TC-1 and TC-2 a second time at 200 %. The window of `viewport_fixture.h`, which the other viewport tests share, turns the grid off, as they read the bodies from the picture |
 | `viewport_step_framing_test` | A graphics device, no display. R-VIEW-017 TC-1 to TC-5 on a board with a block: every way of choosing a step, a step near the middle, backing out and not in, the area of each kind of step, less motion, the member's own move, hover and the Split view. R-VIEW-018 TC-1 to TC-3: Shift+F and the menu item with a step, faces and nothing selected, Zoom to fit on a step at the end and rolled back, and the checkbox unchecked. The 300 ms of C7 is checked only where the build is optimised |
+| `viewport_detail_test` | A graphics device, no display. Lighter meshes while the camera moves (R-APP-912 TC-1, TC-2); see [Speed on the hardware floor](performance.md) |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds; with the ground grid on, its orbit at 60 pictures per second covers R-VIEW-016 C9 |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
@@ -462,7 +463,7 @@ Without a device the programs that need one are reported as skipped, with the re
 - R-VIEW-004.C5: a hidden edge cannot be clicked from below; it has to be projected from another view.
 - The axis widget was tested with made events; its names were not yet heard with a screen reader.
 - A drawing shows no selection yet, because there are no drawings.
-- A-REND-1.K2: no lighter meshes for large models.
+- A-REND-1.K2: lighter meshes are used only while the camera moves; they are made on the thread of the window the first time it moves (about 0.1 s for 2 million triangles here). See [Speed on the hardware floor](performance.md).
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).
 - Two bodies with a common face flicker or show either one, because nothing joins them.

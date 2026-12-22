@@ -129,7 +129,7 @@ skipped. On a Mac it runs when Homebrew's `llvm` is installed; on Windows when L
 
 ## The comparison of times
 
-R-APP-909 and R-SKT-004 C2, #39. Three benchmark programs measure what members feel; each is a program of its own, so nothing
+R-APP-909 and R-SKT-004 C2, #39; R-APP-024 TC-1, #141. Four benchmark programs measure what members feel; each is a program of its own, so nothing
 else runs beside it, and writes `<build>/benchmarks/<case>.json` through `tests/benchmarks/record.h`:
 
 | Case | Program | Median of | Budget |
@@ -138,6 +138,8 @@ else runs beside it, and writes `<build>/benchmarks/<case>.json` through `tests/
 | `preview_extrude_200` | `preview_benchmark` | 100 previews of an extrude on a body of 200 faces | 100 ms |
 | `rebuild_50` | `rebuild_benchmark` | 10 rebuilds of 50 steps from an empty cache | 1000 ms |
 | `rebuild_50_first_step`, `rebuild_50_last_step` | `rebuild_benchmark` | 10 rebuilds after a change in the first or the last step | none, compared only |
+| `orbit_choices_2m` | `orbit_benchmark` | 21 orbits of 120 frames round 2 million triangles: the choice of the lighter meshes, all frames of an orbit together | none, compared only |
+| `orbit_levels_2m` | `orbit_benchmark` | 5 first moving frames of 2 million triangles, which make the lighter meshes | none, compared only |
 
 A budget is set for a recent Mac. The file holds it multiplied by `timing::slower()`, which times a fixed piece of work that
 uses no code of HackCAD, so that GitHub's slower machines are held to the same measure. A build with sanitizers or without

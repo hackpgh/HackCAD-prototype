@@ -78,7 +78,7 @@ R-APP-020 | requirements | active | pending r1 | REQ.APP | Works offline and sen
 R-APP-021 | requirements | active | 0.2.0 r0 | REQ.APP | Tutorial engine
 R-APP-022 | requirements | active | 0.2.0 r0 | REQ.APP | A 10-minute tutorial for each project type
 R-APP-023 | requirements | active | 0.2.0 r0 | REQ.APP | Hints for eccentric spacers and belt tension
-R-APP-024 | requirements | active | 0.2.0 r0 | REQ.APP | Speed on the hardware floor
+R-APP-024 | requirements | active | pending r1 | REQ.APP | Speed on the hardware floor
 R-APP-025 | requirements | active | 0.2.0 r0 | REQ.APP | Everything from the keyboard, announced to screen readers
 R-APP-026 | requirements | active | 0.12.5 r3 | REQ.APP | Scale, themes, contrast and motion
 R-APP-027 | requirements | active | 0.2.0 r0 | REQ.APP | All wording can be translated
@@ -94,8 +94,8 @@ R-APP-907 | requirements | active | 0.6.1 r2 | REQ.APP | Window pictures are com
 R-APP-908 | requirements | active | 0.10.15 r1 | REQ.APP | The core also builds for iPadOS and WebAssembly
 R-APP-909 | requirements | active | 0.17.1 r1 | REQ.APP | Speed is measured on every change
 R-APP-910 | requirements | active | 0.20.18 r1 | REQ.APP | Early releases are unsigned builds with an install note
-R-APP-911 | requirements | active | 0.2.0 r0 | REQ.APP | Fast start on the slowest supported computer
-R-APP-912 | requirements | active | 0.2.0 r0 | REQ.APP | Smooth view with large models
+R-APP-911 | requirements | active | pending r2 | REQ.APP | Fast start on the slowest supported computer
+R-APP-912 | requirements | active | pending r1 | REQ.APP | Smooth view with large models
 R-APP-913 | requirements | active | 0.2.0 r0 | REQ.APP | All nine tutorials pass from start to end
 R-APP-914 | requirements | active | 0.2.0 r0 | REQ.APP | Finished tutorial projects ship in the gallery
 R-APP-915 | requirements | active | 0.4.1 r1 | REQ.APP | Screens match their mockups

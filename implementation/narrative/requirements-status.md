@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (63)
+## Partly implemented (64)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -13,6 +13,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-017 | Error coach | 0.20.13 | 0.20.13 | 2026-12-22 | #64 |
 | R-APP-018 | Installers for each system | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-019 | Library and update packages are verified | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
+| R-APP-024 | Speed on the hardware floor | 0.2.0 | 0.2.0 | 2026-12-22 | #141 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-21 | #307 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
@@ -72,7 +73,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (208)
+## Not started (205)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -80,11 +81,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-021 | Tutorial engine | — | 0.2.0 |  |  |
 | R-APP-022 | A 10-minute tutorial for each project type | — | 0.2.0 |  |  |
 | R-APP-023 | Hints for eccentric spacers and belt tension | — | 0.2.0 |  |  |
-| R-APP-024 | Speed on the hardware floor | — | 0.2.0 |  |  |
 | R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
 | R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
-| R-APP-911 | Fast start on the slowest supported computer | — | 0.2.0 |  |  |
-| R-APP-912 | Smooth view with large models | — | 0.2.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
 | R-ASM-001 | Instances of one source | — | 0.2.0 |  |  |
@@ -285,7 +283,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-005 | 3MF plates and opening the slicer | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (130)
+## Implemented (132)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -313,6 +311,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.6.1 | 0.6.1 | 2026-12-15 | #168 |
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-909 | Speed is measured on every change | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
+| R-APP-911 | Fast start on the slowest supported computer | 0.2.0 | 0.2.0 | 2026-12-22 | #141 |
+| R-APP-912 | Smooth view with large models | 0.2.0 | 0.2.0 | 2026-12-22 | #141 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
