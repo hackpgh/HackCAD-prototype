@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <functional>
+#include <map>
 #include <set>
 #include <optional>
 #include <string>
@@ -166,12 +167,26 @@ Plan plan_of(const core::Model &model, std::string_view only) {
         }
     if (only.empty())
         return plan;
-    // The one body, and those that it takes shapes from, and theirs: in the order of the plan.
+    // The one body, and those that it takes shapes from, whole or as they were after a step of theirs, and theirs: in the order of
+    // the plan. A body can take from one later in the plan (a lip between two bodies), so this goes on until nothing is added.
+    std::map<std::string, std::string, std::less<>> owner; // of each step, its body
+    for (const auto &body : plan.bodies)
+        for (const auto &step : body.steps)
+            owner.try_emplace(step.id, body.id);
     std::set<std::string, std::less<>> wanted{std::string(only)};
-    for (auto body = plan.bodies.rbegin(); body != plan.bodies.rend(); ++body)
-        if (wanted.count(body->id) > 0)
-            for (const auto &step : body->steps)
-                wanted.insert(step.uses.begin(), step.uses.end());
+    for (std::size_t had = 0; had != wanted.size();) {
+        had = wanted.size();
+        for (const auto &body : plan.bodies)
+            if (wanted.count(body.id) > 0)
+                for (const auto &step : body.steps) {
+                    wanted.insert(step.uses.begin(), step.uses.end());
+                    for (const auto &after : step.after) // a step, or a step @ the body it is in
+                        if (const auto at = after.find('@'); at != std::string::npos)
+                            wanted.insert(after.substr(at + 1));
+                        else if (const auto found = owner.find(after); found != owner.end())
+                            wanted.insert(found->second);
+                }
+    }
     std::erase_if(plan.bodies, [&](const Body &body) { return wanted.count(body.id) == 0; });
     return plan;
 }

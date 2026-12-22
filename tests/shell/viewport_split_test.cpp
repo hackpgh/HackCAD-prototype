@@ -1,7 +1,8 @@
-// The Split tool in the window: R-FEAT-021 C1, C6, C7, R-FEAT-022 C1, C2, C4, SCR-MODEL-10 E2 to E9, S1, I1, I3, A1.
+// The Split tool in the window: R-FEAT-021 C1, C6, C7, R-FEAT-022 C1, C2, C4, R-FEAT-034 C1, SCR-MODEL-10 E2 to E9, S1, I1, I3, A1.
 #include "viewport_fixture.h"
 
 #include "preview_ghost.h"
+#include "print_scenes.h"
 #include "selection.h"
 #include "split_mode.h"
 #include "split_panel.h"
@@ -24,6 +25,7 @@ private slots:
     void splitsABlockThroughTheMiddleWithPins();
     void aPlaneThatMissesTheBodyIsRed();
     void makesATwoPartEnclosureAsOneGroup();
+    void aLipJoinsTwoBodiesClickedInTurn();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportSplitTest)
@@ -151,6 +153,41 @@ void ViewportSplitTest::makesATwoPartEnclosureAsOneGroup() {
     QCOMPARE(on.part<QComboBox>("SCR-MODEL-10.E9").currentData().toString(), u"split-1"_s);
     QVERIFY(!on.panel().heightField().line()->isVisibleTo(&on.panel()));
     on.window.tools().endActive();
+}
+
+// E9, R-FEAT-034 C1: a lip between two halves made by hand: the first body clicked gets the lip, the second the groove.
+void ViewportSplitTest::aLipJoinsTwoBodiesClickedInTurn() {
+    Opened on("");
+    if (!QTest::qWaitForWindowActive(&on.window))
+        qWarning("the window did not become active");
+    QVERIFY(print_scenes::twoHalves(on.project));
+    QVERIFY(on.project.waitForRebuild());
+    on.look(StandardView::front, {50, 30, 13}, 60, false);
+    on.window.selection().set({});
+    on.window.tools().start(u"split"_s);
+    QApplication::processEvents();
+    auto &mode = *on.window.findChild<SplitMode *>();
+    auto &panel = mode.panel();
+    auto &make = *panel.findChild<QComboBox *>(u"splitMake"_s);
+    make.setCurrentIndex(make.findData(u"lip"_s));
+    QApplication::processEvents();
+    auto &split = *panel.findChild<QWidget *>(u"SCR-MODEL-10.E9"_s)->findChild<QComboBox *>();
+    split.setCurrentIndex(split.count() - 1); // there is no split: two bodies is the only choice
+    QApplication::processEvents();
+    QVERIFY(panel.betweenBodies());
+    QCOMPARE(mode.hint().value_or(QString()), u"Click the body that gets the lip"_s);
+    on.click(on.seen({50, 0, 5}));  // the front of the lower half
+    on.click(on.seen({50, 0, 20})); // the front of the upper half
+    QApplication::processEvents();
+    QCOMPARE(mode.lipBodies()[0], u"extrude-1"_s);
+    QCOMPARE(mode.lipBodies()[1], u"extrude-2"_s);
+    QVERIFY(!mode.hintIsNeeded());
+    QVERIFY(ready(*mode.findChild<PreviewGhost *>()));
+    QVERIFY2(!mode.findChild<PreviewGhost *>()->isFailed(), qPrintable(mode.findChild<PreviewGhost *>()->reason()));
+    panel.findChild<QPushButton *>(u"splitOk"_s)->click();
+    QVERIFY(on.project.waitForRebuild());
+    QApplication::processEvents();
+    QVERIFY2(mode.said().endsWith(u"the lip on one body, the groove in the other"_s), qPrintable(mode.said())); // A1
 }
 
 QTEST_MAIN(ViewportSplitTest)

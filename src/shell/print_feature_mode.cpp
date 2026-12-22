@@ -1,5 +1,6 @@
 #include "print_feature_mode.h"
 
+#include "edge_pick.h"
 #include "preview_ghost.h"
 #include "project.h"
 #include "region_pick.h"
@@ -13,6 +14,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 
 namespace {
@@ -27,6 +29,7 @@ PrintFeatureMode::PrintFeatureMode(const ModeHost &host)
     opens(u"snap_fit"_s, u"print_features"_s); // R-HIST-013
     opens(u"living_hinge"_s, u"print_features"_s);
     opens(u"spring"_s, u"print_features"_s);
+    opens(u"diffuser"_s, u"print_features"_s);
     connect(m_panel, &PrintFeaturePanel::accepted, this, [this] { commit(); });
     connect(m_panel, &PrintFeaturePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &PrintFeaturePanel::edited, this, [this] {
@@ -40,6 +43,11 @@ PrintFeatureMode::PrintFeatureMode(const ModeHost &host)
         m_bodies[1].clear();
         if (m_bodies[0].isEmpty())
             m_part.clear();
+        show();
+    });
+    connect(m_panel, &PrintFeaturePanel::edgeCleared, this, [this] {
+        m_edge = {};
+        m_panel->setEdge({});
         show();
     });
     connect(m_panel, &PrintFeaturePanel::testFitWanted, this, [this] { // E6: the pieces of SCR-MODEL-09 for the first body
@@ -62,12 +70,17 @@ void PrintFeatureMode::begin() {
     m_panel->reset();
     m_bodies = {};
     m_part.clear();
+    m_edge = {};
     readSizes();
     m_panel->nameParts(true);
     m_panel->show();
-    for (const auto &item : m_selection.items()) // the bodies selected first, in their order
+    for (const auto &item : m_selection.items()) // the bodies selected first, in their order; an edge for a diffuser
         if (item.kind == render::Kind::body || item.kind == render::Kind::face)
             useBody(QString::fromStdString(item.body));
+        else if (item.kind == render::Kind::edge && m_edge.isEmpty())
+            pickEdge(QString::fromStdString(item.body), item.number);
+    if (!m_edge.isEmpty() && m_bodies[0].isEmpty())
+        m_panel->setKind(u"diffuser"_s);
     show();
 }
 
@@ -83,6 +96,9 @@ bool PrintFeatureMode::load(const QJsonObject &step) {
     readSizes();
     m_panel->load(m_project, step[QLatin1String("type")].toString(), settings, step[QLatin1String("formulas")].toObject());
     m_part = step[QLatin1String("part")].toString();
+    m_edge = settings[QLatin1String("edge")].toObject();
+    if (!m_edge.isEmpty())
+        m_panel->setEdge(tr("Edge of %1").arg(bodyName(m_edge[QLatin1String("feature")].toString())));
     const auto keys = m_panel->bodyKeys();
     for (std::size_t i = 0; i < keys.size(); ++i)
         m_bodies.at(i) = settings[keys.at(i)].toString();
@@ -102,6 +118,19 @@ void PrintFeatureMode::useBody(const QString &body) {
     } else {
         m_bodies[1] = body;
     }
+}
+
+/** E4: the edge, named as the core names it, and the part of its body; S4 when the core cannot name it. */
+void PrintFeatureMode::pickEdge(const QString &body, std::uint32_t number) {
+    QString why;
+    const auto edges = edge_pick::ask(m_project, u"edge_pick"_s, {{u"body"_s, body}, {u"edge"_s, double(number)}, {u"chain"_s, false}}, &why);
+    if (!edges || edges->isEmpty()) {
+        m_panel->refuse(why.isEmpty() ? tr("Pick the edge of a closed opening") : why);
+        return;
+    }
+    m_edge = edges->front().name;
+    m_part = partOf(body);
+    m_panel->setEdge(tr("Edge of %1").arg(bodyName(body)));
 }
 
 QString PrintFeatureMode::bodyName(const QString &body) const {
@@ -128,6 +157,11 @@ void PrintFeatureMode::showBodies() {
 
 bool PrintFeatureMode::click(const QPointF &at) {
     const bool on = isOn();
+    if (on && diffuser())
+        return edge_pick::takeClick(m_viewport, at, [this](const edge_pick::Hit &hit) {
+            pickEdge(hit.body, hit.number);
+            show();
+        }, [this](const QString &why) { refuse(why); });
     if (on) { // a click on a face takes its body; elsewhere it changes nothing
         if (const auto hit = faceAt(m_viewport, at); hit.has_value())
             useBody(QString::fromStdString(hit->item.body));
@@ -141,7 +175,7 @@ void PrintFeatureMode::show() {
     if (!isOn())
         return;
     showBodies();
-    const bool both = !m_bodies[0].isEmpty() && !m_bodies[1].isEmpty();
+    const bool both = diffuser() ? !m_edge.isEmpty() : !m_bodies[0].isEmpty() && !m_bodies[1].isEmpty();
     if (!both)
         m_panel->setAcceptable(true);
     present(both, [this] { m_panel->enter(); });
@@ -156,6 +190,8 @@ std::optional<QString> PrintFeatureMode::hint() const {
     if (!isOn())
         return {};
     const auto kind = m_panel->kind();
+    if (kind == u"diffuser"_s)
+        return m_edge.isEmpty() ? tr("Click an edge round the opening to fill") : tr("Type the sizes · Enter adds the diffuser");
     if (m_bodies[0].isEmpty())
         return kind == u"snap_fit"_s       ? tr("Click the body with the hooks")
                : kind == u"living_hinge"_s ? tr("Click the first body")
@@ -165,11 +201,24 @@ std::optional<QString> PrintFeatureMode::hint() const {
     return tr("Type the sizes · Enter adds the step");
 }
 
-bool PrintFeatureMode::hintIsNeeded() const { return isOn() && m_bodies[1].isEmpty(); }
+bool PrintFeatureMode::hintIsNeeded() const { return isOn() && (diffuser() ? m_edge.isEmpty() : m_bodies[1].isEmpty()); }
+
+bool PrintFeatureMode::diffuser() const { return m_panel->kind() == u"diffuser"_s; }
 
 bool PrintFeatureMode::readFields() { return m_panel->read(); }
 
 std::optional<ModelOperationMode::Command> PrintFeatureMode::command(QString *why) const {
+    if (diffuser()) {
+        if (m_edge.isEmpty() || m_part.isEmpty()) {
+            if (why)
+                *why = tr("Click an edge round the opening to fill");
+            return std::nullopt;
+        }
+        auto args = m_panel->arguments();
+        args.insert(u"part"_s, m_part);
+        args.insert(u"edge"_s, m_edge);
+        return Command{.type = m_panel->commandType(), .args = args};
+    }
     if (m_bodies[0].isEmpty() || m_bodies[1].isEmpty() || m_part.isEmpty()) {
         if (why)
             *why = m_bodies[0].isEmpty() ? tr("Click the first body") : tr("Now click the body it moves against");
@@ -187,5 +236,7 @@ void PrintFeatureMode::refuse(const QString &reason) { m_panel->refuse(reason); 
 
 /** A1: what was added, between which bodies. */
 QString PrintFeatureMode::saying(const QString &name) const {
+    if (diffuser())
+        return tr("%1 added in the opening of %2").arg(name, bodyName(m_edge[QLatin1String("feature")].toString()));
     return tr("%1 added between %2 and %3").arg(name, bodyName(m_bodies[0]), bodyName(m_bodies[1]));
 }

@@ -1,21 +1,25 @@
 /**
  * @file
- * Where a plane cuts a body (R-FEAT-021, R-FEAT-022).
+ * Where a plane cuts a body, and where two bodies meet (R-FEAT-021, R-FEAT-022, R-FEAT-034).
  */
 #include "core/kernel/inside.h"
 #include "core/kernel/outline.h"
 #include "core/kernel/splits.h"
 
 #include <BRepAdaptor_Curve.hxx>
+#include <BRepAdaptor_Surface.hxx>
 #include <BRepAlgoAPI_Common.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepExtrema_DistShapeShape.hxx>
+#include <BRepGProp.hxx>
 #include <BRepOffsetAPI_MakeOffset.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <Bnd_Box.hxx>
 #include <ElSLib.hxx>
 #include <GCPnts_QuasiUniformDeflection.hxx>
+#include <GProp_GProps.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 #include <gp_Pln.hxx>
@@ -93,7 +97,92 @@ double area(const std::vector<Point2> &points) {
     return twice / 2;
 }
 
+/** Faces this close to one plane lie on it, in mm. */
+constexpr double ON_PLANE = 1e-4;
+
+/** A flat face and the plane it lies on, its normal out of the shape. */
+struct FlatFace {
+    TopoDS_Face face;
+    gp_Pln plane;
+    gp_Dir out;
+};
+
+std::vector<FlatFace> flat_faces(const TopoDS_Shape &shape) {
+    std::vector<FlatFace> all;
+    for (TopExp_Explorer each(shape, TopAbs_FACE); each.More(); each.Next()) {
+        const auto &face = TopoDS::Face(each.Current());
+        const BRepAdaptor_Surface surface(face);
+        if (surface.GetType() != GeomAbs_Plane)
+            continue;
+        const auto plane = surface.Plane();
+        auto out = plane.Axis().Direction();
+        if (face.Orientation() == TopAbs_REVERSED)
+            out.Reverse();
+        all.push_back({face, plane, out});
+    }
+    return all;
+}
+
+/** The area two faces on one plane share. */
+double shared_area(const TopoDS_Face &a, const TopoDS_Face &b) {
+    BRepAlgoAPI_Common common(a, b);
+    if (!common.IsDone())
+        return 0;
+    GProp_GProps props;
+    BRepGProp::SurfaceProperties(common.Shape(), props);
+    return props.Mass();
+}
+
 } // namespace
+
+Result<Plane> seam_of(const Shape &a, const Shape &b) {
+    return guarded([&]() -> Result<Plane> {
+        const auto ones = flat_faces(a.content().shape), others = flat_faces(b.content().shape);
+        double most = 1e-6;
+        std::optional<Plane> best;
+        for (const auto &one : ones)
+            for (const auto &other : others) {
+                if (one.out.Dot(other.out) > -1 + 1e-9 || one.plane.Distance(other.plane.Location()) > ON_PLANE)
+                    continue;
+                if (const double area = shared_area(one.face, other.face); area > most) {
+                    most = area;
+                    const auto at = one.plane.Location();
+                    const auto x = one.plane.Position().XDirection();
+                    best = Plane{{at.X(), at.Y(), at.Z()}, {x.X(), x.Y(), x.Z()}, {one.out.X(), one.out.Y(), one.out.Z()}};
+                }
+            }
+        if (!best)
+            return Failure{Error::no_common_plane, "The bodies do not meet on a flat plane."};
+        return *best;
+    });
+}
+
+Result<double> thinnest(const std::vector<Loop> &loops, const Plane &plane) {
+    return guarded([&]() -> Result<double> {
+        const auto pln = plane_of(plane);
+        if (!pln)
+            return Failure{Error::bad_input, "The plane cannot be used."};
+        std::optional<double> least;
+        std::optional<TopoDS_Wire> outside;
+        for (const auto &loop : loops) {
+            const auto drawn = wire_of(loop.outline, *pln);
+            if (!drawn)
+                return drawn.failure();
+            if (loop.outer) {
+                outside = drawn->wire;
+                continue;
+            }
+            if (!outside)
+                continue;
+            BRepExtrema_DistShapeShape distance(*outside, drawn->wire);
+            if (distance.IsDone() && (!least || distance.Value() < *least))
+                least = distance.Value();
+        }
+        if (!least)
+            return Failure{Error::bad_input, "The section has no wall around a hole."};
+        return *least;
+    });
+}
 
 Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane) {
     return guarded([&]() -> Result<std::vector<Loop>> {

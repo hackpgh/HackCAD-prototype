@@ -1,6 +1,6 @@
 /**
  * @file
- * The commands of snap fits, living hinges and springs (R-FEAT-030 to R-FEAT-032).
+ * The commands of snap fits, living hinges, springs and diffusers (R-FEAT-030 to R-FEAT-033).
  */
 #include "core/features/flex_commands.h"
 
@@ -40,6 +40,8 @@ std::optional<Refusal> refused(const Model &, const std::string &type, const jso
         if (first == second)
             return Refusal{"`" + std::string(pair.first) + "` and `" + pair.second + "` are two different bodies."};
     }
+    if (type == "diffuser" && !param(params, "edge"))
+        return Refusal{"A diffuser takes the `edge` of the opening it fills."};
     if (type == "spring") {
         const auto direction = text_of(params, "direction");
         if (param(params, "direction") && direction != "-x" && direction != "+x" && direction != "-y" && direction != "+y" &&
@@ -65,6 +67,10 @@ Outcome edit_living_hinge(const Model &before, const json::Value &args) {
 }
 Outcome add_spring(const Model &before, const json::Value &args) { return shape_commands::add_step(before, args, "spring", "Spring", &refused); }
 Outcome edit_spring(const Model &before, const json::Value &args) { return shape_commands::edit_step(before, args, "spring", &refused); }
+Outcome add_diffuser(const Model &before, const json::Value &args) {
+    return shape_commands::add_step(before, args, "diffuser", "Diffuser", &refused);
+}
+Outcome edit_diffuser(const Model &before, const json::Value &args) { return shape_commands::edit_step(before, args, "diffuser", &refused); }
 
 /**
  * The sizes of the printer the steps take when they are not given (SCR-MODEL-15 E5): the nozzle, the slip fit of a snap fit's
@@ -94,7 +100,8 @@ std::vector<NamedView> views() { return {{"print_feature_sizes", &read_sizes}}; 
 std::vector<Command> commands() {
     return {{"add_snap_fit", &add_snap_fit, &always_needs_bodies},         {"edit_snap_fit", &edit_snap_fit, &always_needs_bodies},
             {"add_living_hinge", &add_living_hinge, &always_needs_bodies}, {"edit_living_hinge", &edit_living_hinge, &always_needs_bodies},
-            {"add_spring", &add_spring, &always_needs_bodies},             {"edit_spring", &edit_spring, &always_needs_bodies}};
+            {"add_spring", &add_spring, &always_needs_bodies},             {"edit_spring", &edit_spring, &always_needs_bodies},
+            {"add_diffuser", &add_diffuser, &always_needs_bodies},         {"edit_diffuser", &edit_diffuser, &always_needs_bodies}};
 }
 
 } // namespace core::flex_commands

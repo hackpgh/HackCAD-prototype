@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <utility>
 
 namespace {
@@ -28,7 +29,7 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 using namespace operation_panel;
 
-constexpr std::size_t SNAP = 0, HINGE = 1, SPRING = 2;
+constexpr std::size_t SNAP = 0, HINGE = 1, SPRING = 2, DIFFUSER = 3;
 
 /** A size as a formula takes it, without the digits a float adds. */
 QString number(double value) { return QString::number(value, 'g', 6); }
@@ -48,8 +49,9 @@ PrintFeaturePanel::PrintFeaturePanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_project(project), m_width(new ValueField(project, u"length"_s)),
       m_hookThickness(new ValueField(project, u"length"_s)), m_overlap(new ValueField(project, u"length"_s)),
       m_stripThickness(new ValueField(project, u"length"_s)), m_travel(new ValueField(project, u"length"_s)),
-      m_clearance(new ValueField(project, u"length"_s)), m_kind(new QComboBox), m_type(new QComboBox), m_direction(new QComboBox),
-      m_shown(new QComboBox), m_number(new QSpinBox), m_turns(new QSpinBox), m_gap(new QLabel), m_why(new WrappedLabel), m_problem(new QLabel) {
+      m_clearance(new ValueField(project, u"length"_s)), m_diffuserThickness(new ValueField(project, u"length"_s)),
+      m_inset(new ValueField(project, u"length"_s)), m_kind(new QComboBox), m_type(new QComboBox), m_direction(new QComboBox),
+      m_shown(new QComboBox), m_material(new QComboBox), m_number(new QSpinBox), m_turns(new QSpinBox), m_gap(new QLabel), m_why(new WrappedLabel), m_problem(new QLabel) {
     auto *layout = panelLayout(*this);
     auto *fields = new QWidget;
     m_form = formOf(*fields);
@@ -88,6 +90,7 @@ PrintFeaturePanel::PrintFeaturePanel(Project &project, QWidget *parent)
     m_kind->addItem(tr("Snap fit"), u"snap_fit"_s);
     m_kind->addItem(tr("Living hinge"), u"living_hinge"_s);
     m_kind->addItem(tr("Spring"), u"spring"_s);
+    m_kind->addItem(tr("Diffuser"), u"diffuser"_s);
     combo(m_kind, tr("Make"));
     m_kind->setObjectName(u"printFeatureMake"_s); // I1 is an interaction, no part the screen check knows
     row(m_form, tr("Make"), m_kind);
@@ -137,6 +140,12 @@ PrintFeaturePanel::PrintFeaturePanel(Project &project, QWidget *parent)
     m_shown->setToolTip(tr("Shows the spring as printed, or pressed by the whole travel"));
     row(form, tr("Show"), m_shown);
 
+    // E4: a translucent body in a closed opening.
+    diffuserBox(form, combo);
+    length(form, m_diffuserThickness, tr("Thickness"), tr("diffuser thickness"), tr("How thick the diffuser is, from the surface inwards"));
+    length(form, m_inset, tr("Inset"), tr("inset"), tr("The gap it keeps from the sides of the opening, all round"));
+    row(form, tr("Material"), m_material);
+
     // E6, E5: the clearance with Test fit beside it, and where the suggested value comes from.
     m_clearance->setLabel(tr("clearance"));
     m_clearance->line()->setAccessibleName(tr("Clearance"));
@@ -166,6 +175,29 @@ PrintFeaturePanel::PrintFeaturePanel(Project &project, QWidget *parent)
     connect(buttons.cancel, &QPushButton::clicked, this, &PrintFeaturePanel::cancelled);
     reset();
     nameParts(false);
+}
+
+/** The box of the diffuser (E4) with the row of its edge and its material; `form` gets its form for the rows that follow. */
+void PrintFeaturePanel::diffuserBox(QFormLayout *&form, const std::function<void(QComboBox *, const QString &)> &combo) {
+    auto *box = new QWidget;
+    form = formOf(*box);
+    m_parts.append({box, QLatin1StringView("SCR-MODEL-15.E4")});
+    m_edge = new QLineEdit;
+    m_edge->setReadOnly(true);
+    m_edge->setAccessibleName(tr("Opening edge"));
+    m_edge->setPlaceholderText(tr("Click an edge round the opening to fill"));
+    auto *cross = crossOf(tr("Pick another edge"));
+    connect(cross, &QToolButton::clicked, this, &PrintFeaturePanel::edgeCleared);
+    auto *name = new QLabel(tr("Opening edge"));
+    name->setBuddy(m_edge);
+    form->addRow(name, rowOf(m_edge, cross));
+    m_material->addItem(tr("Translucent white"), u"Translucent white"_s); // R-FEAT-033 C3
+    m_material->setEditable(true); // another material can be typed
+    m_material->setToolTip(tr("What the diffuser is printed in; it is a body of its own, so it can have another filament"));
+    combo(m_material, tr("Material"));
+    connect(m_material, &QComboBox::editTextChanged, this, [this] { changed(); });
+    m_boxes[DIFFUSER] = box;
+    m_form->addRow(box);
 }
 
 /** The box of one kind (E1 to E3) with the rows of its two bodies; `form` gets its form for the rows that follow. */
@@ -212,7 +244,13 @@ void PrintFeaturePanel::reset() {
     m_travel->setFormula(u"10 mm"_s);
     m_direction->setCurrentIndex(0);
     m_shown->setCurrentIndex(0);
+    // The diffuser as R-FEAT-033 C5 has it: 1.2 mm thick, 0.2 mm in from the sides, in Translucent white (C3).
+    m_diffuserThickness->setFormula(u"1.2 mm"_s);
+    m_inset->setFormula(u"0.2 mm"_s);
+    m_material->setCurrentIndex(0);
+    m_material->setEditText(m_material->itemText(0));
     m_gap->clear();
+    setEdge({});
     setBodies({}, {});
     m_suggestedClearance.clear();
     m_suggestedStrip.clear();
@@ -233,12 +271,15 @@ void PrintFeaturePanel::load(const Project &project, const QString &type, const 
     m_turns->setValue(settings[u"turns"_s].toInt(4));
     m_direction->setCurrentIndex(std::max(0, m_direction->findData(settings[u"direction"_s].toString(u"-z"_s))));
     m_shown->setCurrentIndex(std::max(0, m_shown->findData(settings[u"shown"_s].toString(u"released"_s))));
-    const std::pair<const char *, ValueField *> sizes[] = {{"width", m_width}, {"overlap", m_overlap}, {"travel", m_travel}, {"clearance", m_clearance}};
+    const std::pair<const char *, ValueField *> sizes[] = {
+        {"width", m_width}, {"overlap", m_overlap}, {"travel", m_travel}, {"clearance", m_clearance}, {"inset", m_inset}};
     for (const auto &[key, field] : sizes)
         if (settings.contains(QLatin1StringView(key)))
             field->setFormula(text(key));
     if (settings.contains(u"thickness"_s))
-        (type == u"living_hinge"_s ? m_stripThickness : m_hookThickness)->setFormula(text("thickness"));
+        (type == u"living_hinge"_s ? m_stripThickness : type == u"diffuser"_s ? m_diffuserThickness : m_hookThickness)->setFormula(text("thickness"));
+    if (settings.contains(u"material"_s))
+        m_material->setEditText(settings[u"material"_s].toString());
     m_filling = false;
     showRows();
 }
@@ -278,7 +319,7 @@ void PrintFeaturePanel::showWhy() {
     }
     m_why->setText(words);
     m_why->setAccessibleName(words);
-    m_form->setRowVisible(m_whyRow, !suggested.isEmpty() && field.formula() == suggested && !field.isEdited());
+    m_form->setRowVisible(m_whyRow, made != u"diffuser"_s && !suggested.isEmpty() && field.formula() == suggested && !field.isEdited());
 }
 
 void PrintFeaturePanel::setBodies(const QString &first, const QString &second) {
@@ -290,15 +331,20 @@ void PrintFeaturePanel::setBodies(const QString &first, const QString &second) {
     changed();
 }
 
+void PrintFeaturePanel::setEdge(const QString &edge) {
+    m_edge->setText(edge);
+    changed();
+}
+
 void PrintFeaturePanel::setGap(const QString &gap) { m_gap->setText(gap.isEmpty() ? tr("Pick both bodies") : gap); }
 
 /** The box of the kind, and the clearance for a snap fit and a spring. */
 void PrintFeaturePanel::showRows() {
     const auto made = kind();
-    const std::size_t shown = made == u"living_hinge"_s ? HINGE : made == u"spring"_s ? SPRING : SNAP;
+    const std::size_t shown = made == u"living_hinge"_s ? HINGE : made == u"spring"_s ? SPRING : made == u"diffuser"_s ? DIFFUSER : SNAP;
     for (std::size_t i = 0; i < m_boxes.size(); ++i)
         m_form->setRowVisible(m_boxes[i], i == shown);
-    m_form->setRowVisible(m_clearanceRow, shown != HINGE);
+    m_form->setRowVisible(m_clearanceRow, shown == SNAP || shown == SPRING);
     m_form->setRowVisible(m_lastingRow, shown == HINGE);
     if (!m_filling)
         suggest(m_sizes); // a snap fit and a spring take different gaps
@@ -306,7 +352,7 @@ void PrintFeaturePanel::showRows() {
 }
 
 bool PrintFeaturePanel::read() {
-    for (auto *field : {m_width, m_hookThickness, m_overlap, m_stripThickness, m_travel, m_clearance})
+    for (auto *field : {m_width, m_hookThickness, m_overlap, m_stripThickness, m_travel, m_clearance, m_diffuserThickness, m_inset})
         if (field->isVisibleTo(this) && field->isEdited() && !field->enter()) {
             field->line()->setFocus();
             return false;
@@ -342,13 +388,18 @@ QJsonObject PrintFeaturePanel::arguments() const {
         put("overlap", *m_overlap);
     } else if (made == u"living_hinge"_s) {
         put("thickness", *m_stripThickness);
+    } else if (made == u"diffuser"_s) {
+        put("thickness", *m_diffuserThickness);
+        put("inset", *m_inset);
+        if (const auto material = m_material->currentText().trimmed(); !material.isEmpty() && material != m_material->itemData(0).toString())
+            args.insert(u"material"_s, material);
     } else {
         args.insert(u"turns"_s, m_turns->value());
         put("travel", *m_travel);
         args.insert(u"direction"_s, m_direction->currentData().toString());
         args.insert(u"shown"_s, m_shown->currentData().toString());
     }
-    if (made != u"living_hinge"_s && ownClearance)
+    if ((made == u"snap_fit"_s || made == u"spring"_s) && ownClearance)
         put("clearance", *m_clearance);
     if (!create.isEmpty())
         args.insert(u"create"_s, createArgument(create));
@@ -359,7 +410,7 @@ QString PrintFeaturePanel::gap() const { return m_gap->text(); }
 
 void PrintFeaturePanel::enter() {
     const auto made = kind();
-    auto *field = made == u"living_hinge"_s ? m_stripThickness : made == u"spring"_s ? m_travel : m_width;
+    auto *field = made == u"living_hinge"_s ? m_stripThickness : made == u"spring"_s ? m_travel : made == u"diffuser"_s ? m_diffuserThickness : m_width;
     field->line()->setFocus(Qt::OtherFocusReason);
     field->line()->selectAll();
 }

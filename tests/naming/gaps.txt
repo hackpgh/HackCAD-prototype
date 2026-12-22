@@ -5,6 +5,12 @@ combine: merge
 combine: draw again
 combine: reorder
 combine: suppress
+diffuser: resize
+diffuser: divide
+diffuser: merge
+diffuser: draw again
+diffuser: reorder
+diffuser: suppress
 draft: resize
 draft: divide
 draft: merge

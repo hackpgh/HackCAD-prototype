@@ -106,6 +106,8 @@ json::Value read_rebuild(const Worker &worker, json::Value sketches) {
             one.emplace("failed", json::Value{body.failed});
         if (!body.name.empty()) // R-FEAT-022 C2
             one.emplace("name", json::Value{body.name});
+        if (!body.material.empty()) // R-FEAT-033 C3
+            one.emplace("material", json::Value{body.material});
         bodies.push_back({std::move(one)});
     }
     return {json::Object{{"running", {worker.busy()}}, {"job", number(shown.job)}, {"revision", number(shown.revision)},

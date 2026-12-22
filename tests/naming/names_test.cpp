@@ -292,6 +292,17 @@ TEST(names, every_step_names_every_face) {
              spring.uses = {"extrude-2"};
              return spring;
          }()}},
+        // The diffuser of a round window in a thin plate, a body of its own (#137); the plate is the other body, built below.
+        // Its faces by an opening of another shape are in diffuser_test.
+        {"diffuser", {[] {
+             auto filled = steps::picking("diffuser", 1, {});
+             filled.references = {{"edgeBody", "extrude-2"},
+                                  {"edge", naming::join({"extrude-2/circle-1/side", steps::cap("extrude-2", "end")})},
+                                  {"material", "Translucent white"}};
+             filled.values = {{"thickness", 1.2}, {"inset", 0.2}};
+             filled.uses = {"extrude-2"};
+             return filled;
+         }()}},
         // A block that came from a file (#53); that its names stay is in import_test.
         {"import", {[] {
              eval::Cache cache;
@@ -304,7 +315,8 @@ TEST(names, every_step_names_every_face) {
     // The other body of a step that uses one, built before the plate.
     const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},
                                                    {"living_hinge", steps::outline(2, steps::rectangle(85, 0, 40, 40), 0, 10)},
-                                                   {"spring", steps::outline(2, steps::rectangle(25, 10, 30, 20), 40, 5)}};
+                                                   {"spring", steps::outline(2, steps::rectangle(25, 10, 30, 20), 40, 5)},
+                                                   {"diffuser", steps::outline(2, steps::rectangle(0, 0, 60, 40), 0, 2, "new", {steps::circle(30, 20, 8)})}};
     for (const auto &[type, code] : steps::types()) {
         if (type == "teststep")
             continue;

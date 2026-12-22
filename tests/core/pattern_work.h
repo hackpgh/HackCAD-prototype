@@ -6,8 +6,11 @@
 #include "core/eval/plan.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/thread.h"
+#include "core/sketch/regions.h"
+#include "core/sketch/sketch.h"
 
 #include <sstream>
+#include <variant>
 #include <string>
 #include <vector>
 
@@ -52,6 +55,35 @@ struct Work : commands::Work {
                                                (body.empty() ? std::string() : R"(,"operation":"join","body":")" + body + "\"") + "}"));
         return "extrude-" + std::to_string(++extrudes);
     }
+    // A block from the origin with rounded corners in a sketch on the top plane; gives the ID of its extrude.
+    std::string rounded(double width, double depth, double height, double corner) {
+        const auto at = [](double u, double v) { return "[" + number(u) + "," + number(v) + "]"; };
+        const auto line = [&](int n, double u0, double v0, double u1, double v1) {
+            return R"({"id":"line-)" + std::to_string(n) + R"(","kind":"line","start":)" + at(u0, v0) + R"(,"end":)" + at(u1, v1) + "}";
+        };
+        const auto sketch = "sketch-" + std::to_string(++sketches);
+        good(commands::make("add_sketch", R"({"part":"part-1","attachment":{"plane":"top","offset":0},"entities":[)" +
+                                              line(1, 0, 0, width, 0) + "," + line(2, width, 0, width, depth) + "," +
+                                              line(3, width, depth, 0, depth) + "," + line(4, 0, depth, 0, 0) + R"(],"constraints":[]})"));
+        if (corner > 0)
+            good(commands::make("set_corners", R"({"feature":")" + sketch + R"(","entity":"line-1","preset":"each","value":)" +
+                                                   number(corner) + "}"));
+        good(commands::make("add_extrude", R"({"part":"part-1","sketch":")" + sketch + R"(","regions":[")" + region(sketch) +
+                                               R"("],"distance":)" + number(height) + "}"));
+        return "extrude-" + std::to_string(++extrudes);
+    }
+
+    // The name of the first region of a sketch.
+    std::string region(const std::string &sketch) const {
+        for (const auto &feature : model().parts[0]->features)
+            if (feature->id == sketch) {
+                const auto read = sketch::from_json(feature->params);
+                const auto regions = sketch::regions(std::get<sketch::Sketch>(read)).list;
+                return regions.empty() ? std::string() : regions[0].name;
+            }
+        return {};
+    }
+
     // A face of a block by its role, such as `end`.
     static std::string face(const std::string &extrude, const std::string &role = "end") {
         return R"({"feature":")" + extrude + R"(","path":")" + extrude + "/region(line-1,line-2,line-3,line-4)/" + role + R"("})";

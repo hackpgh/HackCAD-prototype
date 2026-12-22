@@ -1,4 +1,5 @@
-// The Print features tool in the window: R-FEAT-032 TC-3, R-FEAT-030 C1, R-FEAT-031 C3, SCR-MODEL-15 E1 to E3, E5, E6, S1 to S3, A1.
+// The Print features tool in the window: R-FEAT-032 TC-3, R-FEAT-030 C1, R-FEAT-031 C3, R-FEAT-033 C1, C3, C5, SCR-MODEL-15 E1 to
+// E6, S1 to S4, A1.
 #include "viewport_fixture.h"
 
 #include "fit_mode.h"
@@ -33,6 +34,8 @@ private slots:
     void aHingeThinnerThanTheNozzleIsRed();
     void aSnapFitJoinsLidAndBox();
     void oneUndoTakesBackWholeStep();
+    void aDiffuserFillsTheClickedWindow();
+    void anOuterEdgeIsNoOpening();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportPrintFeaturesTest)
@@ -228,6 +231,50 @@ void ViewportPrintFeaturesTest::oneUndoTakesBackWholeStep() {
         QVERIFY(on.project.waitForRebuild());
         QVERIFY2(on.hasStep(each.step), qPrintable(each.kind));
     }
+}
+
+namespace {
+
+// The plate of print_scenes::windowPlate from above, with Print features on for a diffuser and nothing picked.
+struct Window : Tool {
+    Window() : Tool(print_scenes::windowPlate, {}, u"diffuser"_s) { look(StandardView::top, {30, 20, 1}, 60, false); }
+};
+
+} // namespace
+
+// E4, R-FEAT-033 C1, C3, C5: a click on the edge of the window names it; the diffuser is 1.2 mm thick, 0.2 mm in from the sides and
+// of translucent white, and OK adds it as a body of its own.
+void ViewportPrintFeaturesTest::aDiffuserFillsTheClickedWindow() {
+    Window on;
+    QVERIFY(on.mode().isOn());
+    QCOMPARE(on.mode().hint().value_or(QString()), u"Click an edge round the opening to fill"_s);
+    QVERIFY(on.mode().hintIsNeeded());
+    QCOMPARE(on.panel().diffuserThicknessField().formula(), u"1.2 mm"_s);
+    QCOMPARE(on.panel().insetField().formula(), u"0.2 mm"_s);
+    QVERIFY(!on.panel().clearanceField().line()->isVisibleTo(&on.panel()));
+    on.click(on.seen({30, 11, 2})); // the front edge of the window, on top
+    QApplication::processEvents();
+    QVERIFY(!on.mode().edge().isEmpty());
+    QVERIFY(!on.mode().hintIsNeeded());
+    QCOMPARE(on.panel().commandType(), u"add_diffuser"_s);
+    QVERIFY(ready(on.ghost()));
+    QVERIFY2(!on.ghost().isFailed(), qPrintable(on.ghost().reason()));
+    on.ok();
+    QVERIFY(on.hasStep(u"diffuser-1"_s));
+    QVERIFY(!on.mode().isOn());
+    QVERIFY2(on.mode().said().contains(u" added in the opening of "_s), qPrintable(on.mode().said())); // A1
+}
+
+// S4, R-FEAT-033 TC-2: the outer edge of the plate runs round no opening; the ghost is red, says why, and OK is off.
+void ViewportPrintFeaturesTest::anOuterEdgeIsNoOpening() {
+    Window on;
+    on.click(on.seen({30, 0, 2}));
+    QApplication::processEvents();
+    QVERIFY(!on.mode().edge().isEmpty());
+    QVERIFY(ready(on.ghost()));
+    QVERIFY(on.ghost().isFailed());
+    QVERIFY2(on.ghost().reason().contains(u"Pick the edge of a closed opening"_s), qPrintable(on.ghost().reason()));
+    QVERIFY(!on.panel().isAcceptable());
 }
 
 QTEST_MAIN(ViewportPrintFeaturesTest)

@@ -58,6 +58,8 @@
         { "$ref": "#/$defs/command:edit_hole" },
         { "$ref": "#/$defs/command:edit_idler_end" },
         { "$ref": "#/$defs/command:edit_lip" },
+        { "$ref": "#/$defs/command:add_diffuser" },
+        { "$ref": "#/$defs/command:edit_diffuser" },
         { "$ref": "#/$defs/command:add_snap_fit" },
         { "$ref": "#/$defs/command:edit_snap_fit" },
         { "$ref": "#/$defs/command:add_living_hinge" },
@@ -378,16 +380,18 @@
       }
     },
     "command:add_lip": {
-      "description": "Adds a lip on the inner side of the wall of one half of a split and the groove for it in the other half (R-FEAT-022 C3). Its ID is lip-1, lip-2 and so on. A lip thinner than the nozzle is reported when it is computed, with the smallest wall.",
+      "description": "Adds a lip on the inner side of the wall of one half of a split and the groove for it in the other half (R-FEAT-022 C3), or, given `lip` and `groove`, between two bodies that are already apart (R-FEAT-034). Its ID is lip-1, lip-2 and so on. A lip thinner than the nozzle is reported when it is computed, with the smallest wall.",
       "properties": {
         "type": { "const": "add_lip" },
         "args": {
           "type": "object",
-          "required": ["part", "split", "wall"],
+          "required": ["part"],
           "additionalProperties": false,
           "properties": {
             "part": { "$ref": "#/$defs/id" },
-            "split": { "description": "The split whose halves get the lip and the groove (R-FEAT-022 C3).", "$ref": "#/$defs/id" },
+            "split": { "description": "The split whose halves get the lip and the groove (R-FEAT-022 C3); with it, `wall` is needed too. Leave it out to give `lip` and `groove` instead.", "$ref": "#/$defs/id" },
+            "lip": { "description": "For two bodies that are already apart: the body that carries the lip, where the walls of the two meet on a common plane (R-FEAT-034 C1). Needs `groove`; the wall is measured along the seam and the lip is sized from the thinnest (C2), and it is left out over an opening that crosses the seam (C3). No common plane (no_common_plane) or a wall that is not closed along the seam (no_wall_on_seam) is reported when it is computed (C4).", "$ref": "#/$defs/id" },
+            "groove": { "description": "For two bodies that are already apart: the body that gets the groove (R-FEAT-034 C1). Needs `lip`.", "$ref": "#/$defs/id" },
             "on": { "description": "The half with the lip: back (the default) or front (C4).", "enum": ["back", "front"] },
             "wall": { "description": "The wall of the shell; the lip is (wall - clearance) / 2 thick and as high as the wall (C3).", "$ref": "#/$defs/length_or_formula" },
             "clearance": { "description": "The gap beside and above the lip; by default the printer's slip fit, else 0.2 mm (C4).", "$ref": "#/$defs/length_or_formula" },
@@ -410,6 +414,45 @@
             "on": { "description": "The half with the lip: back (the default) or front (C4).", "enum": ["back", "front"] },
             "wall": { "description": "The wall of the shell; the lip is (wall - clearance) / 2 thick and as high as the wall (C3).", "$ref": "#/$defs/length_or_formula" },
             "clearance": { "description": "The gap beside and above the lip; by default the printer's slip fit, else 0.2 mm (C4).", "$ref": "#/$defs/length_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_diffuser": {
+      "description": "Adds a diffuser (R-FEAT-033): a new body, named Diffuser, that fills the closed opening round a picked edge, follows the surface the opening is in and keeps an inset from its sides. Its ID is diffuser-1, diffuser-2 and so on. An edge that runs round no closed opening (not_closed_opening), or an inset that leaves nothing (nothing_left), is reported when it is computed.",
+      "properties": {
+        "type": { "const": "add_diffuser" },
+        "args": {
+          "type": "object",
+          "required": ["part", "edge"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "edge": { "description": "An edge that runs round the opening to fill (C1).", "$ref": "#/$defs/edge_name" },
+            "thickness": { "description": "From the surface of the opening inwards; 1.2 mm by default (C1, C5).", "$ref": "#/$defs/length_or_formula" },
+            "inset": { "description": "The gap it keeps from the sides of the opening, all round; 0.2 mm by default (C1, C5).", "$ref": "#/$defs/length_or_formula" },
+            "material": { "description": "What it is made of; Translucent white by default (C3).", "type": "string" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_diffuser": {
+      "description": "Changes the settings of a diffuser that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_diffuser" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "edge": { "description": "An edge that runs round the opening to fill (C1).", "$ref": "#/$defs/edge_name" },
+            "thickness": { "description": "From the surface of the opening inwards; 1.2 mm by default (C1, C5).", "$ref": "#/$defs/length_or_formula" },
+            "inset": { "description": "The gap it keeps from the sides of the opening, all round; 0.2 mm by default (C1, C5).", "$ref": "#/$defs/length_or_formula" },
+            "material": { "description": "What it is made of; Translucent white by default (C3).", "type": "string" },
             "create": { "$ref": "#/$defs/create" }
           }
         }

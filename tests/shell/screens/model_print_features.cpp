@@ -1,5 +1,6 @@
 // The tool Print features (SCR-MODEL-15) on the projects of viewport_print_features_test: a spring between a lever and its liner, as
-// in the mockup. "snap" makes a snap fit between a lid and its box instead; "hinge" a living hinge between two shells.
+// in the mockup. "snap" makes a snap fit between a lid and its box instead; "hinge" a living hinge between two shells; "diffuser"
+// a diffuser for the window of a plate, before its edge is clicked.
 #include "screen_states.h"
 
 #include "print_feature_mode.h"
@@ -32,8 +33,9 @@ void openPrintFeatures(Opened &opened, const QString &state) {
     if (!print_scenes::printer(project))
         return;
     const bool made = state == u"snap" ? print_scenes::boxAndLid(project)
-                      : state == u"hinge" ? print_scenes::twoShells(project)
-                                          : print_scenes::linerAndLever(project, 45);
+                      : state == u"hinge"    ? print_scenes::twoShells(project)
+                      : state == u"diffuser" ? print_scenes::windowPlate(project)
+                                             : print_scenes::linerAndLever(project, 45);
     if (!made)
         return;
     auto window = std::make_unique<StartWindow>(project, *opened.settings);
@@ -46,14 +48,18 @@ void openPrintFeatures(Opened &opened, const QString &state) {
     view.setCamera({{30, 30, 25}, direction.azimuth, direction.elevation, 140, false});
     const char *const first = state == u"hinge" ? "extrude-1" : state == u"snap" ? "extrude-2" : "extrude-4";
     const char *const second = state == u"hinge" ? "extrude-2" : "extrude-1";
-    window->selection().set({render::Item{.body = first, .kind = render::Kind::body, .number = 0},
-                             render::Item{.body = second, .kind = render::Kind::body, .number = 0}});
+    if (state != u"diffuser") // a diffuser starts from the edge clicked in the tool
+        window->selection().set({render::Item{.body = first, .kind = render::Kind::body, .number = 0},
+                                 render::Item{.body = second, .kind = render::Kind::body, .number = 0}});
     window->tools().start(u"print_features"_s);
     QApplication::processEvents();
     auto *mode = window->findChild<PrintFeatureMode *>();
     if (!mode)
         return;
-    mode->panel().setKind(state == u"hinge" ? u"living_hinge"_s : state == u"snap" ? u"snap_fit"_s : u"spring"_s);
+    mode->panel().setKind(state == u"hinge"      ? u"living_hinge"_s
+                          : state == u"snap"     ? u"snap_fit"_s
+                          : state == u"diffuser" ? u"diffuser"_s
+                                                 : u"spring"_s);
     QApplication::processEvents();
     if (state.isEmpty()) { // the travel of the mockup
         auto *travel = mode->panel().travelField().line();
@@ -83,7 +89,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-MODEL-15"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"snap"_s, u"hinge"_s};
+    screen.states = QStringList{u"snap"_s, u"hinge"_s, u"diffuser"_s};
     screen.open = openPrintFeatures;
     return screen;
 }());

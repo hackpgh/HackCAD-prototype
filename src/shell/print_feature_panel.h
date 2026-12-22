@@ -1,6 +1,6 @@
 /**
  * @file
- * The fields of the Print features tool in the properties panel: Snap fit, Living hinge and Spring (SCR-MODEL-15).
+ * The fields of the Print features tool in the properties panel: Snap fit, Living hinge, Spring and Diffuser (SCR-MODEL-15).
  */
 #pragma once
 
@@ -15,6 +15,7 @@
 #include <QWidget>
 
 #include <array>
+#include <functional>
 
 class QComboBox;
 class QFormLayout;
@@ -25,23 +26,28 @@ class QSpinBox;
 class ValueField;
 
 /**
- * The panel of SCR-MODEL-15, with what to make first: a snap fit, a living hinge or a spring. Each has the two bodies it joins, in
- * the order they are clicked (E1 to E3): the body with the hooks and the one with the catches, the two halves of a hinge, the moving
- * body and the fixed one. A snap fit has the number, the width, the arm's thickness and the overlap of its hooks (E1); a hinge the
- * thickness of its strip and the gap that it spans, measured (E2); a spring its type, turns, travel, the way it moves and whether it
- * is shown released or compressed (E3). Snap fit and spring have a clearance from the printer with Test fit beside it (E6), and one
- * line under the suggested value says where it comes from (E5). Then a red line for what keeps the step from being added, and OK and
- * Cancel. It changes nothing in the project; whoever has it sends add_snap_fit, add_living_hinge or add_spring with arguments().
+ * The panel of SCR-MODEL-15, with what to make first: a snap fit, a living hinge, a spring or a diffuser. The first three have the two
+ * bodies they join, in the order they are clicked (E1 to E3): the body with the hooks and the one with the catches, the two halves of
+ * a hinge, the moving body and the fixed one. A snap fit has the number, the width, the arm's thickness and the overlap of its hooks
+ * (E1); a hinge the thickness of its strip and the gap that it spans, measured (E2); a spring its type, turns, travel, the way it
+ * moves and whether it is shown released or compressed (E3). Snap fit and spring have a clearance from the printer with Test fit
+ * beside it (E6), and one line under the suggested value says where it comes from (E5). A diffuser has the edge of the opening it
+ * fills, its thickness, its inset and its material instead (E4). Then a red line for what keeps the step from being added, and OK
+ * and Cancel. It changes nothing in the project; whoever has it sends add_snap_fit, add_living_hinge, add_spring or add_diffuser with
+ * arguments().
  */
 class PrintFeaturePanel : public ToolPanel, public PanelStatus {
     Q_OBJECT
 public:
     PrintFeaturePanel(Project &project, QWidget *parent);
 
-    /** What the panel makes: "snap_fit", "living_hinge" or "spring". */
+    /** What the panel makes: "snap_fit", "living_hinge", "spring" or "diffuser". */
     QString kind() const;
     void setKind(const QString &kind);
-    /** Starts again with what a new step has: 2 hooks of 8 mm, a strip of 0.5 mm, a spring of 4 turns and 10 mm of travel. */
+    /**
+     * Starts again with what a new step has: 2 hooks of 8 mm, a strip of 0.5 mm, a spring of 4 turns and 10 mm of travel, a diffuser
+     * 1.2 mm thick with an inset of 0.2 mm in Translucent white.
+     */
     void reset();
     /** Shows the settings of a step that is opened again (R-HIST-013), with the formulas of its sizes. */
     void load(const Project &project, const QString &type, const QJsonObject &settings, const QJsonObject &formulas);
@@ -52,6 +58,8 @@ public:
     void suggest(const QJsonObject &sizes);
     /** Shows the names of the two bodies picked, in the rows of every kind; an empty name shows what to click. */
     void setBodies(const QString &first, const QString &second);
+    /** Shows the edge picked round the opening of a diffuser (E4); empty shows what to click. */
+    void setEdge(const QString &edge);
     /** Shows the gap between the two halves of a hinge (E2); empty while there is none to measure. */
     void setGap(const QString &gap);
 
@@ -71,6 +79,8 @@ public:
     ValueField &clearanceField() const { return *m_clearance; }
     ValueField &travelField() const { return *m_travel; }
     ValueField &stripField() const { return *m_stripThickness; }
+    ValueField &diffuserThicknessField() const { return *m_diffuserThickness; }
+    ValueField &insetField() const { return *m_inset; }
     /** The gap of a hinge as shown (E2). */
     QString gap() const;
     /** The line under a suggested value (E5); hidden while the field has another. */
@@ -81,6 +91,8 @@ signals:
     void testFitWanted();
     /** The cross beside a body was clicked: 0 for the first, 1 for the second. */
     void bodyCleared(int which);
+    /** The cross beside the edge of a diffuser was clicked. */
+    void edgeCleared();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -90,19 +102,21 @@ private:
     void changed();
     void showWhy();
     QWidget *kindBox(QFormLayout *&form, const QString &first, const QString &second, int index);
+    void diffuserBox(QFormLayout *&form, const std::function<void(QComboBox *, const QString &)> &combo);
 
     Project &m_project;
     bool m_filling = false;
     QJsonObject m_sizes;
-    ValueField *m_width, *m_hookThickness, *m_overlap, *m_stripThickness, *m_travel, *m_clearance;
+    ValueField *m_width, *m_hookThickness, *m_overlap, *m_stripThickness, *m_travel, *m_clearance, *m_diffuserThickness, *m_inset;
     QString m_suggestedClearance, m_suggestedStrip;
-    QComboBox *m_kind, *m_type, *m_direction, *m_shown;
+    QComboBox *m_kind, *m_type, *m_direction, *m_shown, *m_material;
     QSpinBox *m_number, *m_turns;
     QLabel *m_gap;
     WrappedLabel *m_why; ///< E5: its lines are its height, also in a form within a scroll area
     QLabel *m_problem;
     QPushButton *m_testFit = nullptr, *m_ok = nullptr;
-    std::array<QWidget *, 3> m_boxes{};
+    std::array<QWidget *, 4> m_boxes{};
+    QLineEdit *m_edge = nullptr; ///< E4: the edge round the opening
     std::array<std::array<QLineEdit *, 2>, 3> m_picks{};
     QWidget *m_clearanceRow = nullptr;
     QWidget *m_whyRow = nullptr; ///< E5, in a row of its own

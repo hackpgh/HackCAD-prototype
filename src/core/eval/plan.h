@@ -20,6 +20,7 @@ struct Body {
     std::vector<Step> steps;
     std::string merged_into = {}; ///< The body that a step of it was combined into, which it is then part of (R-FEAT-035 C3).
     std::string name = {};        ///< As a split names its halves, such as `Front shell` (R-FEAT-022 C2); empty for none.
+    std::string material = {};    ///< As a diffuser gives it, such as `Translucent white` (R-FEAT-033 C3); empty for the standard one.
 
     friend bool operator==(const Body &, const Body &) = default;
 };

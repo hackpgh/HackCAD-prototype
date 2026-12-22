@@ -10,6 +10,7 @@
 #include "core/eval/model_flex.h"
 #include "core/eval/model_holes.h"
 #include "core/eval/model_imports.h"
+#include "core/eval/model_openings.h"
 #include "core/eval/model_patterns.h"
 #include "core/eval/model_rounds.h"
 #include "core/eval/model_shapes.h"
@@ -142,6 +143,13 @@ const Registry &registry() {
           .sizes = {"wall", "clearance"},
           .place = &model_splits::place_lip,
           .read = &model_splits::read_lip,
+          .either_way = {}}},
+        {"diffuser",
+         {.version = 1,
+          .evaluate = &model_openings::diffuser,
+          .sizes = {"thickness", "inset"},
+          .place = &model_openings::place_diffuser,
+          .read = &model_openings::read_diffuser,
           .either_way = {}}},
         {"snap_fit",
          {.version = 1,

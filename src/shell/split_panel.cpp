@@ -25,6 +25,7 @@ using Qt::StringLiterals::operator""_s;
 using namespace operation_panel;
 
 constexpr auto FACE = QLatin1StringView("face");
+constexpr auto BODIES = QLatin1StringView("bodies"); ///< In the list of splits: a lip between two bodies clicked (R-FEAT-034)
 
 /** How many of each joint a new split has (SCR-MODEL-10 E4): 3 pins, 2 dovetails, 2 bosses. */
 int countFor(const QString &join) { return join == u"pins"_s ? 3 : 2; }
@@ -35,7 +36,7 @@ SplitPanel::SplitPanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_project(project), m_offset(new ValueField(project, u"length"_s)), m_wall(new ValueField(project, u"length"_s)),
       m_height(new ValueField(project, u"length"_s)), m_kind(new QComboBox), m_plane(new QComboBox), m_join(new QComboBox),
       m_screw(new QComboBox), m_lipOn(new QComboBox), m_split(new QComboBox), m_count(new QSpinBox), m_clearance(new QDoubleSpinBox),
-      m_problem(new QLabel) {
+      m_problem(new QLabel), m_lipBodies(new QLineEdit) {
     auto *layout = panelLayout(*this);
     auto *fields = new QWidget;
     m_form = formOf(*fields);
@@ -120,6 +121,14 @@ SplitPanel::SplitPanel(Project &project, QWidget *parent)
     m_heightRow = length(m_height, tr("Split at height"), tr("height"), "SCR-MODEL-10.E7");
     combo(m_split, tr("Split"));
     m_splitRow = named(tr("Split"), m_split, rowOf(m_split), "SCR-MODEL-10.E9");
+    m_split->setToolTip(tr("The split whose halves get the lip and the groove, or two bodies that are already apart"));
+    connect(m_split, &QComboBox::currentIndexChanged, this, [this] {
+        if (!m_filling)
+            showRows();
+    });
+    m_lipBodies->setReadOnly(true);
+    m_lipBodies->setAccessibleName(tr("Bodies"));
+    m_lipBodiesRow = named(tr("Bodies"), m_lipBodies, rowOf(m_lipBodies), nullptr);
     m_lipOn->addItem(tr("Back half"), u"back"_s);
     m_lipOn->addItem(tr("Front half"), u"front"_s);
     m_lipOn->setToolTip(tr("The other half gets the groove"));
@@ -191,7 +200,10 @@ void SplitPanel::load(const Project &project, const QString &type, const QJsonOb
         m_wall->setFormula(text("wall"));
         m_lipOn->setCurrentIndex(std::max(0, m_lipOn->findData(settings[QLatin1String("on")].toString(u"back"_s))));
         m_split->clear();
-        m_split->addItem(settings[QLatin1String("split")].toString(), settings[QLatin1String("split")].toString());
+        if (settings.contains(u"lip"_s))
+            m_split->addItem(tr("Two bodies you click"), QString(BODIES));
+        else
+            m_split->addItem(settings[QLatin1String("split")].toString(), settings[QLatin1String("split")].toString());
     } else {
         if (settings.contains(u"face"_s)) {
             m_face = settings[QLatin1String("face")].toObject();
@@ -214,13 +226,24 @@ void SplitPanel::load(const Project &project, const QString &type, const QJsonOb
 }
 
 void SplitPanel::setSplits(const QList<Project::Feature> &splits) {
-    const auto chosen = m_split->currentData().toString();
+    // Two bodies are kept only when they were chosen over a split: with no split, they were all there was.
+    const auto chosen = m_split->count() > 1 ? m_split->currentData().toString() : QString();
     m_filling = true;
     m_split->clear();
     for (const auto &split : splits)
         m_split->addItem(split.name, split.id);
+    m_split->addItem(tr("Two bodies you click"), QString(BODIES));
     m_split->setCurrentIndex(std::max(0, m_split->findData(chosen)));
     m_filling = false;
+    showRows();
+}
+
+bool SplitPanel::betweenBodies() const { return kind() == u"lip"_s && m_split->currentData().toString() == BODIES; }
+
+void SplitPanel::setLipBodies(const QString &lip, const QString &groove) {
+    m_lipBodies->setText(lip.isEmpty() ? QString() : groove.isEmpty() ? tr("Lip on %1").arg(lip) : tr("Lip on %1 · groove in %2").arg(lip, groove));
+    m_lipBodies->setPlaceholderText(tr("Click the body with the lip, then the other"));
+    changed();
 }
 
 void SplitPanel::setMiddle(const QString &offset, const QString &height) {
@@ -256,10 +279,12 @@ void SplitPanel::showRows() {
     m_form->setRowVisible(m_joinRow, split);
     m_form->setRowVisible(m_countRow, split && !join.isEmpty());
     m_form->setRowVisible(m_screwRow, split && join == u"bosses"_s);
-    m_form->setRowVisible(m_wallRow, !split);
+    const bool bodies = betweenBodies(); // the wall is measured, and the body clicked first has the lip (R-FEAT-034 C1, C2)
+    m_form->setRowVisible(m_wallRow, !split && !bodies);
     m_form->setRowVisible(m_heightRow, enclosure);
     m_form->setRowVisible(m_splitRow, lip);
-    m_form->setRowVisible(m_lipOnRow, !split);
+    m_form->setRowVisible(m_lipOnRow, !split && !bodies);
+    m_form->setRowVisible(m_lipBodiesRow, bodies);
     if (plane() != FACE)
         m_face = {};
     m_plane->setItemText(m_plane->findData(QString(FACE)), m_face.isEmpty() ? tr("A flat face…") : tr("Picked face"));
@@ -297,7 +322,7 @@ QJsonObject SplitPanel::arguments() const {
             args.insert(join, m_count->value());
         if (m_join->currentData().toString() == u"bosses"_s)
             args.insert(u"screw"_s, m_screw->currentData().toString());
-    } else {
+    } else if (!betweenBodies()) { // between two bodies, whoever has the panel adds them
         put("wall", *m_wall);
         const auto on = m_lipOn->currentData().toString();
         if (made == u"enclosure"_s) {
@@ -315,6 +340,10 @@ QJsonObject SplitPanel::arguments() const {
 }
 
 void SplitPanel::enter() {
+    if (betweenBodies()) {
+        m_clearance->setFocus(Qt::OtherFocusReason);
+        return;
+    }
     auto *field = kind() == u"split"_s ? m_offset : m_wall;
     field->line()->setFocus(Qt::OtherFocusReason);
     field->line()->selectAll();

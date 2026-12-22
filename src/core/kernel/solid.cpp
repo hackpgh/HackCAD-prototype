@@ -79,6 +79,9 @@ const char *kernel::name(Error error) {
     case Error::layers_do_not_fit: return "layers_do_not_fit";
     case Error::cannot_draft: return "cannot_draft";
     case Error::corner_too_tight: return "corner_too_tight";
+    case Error::not_closed_opening: return "not_closed_opening";
+    case Error::no_common_plane: return "no_common_plane";
+    case Error::no_wall_on_seam: return "no_wall_on_seam";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";

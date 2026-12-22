@@ -26,8 +26,17 @@ class Run {
 
     std::optional<Results> all() {
         for (const auto &body : plan_.bodies)
-            if (!one(body))
+            if (!one(body) || !retried())
                 return {};
+        waiting_ = false; // what still waits for a body is not built
+        for (const auto &wait : waits_)
+            if (!one(*wait.first))
+                return {};
+        std::map<std::string, std::size_t, std::less<>> order;
+        for (const auto &body : plan_.bodies)
+            order.emplace(body.id, order.size());
+        std::stable_sort(results_.bodies.begin(), results_.bodies.end(),
+                         [&](const auto &a, const auto &b) { return order[a.id] < order[b.id]; });
         return std::move(results_);
     }
 
@@ -62,6 +71,41 @@ class Run {
      * and as `id` for the first body that built it. model_steps::last_before() names such a step with its body.
      */
     std::map<std::string, Built> after_;
+    /**
+     * Bodies that came to a step which names, in Step::after, a step of a body later in the plan: a lip on two bodies
+     * (R-FEAT-034) reads each of them as it was before the lip. Each is computed again once that body is, from the cache up
+     * to that step; by the ID of the body it waits for.
+     */
+    std::vector<std::pair<const Body *, std::string>> waits_;
+    bool waiting_ = true; ///< Whether a body may still wait for a later one.
+
+    /** Computes again the bodies that waited for one that is now computed; false when the run was stopped. */
+    bool retried() {
+        for (bool again = true; again;) {
+            again = false;
+            for (auto one_of = waits_.begin(); one_of != waits_.end(); ++one_of)
+                if (results_.body(one_of->second)) {
+                    const auto *body = one_of->first;
+                    waits_.erase(one_of);
+                    if (!one(*body))
+                        return false;
+                    again = true;
+                    break;
+                }
+        }
+        return true;
+    }
+
+    /** The body of the plan, later than any computed so far, that has the step `id` (`step@body` or `step`); empty for none. */
+    std::string later_body(const std::string &id) const {
+        if (const auto at = id.find('@'); at != std::string::npos)
+            return results_.body(id.substr(at + 1)) ? std::string() : id.substr(at + 1);
+        for (const auto &body : plan_.bodies)
+            for (const auto &step : body.steps)
+                if (step.id == id && !results_.body(body.id))
+                    return body.id;
+        return {};
+    }
 
     bool stopped() const { return how_.stop && how_.stop->load(); }
 
@@ -79,6 +123,7 @@ class Run {
         std::vector<Left> left;                           ///< Of Step::after, in its order.
         std::string outdated;                   ///< The step that failed in one of them.
         bool missing = false;                   ///< One has no shape at all.
+        std::string later;                      ///< The body, not computed yet, of a step of Step::after.
         std::optional<kernel::Failure> unknown; ///< One does not exist.
 
         /** What the key of the step takes from them: the keys of `solids`, then those of `left`. */
@@ -95,6 +140,11 @@ class Run {
         for (const auto &id : step.uses) {
             const auto *other = results_.body(id);
             if (!other) {
+                if (const auto *left = waiting_for(step, id)) {
+                    others.solids.push_back(left->solid);
+                    others.keys.push_back(left->key);
+                    continue;
+                }
                 others.unknown = kernel::Failure{kernel::Error::bad_input, "What it is made from, " + id + ", is not there."};
                 return others;
             }
@@ -111,6 +161,7 @@ class Run {
             const auto found = after_.find(id);
             if (found == after_.end()) {
                 others.missing = true;
+                others.later = later_body(id);
                 if (others.outdated.empty())
                     others.outdated = name_of(id.substr(0, id.find('@')));
                 return others;
@@ -118,6 +169,19 @@ class Run {
             others.left.push_back({id, found->second.solid, found->second.key});
         }
         return others;
+    }
+
+    /**
+     * For a body `id` that waits for a later one, the step of it that `step` names in Step::after, as that step left it: the
+     * body it uses goes no further than that (a split of a body with a lip on two bodies, R-FEAT-034). Null for none.
+     */
+    const Built *waiting_for(const Step &step, const std::string &id) const {
+        if (std::none_of(waits_.begin(), waits_.end(), [&](const auto &wait) { return wait.first->id == id; }))
+            return nullptr;
+        for (const auto &after : step.after)
+            if (const auto found = after_.find(after); found != after_.end() && found->second.body == id)
+                return &found->second;
+        return nullptr;
     }
 
     /** The name of a step of the plan, as people read it; its ID when there is none. */
@@ -284,7 +348,7 @@ class Run {
 
     /** Computes a body; false when the run was stopped. */
     bool one(const Body &body) {
-        BodyReport report{body.id, body.part, {}, true, {}, {}, {}, {}, body.merged_into, body.name};
+        BodyReport report{body.id, body.part, {}, true, {}, {}, {}, {}, body.merged_into, body.name, body.material};
         const auto fail = [&](const std::string &step) {
             if (report.up_to_date)
                 report.failed = step;
@@ -315,6 +379,10 @@ class Run {
                 now.because = root;
                 gone_[step.id] = std::move(root);
             } else if (const auto others = others_of(step); others.missing) {
+                if (waiting_ && !others.later.empty() && others.later != body.id) {
+                    waits_.emplace_back(&body, others.later);
+                    return true;
+                }
                 fail(others.outdated);
                 waiting = true;
                 now.state = State::not_built;
@@ -474,6 +542,9 @@ std::string advice(const kernel::Failure &failure) {
     case Error::layers_do_not_fit: return "Make the wall, the gap or the liner thinner.";
     case Error::cannot_draft: return "Leave out the faces it names, or choose another pull direction.";
     case Error::corner_too_tight: return "Make the profile narrower, round the corner more, or move the profile with Inset.";
+    case Error::not_closed_opening: return "Pick the edge of a closed opening.";
+    case Error::no_common_plane: return "Pick two bodies whose walls meet on one flat plane, such as the two halves of a split.";
+    case Error::no_wall_on_seam: return "Shell the bodies first, so that a wall runs round the plane where they meet.";
     case Error::out_of_memory: return "Close other projects or programs, then change a size.";
     case Error::kernel_failure: break;
     }

@@ -16,6 +16,7 @@
 
 #include <utility>
 
+class QLineEdit;
 class ValueField;
 
 /**
@@ -23,7 +24,8 @@ class ValueField;
  * and the offset from it (E2), what joins the halves, None, Alignment pins, Dovetails or Screw bosses (E3), how many and the screw
  * size (E4), and the clearance, from the printer unless one is typed (E5). Two-part enclosure: the wall (E6), the height of the split
  * (E7), which half carries the lip and the clearance (E8). Lip: the split whose halves get the lip and the groove, the wall and the
- * half with the lip (E9). Then a red line for what keeps the step from being added, and OK and Cancel. It changes nothing in the
+ * half with the lip (E9); or, for two bodies already apart, the body with the lip and the one with the groove, clicked, whose wall is
+ * measured (R-FEAT-034). Then a red line for what keeps the step from being added, and OK and Cancel. It changes nothing in the
  * project; whoever has it sends add_split, add_enclosure or add_lip with arguments().
  */
 class SplitPanel : public ToolPanel, public PanelStatus {
@@ -38,7 +40,10 @@ public:
     void reset();
     /** Shows the settings of a split or a lip that is opened again (R-HIST-013), with the formulas of its sizes. */
     void load(const Project &project, const QString &type, const QJsonObject &settings, const QJsonObject &formulas);
-    /** The splits of the part that a lip can go on, as `{id, name}`; the first is chosen when none was. */
+    /**
+     * The splits of the part that a lip can go on, as `{id, name}`, and last "Two bodies you click" (R-FEAT-034); the first is chosen
+     * when none was.
+     */
     void setSplits(const QList<Project::Feature> &splits);
 
     /**
@@ -46,6 +51,11 @@ public:
      * still show the middle put last; a size that was typed stays.
      */
     void setMiddle(const QString &offset, const QString &height);
+
+    /** Whether the lip goes between two bodies that are clicked rather than on a split (R-FEAT-034). */
+    bool betweenBodies() const;
+    /** Shows the body with the lip and the one with the groove; an empty name shows what to click. */
+    void setLipBodies(const QString &lip, const QString &groove);
 
     /** The plane of E2: "top", "front" or "right", or "face" for a picked flat face. */
     QString plane() const;
@@ -85,8 +95,10 @@ private:
     QSpinBox *m_count;
     QDoubleSpinBox *m_clearance;
     QLabel *m_problem;
+    QLineEdit *m_lipBodies; ///< E9 between two bodies
     QWidget *m_planeRow = nullptr, *m_offsetRow = nullptr, *m_joinRow = nullptr, *m_countRow = nullptr, *m_screwRow = nullptr,
-            *m_wallRow = nullptr, *m_heightRow = nullptr, *m_splitRow = nullptr, *m_lipOnRow = nullptr;
+            *m_wallRow = nullptr, *m_heightRow = nullptr, *m_splitRow = nullptr, *m_lipOnRow = nullptr,
+            *m_lipBodiesRow = nullptr;
     QFormLayout *m_form = nullptr;
     QPushButton *m_ok = nullptr;
     QList<std::pair<QWidget *, QLatin1StringView>> m_parts;

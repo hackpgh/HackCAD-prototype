@@ -71,6 +71,7 @@ struct BodyReport {
     std::optional<Key> key;                   ///< Of `solid`.
     std::string merged_into = {};             ///< As in Body: it is then not shown.
     std::string name = {};                    ///< As in Body.
+    std::string material = {};                ///< As in Body.
 };
 
 /** The bodies of a document at one revision. */

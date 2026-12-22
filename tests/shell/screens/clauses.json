@@ -383,7 +383,7 @@
       "E6": "Enclosure: Wall | value | Two-part enclosure only.",
       "E7": "Enclosure: Split at | height | Two-part enclosure only.",
       "E8": "Enclosure: Lip | which half carries the lip, Back half or Front half, with Clearance | Two-part enclosure only; the other half gets the groove.",
-      "E9": "Lip tool | the split, its wall, which half carries the lip, Clearance | for two bodies that are already split; the other half gets the groove."
+      "E9": "Lip tool | the split, or \"Two bodies you click\", its wall, which half carries the lip, Clearance | for two bodies that are already split; the other half gets the groove. With two bodies, Wall and Lip on are hidden: the first body clicked or selected gets the lip, the second the groove, and the wall is measured along the seam (R-FEAT-034); the hint bar asks for each in turn."
     },
     "not_in_mockup": []
   },
@@ -438,8 +438,8 @@
       "E1": "Snap fit | Body with hook, Body with catch, Number, Width, Thickness, Overlap, then the shared Clearance row | the hooks are spread evenly along the edge the bodies share; dragging them is not built yet (I2).",
       "E2": "Living hinge | Body 1, Body 2, Thickness, Gap, and the note \"PETG, PP or TPU last longer in a hinge than PLA.\" | the strip spans the edge the bodies share; Gap is measured between the bodies and read-only: moving a body changes it.",
       "E3": "Spring | Moving body, Fixed body, Type \"Zigzag flexure\", Turns, Travel, Pressed (the direction), Show (Released or Compressed), then the shared Clearance row | Show draws the spring as printed or pressed by the whole travel.",
-      "E4": "Diffuser | Opening edge, Thickness, Inset, Material | makes a new translucent body; not built yet.",
-      "E5": "Why line | one sentence under each suggested value | \"0.4 mm: print-in-place gap for this printer\".",
+      "E4": "Diffuser | Opening edge (named by the click, with a cross to clear it), Thickness, Inset, Material (\"Translucent white\" or a name typed in) | makes a new translucent body, named Diffuser, in the opening; until an edge is clicked the hint bar says \"Click an edge round the opening to fill\".",
+      "E5": "Why line | one sentence under each value suggested by the printer profile | \"0.4 mm: print-in-place gap for this printer\".",
       "E6": "Test fit | button beside Clearance, in one Clearance row shared by Snap fit and Spring | opens the Fit tool (SCR-MODEL-09) on the first body."
     },
     "not_in_mockup": []

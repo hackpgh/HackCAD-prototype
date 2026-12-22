@@ -696,6 +696,15 @@
         "Travel"
       ]
     },
+    "E4": {
+      "state": "diffuser",
+      "words": [
+        "Opening edge",
+        "Thickness",
+        "Inset",
+        "Material"
+      ]
+    },
     "E5": {},
     "E6": {}
   },

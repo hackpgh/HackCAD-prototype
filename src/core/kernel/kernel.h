@@ -54,6 +54,9 @@ enum class Error {
     layers_do_not_fit,    ///< Wall, gap and liner of a shell need more room than the body has; Failure::value is their sum.
     cannot_draft,         ///< A face cannot lean at the draft angle; Failure::part is the face.
     corner_too_tight,     ///< A profile run round edges reaches the axis of a curved one; Failure::part is that edge, value its radius.
+    not_closed_opening,   ///< A picked edge does not run round a closed opening of a face.
+    no_common_plane,      ///< Two bodies do not meet on one flat plane.
+    no_wall_on_seam,      ///< No wall runs closed along the plane where two bodies meet.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 

@@ -54,8 +54,20 @@ double printer_value(const Model &model, const char *name, double otherwise) {
 
 /** Why the settings of a lip do not go together (R-FEAT-022); nothing when they do. */
 std::optional<Refusal> lip_refused(const Model &model, const json::Object &params) {
+    const bool apart = param(params, "lip") || param(params, "groove"); // R-FEAT-034: two bodies already apart
+    if (apart && !param(params, "split")) {
+        if (text_of(params, "lip").empty() || text_of(params, "groove").empty())
+            return Refusal{"A lip between two bodies names both: `lip` and `groove`."};
+        if (text_of(params, "lip") == text_of(params, "groove"))
+            return Refusal{"The lip and the groove go on two different bodies."};
+        if (param(params, "on"))
+            return Refusal{"`args.on` belongs to a lip on a split; between two bodies `lip` names the body that carries it."};
+        return std::nullopt; // the wall is measured along the seam when it is computed (C2)
+    }
+    if (apart)
+        return Refusal{"A lip goes on a `split` or between the `lip` and `groove` bodies, not both."};
     if (text_of(params, "split").empty())
-        return Refusal{"A lip names the `split` it goes on."};
+        return Refusal{"A lip names the `split` it goes on, or the `lip` and `groove` bodies."};
     if (const auto on = text_of(params, "on"); param(params, "on") && on != "back" && on != "front")
         return Refusal{"`args.on` is back or front."};
     if (!param(params, "wall"))
