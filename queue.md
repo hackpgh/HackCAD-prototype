@@ -634,12 +634,12 @@ entries:
   - seq: 71
     issue: 71
     action: implement
-    state: in-progress
+    state: done
     run: vibe-20261214-013149
     queued: 2026-12-14T06:16:37Z
     queued-by: agent:claude
     started: 2026-12-22T07:03:41Z
-    finished:
+    finished: 2026-12-22T09:19:55Z
   - seq: 72
     issue: 72
     action: implement
