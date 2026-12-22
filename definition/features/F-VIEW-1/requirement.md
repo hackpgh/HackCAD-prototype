@@ -2,14 +2,14 @@
 id: F-VIEW-1
 title: 3D viewport, view cube, standard views
 status: active
-version: 0.10.1
-rev: 8
+version: 0.11.2
+rev: 9
 page: FEAT.VIEW
 slot: features
 order: 1
 source: [SRC-42, SRC-41, SRC-38, SRC-15#p18, SRC-15#p25, SRC-16#p5, SRC-16#p6, SRC-16#p34, SRC-20#p13, SRC-34, SRC-35, SRC-36]
 requires: [F-APP-1]
-hash: fa14fa71867d
+hash: 2f8a135fe99e
 refs: [UC-1, UC-2, UC-3, UC-4]
 ---
 
@@ -33,7 +33,7 @@ AC4: Orbiting a model of 500,000 triangles stays at 60 frames per second on the 
 AC5: A part can be turned so that its top faces down and its horizon tilts, and one action brings back an upright standard view (SRC-34) (UC-3).
 AC6: With no key held, scrolling up or down on a mouse wheel or a trackpad zooms at the pointer, and a two-finger drag sideways on a trackpad pans; with Option (Alt on Windows and Linux) scrolling orbits; with Control it pans (SRC-34, SRC-41) (UC-1).
 AC7: On a Mac trackpad, and with a mouse that has no middle button, a member can orbit and pan the view without any middle click (SRC-34) (UC-1).
-AC16: A left drag that moves more than a few pixels turns the view wherever it starts, over empty space, over the model or in an open sketch (except on a corner widget, an icon row, a tool's handle or a shape the drag moves), an Option (Alt) + left drag moves it sideways, and a Shift + left drag draws a selection box; a click without a drag selects as before (SRC-41) (UC-1).
+AC16: A left drag that moves more than the system's drag distance (10 px by default) turns the view wherever it starts, over empty space, over the model or in an open sketch (except on a corner widget, an icon row, a tool's handle or a shape the drag moves), an Option (Alt) + left drag moves it sideways, and a Shift + left drag draws a selection box; a click without a drag selects as before (SRC-41) (UC-1).
 AC8: The member's choice between the view cube and the free-rotation widget is the same in every project they open (SRC-34) (UC-3).
 AC13: In a window of 1280 × 800 at 100 % scale, the buttons for the view, not counting the cube or the axis widget, cover no more than 10 % of the width of the 3D view and 5 % of its height (SRC-35) (UC-1).
 AC14: Each view control tells in plain words what it does and its shortcut, when the pointer rests on it and when the keyboard reaches it, before it is used (SRC-35, SRC-36) (UC-1).

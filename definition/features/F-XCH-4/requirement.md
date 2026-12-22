@@ -2,15 +2,16 @@
 id: F-XCH-4
 title: DXF, SVG and PDF export
 status: active
-version: 0.2.0
-rev: 0
+version: 0.11.2
+rev: 1
 page: FEAT.XCH
 slot: features
 order: 4
 source: [SRC-15#p9, SRC-15#p18, SRC-15#p23, SRC-15#p52, SRC-15#p59, SRC-16#p18, SRC-16#p19, SRC-20#p17, SRC-23#p17]
-requires: [F-FEAT-1, F-SKT-2]
-hash: 13d8f55f00d5
+requires: [F-FEAT-1, F-SKT-2, F-DRW-1]
+hash: 6b95b03edfb6
 pins: [definition@0.10.1]
+refs: [UC-1, UC-2]
 ---
 
 G1: What leaves HackCAD for the laser, the CNC or the printer on paper is exactly the size that was drawn.
@@ -22,6 +23,8 @@ C5: The layer names and colours HackPGH's laser expects are preset (UF-09). Coul
 C6: Drawing sheets export as PDF at true scale, with several pages and embedded fonts (EX-1). Must.
 AC1: A 100 mm line measures 100 mm in the exported DXF, SVG and PDF, the last to within 0.1 mm (UC-1).
 AC2: A 1:4 Letter sheet with dimensions exports as a PDF that prints at 1:4 (SRC-20#p17, step 15) (UC-2).
-AC3: An outline with a gap is shown with the gap before the file is written (UC-1).
+AC3: Before a face or sketch is written, the export shows how many contours are closed and how many are open and marks each open one; Join closes gaps up to 1 mm, and a kerf moves cut lines out and holes in by that amount (UC-1).
 AC4: The mill stand's acrylic panel exports as one DXF with cuts and engraving on separate layers (SRC-23#p17, step 16) (UC-1).
 AC5: Exported dimensions always use the plain drafting style, whatever the member sees on screen (UC-2).
+AC6: Each contour is proposed as Cut, Engrave or Leave out, and the choices are remembered for the project (UC-1).
+AC7: A DXF can be written as R2000 or R12, with Polylines instead of splines for programs that need them, and an SVG is in mm with one group per operation (UC-1).

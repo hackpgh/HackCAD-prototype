@@ -2,15 +2,16 @@
 id: F-DRW-1
 title: Drawing sheets and projected views
 status: active
-version: 0.2.0
-rev: 0
+version: 0.11.2
+rev: 1
 page: FEAT.DRW
 slot: features
 order: 1
 source: [SRC-15#p11, SRC-15#p18, SRC-15#p41, SRC-16#p17, SRC-20#p16, SRC-20#p17]
 requires: [F-FEAT-1, F-SKT-8]
-hash: c10224c733cb
+hash: cdf65cdfb9f7
 pins: [definition@0.8.0]
+refs: [UC-05, UC-1, UC-2]
 ---
 
 G1: Members need a paper drawing they can take to the bench, and drawing the views by hand from a 3D model is slow and goes out of date.
@@ -26,3 +27,4 @@ AC3: Edges hidden behind the part are drawn dashed, and visible edges solid (UC-
 AC4: After the model changes, the same sheet shows the new shape, and its dimensions show the new values on the same edges (UC-2).
 AC5: A dimension whose edge is gone is shown for review and not removed silently (UC-2) (SRC-16#p18).
 AC6: The title block is filled in from what the project already knows (UC-1) (SRC-15#p11, UC-05 step 4).
+AC7: A new sheet offers A4, A3, Letter and Tabloid, picks a scale that fits and a template, and shows front, top, right and isometric views (UC-1).

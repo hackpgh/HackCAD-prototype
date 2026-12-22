@@ -10,7 +10,7 @@ order: 1
 source: [SRC-15#p6, SRC-15#p7, SRC-15#p9, SRC-15#p18, SRC-15#p52, SRC-15#p59, SRC-16#p18]
 requires: [F-FEAT-1, F-PRT-1, F-VIEW-1]
 hash: ce04dcafe3df
-pins: [definition@0.10.1]
+pins: [definition@0.11.2]
 refs: [UC-1, UC-2]
 ---
 

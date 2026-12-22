@@ -11,6 +11,7 @@ source: [SRC-15#p7, SRC-15#p20, SRC-15#p28, SRC-15#p32, SRC-15#p61, SRC-16#p22, 
 requires: [F-ELEC-3, F-LIB-1, F-LIB-2, F-CAM-3, F-CAM-8]
 hash: 06864cec7a50
 refs: [UC-1, UC-2, UC-3, UC-4]
+pins: [definition@0.11.2]
 ---
 
 G1: A member wants to design a simple board and mill it at the space without learning a full electronics CAD tool.

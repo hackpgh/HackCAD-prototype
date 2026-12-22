@@ -10,6 +10,7 @@ order: 6
 source: [SRC-15#p22, SRC-15#p24, SRC-15#p29, SRC-18#p37, SRC-18#p38, SRC-19#p9, SRC-22#p18, SRC-23#p12, SRC-24#p21, SRC-27#p20, SRC-27#p24]
 requires: [F-ELEC-3, F-ASM-2, F-ASM-3, F-MOT-1]
 hash: 0604fbb5469f
+pins: [definition@0.11.2]
 ---
 
 G1: A member wiring modules wants one record of what connects to what, so the bench, the parts list and the firmware all agree.

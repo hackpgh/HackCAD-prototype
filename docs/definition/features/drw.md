@@ -1,8 +1,8 @@
 ---
 title: "Features: Drawings"
-def_version: 0.2.0
+def_version: 0.11.2
 status: draft
-updated: 2026-12-14
+updated: 2026-12-22
 page_id: FEAT.DRW
 ---
 
@@ -92,4 +92,6 @@ page_id: FEAT.DRW
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

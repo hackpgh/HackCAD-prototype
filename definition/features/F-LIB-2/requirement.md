@@ -10,6 +10,7 @@ order: 2
 requires: [F-LIB-1, F-FEAT-5, F-FEAT-6]
 source: [SRC-15#p10, SRC-15#p18, SRC-15#p23, SRC-15#p25, SRC-15#p37, SRC-15#p51, SRC-16#p14, SRC-16#p15, SRC-20#p7, SRC-23#p4, SRC-23#p5, SRC-23#p10, SRC-25#p12, SRC-27#p11]
 hash: aa487f33477e
+pins: [definition@0.11.2]
 ---
 
 G1: A member drops a real part into a design, it snaps into place, and the design gets the holes that the part needs.

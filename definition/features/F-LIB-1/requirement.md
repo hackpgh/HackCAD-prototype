@@ -2,15 +2,16 @@
 id: F-LIB-1
 title: Built-in library and templates
 status: active
-version: 0.2.0
-rev: 0
+version: 0.11.2
+rev: 1
 page: FEAT.LIB
 slot: features
 order: 1
-requires: [F-TYPE-2, F-PRM-2]
+requires: [F-TYPE-2, F-TYPE-3, F-PRM-2]
 source: [SRC-15#p2, SRC-15#p17, SRC-15#p18, SRC-15#p21, SRC-15#p25, SRC-15#p48, SRC-15#p49, SRC-15#p50, SRC-15#p51, SRC-15#p57, SRC-16#p14, SRC-20#p11, SRC-22#p5, SRC-27#p4, SRC-27#p19]
-hash: 63a2e6a529c6
+hash: 120c1f03f229
 pins: [definition@0.3.1]
+refs: [F-MACH-1, F-PRT-1, F-WOOD-1, UC-1, UC-2]
 ---
 
 G1: Members use real screws, motors, rails and boards from a library instead of drawing them from datasheets in every project.
@@ -27,5 +28,6 @@ AC4: Choosing the router's base from the list gives its hole pattern, for exampl
 AC5: A plate that is not listed is described by its measured size and holes, and can then be used like a listed one (UC-2).
 AC6: ESP32, TMC2209, buck converter, relay and motor driver modules have their real mounting holes and ports (UC-1) (SRC-27#p19, step 18).
 AC7: The whole built-in library works without a network connection (UC-1) (SRC-15#p57).
+AC8: A library file that is too large, faulty, or holds a script or a link is refused and named, and the other parts still load (UC-1).
 N1: The parts each stage needs are added with that stage. Lumber and sheet goods are F-WOOD-1, metal stock F-MACH-1, printers F-PRT-1.
 N2: The sources disagree on profiles: the slider tags the rail cut (SRC-27#p4), the CNC tutorial tags its beams bought (SRC-22#p5). Parts cut to length are tagged cut here; the member can change it.

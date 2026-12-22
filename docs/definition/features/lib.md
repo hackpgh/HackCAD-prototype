@@ -1,8 +1,8 @@
 ---
 title: "Features: Component library"
-def_version: 0.2.0
+def_version: 0.11.2
 status: draft
-updated: 2026-12-14
+updated: 2026-12-22
 page_id: FEAT.LIB
 ---
 
@@ -10,7 +10,7 @@ page_id: FEAT.LIB
 
 ### F-LIB-1 — Built-in library and templates
 
-**Requires:** F-TYPE-2, F-PRM-2
+**Requires:** F-TYPE-2, F-TYPE-3, F-PRM-2
 
 **Problem.** Members redraw the same NEMA 17 motor, M3 screw and ESP32 board from datasheets in every project, and each copy has its own mistakes.
 
@@ -106,4 +106,6 @@ page_id: FEAT.LIB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -10,7 +10,7 @@ order: 1
 source: [SRC-43, SRC-40, SRC-38, SRC-15#p10, SRC-15#p14, SRC-15#p23, SRC-15#p45, SRC-16#p12, SRC-18#p19, SRC-20#p6, SRC-23#p8, SRC-27#p6, SRC-27#p8, SRC-37]
 requires: [F-APP-1, F-VIEW-1]
 hash: c5c6c4f64875
-pins: [definition@0.4.3]
+pins: [definition@0.11.2]
 refs: [UC-1, UC-2]
 ---
 

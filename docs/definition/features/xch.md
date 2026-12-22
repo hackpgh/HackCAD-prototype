@@ -1,8 +1,8 @@
 ---
 title: "Features: Import and export"
-def_version: 0.11.1
+def_version: 0.11.2
 status: draft
-updated: 2026-12-21
+updated: 2026-12-22
 page_id: FEAT.XCH
 ---
 
@@ -80,7 +80,7 @@ page_id: FEAT.XCH
 
 ### F-XCH-4 — DXF, SVG and PDF export
 
-**Requires:** F-FEAT-1, F-SKT-2
+**Requires:** F-FEAT-1, F-SKT-2, F-DRW-1
 
 **Problem.** Wrong scale, open outlines and mixed-up cut and engrave lines cause most failed laser and CNC jobs. Paper plans printed at the wrong scale waste lumber.
 
@@ -108,6 +108,8 @@ page_id: FEAT.XCH
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.11.1 | 2026-12-21 | as built: printer profiles and bed check (#48), STL export sheet (#51), STEP exchange, mesh references and damaged stored shapes (#53, #306); criteria made measurable (#307) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.1 | 2026-12-21 | as built: printer profiles and bed check (#48), STL export sheet (#51), STEP exchange, mesh references and damaged stored shapes (#53, #306); criteria made measurable (#307) |
 | 0.2.0 | 2026-12-14 | Page created |

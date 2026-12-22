@@ -10,6 +10,7 @@ order: 3
 source: [SRC-15#p8, SRC-15#p20, SRC-16#p24, SRC-22#p19]
 requires: [F-DRW-1, F-FEAT-5]
 hash: 841c7ab89d78
+pins: [definition@0.11.2]
 ---
 
 G1: A plate with twenty holes is unreadable with twenty dimensions, and a hand-written hole list is easily wrong.

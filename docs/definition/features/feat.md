@@ -1,8 +1,8 @@
 ---
 title: "Features: Modelling features"
-def_version: 0.10.2
+def_version: 0.11.2
 status: draft
-updated: 2026-12-20
+updated: 2026-12-22
 page_id: FEAT.FEAT
 ---
 
@@ -280,7 +280,7 @@ page_id: FEAT.FEAT
 
 ### F-FEAT-12 — Print features: snap fit, living hinge, diffuser, lip
 
-**Requires:** F-FEAT-7, F-FEAT-8
+**Requires:** F-FEAT-7, F-FEAT-8, F-PRT-1
 
 **Problem.** Clips, hinges, springs and light windows decide whether a printed case is pleasant to use. Their sizes depend on the printer, and members copy them from the web and hope.
 
@@ -320,11 +320,13 @@ page_id: FEAT.FEAT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292); as built: draft pull plane, 12 ribs, red preview instead of refusal, toolbar wording (#292) |
 | 0.7.1 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292); as built: draft pull plane, 12 ribs, red preview instead of refusal, toolbar wording (#292) |
 | 0.7.1 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |

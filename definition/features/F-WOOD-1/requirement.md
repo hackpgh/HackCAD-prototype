@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p6, SRC-15#p19, SRC-15#p25, SRC-15#p50, SRC-20#p4, SRC-23#p5, SRC-26#p4]
 requires: [F-LIB-1, F-PRM-2]
 hash: 5b2ed979f70d
+pins: [definition@0.11.2]
 ---
 
 G1: A 2×4 is not 2 by 4 inches and 3/4 in plywood is not 3/4 in thick; joints drawn from the names do not fit.

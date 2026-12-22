@@ -5,9 +5,9 @@ id | kind | status | version r# | page | title
 F-APP-1 | requirements | active | 0.2.0 r0 | FEAT.APP | Projects and .hackcad documents
 F-APP-2 | requirements | active | 0.4.6 r1 | FEAT.APP | Undo, autosave and crash recovery
 F-APP-3 | requirements | active | 0.2.0 r0 | FEAT.APP | Problem reports from inside the app
-F-APP-4 | requirements | active | 0.2.0 r0 | FEAT.APP | Hints, error coach and built-in tutorial
-F-APP-5 | requirements | active | 0.4.6 r3 | FEAT.APP | Installers, offline use, accessibility, localisation
-F-APP-6 | requirements | active | 0.9.0 r0 | FEAT.APP | Names for parts, sketches and steps
+F-APP-4 | requirements | active | 0.11.2 r1 | FEAT.APP | Hints, error coach and built-in tutorial
+F-APP-5 | requirements | active | 0.11.2 r4 | FEAT.APP | Installers, offline use, accessibility, localisation
+F-APP-6 | requirements | active | 0.11.2 r1 | FEAT.APP | Names for parts, sketches and steps
 F-ASM-1 | requirements | active | 0.2.0 r0 | FEAT.ASM | Instances and sub-assemblies
 F-ASM-2 | requirements | active | 0.2.0 r0 | FEAT.ASM | Joints
 F-ASM-3 | requirements | active | 0.2.0 r0 | FEAT.ASM | Explode, interference, BOM by process and printed BOM
@@ -18,15 +18,15 @@ F-CAM-3 | requirements | active | 0.2.0 r0 | FEAT.CAM | Tool library, feeds and 
 F-CAM-4 | requirements | active | 0.2.0 r0 | FEAT.CAM | Toolpath and stock simulation
 F-CAM-5 | requirements | active | 0.3.0 r1 | FEAT.CAM | Safe G-code posting
 F-CAM-6 | requirements | active | 0.3.0 r1 | FEAT.CAM | Machine setup and air cut
-F-CAM-7 | requirements | active | 0.3.2 r3 | FEAT.CAM | Relief from depth maps
+F-CAM-7 | requirements | active | 0.11.2 r4 | FEAT.CAM | Relief from depth maps
 F-CAM-8 | requirements | active | 0.3.0 r1 | FEAT.CAM | PCB isolation milling
-F-DRW-1 | requirements | active | 0.2.0 r0 | FEAT.DRW | Drawing sheets and projected views
+F-DRW-1 | requirements | active | 0.11.2 r1 | FEAT.DRW | Drawing sheets and projected views
 F-DRW-2 | requirements | active | 0.2.0 r0 | FEAT.DRW | Section views and model dimensions on sheets
 F-DRW-3 | requirements | active | 0.2.0 r0 | FEAT.DRW | Hole tables and thread callouts
 F-DRW-4 | requirements | active | 0.2.0 r0 | FEAT.DRW | GD&T basics and general tolerance block
 F-ELEC-1 | requirements | active | 0.2.0 r0 | FEAT.ELEC | KiCad board link
 F-ELEC-2 | requirements | active | 0.3.0 r1 | FEAT.ELEC | In-app 1–2 layer boards and route assist
-F-ELEC-3 | requirements | active | 0.2.0 r0 | FEAT.ELEC | One netlist, three views; proto boards
+F-ELEC-3 | requirements | active | 0.11.2 r1 | FEAT.ELEC | One netlist, three views; proto boards
 F-ELEC-4 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Promote and auto layout
 F-ELEC-5 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Enclosure from board, place from case
 F-ELEC-6 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Wiring list, pin map and machine config export
@@ -36,9 +36,9 @@ F-ELEC-9 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Modules and measured b
 F-FAB-1 | requirements | active | 0.2.0 r0 | FEAT.FAB | Fabrication process per part
 F-FEAT-1 | requirements | active | 0.7.1 r3 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
 F-FEAT-11 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Decoration: import, emboss, engrave, scales
-F-FEAT-12 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Print features: snap fit, living hinge, diffuser, lip
+F-FEAT-12 | requirements | active | 0.11.2 r1 | FEAT.FEAT | Print features: snap fit, living hinge, diffuser, lip
 F-FEAT-2 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Live ghost preview
-F-FEAT-3 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Fillet and chamfer edge groups
+F-FEAT-3 | requirements | active | 0.11.2 r1 | FEAT.FEAT | Fillet and chamfer edge groups
 F-FEAT-4 | requirements | active | 0.10.2 r2 | FEAT.FEAT | Shell, draft, two-part enclosure
 F-FEAT-5 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Holes and threads
 F-FEAT-6 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Patterns, mirror, multi-body
@@ -50,7 +50,7 @@ F-HIST-2 | requirements | active | 0.4.4 r1 | FEAT.HIST | Edits keep downstream 
 F-HIST-3 | requirements | active | 0.5.1 r1 | FEAT.HIST | Step pictures and Split view
 F-HIST-4 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editing an earlier step
 F-HIST-5 | requirements | active | 0.10.2 r3 | FEAT.HIST | Final result while sketching
-F-LIB-1 | requirements | active | 0.2.0 r0 | FEAT.LIB | Built-in library and templates
+F-LIB-1 | requirements | active | 0.11.2 r1 | FEAT.LIB | Built-in library and templates
 F-LIB-2 | requirements | active | 0.2.0 r0 | FEAT.LIB | Insert as Reference, Part or Footprint
 F-LIB-3 | requirements | active | 0.2.0 r0 | FEAT.LIB | Publishing, sample gallery, space library
 F-MACH-1 | requirements | active | 0.2.0 r0 | FEAT.MACH | Metal stock library
@@ -86,12 +86,12 @@ F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data 
 F-TYPE-3 | requirements | active | 0.4.0 r1 | FEAT.TYPE | Workspace tabs and tool sets
 F-TYPE-4 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Guided mode
 F-TYPE-5 | requirements | active | 0.5.1 r1 | FEAT.TYPE | Picture toolbar
-F-VIEW-1 | requirements | active | 0.10.1 r8 | FEAT.VIEW | 3D viewport, view cube, standard views
+F-VIEW-1 | requirements | active | 0.11.2 r9 | FEAT.VIEW | 3D viewport, view cube, standard views
 F-VIEW-2 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Display modes
 F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view
 F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders
 F-VIEW-5 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Status block
-F-VIEW-6 | requirements | active | 0.3.2 r3 | FEAT.VIEW | Appearance materials
+F-VIEW-6 | requirements | active | 0.11.2 r4 | FEAT.VIEW | Appearance materials
 F-VIEW-7 | requirements | active | 0.8.1 r1 | FEAT.VIEW | Measure
 F-WOOD-1 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Stock library
 F-WOOD-2 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Cut parts from stock with grain
@@ -104,4 +104,4 @@ F-WOOD-8 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Test fit and exploded 
 F-XCH-1 | requirements | active | 0.11.1 r1 | FEAT.XCH | STL export
 F-XCH-2 | requirements | active | 0.2.0 r0 | FEAT.XCH | 3MF with colours and plates
 F-XCH-3 | requirements | active | 0.11.1 r1 | FEAT.XCH | STEP import/export; mesh references
-F-XCH-4 | requirements | active | 0.2.0 r0 | FEAT.XCH | DXF, SVG and PDF export
+F-XCH-4 | requirements | active | 0.11.2 r1 | FEAT.XCH | DXF, SVG and PDF export

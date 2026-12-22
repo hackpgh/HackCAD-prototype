@@ -10,6 +10,7 @@ order: 4
 source: [SRC-15#p8, SRC-15#p20, SRC-22#p8, SRC-22#p19]
 requires: [F-DRW-1, F-MACH-2, F-MACH-4]
 hash: b799ded8c1db
+pins: [definition@0.11.2]
 ---
 
 G1: A machinist must know how exact each feature has to be, and which faces to machine, without asking.

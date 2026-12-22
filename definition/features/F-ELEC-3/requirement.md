@@ -2,14 +2,15 @@
 id: F-ELEC-3
 title: One netlist, three views; proto boards
 status: active
-version: 0.2.0
-rev: 0
+version: 0.11.2
+rev: 1
 page: FEAT.ELEC
 slot: features
 order: 3
 source: [SRC-15#p7, SRC-15#p31, SRC-15#p32, SRC-15#p33, SRC-15#p45, SRC-15#p47, SRC-21#p3, SRC-21#p4, SRC-21#p5, SRC-21#p6, SRC-21#p7, SRC-21#p8, SRC-28#p10, SRC-28#p11, SRC-28#p12, SRC-28#p15, SRC-28#p18, SRC-29#p7]
 requires: [F-APP-1, F-LIB-1, F-VIEW-5]
-hash: 20b0cf06a610
+hash: 6142b8aca40b
+refs: [UC-1, UC-2, UC-3, UC-4]
 ---
 
 G1: A member plans and tests a circuit in the form they know, a breadboard, and wants the same circuit to carry over to a schematic and a real board without drawing it again.
@@ -38,5 +39,7 @@ AC10: A breadboard picture made from a milled board has the same connections, no
 AC11: The schematic holds every part and net; a symbol that was moved stays where it was put, and changes to a board do not disturb it (UC-2).
 AC12: No connection can be added, removed or changed in the schematic in version 1 (UC-2).
 AC13: The exported circuit file holds the netlist, the proto-board layout and the part ratings (UC-4) (SRC-28#p18).
+AC14: A project file without a netlist opens and saves unchanged, fields from a newer version are kept, and a broken or oversized netlist is refused (UC-4).
+AC15: Each change to parts, nets or layouts is one Undo, and the circuit export is grey with a reason until the circuit has a part (UC-4).
 N1: Printing the schematic, exporting it, and rule-based electrical checks come after 1.0 (V1.1).
 N2: The tutorial does not say where the night light's connections come from before they are wired. They come from a pasted pin list, a pin-map preset, a template or the wires themselves.

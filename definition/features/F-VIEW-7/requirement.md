@@ -10,7 +10,7 @@ order: 7
 source: [SRC-32, SRC-18#p28]
 requires: [F-VIEW-1]
 hash: 5222893045ef
-pins: [definition@0.10.1]
+pins: [definition@0.11.2]
 refs: [UC-1, UC-2]
 ---
 

@@ -2,14 +2,14 @@
 id: F-APP-5
 title: Installers, offline use, accessibility, localisation
 status: active
-version: 0.4.6
-rev: 3
+version: 0.11.2
+rev: 4
 page: FEAT.APP
 slot: features
 order: 5
 source: [SRC-15#p57, SRC-15#p58, SRC-17#p10, SRC-16#p8, SRC-16#p10, SRC-16#p34, SRC-16#p35, SRC-34]
 requires: [F-APP-1]
-hash: 01aa8fca221b
+hash: 202d5f2ab649
 refs: [UC-1, UC-2, UC-3]
 ---
 
@@ -29,4 +29,5 @@ AC4: A member can create a project, draw, push-pull and save using only the keyb
 AC5: At 200 % scale in a 1280 × 800 window no control is cut off or unreachable, by scrolling or collapsing where needed; this holds with the letters up to three times as wide as usual, where the window stays at most 1280 px wide, the search field becomes an icon whose tooltip names it and its shortcut, tab names are shortened with a tooltip giving the whole name, and every target is at least 24 × 24 px (UC-2).
 AC6: A changed or unsigned library or update package is refused with a reason (UC-3).
 AC7: On a high-density laptop screen at 100 % scale, the tool names above the viewport are at least the size of the system's standard control text, and the names of tools that cannot be used yet keep a contrast of at least 4.5:1 (SRC-34) (UC-2).
+AC8: Each release package is made by one command from a build, holds the app, its libraries, a licence text for every library with where to get its source and an install note, comes with a SHA256SUMS file, and starts when unpacked on its own in another folder; a pre-release is published only when every build and test passes (UC-1).
 N1: Releases 0.1 to 0.3 are unsigned test builds; signing starts with the beta.

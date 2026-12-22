@@ -10,6 +10,7 @@ order: 3
 requires: [F-LIB-1, F-APP-1, F-PRM-1]
 source: [SRC-15#p18, SRC-15#p29, SRC-15#p48, SRC-15#p51, SRC-15#p58, SRC-16#p15, SRC-18#p31, SRC-18#p40, SRC-24#p25, SRC-25#p17]
 hash: e8836192b039
+pins: [definition@0.11.2]
 ---
 
 G1: One member's finished work becomes everyone's starting point.

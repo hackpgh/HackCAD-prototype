@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p25, SRC-15#p34, SRC-15#p20, SRC-15#p53, SRC-15#p57, SRC-20#p18, SRC-20#p22, SRC-16#p24]
 requires: [F-FAB-1, F-XCH-4]
 hash: e8c326cc3381
+pins: [definition@0.11.2]
 ---
 
 G1: A member can describe a CNC job (which machine, what blank, where zero is, which sides are cut) without knowing CNC vocabulary first, and can flip the blank without losing its position.
