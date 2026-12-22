@@ -29,15 +29,18 @@ If your change breaks a later step, its chip turns red and says why. Your sketch
 
 ## Reusing a sketch
 
-The Sketches panel (beside the model tree) lists every sketch in the project. Drag one onto a face, or select it and choose:
+The Sketches panel (beside the model tree) lists every sketch in the project as a card with a picture, its name, its part and how often it is used. The filters above the list show the sketches of one part, with one tag, or only the used or unused ones; Tags… in a sketch's right-click menu gives it tags. Select a card and choose:
 
 | Choice | What you get | Use it for |
 |---|---|---|
+| Use here ▸ Copy | A new sketch on the face you pick, with the same lines, rules and sizes, which you then change on their own; it remembers which sketch it came from | The same holes in another part, changed a little |
 | Add to this sketch | A copy of the lines in the sketch you have open; edit them freely | A starting point you will change |
 | Use here ▸ Linked | A read-only copy that follows the original. A chain chip shows where it came from; Unlink makes it a normal copy | A hole pattern shared by several parts |
 | Show as reference | Violet dashed lines labelled REF. Snap to them and constrain to them; they never become part of your sketch | Lining a board up with a case |
 
-All three are placed like library parts: pick a face, then an anchor point, then drag, rotate in 90° steps or mirror.
+To place a copy, press Use here ▸ Copy below the list and click a face. The copy follows the pointer by its anchor and snaps to the face's edges, corners and middle. Choose the anchor in the hint bar (or press A), turn it by 90° with Rotate 90° or R, mirror it with Mirror or M, and click or press Enter to place it; Esc ends without a copy, and one undo takes a placed copy back.
+
+So far only Use here ▸ Copy is built: Linked is grey, and Add to this sketch, Show as reference and dragging a card come later.
 
 ![The Sketches panel and the three ways to reuse a sketch](img/reusing-sketches.jpg)
 

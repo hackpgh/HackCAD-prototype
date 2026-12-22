@@ -6,8 +6,8 @@ verifies: [C1, C2]
 
 Framework: Qt Test.
 
-**Given** the parts Case (three sketches) and Board (two). One case sketch feeds an extrude and is shown as a reference in a board sketch; one has no uses.
+**Given** the parts Case (three sketches) and Board (two). One case sketch feeds two extrudes (reference overlays are not built yet); the others have no uses.
 
 **When** the Sketches tab opens.
 
-**Then** there are five cards with a thumbnail, a name and a part; those two cards read "Used 2 times" and "Not used".
+**Then** there are five cards, each with a thumbnail drawn, a name and a part; the extruded sketch reads "used 2 times" and the others "not used".

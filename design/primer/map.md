@@ -126,7 +126,7 @@ FL-SHELL-08 | flows | active | 0.1.0 r0 | - | Change a personal setting
 FL-SHELL-09 | flows | active | 0.16.7 r0 | - | Measure something in the model
 FL-SKETCH-01 | flows | active | 0.1.0 r0 | - | Which plane a new sketch gets
 FL-SKETCH-02 | flows | active | 0.1.0 r0 | - | What happens when a rule or size is added
-FL-SKETCH-03 | flows | active | 0.1.0 r0 | - | Bringing a sketch in from the Sketches panel
+FL-SKETCH-03 | flows | active | 0.16.9 r1 | - | Bringing a sketch in from the Sketches panel
 FL-SKETCH-04 | flows | active | 0.8.11 r0 | - | A size is added with the Dimension tool
 FL-SKETCH-05 | flows | active | 0.8.11 r0 | - | An edge of a part is projected into a sketch
 FL-SKETCH-06 | flows | active | 0.16.7 r0 | - | Round corners in groups
@@ -170,7 +170,7 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.16.7 r14 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.16.9 r15 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.15.4 r8 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.15.11 r4 | - | Editing banner and Used by strip
@@ -208,7 +208,7 @@ SCR-SKETCH-02 | screens | active | 0.16.7 r5 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
-SCR-SKETCH-06 | screens | active | 0.14.0 r2 | - | Sketches panel
+SCR-SKETCH-06 | screens | active | 0.16.9 r3 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
 SCR-WOOD-01 | screens | active | 0.4.0 r1 | - | Lumber and sheet shelves, and the Stock list

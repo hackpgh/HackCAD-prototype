@@ -50,7 +50,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-024 | Three ways out of a clash | 0.12.6 | 0.12.6 | 2026-12-18 | #220 |
 | R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
 | R-SKT-037 | Pick a part's named features to project | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
-| R-SKT-038 | The Sketches panel lists every sketch | 0.18.0 | 0.18.0 | 2026-12-19 | #269 |
+| R-SKT-038 | The Sketches panel lists every sketch | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -64,7 +64,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 
-## Not started (228)
+## Not started (227)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -254,7 +254,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-039 | Use a sketch again as an independent copy | — | 0.2.0 |  |  |
 | R-SKT-040 | Add to this sketch, or show as reference: always asked | — | 0.2.0 |  |  |
 | R-SKT-041 | Reference overlays line up but never join in | — | 0.2.0 |  |  |
 | R-SKT-042 | Text in a sketch becomes outlines | — | 0.2.0 |  |  |
@@ -297,7 +296,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (118)
+## Implemented (119)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -388,6 +387,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-034 | Corner groups: one value for many corners | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-035 | The Corners panel and the corner badges | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-036 | A corner that is too large names the largest that fits | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
+| R-SKT-039 | Use a sketch again as an independent copy | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.7 | 0.12.7 | 2026-12-21 | #307 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |

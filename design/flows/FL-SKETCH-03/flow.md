@@ -2,15 +2,16 @@
 id: FL-SKETCH-03
 title: Bringing a sketch in from the Sketches panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.16.9
+rev: 1
 area: SKETCH
 serves: [F-SKT-10, F-SKT-11]
 realizes: [UC-SKETCH-08, UC-SKETCH-09]
 source: [SRC-15#p30, SRC-15#p33, SRC-18#p21]
 maturity: draft
-hash: 0849810afe9d
-pins: [definition@0.2.0]
+hash: a2a0383ca7e6
+pins: [definition@0.11.1]
+refs: [DLG-SKETCH-05, SCR-SKETCH-06]
 ---
 
 N1: start "A sketch card is picked" [SCR-SKETCH-06] → N2
@@ -20,7 +21,7 @@ N4: action "Copy its lines into the open sketch" → N10
 N5: action "Show it in violet dashes, REF" → N10
 N6: decision "Copy or Linked?" → N8 "copy" | N7 "linked"
 N7: decision "Would the link loop?" → N11 "yes" | N8 "no"
-N8: action "Pick a face, then an anchor" → N9
-N9: action "Drag, turn in 90° steps or mirror; Enter" → N10
+N8: action "Pick a face" → N9
+N9: action "Move the pointer, choose the anchor, turn in 90° steps or mirror; click or Enter" → N10
 N10: end "The sketch is in use"
 N11: end "Nothing is added"

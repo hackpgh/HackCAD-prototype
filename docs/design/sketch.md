@@ -468,8 +468,8 @@ flowchart TD
   N5["Show it in violet dashes, REF"]
   N6{"Copy or Linked?"}
   N7{"Would the link loop?"}
-  N8["Pick a face, then an anchor"]
-  N9["Drag, turn in 90° steps or mirror; Enter"]
+  N8["Pick a face"]
+  N9["Move the pointer, choose the anchor, turn in 90° steps or mirror; click or Enter"]
   N10(["The sketch is in use"]):::done
   N11(["Nothing is added"]):::done
   N1 --> N2
@@ -1768,13 +1768,12 @@ SketchWindow() tools: {
           .id("E2")
           Callout(2)
         }
-        SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true) {
-          HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Use here ▸ Copy").frame(width: 130); PushButton("Use here ▸ Linked", checked: true).frame(width: 130) }.id("E5"); Callout(5); Spacer() }
-        }
+        SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true)
         HStack(spacing: 4) { SketchCard(picture: "SCR-SKETCH-06/openings.svg", name: "Case openings", part: "Case", used: "Used 3 times").id("E3"); Callout(3) }
         SketchCard(picture: "SCR-SKETCH-06/board.svg", name: "Board outline", part: "Main board", used: "Used 2 times")
         SketchCard(picture: "SCR-SKETCH-06/holes.svg", name: "Speaker holes", part: "Case", used: "Not used")
         Spacer()
+        HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Use here ▸ Copy").frame(width: 130); PushButton("Use here ▸ Linked").frame(width: 130).disabled() }.id("E5"); Callout(5); Spacer() }
       }
     }
   }
@@ -1783,12 +1782,6 @@ SketchWindow() tools: {
   ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
 } viewport: {
   CanvasStage(picture: "SCR-SKETCH-06/canvas.svg") {
-    HStack(spacing: 6) {
-      HStack(spacing: 4) { PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true) }.padding(5).background(.surface).border(.separator).cornerRadius(3)
-      Callout(6)
-    }
-    .position(x: 690, y: 412)
-    Area(width: 240, height: 250).position(x: 690, y: 305).id("E6")
     OtherState(caption: "The selected card with a sketch open", width: 250) {
       SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true) {
         HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Add to this sketch").frame(width: 130); PushButton("Show as reference").frame(width: 130) }.id("E4"); Callout(4); Spacer() }
@@ -1797,7 +1790,9 @@ SketchWindow() tools: {
     .position(x: 150, y: 586)
   }
 } hint: {
-  Label("")
+  Label("Click or Enter places it · R turns, M mirrors, A next anchor · Esc ends it")
+  HStack(spacing: 4) { Label("Anchor"); ComboBox(items: ["Centre of the outline"], currentText: "Centre of the outline"); PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true) }.id("E6")
+  Callout(6)
 } right: {
   Label("Properties").bold()
   Label("Select something to see its settings").foregroundStyle(.secondary)
@@ -1824,19 +1819,19 @@ SketchWindow() tools: {
 |---|---|---|
 | Sketches tab | beside the Model tree tab | shows every sketch in the project |
 | Filter row | part, tag, and Used / Not used | filters combine |
-| Sketch card | a thumbnail, the name, the part and "Used 3 times" | hover enlarges the thumbnail; drag onto a face or the canvas to use it |
+| Sketch card | a thumbnail (the sketch seen straight on, drawn at 160 × 110 and shown at half that size), the name, the part and "Used 3 times", "Used once" or "Not used" | a row of a list; a click selects it |
 | Choices with a sketch open | Add to this sketch, Show as reference | on the selected card |
-| Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | on the selected card; then pick a face and an anchor |
-| Placement handles | drag, a Rotate 90° button, a Mirror button, OK | on the sketch being placed |
+| Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; Linked is grey with the hover text "Linked copies are not built yet"; Copy asks for a face in the hint row, then places the copy as E6 says |
+| Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin |
 
 </div>
 
 **Entry and exit.**
 
-- entry: the Sketches tab, or the search box
+- entry: the Sketches tab; Tags… in a sketch's right-click menu (SCR-MODEL-01.E2) gives it tags, separated by commas, which E2 offers
 - double-click the name on a card to rename the sketch in place, as SCR-MODEL-01.I6 says; F2 or Rename in the card's right-click menu (SCR-MODEL-01.E2) does the same
 - Enter on the selected card, or Edit sketch in its right-click menu, opens the sketch for editing
-- during placement R rotates by 90°, M mirrors, Enter accepts and Esc cancels
+- during placement R rotates by 90°, M mirrors, A takes the next anchor, a click or Enter accepts and Esc cancels; the hint row reads "Click or Enter places it · R turns, M mirrors, A next anchor · Esc ends it"
 
 ### SCR-SKETCH-07 Linked sketch chip and banner { #scr-sketch-07 }
 

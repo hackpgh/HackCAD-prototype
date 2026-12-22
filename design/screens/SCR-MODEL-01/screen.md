@@ -2,20 +2,20 @@
 id: SCR-MODEL-01
 title: Model workspace
 status: active
-version: 0.16.7
-rev: 14
+version: 0.16.9
+rev: 15
 area: MODEL
 maturity: draft
 serves: [F-TYPE-1 (E3), F-HIST-2 (E5 S3 S4), F-FEAT-6 (E1 E2), F-SKT-1 (E7 S5 I4 I5), F-APP-6 (E1 E2 E6 I4 I6 S6)]
 satisfies: [F-HIST-2.AC4, F-HIST-2.AC7, F-SKT-1.AC7, F-SKT-1.AC10, F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC4, F-APP-6.AC5, F-APP-6.AC6]
 source: [SRC-41, SRC-40, SRC-38, SRC-15#p34, SRC-15#p35, SRC-16#p4, SRC-16#p5, SRC-16#p14, SRC-37]
-hash: d4b542ef856e
+hash: b2605c70b50d
 pins: [definition@0.11.1]
 refs: [DLG-EXPORT-05, DLG-MODEL-01, SCR-SHELL-05]
 ---
 
 E1: Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide; a part row has the usual arrow that opens and closes it on a single click; a double-click on a row's name renames it in place (I6); a reference has a lock icon, its file's name in the tooltip, and grey letters while it is hidden.
-E2: Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Rename (F2), Delete; for a part: Rename (F2), Delete; for a step: Edit, Rename (F2), Delete; for a reference: Move… (DLG-EXPORT-05), Hide or Show, Rename (F2), Delete, where Hide is for the view only: it is not saved and no undo step; Edit and Delete of a step and of a sketch do what they do in the history bar's menu, and Delete of a part takes it away at once as one undo step, or shows why not.
+E2: Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Tags…, Rename (F2), Delete; for a part: Rename (F2), Delete; for a step: Edit, Rename (F2), Delete; for a reference: Move… (DLG-EXPORT-05), Hide or Show, Rename (F2), Delete, where Hide is for the view only: it is not saved and no undo step; Edit and Delete of a step and of a sketch do what they do in the history bar's menu, and Delete of a part takes it away at once as one undo step, or shows why not.
 E3: Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools.
 E4: Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.
 E5: Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention".
