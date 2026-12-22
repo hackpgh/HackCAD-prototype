@@ -2,16 +2,17 @@
 id: R-XCH-011
 title: Write SVG files
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.15
+rev: 1
 page: REQ.XCH
 slot: reqs
 order: 11
 source: [F-XCH-4.AC1, F-XCH-4.C1, F-XCH-4.C3, SRC-15#p52, SRC-16#p19]
 constrained_by: [A-XCH-1]
 design: [DLG-EXPORT-02.E1, DLG-EXPORT-02.E4]
-hash: e6f05fe499ed
+hash: 009223563ec6
 pins: [specification@0.20.9]
+refs: [A-XCH-1]
 ---
 
 C1: A-XCH-1 MUST write SVG 1.1 with `width` and `height` in mm on the root element and a `viewBox` in which one unit is one millimetre.

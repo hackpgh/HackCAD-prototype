@@ -135,7 +135,7 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 
 ## Known limits
 
-- **STL and STEP only.** 3MF is shown and disabled with "Comes in a later version"; DXF, SVG and PDF are not shown.
+- **STL and STEP only here.** 3MF is shown and disabled with "Comes in a later version"; PDF is not shown. DXF and SVG are disabled until a flat face is selected, and then continue in the cutting dialog of [Files for the laser cutter](cutting.md).
 - **STEP files have not been opened in another program** as part of the tests (R-XCH-007 TC-M1 asks for that by hand). HackCAD reads its own files back.
 - **No slicer is opened.** "Open with" and "Save and open" are disabled until slicers are found and started.
 - **ASCII STL** is an option of the core without a control in the dialog.
@@ -147,3 +147,4 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 |---|---|---|
 | 1 | 2026-12-21 | The page: STL export, the check of the solids and the export sheet (#51) |
 | 2 | 2026-12-21 | STEP with exact faces, in AP242 or AP214, and references left out (#53) |
+| 3 | 2026-12-22 | DXF and SVG lead to the cutting dialog when a flat face is selected (#71) |

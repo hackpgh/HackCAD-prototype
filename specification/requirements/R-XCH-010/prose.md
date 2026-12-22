@@ -3,3 +3,5 @@
 **Rationale.** True arcs give a smooth cut, and a wrong or missing unit is the classic cause of parts cut 25.4 times too large (SRC-15#p52).
 
 **Verification.** GoogleTest, and an independent DXF reader in CI.
+
+**As built (#71).** A face of a body or a sketch is exported; a drawing sheet cannot be yet (C1). The 2000 form carries the tables, block records and objects that AutoCAD 2000 readers expect, with handles, but no paper-space layouts. Each layer has the nearest AutoCAD colour number and the profile's exact colour as a true colour, and the profile's line width as its line weight. The lower left corner at the origin (C6) is that of all exported contours together, after the kerf. A sketch's points, construction lines and projected references are left out; text is not built in sketches yet, so no text is written. Polylines (C4, "when chosen") are the "Polylines" box of DLG-EXPORT-02; they replace only splines and ellipses, while lines, arcs and circles stay what they are.

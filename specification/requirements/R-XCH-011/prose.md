@@ -3,3 +3,5 @@
 **Rationale.** Laser software maps colours to power and speed, and many programs assume 72 or 96 units per inch when the size is missing (SRC-15#p52).
 
 **Verification.** GoogleTest with an SVG parser.
+
+**As built (#71).** Each operation's group has its layer name from the profile as ID, made safe for XML, and two operations on the same layer share one group. A circle is written as `circle`, other contours as one `path` each with arcs as `A` commands and other curves as cubic curves. Engraved recesses of a face are filled areas (even-odd, so islands stay open); an engraved open line cannot be filled and is written as a hairline in the engrave colour. Width and height are written with up to six decimals and never as 0.

@@ -452,7 +452,7 @@ R-XCH-006 | requirements | active | 0.20.8 r2 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
 R-XCH-008 | requirements | active | 0.20.7 r1 | REQ.XCH | Meshes as references
 R-XCH-009 | requirements | active | 0.2.0 r0 | REQ.XCH | Drawing sheets to PDF
-R-XCH-010 | requirements | active | 0.2.0 r0 | REQ.XCH | Write DXF files
-R-XCH-011 | requirements | active | 0.2.0 r0 | REQ.XCH | Write SVG files
-R-XCH-012 | requirements | active | 0.2.0 r0 | REQ.XCH | Check outlines and allow for the cut
-R-XCH-013 | requirements | active | 0.2.0 r0 | REQ.XCH | HackPGH laser profile
+R-XCH-010 | requirements | active | 0.20.15 r1 | REQ.XCH | Write DXF files
+R-XCH-011 | requirements | active | 0.20.15 r1 | REQ.XCH | Write SVG files
+R-XCH-012 | requirements | active | 0.20.15 r1 | REQ.XCH | Check outlines and allow for the cut
+R-XCH-013 | requirements | active | 0.20.15 r1 | REQ.XCH | HackPGH laser profile

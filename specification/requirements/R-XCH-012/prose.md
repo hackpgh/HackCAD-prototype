@@ -5,3 +5,5 @@ The sources give two limits, 0.001 mm (SRC-15#p52) and 0.01 mm (SRC-16#p19). The
 **Rationale.** An open outline is usually discovered at the laser, after the sheet is ruined.
 
 **Verification.** GoogleTest on prepared outlines, Qt Test on the sheet.
+
+**As built (#71).** Open ends at most 1 mm apart are reported as a gap; ends further apart are taken as a line drawn so on purpose and are not a gap, and each end is paired with its nearest. Left-out contours are not counted, checked or written. Kerf moves only closed contours set to Cut; their corners are rounded with the kerf, as the beam cuts them. The narrowest place of a contour that vanishes or crosses itself is named, such as "Hole 1: the 0.15 mm slot is narrower than the cut." Contours that lie on each other or cross are named under the list but do not stop the export (C7 reports them). Join works on a copy taken from the model; the model and the sketch stay as they are (C8), so the next export starts from the same gaps.

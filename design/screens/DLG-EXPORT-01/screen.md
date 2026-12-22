@@ -2,21 +2,21 @@
 id: DLG-EXPORT-01
 title: Export sheet
 status: active
-version: 0.16.5
-rev: 3
+version: 0.16.12
+rev: 4
 maturity: draft
 area: EXPORT
 serves: [F-XCH-1, F-XCH-2 (E8 E9 S6 I5), F-XCH-3 (E2 S9)]
 satisfies: [F-XCH-1.AC2, F-XCH-1.AC4, F-XCH-2.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p3, SRC-16#p18, SRC-15#p38, SRC-15#p52, SRC-19#p24, SRC-24#p24]
-hash: 026475f34c08
-pins: [definition@0.11.1, design@0.16.6]
+hash: b436598c8f5e
+pins: [definition@0.11.1]
 refs: [DLG-EXPORT-02, DLG-EXPORT-03]
 ---
 
 E1: "What to export" line, such as "3 bodies · Front, Back, Lid" | the selection | with nothing selected, "Every visible body"; the "Change" button at the right folds out a list of the visible and selected bodies with check boxes under the line; a long line of names is shortened, with all of them in its tooltip
-E2: "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; a format that is not built yet is disabled with "Comes in a later version", today 3MF, and DXF, SVG and PDF are not shown until a face, a sketch or a sheet can be exported; with "STEP" a second choice stands beside it, "AP242" at first or "AP214"
+E2: "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; a format that is not built yet is disabled with "Comes in a later version", today 3MF, and PDF is not shown until a sheet can be exported; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with "STEP" a second choice stands beside it, "AP242" at first or "AP214"
 E3: "Quality" choice "Draft", "Normal", "Fine" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres; with STEP it is disabled and reads "exact"
 E4: "One file per body" check box | — | STL and STEP; on at first for STL and off for STEP, whose one file has every part once and each body at its place; off merges everything into one file; remembered for each format
 E5: "Units" choice "Millimetres" / "Inches" | — | STL only; millimetres at first; with STEP it is disabled, since that file is always in millimetres and says so

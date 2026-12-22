@@ -2,8 +2,8 @@
 id: R-XCH-012
 title: Check outlines and allow for the cut
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.15
+rev: 1
 page: REQ.XCH
 slot: reqs
 order: 12
@@ -11,8 +11,9 @@ source: [F-XCH-4.AC3, F-XCH-4.C4, SRC-15#p52, SRC-16#p19]
 constrained_by: [A-XCH-1, A-UI-1]
 design: [DLG-EXPORT-02.E6, DLG-EXPORT-02.E7, DLG-EXPORT-02.S1, DLG-EXPORT-02.S2, DLG-EXPORT-02.S3, DLG-EXPORT-02.S4, DLG-EXPORT-02.S5, FL-EXPORT-02]
 requires: [R-XCH-010, R-XCH-011]
-hash: 20e615820d3e
+hash: 2b29ffb86c56
 pins: [specification@0.20.9]
+refs: [A-DOC-1, A-UI-1, A-XCH-1]
 ---
 
 C1: A-XCH-1 MUST join ends that are at most 0.001 mm apart into one contour, without a message, before every DXF and SVG export.

@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Import and export"
-spec_version: 0.20.8
+spec_version: 0.20.15
 status: draft
-updated: 2026-12-21
+updated: 2026-12-22
 page_id: REQ.XCH
 ---
 
@@ -132,6 +132,8 @@ Until assemblies exist (stage S12), the occurrences are separate bodies at their
 
 **Verification.** GoogleTest, and an independent DXF reader in CI.
 
+**As built (#71).** A face of a body or a sketch is exported; a drawing sheet cannot be yet (C1). The 2000 form carries the tables, block records and objects that AutoCAD 2000 readers expect, with handles, but no paper-space layouts. Each layer has the nearest AutoCAD colour number and the profile's exact colour as a true colour, and the profile's line width as its line weight. The lower left corner at the origin (C6) is that of all exported contours together, after the kerf. A sketch's points, construction lines and projected references are left out; text is not built in sketches yet, so no text is written. Polylines (C4, "when chosen") are the "Polylines" box of DLG-EXPORT-02; they replace only splines and ellipses, while lines, arcs and circles stay what they are.
+
 ---
 
 ### R-XCH-011 — Write SVG files
@@ -141,6 +143,8 @@ Until assemblies exist (stage S12), the occurrences are separate bodies at their
 **Rationale.** Laser software maps colours to power and speed, and many programs assume 72 or 96 units per inch when the size is missing (SRC-15#p52).
 
 **Verification.** GoogleTest with an SVG parser.
+
+**As built (#71).** Each operation's group has its layer name from the profile as ID, made safe for XML, and two operations on the same layer share one group. A circle is written as `circle`, other contours as one `path` each with arcs as `A` commands and other curves as cubic curves. Engraved recesses of a face are filled areas (even-odd, so islands stay open); an engraved open line cannot be filled and is written as a hairline in the engrave colour. Width and height are written with up to six decimals and never as 0.
 
 ---
 
@@ -156,6 +160,8 @@ The sources give two limits, 0.001 mm (SRC-15#p52) and 0.01 mm (SRC-16#p19). The
 
 **Verification.** GoogleTest on prepared outlines, Qt Test on the sheet.
 
+**As built (#71).** Open ends at most 1 mm apart are reported as a gap; ends further apart are taken as a line drawn so on purpose and are not a gap, and each end is paired with its nearest. Left-out contours are not counted, checked or written. Kerf moves only closed contours set to Cut; their corners are rounded with the kerf, as the beam cuts them. The narrowest place of a contour that vanishes or crosses itself is named, such as "Hole 1: the 0.15 mm slot is narrower than the cut." Contours that lie on each other or cross are named under the list but do not stop the export (C7 reports them). Join works on a copy taken from the model; the model and the sketch stay as they are (C8), so the next export starts from the same gaps.
+
 ---
 
 ### R-XCH-013 — HackPGH laser profile
@@ -170,15 +176,19 @@ The layer names, colours and line width are assumed: the sources say that the la
 
 **Verification.** GoogleTest with the panel, and a real cut.
 
+**As built (#71).** The built-in profiles are `data/cutting/hackpgh-laser.json` and `plain.json`; a space adds or replaces them with `.json` files in the `cutting` folder of its shared folder, read on a background thread for a short time, and a faulty file is skipped and named in the profile's tip. Open lines that have a gap are proposed Cut, because they were meant to close; other open lines are proposed Engrave wherever they lie, and engraved recesses of a face Engrave. The choices are kept in the app's settings on this computer, for each project file and each face or sketch, not in the project; the profile of the last cutting file of any project is proposed for a project that has none.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.15 | 2026-12-22 | as built (#71): faces and sketches export, drawing sheets not yet; layers carry the nearest AutoCAD colour and the exact true colour and the line weight; the origin is the lower left of all exported contours after the kerf; Polylines replaces only splines and ellipses; as built (#71): group IDs from the profile's layer names, made safe for XML; circles as circle, other contours one path each; engraved recesses filled even-odd, an engraved open line a hairline; as built (#71): profile files in data/cutting and the space's cutting folder; open lines with a gap proposed Cut, other lines Engrave; choices kept in the app's settings per project and face or sketch; as built (#71): ends at most 1 mm apart are a gap, further apart a line on purpose; left-out contours are not counted; kerf moves only closed Cut contours, corners rounded; overlaps and crossings are named but do not stop the export |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.7 | 2026-12-21 | as built (#53): the progress bar stands beside its words; what snaps to a mesh is a sketch's point or line, on the sketch's plane |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.7 | 2026-12-21 | as built (#53): the progress bar stands beside its words; what snaps to a mesh is a sketch's point or line, on the sketch's plane |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |

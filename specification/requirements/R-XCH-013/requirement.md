@@ -2,8 +2,8 @@
 id: R-XCH-013
 title: HackPGH laser profile
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.15
+rev: 1
 page: REQ.XCH
 slot: reqs
 order: 13
@@ -11,8 +11,9 @@ source: [F-XCH-4.AC4, F-XCH-4.C5, SRC-15#p23, SRC-23#p17, SRC-15#p52]
 constrained_by: [A-PROF-1, A-XCH-1, A-UI-1]
 design: [DLG-EXPORT-02.E3, DLG-EXPORT-02.E5]
 requires: [R-XCH-012]
-hash: 738e6e3b1e2f
+hash: 04b412e06f24
 pins: [specification@0.20.9]
+refs: [A-PROF-1, A-UI-1, A-XCH-1]
 ---
 
 C1: A-PROF-1 MUST hold export profiles as data files with a name, the default format, the layer name, colour and line width of cut, score and engrave, and a kerf, and let the space folder add or replace them.
