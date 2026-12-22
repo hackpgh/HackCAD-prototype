@@ -242,9 +242,9 @@ R-FEAT-026 | requirements | active | 0.19.15 r1 | REQ.FEAT | Run a profile aroun
 R-FEAT-027 | requirements | active | 0.2.0 r0 | REQ.FEAT | Put a drawing on a face at an exact size
 R-FEAT-028 | requirements | active | 0.2.0 r0 | REQ.FEAT | Raise or engrave text and artwork
 R-FEAT-029 | requirements | active | 0.2.0 r0 | REQ.FEAT | Engrave scales and the router-table fence scale
-R-FEAT-030 | requirements | active | 0.2.0 r0 | REQ.FEAT | Join two bodies with snap fits
-R-FEAT-031 | requirements | active | 0.2.0 r0 | REQ.FEAT | Join two bodies with a living hinge
-R-FEAT-032 | requirements | active | 0.2.0 r0 | REQ.FEAT | Print a zigzag spring in place
+R-FEAT-030 | requirements | active | 0.20.17 r1 | REQ.FEAT | Join two bodies with snap fits
+R-FEAT-031 | requirements | active | 0.20.17 r1 | REQ.FEAT | Join two bodies with a living hinge
+R-FEAT-032 | requirements | active | 0.20.17 r1 | REQ.FEAT | Print a zigzag spring in place
 R-FEAT-033 | requirements | active | 0.2.0 r0 | REQ.FEAT | Close an opening with a light diffuser
 R-FEAT-034 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add a lip and groove to halves that are already split
 R-FEAT-035 | requirements | active | 0.14.5 r1 | REQ.FEAT | Combine bodies in a part

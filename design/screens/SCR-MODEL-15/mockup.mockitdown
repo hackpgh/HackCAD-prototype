@@ -5,7 +5,7 @@ import "hackcad/model"
 
 WindowWithStates(title: "flying-toaster — HackCAD") window: {
   AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "2 bodies selected", hint: "Body shown with the spring behind the front wall") tools: {
-    PrintTools(active: "Print features ▾")
+    PrintTools(active: "Print features")
   } left: {
     LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) {
       TreeWidgetItem("Outer") { ProcessChip(process: "print") }
@@ -24,6 +24,8 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
           FormRow("Type:") { ComboBox(items: ["Zigzag flexure"], currentText: "Zigzag flexure") }
           FormRow("Turns:") { SpinBox(value: 4) }
           FormRow("Travel:") { LineEdit("=lever_travel") }
+          FormRow("Pressed:") { ComboBox(items: ["Down (−Z)"], currentText: "Down (−Z)") }
+          FormRow("Show:") { ComboBox(items: ["Released", "Compressed"], currentText: "Released") }
         }
         .id("E3")
         Callout(3)
@@ -51,6 +53,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         FormRow("Body with catch:") { LineEdit("Back shell") }
         FormRow("Number:") { SpinBox(value: 2) }
         FormRow("Width:") { LineEdit("8 mm") }
+        FormRow("Thickness:") { LineEdit("1.6 mm") }
         FormRow("Overlap:") { LineEdit("0.6 mm") }
         FormRow("Clearance:") { LineEdit("0.2 mm"); PushButton("Test fit") }
       }
@@ -65,11 +68,12 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         FormRow("Body 1:") { LineEdit("Box") }
         FormRow("Body 2:") { LineEdit("Lid") }
         FormRow("Thickness:") { LineEdit("0.4 mm") }
-        FormRow("Gap:") { LineEdit("2 mm") }
+        FormRow("Gap:") { Label("2 mm") }
       }
       .id("E2")
       Callout(2)
     }
+    Text("PETG, PP or TPU last longer in a hinge than PLA.").font(.caption).foregroundStyle(.secondary)
   }
   StatePanel(caption: "Diffuser", width: 450) {
     Image("SCR-MODEL-15/diffuser.svg").resizable().frame(width: 300, height: 120)

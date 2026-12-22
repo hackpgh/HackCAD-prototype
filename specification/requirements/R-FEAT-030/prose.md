@@ -3,3 +3,5 @@
 **Rationale.** Hooks that are too short break at the first use. The formula is the usual one for a straight cantilever and lets the tool give a sound length without asking for mechanics.
 
 **Verification.** Overlap check, gap and strain.
+
+**As built (#136).** The step is `snap_fit` (`add_snap_fit`, `edit_snap_fit`); hook width, thickness, overlap, clearance and strain are step values with the defaults above, the nozzle and slip fit come from the printer. Hooks are spread evenly along the shared edge; dragging them in the viewport is not built yet.

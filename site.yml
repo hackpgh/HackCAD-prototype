@@ -112,6 +112,7 @@ nav:
       - Shell and draft: implementation/architecture/shells.md
       - Split and two-part enclosure: implementation/architecture/splits.md
       - Fits and sockets: implementation/architecture/fits.md
+      - Snap fits, living hinges and springs: implementation/architecture/print-features.md
       - Printers and the bed check: implementation/architecture/printers.md
       - Library parts and the Library rail: implementation/architecture/library.md
       - Export: implementation/architecture/export.md

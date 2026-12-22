@@ -2742,7 +2742,14 @@ WindowWithStates(title: "router-table-top — HackCAD") window: {
 
 **Kind:** — · **Use cases:** [UC-MODEL-12](#uc-model-12) · **Status:** draft
 
-**Purpose.** Four small mechanisms with one layout: what is joined, how it moves, and the gap.
+**Purpose.**
+
+Four small mechanisms with one layout: what is joined, how it moves, and the gap.
+
+As built (#136): one Print features tool on the 3D-print toolbar holds the three kinds that are built (snap fit, living
+hinge, spring) behind a Make choice; the diffuser (E4, S4) and dragging hooks or a spring in the viewport (I2) are not
+built yet. A living hinge whose gap is less than 3.2 times its thickness fails with "The gap must be at least … mm for the
+hinge to fold shut."
 
 **Mockup.**
 
@@ -2754,7 +2761,7 @@ import "hackcad/model"
 
 WindowWithStates(title: "flying-toaster — HackCAD") window: {
   AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "2 bodies selected", hint: "Body shown with the spring behind the front wall") tools: {
-    PrintTools(active: "Print features ▾")
+    PrintTools(active: "Print features")
   } left: {
     LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) {
       TreeWidgetItem("Outer") { ProcessChip(process: "print") }
@@ -2773,6 +2780,8 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
           FormRow("Type:") { ComboBox(items: ["Zigzag flexure"], currentText: "Zigzag flexure") }
           FormRow("Turns:") { SpinBox(value: 4) }
           FormRow("Travel:") { LineEdit("=lever_travel") }
+          FormRow("Pressed:") { ComboBox(items: ["Down (−Z)"], currentText: "Down (−Z)") }
+          FormRow("Show:") { ComboBox(items: ["Released", "Compressed"], currentText: "Released") }
         }
         .id("E3")
         Callout(3)
@@ -2800,6 +2809,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         FormRow("Body with catch:") { LineEdit("Back shell") }
         FormRow("Number:") { SpinBox(value: 2) }
         FormRow("Width:") { LineEdit("8 mm") }
+        FormRow("Thickness:") { LineEdit("1.6 mm") }
         FormRow("Overlap:") { LineEdit("0.6 mm") }
         FormRow("Clearance:") { LineEdit("0.2 mm"); PushButton("Test fit") }
       }
@@ -2814,11 +2824,12 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         FormRow("Body 1:") { LineEdit("Box") }
         FormRow("Body 2:") { LineEdit("Lid") }
         FormRow("Thickness:") { LineEdit("0.4 mm") }
-        FormRow("Gap:") { LineEdit("2 mm") }
+        FormRow("Gap:") { Label("2 mm") }
       }
       .id("E2")
       Callout(2)
     }
+    Text("PETG, PP or TPU last longer in a hinge than PLA.").font(.caption).foregroundStyle(.secondary)
   }
   StatePanel(caption: "Diffuser", width: 450) {
     Image("SCR-MODEL-15/diffuser.svg").resizable().frame(width: 300, height: 120)
@@ -2841,7 +2852,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 - one body picked: the hint bar says "Now click the body it moves against".
 - too thin: red ghost, "Thinnest this printer can make is 0.4 mm".
 - no room for the travel: red ghost, "The spring needs 12 mm more room for this travel".
-- opening not closed: "Pick the edge of a closed opening".
+- opening not closed: "Pick the edge of a closed opening"; not built yet, with the diffuser.
 
 **Elements.**
 
@@ -2849,19 +2860,19 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Snap fit | Body with hook, Body with catch, Number, Width, Overlap, Clearance | hooks are placed along the shared edge and can be dragged. |
-| Living hinge | Body 1, Body 2, Thickness, Gap | the strip spans the edge the bodies share. |
-| Spring | Moving body, Fixed body, Type "Zigzag flexure", Turns, Travel, Clearance | shown compressed and released. |
-| Diffuser | Opening edge, Thickness, Inset, Material | makes a new translucent body. |
+| Snap fit | Body with hook, Body with catch, Number, Width, Thickness, Overlap, then the shared Clearance row | the hooks are spread evenly along the edge the bodies share; dragging them is not built yet (I2). |
+| Living hinge | Body 1, Body 2, Thickness, Gap, and the note "PETG, PP or TPU last longer in a hinge than PLA." | the strip spans the edge the bodies share; Gap is measured between the bodies and read-only: moving a body changes it. |
+| Spring | Moving body, Fixed body, Type "Zigzag flexure", Turns, Travel, Pressed (the direction), Show (Released or Compressed), then the shared Clearance row | Show draws the spring as printed or pressed by the whole travel. |
+| Diffuser | Opening edge, Thickness, Inset, Material | makes a new translucent body; not built yet. |
 | Why line | one sentence under each suggested value | "0.4 mm: print-in-place gap for this printer". |
-| Test fit | button beside Clearance | as in SCR-MODEL-09. |
+| Test fit | button beside Clearance, in one Clearance row shared by Snap fit and Spring | opens the Fit tool (SCR-MODEL-09) on the first body. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: the Print features group on the toolbar.
-- dragging in the viewport moves hooks or the spring along the edge.
+- entry: one Print features tool on the 3D-print toolbar; its Make choice picks Snap fit, Living hinge or Spring.
+- dragging in the viewport moves hooks or the spring along the edge; not built yet.
 
 ## UX requirements
 
