@@ -168,6 +168,8 @@ ExportDialog::ExportDialog(Project &project, Settings &settings, const QList<Cho
     scroll_dialog::fit(*this, [this] { return wantedSize(); });
 }
 
+void ExportDialog::offerCutting() { m_wanted->offerCutting(); }
+
 QSize ExportDialog::wantedSize() const {
     return scroll_dialog::wantedSize(*this, *m_content, *m_scroll, *m_export, 812, 560); // more bodies than 560 scroll
 }
@@ -208,6 +210,10 @@ QWidget *ExportDialog::makeForm() {
     const auto last = m_settings.lastExport(m_project.path());
     m_wanted = new ExportChoices(*form, m_project, last, this);
     connect(m_wanted, &ExportChoices::changed, this, &ExportDialog::choicesChanged);
+    connect(m_wanted, &ExportChoices::cuttingWanted, this, [this](const QString &format) {
+        m_cuttingFormat = format;
+        reject();
+    });
 
     auto *place = makePlace(last);
     auto *placeRow = newFormRow();

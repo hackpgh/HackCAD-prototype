@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "cutting_dialog.h"
 #include "export_dialog.h"
 #include "view_layer.h"
 #include "workspace_mode.h"
@@ -28,6 +29,9 @@ class QAction;
  *
  * "Show me" for a body that is not closed leaves its open edges in the view: red and thick over everything, with a warning triangle, and
  * the view moves to them. They go with Esc, and when the bodies change.
+ *
+ * DXF and SVG in the dialog, for a face that is selected, and "Export for cutting…" in the menu of a face or of a sketch in the model
+ * tree open DLG-EXPORT-02 (I1).
  */
 class ExportMode : public QObject, public ViewLayer, public WorkspaceMode {
     Q_OBJECT
@@ -47,8 +51,12 @@ public:
 
     /** What the dialog has others do, from now on; for tests. */
     void setWork(ExportDialog::Work work) { m_work = std::move(work); }
+    /** What the cutting dialog has others do, from now on; for tests. */
+    void setCuttingWork(CuttingDialog::Work work) { m_cuttingWork = std::move(work); }
     /** Opens the dialog, and does what the member asked for there. */
     void open();
+    /** Opens DLG-EXPORT-02 for `{"sketch":id}` or `{"body":id,"face":n}`; `format` is `dxf` or `svg` when one was chosen already. */
+    void openCutting(const QByteArray &request, const QString &format = {});
     /** Shows where a body is open, and moves the view there. */
     void showOpenEdges(const ExportBody &body);
 
@@ -63,6 +71,7 @@ private:
     Viewport &m_viewport;
     std::function<void()> m_showModel;
     ExportDialog::Work m_work = ExportDialog::systemWork();
+    CuttingDialog::Work m_cuttingWork = CuttingDialog::systemWork();
     QAction *m_action;
     QString m_name; ///< Of the body whose open edges are shown.
     std::shared_ptr<const render::Body> m_edges;

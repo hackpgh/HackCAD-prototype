@@ -101,6 +101,9 @@ std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root,
 std::optional<std::vector<ProfileFile>> read_in_time(const ReadProfiles &read, const std::string &folder,
                                                      std::chrono::milliseconds patience);
 
+/** The files of data that the build put into the program: texts one after another, each followed by a zero; without names. */
+std::vector<ProfileFile> embedded_files(std::string_view bytes);
+
 /** The JSON of a file, without the byte order mark some editors write; the reason when it cannot be read or is not JSON. */
 std::variant<json::Value, std::string> json_of(const ProfileFile &file);
 

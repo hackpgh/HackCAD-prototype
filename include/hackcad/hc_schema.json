@@ -3563,6 +3563,168 @@
         }
       }
     },
+    "cut_layer": {
+      "description": "Where an operation goes in a cutting file (R-XCH-013): the DXF layer or SVG group, its colour and the width of its lines in mm.",
+      "type": "object",
+      "required": ["name", "colour", "width"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "colour": { "description": "#RRGGBB.", "type": "string", "minLength": 7 },
+        "width": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "cut_layers": {
+      "type": "object",
+      "required": ["cut", "score", "engrave"],
+      "additionalProperties": false,
+      "properties": { "cut": { "$ref": "#/$defs/cut_layer" }, "score": { "$ref": "#/$defs/cut_layer" }, "engrave": { "$ref": "#/$defs/cut_layer" } }
+    },
+    "cut_profile_file": {
+      "description": "A cutting profile (R-XCH-013): a file in `cutting` of the space's folder, or built in. `format` is the one proposed; `kerf` the cut's width proposed, in mm.",
+      "type": "object",
+      "required": ["id", "name", "format", "kerf", "layers"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "format": { "enum": ["dxf", "svg"] },
+        "kerf": { "type": "number", "minimum": 0, "maximum": 5 },
+        "layers": { "$ref": "#/$defs/cut_layers" }
+      }
+    },
+    "cut_profiles": {
+      "description": "What hc_load_cut_profiles() gives: the built-in cutting profiles, then those of the space, and the files that were ignored.",
+      "type": "object",
+      "required": ["profiles", "problems", "reached"],
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "format", "kerf", "layers", "owner", "file"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "format": { "enum": ["dxf", "svg"] },
+              "kerf": { "type": "number", "minimum": 0 },
+              "layers": { "$ref": "#/$defs/cut_layers" },
+              "owner": { "enum": ["builtIn", "space"] },
+              "file": { "description": "The file of a space's profile; empty for a built-in one.", "type": "string" }
+            }
+          }
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "additionalProperties": false,
+            "properties": { "file": { "type": "string" }, "reason": { "type": "string" } }
+          }
+        },
+        "reached": { "description": "False when the space's folder did not answer in time: only the built-in profiles are there.", "type": "boolean" }
+      }
+    },
+    "cutting_request": {
+      "description": "What hc_take_cutting() takes (R-XCH-010): a sketch, or a flat face of a body by its number.",
+      "oneOf": [
+        { "type": "object", "required": ["sketch"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" } } },
+        {
+          "type": "object",
+          "required": ["body", "face"],
+          "additionalProperties": false,
+          "properties": { "body": { "$ref": "#/$defs/id" }, "face": { "type": "integer", "minimum": 1 } }
+        }
+      ]
+    },
+    "cut_operation": { "enum": ["cut", "score", "engrave", "leave_out"] },
+    "cutting_options": {
+      "description": "What hc_check_cutting() and hc_write_cutting() take (R-XCH-010 to R-XCH-013). `operations` by the keys of contours; one not named gets the proposed operation. `kerf` in mm. hc_write_cutting() needs `format`, `layers` and `path`; `version` and `polylines` are for DXF; `openConfirmed` says the member agreed that open lines go out as they are.",
+      "type": "object",
+      "required": ["kerf"],
+      "additionalProperties": false,
+      "properties": {
+        "operations": { "type": "object", "additionalProperties": { "$ref": "#/$defs/cut_operation" } },
+        "kerf": { "type": "number", "minimum": 0, "maximum": 5 },
+        "format": { "enum": ["dxf", "svg"] },
+        "version": { "enum": ["2000", "r12"] },
+        "polylines": { "type": "boolean" },
+        "layers": { "$ref": "#/$defs/cut_layers" },
+        "openConfirmed": { "type": "boolean" },
+        "path": { "description": "Of the file, in UTF-8.", "type": "string", "minLength": 1 }
+      }
+    },
+    "cut_points": { "description": "x, y, x, y, ... in mm, seen from outside the face.", "type": "array", "items": { "type": "number" } },
+    "cutting_report": {
+      "description": "What hc_check_cutting() gives. `points` are a contour as it is drawn, `cut` as it is cut after the kerf. Of the contours that are not left out: how many are closed and open, the gaps between open ends up to 1 mm with `index` for hc_close_cutting_gaps(), lines that are there twice or cross, and outlines the kerf cannot cut. `box` holds all contours in mm.",
+      "type": "object",
+      "required": ["contours", "closed", "open", "gaps", "duplicates", "crossings", "troubles", "box"],
+      "additionalProperties": false,
+      "properties": {
+        "contours": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "name", "role", "closed", "proposed", "operation", "points", "cut"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "type": "string" },
+              "name": { "type": "string" },
+              "role": { "enum": ["outline", "hole", "line", "engraving"] },
+              "closed": { "type": "boolean" },
+              "proposed": { "$ref": "#/$defs/cut_operation" },
+              "operation": { "$ref": "#/$defs/cut_operation" },
+              "points": { "$ref": "#/$defs/cut_points" },
+              "cut": { "$ref": "#/$defs/cut_points" }
+            }
+          }
+        },
+        "closed": { "type": "integer", "minimum": 0 },
+        "open": { "type": "integer", "minimum": 0 },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index", "size", "from", "to", "contours"],
+            "additionalProperties": false,
+            "properties": {
+              "index": { "type": "integer", "minimum": 0 },
+              "size": { "type": "number", "minimum": 0 },
+              "from": { "$ref": "#/$defs/cut_points" },
+              "to": { "$ref": "#/$defs/cut_points" },
+              "contours": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "duplicates": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+        "crossings": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+        "troubles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["contour", "width", "reason"],
+            "additionalProperties": false,
+            "properties": { "contour": { "type": "string" }, "width": { "type": "number" }, "reason": { "type": "string" } }
+          }
+        },
+        "box": {
+          "type": "object",
+          "required": ["left", "bottom", "width", "height"],
+          "additionalProperties": false,
+          "properties": { "left": { "type": "number" }, "bottom": { "type": "number" }, "width": { "type": "number" }, "height": { "type": "number" } }
+        }
+      }
+    },
+    "cutting_gaps": {
+      "description": "What hc_close_cutting_gaps() takes: the gaps to close with straight lines, by `index` of the report.",
+      "type": "object",
+      "required": ["gaps"],
+      "additionalProperties": false,
+      "properties": { "gaps": { "type": "array", "items": { "type": "integer", "minimum": 0 } } }
+    },
     "export_options": {
       "description": "What hc_plan_export() and hc_write_export() take. `format` is `stl` when not given, or a STEP file in the form `ap242` or `ap214` (R-XCH-007), which has exact shapes in millimetres whatever `units` and `encoding` say. The files are `<project>-<body>.stl`, or `<project>.stl` with all bodies in one, and `.step` for STEP; `names` are others instead, one for each file, with or without a character that a file name cannot hold but without the ending. `existing` is what happens to files with the same names.",
       "type": "object",

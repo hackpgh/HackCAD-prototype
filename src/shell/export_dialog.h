@@ -75,6 +75,10 @@ public:
     const std::optional<ExportBody> &openBody() const { return m_openBody; }
     /** The body that the member wants to split; empty when none. */
     const QString &splitBody() const { return m_splitBody; }
+    /** Makes DXF and SVG ready, for a face that is selected. */
+    void offerCutting();
+    /** `dxf` or `svg` when the member chose one of them, which continue in DLG-EXPORT-02; else empty. */
+    const QString &cuttingFormat() const { return m_cuttingFormat; }
 
 public slots:
     /** Esc and Cancel: stops an export that runs and stays, else closes. */
@@ -138,6 +142,7 @@ private:
     Settings &m_settings;
     const Work m_work;
     QList<Choice> m_choices;
+    QString m_cuttingFormat;
     bool m_isEverything;
     QHash<QString, ExportReport> m_reports; ///< Of the bodies and qualities that were seen, by both.
     QString m_shown;                        ///< The key of the report on the screen; empty when none is.

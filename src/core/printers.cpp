@@ -161,14 +161,8 @@ void add_layer(Printers &printers, const std::vector<ProfileFile> &files, Printe
 /** The shipped printers. The tests check them, so a fault here is one of the build. */
 const Printers &only_built_in() {
     static const Printers loaded = [] {
-        std::vector<ProfileFile> files;
-        for (std::string_view rest(BYTES, sizeof BYTES); !rest.empty();) {
-            const std::string_view one(rest.data());
-            files.push_back({.name = {}, .text = std::string(one)});
-            rest.remove_prefix(one.size() + 1);
-        }
         Printers result;
-        add_layer(result, files, PrinterOwner::built_in);
+        add_layer(result, embedded_files({BYTES, sizeof BYTES}), PrinterOwner::built_in);
         if (!result.faulty.empty())
             throw std::logic_error("A built-in printer profile cannot be used: " + result.faulty.front().reason);
         return result;

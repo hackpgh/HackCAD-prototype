@@ -42,10 +42,14 @@ public:
     QString quality() const;
     bool onePerBody() const;
     bool inInches() const;
+    /** Makes DXF and SVG ready, for a face that is selected (DLG-EXPORT-01 E2, DLG-EXPORT-02 I1). */
+    void offerCutting();
 
 signals:
     /** Something else is chosen. */
     void changed();
+    /** DXF or SVG was clicked: `dxf` or `svg`. */
+    void cuttingWanted(const QString &format);
 
 private:
     ChoiceButton *addChoice(QHBoxLayout &row, const QString &text, const QString &name);
@@ -57,6 +61,7 @@ private:
     QHash<QString, QString> m_distances; ///< The largest distance of each quality, as text.
     QList<ChoiceButton *> m_qualities;
     ChoiceButton *m_step;
+    QList<ChoiceButton *> m_cutting; ///< DXF and SVG.
     QComboBox *m_form;
     QLabel *m_tolerance;
     QCheckBox *m_onePerBody;

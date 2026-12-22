@@ -1,0 +1,11 @@
+{
+  "id": "plain",
+  "name": "Plain",
+  "format": "dxf",
+  "kerf": 0,
+  "layers": {
+    "cut": { "name": "CUT", "colour": "#000000", "width": 0.025 },
+    "score": { "name": "SCORE", "colour": "#000000", "width": 0.025 },
+    "engrave": { "name": "ENGRAVE", "colour": "#000000", "width": 0.025 }
+  }
+}

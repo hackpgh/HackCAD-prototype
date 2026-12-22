@@ -420,6 +420,8 @@ QMenu *ModelTree::rowMenu(const QString &id) {
             ->setObjectName(QStringLiteral("editSketch"));
         menu->addAction(tr("Tags…"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { askTags(id); }); })
             ->setObjectName(QStringLiteral("tags"));
+        menu->addAction(tr("Export for cutting…"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit cuttingWanted(id); }); })
+            ->setObjectName(QStringLiteral("exportForCutting"));
     } else if (const auto reference = m_references.constFind(id); reference != m_references.constEnd()) {
         const bool hides = !reference->isHidden;
         menu->addAction(tr("Move…"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit moveWanted(id); }); })

@@ -7,6 +7,7 @@
 #include "profile_store.h"
 
 #include <QDateTime>
+#include <QJsonObject>
 #include <QList>
 #include <QObject>
 #include <QRect>
@@ -187,6 +188,13 @@ public:
     std::optional<Export> lastExport(const QString &project) const;
     /** Remembers it, for the projects that were exported last. */
     void setLastExport(const QString &project, const Export &used);
+    /** The choices of the last cutting file of the project with this file (R-XCH-013 C5): the profile, format, version,
+        kerf, folder and the operation of each contour; empty when it never had one. */
+    QJsonObject lastCutting(const QString &project) const;
+    /** The profile of the last cutting file of any project, proposed for one that has none. */
+    QString lastCuttingProfile() const;
+    /** Remembers them, for the projects that had cutting files last. */
+    void setLastCutting(const QString &project, const QJsonObject &choices);
 
     /** The size of a panel that the member gave it, or the other number. */
     int panelSize(const QString &panel, int otherwise) const { return m_panels.value(panel, otherwise).toInt(); }
@@ -246,4 +254,5 @@ private:
     bool m_maximized = false;
     QVariantMap m_panels;
     QStringList m_exports; ///< The path of each project with its last export, as JSON; the last one first.
+    QStringList m_cuttings; ///< Likewise with its last cutting file.
 };

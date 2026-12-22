@@ -248,6 +248,12 @@ public:
      * @return null when the core refused it, as while a rebuild runs; then `reason` says why
      */
     std::shared_ptr<hc_export> takeExport(const QByteArray &request, QString *reason = nullptr) const;
+    /**
+     * Takes the lines of a sketch or a flat face, to write them as a DXF or SVG file (cutting_job.h). It changes nothing. `request`
+     * is a `cutting_request` of hc_schema.json.
+     * @return null when the core refused it, as for a face that is not flat; then `reason` says why
+     */
+    std::shared_ptr<hc_cutting> takeCutting(const QByteArray &request, QString *reason = nullptr) const;
     /** Reads what queryApart() took, on any thread, as JSON; nothing when `stop` was set meanwhile or the core failed. */
     static std::optional<QByteArray> readApart(hc_apart &apart, const std::atomic<bool> &stop);
 

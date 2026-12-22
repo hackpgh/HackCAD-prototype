@@ -269,6 +269,16 @@ std::optional<std::vector<ProfileFile>> read_in_time(const ReadProfiles &read, c
     return reading->files;
 }
 
+std::vector<ProfileFile> embedded_files(std::string_view bytes) {
+    std::vector<ProfileFile> files;
+    for (std::string_view rest = bytes; !rest.empty();) {
+        const std::string_view one(rest.data());
+        files.push_back({.name = {}, .text = std::string(one)});
+        rest.remove_prefix(one.size() + 1);
+    }
+    return files;
+}
+
 std::variant<json::Value, std::string> json_of(const ProfileFile &file) {
     if (const auto *refusal = std::get_if<Refusal>(&file.text))
         return refusal->reason;

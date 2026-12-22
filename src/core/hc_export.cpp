@@ -26,6 +26,7 @@
 
 using hc_support::fail;
 using hc_support::OwnedMesh;
+using hc_support::read_object;
 using hc_support::run;
 
 namespace exchange = core::exchange;
@@ -98,17 +99,6 @@ json::Value to_json(const exchange::Ready &body) {
     }
     result.emplace("openEdges", json::Value{std::move(open)});
     return {std::move(result)};
-}
-
-/** Reads an object that a definition of the schema describes; the reason when it is something else. */
-std::optional<std::string> read_object(const char *text, const char *definition, json::Value &result) {
-    auto given = json::parse(text);
-    if (!given)
-        return "It is not JSON.";
-    if (auto problem = schema::check(*given, *schema::definition(definition)))
-        return problem;
-    result = std::move(*given);
-    return {};
 }
 
 const std::string &text_of(const json::Value &object, const char *name) { return *object.member(name)->as<std::string>(); }
@@ -306,3 +296,13 @@ hc_status hc_write_export(hc_export *taken, const char *options, hc_export_progr
 }
 
 void hc_free_export(hc_export *taken) { delete taken; }
+
+std::optional<std::string> hc_support::read_object(const char *text, const char *definition, json::Value &result) {
+    auto given = json::parse(text);
+    if (!given)
+        return "It is not JSON.";
+    if (auto problem = schema::check(*given, *schema::definition(definition)))
+        return problem;
+    result = std::move(*given);
+    return {};
+}

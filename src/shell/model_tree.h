@@ -58,6 +58,8 @@ public:
 signals:
     /** A sketch is to be opened: Enter on its row, or Edit sketch in its menu (R-APP-028 C9). */
     void openWanted(const QString &sketch);
+    /** Export for cutting in the menu of a sketch (DLG-EXPORT-02 I1). */
+    void cuttingWanted(const QString &sketch);
     /** Edit in the menu of a step that is not a sketch. */
     void editWanted(const QString &step);
     /** Move… in the menu of a reference. */

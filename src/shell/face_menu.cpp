@@ -1,5 +1,6 @@
 #include "face_menu.h"
 
+#include "export_mode.h"
 #include "interface_scale.h"
 #include "project.h"
 #include "renderer.h"
@@ -20,7 +21,7 @@
 #include <vector>
 
 FaceMenu::FaceMenu(const ModeHost &host, StepEdit &edit)
-    : QObject(&host.owner), m_project(host.project), m_tools(host.tools), m_viewport(host.viewport),
+    : QObject(&host.owner), m_project(host.project), m_tools(host.tools), m_modes(host.modes), m_viewport(host.viewport),
       m_sketch(host.modes.find<SketchPart>()->mode()), m_edit(edit) {
     m_viewport.addLayer(*this, Rank::ModelTool);
     m_viewport.installEventFilter(this);
@@ -46,13 +47,24 @@ bool FaceMenu::showFor(const render::Item &face, const QPoint &at) {
     const QJsonObject args{{QStringLiteral("body"), QString::fromStdString(face.body)}, {QStringLiteral("face"), double(face.number)}};
     const auto text = m_project.query(QStringLiteral("face_steps"), QJsonDocument(args).toJson());
     const auto steps = QJsonDocument::fromJson(text.value_or(QByteArray())).object()[QLatin1String("steps")].toArray();
-    if (steps.isEmpty())
-        return false;
     delete m_menu;
     m_menu = new QMenu(&m_viewport);
     m_menu->setObjectName(QStringLiteral("faceMenu"));
     m_menu->setAttribute(Qt::WA_DeleteOnClose);
-    auto *entries = m_menu->addMenu(tr("Edit"));
+    auto *cutting = m_menu->addAction(tr("Export for cutting…"));
+    cutting->setObjectName(QStringLiteral("exportForCutting"));
+    cutting->setToolTip(tr("A DXF or SVG file of this face, for a laser or a cutter"));
+    connect(cutting, &QAction::triggered, this, [this, args] {
+        if (auto *exporting = m_modes.find<ExportMode>())
+            exporting->openCutting(QJsonDocument(args).toJson(QJsonDocument::Compact));
+    });
+    if (steps.isEmpty()) {
+        m_menu->popup(m_viewport.mapToGlobal(at));
+        return true;
+    }
+    m_menu->insertSeparator(cutting);
+    auto *entries = new QMenu(tr("Edit"), m_menu);
+    m_menu->insertMenu(m_menu->actions().first(), entries);
     entries->setObjectName(QStringLiteral("faceSteps"));
     entries->setToolTip(tr("The steps that made this face, the newest first"));
     for (const auto &value : steps) {

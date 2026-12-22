@@ -26,7 +26,7 @@ constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP
     BODIES("sketchBodies"), GRID("groundGrid"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
-    PANELS("panels"), EXPORTS("exports");
+    PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings");
 constexpr QLatin1StringView REPORT_REPOSITORY("reports/repository"), DEFAULT_REPOSITORY("hackpgh/HackCAD-prototype");
 /** The themes by the names they have in the profile. */
 constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::System, QLatin1StringView("system")},
@@ -49,6 +49,26 @@ bool sameFile(const QString &a, const QString &b) {
 
 /** An entry of the last exports as it is kept. */
 QJsonObject exportEntry(const QString &kept) { return QJsonDocument::fromJson(kept.toUtf8()).object(); }
+
+/** The entry of the project with this file in a list of them; empty when it has none. */
+QJsonObject projectEntry(const QStringList &entries, const QString &project) {
+    for (const auto &kept : entries)
+        if (auto entry = exportEntry(kept); sameFile(entry[QLatin1String("project")].toString(), project))
+            return entry;
+    return {};
+}
+
+/** Puts the entry of a project first in a list of them, in place of the one it had; false for a project without a file. */
+bool keepEntry(QStringList &entries, const QString &project, QJsonObject entry) {
+    if (project.isEmpty())
+        return false; // a project without a file has no name to find it by
+    entries.removeIf([&](const QString &kept) { return sameFile(exportEntry(kept)[QLatin1String("project")].toString(), project); });
+    entry[QLatin1String("project")] = project;
+    entries.prepend(QString::fromUtf8(QJsonDocument(entry).toJson(QJsonDocument::Compact)));
+    if (entries.size() > EXPORT_COUNT)
+        entries.resize(EXPORT_COUNT);
+    return true;
+}
 
 } // namespace
 
@@ -101,6 +121,7 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
     m_profile.setFolder(m_file->value(PROFILE_FOLDER).toString());
     m_recentTools = m_file->value(RECENT_TOOLS).toStringList();
     m_exports = m_file->value(EXPORTS).toStringList();
+    m_cuttings = m_file->value(CUTTINGS).toStringList();
     m_spaceFolder = m_file->value(SPACE_FOLDER).toString();
     if (const auto repository = m_file->value(REPORT_REPOSITORY).toString(); report::isRepository(repository.toStdString()))
         m_reportRepository = repository;
@@ -340,26 +361,31 @@ void Settings::setWindow(const QRect &place, bool maximized) {
 }
 
 std::optional<Settings::Export> Settings::lastExport(const QString &project) const {
-    for (const auto &kept : m_exports)
-        if (const auto entry = exportEntry(kept); sameFile(entry[QLatin1String("project")].toString(), project))
-            return Export{.format = entry[QLatin1String("format")].toString(),
-                          .quality = entry[QLatin1String("quality")].toString(),
-                          .folder = entry[QLatin1String("folder")].toString()};
-    return {};
+    const auto entry = projectEntry(m_exports, project);
+    if (entry.isEmpty())
+        return {};
+    return Export{.format = entry[QLatin1String("format")].toString(),
+                  .quality = entry[QLatin1String("quality")].toString(),
+                  .folder = entry[QLatin1String("folder")].toString()};
 }
 
 void Settings::setLastExport(const QString &project, const Export &used) {
-    if (project.isEmpty())
-        return; // a project without a file has no name to find it by
-    m_exports.removeIf([&](const QString &kept) { return sameFile(exportEntry(kept)[QLatin1String("project")].toString(), project); });
-    const QJsonObject entry{{QStringLiteral("project"), project},
-                            {QStringLiteral("format"), used.format},
+    const QJsonObject entry{{QStringLiteral("format"), used.format},
                             {QStringLiteral("quality"), used.quality},
                             {QStringLiteral("folder"), used.folder}};
-    m_exports.prepend(QString::fromUtf8(QJsonDocument(entry).toJson(QJsonDocument::Compact)));
-    if (m_exports.size() > EXPORT_COUNT)
-        m_exports.resize(EXPORT_COUNT);
-    write(EXPORTS, m_exports);
+    if (keepEntry(m_exports, project, entry))
+        write(EXPORTS, m_exports);
+}
+
+QJsonObject Settings::lastCutting(const QString &project) const { return projectEntry(m_cuttings, project); }
+
+QString Settings::lastCuttingProfile() const {
+    return m_cuttings.isEmpty() ? QString() : exportEntry(m_cuttings.first())[QLatin1String("profile")].toString();
+}
+
+void Settings::setLastCutting(const QString &project, const QJsonObject &choices) {
+    if (keepEntry(m_cuttings, project, choices))
+        write(CUTTINGS, m_cuttings);
 }
 
 void Settings::setPanelSize(const QString &panel, int size) {

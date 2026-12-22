@@ -241,16 +241,33 @@ std::shared_ptr<hc_apart> Project::queryApart(const QString &view, const QByteAr
     return {apart, &hc_free_apart};
 }
 
-std::shared_ptr<hc_export> Project::takeExport(const QByteArray &request, QString *reason) const {
-    Q_ASSERT(onWindowThread());
-    hc_export *taken = nullptr;
-    if (hc_take_export(m_context, request.constData(), &taken) != HC_OK) {
+namespace {
+
+/** What hc_take_export() or hc_take_cutting() took, freed with its own function; null and the reason when the core refused. */
+template <typename Taken>
+std::shared_ptr<Taken> takeWith(hc_status (*take)(hc_context *, const char *, Taken **), void (*release)(Taken *), hc_context *context,
+                                const QByteArray &request, QString *reason) {
+    Taken *taken = nullptr;
+    if (take(context, request.constData(), &taken) != HC_OK) {
         if (reason)
             *reason = QString::fromUtf8(hc_last_error());
         return nullptr;
     }
-    return {taken, &hc_free_export};
+    return {taken, release};
 }
+
+} // namespace
+
+std::shared_ptr<hc_export> Project::takeExport(const QByteArray &request, QString *reason) const {
+    Q_ASSERT(onWindowThread());
+    return takeWith(&hc_take_export, &hc_free_export, m_context, request, reason);
+}
+
+std::shared_ptr<hc_cutting> Project::takeCutting(const QByteArray &request, QString *reason) const {
+    Q_ASSERT(onWindowThread());
+    return takeWith(&hc_take_cutting, &hc_free_cutting, m_context, request, reason);
+}
+
 
 std::optional<QByteArray> Project::readApart(hc_apart &apart, const std::atomic<bool> &stop) {
     const char *text = nullptr;

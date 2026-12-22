@@ -1,6 +1,7 @@
 #include "export_mode.h"
 
 #include "interface_scale.h"
+#include "model_tree.h"
 #include "project.h"
 #include "render_image.h"
 #include "selection.h"
@@ -26,6 +27,7 @@
 #include <cmath>
 #include <memory>
 #include <optional>
+#include <utility>
 
 namespace {
 
@@ -63,6 +65,9 @@ ExportMode::ExportMode(const ModeHost &host)
     connect(&m_project, &Project::opened, this, follow);
     connect(&m_project, &Project::changed, this, follow);
     connect(&m_project, &Project::bodiesChanged, this, &ExportMode::hideOpenEdges);
+    connect(&host.tree, &ModelTree::cuttingWanted, this, [this](const QString &sketch) {
+        openCutting(QJsonDocument(QJsonObject{{QStringLiteral("sketch"), sketch}}).toJson(QJsonDocument::Compact));
+    });
     setShown(false);
     m_viewport.addLayer(*this, Rank::OpenEdges);
     join(host.modes);
@@ -101,9 +106,12 @@ void ExportMode::open() {
         return;
     hideOpenEdges();
     QStringList selected;
+    std::optional<render::Item> face;
     for (const auto &item : m_selection.items())
         if (item.kind == render::Kind::body)
             selected << QString::fromStdString(item.body);
+        else if (item.kind == render::Kind::face && !face)
+            face = item;
     const auto view = m_project.query(QStringLiteral("export"));
     const auto &shown = m_viewport.scene().bodies();
     QList<ExportDialog::Choice> choices;
@@ -116,11 +124,44 @@ void ExportMode::open() {
                                             .chosen = selected.isEmpty() || selected.contains(id)};
     }
     ExportDialog dialog(m_project, m_settings, choices, selected.isEmpty(), m_work, m_viewport.window());
+    if (face)
+        dialog.offerCutting();
     dialog.exec();
-    if (dialog.openBody())
+    if (face && !dialog.cuttingFormat().isEmpty())
+        openCutting(QJsonDocument(QJsonObject{{QStringLiteral("body"), QString::fromStdString(face->body)}, {QStringLiteral("face"), double(face->number)}})
+                        .toJson(QJsonDocument::Compact),
+                    dialog.cuttingFormat());
+    else if (dialog.openBody())
         showOpenEdges(*dialog.openBody());
     else if (!dialog.splitBody().isEmpty())
         split(dialog.splitBody());
+}
+
+void ExportMode::openCutting(const QByteArray &request, const QString &format) {
+    if (m_project.isClosed())
+        return;
+    const auto asked = QJsonDocument::fromJson(request).object();
+    CuttingDialog::Source source{.request = request, .key = {}, .name = {}, .format = format};
+    if (const auto sketch = asked[QLatin1String("sketch")].toString(); !sketch.isEmpty()) {
+        source.key = sketch;
+        source.name = sketch;
+        const auto view = m_project.query(QStringLiteral("sketches"));
+        for (const auto &value : QJsonDocument::fromJson(view.value_or(QByteArray())).object()[QLatin1String("sketches")].toArray())
+            if (value.toObject()[QLatin1String("id")].toString() == sketch)
+                source.name = value.toObject()[QLatin1String("name")].toString();
+    } else {
+        const auto body = asked[QLatin1String("body")].toString();
+        const auto number = asked[QLatin1String("face")].toInt();
+        source.key = body + QStringLiteral("#") + QString::number(number);
+        auto name = body;
+        const auto view = m_project.query(QStringLiteral("export"));
+        for (const auto &value : (view ? QJsonDocument::fromJson(*view).object() : QJsonObject())[QLatin1String("bodies")].toArray())
+            if (value.toObject()[QLatin1String("id")].toString() == body)
+                name = value.toObject()[QLatin1String("name")].toString();
+        source.name = tr("%1 face %2").arg(name).arg(number);
+    }
+    CuttingDialog dialog(m_project, m_settings, std::move(source), m_cuttingWork, m_viewport.window());
+    dialog.exec();
 }
 
 /** The Split tool on a body that is larger than the bed (S2). */

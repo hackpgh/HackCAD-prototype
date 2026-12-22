@@ -550,6 +550,57 @@ hc_status hc_write_export(hc_export *taken, const char *options, hc_export_progr
 /** Frees an export; null does nothing. */
 void hc_free_export(hc_export *taken);
 
+/** Cutting profiles (R-XCH-013): where each operation goes in a DXF or SVG file. */
+typedef struct hc_cut_profiles hc_cut_profiles;
+
+/**
+ * Reads the cutting profiles: the built-in ones, then the files in `cutting` of a space's shared folder; one with the ID of a built-in
+ * one takes its place. A faulty file is left out and named with its reason.
+ * @param space_folder may be null or empty
+ * @return null when there is no memory. Free it with hc_free_cut_profiles()
+ */
+hc_cut_profiles *hc_load_cut_profiles(const char *space_folder);
+
+/** The profiles as JSON: `cut_profiles` in the schema. The text lives as long as the profiles. */
+const char *hc_cut_profiles_text(const hc_cut_profiles *profiles);
+
+/** Frees cutting profiles; null does nothing. */
+void hc_free_cut_profiles(hc_cut_profiles *profiles);
+
+/** The contours of a flat face or a sketch, for a DXF or SVG file (R-XCH-010 to R-XCH-012). The model is not changed by any of it. */
+typedef struct hc_cutting hc_cutting;
+
+/**
+ * Takes the lines of a sketch, or the edges of a flat face as the last rebuild left it, seen from outside, and joins them into contours.
+ * The other functions need no context and work on any thread, one at a time for one hc_cutting. HC_NOT_FOUND with the reason for a face
+ * that is not flat or a body or sketch that is not there; HC_BUSY while a rebuild runs, waits or has news.
+ * @param request JSON as `cutting_request`
+ * @param taken receives the contours, or null when the call fails; free them with hc_free_cutting()
+ */
+hc_status hc_take_cutting(hc_context *context, const char *request, hc_cutting **taken);
+
+/**
+ * Checks the contours with the operations and the kerf chosen: closed and open ones, gaps, lines twice or crossing, outlines the kerf
+ * cannot cut, and each contour as it would be cut.
+ * @param options JSON as `cutting_options`
+ * @param report receives JSON as `cutting_report`. It belongs to the contours until the next call
+ */
+hc_status hc_check_cutting(hc_cutting *taken, const char *options, const char **report);
+
+/** Closes gaps with straight lines, by their `index` in the last report; the contours are then joined again. JSON as `cutting_gaps`. */
+hc_status hc_close_cutting_gaps(hc_cutting *taken, const char *gaps);
+
+/**
+ * Writes the file, true size in mm with its lower left corner at 0, 0. HC_BAD_COMMAND with the reason when an outline cannot be cut with
+ * the kerf, when there are open lines and `openConfirmed` is not true, or when everything is left out; HC_BAD_FILE when it cannot be
+ * written, the place unchanged.
+ * @param options JSON as `cutting_options`, with `format`, `layers` and `path`
+ */
+hc_status hc_write_cutting(hc_cutting *taken, const char *options);
+
+/** Frees contours; null does nothing. */
+void hc_free_cutting(hc_cutting *taken);
+
 /** What was read from a STEP, STL, OBJ or 3MF file (R-XCH-006, R-XCH-008), before it is brought into a project. */
 typedef struct hc_import hc_import;
 

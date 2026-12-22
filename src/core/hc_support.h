@@ -11,6 +11,8 @@
 
 #include <cstdint>
 #include <exception>
+#include <optional>
+#include <string>
 #include <vector>
 
 struct hc_context;
@@ -30,6 +32,9 @@ template <typename Function> hc_status run(Function function) noexcept {
         return fail(HC_INTERNAL, "HackCAD stopped for an unknown reason.");
     }
 }
+
+/** Reads an object that a definition of the schema describes; the reason when it is something else. */
+std::optional<std::string> read_object(const char *text, const char *definition, json::Value &result);
 
 /** The answer to a call for a document that was closed. */
 inline hc_status no_document() noexcept { return fail(HC_NO_DOCUMENT, "The document is closed."); }

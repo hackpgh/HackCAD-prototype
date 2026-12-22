@@ -101,6 +101,15 @@ void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
     m_form->addItem(tr("AP214"), AP214);
     m_form->setToolTip(tr("AP242 is the newer form. Choose AP214 for a program that cannot read it"));
     row.addWidget(m_form);
+    for (const auto &[id, text] : {std::pair{QStringLiteral("dxf"), tr("DXF")}, {QStringLiteral("svg"), tr("SVG")}}) {
+        auto *button = addChoice(row, text, QStringLiteral("format-") + id);
+        button->setCheckable(false);
+        button->setEnabled(false);
+        button->setToolTip(tr("Lines for a laser or a cutter: select a flat face first, or right-click a face or a sketch ▸ Export for "
+                              "cutting"));
+        connect(button, &QAbstractButton::clicked, this, [this, id] { emit cuttingWanted(id); });
+        m_cutting << button;
+    }
     row.addStretch();
     (last == AP242 || last == AP214 ? m_step : stl)->setChecked(true);
     m_form->setCurrentIndex(last == AP214 ? 1 : 0);
@@ -113,6 +122,13 @@ void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
             emit changed();
         });
     connect(m_form, &QComboBox::currentIndexChanged, this, &ExportChoices::changed);
+}
+
+void ExportChoices::offerCutting() {
+    for (auto *button : std::as_const(m_cutting)) {
+        button->setEnabled(true);
+        button->setToolTip(tr("Lines of the selected face for a laser or a cutter; continues in the next window"));
+    }
 }
 
 void ExportChoices::addQualities(QHBoxLayout &row, const QString &last) {

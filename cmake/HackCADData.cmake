@@ -26,3 +26,5 @@ hackcad_embed(printers.inc "${PROJECT_SOURCE_DIR}/data/printers/prusa-mk4.json" 
 file(GLOB HACKCAD_LIBRARY_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/library/*.json")
 list(SORT HACKCAD_LIBRARY_FILES)
 hackcad_embed(library.inc ${HACKCAD_LIBRARY_FILES})
+# The built-in cutting profiles (R-XCH-013 C2, C3).
+hackcad_embed(cutting.inc "${PROJECT_SOURCE_DIR}/data/cutting/hackpgh-laser.json" "${PROJECT_SOURCE_DIR}/data/cutting/plain.json")
