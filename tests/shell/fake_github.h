@@ -28,6 +28,7 @@ struct SeenRequest {
     QString method, path;
     QJsonObject body;
     QString auth; ///< SHA-256 of the Authorization header, never the header.
+    QJsonObject headers; ///< The other headers, by their names in small letters.
 };
 
 /**
@@ -157,7 +158,7 @@ public:
             const auto line = QJsonDocument::fromJson(log.readLine()).object();
             seen.append({line[QStringLiteral("method")].toString(), line[QStringLiteral("path")].toString(),
                          QJsonDocument::fromJson(line[QStringLiteral("body")].toString().toUtf8()).object(),
-                         line[QStringLiteral("auth")].toString()});
+                         line[QStringLiteral("auth")].toString(), line[QStringLiteral("headers")].toObject()});
         }
         return seen;
     }

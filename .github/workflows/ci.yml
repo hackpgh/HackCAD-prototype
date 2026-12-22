@@ -52,6 +52,13 @@ jobs:
           fi
           # ${...+...}: macOS has a bash that takes an empty list for a mistake
           ${display[@]+"${display[@]}"} ctest --preset "$PRESET" --output-junit junit.xml --output-log "$PWD/build/$PRESET/ctest.log"
+      # R-APP-020 TC-2: the acceptance steps again, under strace, which records every connection; one to a network fails.
+      - name: The acceptance steps open no connection (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -q --no-install-recommends strace
+          python3 tools/network_check.py watch "$RUNNER_TEMP/connections.log" -- \
+            xvfb-run --auto-servernum --server-args "-screen 0 1920x1200x24" ctest --preset "$PRESET" -L acceptance
       # The fake GitHub of the tester-report tests (R-APP-013, R-APP-014) says how fast it started, or why it did not.
       - name: Report what drew the 3D view, how fast, the fake GitHub server, and what was skipped
         if: ${{ !cancelled() }}

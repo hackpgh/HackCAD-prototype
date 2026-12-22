@@ -4,6 +4,7 @@
  */
 #include "core/library/part.h"
 
+#include "core/disk.h"
 #include "core/eval/steps.h"
 #include "core/model.h"
 
@@ -11,11 +12,13 @@
 #include <array>
 #include <cctype>
 #include <cstddef>
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <set>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -374,7 +377,27 @@ const Library &builtin_library() {
 }
 
 std::optional<std::vector<core::ProfileFile>> read_library_files(const std::string &folder) {
-    return core::read_json_files(folder, "library", "The file is larger than 20 MB. A library part is never that large.", LARGEST_FILE);
+    constexpr std::string_view too_large = "The file is larger than 20 MB. A library part is never that large.";
+    auto files = core::read_json_files(folder, "library", too_large, LARGEST_FILE);
+    if (!files)
+        return files;
+    // The parts of installed packages, each in a folder of its own (R-APP-019); those whose name starts with a dot are
+    // being installed or put aside.
+    namespace fs = std::filesystem;
+    const auto library = disk::native(folder) / "library";
+    std::error_code error;
+    std::vector<std::string> packages;
+    for (fs::directory_iterator at(library, error), end; !error && at != end; at.increment(error)) {
+        std::error_code unknown;
+        if (const auto name = disk::utf8(at->path().filename()); !name.starts_with(".") && at->is_directory(unknown))
+            packages.push_back(name);
+    }
+    std::sort(packages.begin(), packages.end());
+    for (const auto &package : packages)
+        if (const auto inside = core::read_json_files(disk::utf8(library), package, too_large, LARGEST_FILE))
+            for (const auto &file : *inside)
+                files->push_back({.name = package + "/" + file.name, .text = file.text});
+    return files;
 }
 
 Library load_library(const std::string &space_folder, const std::string &member_folder) {

@@ -3,6 +3,7 @@
  * Starts the desktop app.
  */
 #include "credential_store.h"
+#include "file_open.h"
 #include "github_sink.h"
 #include "import_reader.h"
 #include "project.h"
@@ -11,6 +12,7 @@
 #include "start_window.h"
 #include "tester_reports.h"
 #include "theme.h"
+#include "update_check.h"
 
 #include "hackcad/hc_api.h"
 
@@ -44,7 +46,16 @@ int main(int argc, char *argv[]) {
     TesterReports reports(settings, *store, sink);
     StartWindow window(project, settings);
     window.useTesterReports(reports);
+    // A .hackcad file double-clicked: on macOS an event, elsewhere an argument (R-APP-018 C4).
+    const FileOpenRequests opened([&window](const QString &file) { window.files().open(file); });
     window.show();
     offerRecovery(project, &window);
+    if (const auto file = FileOpenRequests::projectArgument(QApplication::arguments()); !file.isEmpty())
+        window.files().open(file);
+    // Asks for a newer version only when the member turned that on (R-APP-020 C3).
+    UpdateCheck::Options latest;
+    latest.version = QStringLiteral(HACKCAD_VERSION);
+    UpdateCheck updates(settings, latest);
+    updates.start();
     return app.exec();
 }

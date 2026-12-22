@@ -104,8 +104,9 @@ void add_files(Library &library, const std::vector<core::ProfileFile> &files, Or
 const Library &builtin_library();
 
 /**
- * The `.json` files in `library` of a folder, without hidden ones, in the order of their names; one of more than LARGEST_FILE
- * is refused before it is read (C4). Nothing when the folder is not there.
+ * The `.json` files in `library` of a folder, without hidden ones, in the order of their names, then those of each installed
+ * package in a folder of `library` (R-APP-019), named "<package>/<file>"; one of more than LARGEST_FILE is refused before it
+ * is read (C4). Nothing when the folder is not there.
  */
 std::optional<std::vector<core::ProfileFile>> read_library_files(const std::string &folder);
 

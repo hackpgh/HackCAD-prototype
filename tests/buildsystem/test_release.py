@@ -103,11 +103,11 @@ class Workflow(unittest.TestCase):
         self.assertIn("needs: [version, build]", publish)
         self.assertNotIn("if:", publish.split("steps:")[0])  # no always(): a failed or skipped build stops it
         self.assertIn('gh run download "$GITHUB_RUN_ID" --pattern "package-*"', publish)
-        self.assertIn('test "$(ls dist | wc -l)" -eq 3', publish)
+        self.assertIn('test "$(ls dist | wc -l)" -eq 5', publish)  # three archives, setup.exe and the .deb
         self.assertIn("python3 tools/package.py sums dist", publish)
         self.assertIn('if [ "$PRERELEASE" = true ]; then flags=(--prerelease); fi', publish)
         self.assertIn('gh release create "$GITHUB_REF_NAME"', publish)
-        self.assertIn("dist/HackCAD-* dist/SHA256SUMS", publish)
+        self.assertRegex(publish, r"--verify-tag .*\\\n.*\\\n\s+dist/\*\n")
 
     def test_the_build_job_names_its_interpreter_once_for_each_runner(self):
         build = job(self.text, "build")
@@ -141,7 +141,7 @@ class Names(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
 
-    def test_sums_match_the_archives(self):  # C2: as sha256sum -c reads them
+    def test_sums_match_every_file(self):  # C2, R-APP-018 C7: as sha256sum -c reads them
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
             for name, content in (("HackCAD-0.1.0-linux-x64.tar.gz", b"a"), ("HackCAD-0.1.0-macos-arm64.zip", b"b"),
@@ -152,7 +152,8 @@ class Names(unittest.TestCase):
             self.assertEqual((folder / "SHA256SUMS").read_text(encoding="utf-8"), (
                 "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb  HackCAD-0.1.0-linux-x64.tar.gz\n"
                 "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d  HackCAD-0.1.0-macos-arm64.zip\n"
-                "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  HackCAD-0.1.0-windows-x64.zip\n"))
+                "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  HackCAD-0.1.0-windows-x64.zip\n"
+                "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6  notes.txt\n"))
             self.assertEqual(package("sums", str(folder / "none")).returncode, 1)
 
 

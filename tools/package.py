@@ -5,7 +5,10 @@ these commands, and so can anyone on their own computer:
     python3 tools/package.py version v0.1.0                 the version of a tag, or an error for any other tag
     python3 tools/package.py make build/mac-arm64           HackCAD-<version>-<system>.<zip|tar.gz> in build/<preset>/package
     python3 tools/package.py check <archive> --version 0.1.0   unpacks it elsewhere and checks it (TC-2)
-    python3 tools/package.py sums <folder>                  writes <folder>/SHA256SUMS for the archives in it
+    python3 tools/package.py installer <archive> --out dist  the Windows setup.exe or the Linux .deb of a package
+    python3 tools/package.py notarise <archive>             notarises the macOS app, where Apple's secrets are set
+    python3 tools/package.py winget <setup.exe> --url <URL> --out <folder>   the manifests winget reads
+    python3 tools/package.py sums <folder>                  writes <folder>/SHA256SUMS for every file in it
 
 A package holds the app, its libraries as separate shared files, the Qt plugins it needs, the licence texts with
 where to get each library's source, and INSTALL.txt. The libraries are those that CMake's file(GET_RUNTIME_DEPENDENCIES)
@@ -18,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from pack import check, common, licences, linux, macos, windows  # noqa: E402  (tools/pack)
+from pack import check, common, installers, licences, linux, macos, windows  # noqa: E402  (tools/pack)
 
 SYSTEMS = {"macos-arm64": macos, "linux-x64": linux, "windows-x64": windows}
 
@@ -57,7 +60,16 @@ def main(arguments=None):
     checked.add_argument("archive")
     checked.add_argument("--version", required=True)
     checked.add_argument("--no-start", action="store_true", help="do not start the app")
-    summed = commands.add_parser("sums", help="write SHA256SUMS for the archives of a folder")
+    installed = commands.add_parser("installer", help="make the installer of a Windows or Linux package")
+    installed.add_argument("archive")
+    installed.add_argument("--out", required=True)
+    notarised = commands.add_parser("notarise", help="notarise the app of a macOS package (Apple's secrets needed)")
+    notarised.add_argument("archive")
+    winget = commands.add_parser("winget", help="write the winget manifests of a Windows installer")
+    winget.add_argument("setup")
+    winget.add_argument("--url", required=True, help="where the release offers the installer")
+    winget.add_argument("--out", required=True)
+    summed = commands.add_parser("sums", help="write SHA256SUMS for every file of a folder")
     summed.add_argument("folder")
     options = parser.parse_args(arguments)
 
@@ -75,13 +87,24 @@ def main(arguments=None):
             for problem in problems:
                 print("PROBLEM: %s" % problem)
             return 1 if problems else 0
+        elif options.command == "installer":
+            print(installers.installer(options.archive, options.out))
+        elif options.command == "notarise":
+            macos.notarise(options.archive)
+        elif options.command == "winget":
+            setup = Path(options.setup)
+            version = setup.name.split("-")[1]
+            out = Path(options.out)
+            out.mkdir(parents=True, exist_ok=True)
+            for name, text in installers.winget_manifests(version, options.url, common.sha256(setup)).items():
+                common.write_text(out / name, text)
+                print(out / name)
         else:
-            folder = Path(options.folder)
-            archives = sorted(path for path in folder.iterdir()
-                              if path.name.startswith("HackCAD-") and path.name.endswith((".zip", ".tar.gz")))
-            if not archives:
-                raise common.PackageError("no archives in %s" % folder)
-            common.write_text(folder / "SHA256SUMS", common.sums(archives))
+            folder = Path(options.folder)  # R-APP-018 C7: every file the release offers
+            files = sorted(path for path in folder.iterdir() if path.is_file() and path.name != "SHA256SUMS")
+            if not files:
+                raise common.PackageError("no files in %s" % folder)
+            common.write_text(folder / "SHA256SUMS", common.sums(files))
             print((folder / "SHA256SUMS").read_text(encoding="utf-8"), end="")
     except ValueError as error:
         print(error, file=sys.stderr)

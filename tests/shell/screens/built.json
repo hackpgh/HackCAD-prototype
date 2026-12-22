@@ -183,6 +183,9 @@
     "E5": {
       "state": "page Tester reports"
     },
+    "E6": {
+      "state": "page Network"
+    },
     "E7": {
       "state": "page Navigation",
       "except": {

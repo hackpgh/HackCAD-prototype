@@ -1,7 +1,13 @@
 # Release packages (R-APP-910): a tag v<major>.<minor>.<patch> builds and tests the tagged commit with the three
 # desktop presets, packs each with tools/package.py, checks each package unpacked, and only when all of that passed
-# attaches the three archives and SHA256SUMS to a GitHub release, a pre-release below 1.0.0. Every packaging step is a
-# command that runs the same on one's own computer (docs: build and run, "Making a package").
+# attaches the three archives, the installers and SHA256SUMS to a GitHub release, a pre-release below 1.0.0. Every
+# packaging step is a command that runs the same on one's own computer (docs: build and run, "Making a package").
+#
+# Installers and signatures (R-APP-018): the Windows setup.exe and the Linux .deb are made from the packages. Signing
+# needs certificates that cost money; each signing step runs only where its secrets are set and otherwise writes a
+# notice and goes on (the ad-hoc signature of macOS stays): MACOS_CERTIFICATE_P12 (base64 of the Developer ID
+# Application certificate), MACOS_CERTIFICATE_PASSWORD, MACOS_SIGNING_IDENTITY; APPLE_ID, APPLE_TEAM_ID and
+# APPLE_APP_PASSWORD for notarising; WINDOWS_CERTIFICATE_PFX (base64) and WINDOWS_CERTIFICATE_PASSWORD.
 name: release
 on:
   push:
@@ -69,16 +75,73 @@ jobs:
             display=(xvfb-run --auto-servernum --server-args "-screen 0 1920x1200x24")
           fi
           ${display[@]+"${display[@]}"} ctest --preset "$PRESET" --output-junit junit.xml --output-log "$PWD/build/$PRESET/ctest.log"
+      - name: Signing certificate (macOS)
+        if: runner.os == 'macOS'
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+        run: |
+          if [ -z "$MACOS_CERTIFICATE_P12" ] || [ -z "$MACOS_CERTIFICATE_PASSWORD" ] || [ -z "$MACOS_SIGNING_IDENTITY" ]; then
+            echo "::notice::The Developer ID signature skipped: the secrets MACOS_CERTIFICATE_P12, MACOS_CERTIFICATE_PASSWORD, MACOS_SIGNING_IDENTITY are not set"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 16)
+          printf '%s' "$MACOS_CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/certificate.p12"
+          echo "HACKCAD_MACOS_IDENTITY=$MACOS_SIGNING_IDENTITY" >> "$GITHUB_ENV"
+      - name: Signing certificate (Windows)
+        if: runner.os == 'Windows'
+        env:
+          WINDOWS_CERTIFICATE_PFX: ${{ secrets.WINDOWS_CERTIFICATE_PFX }}
+        run: |
+          if [ -z "$WINDOWS_CERTIFICATE_PFX" ]; then
+            echo "::notice::Signing the Windows installer skipped: the secrets WINDOWS_CERTIFICATE_PFX, WINDOWS_CERTIFICATE_PASSWORD are not set"
+            exit 0
+          fi
+          printf '%s' "$WINDOWS_CERTIFICATE_PFX" | base64 --decode > "$RUNNER_TEMP/certificate.pfx"
+          echo "HACKCAD_WINDOWS_CERTIFICATE=$RUNNER_TEMP/certificate.pfx" >> "$GITHUB_ENV"
       - name: Make the package
         run: '"$PYTHON" tools/package.py make "build/$PRESET" --out dist'
       # --version answers before any window opens, so no screen is needed.
       - name: Check the package unpacked, with the app started outside the build folder
         run: '"$PYTHON" tools/package.py check dist/HackCAD-"$VERSION"-* --version "$VERSION"'
+      - name: Notarise (macOS)
+        if: runner.os == 'macOS'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: '"$PYTHON" tools/package.py notarise dist/HackCAD-"$VERSION"-macos-arm64.zip'
+      - name: Make the installer (Windows, Linux)
+        if: runner.os != 'macOS'
+        env:
+          HACKCAD_WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: '"$PYTHON" tools/package.py installer dist/HackCAD-"$VERSION"-* --out dist'
+      # What only these runners can tell: dpkg reads the .deb, and Windows accepts the signature where one was made.
+      - name: Check the installer
+        if: runner.os != 'macOS'
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            dpkg-deb --info dist/hackcad_*.deb
+            dpkg-deb --contents dist/hackcad_*.deb | grep -E 'usr/share/(applications|mime/packages)/'
+          elif [ -n "${HACKCAD_WINDOWS_CERTIFICATE:-}" ]; then
+            signtool verify //pa dist/HackCAD-"$VERSION"-windows-x64-setup.exe
+          fi
       - name: Keep the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-${{ matrix.preset }}
-          path: dist/HackCAD-*
+          path: |
+            dist/HackCAD-*
+            dist/hackcad_*.deb
           if-no-files-found: error
           retention-days: 14
       - name: Keep the test results
@@ -110,16 +173,30 @@ jobs:
           persist-credentials: false
       - name: Collect the three packages
         run: gh run download "$GITHUB_RUN_ID" --pattern "package-*" --dir collected
+      # Three archives, the Windows installer and the .deb; SHA256SUMS names every one of them (R-APP-018 C7).
       - name: SHA256SUMS
         run: |
           mkdir dist
-          mv collected/package-*/HackCAD-* dist/
-          test "$(ls dist | wc -l)" -eq 3
+          mv collected/package-*/* dist/
+          test "$(ls dist | wc -l)" -eq 5
           python3 tools/package.py sums dist
+      # winget takes a manifest by a pull request to its own repository, which a person opens: kept, not sent.
+      - name: The winget manifests
+        run: |
+          setup=$(ls dist/HackCAD-*-windows-x64-setup.exe)
+          python3 tools/package.py winget "$setup" --out winget \
+            --url "https://github.com/$GH_REPO/releases/download/$GITHUB_REF_NAME/$(basename "$setup")"
+      - name: Keep the winget manifests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: winget
+          path: winget/
+          if-no-files-found: error
+          retention-days: 90
       - name: Publish the release
         run: |
           flags=()
           if [ "$PRERELEASE" = true ]; then flags=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" ${flags[@]+"${flags[@]}"} --verify-tag --title "HackCAD $VERSION" \
-            --notes "Test version $VERSION. Each package has INSTALL.txt, which says how to start it, and the licences of the libraries it brings in licenses/." \
-            dist/HackCAD-* dist/SHA256SUMS
+            --notes "Test version $VERSION. Each package has INSTALL.txt, which says how to start it, and the licences of the libraries it brings in licenses/. On Windows the setup.exe installs it for you alone, without an administrator; on Debian and Ubuntu the .deb installs it with the system's package manager." \
+            dist/*

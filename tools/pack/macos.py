@@ -1,4 +1,6 @@
-"""The macOS package (R-APP-910): HackCAD.app with its libraries inside, an ad-hoc signature (C6), in a .zip.
+"""The macOS package (R-APP-910): HackCAD.app with its libraries inside, an ad-hoc signature (C6), in a .zip. Where the
+release workflow was given Apple's certificate (R-APP-018), a Developer ID signature with the hardened runtime instead,
+and the app is notarised.
 
 The app gets Contents/MacOS/HackCAD, Contents/Frameworks with Qt's frameworks and the libraries of vcpkg,
 Contents/PlugIns with the Qt plugins it needs, and Contents/Resources/qt.conf that sends Qt there. Every path that
@@ -10,9 +12,10 @@ import os
 import plistlib
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
-from . import common
+from . import common, installers
 
 SYSTEM = ("/System/", "/usr/lib/")
 FRAMEWORK = re.compile(r"^(?P<bundle>.*/(?P<name>[^/]+)\.framework)/Versions/(?P<version>[^/]+)/(?P=name)$")
@@ -55,8 +58,8 @@ def minimum_system(path):
 
 
 def info_plist(version, minimum):
-    """Contents/Info.plist: what macOS needs to start the folder as an app."""
-    return plistlib.dumps({
+    """Contents/Info.plist: what macOS needs to start the folder as an app, and the .hackcad files it opens."""
+    return plistlib.dumps(installers.document_types() | {
         "CFBundleDevelopmentRegion": "en", "CFBundleExecutable": "HackCAD", "CFBundleIdentifier": "org.hackpgh.hackcad",
         "CFBundleInfoDictionaryVersion": "6.0", "CFBundleName": "HackCAD", "CFBundleDisplayName": "HackCAD",
         "CFBundlePackageType": "APPL", "CFBundleShortVersionString": version, "CFBundleVersion": version,
@@ -117,9 +120,46 @@ def relocate(path, kind):
         common.run(["install_name_tool"] + changes + [path])
 
 
-def sign(path):
-    """An ad-hoc signature (C6): no certificate, but Apple silicon runs only signed code."""
-    common.run(["codesign", "--force", "--sign", "-", "--timestamp=none", path])
+MACOS_SECRETS = ["MACOS_CERTIFICATE_P12", "MACOS_CERTIFICATE_PASSWORD", "MACOS_SIGNING_IDENTITY"]
+NOTARY_SECRETS = ["APPLE_ID", "APPLE_TEAM_ID", "APPLE_APP_PASSWORD"]
+
+
+def signing_identity():
+    """The Developer ID the workflow imported (HACKCAD_MACOS_IDENTITY), or None for an ad-hoc signature."""
+    return os.environ.get("HACKCAD_MACOS_IDENTITY") or None
+
+
+def sign_command(path, identity):
+    """codesign of one file: ad-hoc without an identity (Apple silicon runs only signed code), else Developer ID with
+    the hardened runtime and Apple's time stamp, as notarisation requires (R-APP-018 C1)."""
+    if identity is None:
+        return ["codesign", "--force", "--sign", "-", "--timestamp=none", path]
+    return ["codesign", "--force", "--sign", identity, "--options", "runtime", "--timestamp", path]
+
+
+def sign(path, identity=None):
+    """Signs one file or bundle."""
+    common.run(sign_command(path, identity))
+
+
+def notarise(archive):
+    """Sends the .zip to Apple's notary service, staples the ticket to the app and packs it again. Needs the
+    Developer ID signature and the notary's secrets; without them the log says it was skipped."""
+    credentials = [os.environ.get(name, "") for name in NOTARY_SECRETS]
+    if signing_identity() is None or not all(credentials):
+        installers.skipped("Notarising the macOS app", MACOS_SECRETS + NOTARY_SECRETS)
+        return False
+    apple_id, team, password = credentials
+    common.run(["xcrun", "notarytool", "submit", archive, "--apple-id", apple_id, "--team-id", team,
+                "--password", password, "--wait"])
+    with tempfile.TemporaryDirectory(prefix="hackcad-notarise-") as temporary:
+        folder = common.unpack(archive, Path(temporary))
+        common.run(["xcrun", "stapler", "staple", folder / "HackCAD.app"])
+        common.run(["xcrun", "stapler", "validate", folder / "HackCAD.app"])
+        common.run(["spctl", "--assess", "--type", "execute", "--verbose", folder / "HackCAD.app"])
+        Path(archive).unlink()
+        pack(folder, archive)
+    return True
 
 
 def make(inputs, stage, out):
@@ -156,10 +196,13 @@ def make(inputs, stage, out):
     for path, kind in files.items():
         thin(path, inputs["processor"])
         relocate(path, kind)
+    identity = signing_identity()
+    if identity is None:
+        installers.skipped("The Developer ID signature (an ad-hoc one is made)", MACOS_SECRETS)
     for path, kind in files.items():  # inside out: the app's signature covers those of its parts
         if kind != "executable":
-            sign(path.parents[2] if kind == "framework" else path)
-    sign(folder / "HackCAD.app")
+            sign(path.parents[2] if kind == "framework" else path, identity)
+    sign(folder / "HackCAD.app", identity)
     return folder, names
 
 

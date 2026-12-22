@@ -203,7 +203,7 @@ def sha256(path):
 
 
 def sums(paths):
-    """SHA256SUMS (C2): one line per archive, as sha256sum writes it, so that `sha256sum -c SHA256SUMS` checks them."""
+    """SHA256SUMS (C2): one line per file, as sha256sum writes it, so that `sha256sum -c SHA256SUMS` checks them."""
     return "".join("%s  %s\n" % (sha256(path), Path(path).name) for path in sorted(paths, key=lambda p: Path(p).name))
 
 

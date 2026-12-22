@@ -53,7 +53,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/drawing/title_block.cpp src/core/drawing/views.cpp src/core/electronics/circuit_export.cpp src/core/electronics/commands.cpp
     src/core/electronics/layout.cpp src/core/electronics/netlist.cpp src/core/electronics/views.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
     src/core/eval/model_edge_profiles.cpp src/core/eval/model_fits.cpp src/core/eval/model_holes.cpp src/core/eval/kept_mesh.cpp src/core/eval/model_imports.cpp src/core/eval/model_mirrors.cpp src/core/eval/model_openings.cpp src/core/eval/model_patterns.cpp src/core/eval/model_reads.cpp src/core/eval/model_rounds.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_lips.cpp src/core/eval/model_snaps.cpp src/core/eval/model_flexures.cpp src/core/eval/model_flex.cpp src/core/eval/model_shells.cpp src/core/eval/model_splits.cpp src/core/eval/model_steps.cpp src/core/eval/split_layout.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/edge_profile_commands.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/features/fit_commands.cpp src/core/features/fits.cpp src/core/features/flex_commands.cpp src/core/features/hole.cpp src/core/features/hole_commands.cpp src/core/features/hole_sizes.cpp src/core/features/pattern_commands.cpp src/core/features/round_commands.cpp src/core/features/shell_commands.cpp src/core/features/split_commands.cpp
-    src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_circuit.cpp src/core/hc_cutting.cpp src/core/hc_export.cpp src/core/hc_import.cpp src/core/hc_preview.cpp src/core/hc_library.cpp src/core/hc_printers.cpp src/core/library/build.cpp src/core/library/part.cpp src/core/library/search.cpp src/core/library/view.cpp src/core/history/face_steps.cpp src/core/history/replace_step.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/coach.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
+    src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_circuit.cpp src/core/hc_cutting.cpp src/core/hc_export.cpp src/core/hc_import.cpp src/core/hc_preview.cpp src/core/hc_library.cpp src/core/hc_printers.cpp src/core/library/build.cpp src/core/library/package.cpp src/core/library/part.cpp src/core/library/search.cpp src/core/library/view.cpp src/core/history/face_steps.cpp src/core/history/replace_step.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/coach.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
     src/core/measure_views.cpp src/core/modules.cpp src/core/printers.cpp src/core/exchange/facets.cpp src/core/exchange/files.cpp src/core/exchange/import_commands.cpp src/core/exchange/import_file.cpp src/core/exchange/mesh_file.cpp src/core/exchange/references.cpp src/core/exchange/names.cpp src/core/exchange/shapes.cpp src/core/exchange/step_export.cpp src/core/exchange/stl.cpp src/core/exchange/three_mf.cpp src/core/exchange/views.cpp src/core/print/bed_check.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
@@ -71,6 +71,21 @@ target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GE
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs Threads::Threads)
 include(cmake/HackCADLibraryList.cmake)
 hackcad_write_library_list(hackcad_core hackcad_kernel)
+
+# The check of a package's signature with the system's own cryptography (R-APP-019): no Qt, so that the tests of the core
+# use it as the app does. The core itself checks no signature; the app hands it this check.
+add_library(hackcad_signature STATIC src/shell/package_signature.cpp src/shell/package_signature.h)
+target_link_libraries(hackcad_signature PRIVATE hackcad_warnings)
+if(APPLE)
+    target_sources(hackcad_signature PRIVATE src/shell/cf_owned.h src/shell/package_signature_mac.cpp)
+    target_link_libraries(hackcad_signature PRIVATE "-framework Security" "-framework CoreFoundation")
+elseif(WIN32)
+    target_sources(hackcad_signature PRIVATE src/shell/package_signature_windows.cpp)
+    target_link_libraries(hackcad_signature PRIVATE bcrypt)
+else()
+    target_sources(hackcad_signature PRIVATE src/shell/package_signature_linux.cpp) # libcrypto through dlopen
+    target_link_libraries(hackcad_signature PRIVATE ${CMAKE_DL_LIBS})
+endif()
 
 # The part of the 3D view that needs no graphics device: the camera, and what is under the pointer. No Qt either.
 add_library(hackcad_scene STATIC src/render/camera.cpp src/render/drawing.cpp src/render/ghosts.cpp src/render/scene.cpp src/render/section.cpp)
@@ -104,7 +119,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
         src/shell/type_dialog.cpp src/shell/type_dialog.h src/shell/search_index.cpp src/shell/search_index.h
         src/shell/camera_keys.h src/shell/command_search.cpp src/shell/command_search.h src/shell/credential_store.h src/shell/feedback_sink.h
-        src/shell/github_sink.cpp src/shell/github_sink.h src/shell/report_details.cpp src/shell/report_details.h
+        src/shell/github_sink.cpp src/shell/github_sink.h src/shell/update_check.cpp src/shell/update_check.h src/shell/file_open.cpp src/shell/file_open.h
+        src/shell/report_details.cpp src/shell/report_details.h
         src/shell/report_dialog.cpp src/shell/report_dialog.h src/shell/tester_reports.cpp src/shell/tester_reports.h
         src/shell/tester_reports_page.cpp src/shell/tester_reports_page.h
         src/shell/measure_mode.cpp src/shell/measure_mode.h src/shell/measure_panel.cpp src/shell/measure_panel.h

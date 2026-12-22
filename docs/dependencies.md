@@ -191,6 +191,20 @@ reading it, so that macOS does not ask the member's permission each time the app
   "This computer has no safe place for the token, so reports are off", and Help has no "Report a problem". There is
   no fallback to a file.
 
+### Signature checks of library packages (R-APP-019)
+
+A library package is accepted only with a valid ECDSA P-256 signature over SHA-256 by a key the space trusts. The check
+is the system's own cryptography, through one small function (`src/shell/package_signature*.cpp`); no cryptography is
+written in HackCAD and nothing is added to the manifest. Making the signature is `tools/sign_package.py`, which runs the
+`openssl` command on the computer of whoever publishes a package.
+
+- **macOS:** the Security framework (`SecKeyCreateWithData`, `SecKeyVerifySignature` with
+  `kSecKeyAlgorithmECDSASignatureMessageX962SHA256`). Part of macOS; Apple's terms.
+- **Windows:** CNG of `bcrypt.dll` (`BCryptImportKeyPair`, `BCryptHash`, `BCryptVerifySignature`). Part of Windows.
+- **Linux:** `libcrypto.so.3` of OpenSSL 3 (`d2i_PUBKEY`, `EVP_DigestVerifyInit`, `EVP_DigestVerify`), opened with
+  `dlopen` as libsecret is: the one the package brings in `lib/` (openssl, below) or the system's. Without it the app
+  says it cannot check signatures and installs no package.
+
 ## libsecret
 
 - **Purpose:** Reaches the Secret Service on Linux. Speaking its D-Bus protocol ourselves would mean sessions,
@@ -299,6 +313,22 @@ reading it, so that macOS does not ask the member's permission each time the app
   and C++ libraries go into the module under the same licences. The smoke builds of iPadOS and WebAssembly link Open
   CASCADE statically; nothing of them is shipped, and an app built from them (S17, S18) must settle this first.
 - **Version:** 7.0.5, emsdk commit `5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd`, in `tools/ci/get_emsdk.sh`.
+
+## Inno Setup
+
+- **Purpose:** Compiles the Windows installer (`HackCAD-<version>-windows-x64-setup.exe`, R-APP-018) from the script
+  `tools/pack/installers.py` writes: installs for one user without an administrator, for all users when an
+  administrator chooses so, registers `.hackcad` and removes only its own files. Writing an installer that does this
+  ourselves (the registry, Windows' list of installed programs, an uninstaller) would be far more work than a script.
+- **Stability:** Developed since 1997 by Jordan Russell and Martijn Laan ([jrsoftware.org](https://jrsoftware.org/isinfo.php));
+  version 6 has been current since 2019.
+- **Own dependencies:** None.
+- **Share used:** The script's `[Setup]`, `[Files]`, `[Icons]`, `[Registry]` and `[Run]` sections, run by `ISCC.exe`.
+- **Licence:** Inno Setup's own licence, permissive (use and distribution of the installers it makes are free;
+  [license](https://jrsoftware.org/files/is/license.txt)). A tool of the build computer; the installer it makes
+  carries its small setup program, under that licence.
+- **Version:** Not pinned: Inno Setup 6, as GitHub's Windows runner has it. Not on the Mac: the release build on
+  GitHub is the first to run it.
 
 ## clang-tidy
 

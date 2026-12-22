@@ -8,6 +8,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
 #include <QFormLayout>
@@ -28,6 +29,25 @@
 namespace {
 
 constexpr int LIST_WIDTH = 186, AROUND = 16;
+
+/** A grey line that explains what is above it. */
+QLabel *explanation(const QString &text) {
+    auto *line = new QLabel(text);
+    line->setWordWrap(true);
+    line->setForegroundRole(QPalette::PlaceholderText);
+    return line;
+}
+
+/** A switch with the line that explains it under it, both added to the layout. */
+QCheckBox *addSwitch(QVBoxLayout &layout, const QString &title, const char *name, const QString &explained) {
+    auto *box = new QCheckBox(title);
+    box->setObjectName(QLatin1StringView(name));
+    auto *line = explanation(explained);
+    box->setAccessibleDescription(line->text());
+    layout.addWidget(box);
+    layout.addWidget(line);
+    return box;
+}
 
 /** A mouse whose middle button is marked, and a Shift key before it when that is held as well. */
 class MousePicture : public QWidget {
@@ -101,6 +121,7 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     addPage(QLatin1StringView("DLG-SHELL-03.E4"), tr("Files"), *filesPage());
     if (reports)
         addPage(QLatin1StringView("DLG-SHELL-03.E5"), tr("Tester reports"), *new TesterReportsPage(*reports));
+    addPage(QLatin1StringView("DLG-SHELL-03.E6"), tr("Network"), *networkPage());
     m_list->setCurrentRow(0);
 
     auto *layout = new QHBoxLayout(this);
@@ -150,7 +171,8 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
             entry("guidedMode", tr("Guided mode"), tr("Learning"), tr("hints, help, tutorial, beginner, step by step")),
             entry("resetHints", tr("Reset hints"), tr("Learning"), tr("hints, tips, show again, newcomer, beginner")),
             entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
-            entry("profileFolder", tr("Member profile folder"), tr("Files"), tr("my settings, roaming, user folder"))};
+            entry("profileFolder", tr("Member profile folder"), tr("Files"), tr("my settings, roaming, user folder")),
+            entry("checkUpdates", tr("Check for updates"), tr("Network"), tr("update, new version, upgrade, internet, online, offline, privacy"))};
 }
 
 /** Puts a page with its title into the dialog. */
@@ -340,14 +362,8 @@ QWidget *SettingsDialog::learningPage() {
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*layout, 4);
-    auto *guided = new QCheckBox(tr("Guided mode"));
-    guided->setObjectName(QStringLiteral("guidedMode"));
-    auto *line = new QLabel(tr("HackCAD says what to do next. The model is the same with and without it"));
-    line->setWordWrap(true);
-    line->setForegroundRole(QPalette::PlaceholderText);
-    guided->setAccessibleDescription(line->text());
-    layout->addWidget(guided);
-    layout->addWidget(line);
+    auto *guided = addSwitch(*layout, tr("Guided mode"), "guidedMode",
+                             tr("HackCAD says what to do next. The model is the same with and without it"));
     const auto show = [this, guided] { guided->setChecked(m_settings.isGuided()); };
     connect(guided, &QCheckBox::toggled, &m_settings, &Settings::setGuided);
     connect(&m_settings, &Settings::guidedChanged, guided, show);
@@ -358,9 +374,7 @@ QWidget *SettingsDialog::learningPage() {
     auto *reset = new QPushButton(tr("Reset hints"));
     reset->setObjectName(QStringLiteral("resetHints"));
     reset->setAccessibleName(reset->text());
-    auto *about = new QLabel(tr("Shows the hints for newcomers again, as on the first day"));
-    about->setWordWrap(true);
-    about->setForegroundRole(QPalette::PlaceholderText);
+    auto *about = explanation(tr("Shows the hints for newcomers again, as on the first day"));
     reset->setAccessibleDescription(about->text());
     auto *done = new QLabel(tr("The hints are back"));
     done->setObjectName(QStringLiteral("hintsReset"));
@@ -463,4 +477,48 @@ void SettingsDialog::showProfileFolder() {
         m_profile.field->setText(folder);
     m_profile.problem->setText(tr("Can't reach %1. Using this computer's copy until it's back").arg(folder));
     m_profile.problem->setVisible(m_settings.profile().isUnreachable());
+}
+
+/** Whether HackCAD may ask for a newer version, and what it found (R-APP-020 C3, C5). */
+QWidget *SettingsDialog::networkPage() {
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*layout, 4);
+    auto *check = addSwitch(*layout, tr("Check for updates"), "checkUpdates",
+                            tr("When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and "
+                               "the kind of system"));
+    const auto show = [this, check] { check->setChecked(m_settings.checksUpdates()); };
+    show();
+    connect(check, &QCheckBox::toggled, &m_settings, &Settings::setChecksUpdates);
+    connect(&m_settings, &Settings::updateCheckChanged, check, show);
+    auto *nothing = new QLabel(tr("HackCAD sends nothing unless you ask it to"));
+    nothing->setObjectName(QStringLiteral("sendsNothing"));
+    nothing->setWordWrap(true);
+    addScaledSpace(*layout, 8);
+    layout->addWidget(nothing);
+
+    // What the check found at the start. The page opens only when the member clicks, in the system's browser.
+    auto *newer = new QLabel;
+    newer->setObjectName(QStringLiteral("newerVersion"));
+    auto *open = new QPushButton(tr("Open the release page"));
+    open->setObjectName(QStringLiteral("openReleasePage"));
+    auto *row = new QHBoxLayout;
+    row->addWidget(newer);
+    row->addWidget(open);
+    row->addStretch();
+    layout->addLayout(row);
+    const auto found = [this, newer, open] {
+        const bool any = !m_settings.newerVersion().isEmpty();
+        newer->setText(tr("HackCAD %1 is out").arg(m_settings.newerVersion()));
+        newer->setVisible(any);
+        open->setVisible(any && m_settings.newerVersionPage().scheme() == QLatin1StringView("https"));
+    };
+    found();
+    connect(&m_settings, &Settings::newerVersionChanged, newer, found);
+    connect(open, &QPushButton::clicked, this, [this] {
+        if (m_settings.newerVersionPage().scheme() == QLatin1StringView("https"))
+            QDesktopServices::openUrl(m_settings.newerVersionPage());
+    });
+    return page;
 }

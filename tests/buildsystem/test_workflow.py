@@ -81,6 +81,13 @@ class Workflow(unittest.TestCase):
         self.assertIn("-DHACKCAD_SANITIZE=ON", sanitizers)
         self.assertIn("ctest --preset linux-x64 -L core", sanitizers)
 
+    def test_acceptance_steps_run_without_a_connection_on_linux(self):  # R-APP-020 TC-2
+        step = job(self.text, "build").split("- name: The acceptance steps open no connection (Linux)")[1].split("- name:")[0]
+        self.assertIn("if: runner.os == 'Linux'", step)
+        self.assertIn("strace", step)
+        self.assertIn("tools/network_check.py watch", step)
+        self.assertIn("-L acceptance", step)
+
     def test_nothing_fails_silently(self):
         # Only the smoke builds may fail without failing the run (R-APP-908 C4); they say so on its page.
         rest = self.text.replace(job(self.text, "ios"), "").replace(job(self.text, "wasm"), "")

@@ -36,11 +36,12 @@ hackcad_add_core_tests(core_tests)
 add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes.h)
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
-add_executable(library_tests core/library/api_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/part_test.cpp core/library/recipes.cpp
-    core/library/recipes.h core/library/search_test.cpp core/library/shapes_test.cpp)
-target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
-target_include_directories(library_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
-target_link_libraries(library_tests PRIVATE hackcad_core hackcad_warnings)
+add_executable(library_tests core/library/api_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/package_test.cpp
+    core/library/part_test.cpp core/library/recipes.cpp core/library/recipes.h core/library/search_test.cpp core/library/shapes_test.cpp)
+target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
+    "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")
+target_include_directories(library_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/shell")
+target_link_libraries(library_tests PRIVATE hackcad_core hackcad_signature hackcad_warnings)
 hackcad_add_core_tests(library_tests)
 
 # Names of faces and edges, with steps that HackCAD does not have yet, and the corpus of models that they are tried on
@@ -102,6 +103,9 @@ if(HACKCAD_BUILD_SHELL)
         target_link_libraries(${test} PRIVATE hackcad_shell hackcad_warnings)
         hackcad_add_shell_test(${test})
     endforeach()
+    add_executable(file_open_test shell/file_open_test.cpp)
+    target_link_libraries(file_open_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(file_open_test)
     add_executable(settings_test shell/settings_test.cpp)
     target_link_libraries(settings_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(settings_test)
@@ -510,7 +514,7 @@ hackcad_add_shell_test(focus_order_test)
     # the tools are fails them.
     find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
     find_program(HACKCAD_OPENSSL_PROGRAM openssl HINTS "$ENV{ProgramFiles}/Git/usr/bin")
-    foreach(test github_sink_test tester_reports_test)
+    foreach(test github_sink_test tester_reports_test update_check_test)
         add_executable(${test} shell/fake_github.h shell/fake_reports.h shell/${test}.cpp)
         target_compile_definitions(${test} PRIVATE "HACKCAD_PYTHON=\"${Python3_EXECUTABLE}\""
             "HACKCAD_OPENSSL=\"${HACKCAD_OPENSSL_PROGRAM}\"" "HACKCAD_HAVE_OPENSSL=$<BOOL:${HACKCAD_OPENSSL_PROGRAM}>"
@@ -656,6 +660,7 @@ set_tests_properties(build.comment_report PROPERTIES SKIP_RETURN_CODE 77) # with
 hackcad_add_build_test(build.screen_clauses buildsystem/test_screen_clauses.py)
 hackcad_add_build_test(build.workflow buildsystem/test_workflow.py)
 hackcad_add_build_test(build.release buildsystem/test_release.py)
+hackcad_add_build_test(build.installers buildsystem/test_installers.py)
 if(HACKCAD_BUILD_SHELL) # the release package of this build, made and checked as the release workflow does (R-APP-910)
     hackcad_add_build_test(build.package buildsystem/test_package.py "BUILD_DIR=${CMAKE_BINARY_DIR}")
     set_tests_properties(build.package PROPERTIES SKIP_RETURN_CODE 77)
@@ -666,6 +671,9 @@ hackcad_add_build_test(build.acceptance_scripts buildsystem/test_acceptance_scri
 hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
 hackcad_add_build_test(build.benchmarks buildsystem/test_benchmarks.py)
 hackcad_add_build_test(build.portable_names buildsystem/test_portable_names.py)
+if(HACKCAD_BUILD_SHELL)
+    hackcad_add_build_test(build.network buildsystem/test_network.py "BUILD_DIR=${CMAKE_BINARY_DIR}" "NM=${CMAKE_NM}")
+endif()
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC) # MSVC says it itself, as C4458 under /W4 (#308)
     hackcad_add_build_test(build.shadowed_members buildsystem/test_shadowed_members.py "BUILD_DIR=${CMAKE_BINARY_DIR}")
     set_tests_properties(build.shadowed_members PROPERTIES RUN_SERIAL ON) # it uses all processors

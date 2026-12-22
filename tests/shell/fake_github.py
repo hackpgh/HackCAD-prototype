@@ -15,7 +15,7 @@ FILE.answered, also when the app had stopped waiting.
 
 The first route whose method and path match answers; a route with "drop": true closes the connection without an
 answer, as a GitHub out of reach; "*" matches any method or any path. Without a match the answer
-is 404. Every request is added to the log file as one JSON line: method, path and body. Of the Authorization header
+is 404. Every request is added to the log file as one JSON line: method, path, headers and body. Of the Authorization header
 only a SHA-256 is kept, so that no token is ever written by the tests.
 """
 
@@ -76,7 +76,8 @@ def main():
             body = self.rfile.read(length).decode("utf-8", "replace") if length else ""
             auth = self.headers.get("authorization") or ""
             with lock, open(options.log, "a", encoding="utf-8") as log:
-                log.write(json.dumps({"method": self.command, "path": self.path, "body": body,
+                headers = {name.lower(): value for name, value in self.headers.items() if name.lower() != "authorization"}
+                log.write(json.dumps({"method": self.command, "path": self.path, "body": body, "headers": headers,
                                       "auth": hashlib.sha256(auth.encode()).hexdigest() if auth else ""}) + "\n")
             with open(options.scenario, encoding="utf-8") as file:
                 routes = json.load(file).get("routes", [])

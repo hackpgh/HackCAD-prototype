@@ -12,6 +12,7 @@
 #include <QObject>
 #include <QRect>
 #include <QSettings>
+#include <QUrl>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
@@ -146,6 +147,15 @@ public:
     bool bringsStepIntoView() const;
     /** Turns that move on or off; the member's, not the project's (C5). */
     void setBringsStepIntoView(bool brings);
+    /** Whether HackCAD asks for a newer version when it starts, DLG-SHELL-03.E6; false until the member turns it on (R-APP-020 C3). */
+    bool checksUpdates() const;
+    /** Turns the update check on or off; the member's. */
+    void setChecksUpdates(bool checks);
+    /** A newer version that the update check found in this session: its number and its release page; empty for none. */
+    QString newerVersion() const { return m_newerVersion; }
+    QUrl newerVersionPage() const { return m_newerPage; }
+    /** Remembers what the update check found, for this session only. */
+    void setNewerVersion(const QString &version, const QUrl &page);
 
     /** The colours of the app. */
     ThemeChoice theme() const;
@@ -230,6 +240,10 @@ signals:
     void gridChanged();
     /** bringsStepIntoView() is different. */
     void stepIntoViewChanged();
+    /** checksUpdates() is different. */
+    void updateCheckChanged();
+    /** newerVersion() is different. */
+    void newerVersionChanged();
     /** theme() is different. */
     void themeChanged();
     /** scale() is different. */
@@ -249,6 +263,8 @@ private:
     QStringList m_recentTools;
     QString m_spaceFolder;
     QString m_reportRepository;
+    QString m_newerVersion;
+    QUrl m_newerPage;
     QList<Recent> m_recent;
     QRect m_place;
     bool m_maximized = false;

@@ -1,4 +1,5 @@
 // The token in the macOS Keychain, as a generic password of this user.
+#include "cf_owned.h"
 #include "credential_store.h"
 
 #include <CoreFoundation/CoreFoundation.h>
@@ -11,21 +12,6 @@ namespace {
 
 constexpr auto service = "HackCAD tester reports";
 constexpr auto account = "GitHub token";
-
-/** A CoreFoundation object that is released at the end. */
-template <typename T> struct Owned {
-    T object = nullptr;
-    ~Owned() {
-        if (object)
-            CFRelease(object);
-    }
-    Owned() = default;
-    explicit Owned(T made) : object(made) {}
-    Owned(const Owned &) = delete;
-    Owned &operator=(const Owned &) = delete;
-    Owned(Owned &&other) noexcept : object(other.object) { other.object = nullptr; }
-    Owned &operator=(Owned &&) = delete;
-};
 
 Owned<CFStringRef> cfString(const char *text) { return Owned<CFStringRef>(CFStringCreateWithCString(nullptr, text, kCFStringEncodingUTF8)); }
 
