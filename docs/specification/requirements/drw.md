@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Drawings"
-spec_version: 0.2.0
+spec_version: 0.20.14
 status: draft
-updated: 2026-12-14
+updated: 2026-12-22
 page_id: REQ.DRW
 ---
 
@@ -150,4 +150,6 @@ Equal holes share one callout with a count. Threads are drawn the simplified way
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.14 | 2026-12-22 | as built (#67): R-DRW-001 TC-2 is made on Tabloid with a recess below, since on Letter the plate's views fit only at 1:8; SCR-DRAW-01 E2 lists sheets with their paper size and Delete sheet in a column beside the sheet, E7 also turns tangent edges and reference bodies on and off with the scales of the document's units, I3's hint; DLG-DRAW-01 S2 names the smallest scale of the units and offers Use <larger sheet> |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

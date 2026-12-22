@@ -2,16 +2,16 @@
 id: DLG-DRAW-01
 title: New sheet
 status: active
-version: 0.4.0
-rev: 1
+version: 0.16.11
+rev: 2
 maturity: draft
 area: DRAW
 serves: [F-DRW-1]
 satisfies: [F-DRW-1.AC1, F-DRW-1.AC2]
 over: [SCR-DRAW-01]
 source: [SRC-15#p11, SRC-16#p17, SRC-22#p19]
-hash: 4afeb5e7b702
-pins: [definition@0.3.0]
+hash: 7fcc1b992c24
+pins: [definition@0.11.1]
 ---
 
 E1: What to draw | parts and assemblies of the project | list with thumbnails; the selection in Model is chosen already
@@ -21,7 +21,7 @@ E4: Template | drawing templates of the project type | "Plain", "Shop drawing", 
 E5: Preview | the sheet as it will be made | views as grey boxes and the scale, "Scale 1:4"
 E6: Create sheet | — | default button
 S1: state empty: no solid body in the project → "Nothing to draw yet · Make a part in Model first"; Create sheet is disabled
-S2: state too large: the part does not fit at the smallest scale → "Too big for Letter at 1:100 · Try Tabloid" and the sheet list is highlighted
+S2: state too large: the part does not fit at the smallest scale → "Too big for Letter at 1:64 · Try Tabloid", a button "Use Tabloid" that chooses it, and the sheet list is highlighted; Create sheet is disabled
 I1: entry: Drawing tab ▸ "New sheet"
 I2: Enter creates; Esc closes without a sheet
 A1: projection pictures have text labels and are announced as "Third angle, views unfold like a glass box"

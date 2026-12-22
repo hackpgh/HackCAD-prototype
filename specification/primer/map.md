@@ -151,7 +151,7 @@ R-CAM-036 | requirements | active | 0.3.0 r1 | REQ.CAM | Board sequence: drillin
 R-CAM-037 | requirements | active | 0.3.0 r1 | REQ.CAM | Height map for shallow cuts
 R-CAM-038 | requirements | active | 0.3.0 r1 | REQ.CAM | Mill this board
 R-CAM-039 | requirements | active | 0.2.0 r0 | REQ.CAM | Touching nets block posting
-R-DRW-001 | requirements | active | 0.2.0 r0 | REQ.DRW | Sheets, projection and scale
+R-DRW-001 | requirements | active | 0.20.14 r1 | REQ.DRW | Sheets, projection and scale
 R-DRW-002 | requirements | active | 0.2.0 r0 | REQ.DRW | Projected views with hidden lines
 R-DRW-003 | requirements | active | 0.2.0 r0 | REQ.DRW | Title block and sheets that follow the model
 R-DRW-004 | requirements | active | 0.2.0 r0 | REQ.DRW | Dimensions by clicking edges

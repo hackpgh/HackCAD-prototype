@@ -4,7 +4,14 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (55)
+## Changes pending (2)
+
+| Requirement | Title | Implemented | Specification | Date | Issue |
+|---|---|---|---|---|---|
+| R-APP-016 | Hint bar and first actions | 0.2.0 | 0.20.13 | 2026-12-21 | #64 |
+| R-APP-017 | Error coach | 0.2.0 | 0.20.13 | 2026-12-21 | #64 |
+
+## Partly implemented (58)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -13,6 +20,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-21 | #307 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.2.0 | 0.2.0 | 2026-12-21 | #57 |
+| R-DRW-001 | Sheets, projection and scale | 0.20.14 | 0.20.14 | 2026-12-22 | #67 |
+| R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
+| R-DRW-003 | Title block and sheets that follow the model | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -64,13 +74,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 
-## Not started (227)
+## Not started (222)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-015 | Recent projects and starter templates | — | 0.2.0 |  |  |
-| R-APP-016 | Hint bar and first actions | — | 0.2.0 |  |  |
-| R-APP-017 | Error coach | — | 0.2.0 |  |  |
 | R-APP-018 | Installers for each system | — | 0.2.0 |  |  |
 | R-APP-019 | Library and update packages are verified | — | 0.2.0 |  |  |
 | R-APP-020 | Works offline and sends nothing unasked | — | 0.2.0 |  |  |
@@ -135,9 +143,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-037 | Height map for shallow cuts | — | 0.3.0 |  |  |
 | R-CAM-038 | Mill this board | — | 0.3.0 |  |  |
 | R-CAM-039 | Touching nets block posting | — | 0.2.0 |  |  |
-| R-DRW-001 | Sheets, projection and scale | — | 0.2.0 |  |  |
-| R-DRW-002 | Projected views with hidden lines | — | 0.2.0 |  |  |
-| R-DRW-003 | Title block and sheets that follow the model | — | 0.2.0 |  |  |
 | R-DRW-004 | Dimensions by clicking edges | — | 0.2.0 |  |  |
 | R-DRW-005 | Import model dimensions | — | 0.2.0 |  |  |
 | R-DRW-006 | Section and detail views on sheets | — | 0.2.0 |  |  |

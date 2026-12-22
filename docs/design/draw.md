@@ -283,7 +283,7 @@ HStack(alignment: .top, spacing: 20) {
 **States.**
 
 - state empty: no solid body in the project → "Nothing to draw yet · Make a part in Model first"; Create sheet is disabled
-- state too large: the part does not fit at the smallest scale → "Too big for Letter at 1:100 · Try Tabloid" and the sheet list is highlighted
+- state too large: the part does not fit at the smallest scale → "Too big for Letter at 1:64 · Try Tabloid", a button "Use Tabloid" that chooses it, and the sheet list is highlighted; Create sheet is disabled
 
 **Elements.**
 
@@ -374,6 +374,8 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
     FormLayout {
       FormRow("Scale:") { ComboBox(items: ["1:1", "1:2", "1:4"], currentText: "1:2") }
       FormRow("Hidden lines:") { CheckBox("On", checked: true) }
+      FormRow("Tangent edges:") { CheckBox("On") }
+      FormRow("Reference bodies:") { CheckBox("On") }
       FormRow("Label:") { LineEdit("Ø22 H7") }
       FormRow("Tolerance:") { LineEdit("H7") }
     }
@@ -420,12 +422,12 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Element | Content source | Behaviour |
 |---|---|---|
 | Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours |
-| Sheet list | all sheets | thumbnails with names; "New sheet" at the end |
+| Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; "New sheet" at the end; a sheet's menu has "Delete sheet" |
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
 | Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export" |
 | Suggestion line | hint bar | "This part has hidden depths · Add a section" |
 | Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth"; can be dragged like a view |
-| Properties panel | the selected view, dimension or symbol | scale, hidden lines on or off, label, tolerance |
+| Properties panel | the selected view, dimension or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |
 | Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums |
 
 </div>
@@ -434,7 +436,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 
 - entry: the Drawing tab
 - click one edge → its length, or its diameter when round; click two edges or points → the distance or the angle; click to place
-- drag a view → it snaps into line with the view it was projected from; Alt drags it freely
+- drag a view → it snaps into line with the view it was projected from; Alt drags it freely; the hint bar says so while a view is chosen
 - double-click a dimension that came from the model → opens that feature's value in Model
 - Section: click two points across a view, then click where the section goes
 - Import model dims → places them; Undo takes them all away again

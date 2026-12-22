@@ -58,6 +58,8 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
     FormLayout {
       FormRow("Scale:") { ComboBox(items: ["1:1", "1:2", "1:4"], currentText: "1:2") }
       FormRow("Hidden lines:") { CheckBox("On", checked: true) }
+      FormRow("Tangent edges:") { CheckBox("On") }
+      FormRow("Reference bodies:") { CheckBox("On") }
       FormRow("Label:") { LineEdit("Ø22 H7") }
       FormRow("Tolerance:") { LineEdit("H7") }
     }

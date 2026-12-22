@@ -2,16 +2,17 @@
 id: R-DRW-001
 title: Sheets, projection and scale
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.14
+rev: 1
 page: REQ.DRW
 slot: reqs
 order: 1
 source: [F-DRW-1.C2, F-DRW-1.C3, F-DRW-1.AC1, F-DRW-1.AC2]
 constrained_by: [A-DRW-1, A-UI-1, M-DRW-1]
 design: [DLG-DRAW-01.E1, DLG-DRAW-01.E2, DLG-DRAW-01.E3, DLG-DRAW-01.E5, DLG-DRAW-01.S1, DLG-DRAW-01.S2, DLG-DRAW-01.E4, DLG-DRAW-01.E6, DLG-DRAW-01.I1, DLG-DRAW-01.I2, DLG-DRAW-01.A1, SCR-DRAW-01.I1]
-hash: 268738bc80cb
+hash: 8d9817dd6801
 pins: [specification@0.12.6]
+refs: [A-DRW-1, A-UI-1]
 ---
 
 C1: A-DRW-1 MUST support the sheets Letter 11 × 8.5 in, Tabloid 17 × 11 in, A4 297 × 210 mm and A3 420 × 297 mm, landscape or portrait.

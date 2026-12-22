@@ -136,6 +136,7 @@ nav:
       - Conditions on features: implementation/architecture/conditions.md
       - The history of a part: implementation/architecture/history.md
       - The hint bar and the error coach: implementation/architecture/hints-and-coach.md
+      - Drawing sheets: implementation/architecture/drawings.md
       - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md
       - Sketches on planes and faces: implementation/architecture/sketches.md
