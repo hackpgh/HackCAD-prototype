@@ -64,6 +64,7 @@ in New sheet, casting views (they are drawn as plain parts), and filling "drawn 
 | Test | What it checks |
 |---|---|
 | `drawing.*` in `tests/core/drawing_test.cpp` | R-DRW-001 TC-1 to TC-3, C1, C4, C7, C8; R-DRW-002 TC-1 to TC-3, C6; R-DRW-003 TC-1, TC-2 (a sheet of a part with 50 features follows a change within 1 s), C6 |
+| `title_block.*` in `tests/core/title_block_test.cpp` | R-DRW-003 TC-1 on `title_block.cpp` alone: each cell from the model, a typed cell kept until cleared, an empty material cell, units and tolerance, the sheet number |
 | `hidden_lines.*` in `tests/core/hidden_lines_test.cpp` | The adapter: a block with a blind hole seen from above and the front |
-| `drawing_sheets_test` | R-DRW-001 TC-4 (the type chooses the sheet), R-DRW-002 TC-4 (a dragged view stays in line), R-DRW-003 TC-3 (a sheet keeps its lines when reopened) |
+| `drawing_sheets_test` | R-DRW-001 TC-4 (the type chooses the sheet), TC-5 (the four templates in New sheet, the sheet keeps the one chosen), R-DRW-002 TC-4 (a dragged view stays in line), R-DRW-003 TC-3 (a sheet keeps its lines when reopened) |
 | `screens_test`, `appearance_test`, `idle_test` | SCR-DRAW-01 (with sheets, none, a deleted part) and DLG-DRAW-01 (a part, nothing to draw, too large) |

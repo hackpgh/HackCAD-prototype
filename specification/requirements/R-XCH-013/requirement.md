@@ -2,8 +2,8 @@
 id: R-XCH-013
 title: HackPGH laser profile
 status: active
-version: 0.20.18
-rev: 3
+version: pending
+rev: 4
 page: REQ.XCH
 slot: reqs
 order: 13
@@ -11,7 +11,7 @@ source: [F-XCH-4.AC4, F-XCH-4.C5, SRC-15#p23, SRC-23#p17, SRC-15#p52, F-XCH-4.AC
 constrained_by: [A-PROF-1, A-XCH-1, A-UI-1]
 design: [DLG-EXPORT-02.E3, DLG-EXPORT-02.E5]
 requires: [R-XCH-012]
-hash: c8fb531df962
+hash: 00d9415e411e
 pins: [specification@0.20.9]
 refs: [A-PROF-1, A-UI-1, A-XCH-1]
 ---

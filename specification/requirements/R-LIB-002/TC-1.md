@@ -12,4 +12,4 @@ Qt Test.
 
 **Then** each time the NEMA 17 stepper is in the list, first for the first two, with picture and "Motion"; its details show a source and the reminder.
 
-Coverage note (audit #320): `src/shell/library_parts.cpp`, the shell side of the C API of the library, has no test of its own; `tests/shell/library_rail_test.cpp` reaches it only through the rail.
+The rail is `tests/shell/library_rail_test.cpp`; the shell's reading of the library (`src/shell/library_parts.cpp`: parts, refused files, the search over shelves that are not shown, settings of a size and the picture) is `tests/shell/library_parts_test.cpp`.

@@ -2,8 +2,8 @@
 id: R-DRW-003
 title: Title block and sheets that follow the model
 status: active
-version: 0.20.18
-rev: 1
+version: pending
+rev: 2
 page: REQ.DRW
 slot: reqs
 order: 3
@@ -11,7 +11,7 @@ source: [F-DRW-1.C5, F-DRW-1.AC4, F-DRW-1.AC6]
 constrained_by: [A-DRW-1, A-DOC-1, M-DRW-1]
 design: [SCR-DRAW-01.E2, SCR-DRAW-01.E3, SCR-DRAW-01.S1, SCR-DRAW-01.S2, SCR-DRAW-01.S4]
 requires: [R-DRW-002]
-hash: add9382e8714
+hash: 530511fbd394
 pins: [specification@0.20.9]
 refs: [A-DOC-1, A-DRW-1]
 ---

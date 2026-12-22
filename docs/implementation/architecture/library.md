@@ -112,6 +112,7 @@ project opens with its parts when the library folder is gone (A-LIB-1 K2). No co
 | `tests/core/library/kept_test.cpp` | A project without its library folder (R-APP-004 TC-2), the version it used (R-LIB-001 TC-3), a damaged copy |
 | `tests/core/library/api_test.cpp` | The C interface |
 | `tests/shell/library_rail_test.cpp` | NEMA 17 from a member folder in a Woodworking project (R-LIB-002 TC-1), no match (TC-2), shelves of the type and tool sets, an empty shelf, details, refused files named, pictures |
+| `tests/shell/library_parts_test.cpp` | `library_parts.cpp` without the rail: built-in and member parts, a refused file as a problem, the search over shelves not shown, the settings of a size, the picture |
 | `tests/shell/screens/lib_rail.cpp` | SCR-LIB-01 in `screens_test`, `appearance_test` and `idle_test`: search, details, no match, empty shelf |
 
 ## Known limits

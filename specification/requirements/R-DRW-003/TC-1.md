@@ -10,4 +10,4 @@ GoogleTest.
 **when** the title block is read; then the part is renamed "Router top" after the member typed "MDF, sealed" over the material; then that cell is cleared,
 **then** it reads Table top, 3/4 in MDF, 1:4, in, Sam, Sheet 1 of 2; then Router top and MDF, sealed; then 3/4 in MDF. A part without stock has an empty material cell.
 
-Coverage note (audit #320): `src/core/drawing/title_block.cpp` has no test of its own; `tests/core/drawing_test.cpp` reaches it only through sheets, so the override and empty-material cases of C2 and C3 are checked there indirectly.
+Tested directly in `tests/core/title_block_test.cpp` (the cells from the model, a typed cell kept until it is cleared, the empty material cell, the units and the sheet number) and through sheets in `tests/core/drawing_test.cpp`.

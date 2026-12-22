@@ -2,15 +2,15 @@
 id: R-DRW-001
 title: Sheets, projection and scale
 status: active
-version: 0.20.18
-rev: 2
+version: pending
+rev: 3
 page: REQ.DRW
 slot: reqs
 order: 1
 source: [F-DRW-1.C2, F-DRW-1.C3, F-DRW-1.AC1, F-DRW-1.AC2, F-DRW-1.AC7]
 constrained_by: [A-DRW-1, A-UI-1, M-DRW-1]
 design: [DLG-DRAW-01.E1, DLG-DRAW-01.E2, DLG-DRAW-01.E3, DLG-DRAW-01.E5, DLG-DRAW-01.S1, DLG-DRAW-01.S2, DLG-DRAW-01.E4, DLG-DRAW-01.E6, DLG-DRAW-01.I1, DLG-DRAW-01.I2, DLG-DRAW-01.A1, SCR-DRAW-01.I1]
-hash: bc5f1e8ecf94
+hash: f39cad28721b
 pins: [specification@0.12.6]
 refs: [A-DRW-1, A-UI-1]
 ---

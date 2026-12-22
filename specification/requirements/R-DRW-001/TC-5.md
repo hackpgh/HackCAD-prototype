@@ -4,7 +4,7 @@ title: Templates and the scale in the dialog
 verifies: [C9]
 ---
 
-Qt Test and GoogleTest (`tests/shell/drawing_sheets_test.cpp` `theTypeChoosesTheSheet`, `tests/shell/screens/dlg_draw.cpp`, `tests/core/drawing_test.cpp`).
+Qt Test and GoogleTest (`tests/shell/drawing_sheets_test.cpp` `theDialogOffersFourTemplatesAndTheSheetKeepsTheChosenOne`, `tests/shell/screens/dlg_draw.cpp`, `tests/core/drawing_test.cpp`).
 
 **Given** a project with a box.
 

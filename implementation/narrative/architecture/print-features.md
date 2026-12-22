@@ -69,7 +69,7 @@ and nothing is added (R-FEAT-031 C6, R-FEAT-032 C6 and C7).
 | Test | What it holds |
 |---|---|
 | `tests/core/flex_test.cpp` | Hooks and catches with their clearance and strain, an overlap that does not fit (R-FEAT-030); the strip, a thin strip and a small gap (R-FEAT-031); the spring's free length, its clearance, one body, no room and compressed (R-FEAT-032) |
-| `tests/shell/viewport_print_features_test.cpp` | The tool in the window: the spring compressed, no room, one body picked and Test fit, a thin hinge, a snap fit on a box and lid |
+| `tests/shell/viewport_print_features_test.cpp` | The tool in the window: the spring compressed, no room, one body picked and Test fit, a thin hinge, a snap fit on a box and lid, one Undo taking back the whole step of each kind (R-FEAT-030 C6) |
 | `tests/shell/screens/model_print_features.cpp` | The screen SCR-MODEL-15 in the states spring, `snap` and `hinge` ([Screens and mockups](screens.md)) |
 | `tests/core/examples/flex.h`, `tests/core/walks/flex.h` | The commands of the module in the examples and the walk of the schema test |
 

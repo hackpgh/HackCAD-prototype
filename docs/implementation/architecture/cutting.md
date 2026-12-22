@@ -116,6 +116,7 @@ computer for each project (`Settings::lastCutting()`); a project without any get
 | `tests/core/cutting_files_test.cpp` | The plate as the kernel makes it, in both versions; a face seen from outside, flat at 0,0, also on a slanted side (R-XCH-010 TC-3); engraved recesses; the file waits for open lines and the sketch does not change; a refused slot; requests that cannot be met; a space's profiles |
 | `tests/core/cutting_readers.h` | A DXF reader and an XML reader that share no code with the writers: every file of the tests is read back with them |
 | `tests/shell/cutting_dialog_test.cpp` | R-XCH-012 TC-1 in the dialog (Join, the question, the tick, a file read back, the sketch unchanged); R-XCH-013 TC-2 (a label set to Score stays so after a restart); a curved face and a missing sketch; the three ways in |
+| `tests/shell/cutting_job_test.cpp` | `cutting_job.cpp` without the dialog: built-in and space profiles and the refused one, the options as JSON, the report, closing a gap, the file waiting for open lines to be confirmed, the operation chosen for a contour in the file |
 | `tests/shell/screens/dlg_export_cut.cpp` | The mockup state, open loop, export with open loops, kerf too wide and not flat, for the pictures, the idle test and the comparison with the mockup |
 
 Outside the tests, an SVG written by them passes `xmllint --noout`, and the DXF of R-XCH-012 TC-1 opens in Inkscape's DXF reader with
