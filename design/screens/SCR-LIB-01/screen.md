@@ -2,22 +2,22 @@
 id: SCR-LIB-01
 title: Library rail
 status: active
-version: 0.4.0
-rev: 1
+version: 0.16.8
+rev: 2
 area: LIB
 maturity: draft
 serves: [F-LIB-1, F-LIB-3 (E6 E8 S4 S5)]
 satisfies: [F-LIB-1.AC1, F-LIB-1.AC4, F-LIB-1.AC7, F-LIB-3.AC1]
 source: [SRC-15#p18, SRC-15#p51, SRC-16#p5, SRC-16#p14, SRC-18#p34, SRC-18#p40]
-hash: dcb991b79cab
-pins: [definition@0.3.0]
+hash: 075373d0a0ec
+pins: [definition@0.11.1]
 refs: [DLG-LIB-03, SCR-LIB-02]
 ---
 
 E1: Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first.
-E2: Shelves | from the project type and the tool sets that are on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; "All shelves" at the end.
-E3: Part card | picture, name, most used size | drag it into the viewport, or click it to open its details.
-E4: Details | size list, settings, "Dimensions from …" with a link, and the insert choice | —
+E2: Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; "All shelves" at the end.
+E3: Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details.
+E4: Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, "Dimensions from …" naming the source as plain text, and "Back to the parts" | —
 E5: Check note | under the source | "Check against the maker's datasheet before you cut."
 E6: Owner line | on shared parts | "Shared by Ana", with Suggest change.
 E7: Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.
@@ -27,7 +27,7 @@ S2: shelf empty: "Nothing here yet · Publish a part to this shelf".
 S3: search shows parts of other shelves: each result names its shelf.
 S4: space library not reachable: a grey line "Space library offline · parts already used in projects still work" and Retry.
 S5: waiting for approval: the owner's card says "Waiting for approval"; other members do not see it.
-I1: entry: I, or a click on the rail; below 1440 px window width the rail is an icon strip that opens over the viewport.
+I1: entry: a click on the rail; below 1440 px window width the rail is an icon strip that opens over the viewport.
 I2: typing filters after each key; Enter opens the first result.
 I3: drag a card into the viewport or onto a face → SCR-LIB-02.
 I4: double-click a card → the part is placed at the origin, or on the selected face.

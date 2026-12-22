@@ -43,7 +43,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
         HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
-        HStack(spacing: 4) { Text("Dimensions from"); Link("maker's datasheet", destination: "#") }
+        Text("Dimensions from the maker's datasheet")
         HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
         Divider()
         HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.20.11 | 2026-12-21 | `ARCH.1`, `ARCH.2`, `REQ.APP`, `REQ.LIB` | as built (#55): library file fields, C API of the library, test cases as run |
 | 0.20.10 | 2026-12-21 | `REQ.FEAT` | R-FEAT-019 TC-4 verifies C8 and names the tests of its refusal (#310) |
 | 0.20.9 | 2026-12-21 | `ARCH.2` | specification audit (#307): kept geometry in M-DOC-1, suspects settled |
 | 0.20.8 | 2026-12-21 | `ARCH.1`, `REQ.FEAT`, `REQ.XCH` | Shapes kept in a project are read by a checked reader (#306) |

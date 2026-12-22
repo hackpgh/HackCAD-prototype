@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.20.8
+spec_version: 0.20.11
 status: draft
 updated: 2026-12-21
 page_id: ARCH.1
@@ -442,9 +442,11 @@ A part is inserted as a Reference (a ghost, left out of the bill of materials an
 
 | | Statement |
 |---|---|
-| P1 | provides: search and shelves — items by name, tag, category and project type |
+| P1 | provides: search and shelves — items by name, size, tag and standard, in the order of the shelves shown, through `hc_search_library` |
 | P2 | provides: `insert(template, size, mode, target)` — a command that adds a snapshot and an instance |
-| P3 | provides: connectors — named frames for snapping and joint suggestions |
+| P3 | provides: connectors — named frames for snapping and joint suggestions, and `hc_library_details` with sizes, settings and source |
+| P7 | provides: `hc_load_library` — the built-in parts, then those of the space's and the member's library folders, with the refused files named |
+| P8 | provides: `hc_library_mesh` — a part at one of its sizes as triangles, for its picture |
 | P4 | provides: footprints — the cut a part makes in its host |
 | P5 | provides: publish — turn a part into a template with chosen parameters exposed and the rest locked |
 | P6 | provides: stock items — lumber, sheet, bar and tube with nominal and actual sizes |
@@ -961,6 +963,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
@@ -1003,6 +1006,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |

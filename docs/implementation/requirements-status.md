@@ -63,7 +63,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 
-## Not started (232)
+## Not started (229)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -205,9 +205,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-032 | Print a zigzag spring in place | — | 0.2.0 |  |  |
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
-| R-LIB-001 | Store library parts as data only | — | 0.2.0 |  |  |
-| R-LIB-002 | Find parts in the Library rail | — | 0.2.0 |  |  |
-| R-LIB-003 | Ship a starter set for 3D printing | — | 0.2.0 |  |  |
 | R-LIB-004 | Insert a part as Reference, Part or Footprint | — | 0.2.0 |  |  |
 | R-LIB-005 | Snap a dragged part into place and propose how it joins | — | 0.2.0 |  |  |
 | R-LIB-006 | Cut a part's footprint into its host | — | 0.2.0 |  |  |
@@ -300,14 +297,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (115)
+## Implemented (118)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-001 | Every change is a versioned command | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
 | R-APP-002 | Undo and redo without a limit | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-003 | C interface, version 0 | 0.5.0 | 0.5.0 | 2026-12-15 | #168 |
-| R-APP-004 | The .hackcad file | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
+| R-APP-004 | The .hackcad file | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
 | R-APP-005 | Saving is stable, complete and safe | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-008 | Crash recovery by replay | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
@@ -350,6 +347,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-016 | Show the finished part while its sketch is edited | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
 | R-HIST-017 | Rebuild on release when a part is heavy | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
+| R-LIB-001 | Store library parts as data only | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
+| R-LIB-002 | Find parts in the Library rail | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
+| R-LIB-003 | Ship a starter set for 3D printing | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

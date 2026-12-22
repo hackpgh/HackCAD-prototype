@@ -746,7 +746,11 @@ VStack(alignment: .leading, spacing: 14) {
 
 **Kind:** — · **Use cases:** [UC-LIB-01](#uc-lib-01), [UC-LIB-02](#uc-lib-02), [UC-LIB-04](#uc-lib-04), [UC-LIB-05](#uc-lib-05) · **Status:** draft
 
-**Purpose.** The rail on the left holds every ready-made part. What is shown first depends on the project type, and nothing is out of reach: the search always covers all shelves.
+**Purpose.**
+
+The rail on the left holds every ready-made part. What is shown first depends on the project type, and nothing is out of reach: the search always covers all shelves.
+
+The details of a part open inside the rail, in place of the cards, so the viewport stays clear; "Back to the parts" returns to the same list. The source of the dimensions is plain text, never a link: a library file that holds a link is not read at all.
 
 **Mockup.**
 
@@ -796,7 +800,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
         HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
-        HStack(spacing: 4) { Text("Dimensions from"); Link("maker's datasheet", destination: "#") }
+        Text("Dimensions from the maker's datasheet")
         HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
         Divider()
         HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }
@@ -828,9 +832,9 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 | Element | Content source | Behaviour |
 |---|---|---|
 | Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first. |
-| Shelves | from the project type and the tool sets that are on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; "All shelves" at the end. |
-| Part card | picture, name, most used size | drag it into the viewport, or click it to open its details. |
-| Details | size list, settings, "Dimensions from …" with a link, and the insert choice | — |
+| Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; "All shelves" at the end. |
+| Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details. |
+| Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, "Dimensions from …" naming the source as plain text, and "Back to the parts" | — |
 | Check note | under the source | "Check against the maker's datasheet before you cut." |
 | Owner line | on shared parts | "Shared by Ana", with Suggest change. |
 | Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03. |
@@ -840,7 +844,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 
 **Entry and exit.**
 
-- entry: I, or a click on the rail; below 1440 px window width the rail is an icon strip that opens over the viewport.
+- entry: a click on the rail; below 1440 px window width the rail is an icon strip that opens over the viewport.
 - typing filters after each key; Enter opens the first result.
 - drag a card into the viewport or onto a face → SCR-LIB-02.
 - double-click a card → the part is placed at the origin, or on the selected face.

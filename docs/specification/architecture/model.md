@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.20.9
+spec_version: 0.20.11
 status: draft
 updated: 2026-12-21
 page_id: ARCH.2
@@ -142,14 +142,16 @@ erDiagram
   Librarycomponent {
     string id PK
     string version
-    string category
+    string shelf
     enum origin
     list_string_ exposed
     list_Row_ sizes
     list_Connector_ connectors
-    list_Feature_ footprint
+    list_Cut_ footprint
     map metadata
     map electrical
+    integer format
+    string name
   }
   Motionlinkandstudy {
     string id PK
@@ -453,14 +455,16 @@ A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 boa
 |---|---|
 | F1 | id: string · key — stable across library versions |
 | F2 | version: string — changes when dimensions change |
-| F3 | category: string — shelf, such as Fasteners or Boards |
-| F4 | origin: enum — builtin, space or user |
+| F3 | shelf: string — the ID of a shelf of the catalogue, such as hardware or motion |
+| F4 | origin: enum — builtin, space, user, or project for the copy a project keeps |
 | F5 | exposed: list<string> — parameters a user may set; the rest are locked |
-| F6 | sizes: list<Row> · optional — named sizes such as M3 × 8 |
-| F7 | connectors: list<Connector> — named frames: shaft axis, mounting holes, bottom face, ports |
-| F8 | footprint: list<Feature> · optional — holes, pockets and bosses made in the host |
-| F9 | metadata: map — dimension source, tags, BOM name, supplier part, owner and licence |
+| F6 | sizes: list<Row> · optional — named sizes such as M3 × 8, each a formula for some of the open settings |
+| F7 | connectors: list<Connector> — named frames of kind axis or seat, each with a point and a direction in the part's frame |
+| F8 | footprint: list<Cut> · optional — cylinders and cones, in formulas of the settings, cut into the host |
+| F9 | metadata: map — dimension source, standard, tags, BOM name, supplier part, owner, licence, and whether it is bought |
 | F10 | electrical: map · optional — pins with their roles, and ratings |
+| F11 | format: integer — the file format, 1; a newer one is refused |
+| F12 | name: string — what the rail shows |
 | R1 | part: → M-PART-1 (1) — the parametric part itself |
 | I1 | A template MUST hold data only |
 | I2 | Metadata MUST name where the dimensions come from |
@@ -738,6 +742,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.9 | 2026-12-21 | as built (#307): F13 geometry, the kept shapes of imported files, was in no entity |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |
@@ -750,6 +755,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.9 | 2026-12-21 | as built (#307): F13 geometry, the kept shapes of imported files, was in no entity |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |
 | 0.19.16 | 2026-12-20 | as built (#292): M-FEAT-1 condition is a parameter and a wanted value (#46); A-API-1 lists hc_execute_later and hc_request_rebuild (#35); A-EVAL-1 lists the step types and modules of shell, draft, split, lip, fits, edge profile and conditions (#41, #44, #45, #46, #47) |

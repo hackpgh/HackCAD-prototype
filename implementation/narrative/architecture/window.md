@@ -42,7 +42,7 @@ flowchart TD
 | `workspace_frame.h` | `WorkspaceFrame`: the regions, and the shortcuts between them |
 | `workspace_tabs.h` | `WorkspaceTabs` and `WorkspaceSwitch`: the workspace tabs, their shortcuts Ctrl+1 to Ctrl+5, and the camera place each workspace keeps |
 | `top_row.h` | `TopRow`: the layout of the tabs, the type chip and the search field, which [always fits](#interface-scale) |
-| `type_chip.h`, `library_rail.h` | `TypeChip`: the project type button and its menu, with "Show all tools" and "Tool sets…". `LibraryRail`: the shelves of the type or tool set |
+| `type_chip.h`, `library_rail.h` | `TypeChip`: the project type button and its menu, with "Show all tools" and "Tool sets…". `LibraryRail`: the [Library rail](library.md) |
 | `workspace_mode.h`, `workspace_mode.cpp` | `WorkspaceMode`, the [interface of a mode](#modes), and `WorkspaceModes`, the list that the frame and the window ask |
 | `workspace_modes.cpp` | `buildModes()`: the one place that lists the modes of the window, one line each |
 | `sketch_in_place.h`, `bodies_button.h` | The sketch that is selected and shown in the 3D view, and the switch for the bodies while a sketch is open: [3D view](viewport.md) |
@@ -505,7 +505,7 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 
 - **Start screen:** templates, samples and the tutorial are shown but cannot be used. The list of the last projects has one picture for all, and
   does not mark missing files. Dropping a file on the window does nothing. "Open last autosave" is not offered for a damaged file.
-- **Regions with little in them:** the command search has no help topics and no library items, the library names the shelves of the type or tool set and has nothing on them,
+- **Regions with little in them:** the command search has no help topics and no library items, the [library](library.md) shows and finds parts but cannot place them yet,
   the properties name only what is selected and what a sketch lies on, with a Name field for one part, sketch or step, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
   and no dragging. The timeline has no step pictures and no tool icons ([The history of a part](history.md#known-limits)).
 - **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.

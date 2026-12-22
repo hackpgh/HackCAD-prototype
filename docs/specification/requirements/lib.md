@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Component library"
-spec_version: 0.2.0
+spec_version: 0.20.11
 status: draft
-updated: 2026-12-14
+updated: 2026-12-21
 page_id: REQ.LIB
 ---
 
@@ -224,4 +224,6 @@ HackCAD also has ready-made parameter sets. The first, Gridfinity, contains grid
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

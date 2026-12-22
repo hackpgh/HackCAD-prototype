@@ -2,16 +2,17 @@
 id: R-LIB-001
 title: Store library parts as data only
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.11
+rev: 1
 page: REQ.LIB
 slot: reqs
 order: 1
 source: [F-LIB-1.C2, F-LIB-1.C4, F-LIB-1.C6, F-LIB-3.C6, F-LIB-1.AC7]
 constrained_by: [A-LIB-1, A-FILE-1, M-LIB-1, M-PART-1, A-BLD-1]
 design: [UXR-LIB-001]
-hash: 4b3be2223680
+hash: d5a82d631ca4
 pins: [specification@0.12.7]
+refs: [A-BLD-1, A-FILE-1, A-LIB-1, M-LIB-1]
 ---
 
 C1: A-LIB-1 MUST load a library part from one file that holds a parametric part, its open settings, a size table, connectors, a footprint and metadata, as listed in M-LIB-1.

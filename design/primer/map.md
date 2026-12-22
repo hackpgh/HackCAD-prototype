@@ -162,7 +162,7 @@ SCR-HELP-01 | screens | active | 0.4.0 r1 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.4.0 r1 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | 0.4.0 r1 | - | Library rail
+SCR-LIB-01 | screens | active | 0.16.8 r2 | - | Library rail
 SCR-LIB-02 | screens | active | 0.16.7 r2 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.4.0 r1 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf

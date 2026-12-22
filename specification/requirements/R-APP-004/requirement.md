@@ -2,8 +2,8 @@
 id: R-APP-004
 title: The .hackcad file
 status: active
-version: 0.4.2
-rev: 1
+version: 0.20.11
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 4
@@ -11,7 +11,7 @@ source: [F-APP-1.C1, F-APP-1.C6, F-APP-1.AC1, F-APP-1.AC5, SRC-15#p48]
 constrained_by: [A-FILE-1, M-DOC-1]
 design: [UC-SHELL-10]
 requires: [R-APP-001]
-hash: aca712b7521d
+hash: 0c3fc0318f78
 refs: [A-FILE-1]
 pins: [specification@0.20.9]
 ---

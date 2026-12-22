@@ -39,7 +39,7 @@ flowchart TD
 |---|---|
 | `manifest.json` | Format version, app version, the version of the [rules for names](naming.md#in-the-file) (`naming`), units, the [project type](units-and-types.md) and the built-in type it is based on, the added tool sets (`toolSets`, only when there are any), title, author, licence |
 | `document.json` | Parts and features; `geometry` has the shapes of [imported bodies](import.md#in-the-project), each once, by its SHA-256 |
-| `library/` | An empty folder in a new file; what is in it is kept |
+| `library/` | An empty folder in a new file; `library/<ID>.json` holds the copy of a [library part](library.md#the-copy-a-project-keeps) the project uses, as its file was; other entries are kept |
 | `cache/` | Dropped. The [cache of shapes](rebuilding.md) is in memory only, so a file that is opened is built anew |
 | anything else, also `thumb.png` | Kept as it is in the archive |
 
@@ -155,4 +155,4 @@ On Apple silicon, 14 December 2026, optimised core:
 - **Numbers** are 64-bit floating point. An unknown whole number above 2^53 loses digits.
 - **A project open in two HackCADs** is not noticed; the last one to save wins.
 - **"Open last autosave"** (SCR-SHELL-01.S5) is not offered for a damaged file. After a crash the work is restored as before.
-- **Not there to test yet:** library parts, parameters, the shape cache and thumbnails.
+- **Not there to test yet:** parameters, the shape cache and thumbnails. Library copies are tested with `library::keep` ([Library](library.md)), as no command inserts a part yet.

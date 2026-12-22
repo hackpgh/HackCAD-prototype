@@ -16,7 +16,7 @@ A-EVAL-1 | architecture | active | 0.19.16 r6 | ARCH.1 | Feature evaluator and c
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
-A-LIB-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Component library
+A-LIB-1 | architecture | active | 0.20.11 r1 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
@@ -47,7 +47,7 @@ M-DRW-1 | model | active | 0.2.0 r0 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.2.0 r0 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.2.0 r0 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | 0.19.16 r2 | ARCH.2 | Feature
-M-LIB-1 | model | active | 0.2.0 r0 | ARCH.2 | Library component
+M-LIB-1 | model | active | 0.20.11 r1 | ARCH.2 | Library component
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
@@ -58,7 +58,7 @@ M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
 R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
-R-APP-004 | requirements | active | 0.4.2 r1 | REQ.APP | The .hackcad file
+R-APP-004 | requirements | active | 0.20.11 r2 | REQ.APP | The .hackcad file
 R-APP-005 | requirements | active | 0.4.2 r1 | REQ.APP | Saving is stable, complete and safe
 R-APP-006 | requirements | active | 0.4.5 r2 | REQ.APP | Old and newer files open
 R-APP-007 | requirements | active | 0.10.33 r5 | REQ.APP | Autosave
@@ -265,9 +265,9 @@ R-HIST-014 | requirements | active | 0.17.2 r2 | REQ.HIST | List the steps built
 R-HIST-015 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps that made a face
 R-HIST-016 | requirements | active | 0.19.10 r2 | REQ.HIST | Show the finished part while its sketch is edited
 R-HIST-017 | requirements | active | 0.19.10 r1 | REQ.HIST | Rebuild on release when a part is heavy
-R-LIB-001 | requirements | active | 0.2.0 r0 | REQ.LIB | Store library parts as data only
-R-LIB-002 | requirements | active | 0.2.0 r0 | REQ.LIB | Find parts in the Library rail
-R-LIB-003 | requirements | active | 0.2.0 r0 | REQ.LIB | Ship a starter set for 3D printing
+R-LIB-001 | requirements | active | 0.20.11 r1 | REQ.LIB | Store library parts as data only
+R-LIB-002 | requirements | active | 0.20.11 r1 | REQ.LIB | Find parts in the Library rail
+R-LIB-003 | requirements | active | 0.20.11 r1 | REQ.LIB | Ship a starter set for 3D printing
 R-LIB-004 | requirements | active | 0.2.0 r0 | REQ.LIB | Insert a part as Reference, Part or Footprint
 R-LIB-005 | requirements | active | 0.2.0 r0 | REQ.LIB | Snap a dragged part into place and propose how it joins
 R-LIB-006 | requirements | active | 0.2.0 r0 | REQ.LIB | Cut a part's footprint into its host

@@ -10,4 +10,4 @@ GoogleTest, core.
 **When** the project is saved, the library folder is deleted, and the project is reopened.
 **Then** it opens without an error, the screw has the same volume, and `library/` holds one template.
 
-Not covered yet: there are no library parts. What is tested is that an entry in `library/` stays in the file when the project is opened, changed and saved. The whole case comes with R-LIB-004.
+The template is kept with `library::keep`, as an insert will; the library's own test `library_kept.a_project_opens_without_its_library_folder` runs this case.

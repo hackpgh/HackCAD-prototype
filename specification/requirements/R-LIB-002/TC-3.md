@@ -4,7 +4,7 @@ title: Fast and offline
 verifies: [C4, C7]
 ---
 
-GoogleTest on the hardware-floor runner, with the network switched off.
+GoogleTest. The library code opens no connection, so the network is not switched off.
 
 **Given** a library of 5,000 generated parts.
 

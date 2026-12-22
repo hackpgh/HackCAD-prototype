@@ -2,19 +2,22 @@
 id: A-LIB-1
 title: Component library
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.11
+rev: 1
 page: ARCH.1
 slot: elements
 order: 10
 level: component
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9]
-hash: 286d9f33f465
+hash: 286411972ba5
+refs: [A-DOC-1, A-EVAL-1, A-FILE-1, A-PROF-1]
 ---
 
-P1: provides: search and shelves — items by name, tag, category and project type
+P1: provides: search and shelves — items by name, size, tag and standard, in the order of the shelves shown, through `hc_search_library`
 P2: provides: `insert(template, size, mode, target)` — a command that adds a snapshot and an instance
-P3: provides: connectors — named frames for snapping and joint suggestions
+P3: provides: connectors — named frames for snapping and joint suggestions, and `hc_library_details` with sizes, settings and source
+P7: provides: `hc_load_library` — the built-in parts, then those of the space's and the member's library folders, with the refused files named
+P8: provides: `hc_library_mesh` — a part at one of its sizes as triangles, for its picture
 P4: provides: footprints — the cut a part makes in its host
 P5: provides: publish — turn a part into a template with chosen parameters exposed and the rest locked
 P6: provides: stock items — lumber, sheet, bar and tube with nominal and actual sizes
