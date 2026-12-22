@@ -3,3 +3,5 @@
 **Rationale.** Full keyboard use is a requirement for some members and a speed gain for all (SRC-15#p58).
 
 **Verification.** Qt Test that uses only key events and reads the accessibility tree, and a manual pass with real screen readers.
+
+**As built (#142).** The keys of the tools are one list, the words of the tools, and `key_map_test` refuses a list in which two tools share a key, naming both (C7); it runs with the tests, not while compiling. A letter typed into a text or value field is text and starts no tool, because a field takes a printable key before any shortcut (C4). Every screen registered for the screen pictures is opened with the marked language of R-APP-027, and every visible control must have a name a screen reader says (`screen_words_test`, C5); a value field says its unit as part of its value, which that check does not read. Not built yet: stepping through faces and edges with the arrow keys and the announcements (C3, C6; TC-1 and the announcement part of TC-3), and the manual pass with screen readers (TC-M1).

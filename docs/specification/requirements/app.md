@@ -350,6 +350,8 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 
 **Verification.** Qt Test that uses only key events and reads the accessibility tree, and a manual pass with real screen readers.
 
+**As built (#142).** The keys of the tools are one list, the words of the tools, and `key_map_test` refuses a list in which two tools share a key, naming both (C7); it runs with the tests, not while compiling. A letter typed into a text or value field is text and starts no tool, because a field takes a printable key before any shortcut (C4). Every screen registered for the screen pictures is opened with the marked language of R-APP-027, and every visible control must have a name a screen reader says (`screen_words_test`, C5); a value field says its unit as part of its value, which that check does not read. Not built yet: stepping through faces and edges with the arrow keys and the announcements (C3, C6; TC-1 and the announcement part of TC-3), and the manual pass with screen readers (TC-M1).
+
 ---
 
 ### R-APP-026 — Scale, themes, contrast and motion
@@ -375,6 +377,8 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 **Rationale.** English ships first, and translations come from the community (SRC-15#p58). That works only if no sentence is fixed in the code.
 
 **Verification.** A generated test language, and a scan of the source.
+
+**As built (#142).** A catalogue is a Qt Linguist file, `hackcad_<code>.ts`, in the folder `translations` beside HackCAD or in the member's profile folder; the app reads it itself at start, so a community file needs no compiler and no new build (C4), and an entry that is missing or unfinished shows in English (C3). Plurals follow the rules of the language for the languages the app knows rules for, and placeholders are numbered, so a translation can change their order (C5). The English source for translators is `translations/hackcad_en.ts`, written by the build target `hackcad_translations` where Qt's Linguist tools are installed; it holds the texts of the shell. The core's register of messages (C2) begins with "bodies exported", which the export sends as an ID with `count`; the core's other answers are still English sentences, which the shell passes through the context CoreWords, as it does the names of project types, tool sets, tools, shelves and templates that come from the core's data. Those are translatable but not in the English source yet, so a translator adds them by hand. Words the member typed, the names of things in the project and of languages are never translated (C6).
 
 ---
 

@@ -3,19 +3,19 @@ id: DLG-SHELL-03
 title: Settings
 status: active
 version: pending
-rev: 7
+rev: 8
 maturity: draft
 area: SHELL
 serves: [F-APP-5, F-TYPE-4 (E3), F-VIEW-1 (E2 E7), F-APP-3 (E5)]
 satisfies: [F-APP-5.AC5, F-TYPE-4.AC3, F-VIEW-1.AC6, F-VIEW-1.AC16, F-VIEW-1.AC19]
 over: SCR-SHELL-02
 source: [SRC-42, SRC-41, SRC-16#p3, SRC-16#p10, SRC-16#p11, SRC-16#p35, SRC-15#p58, SRC-34]
-hash: d4db9779949d
+hash: d2149b35f7eb
 pins: [definition@0.11.2]
 refs: [DLG-HELP-02, SCR-SHELL-06]
 ---
 
-E1: Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once
+E1: Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" (English and each language that has a file, each by its own name; enabled with English alone, its tip saying where translation files go) | the member's settings | theme and scale show at once; a language shows in what opens from then on, and the windows open now change at the next start, which the line under it says
 E2: Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each; below them, a table "Mouse and trackpad" lists, the same in both styles, what a left drag (Orbit), Option (Alt) + left drag (Pan), Shift + left drag (Select with a box), scrolling up and down (Zoom at the pointer), scrolling sideways (Pan), Option (Alt) + scrolling (Orbit), Control + scrolling (Pan) and a pinch (Zoom at the pointer) do (SCR-SHELL-06.I5, SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I16); on macOS a last line says "If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button."
 E3: Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | —
 E4: Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live

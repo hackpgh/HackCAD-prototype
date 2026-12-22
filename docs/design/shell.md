@@ -889,6 +889,8 @@ The Navigation page also tells members what scrolling does with each modifier, b
 
 **Bring a chosen step into view (SRC-42).** E7 switches off the glide of SCR-SHELL-06.I17 for members who prefer the view to stay exactly where they left it. It is on at first, as the other newcomer aids are, and the line under it names Shift+F, which works either way.
 
+**Language (as built, #142).** A language is a translation file in the folder `translations` beside HackCAD or in the member's profile folder; the list shows those found at start. Qt cannot turn every open window into another language at once without each window rebuilding its words, so a change reaches the dialogs and panels opened afterwards, and all of the app at the next start; the line under the field says so, beside S2.
+
 **Mockup.**
 
 ```mockitdown
@@ -944,7 +946,7 @@ VStack(alignment: .leading, spacing: 10) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once |
+| Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" (English and each language that has a file, each by its own name; enabled with English alone, its tip saying where translation files go) | the member's settings | theme and scale show at once; a language shows in what opens from then on, and the windows open now change at the next start, which the line under it says |
 | Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each; below them, a table "Mouse and trackpad" lists, the same in both styles, what a left drag (Orbit), Option (Alt) + left drag (Pan), Shift + left drag (Select with a box), scrolling up and down (Zoom at the pointer), scrolling sideways (Pan), Option (Alt) + scrolling (Orbit), Control + scrolling (Pan) and a pinch (Zoom at the pointer) do (SCR-SHELL-06.I5, SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I16); on macOS a last line says "If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button." |
 | Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | — |
 | Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live |

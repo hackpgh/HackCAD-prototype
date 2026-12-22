@@ -138,6 +138,7 @@ nav:
       - Measure: implementation/architecture/measure.md
       - Parameters and formulas: implementation/architecture/parameters.md
       - Window and projects: implementation/architecture/window.md
+      - Languages, names and keys: implementation/architecture/languages-and-keys.md
       - 3D view: implementation/architecture/viewport.md
       - Speed on the hardware floor: implementation/architecture/performance.md
       - Units and project types: implementation/architecture/units-and-types.md
