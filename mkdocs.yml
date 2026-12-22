@@ -138,6 +138,7 @@ nav:
       - The hint bar and the error coach: implementation/architecture/hints-and-coach.md
       - Drawing sheets: implementation/architecture/drawings.md
       - Files for the laser cutter: implementation/architecture/cutting.md
+      - The project netlist and the circuit file: implementation/architecture/electronics.md
       - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md
       - Sketches on planes and faces: implementation/architecture/sketches.md

@@ -149,7 +149,7 @@ SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.16.11 r2 | - | Drawing workspace
-SCR-ELEC-01 | screens | active | 0.4.0 r1 | - | Breadboard view
+SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.4.0 r1 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view
 SCR-ELEC-04 | screens | active | 0.4.0 r1 | - | Linked board panel

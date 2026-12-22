@@ -2,19 +2,20 @@
 id: R-ELEC-001
 title: Project netlist
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.16
+rev: 1
 page: REQ.ELEC
 slot: reqs
 order: 1
 source: [F-ELEC-3.C1, F-ELEC-3.AC1, F-ELEC-3.AC8, SRC-15#p45, SRC-15#p47]
 constrained_by: [A-ELEC-1, A-DOC-1, A-LIB-1]
 design: [SCR-ELEC-01.E8, SCR-ELEC-01.S2, SCR-ELEC-01.S5]
-hash: 75a3e3024d4e
+hash: 83b23d710ff1
 pins: [specification@0.20.9]
+refs: [A-DOC-1, A-ELEC-1]
 ---
 
-C1: A-ELEC-1 MUST keep at most one netlist per project, created empty with the first board or layout and shared by every board, proto-board and schematic layout of that project.
+C1: A-ELEC-1 MUST keep at most one netlist per project, created empty with the first board or layout, or with the first part when no layout comes before it, and shared by every board, proto-board and schematic layout of that project.
 C2: A-ELEC-1 MUST store for each part its designator, library part, value, pins (number, name, role) and the ratings of its library part (logic voltage, maximum pin current, forward voltage, forward current, inductive, polarity, voltage rating), with an unknown rating stored as null.
 C3: A-ELEC-1 MUST store each net with a permanent ID, a name, a role (supply, ground or signal) and its set of pins, and a pin belongs to at most one net.
 C4: A-ELEC-1 MUST number a new part with its library prefix and the lowest free number, so that the first resistor is R1 and the first photoresistor is LDR1.

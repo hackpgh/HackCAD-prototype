@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Electronics"
-spec_version: 0.3.0
+spec_version: 0.20.16
 status: draft
-updated: 2026-12-14
+updated: 2026-12-22
 page_id: REQ.ELEC
 ---
 
@@ -867,6 +867,8 @@ The sheet prints at 100% on Letter or A4 and can be saved as a PDF. A 50 mm bar 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.16 | 2026-12-22 | as built (#115): the first part makes the netlist too when no layout comes first (R-ELEC-001 C1); Export circuit sits in the File menu and the search until the breadboard view is built, grey while there are no parts (SCR-ELEC-01 E15) |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -1674,7 +1674,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 | Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard |
 | Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts |
 | Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete |
-| Export circuit | — | in the view's menu; saves the circuit as a `.json` file for HackBench |
+| Export circuit | — | in the view's menu, and until the view is built in the File menu and the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts |
 
 </div>
 

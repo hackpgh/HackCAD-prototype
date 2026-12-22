@@ -4,12 +4,16 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (2)
+## Changes pending (6)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-016 | Hint bar and first actions | 0.2.0 | 0.20.13 | 2026-12-21 | #64 |
 | R-APP-017 | Error coach | 0.2.0 | 0.20.13 | 2026-12-21 | #64 |
+| R-XCH-010 | Write DXF files | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
+| R-XCH-011 | Write SVG files | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
+| R-XCH-012 | Check outlines and allow for the cut | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
+| R-XCH-013 | HackPGH laser profile | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
 
 ## Partly implemented (58)
 
@@ -74,7 +78,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 
-## Not started (222)
+## Not started (216)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -151,8 +155,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-009 | Hole and thread callouts | — | 0.2.0 |  |  |
 | R-DRW-010 | General tolerance block and finish symbols | — | 0.2.0 |  |  |
 | R-DRW-011 | Datums and basic geometric tolerances | — | 0.2.0 |  |  |
-| R-ELEC-001 | Project netlist | — | 0.2.0 |  |  |
-| R-ELEC-002 | Circuit export for HackBench | — | 0.2.0 |  |  |
 | R-ELEC-003 | Proto board types and their joined holes | — | 0.2.0 |  |  |
 | R-ELEC-004 | Placing parts on the holes | — | 0.2.0 |  |  |
 | R-ELEC-005 | Joined holes shown on hover | — | 0.2.0 |  |  |
@@ -296,12 +298,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-004 | Write 3MF with colours and slots | — | 0.2.0 |  |  |
 | R-XCH-005 | 3MF plates and opening the slicer | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
-| R-XCH-010 | Write DXF files | — | 0.2.0 |  |  |
-| R-XCH-011 | Write SVG files | — | 0.2.0 |  |  |
-| R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
-| R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (119)
+## Implemented (121)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -329,6 +327,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-909 | Speed is measured on every change | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
+| R-ELEC-001 | Project netlist | 0.2.0 | 0.2.0 | 2026-12-22 | #115 |
+| R-ELEC-002 | Circuit export for HackBench | 0.2.0 | 0.2.0 | 2026-12-22 | #115 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |

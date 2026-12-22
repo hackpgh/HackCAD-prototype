@@ -2,15 +2,15 @@
 id: SCR-ELEC-01
 title: Breadboard view
 status: active
-version: 0.4.0
-rev: 1
+version: 0.16.13
+rev: 2
 area: ELEC
 source: [SRC-21#p3, SRC-21#p4, SRC-21#p5, SRC-21#p6, SRC-21#p7, SRC-28#p10, SRC-28#p11, SRC-28#p12, SRC-16#p30]
 serves: [F-ELEC-3, F-ELEC-4 (E10)]
 satisfies: [F-ELEC-3.AC2, F-ELEC-3.AC3, F-ELEC-3.AC4, F-ELEC-3.AC5, F-ELEC-3.AC7, F-ELEC-3.AC9, F-ELEC-3.AC13]
 maturity: draft
-hash: 5c9950b6faf5
-pins: [definition@0.3.0]
+hash: 5b233e1353ec
+pins: [definition@0.11.1]
 refs: [DLG-ELEC-02]
 ---
 
@@ -28,7 +28,7 @@ E11: Next connection | the first connection still to make | while the Wire tool 
 E12: Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard
 E13: Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts
 E14: Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete
-E15: Export circuit | — | in the view's menu; saves the circuit as a `.json` file for HackBench
+E15: Export circuit | — | in the view's menu, and until the view is built in the File menu and the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts
 S1: state empty: no parts on the layout → "Drag a part from the Parts shelf onto the holes."
 S2: state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map."
 S3: state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick

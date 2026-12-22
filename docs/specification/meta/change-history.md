@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.20.16 | 2026-12-22 | `REQ.ELEC` | As built (#115): the first part makes the netlist too (R-ELEC-001 C1); Export circuit in the File menu until the breadboard view is built (SCR-ELEC-01 E15); the netlist and circuit file implemented (R-ELEC-001, R-ELEC-002) |
 | 0.20.15 | 2026-12-22 | `REQ.XCH` | DXF and SVG export for cutting, as built (#71) |
 | 0.20.14 | 2026-12-22 | `REQ.DRW` | As built (#67): New sheet's too-large state offers Use Tabloid; the Drawing workspace's sheet list has Delete sheet in a sheet's menu, a view's properties include tangent edges and reference bodies and its scales follow the document's units; R-DRW-001 TC-2 is on Tabloid, where the plate's views fit at 1:4 |
 | 0.20.13 | 2026-12-21 | `REQ.APP` | As built (#64): hint bar and error coach |

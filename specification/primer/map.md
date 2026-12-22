@@ -162,7 +162,7 @@ R-DRW-008 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole table
 R-DRW-009 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole and thread callouts
 R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
 R-DRW-011 | requirements | active | 0.2.0 r0 | REQ.DRW | Datums and basic geometric tolerances
-R-ELEC-001 | requirements | active | 0.2.0 r0 | REQ.ELEC | Project netlist
+R-ELEC-001 | requirements | active | 0.20.16 r1 | REQ.ELEC | Project netlist
 R-ELEC-002 | requirements | active | 0.2.0 r0 | REQ.ELEC | Circuit export for HackBench
 R-ELEC-003 | requirements | active | 0.2.0 r0 | REQ.ELEC | Proto board types and their joined holes
 R-ELEC-004 | requirements | active | 0.2.0 r0 | REQ.ELEC | Placing parts on the holes
