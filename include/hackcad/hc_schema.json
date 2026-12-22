@@ -97,6 +97,12 @@
         { "$ref": "#/$defs/command:set_view" },
         { "$ref": "#/$defs/command:set_title_cell" },
         { "$ref": "#/$defs/command:delete_sheet" },
+        { "$ref": "#/$defs/command:add_layout" },
+        { "$ref": "#/$defs/command:add_electronic_part" },
+        { "$ref": "#/$defs/command:delete_electronic_part" },
+        { "$ref": "#/$defs/command:add_net" },
+        { "$ref": "#/$defs/command:add_to_net" },
+        { "$ref": "#/$defs/command:connect_pins" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" },
         { "$ref": "#/$defs/command:suppress_steps" },
@@ -1899,6 +1905,190 @@
         "args": { "type": "object", "required": ["sheet"], "additionalProperties": false, "properties": { "sheet": { "$ref": "#/$defs/id" } } }
       }
     },
+    "command:add_layout": {
+      "description": "Adds a layout of the circuit (M-ELEC-2), and the project's netlist when it has none yet (R-ELEC-001 C1). A breadboard has its own size; a perfboard, stripboard or bus-pattern board needs `columns` and `rows`, a milled board `width` and `height` in mm.",
+      "properties": {
+        "type": { "const": "add_layout" },
+        "args": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "$ref": "#/$defs/layout_type" },
+            "columns": { "$ref": "#/$defs/layout_holes" },
+            "rows": { "$ref": "#/$defs/layout_holes" },
+            "width": { "$ref": "#/$defs/board_mm" },
+            "height": { "$ref": "#/$defs/board_mm" }
+          }
+        }
+      }
+    },
+    "command:add_electronic_part": {
+      "description": "Adds an electronic part to the netlist, numbered with its prefix and the lowest free number, such as R1 (R-ELEC-001 C4), with the pins and ratings of its library part (C2); makes the netlist when there is none yet.",
+      "properties": {
+        "type": { "const": "add_electronic_part" },
+        "args": {
+          "type": "object",
+          "required": ["library", "prefix", "pins"],
+          "additionalProperties": false,
+          "properties": {
+            "library": { "description": "The ID of its library part.", "type": "string", "minLength": 1 },
+            "prefix": { "description": "1 to 8 letters, such as R or LDR.", "type": "string", "minLength": 1 },
+            "value": { "description": "Such as 220 ohm, written as people write it.", "type": "string" },
+            "pins": { "type": "array", "items": { "$ref": "#/$defs/electronic_pin" } },
+            "ratings": { "$ref": "#/$defs/ratings" }
+          }
+        }
+      }
+    },
+    "command:delete_electronic_part": {
+      "description": "Deletes an electronic part and takes its pins off their nets (R-ELEC-001 C9). A net with a given name stays, also empty; one without a name that has no pin left goes.",
+      "properties": {
+        "type": { "const": "delete_electronic_part" },
+        "args": { "type": "object", "required": ["part"], "additionalProperties": false, "properties": { "part": { "description": "Its designator.", "type": "string", "minLength": 1 } } }
+      }
+    },
+    "command:add_net": {
+      "description": "Adds a net (R-ELEC-001 C3) with pins that are on no net yet. A net without a name needs a pin; a given name is used once.",
+      "properties": {
+        "type": { "const": "add_net" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "role": { "$ref": "#/$defs/net_role" },
+            "pins": { "type": "array", "items": { "$ref": "#/$defs/pin_reference" } }
+          }
+        }
+      }
+    },
+    "command:add_to_net": {
+      "description": "Puts a pin that is on no net onto a net. A pin already on another net is refused: joining nets is `connect_pins` (R-ELEC-001 C3).",
+      "properties": {
+        "type": { "const": "add_to_net" },
+        "args": {
+          "type": "object",
+          "required": ["net", "pin"],
+          "additionalProperties": false,
+          "properties": { "net": { "$ref": "#/$defs/id" }, "pin": { "$ref": "#/$defs/pin_reference" } }
+        }
+      }
+    },
+    "command:connect_pins": {
+      "description": "Connects two pins: a new net when neither is on one, the other pin added when one is, and the two nets merged when both are, keeping the given name and the older ID (R-ELEC-001 C6). Two nets with given names are refused with `net_name_conflict` unless `keep` names one of them (C7).",
+      "properties": {
+        "type": { "const": "connect_pins" },
+        "args": {
+          "type": "object",
+          "required": ["from", "to"],
+          "additionalProperties": false,
+          "properties": { "from": { "$ref": "#/$defs/pin_reference" }, "to": { "$ref": "#/$defs/pin_reference" }, "keep": { "description": "The name to keep.", "type": "string" } }
+        }
+      }
+    },
+    "layout_type": { "enum": ["breadboard-full", "breadboard-half", "breadboard-mini", "perfboard", "stripboard", "buspattern", "milled"] },
+    "layout_holes": { "type": "integer", "minimum": 1, "maximum": 1000 },
+    "board_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
+    "net_role": { "enum": ["supply", "ground", "signal"] },
+    "pin_reference": { "description": "A part's designator and a pin number, such as U1.D9.", "type": "string", "minLength": 3 },
+    "electronic_pin": {
+      "type": "object",
+      "required": ["number"],
+      "properties": { "number": { "type": "string", "minLength": 1 }, "name": { "type": "string" }, "role": { "type": "string" } }
+    },
+    "ratings": {
+      "description": "The ratings of a library part (R-ELEC-001 C2), in volts and amperes; null or missing when not known.",
+      "type": "object",
+      "properties": {
+        "logic_voltage": { "type": ["number", "null"] },
+        "max_pin_current": { "type": ["number", "null"] },
+        "forward_voltage": { "type": ["number", "null"] },
+        "forward_current": { "type": ["number", "null"] },
+        "inductive": { "type": ["boolean", "null"] },
+        "polarity": { "type": ["boolean", "null"] },
+        "voltage_rating": { "type": ["number", "null"] }
+      }
+    },
+    "netlist": {
+      "description": "The one netlist of a project (A-ELEC-1 K1, M-ELEC-1): its electronic parts and its nets. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "parts", "nets"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["designator", "prefix", "library", "pins"],
+            "properties": {
+              "designator": { "type": "string", "minLength": 1 },
+              "prefix": { "type": "string", "minLength": 1 },
+              "library": { "type": "string" },
+              "value": { "type": "string" },
+              "pins": { "type": "array", "items": { "$ref": "#/$defs/electronic_pin" } },
+              "ratings": { "$ref": "#/$defs/ratings" }
+            }
+          }
+        },
+        "nets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "pins"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "pins": { "type": "array", "items": { "$ref": "#/$defs/pin_reference" } }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "description": "A layout of the circuit (M-ELEC-2): the board, where parts sit, wires, bridges and cuts; never connections of its own. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "type", "netlist"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "type": "string" },
+        "netlist": { "$ref": "#/$defs/id" },
+        "columns": { "type": "integer", "minimum": 0 },
+        "rows": { "type": "integer", "minimum": 0 },
+        "width": { "type": "number", "minimum": 0 },
+        "height": { "type": "number", "minimum": 0 },
+        "placements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "holes"],
+            "properties": {
+              "part": { "type": "string" },
+              "holes": { "type": "array", "items": { "type": "object", "required": ["pin", "hole"], "properties": { "pin": { "type": "string" }, "hole": { "type": "string" } } } },
+              "rotation": { "type": "number" }
+            }
+          }
+        },
+        "wires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "bends": { "type": "array", "items": { "type": "string" } },
+              "style": { "type": "string" },
+              "colour": { "type": "string" },
+              "net": { "type": "string" }
+            }
+          }
+        },
+        "bridges": { "type": "array", "items": { "type": "object", "required": ["from", "to"], "properties": { "from": { "type": "string" }, "to": { "type": "string" } } } },
+        "cuts": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "sheet_size": { "description": "A sheet of paper (R-DRW-001 C1): Letter 11 x 8.5 in, Tabloid 17 x 11 in, A4 297 x 210 mm, A3 420 x 297 mm, as landscape.", "enum": ["Letter", "Tabloid", "A4", "A3"] },
     "sheet_layout": { "description": "How the template of the project type draws: `woodworking` draws a flat part from top and bottom (R-DRW-001 C3).", "enum": ["plain", "shop", "woodworking", "casting"] },
     "sheet_scale": { "description": "How many mm on paper one mm of the part takes, such as 0.25 for 1:4.", "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
@@ -2204,7 +2394,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer` or `machine` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer` or `machine` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -2259,7 +2449,9 @@
         "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" },
         "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
-        "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } }
+        "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
+        "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
+        "layouts": { "description": "The layouts of the circuit, in the order they were made (M-ELEC-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/layout" } }
       }
     },
     "geometry": { "description": "Shapes as text, by the SHA-256 of the text.", "type": "object", "additionalProperties": { "type": "string" } },
@@ -3410,6 +3602,66 @@
             "required": ["id", "name", "size", "portrait", "parts"],
             "additionalProperties": false,
             "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "size": { "type": "string" }, "portrait": { "type": "boolean" }, "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } } }
+          }
+        }
+      }
+    },
+    "query:netlist": { "description": "The arguments of the view `netlist`: none.", "$ref": "#/$defs/no_arguments" },
+    "view:netlist": {
+      "description": "The netlist of the project (R-ELEC-001): its parts, its nets with the name shown (N and the number of an unnamed one) and connections (C5), and its layouts. `netlist` is null and the lists are empty until a layout or part makes one. `electronics` says whether the project is an electronics project, by its type or a tool set.",
+      "type": "object",
+      "required": ["netlist", "electronics", "parts", "nets", "connections", "layouts"],
+      "additionalProperties": false,
+      "properties": {
+        "netlist": { "type": ["string", "null"] },
+        "electronics": { "type": "boolean" },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["designator", "library", "value", "pins", "ratings"],
+            "additionalProperties": false,
+            "properties": {
+              "designator": { "type": "string" },
+              "library": { "type": "string" },
+              "value": { "type": "string" },
+              "pins": { "type": "array", "items": { "$ref": "#/$defs/electronic_pin" } },
+              "ratings": { "$ref": "#/$defs/ratings" }
+            }
+          }
+        },
+        "nets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "shown", "role", "pins", "connections"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "shown": { "type": "string" },
+              "role": { "type": "string" },
+              "pins": { "type": "array", "items": { "type": "string" } },
+              "connections": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "connections": { "type": "integer", "minimum": 0 },
+        "layouts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "name", "columns", "rows", "width", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "type": { "type": "string" },
+              "name": { "type": "string" },
+              "columns": { "type": "integer", "minimum": 0 },
+              "rows": { "type": "integer", "minimum": 0 },
+              "width": { "type": "number" },
+              "height": { "type": "number" }
+            }
           }
         }
       }

@@ -254,6 +254,11 @@ public:
      * @return null when the core refused it, as for a face that is not flat; then `reason` says why
      */
     std::shared_ptr<hc_cutting> takeCutting(const QByteArray &request, QString *reason = nullptr) const;
+    /**
+     * Writes the circuit as a file for HackBench with hc_export_circuit() (R-ELEC-002). It changes nothing.
+     * @return false when the core refused, as for a circuit without parts, or the file could not be written; then `reason` says why
+     */
+    bool exportCircuit(const QString &path, QString *reason = nullptr) const;
     /** Reads what queryApart() took, on any thread, as JSON; nothing when `stop` was set meanwhile or the core failed. */
     static std::optional<QByteArray> readApart(hc_apart &apart, const std::atomic<bool> &stop);
 

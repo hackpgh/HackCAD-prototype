@@ -268,6 +268,15 @@ std::shared_ptr<hc_cutting> Project::takeCutting(const QByteArray &request, QStr
     return takeWith(&hc_take_cutting, &hc_free_cutting, m_context, request, reason);
 }
 
+bool Project::exportCircuit(const QString &path, QString *reason) const {
+    Q_ASSERT(onWindowThread());
+    if (hc_export_circuit(m_context, path.toUtf8().constData()) == HC_OK)
+        return true;
+    if (reason)
+        *reason = QString::fromUtf8(hc_last_error());
+    return false;
+}
+
 
 std::optional<QByteArray> Project::readApart(hc_apart &apart, const std::atomic<bool> &stop) {
     const char *text = nullptr;

@@ -601,6 +601,15 @@ hc_status hc_write_cutting(hc_cutting *taken, const char *options);
 /** Frees contours; null does nothing. */
 void hc_free_cutting(hc_cutting *taken);
 
+/**
+ * Saves the project's circuit as a JSON file for HackBench (R-ELEC-002): `format` "hackcad-circuit", `version` 1, the parts, the nets
+ * and the proto-board layouts; an unchanged circuit gives the same bytes. The file is written all or none. HC_NOTHING_TO_DO with a reason
+ * that starts with `nothing_to_export` when the netlist has no parts, and then no file is written; HC_BAD_FILE when it cannot be written,
+ * the place unchanged.
+ * @param path in UTF-8
+ */
+hc_status hc_export_circuit(hc_context *context, const char *path);
+
 /** What was read from a STEP, STL, OBJ or 3MF file (R-XCH-006, R-XCH-008), before it is brought into a project. */
 typedef struct hc_import hc_import;
 

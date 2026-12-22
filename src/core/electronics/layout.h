@@ -1,0 +1,78 @@
+/**
+ * @file
+ * A layout of the circuit as the document keeps it (M-ELEC-2): a breadboard, perfboard, stripboard, bus-pattern board or milled
+ * board with where parts sit and the wires, bridges and cuts on it. It names the project's netlist and holds no connections of its
+ * own (M-ELEC-2 I1). Placing parts and drawing wires come with the proto-board and wire tools; a layout keeps what a file gives it.
+ */
+#pragma once
+
+#include "core/json.h"
+#include "core/refusal.h"
+
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace core::electronics {
+
+/** The most layouts, and things on one layout, a file may have. */
+inline constexpr std::size_t MOST_LAYOUTS = 100, MOST_ON_LAYOUT = 100000, MOST_HOLES = 1000;
+
+/** A part on a layout: the hole of each of its pins. */
+struct Placement {
+    std::string part; ///< Its designator.
+    std::vector<std::pair<std::string, std::string>> holes; ///< Pin number and hole, such as `a12`, in the order of its pins.
+    double rotation = 0; ///< In degrees.
+    json::Object unknown = {};
+};
+
+/** A wire from hole to hole (M-ELEC-2 F7). */
+struct Wire {
+    std::string from, to;           ///< Holes.
+    std::vector<std::string> bends; ///< The holes it bends over, in order.
+    std::string style;              ///< `flat` or `flexible`.
+    std::string colour;             ///< Such as `red`.
+    std::string net;                ///< The ID of the net it belongs to; empty when it joins none yet.
+    json::Object unknown = {};
+};
+
+/** A solder bridge between two holes of a perfboard (M-ELEC-2 F8). */
+struct Bridge {
+    std::string from, to;
+    json::Object unknown = {};
+};
+
+/** One layout (M-ELEC-2). */
+struct Layout {
+    std::string id;      ///< Such as `layout-1`.
+    std::string type;    ///< `breadboard-full`, `breadboard-half`, `breadboard-mini`, `perfboard`, `stripboard`, `buspattern` or `milled`.
+    std::string netlist; ///< The ID of the project's netlist (A-ELEC-1 K1).
+    int columns = 0, rows = 0;       ///< Holes of a proto board; 0 for a milled board.
+    double width = 0, height = 0;    ///< Of a milled board, in mm; 0 for a proto board.
+    std::vector<Placement> placements;
+    std::vector<Wire> wires;
+    std::vector<Bridge> bridges;
+    std::vector<std::string> cuts; ///< Holes where a strip of a stripboard is cut (M-ELEC-2 F9).
+    json::Object unknown = {};
+};
+
+/** The size of a proto board of a type whose size is fixed, as columns and rows of its main field; nothing for other types. */
+std::optional<std::pair<int, int>> fixed_size(std::string_view type);
+
+/** What people call a layout of a type, such as `Half breadboard`. */
+std::string type_name(std::string_view type);
+
+/** Whether a type is a proto board, which counts holes, rather than a milled board, which has a size in mm. */
+bool is_proto_board(std::string_view type);
+
+/** The layout as the document writes it: `layout` in the schema. */
+json::Value to_json(const Layout &layout);
+
+/** Reads what to_json() gave, which the schema has checked already; refuses more than the limits above. */
+std::variant<Layout, Refusal> layout_of(const json::Value &value);
+
+} // namespace core::electronics

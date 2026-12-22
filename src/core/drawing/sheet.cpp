@@ -1,5 +1,7 @@
 #include "core/drawing/sheet.h"
 
+#include "core/json_fields.h"
+
 #include <initializer_list>
 #include <optional>
 #include <string>
@@ -9,44 +11,11 @@
 namespace core::drawing {
 namespace {
 
-std::string text_of(const json::Value &value, std::string_view name) {
-    const auto *found = value.member(name);
-    const auto *text = found ? found->as<std::string>() : nullptr;
-    return text ? *text : std::string();
-}
-
-double number_of(const json::Value &value, std::string_view name, double otherwise) {
-    const auto *found = value.member(name);
-    const auto *number = found ? found->as<double>() : nullptr;
-    return number ? *number : otherwise;
-}
-
-bool yes(const json::Value &value, std::string_view name, bool otherwise) {
-    const auto *found = value.member(name);
-    const auto *flag = found ? found->as<bool>() : nullptr;
-    return flag ? *flag : otherwise;
-}
-
-/** The fields of an object that are not known. */
-json::Object others(const json::Value &value, std::initializer_list<std::string_view> known) {
-    json::Object rest;
-    if (const auto *object = value.as<json::Object>())
-        for (const auto &[name, field] : *object) {
-            bool listed = false;
-            for (const auto one : known)
-                listed = listed || one == name;
-            if (!listed)
-                rest.emplace(name, field);
-        }
-    return rest;
-}
-
-/** Known fields over the unknown ones. */
-json::Value joined(const json::Object &unknown, json::Object known) {
-    for (const auto &[name, field] : unknown)
-        known.emplace(name, field);
-    return {std::move(known)};
-}
+using json_fields::joined;
+using json_fields::number_of;
+using json_fields::others;
+using json_fields::text_of;
+using json_fields::yes;
 
 json::Value view_json(const SheetView &view) {
     json::Object known{{"kind", {view.kind}}, {"x", {view.x}}, {"y", {view.y}}, {"hidden", {view.hidden}}};

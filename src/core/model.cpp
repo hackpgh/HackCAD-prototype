@@ -112,6 +112,38 @@ std::set<std::string> shapes_used(const Model &model) {
     return used;
 }
 
+/** Reads the netlist and the layouts (A-ELEC-1 K1), which files from older HackCADs do not have. */
+std::optional<Refusal> read_circuit(const json::Value &document, Model &model, std::set<std::string> &seen) {
+    if (const auto *value = document.member("netlist")) {
+        auto read = electronics::netlist_of(*value);
+        if (const auto *refused = std::get_if<Refusal>(&read))
+            return *refused;
+        auto &netlist = std::get<electronics::Netlist>(read);
+        if (!was_given(netlist.id, "netlist", model) || !seen.insert(netlist.id).second)
+            return Refusal{"`id` of the netlist is used twice or does not fit `lastNumbers`: " + netlist.id};
+        for (const auto &net : netlist.nets)
+            if (!was_given(net.id, "net", model) || !seen.insert(net.id).second)
+                return Refusal{"`id` of a net is used twice or does not fit `lastNumbers`: " + net.id};
+        model.netlist = std::make_shared<const electronics::Netlist>(std::move(netlist));
+    }
+    const auto *layouts = document.member("layouts");
+    if (layouts && layouts->as<json::Array>()->size() > electronics::MOST_LAYOUTS)
+        return Refusal{"The file has more than " + std::to_string(electronics::MOST_LAYOUTS) + " layouts."};
+    if (layouts)
+        for (const auto &value : *layouts->as<json::Array>()) {
+            auto read = electronics::layout_of(value);
+            if (const auto *refused = std::get_if<Refusal>(&read))
+                return *refused;
+            auto &layout = std::get<electronics::Layout>(read);
+            if (!was_given(layout.id, "layout", model) || !seen.insert(layout.id).second)
+                return Refusal{"`id` of a layout is used twice or does not fit `lastNumbers`: " + layout.id};
+            if (!model.netlist || layout.netlist != model.netlist->id)
+                return Refusal{"The layout " + layout.id + " names a netlist the project does not have: " + layout.netlist};
+            model.layouts.push_back(std::make_shared<const electronics::Layout>(std::move(layout)));
+        }
+    return std::nullopt;
+}
+
 /** Adds the items of a list (parameters, sheets) that were added, replaced or removed, as entities of a kind. */
 template <typename T>
 void compare_list(const std::vector<std::shared_ptr<const T>> &before, const std::vector<std::shared_ptr<const T>> &after,
@@ -166,6 +198,11 @@ Changes compare(const Model &before, const Model &after) {
     if (before.machine != after.machine)
         result.changed.push_back({"setting", "machine"});
     compare_list(before.sheets, after.sheets, "sheet", result);
+    if (before.netlist != after.netlist) {
+        auto &list = !before.netlist ? result.added : !after.netlist ? result.removed : result.changed;
+        list.push_back({"netlist", (after.netlist ? after.netlist : before.netlist)->id});
+    }
+    compare_list(before.layouts, after.layouts, "layout", result);
     return result;
 }
 
@@ -230,6 +267,14 @@ json::Value to_json(const Model &model) {
             sheets.push_back(drawing::to_json(*sheet));
         known.emplace("sheets", json::Value{std::move(sheets)});
     }
+    if (model.netlist)
+        known.emplace("netlist", electronics::to_json(*model.netlist));
+    if (!model.layouts.empty()) {
+        json::Array layouts;
+        for (const auto &layout : model.layouts)
+            layouts.push_back(electronics::to_json(*layout));
+        known.emplace("layouts", json::Value{std::move(layouts)});
+    }
     return with(model.unknown, std::move(known));
 }
 
@@ -259,7 +304,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         return Refusal{*problem};
 
     Model model;
-    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "geometry", "sheets"});
+    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "geometry", "sheets", "netlist", "layouts"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
@@ -316,6 +361,8 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
                 return Refusal{"`id` of a sheet is used twice or does not fit `lastNumbers`: " + sheet.id};
             model.sheets.push_back(std::make_shared<const drawing::Sheet>(std::move(sheet)));
         }
+    if (auto refused = read_circuit(document, model, seen))
+        return *refused;
     params::settle_all(model);
     return model;
 }

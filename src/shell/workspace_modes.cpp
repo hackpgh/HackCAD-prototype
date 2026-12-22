@@ -3,6 +3,7 @@
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bed_line.h"
 #include "bottom_view.h"
+#include "circuit_export_mode.h"
 #include "drawing_mode.h"
 #include "export_mode.h"
 #include "extrude_mode.h"
@@ -52,6 +53,7 @@ void buildModes(const ModeHost &host) {
     new BottomView(host.viewport);
     new BedLine(host);
     new ExportMode(host);
+    new CircuitExportMode(host); // Export circuit, in the File menu until the breadboard view has its menu
     new ImportMode(host); // after StepEdit, which opens its steps
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);

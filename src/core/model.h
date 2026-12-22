@@ -5,6 +5,8 @@
 #pragma once
 
 #include "core/drawing/sheet.h"
+#include "core/electronics/layout.h"
+#include "core/electronics/netlist.h"
 #include "core/json.h"
 #include "core/params/expression.h"
 #include "core/refusal.h"
@@ -114,11 +116,15 @@ struct Model {
     std::map<std::string, std::shared_ptr<const std::string>, std::less<>> library = {};
     /** The drawing sheets, in the order they were made (M-DRW-1). */
     std::vector<std::shared_ptr<const drawing::Sheet>> sheets = {};
+    /** The netlist of an electronics project (A-ELEC-1 K1); null until the first layout or part makes one (R-ELEC-001 C1). */
+    std::shared_ptr<const electronics::Netlist> netlist = {};
+    /** The layouts of the circuit, in the order they were made (M-ELEC-2). */
+    std::vector<std::shared_ptr<const electronics::Layout>> layouts = {};
 };
 
-/** A part, a feature, a parameter, a sheet or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */
+/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */
 struct Entity {
-    std::string kind; ///< `part`, `feature`, `parameter`, `sheet` or `setting`.
+    std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout` or `setting`.
     std::string id;
 
     /** Same kind and same ID. */

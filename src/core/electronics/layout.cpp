@@ -1,0 +1,145 @@
+#include "core/electronics/layout.h"
+
+#include "core/electronics/netlist.h"
+#include "core/json_fields.h"
+
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace core::electronics {
+namespace {
+
+using json_fields::joined;
+using json_fields::number_of;
+using json_fields::others;
+using json_fields::text_of;
+
+struct Kind {
+    std::string_view type, name;
+    int columns, rows; ///< 0 when the size is not fixed.
+};
+
+constexpr std::array KINDS{Kind{"breadboard-full", "Full breadboard", 63, 10}, Kind{"breadboard-half", "Half breadboard", 30, 10},
+                           Kind{"breadboard-mini", "Mini breadboard", 17, 10}, Kind{"perfboard", "Perfboard", 0, 0},
+                           Kind{"stripboard", "Stripboard", 0, 0},           Kind{"buspattern", "Bus-pattern board", 0, 0},
+                           Kind{"milled", "Milled board", 0, 0}};
+
+const Kind *kind_of(std::string_view type) {
+    for (const auto &kind : KINDS)
+        if (kind.type == type)
+            return &kind;
+    return nullptr;
+}
+
+std::vector<std::string> texts(const json::Value *value) {
+    std::vector<std::string> result;
+    if (const auto *list = value ? value->as<json::Array>() : nullptr)
+        for (const auto &one : *list)
+            if (const auto *text = one.as<std::string>())
+                result.push_back(*text);
+    return result;
+}
+
+const json::Array &items(const json::Value &value, std::string_view name) {
+    static const json::Array none;
+    const auto *found = value.member(name);
+    const auto *list = found ? found->as<json::Array>() : nullptr;
+    return list ? *list : none;
+}
+
+} // namespace
+
+std::optional<std::pair<int, int>> fixed_size(std::string_view type) {
+    const auto *kind = kind_of(type);
+    if (!kind || kind->columns == 0)
+        return std::nullopt;
+    return std::pair{kind->columns, kind->rows};
+}
+
+std::string type_name(std::string_view type) {
+    const auto *kind = kind_of(type);
+    return kind ? std::string(kind->name) : std::string(type);
+}
+
+bool is_proto_board(std::string_view type) { return type != "milled"; }
+
+json::Value to_json(const Layout &layout) {
+    json::Array placements, wires, bridges;
+    for (const auto &placement : layout.placements) {
+        json::Array holes;
+        for (const auto &[pin, hole] : placement.holes)
+            holes.push_back({json::Object{{"pin", {pin}}, {"hole", {hole}}}});
+        placements.push_back(joined(placement.unknown,
+                                    {{"part", {placement.part}}, {"holes", {std::move(holes)}}, {"rotation", {placement.rotation}}}));
+    }
+    for (const auto &wire : layout.wires)
+        wires.push_back(joined(wire.unknown, {{"from", {wire.from}},
+                                              {"to", {wire.to}},
+                                              {"bends", text_list(wire.bends)},
+                                              {"style", {wire.style}},
+                                              {"colour", {wire.colour}},
+                                              {"net", {wire.net}}}));
+    for (const auto &bridge : layout.bridges)
+        bridges.push_back(joined(bridge.unknown, {{"from", {bridge.from}}, {"to", {bridge.to}}}));
+    return joined(layout.unknown, {{"id", {layout.id}},
+                                   {"type", {layout.type}},
+                                   {"netlist", {layout.netlist}},
+                                   {"columns", {double(layout.columns)}},
+                                   {"rows", {double(layout.rows)}},
+                                   {"width", {layout.width}},
+                                   {"height", {layout.height}},
+                                   {"placements", {std::move(placements)}},
+                                   {"wires", {std::move(wires)}},
+                                   {"bridges", {std::move(bridges)}},
+                                   {"cuts", text_list(layout.cuts)}});
+}
+
+std::variant<Layout, Refusal> layout_of(const json::Value &value) {
+    const auto on_it = items(value, "placements").size() + items(value, "wires").size() + items(value, "bridges").size() +
+                       items(value, "cuts").size();
+    if (on_it > MOST_ON_LAYOUT)
+        return Refusal{"The layout " + text_of(value, "id") + " has more than " + std::to_string(MOST_ON_LAYOUT) + " things on it."};
+    Layout layout{.id = text_of(value, "id"),
+                  .type = text_of(value, "type"),
+                  .netlist = text_of(value, "netlist"),
+                  .columns = int(number_of(value, "columns", 0)),
+                  .rows = int(number_of(value, "rows", 0)),
+                  .width = number_of(value, "width", 0),
+                  .height = number_of(value, "height", 0),
+                  .placements = {},
+                  .wires = {},
+                  .bridges = {},
+                  .cuts = texts(value.member("cuts")),
+                  .unknown = others(value, {"id", "type", "netlist", "columns", "rows", "width", "height", "placements", "wires",
+                                            "bridges", "cuts"})};
+    if (!kind_of(layout.type))
+        return Refusal{"The layout " + layout.id + " is of a type HackCAD does not know: " + layout.type};
+    if (number_of(value, "columns", 0) > double(MOST_HOLES) || number_of(value, "rows", 0) > double(MOST_HOLES))
+        return Refusal{"The layout " + layout.id + " has more than " + std::to_string(MOST_HOLES) + " columns or rows."};
+    for (const auto &one : items(value, "placements")) {
+        Placement placement{.part = text_of(one, "part"), .holes = {}, .rotation = number_of(one, "rotation", 0),
+                            .unknown = others(one, {"part", "holes", "rotation"})};
+        for (const auto &hole : items(one, "holes"))
+            placement.holes.emplace_back(text_of(hole, "pin"), text_of(hole, "hole"));
+        layout.placements.push_back(std::move(placement));
+    }
+    for (const auto &one : items(value, "wires"))
+        layout.wires.push_back({.from = text_of(one, "from"),
+                                .to = text_of(one, "to"),
+                                .bends = texts(one.member("bends")),
+                                .style = text_of(one, "style"),
+                                .colour = text_of(one, "colour"),
+                                .net = text_of(one, "net"),
+                                .unknown = others(one, {"from", "to", "bends", "style", "colour", "net"})});
+    for (const auto &one : items(value, "bridges"))
+        layout.bridges.push_back({.from = text_of(one, "from"), .to = text_of(one, "to"), .unknown = others(one, {"from", "to"})});
+    return layout;
+}
+
+} // namespace core::electronics

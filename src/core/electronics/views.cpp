@@ -1,0 +1,68 @@
+/**
+ * @file
+ * The view `netlist` of the module `electronics`: the parts, the nets with the names people see and their connections
+ * (R-ELEC-001 C5), and the layouts, for the Wires panel (SCR-ELEC-01 E8) and the export (R-ELEC-002).
+ */
+#include "core/electronics/module.h"
+
+#include "core/session.h"
+#include "core/electronics/layout.h"
+#include "core/electronics/netlist.h"
+
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace core::electronics {
+namespace {
+
+json::Value read_now(const Session &session, const json::Value &) { return read_netlist(*session.document().snapshot()); }
+
+} // namespace
+
+bool is_electronics(const Model &model) {
+    return model.based_on == "electronics" || model.type == "electronics" || model.netlist ||
+           std::find(model.tool_sets.begin(), model.tool_sets.end(), "electronics") != model.tool_sets.end();
+}
+
+json::Value read_netlist(const Model &model) {
+    json::Array parts, nets, layouts;
+    if (model.netlist) {
+        for (const auto &part : model.netlist->parts) {
+            json::Array pins;
+            for (const auto &pin : part.pins)
+                pins.push_back({json::Object{{"number", {pin.number}}, {"name", {pin.name}}, {"role", {pin.role}}}});
+            parts.push_back({json::Object{{"designator", {part.designator}},
+                                          {"library", {part.library}},
+                                          {"value", {part.value}},
+                                          {"pins", {std::move(pins)}},
+                                          {"ratings", {ratings_json(part.ratings)}}}});
+        }
+        for (const auto &net : model.netlist->nets)
+            nets.push_back({json::Object{{"id", {net.id}},
+                                         {"name", {net.name}},
+                                         {"shown", {shown_name(net)}},
+                                         {"role", {net.role}},
+                                         {"pins", text_list(net.pins)},
+                                         {"connections", {double(connections(net))}}}});
+    }
+    for (const auto &layout : model.layouts)
+        layouts.push_back({json::Object{{"id", {layout->id}},
+                                        {"type", {layout->type}},
+                                        {"name", {type_name(layout->type)}},
+                                        {"columns", {double(layout->columns)}},
+                                        {"rows", {double(layout->rows)}},
+                                        {"width", {layout->width}},
+                                        {"height", {layout->height}}}});
+    return {json::Object{{"netlist", model.netlist ? json::Value{model.netlist->id} : json::Value{}},
+                         {"electronics", {is_electronics(model)}},
+                         {"parts", {std::move(parts)}},
+                         {"nets", {std::move(nets)}},
+                         {"connections", {double(model.netlist ? connections(*model.netlist) : 0)}},
+                         {"layouts", {std::move(layouts)}}}};
+}
+
+std::vector<NamedView> views() { return {{"netlist", &read_now}}; }
+
+} // namespace core::electronics
