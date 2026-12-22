@@ -18,7 +18,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp core/sketch_origin_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
-    core/sketch_commands_test.cpp core/sketch_copy_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
+    core/sketch_commands_test.cpp core/sketch_copy_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_block_test.cpp core/title_test.cpp
     core/units_test.cpp core/zip_test.cpp)
 add_dependencies(core_tests crash_child)
 target_compile_definitions(core_tests PRIVATE
@@ -166,6 +166,10 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(library_rail_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_rail_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(library_rail_test)
+    add_executable(library_parts_test shell/library_parts_test.cpp)
+    target_compile_definitions(library_parts_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(library_parts_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(library_parts_test)
     add_executable(export_dialog_test shell/dialogs.h shell/imported.h shell/model.h shell/export_dialog_test.cpp)
     target_include_directories(export_dialog_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(export_dialog_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
@@ -174,6 +178,10 @@ if(HACKCAD_BUILD_SHELL)
     target_include_directories(cutting_dialog_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(cutting_dialog_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
     hackcad_add_shell_test(cutting_dialog_test)
+    add_executable(cutting_job_test shell/model.h core/cutting_readers.h shell/cutting_job_test.cpp)
+    target_include_directories(cutting_job_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(cutting_job_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(cutting_job_test)
     add_executable(import_dialog_test shell/dialogs.h shell/imported.h shell/import_dialog_test.cpp)
     add_dependencies(import_dialog_test HackCAD) # which reads the files in a process of its own
     target_compile_definitions(import_dialog_test PRIVATE "HACKCAD_APP=\"$<TARGET_FILE:HackCAD>\"")

@@ -32,6 +32,7 @@ private slots:
     void oneBodyPickedAsksForTheOther();
     void aHingeThinnerThanTheNozzleIsRed();
     void aSnapFitJoinsLidAndBox();
+    void oneUndoTakesBackWholeStep();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportPrintFeaturesTest)
@@ -194,6 +195,39 @@ void ViewportPrintFeaturesTest::aSnapFitJoinsLidAndBox() {
     QVERIFY2(!on.ghost().isFailed(), qPrintable(on.ghost().reason()));
     on.ok();
     QVERIFY(on.hasStep(u"snap_fit-1"_s));
+}
+
+// R-FEAT-030 TC-3, C6: Add of Print features is one undoable step for a snap fit, a living hinge and a spring: one Undo takes the whole
+// of it back, and Redo brings it again.
+void ViewportPrintFeaturesTest::oneUndoTakesBackWholeStep() {
+    struct Case {
+        std::function<bool(Project &)> scene;
+        std::vector<const char *> bodies;
+        QString kind, step;
+    };
+    const std::vector<Case> cases{{print_scenes::boxAndLid, {"extrude-2", "extrude-1"}, u"snap_fit"_s, u"snap_fit-1"_s},
+                                  {print_scenes::twoShells, {"extrude-1", "extrude-2"}, u"living_hinge"_s, u"living_hinge-1"_s},
+                                  {liner, {"extrude-4", "extrude-1"}, u"spring"_s, u"spring-1"_s}};
+    for (const auto &each : cases) {
+        Tool on(each.scene, each.bodies, each.kind);
+        QVERIFY2(ready(on.ghost()), qPrintable(each.kind));
+        QVERIFY2(!on.ghost().isFailed(), qPrintable(on.ghost().reason()));
+        const auto before = on.project.undoStep();
+        const auto command = on.panel().commandType();
+        on.ok();
+        QVERIFY2(on.hasStep(each.step), qPrintable(each.kind));
+        QVERIFY(on.project.undoStep());
+        QCOMPARE(on.project.undoStep()->command, command); // the step that Undo would take back is this one
+        on.project.undo();
+        QVERIFY(on.project.waitForRebuild());
+        QVERIFY2(!on.hasStep(each.step), qPrintable(each.kind)); // the whole step, in one Undo
+        QCOMPARE(on.project.undoStep().has_value(), before.has_value());
+        if (before)
+            QCOMPARE(on.project.undoStep()->command, before->command);
+        on.project.redo();
+        QVERIFY(on.project.waitForRebuild());
+        QVERIFY2(on.hasStep(each.step), qPrintable(each.kind));
+    }
 }
 
 QTEST_MAIN(ViewportPrintFeaturesTest)

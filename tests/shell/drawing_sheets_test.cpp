@@ -10,16 +10,20 @@
 #include "workspace_frame.h"
 
 #include <QAbstractButton>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QtTest>
 
 class DrawingTest : public QObject {
     Q_OBJECT
 private slots:
     void theTypeChoosesTheSheet();
+    void theDialogOffersFourTemplatesAndTheSheetKeepsTheChosenOne();
     void aDraggedViewStaysInLine();
     void aSheetKeepsItsLines();
 };
@@ -101,6 +105,41 @@ void DrawingTest::theTypeChoosesTheSheet() {
     QCOMPARE(page.sheetCount(), 1);
     QVERIFY(hasRead(page));
     QVERIFY(page.paper().linesOf(u"front"_s) > 0);
+}
+
+// R-DRW-001 TC-5 (C9): New sheet names the four templates, shows a scale before Create, and the sheet keeps the template chosen.
+void DrawingTest::theDialogOffersFourTemplatesAndTheSheetKeepsTheChosenOne() {
+    AppWindow app({}, u"woodworking"_s);
+    QVERIFY(addBlock(app.project, 1));
+    QVERIFY(rebuilt(app.project));
+    auto *dialog = openNewSheet(app);
+    QVERIFY(dialog);
+    const QList<QPair<QString, QString>> templates{{u"plain"_s, u"Plain"_s},
+                                                   {u"shop"_s, u"Shop drawing"_s},
+                                                   {u"woodworking"_s, u"Woodworking plan"_s},
+                                                   {u"casting"_s, u"Casting"_s}};
+    for (const auto &[id, name] : templates) {
+        const auto *button = dialog->findChild<QAbstractButton *>(u"layout-"_s + id);
+        QVERIFY2(button, qPrintable(id));
+        QCOMPARE(button->text(), name);
+    }
+    QCOMPARE(dialog->findChildren<QAbstractButton *>(QRegularExpression(u"^layout-"_s)).size(), 4);
+    int checked = 0;
+    for (const auto *button : dialog->findChildren<QAbstractButton *>(QRegularExpression(u"^layout-"_s)))
+        checked += button->isChecked() ? 1 : 0; // one of them, the type's own
+    QCOMPARE(checked, 1);
+    QVERIFY(!dialog->findChild<QLabel *>(u"sheetScale"_s)->text().isEmpty()); // before Create
+
+    dialog->findChild<QAbstractButton *>(u"layout-casting"_s)->click();
+    QVERIFY(QTest::qWaitFor([dialog] { return !dialog->isPlanning(); }, 10000));
+    QVERIFY(dialog->findChild<QAbstractButton *>(u"layout-casting"_s)->isChecked());
+    QVERIFY(!dialog->findChild<QLabel *>(u"sheetScale"_s)->text().isEmpty());
+    QVERIFY(dialog->findChild<QPushButton *>(u"DLG-DRAW-01.E6"_s)->isEnabled());
+    dialog->accept();
+    QVERIFY(!dialog->created().isEmpty());
+    const auto read = app.project.query(u"sheet"_s, R"({"sheet":")" + dialog->created().toUtf8() + R"("})");
+    QVERIFY(read);
+    QCOMPARE(QJsonDocument::fromJson(*read).object()[u"layout"].toString(), u"casting"_s);
 }
 
 // R-DRW-002 TC-4
