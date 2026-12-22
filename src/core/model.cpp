@@ -112,6 +112,27 @@ std::set<std::string> shapes_used(const Model &model) {
     return used;
 }
 
+/** Adds the items of a list (parameters, sheets) that were added, replaced or removed, as entities of a kind. */
+template <typename T>
+void compare_list(const std::vector<std::shared_ptr<const T>> &before, const std::vector<std::shared_ptr<const T>> &after,
+                  const char *kind, Changes &result) {
+    std::map<std::string, const T *, std::less<>> old;
+    for (const auto &item : before)
+        old.emplace(item->id, item.get());
+    for (const auto &item : after) {
+        const auto found = old.find(item->id);
+        if (found == old.end())
+            result.added.push_back({kind, item->id});
+        else if (found->second != item.get())
+            result.changed.push_back({kind, item->id});
+        if (found != old.end())
+            old.erase(found);
+    }
+    for (const auto &item : before)
+        if (old.contains(item->id))
+            result.removed.push_back({kind, item->id});
+}
+
 } // namespace
 
 Changes compare(const Model &before, const Model &after) {
@@ -133,21 +154,7 @@ Changes compare(const Model &before, const Model &after) {
     for (const auto &item : items(before))
         if (old.contains(item.entity.id))
             result.removed.push_back(item.entity);
-    std::map<std::string, const Parameter *, std::less<>> parameters;
-    for (const auto &parameter : before.parameters)
-        parameters.emplace(parameter->id, parameter.get());
-    for (const auto &parameter : after.parameters) {
-        const auto found = parameters.find(parameter->id);
-        if (found == parameters.end())
-            result.added.push_back({"parameter", parameter->id});
-        else if (found->second != parameter.get())
-            result.changed.push_back({"parameter", parameter->id});
-        if (found != parameters.end())
-            parameters.erase(found);
-    }
-    for (const auto &parameter : before.parameters)
-        if (parameters.contains(parameter->id))
-            result.removed.push_back({"parameter", parameter->id});
+    compare_list(before.parameters, after.parameters, "parameter", result);
     if (before.units != after.units)
         result.changed.push_back({"setting", "units"});
     if (before.type != after.type || before.based_on != after.based_on)
@@ -158,6 +165,7 @@ Changes compare(const Model &before, const Model &after) {
         result.changed.push_back({"setting", "printer"});
     if (before.machine != after.machine)
         result.changed.push_back({"setting", "machine"});
+    compare_list(before.sheets, after.sheets, "sheet", result);
     return result;
 }
 
@@ -216,6 +224,12 @@ json::Value to_json(const Model &model) {
             geometry.emplace(hash, json::Value{*kept->second});
     if (!geometry.empty())
         known.emplace("geometry", json::Value{std::move(geometry)});
+    if (!model.sheets.empty()) {
+        json::Array sheets;
+        for (const auto &sheet : model.sheets)
+            sheets.push_back(drawing::to_json(*sheet));
+        known.emplace("sheets", json::Value{std::move(sheets)});
+    }
     return with(model.unknown, std::move(known));
 }
 
@@ -245,7 +259,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         return Refusal{*problem};
 
     Model model;
-    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "geometry"});
+    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "geometry", "sheets"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
@@ -295,6 +309,13 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
             if (auto refused = read_parameter(value, model, seen))
                 return *refused;
     }
+    if (const auto *sheets = document.member("sheets"))
+        for (const auto &value : *sheets->as<json::Array>()) {
+            auto sheet = drawing::sheet_of(value);
+            if (!was_given(sheet.id, "sheet", model) || !seen.insert(sheet.id).second)
+                return Refusal{"`id` of a sheet is used twice or does not fit `lastNumbers`: " + sheet.id};
+            model.sheets.push_back(std::make_shared<const drawing::Sheet>(std::move(sheet)));
+        }
     params::settle_all(model);
     return model;
 }

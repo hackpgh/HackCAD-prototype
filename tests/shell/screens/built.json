@@ -970,5 +970,29 @@
         "kernel_failure: BRep_API: command not done": "an example of a failure the coach does not know; viewport_repair_test checks it"
       }
     }
+  },
+  "SCR-DRAW-01": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "Delete sheet": "in the menu a right click on a sheet opens"
+      }
+    },
+    "E3": {
+      "in": "E1"
+    },
+    "E7": {}
+  },
+  "DLG-DRAW-01": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {
+      "except": {
+        "Scale 1:4": "an example: the scale follows the part and the paper; drawing_sheets_test checks it"
+      }
+    },
+    "E6": {}
   }
 }

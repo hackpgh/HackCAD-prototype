@@ -33,10 +33,10 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
-add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/draft.cpp src/core/kernel/edge_profile.cpp src/core/kernel/edges.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/follow.cpp src/core/kernel/loft.cpp src/core/kernel/measure.cpp src/core/kernel/motion.cpp src/core/kernel/outline.cpp src/core/kernel/path.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp src/core/kernel/revolve.cpp src/core/kernel/thread.cpp
+add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/draft.cpp src/core/kernel/edge_profile.cpp src/core/kernel/edges.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/follow.cpp src/core/kernel/hidden_lines.cpp src/core/kernel/loft.cpp src/core/kernel/measure.cpp src/core/kernel/motion.cpp src/core/kernel/outline.cpp src/core/kernel/path.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp src/core/kernel/revolve.cpp src/core/kernel/thread.cpp
     src/core/kernel/round.cpp src/core/kernel/shape_read.cpp src/core/kernel/shape_sound.cpp src/core/kernel/shape_words.cpp src/core/kernel/shell.cpp src/core/kernel/solid.cpp src/core/kernel/split.cpp src/core/kernel/step_read.cpp src/core/kernel/step_write.cpp src/core/kernel/sweep.cpp src/core/kernel/tessellate.cpp src/core/kernel/accurate_mesh.cpp src/core/kernel/trace.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
-target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat TKFillet TKMesh TKOffset TKPrim TKTopAlgo
+target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat TKFillet TKHLR TKMesh TKOffset TKPrim TKTopAlgo
     TKDESTEP TKXCAF TKLCAF TKXSBase TKShHealing) # STEP; TKDESTEP loads the kernel's viewer modules, which HackCAD does not use
 # Our copies of Open CASCADE's inline functions stay ours. On Linux an executable exports such a copy when a library
 # also has one, and the library then calls ours: under the sanitizers, loft.cpp's NCollection_TListNode<int>::delNode
@@ -47,7 +47,8 @@ set_target_properties(hackcad_kernel PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
     src/core/attach/commands.cpp src/core/attach/copies.cpp src/core/attach/named_features.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
-    src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
+    src/core/document.cpp src/core/drawing/commands.cpp src/core/drawing/layout.cpp src/core/drawing/lines.cpp src/core/drawing/sheet.cpp
+    src/core/drawing/title_block.cpp src/core/drawing/views.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
     src/core/eval/model_edge_profiles.cpp src/core/eval/model_fits.cpp src/core/eval/model_holes.cpp src/core/eval/kept_mesh.cpp src/core/eval/model_imports.cpp src/core/eval/model_mirrors.cpp src/core/eval/model_patterns.cpp src/core/eval/model_reads.cpp src/core/eval/model_rounds.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_lips.cpp src/core/eval/model_shells.cpp src/core/eval/model_splits.cpp src/core/eval/model_steps.cpp src/core/eval/split_layout.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/edge_profile_commands.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/features/fit_commands.cpp src/core/features/fits.cpp src/core/features/hole.cpp src/core/features/hole_commands.cpp src/core/features/hole_sizes.cpp src/core/features/pattern_commands.cpp src/core/features/round_commands.cpp src/core/features/shell_commands.cpp src/core/features/split_commands.cpp
     src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_export.cpp src/core/hc_import.cpp src/core/hc_preview.cpp src/core/hc_library.cpp src/core/hc_printers.cpp src/core/library/build.cpp src/core/library/part.cpp src/core/library/search.cpp src/core/library/view.cpp src/core/history/face_steps.cpp src/core/history/replace_step.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/coach.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
@@ -136,6 +137,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h src/shell/sketch_in_place.cpp src/shell/sketch_in_place.h
         src/shell/workspace_tabs.cpp src/shell/workspace_tabs.h src/shell/top_row.cpp src/shell/top_row.h src/shell/type_chip.cpp src/shell/type_chip.h src/shell/library_rail.cpp src/shell/library_rail.h
         src/shell/library_parts.cpp src/shell/library_parts.h src/shell/library_details.cpp src/shell/library_details.h
+        src/shell/drawing_mode.cpp src/shell/drawing_mode.h src/shell/drawing_page.cpp src/shell/drawing_page.h
+        src/shell/new_sheet_dialog.cpp src/shell/new_sheet_dialog.h src/shell/sheet_paper.cpp src/shell/sheet_paper.h
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h
         src/shell/model_operation_mode.cpp src/shell/model_operation_mode.h
         src/shell/parameters_mode.cpp src/shell/parameters_mode.h src/shell/region_pick.cpp src/shell/region_pick.h

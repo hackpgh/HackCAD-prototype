@@ -1,4 +1,16 @@
 {
+  "DLG-DRAW-01": {
+    "title": "New sheet",
+    "clauses": {
+      "E1": "What to draw | parts and assemblies of the project | list with thumbnails; the selection in Model is chosen already",
+      "E2": "Sheet | — | \"Letter\", \"Tabloid\", \"A4\", \"A3\" and \"Landscape\" or \"Portrait\"; set by the project type",
+      "E3": "Projection | — | two pictures, \"Third angle (US)\" and \"First angle (Europe)\"",
+      "E4": "Template | drawing templates of the project type | \"Plain\", \"Shop drawing\", \"Woodworking plan\", \"Casting\"",
+      "E5": "Preview | the sheet as it will be made | views as grey boxes and the scale, \"Scale 1:4\"",
+      "E6": "Create sheet | — | default button"
+    },
+    "not_in_mockup": []
+  },
   "DLG-EXPORT-01": {
     "title": "Export sheet",
     "clauses": {
@@ -196,6 +208,20 @@
       "E2": "Y field | the origin's y in the sketch's own axes, in the project's units | below E1 and as E1; its letter is that at the top of the left ruler, so Z on the Front plane, and Y and Z on the Right plane, and x and y on a face or a plane beside the project's origin",
       "E3": "Reset button | fixed label | at the left; puts the origin back at the plane's 0,0 and closes the dialog; disabled while no origin is set",
       "E4": "Done button | fixed label | at the right, the default button; keeps the origin as typed and closes the dialog"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-DRAW-01": {
+    "title": "Drawing workspace",
+    "clauses": {
+      "E1": "Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours",
+      "E2": "Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; \"New sheet\" at the end; a sheet's menu has \"Delete sheet\"",
+      "E3": "Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it",
+      "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Fit\", \"Tolerance\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export\"",
+      "E5": "Suggestion line | hint bar | \"This part has hidden depths · Add a section\"",
+      "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\"; can be dragged like a view",
+      "E7": "Properties panel | the selected view, dimension or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance",
+      "E8": "Tolerance panel | — | a picture button per characteristic with its name (\"Flatness\", \"Position\"), value, datums"
     },
     "not_in_mockup": []
   },

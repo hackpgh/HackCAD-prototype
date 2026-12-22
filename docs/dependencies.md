@@ -37,7 +37,7 @@ hash in the workflow, because the owner of an action can move a tag to other cod
 - **Share used:** The modelling toolkits for solids (`TKPrim`, `TKTopAlgo`), booleans (`TKBO`, `TKBool`), rounded
   edges (`TKFillet`), pushed faces and tapers (`TKFeat`, `TKOffset`, since #29) and meshes (`TKMesh`); since #53 also those
   for STEP files (`TKDESTEP`, `TKXSBase`), their names, colours and assemblies (`TKXCAF`, `TKLCAF`) and the repair of read
-  shapes (`TKShHealing`). With what these load it is 27 libraries (counted with `otool -L` on the app), 16 before STEP. All are in
+  shapes (`TKShHealing`); since #67 the hidden-line removal of drawings (`TKHLR`), which `TKV3d` loaded already, so the count stays. With what these load it is 27 libraries (counted with `otool -L` on the app), 16 before STEP. All are in
   the port as it is; the manifest did not change. **Three modules of its viewer are loaded and not used:** `TKDESTEP` itself
   links `TKVCAF`, `TKV3d` and `TKService` for the colours and views of an assembly. HackCAD calls nothing of them, and
   the part that draws (`TKOpenGl`) and the Draw test shell are neither loaded nor used. On Linux `TKService` also loads the

@@ -3,6 +3,7 @@
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bed_line.h"
 #include "bottom_view.h"
+#include "drawing_mode.h"
 #include "export_mode.h"
 #include "extrude_mode.h"
 #include "edge_profile_mode.h"
@@ -55,6 +56,7 @@ void buildModes(const ModeHost &host) {
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
     new StepViews(host);
+    new DrawingMode(host); // the Drawing workspace: its page over the view, its bar and the chosen view's properties
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

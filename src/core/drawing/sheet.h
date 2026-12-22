@@ -1,0 +1,71 @@
+/**
+ * @file
+ * A drawing sheet as the document keeps it (M-DRW-1, R-DRW-003 C4): its paper, its views with their scales and places, and the
+ * cells of the title block that the member typed. Never the lines of a view: those are computed from the bodies.
+ */
+#pragma once
+
+#include "core/json.h"
+
+#include <functional>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace core::drawing {
+
+/** One view on a sheet. */
+struct SheetView {
+    std::string kind;    ///< `front`, `top`, `right`, `bottom` or `iso`; one of each on a sheet, so it is also its name.
+    double x = 0;        ///< Of its middle on the paper, in mm from the left edge.
+    double y = 0;        ///< Likewise, from the bottom edge.
+    double scale = 0;    ///< Paper per model, such as 0.25 for 1:4; 0 for that of the sheet.
+    bool hidden = true;  ///< Hidden lines drawn dashed (R-DRW-002 C3); off for an isometric view unless turned on.
+    bool smooth = false; ///< Edges between tangent faces drawn (R-DRW-002 C3).
+    bool refs = false;   ///< Bodies of the process ref drawn too (R-DRW-002 C5).
+    bool free = false;   ///< Dragged out of line with the view it was projected from (R-DRW-002 C6).
+    json::Object unknown = {}; ///< Fields that this HackCAD does not know, as they were read.
+
+    bool operator==(const SheetView &) const = default;
+};
+
+/** A sheet of paper with views of parts (M-DRW-1). */
+struct Sheet {
+    std::string id;         ///< Such as `sheet-1`.
+    std::string name;       ///< Such as `Sheet 1`.
+    std::string size;       ///< `Letter`, `Tabloid`, `A4` or `A3`.
+    bool portrait = false;  ///< Otherwise landscape.
+    std::string projection; ///< `third` or `first`.
+    std::string layout;     ///< `plain`, `shop`, `woodworking` or `casting`: the template of M-DRW-1 F4.
+    std::vector<std::string> parts; ///< What the views show; a part that was deleted stays named (SCR-DRAW-01 S4).
+    double scale = 1;       ///< Paper per model, as the title block gives it.
+    std::vector<SheetView> views;
+    std::map<std::string, std::string, std::less<>> cells; ///< Title-block cells the member typed, by cell (R-DRW-003 C3).
+    std::string drawn_by;   ///< The member who made it.
+    std::string changed;    ///< The day it was last changed, as YYYY-MM-DD.
+    json::Object unknown = {}; ///< As in SheetView.
+
+    bool operator==(const Sheet &) const = default;
+};
+
+/** The sheet as the document writes it: `sheet` in the schema. */
+json::Value to_json(const Sheet &sheet);
+
+/** Reads what to_json() gave, which the schema has checked already. */
+Sheet sheet_of(const json::Value &value);
+
+/** The view of a kind on a sheet; null when it has none. */
+const SheetView *view_of(const Sheet &sheet, std::string_view kind);
+
+/** The view a projected view stays in line with, and whether they share x (above or below it) rather than y (beside it). */
+struct Parent {
+    std::string kind;
+    bool shares_x = true;
+};
+
+/** That of a view of a kind on a sheet (R-DRW-002 C6); none for the front and isometric views, which stand alone. */
+std::optional<Parent> parent_of(const Sheet &sheet, std::string_view kind);
+
+} // namespace core::drawing

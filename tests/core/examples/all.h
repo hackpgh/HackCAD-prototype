@@ -2,6 +2,7 @@
 #pragma once
 
 #include "attach.h"
+#include "drawing.h"
 #include "example.h"
 #include "edge_profiles.h"
 #include "exchange.h"
@@ -24,6 +25,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), edge_profiles(), print(), exchange()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), edge_profiles(), print(), exchange(), drawing()}; }
 
 } // namespace examples

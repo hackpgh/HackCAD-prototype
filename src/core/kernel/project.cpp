@@ -1,6 +1,7 @@
 #include "core/kernel/project.h"
 
 #include "core/kernel/inside.h"
+#include "core/kernel/shadows.h"
 
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
@@ -130,6 +131,8 @@ Shadow shadow(const TopoDS_Edge &edge, const Onto &onto) {
 }
 
 } // namespace
+
+kernel::Shadow kernel::shadow_of(const TopoDS_Edge &edge, const Plane &plane) { return shadow(edge, Onto(plane)); }
 
 kernel::Result<std::vector<kernel::Meet>> kernel::meets(const Shape &shape) {
     return guarded([&]() -> Result<std::vector<Meet>> {

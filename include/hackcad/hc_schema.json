@@ -92,6 +92,11 @@
         { "$ref": "#/$defs/command:set_polygon_sides" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
+        { "$ref": "#/$defs/command:add_sheet" },
+        { "$ref": "#/$defs/command:move_view" },
+        { "$ref": "#/$defs/command:set_view" },
+        { "$ref": "#/$defs/command:set_title_cell" },
+        { "$ref": "#/$defs/command:delete_sheet" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" },
         { "$ref": "#/$defs/command:suppress_steps" },
@@ -1801,6 +1806,141 @@
         }
       }
     },
+    "command:add_sheet": {
+      "description": "Adds a drawing sheet of parts (R-DRW-001, M-DRW-1) with its views where the view `sheet_plan` placed them: `x` and `y` are the middle of a view on paper, in mm from the lower left corner. `scale` is how many mm on paper one mm of the part takes. Isometric views start without hidden lines (R-DRW-002 C3). `date` becomes the date in the title block, `drawnBy` the member who drew it.",
+      "properties": {
+        "type": { "const": "add_sheet" },
+        "args": {
+          "type": "object",
+          "required": ["parts", "size", "projection", "layout", "scale", "views"],
+          "additionalProperties": false,
+          "properties": {
+            "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "size": { "$ref": "#/$defs/sheet_size" },
+            "portrait": { "type": "boolean" },
+            "projection": { "enum": ["first", "third"] },
+            "layout": { "$ref": "#/$defs/sheet_layout" },
+            "scale": { "$ref": "#/$defs/sheet_scale" },
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["kind", "x", "y"],
+                "additionalProperties": false,
+                "properties": { "kind": { "$ref": "#/$defs/sheet_view_kind" }, "x": { "$ref": "#/$defs/paper_mm" }, "y": { "$ref": "#/$defs/paper_mm" } }
+              }
+            },
+            "date": { "$ref": "#/$defs/sheet_date" },
+            "drawnBy": { "type": "string" }
+          }
+        }
+      }
+    },
+    "command:move_view": {
+      "description": "Moves a view of a sheet so that its middle is at `x`, `y` on paper (R-DRW-002 C6). A top, bottom or right view stays in line with the view it was projected from, and the views in line with a moved one go with it, unless `free` frees it (Alt in the window); `free` false puts it back in line.",
+      "properties": {
+        "type": { "const": "move_view" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "view", "x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "x": { "$ref": "#/$defs/paper_mm" },
+            "y": { "$ref": "#/$defs/paper_mm" },
+            "free": { "type": "boolean" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:set_view": {
+      "description": "Sets a view of a sheet: whether it shows hidden lines, edges between tangent faces (R-DRW-002 C3) and reference bodies (C5), and its own scale, 0 for that of the sheet (R-DRW-001 C5). What is left out stays as it was.",
+      "properties": {
+        "type": { "const": "set_view" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "view"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "hidden": { "type": "boolean" },
+            "smooth": { "type": "boolean" },
+            "refs": { "type": "boolean" },
+            "scale": { "description": "0 for the scale of the sheet.", "type": "number", "minimum": 0, "maximum": 100 },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:set_title_cell": {
+      "description": "Types over a cell of the title block of a sheet (R-DRW-003 C3): later changes of the model leave it as typed. An empty `text` gives the cell its own value again.",
+      "properties": {
+        "type": { "const": "set_title_cell" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "cell", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "cell": { "$ref": "#/$defs/title_cell" },
+            "text": { "type": "string" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:delete_sheet": {
+      "description": "Deletes a drawing sheet.",
+      "properties": {
+        "type": { "const": "delete_sheet" },
+        "args": { "type": "object", "required": ["sheet"], "additionalProperties": false, "properties": { "sheet": { "$ref": "#/$defs/id" } } }
+      }
+    },
+    "sheet_size": { "description": "A sheet of paper (R-DRW-001 C1): Letter 11 x 8.5 in, Tabloid 17 x 11 in, A4 297 x 210 mm, A3 420 x 297 mm, as landscape.", "enum": ["Letter", "Tabloid", "A4", "A3"] },
+    "sheet_layout": { "description": "How the template of the project type draws: `woodworking` draws a flat part from top and bottom (R-DRW-001 C3).", "enum": ["plain", "shop", "woodworking", "casting"] },
+    "sheet_scale": { "description": "How many mm on paper one mm of the part takes, such as 0.25 for 1:4.", "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+    "sheet_view_kind": { "enum": ["front", "top", "right", "bottom", "iso"] },
+    "sheet_date": { "description": "The date the sheet was changed, as the title block shows it, such as 2026-12-22.", "type": "string" },
+    "paper_mm": { "description": "mm on paper from the lower left corner, x to the right and y up.", "type": "number", "minimum": -10000, "maximum": 10000 },
+    "title_cell": { "enum": ["part", "material", "scale", "units", "tolerance", "drawnBy", "date", "sheet"] },
+    "sheet": {
+      "description": "A drawing sheet (M-DRW-1): its views, where they are and at what scale, and the cells of its title block that were typed over; never their lines (R-DRW-003 C4). Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "size", "projection", "parts", "scale", "views"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "size": { "$ref": "#/$defs/sheet_size" },
+        "portrait": { "type": "boolean" },
+        "projection": { "enum": ["first", "third"] },
+        "layout": { "type": "string" },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "scale": { "$ref": "#/$defs/sheet_scale" },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "x", "y"],
+            "properties": {
+              "kind": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "scale": { "type": "number", "minimum": 0 },
+              "hidden": { "type": "boolean" },
+              "smooth": { "type": "boolean" },
+              "refs": { "type": "boolean" },
+              "free": { "type": "boolean" }
+            }
+          }
+        },
+        "cells": { "type": "object", "additionalProperties": { "type": "string" } },
+        "drawnBy": { "type": "string" },
+        "changed": { "type": "string" }
+      }
+    },
     "source": {
       "description": "A printer profile or a stock: its ID, its name, and its values in mm by the name that follows the point in formulas, such as `slip`.",
       "type": "object",
@@ -2064,7 +2204,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer` or `machine` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer` or `machine` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -2118,7 +2258,8 @@
         "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } },
         "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" },
         "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
-        "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" }
+        "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
+        "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } }
       }
     },
     "geometry": { "description": "Shapes as text, by the SHA-256 of the text.", "type": "object", "additionalProperties": { "type": "string" } },
@@ -3107,6 +3248,168 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "query:sheet_plan": {
+      "description": "The arguments of the view `sheet_plan` (R-DRW-001): the parts to draw, all when missing, and the sheet; what is missing comes from the units and the type of the project (C7).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "size": { "$ref": "#/$defs/sheet_size" },
+        "portrait": { "type": "boolean" },
+        "projection": { "enum": ["first", "third"] },
+        "layout": { "$ref": "#/$defs/sheet_layout" }
+      }
+    },
+    "view:sheet_plan": {
+      "description": "Where the views of a new sheet would go (R-DRW-001): the paper, the largest scale at which the views fit (C4), and each view with its middle and its size on paper, ready for `add_sheet`. `flat` when the template draws flat parts and the part is one (C3). When nothing fits, `fits` is false, `message` says so and `next` names the larger sheet, if there is one (C6). Without a solid body, `empty` and `message` say so (C8). `defaults` are what the units and the type of the project choose (C7). Read apart beside the window; `stopped` when it was stopped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "size": { "type": "string" },
+        "portrait": { "type": "boolean" },
+        "projection": { "type": "string" },
+        "layout": { "type": "string" },
+        "paper": { "$ref": "#/$defs/paper_size" },
+        "fits": { "type": "boolean" },
+        "flat": { "type": "boolean" },
+        "empty": { "type": "boolean" },
+        "scale": { "type": "number" },
+        "scaleText": { "type": "string" },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "x", "y", "width", "height"],
+            "additionalProperties": false,
+            "properties": { "kind": { "type": "string" }, "x": { "type": "number" }, "y": { "type": "number" }, "width": { "type": "number" }, "height": { "type": "number" } }
+          }
+        },
+        "message": { "type": "string" },
+        "next": { "type": "string" },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "defaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "size": { "type": "string" }, "portrait": { "type": "boolean" }, "projection": { "type": "string" }, "layout": { "type": "string" } }
+        }
+      }
+    },
+    "query:sheet": {
+      "description": "The arguments of the view `sheet`: which sheet.",
+      "type": "object",
+      "required": ["sheet"],
+      "additionalProperties": false,
+      "properties": { "sheet": { "$ref": "#/$defs/id" } }
+    },
+    "view:sheet": {
+      "description": "A sheet as it is drawn (R-DRW-002, R-DRW-003), in mm on paper from its lower left corner: the frame, the title block with its cells (C1 to C3), and each view with its lines, `visible` or `hidden`, as `line` (x1, y1, x2, y2), `circle` (x, y, radius), `arc` (x, y, radius, start and end angle, counter-clockwise), `ellipse` (centre, a focus, minor radius) or `curve` (points), and its centre marks (x, y, half length) and centre lines (C4). `styles` gives the widths and dashes (C2). A view whose part could not be rebuilt is `failed` and one whose part was deleted `deleted`, with the reason in `message` and no lines: the window keeps those it had (C6). Read apart beside the window; `stopped` when it was stopped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "message": { "type": "string" },
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "size": { "type": "string" },
+        "portrait": { "type": "boolean" },
+        "projection": { "type": "string" },
+        "layout": { "type": "string" },
+        "paper": { "$ref": "#/$defs/paper_size" },
+        "border": { "$ref": "#/$defs/paper_rect" },
+        "scale": { "type": "number" },
+        "scaleText": { "type": "string" },
+        "scales": { "description": "The scales a view may take, largest first.", "type": "array", "items": { "type": "object", "required": ["scale", "text"], "additionalProperties": false, "properties": { "scale": { "type": "number", "exclusiveMinimum": 0 }, "text": { "type": "string" } } } },
+        "titleBlock": {
+          "type": "object",
+          "required": ["rect", "cells"],
+          "additionalProperties": false,
+          "properties": {
+            "rect": { "$ref": "#/$defs/paper_rect" },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["cell", "label", "text", "typed", "rect"],
+                "additionalProperties": false,
+                "properties": { "cell": { "type": "string" }, "label": { "type": "string" }, "text": { "type": "string" }, "typed": { "type": "boolean" }, "rect": { "$ref": "#/$defs/paper_rect" } }
+              }
+            }
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "x", "y", "scale", "state", "lines", "centres"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "scale": { "type": "number" },
+              "scaleText": { "type": "string" },
+              "hidden": { "type": "boolean" },
+              "smooth": { "type": "boolean" },
+              "refs": { "type": "boolean" },
+              "free": { "type": "boolean" },
+              "parent": {
+                "description": "The view this one stays in line with while it is not free, and whether they share x (it is above or below that one) rather than y (R-DRW-002 C6).",
+                "type": "object",
+                "required": ["kind", "sharesX"],
+                "additionalProperties": false,
+                "properties": { "kind": { "$ref": "#/$defs/sheet_view_kind" }, "sharesX": { "type": "boolean" } }
+              },
+              "state": { "enum": ["ok", "failed", "deleted"] },
+              "message": { "type": "string" },
+              "box": { "$ref": "#/$defs/paper_rect" },
+              "lines": { "type": "array", "items": { "$ref": "#/$defs/sheet_line" } },
+              "centres": { "type": "array", "items": { "$ref": "#/$defs/sheet_line" } }
+            }
+          }
+        },
+        "styles": { "type": "object" }
+      }
+    },
+    "sheet_line": {
+      "type": "object",
+      "required": ["form", "numbers"],
+      "additionalProperties": false,
+      "properties": {
+        "style": { "enum": ["visible", "hidden"] },
+        "form": { "enum": ["line", "circle", "arc", "ellipse", "curve", "point", "mark"] },
+        "numbers": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "paper_size": { "type": "object", "required": ["width", "height"], "additionalProperties": false, "properties": { "width": { "type": "number" }, "height": { "type": "number" } } },
+    "paper_rect": {
+      "type": "object",
+      "required": ["x", "y", "width", "height"],
+      "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "width": { "type": "number" }, "height": { "type": "number" } }
+    },
+    "query:sheets": {
+      "description": "The arguments of the view `sheets`: none.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "view:sheets": {
+      "description": "The drawing sheets of the project, in the order they were made.",
+      "type": "object",
+      "required": ["sheets"],
+      "additionalProperties": false,
+      "properties": {
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "size", "portrait", "parts"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "size": { "type": "string" }, "portrait": { "type": "boolean" }, "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } } }
           }
         }
       }

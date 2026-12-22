@@ -274,6 +274,11 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `export`: the bodies that can be exported, and how exact the qualities `draft`, `normal` and `fine` are.
  * - `measure`: the size of a picked face, edge or corner, and for two picks the distance, the nearest points, the distance
  *   between centres or axes and the angle, worked out on the exact shapes.
+ * - `sheets`: the drawing sheets of the project, with their parts.
+ * - `sheet_plan`: the sheet that New sheet would make: its paper, scale and views, or why it cannot be made. It builds what is not
+ *   built yet and may find hidden lines: read it with hc_query_apart().
+ * - `sheet`: a drawing sheet with the lines of its views on paper, its title block and the styles of its lines. It finds hidden
+ *   lines, which in a large part takes seconds: read it with hc_query_apart().
  *
  * `sketch_face`, `sketch_projection`, `repair` and `measure` give HC_BUSY while a rebuild runs, and when the body they name has another shape
  * than the one that was taken over last, or while a rebuild that hc_execute_later() left waits. They do not wait, because a window asks
@@ -292,7 +297,7 @@ typedef struct hc_apart hc_apart;
 
 /**
  * Takes what a view needs of the document as it is now, so that hc_read_apart() can read it on another thread while the
- * context goes on. Only `sketch_clash`, `sketch_clash_ways` and `step_shapes` can be read so. Errors are those of hc_query().
+ * context goes on. Only `sketch_clash`, `sketch_clash_ways`, `step_shapes`, `sheet_plan` and `sheet` can be read so. Errors are those of hc_query().
  * @param apart receives the view to read, or null when the call fails; free it with hc_free_apart()
  */
 hc_status hc_query_apart(hc_context *context, const char *view, const char *arguments, hc_apart **apart);

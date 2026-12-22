@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "core/drawing/sheet.h"
 #include "core/json.h"
 #include "core/params/expression.h"
 #include "core/refusal.h"
@@ -111,11 +112,13 @@ struct Model {
     std::map<std::string, std::shared_ptr<const std::string>, std::less<>> geometry = {};
     /** The copies of the library parts that it uses, as their files were, by ID (R-LIB-001 C6): `library/<ID>.json` in the file. */
     std::map<std::string, std::shared_ptr<const std::string>, std::less<>> library = {};
+    /** The drawing sheets, in the order they were made (M-DRW-1). */
+    std::vector<std::shared_ptr<const drawing::Sheet>> sheets = {};
 };
 
-/** A part, a feature, a parameter or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */
+/** A part, a feature, a parameter, a sheet or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */
 struct Entity {
-    std::string kind; ///< `part`, `feature`, `parameter` or `setting`.
+    std::string kind; ///< `part`, `feature`, `parameter`, `sheet` or `setting`.
     std::string id;
 
     /** Same kind and same ID. */
