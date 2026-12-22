@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-PROF-1, M-DRW-1]
 design: [SCR-DRAW-01.E3, SCR-DRAW-01.E4]
 requires: [R-DRW-003, R-MACH-006]
 hash: b5cba1ab4e65
-pins: [specification@0.5.0]
+pins: [specification@0.20.18]
 ---
 
 C1: A-PROF-1 MUST give the Shop drawing template a general tolerance of ±0.1 mm in millimetre documents and ±0.005 in in inch documents, with ±0.5° for angles.

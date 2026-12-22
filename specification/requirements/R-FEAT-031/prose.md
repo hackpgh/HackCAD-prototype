@@ -5,3 +5,5 @@
 **Verification.** Measurements and refusals.
 
 **As built (#136).** The step is `living_hinge` (`add_living_hinge`, `edit_living_hinge`). Too small a gap fails with "The gap must be at least … mm for the hinge to fold shut."; too thin a strip with "Thinnest this printer can make is … mm."
+
+**Refused.** The panel shows the refusal of C3 and C4 as a red ghost and does not add the hinge (C6).

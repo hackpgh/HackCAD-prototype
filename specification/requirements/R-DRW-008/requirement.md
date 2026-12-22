@@ -12,6 +12,7 @@ constrained_by: [A-DRW-1, M-DRW-1]
 design: [SCR-DRAW-01.E6, SCR-DRAW-01.I7]
 requires: [R-DRW-003]
 hash: 69b7c00d1e49
+pins: [specification@0.20.18]
 ---
 
 C1: A-DRW-1 MUST list every hole whose axis is perpendicular to the chosen view and that opens towards the viewer, one row per hole, with the columns Hole, X, Y, Size and Depth.

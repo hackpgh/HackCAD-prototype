@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-LIB-1]
 design: [DLG-MOTION-06.E1, DLG-MOTION-06.E2, DLG-MOTION-06.E3, DLG-MOTION-06.E4, DLG-MOTION-06.S1, DLG-MOTION-06.S2, DLG-MOTION-06.S3, DLG-MOTION-06.S4, DLG-MOTION-06.A1]
 requires: [R-ASM-004]
 hash: 6e5447913370
+pins: [specification@0.20.18]
 ---
 
 C1: A-MOT-1 MUST work out the moving weight as volume x density over the moving part and everything fixed to it, without reference bodies, within 1%.

@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, A-KERN-1, A-DOC-1]
 design: [DLG-EXPORT-04, UC-EXPORT-05, FL-EXPORT-03]
 requires: [R-APP-004]
 hash: a57879029a4c
-pins: [specification@0.12.6]
+pins: [specification@0.20.18]
 refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-XCH-1, R-XCH-007]
 ---
 

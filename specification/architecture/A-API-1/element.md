@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.20.6
-rev: 18
+version: 0.20.18
+rev: 19
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: 7ed14da1fb33
+hash: 8fba180da3da
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -55,6 +55,11 @@ P20: provides: `hc_fetch_shape_mesh` — the mesh of a shape that a view named b
 P21: provides: `hc_request_preview`, `hc_take_preview` and `hc_cancel_preview` — ask for the ghost of what a command would make, computed beside the rebuild and announced by the event `preview_ready`, take it once with its mesh, and drop what waits; they change neither the document, its revision nor its undo list, and `HC_NOTHING_TO_DO` answers a command that makes no step with a shape
 P22: provides: `hc_execute_later` and `hc_request_rebuild` — run a command as `hc_execute` does but leave the rebuild it calls for waiting, until `hc_request_rebuild`, the next call that changes the document or `hc_wait_rebuild`, so that each move of a drag in an open sketch is drawn at once and the model is rebuilt when the pointer rests or the drag ends
 P19: provides: `hc_query_apart`, `hc_read_apart` and `hc_free_apart` — take what a slow view needs of the document as it is, read it on any thread with a way to stop it early (`HC_STOPPED`), and free it; the context goes on meanwhile
+P23: provides: `hc_load_printers`, `hc_printers_text`, `hc_free_printers` and `hc_save_printer` — read the printer profiles of the app, the space and the member, give them as JSON and free them; save the member's own changed copy of a printer; they belong to no context
+P24: provides: `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details` and `hc_library_mesh` — the parts of the library with the refused files named, the parts found by words on the shown shelves, the settings of a part at a size, and its triangles; they belong to no context
+P25: provides: `hc_load_cut_profiles`, `hc_cut_profiles_text` and `hc_free_cut_profiles` — read the cutting profiles of the app and the space as JSON and free them; they belong to no context
+P26: provides: `hc_take_cutting`, `hc_check_cutting`, `hc_close_cutting_gaps`, `hc_write_cutting` and `hc_free_cutting` — take the contours of a flat face or a sketch, check them with the operations and the kerf, close gaps with straight lines, write the DXF or SVG file, and free the contours; the model is not changed
+P27: provides: `hc_export_circuit` — write the project's circuit as a JSON file, all or none, `HC_NOTHING_TO_DO` when it has no parts
 K1: Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface
 K2: A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message
 K3: The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON

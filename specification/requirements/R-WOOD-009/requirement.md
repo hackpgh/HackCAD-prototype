@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1, M-FEAT-1]
 design: [DLG-WOOD-01.E4, DLG-WOOD-01.E5, DLG-WOOD-01.E6, DLG-WOOD-01.E7, DLG-WOOD-01.S3]
 requires: [R-WOOD-008]
 hash: 14db783bb27c
-pins: [specification@0.19.16]
+pins: [specification@0.20.18]
 ---
 
 C1: A-EVAL-1 MUST make each drawer box as wide as the opening less the slides' gap on both sides, and as long as the slides.

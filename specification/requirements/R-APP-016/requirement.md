@@ -2,16 +2,16 @@
 id: R-APP-016
 title: Hint bar and first actions
 status: active
-version: 0.20.13
-rev: 1
+version: 0.20.18
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 16
-source: [F-APP-4.AC1, F-APP-4.C1, F-APP-4.C3, F-APP-4.C4, SRC-16#p5, SRC-16#p10, SRC-16#p11]
+source: [F-APP-4.AC1, F-APP-4.C1, F-APP-4.C3, F-APP-4.C4, SRC-16#p5, SRC-16#p10, SRC-16#p11, F-APP-4.AC7, F-APP-4.AC8]
 constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-01, UXR-SHELL-006, UXR-SHELL-001.C2]
 requires: [R-TYPE-004]
-hash: a2ba4eca03c9
+hash: c755057faddc
 pins: [specification@0.12.6]
 refs: [A-HELP-1, A-UI-1]
 ---

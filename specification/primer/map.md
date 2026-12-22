@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.20.6 r18 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.20.18 r19 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -70,7 +70,7 @@ R-APP-012 | requirements | active | 0.2.0 r0 | REQ.APP | Build a problem report
 R-APP-013 | requirements | active | 0.8.6 r1 | REQ.APP | Send the report to GitHub
 R-APP-014 | requirements | active | 0.2.0 r0 | REQ.APP | Tester token and the report form
 R-APP-015 | requirements | active | 0.2.0 r0 | REQ.APP | Recent projects and starter templates
-R-APP-016 | requirements | active | 0.20.13 r1 | REQ.APP | Hint bar and first actions
+R-APP-016 | requirements | active | 0.20.18 r2 | REQ.APP | Hint bar and first actions
 R-APP-017 | requirements | active | 0.20.13 r1 | REQ.APP | Error coach
 R-APP-018 | requirements | active | 0.2.0 r0 | REQ.APP | Installers for each system
 R-APP-019 | requirements | active | 0.2.0 r0 | REQ.APP | Library and update packages are verified
@@ -93,7 +93,7 @@ R-APP-906 | requirements | active | 0.6.1 r2 | REQ.APP | Tutorial steps run as s
 R-APP-907 | requirements | active | 0.6.1 r2 | REQ.APP | Window pictures are compared with accepted baselines
 R-APP-908 | requirements | active | 0.10.15 r1 | REQ.APP | The core also builds for iPadOS and WebAssembly
 R-APP-909 | requirements | active | 0.17.1 r1 | REQ.APP | Speed is measured on every change
-R-APP-910 | requirements | active | 0.2.0 r0 | REQ.APP | Early releases are unsigned builds with an install note
+R-APP-910 | requirements | active | 0.20.18 r1 | REQ.APP | Early releases are unsigned builds with an install note
 R-APP-911 | requirements | active | 0.2.0 r0 | REQ.APP | Fast start on the slowest supported computer
 R-APP-912 | requirements | active | 0.2.0 r0 | REQ.APP | Smooth view with large models
 R-APP-913 | requirements | active | 0.2.0 r0 | REQ.APP | All nine tutorials pass from start to end
@@ -151,9 +151,9 @@ R-CAM-036 | requirements | active | 0.3.0 r1 | REQ.CAM | Board sequence: drillin
 R-CAM-037 | requirements | active | 0.3.0 r1 | REQ.CAM | Height map for shallow cuts
 R-CAM-038 | requirements | active | 0.3.0 r1 | REQ.CAM | Mill this board
 R-CAM-039 | requirements | active | 0.2.0 r0 | REQ.CAM | Touching nets block posting
-R-DRW-001 | requirements | active | 0.20.14 r1 | REQ.DRW | Sheets, projection and scale
+R-DRW-001 | requirements | active | 0.20.18 r2 | REQ.DRW | Sheets, projection and scale
 R-DRW-002 | requirements | active | 0.2.0 r0 | REQ.DRW | Projected views with hidden lines
-R-DRW-003 | requirements | active | 0.2.0 r0 | REQ.DRW | Title block and sheets that follow the model
+R-DRW-003 | requirements | active | 0.20.18 r1 | REQ.DRW | Title block and sheets that follow the model
 R-DRW-004 | requirements | active | 0.2.0 r0 | REQ.DRW | Dimensions by clicking edges
 R-DRW-005 | requirements | active | 0.2.0 r0 | REQ.DRW | Import model dimensions
 R-DRW-006 | requirements | active | 0.2.0 r0 | REQ.DRW | Section and detail views on sheets
@@ -162,8 +162,8 @@ R-DRW-008 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole table
 R-DRW-009 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole and thread callouts
 R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
 R-DRW-011 | requirements | active | 0.2.0 r0 | REQ.DRW | Datums and basic geometric tolerances
-R-ELEC-001 | requirements | active | 0.20.16 r1 | REQ.ELEC | Project netlist
-R-ELEC-002 | requirements | active | 0.2.0 r0 | REQ.ELEC | Circuit export for HackBench
+R-ELEC-001 | requirements | active | 0.20.18 r2 | REQ.ELEC | Project netlist
+R-ELEC-002 | requirements | active | 0.20.18 r1 | REQ.ELEC | Circuit export for HackBench
 R-ELEC-003 | requirements | active | 0.2.0 r0 | REQ.ELEC | Proto board types and their joined holes
 R-ELEC-004 | requirements | active | 0.2.0 r0 | REQ.ELEC | Placing parts on the holes
 R-ELEC-005 | requirements | active | 0.2.0 r0 | REQ.ELEC | Joined holes shown on hover
@@ -242,9 +242,9 @@ R-FEAT-026 | requirements | active | 0.19.15 r1 | REQ.FEAT | Run a profile aroun
 R-FEAT-027 | requirements | active | 0.2.0 r0 | REQ.FEAT | Put a drawing on a face at an exact size
 R-FEAT-028 | requirements | active | 0.2.0 r0 | REQ.FEAT | Raise or engrave text and artwork
 R-FEAT-029 | requirements | active | 0.2.0 r0 | REQ.FEAT | Engrave scales and the router-table fence scale
-R-FEAT-030 | requirements | active | 0.20.17 r1 | REQ.FEAT | Join two bodies with snap fits
-R-FEAT-031 | requirements | active | 0.20.17 r1 | REQ.FEAT | Join two bodies with a living hinge
-R-FEAT-032 | requirements | active | 0.20.17 r1 | REQ.FEAT | Print a zigzag spring in place
+R-FEAT-030 | requirements | active | 0.20.18 r2 | REQ.FEAT | Join two bodies with snap fits
+R-FEAT-031 | requirements | active | 0.20.18 r2 | REQ.FEAT | Join two bodies with a living hinge
+R-FEAT-032 | requirements | active | 0.20.18 r2 | REQ.FEAT | Print a zigzag spring in place
 R-FEAT-033 | requirements | active | 0.2.0 r0 | REQ.FEAT | Close an opening with a light diffuser
 R-FEAT-034 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add a lip and groove to halves that are already split
 R-FEAT-035 | requirements | active | 0.14.5 r1 | REQ.FEAT | Combine bodies in a part
@@ -265,8 +265,8 @@ R-HIST-014 | requirements | active | 0.17.2 r2 | REQ.HIST | List the steps built
 R-HIST-015 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps that made a face
 R-HIST-016 | requirements | active | 0.19.10 r2 | REQ.HIST | Show the finished part while its sketch is edited
 R-HIST-017 | requirements | active | 0.19.10 r1 | REQ.HIST | Rebuild on release when a part is heavy
-R-LIB-001 | requirements | active | 0.20.11 r1 | REQ.LIB | Store library parts as data only
-R-LIB-002 | requirements | active | 0.20.11 r1 | REQ.LIB | Find parts in the Library rail
+R-LIB-001 | requirements | active | 0.20.18 r2 | REQ.LIB | Store library parts as data only
+R-LIB-002 | requirements | active | 0.20.18 r2 | REQ.LIB | Find parts in the Library rail
 R-LIB-003 | requirements | active | 0.20.11 r1 | REQ.LIB | Ship a starter set for 3D printing
 R-LIB-004 | requirements | active | 0.2.0 r0 | REQ.LIB | Insert a part as Reference, Part or Footprint
 R-LIB-005 | requirements | active | 0.2.0 r0 | REQ.LIB | Snap a dragged part into place and propose how it joins
@@ -452,7 +452,7 @@ R-XCH-006 | requirements | active | 0.20.8 r2 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
 R-XCH-008 | requirements | active | 0.20.7 r1 | REQ.XCH | Meshes as references
 R-XCH-009 | requirements | active | 0.2.0 r0 | REQ.XCH | Drawing sheets to PDF
-R-XCH-010 | requirements | active | 0.20.15 r1 | REQ.XCH | Write DXF files
-R-XCH-011 | requirements | active | 0.20.15 r1 | REQ.XCH | Write SVG files
-R-XCH-012 | requirements | active | 0.20.15 r1 | REQ.XCH | Check outlines and allow for the cut
-R-XCH-013 | requirements | active | 0.20.15 r1 | REQ.XCH | HackPGH laser profile
+R-XCH-010 | requirements | active | 0.20.18 r2 | REQ.XCH | Write DXF files
+R-XCH-011 | requirements | active | 0.20.18 r2 | REQ.XCH | Write SVG files
+R-XCH-012 | requirements | active | 0.20.18 r2 | REQ.XCH | Check outlines and allow for the cut
+R-XCH-013 | requirements | active | 0.20.18 r3 | REQ.XCH | HackPGH laser profile

@@ -11,6 +11,7 @@ requires: [R-LIB-006]
 source: [F-LIB-1.AC6, F-LIB-1.C1]
 constrained_by: [A-LIB-1, M-LIB-1]
 hash: 1839035b15c5
+pins: [specification@0.20.18]
 ---
 
 C1: A-LIB-1 MUST ship modules for the ESP32 DevKit, TMC2209 and A4988 stepper drivers, an LM2596 buck converter, a one-channel relay and an L298N motor driver.

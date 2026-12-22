@@ -13,7 +13,7 @@ design: [UC-SHELL-10.X1]
 requires: [R-APP-004]
 hash: 7850acb4090d
 refs: [A-FILE-1]
-pins: [specification@0.10.15]
+pins: [specification@0.20.18]
 ---
 
 C1: A-FILE-1 MUST write JSON with a fixed key order, one array entry per feature, UTF-8 and line feeds, so that the same document always gives byte-identical `document.json`.

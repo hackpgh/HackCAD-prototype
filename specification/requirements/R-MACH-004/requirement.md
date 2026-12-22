@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1, A-DRW-1]
 design: [SCR-MACH-03.E1, SCR-MACH-03.E2, SCR-MACH-03.E3, SCR-MACH-03.E4, SCR-MACH-03.E5, SCR-MACH-03.S1, SCR-MACH-03.S2, SCR-MACH-03.I1, UXR-MACH-001, SCR-MACH-03.I2, SCR-MACH-03.A1]
 requires: [R-DRW-008, R-DRW-009]
 hash: 41b0b8edeb34
-pins: [specification@0.19.16]
+pins: [specification@0.20.18]
 ---
 
 C1: A-LIB-1 MUST hold the threads M2, M2.5, M3, M4, M5, M6, M8, M10 and M12 coarse, UNC and UNF #4, #6, #8, #10, 1/4, 5/16, 3/8 and 1/2 in, each with major diameter, pitch, tap drill and the standard it comes from.

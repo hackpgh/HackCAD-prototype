@@ -12,7 +12,7 @@ source: [F-LIB-2.AC1, F-LIB-2.AC2, F-LIB-2.AC3, F-LIB-2.AC7]
 constrained_by: [A-LIB-1, A-EVAL-1, A-KERN-1, A-NAME-1, A-PRM-1, M-LIB-1, A-UI-1]
 design: [SCR-LIB-02.E7, SCR-LIB-02.S3, SCR-LIB-02.I4]
 hash: 9676a8a4333b
-pins: [specification@0.20.9]
+pins: [specification@0.20.18]
 ---
 
 C1: A-EVAL-1 MUST cut the footprint into the host as one step, "Footprint · <part>", at the part's place, when the part is joined.

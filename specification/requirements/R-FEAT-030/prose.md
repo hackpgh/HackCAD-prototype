@@ -5,3 +5,5 @@
 **Verification.** Overlap check, gap and strain.
 
 **As built (#136).** The step is `snap_fit` (`add_snap_fit`, `edit_snap_fit`); hook width, thickness, overlap, clearance and strain are step values with the defaults above, the nozzle and slip fit come from the printer. Hooks are spread evenly along the shared edge; dragging them in the viewport is not built yet.
+
+**In the panel.** Model > Print features adds each of the three as one Undo and fills the clearance from the printer profile with its source named (C6, C7); dragging hooks along the edge (SCR-MODEL-15 I2) is not built.

@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1]
 design: [SCR-MACH-05.E6, SCR-MACH-05.S3]
 requires: [R-MACH-007]
 hash: d775cca609aa
-pins: [specification@0.19.16]
+pins: [specification@0.20.18]
 ---
 
 C1: A-LIB-1 MUST hold casting metals with a linear shrink in percent and its source, ship A356 aluminium with 1.3 %, and refuse an entry that has a value without a source.

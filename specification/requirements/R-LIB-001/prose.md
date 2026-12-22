@@ -3,3 +3,5 @@
 **Rationale.** One mechanism for built-in parts, gears and members' own parts keeps the library simple (SRC-15#p48, SRC-15#p50). Files from a shared folder must be safe to open (SRC-15#p58).
 
 **Verification.** The shipped parts and faulty files.
+
+**A bad file costs only itself.** A refused file is named with its reason and the rest of the library loads as usual (C8); the member never loses the shelf because of one file.

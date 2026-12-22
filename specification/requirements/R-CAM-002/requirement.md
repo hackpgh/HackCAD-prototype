@@ -13,6 +13,7 @@ design: [SCR-CAM-01.E6, DLG-CAM-01.E2, DLG-CAM-01.E3, DLG-CAM-01.S2, DLG-CAM-01.
 requires: [R-CAM-001]
 hash: 41ab8adfa1f9
 refs: [A-CAM-1, A-REND-1, A-UI-1]
+pins: [specification@0.20.18]
 ---
 
 C1: A-CAM-1 MUST offer three kinds of stock: the part's bounding box plus a margin in X and Y, an item from the stock library, and a chosen body.

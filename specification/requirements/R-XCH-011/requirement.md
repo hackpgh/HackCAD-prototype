@@ -2,15 +2,15 @@
 id: R-XCH-011
 title: Write SVG files
 status: active
-version: 0.20.15
-rev: 1
+version: 0.20.18
+rev: 2
 page: REQ.XCH
 slot: reqs
 order: 11
-source: [F-XCH-4.AC1, F-XCH-4.C1, F-XCH-4.C3, SRC-15#p52, SRC-16#p19]
+source: [F-XCH-4.AC1, F-XCH-4.C1, F-XCH-4.C3, SRC-15#p52, SRC-16#p19, F-XCH-4.AC7]
 constrained_by: [A-XCH-1]
 design: [DLG-EXPORT-02.E1, DLG-EXPORT-02.E4]
-hash: 009223563ec6
+hash: 88c0a928c4a8
 pins: [specification@0.20.9]
 refs: [A-XCH-1]
 ---

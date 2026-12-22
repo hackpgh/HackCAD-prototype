@@ -12,7 +12,7 @@ constrained_by: [A-TEST-1, A-UI-1, A-API-1]
 requires: [R-APP-902, R-APP-916]
 hash: 1a7c57a2025a
 refs: [A-API-1, A-TEST-1]
-pins: [specification@0.20.9]
+pins: [specification@0.20.18]
 ---
 
 C1: A-TEST-1 MUST register one ctest case per scripted step named `acceptance.<tutorial>.<nn>` with the label `acceptance`

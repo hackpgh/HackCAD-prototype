@@ -3,3 +3,5 @@
 **Rationale.** Testers at HackPGH should get a release after stage S5 without waiting for certificates (plan section 0). "Unsigned" means without a developer identity; Apple Silicon refuses to run code with no signature at all, so the macOS build carries a local, ad-hoc one. The licence texts and separate libraries meet the LGPL duties in ADR-5.
 
 **Verification.** A trial tag produces the pre-release, the packages start on clean machines, and a tester follows each note by hand.
+
+**One command.** `tools/package.py` is the whole of packaging (`version`, `make`, `check`, `sums`); the workflow only calls it, so a package can be made and checked on any computer the same way (C10). `SHA256SUMS` is written as `sha256sum` writes it, so `sha256sum -c` checks the archives.

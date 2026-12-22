@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-LIB-1]
 design: [SCR-MOTION-02.E8]
 requires: [R-ASM-006]
 hash: 63ca2cbd363a
+pins: [specification@0.20.18]
 ---
 
 C1: A-MOT-1 MUST offer the snap when a motor is dragged within 20 px of the end of an extrusion or rail.

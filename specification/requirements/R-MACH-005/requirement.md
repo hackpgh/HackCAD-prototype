@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1]
 design: [SCR-MACH-03.E1, SCR-MACH-03.E5, SCR-MACH-03.E6, SCR-MACH-03.S2, UXR-MACH-001]
 requires: [R-MACH-004]
 hash: a593abbefd43
-pins: [specification@0.19.16]
+pins: [specification@0.20.18]
 ---
 
 C1: A-LIB-1 MUST hold for each metric size of R-MACH-004 the clearance holes Close, Normal and Loose of ISO 273 (fine, medium and coarse), and for each inch size those of ASME B18.2.8.

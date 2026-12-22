@@ -3,3 +3,5 @@
 **Rationale.** SRC-15#p11 places front, top, right and isometric views, while the router table tutorial (SRC-20#p16) shows top, bottom and isometric: the rule for flat parts satisfies both. Its quarter-width limit, the 10 mm gap and the scale lists are assumed; millimetre scales follow the series of ISO 5455.
 
 **Verification.** GoogleTest for positions and scales; Qt Test for the dialog.
+
+**New sheet.** The dialog offers the four sheets, both projections and the four templates, and shows the scale it picked before Create (C9).

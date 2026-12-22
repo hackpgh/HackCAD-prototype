@@ -12,6 +12,7 @@ constrained_by: [A-HELP-1]
 design: [SCR-HELP-01.S5, SCR-HELP-01.A2]
 requires: [R-APP-016]
 hash: 9ad7d3babaf1
+pins: [specification@0.20.18]
 ---
 
 C1: A-HELP-1 MAY show, when a V-wheel kit with eccentric spacers is inserted or selected, an animation of the spacer turning until the wheel closes the gap to the rail.

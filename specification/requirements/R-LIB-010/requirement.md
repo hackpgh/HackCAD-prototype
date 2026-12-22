@@ -12,7 +12,7 @@ source: [F-LIB-3.AC6, F-LIB-3.C4, F-LIB-3.C5]
 constrained_by: [A-LIB-1, A-PRM-1, A-UI-1]
 design: [SCR-LIB-01.E6, DLG-LIB-04.E5]
 hash: 0cab6fc1c111
-pins: [specification@0.12.6]
+pins: [specification@0.20.18]
 ---
 
 C1: A-UI-1 MUST show "Shared by <owner>" and Suggest change on every part of the space library.

@@ -11,6 +11,7 @@ requires: [R-LIB-006]
 source: [F-LIB-1.AC2, F-LIB-1.AC3, F-LIB-1.C1]
 constrained_by: [A-LIB-1, M-LIB-1]
 hash: 10b9a1649ee6
+pins: [specification@0.20.18]
 ---
 
 C1: A-LIB-1 MUST ship 2020 and 2040 V-slot and 40 × 80 mm C-beam, with the length as an open setting from 10 to 3,000 mm.

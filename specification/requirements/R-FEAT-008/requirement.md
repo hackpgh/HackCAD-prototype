@@ -11,7 +11,7 @@ requires: [R-HIST-002]
 source: [F-FEAT-2.AC1, F-FEAT-2.AC5]
 constrained_by: [A-EVAL-1, A-API-1, A-REND-1, ADR-6]
 hash: 9738df3cd5f2
-pins: [specification@0.20.9]
+pins: [specification@0.20.18]
 ---
 
 C1: A-EVAL-1 MUST evaluate only the step being set, against the cached shape before it, for a preview.

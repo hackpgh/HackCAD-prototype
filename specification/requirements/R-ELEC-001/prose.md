@@ -12,3 +12,5 @@ The night-light circuit is the standard test circuit of this area. Its parts are
 **Rationale.** Board, breadboard and schematic can only agree if the connections live in one place (SRC-15#p45). A silent merge of 5V and GND would hide a short circuit. The sources do not list the night light's nets; this list is worked out from its text (10 connections on the board, 9 wires on the breadboard) and is assumed. A real 6 mm tactile switch has four legs; two are used here because the tutorial's 12 holes of 0.9 mm only add up that way.
 
 **Verification.** Core tests load the night-light circuit, count it, merge nets, refuse the 5V to GND joint, and undo each step.
+
+**Files.** The netlist and layouts are two optional keys of the project file, so projects from before the circuit existed open and save unchanged and fields of newer versions survive (C10). A netlist is read from an untrusted file, so its size is bounded and what breaks a rule is refused whole (C11).

@@ -12,6 +12,7 @@ constrained_by: [A-ASM-1, A-LIB-1]
 design: [SCR-ASM-01.E5, SCR-ASM-01.E7, SCR-ASM-01.E3, SCR-ASM-01.I1, SCR-ASM-01.I3]
 requires: [R-ASM-005]
 hash: bee3a1048439
+pins: [specification@0.20.18]
 ---
 
 C1: A-ASM-1 MUST look for matches between the dropped part's connectors (shaft axes, hole patterns, faces) and geometry within 20 px of the pointer.

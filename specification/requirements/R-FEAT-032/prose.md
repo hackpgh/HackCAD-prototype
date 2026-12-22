@@ -5,3 +5,5 @@
 **Verification.** Geometry checks on the released and the compressed spring, and one print.
 
 **As built (#136).** The step is `spring` (`add_spring`, `edit_spring`); a travel must be given. The panel starts with 4 turns, as in TC-1, and 10 mm of travel: the documents give no defaults for these, so they are conservative choices of the build. The view `print_feature_sizes` gives the printer's nozzle, slip fit and print-in-place gap the panel suggests.
+
+**Refused.** The panel shows the missing length of C5 as a red ghost and does not add the spring (C7).

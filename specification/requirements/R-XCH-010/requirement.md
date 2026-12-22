@@ -2,15 +2,15 @@
 id: R-XCH-010
 title: Write DXF files
 status: active
-version: 0.20.15
-rev: 1
+version: 0.20.18
+rev: 2
 page: REQ.XCH
 slot: reqs
 order: 10
-source: [F-XCH-4.AC1, F-XCH-4.C1, F-XCH-4.C2, F-XCH-4.C3, SRC-15#p52]
+source: [F-XCH-4.AC1, F-XCH-4.C1, F-XCH-4.C2, F-XCH-4.C3, SRC-15#p52, F-XCH-4.AC7]
 constrained_by: [A-XCH-1]
 design: [DLG-EXPORT-02.E2, UC-EXPORT-02]
-hash: 6d118c19f338
+hash: 9916624dec1d
 pins: [specification@0.20.9]
 refs: [A-XCH-1]
 ---
