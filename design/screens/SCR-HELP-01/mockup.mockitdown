@@ -21,6 +21,7 @@ ZStack(alignment: .topLeading) {
     Label("Fillet").bold()
     VBoxLayout(spacing: 10) {
       FormLayout { FormRow("Radius:") { LineEdit("2 mm").state(.focused) } }
+      Text("the largest that fits the 3 mm wall").foregroundStyle(.secondary).id("E4"); Callout(4)
       Spacer()
       HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
     }
@@ -32,14 +33,9 @@ ZStack(alignment: .topLeading) {
   At(x: 258, y: 736) {
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 8) {
-        HStack(spacing: 8) { Text("⚠ Fillet too large for this edge").bold().foregroundStyle(.red); PushButton("Show") }.id("E3").ref("F-APP-4.AC1"); Callout(3)
-      }
-      Separator()
-      HStack(spacing: 8) {
-        Text("Click an edge to round it · F").id("E1").ref("F-APP-4.AC1"); Callout(1)
-        Link("Why", destination: "#").id("E4"); Callout(4)
+        Text("Select the matching one too? · F").id("E1").ref("F-APP-4.AC1"); Callout(1)
+        HStack(spacing: 4) { PushButton("Yes"); PushButton("No"); PushButton("Always") }.id("E2"); Callout(2)
         Spacer()
-        PushButton("Select the matching one too?").id("E2"); Callout(2)
       }
     }
     .padding(8).frame(width: 902).background(.surface).border(.separator)

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.20.13 | 2026-12-21 | `REQ.APP` | As built (#64): hint bar and error coach |
 | 0.20.12 | 2026-12-21 | `REQ.SKT` | As built (#61): R-SKT-038 TC-1 and R-SKT-039 anchors, snapping and tests as run |
 | 0.20.11 | 2026-12-21 | `ARCH.1`, `ARCH.2`, `REQ.APP`, `REQ.LIB` | as built (#55): library file fields, C API of the library, test cases as run |
 | 0.20.10 | 2026-12-21 | `REQ.FEAT` | R-FEAT-019 TC-4 verifies C8 and names the tests of its refusal (#310) |

@@ -158,9 +158,9 @@ SCR-ELEC-06 | screens | active | 0.4.0 r1 | - | Wiring list
 SCR-ELEC-07 | screens | active | 0.4.0 r1 | - | Pin map
 SCR-ELEC-08 | screens | active | 0.4.0 r1 | - | Build sheet
 SCR-ELEC-09 | screens | active | 0.4.0 r1 | - | Electronics design check
-SCR-HELP-01 | screens | active | 0.4.0 r1 | - | Hint bar
+SCR-HELP-01 | screens | active | 0.16.10 r2 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
-SCR-HELP-03 | screens | active | 0.4.0 r1 | - | Error coach
+SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
 SCR-LIB-01 | screens | active | 0.16.8 r2 | - | Library rail
 SCR-LIB-02 | screens | active | 0.16.7 r2 | - | Insert and join panel

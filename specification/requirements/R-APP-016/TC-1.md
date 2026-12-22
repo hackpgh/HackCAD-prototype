@@ -4,8 +4,8 @@ title: No state without a hint
 verifies: [C1, C3]
 ---
 
-GoogleTest over the register of tools and workspaces.
+Qt Test over the register of tools and the workspaces (hints_test).
 
-**Given** every registered tool with its declared states, and every workspace.
-**When** the hint for each is requested.
-**Then** each gives one sentence of at most 90 characters, and each tool with a shortcut includes it in its first hint.
+**Given** every built tool of the register, started with nothing selected, and every workspace with no tool active, in a project with a part and in an empty one.
+**When** the hint bar is read for each.
+**Then** each gives one sentence of at most 90 characters (what follows " · " counts as part of it), and the hint of each tool with a shortcut includes it after " · ".

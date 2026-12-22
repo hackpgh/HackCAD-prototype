@@ -70,8 +70,8 @@ R-APP-012 | requirements | active | 0.2.0 r0 | REQ.APP | Build a problem report
 R-APP-013 | requirements | active | 0.8.6 r1 | REQ.APP | Send the report to GitHub
 R-APP-014 | requirements | active | 0.2.0 r0 | REQ.APP | Tester token and the report form
 R-APP-015 | requirements | active | 0.2.0 r0 | REQ.APP | Recent projects and starter templates
-R-APP-016 | requirements | active | 0.2.0 r0 | REQ.APP | Hint bar and first actions
-R-APP-017 | requirements | active | 0.2.0 r0 | REQ.APP | Error coach
+R-APP-016 | requirements | active | 0.20.13 r1 | REQ.APP | Hint bar and first actions
+R-APP-017 | requirements | active | 0.20.13 r1 | REQ.APP | Error coach
 R-APP-018 | requirements | active | 0.2.0 r0 | REQ.APP | Installers for each system
 R-APP-019 | requirements | active | 0.2.0 r0 | REQ.APP | Library and update packages are verified
 R-APP-020 | requirements | active | 0.2.0 r0 | REQ.APP | Works offline and sends nothing unasked

@@ -476,6 +476,7 @@ ZStack(alignment: .topLeading) {
     Label("Fillet").bold()
     VBoxLayout(spacing: 10) {
       FormLayout { FormRow("Radius:") { LineEdit("2 mm").state(.focused) } }
+      Text("the largest that fits the 3 mm wall").foregroundStyle(.secondary).id("E4"); Callout(4)
       Spacer()
       HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
     }
@@ -487,14 +488,9 @@ ZStack(alignment: .topLeading) {
   At(x: 258, y: 736) {
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 8) {
-        HStack(spacing: 8) { Text("⚠ Fillet too large for this edge").bold().foregroundStyle(.red); PushButton("Show") }.id("E3").ref("F-APP-4.AC1"); Callout(3)
-      }
-      Separator()
-      HStack(spacing: 8) {
-        Text("Click an edge to round it · F").id("E1").ref("F-APP-4.AC1"); Callout(1)
-        Link("Why", destination: "#").id("E4"); Callout(4)
+        Text("Select the matching one too? · F").id("E1").ref("F-APP-4.AC1"); Callout(1)
+        HStack(spacing: 4) { PushButton("Yes"); PushButton("No"); PushButton("Always") }.id("E2"); Callout(2)
         Spacer()
-        PushButton("Select the matching one too?").id("E2"); Callout(2)
       }
     }
     .padding(8).frame(width: 902).background(.surface).border(.separator)
@@ -504,11 +500,11 @@ ZStack(alignment: .topLeading) {
 
 **States.**
 
-- state no tool, nothing selected: → the first action for this workspace, such as "Click a plane or a face to start"
-- state learned: the tool was used three times → a short form, such as "Click an edge"
-- state known: the tool was used six times, or guided mode is off → no hint; E2 and E3 still show
-- state slow preview: → "Large model: the preview updates when you let go"
-- state illustrated hint: the tool has an animation or a note, such as an eccentric spacer → a small picture plays beside the sentence
+- state no tool, nothing selected: → the first action for this workspace, such as "Press S, then click a plane or a face to start a sketch" in an empty project, and "Click to select · Drag turns the view · Option + drag moves it · Shift + drag for a box" otherwise
+- state learned: the tool was used three times → a short form, such as "Click an edge" (R-TYPE-014; not built yet)
+- state known: guided mode is off → no hint, except where the mode needs one; E2 still shows (counting uses is R-TYPE-014, not built yet)
+- state slow preview: → "Large model: the preview updates when you let go" (not built yet)
+- state illustrated hint: the tool has an animation or a note, such as an eccentric spacer → a small picture plays beside the sentence (not built yet)
 
 **Elements.**
 
@@ -516,10 +512,10 @@ ZStack(alignment: .topLeading) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Hint sentence with its shortcut, such as "Click a face to sketch on it · S" | the active tool, its state and the selection | one sentence; bottom of the viewport, above the timeline |
-| Choice buttons inside the bar | the active tool | such as "Select the matching one too?" or "Show all · Show dimensions · Show none" in a sketch |
-| Coach line | the last failure | a warning triangle and the first sentence of SCR-HELP-03 with "Show" |
-| "Why" link | the recommendation being shown | opens the one-line reason |
+| Hint sentence with its shortcut, such as "Click a flat face or a plane to sketch on · Esc ends it · S" | the active tool, its state and the selection | one sentence of at most 90 characters in the hint row of SCR-SHELL-02, at the bottom of the viewport above the timeline; while a tool is active its shortcut follows " · " at the end |
+| Choice buttons inside the bar | the active tool | up to three small buttons right of the sentence, such as "Yes · No · Always" for "Select the matching one too?"; the tool hears which one is clicked; no tool offers choices yet |
+| Coach line | the last failure | not built: the coach opens as the card DLG-MODEL-01 (SCR-HELP-03), and the status bar says "1 step to check" |
+| Reason of a recommendation | the value that HackCAD recommends | one line under the value in the properties panel, such as "fits the M3 screw"; it goes when the member types a value of their own |
 
 </div>
 
@@ -527,7 +523,7 @@ ZStack(alignment: .topLeading) {
 
 - entry: always present in SCR-SHELL-02
 - the sentence changes as soon as the step it asks for is done
-- F1 opens the help topic of the active tool
+- F1 opens the help topic of the active tool (not built yet)
 
 ### SCR-HELP-02 Step card { #scr-help-02 }
 
@@ -658,10 +654,11 @@ ZStack(alignment: .topLeading) {
   .frame(height: 866)
   At(x: 270, y: 600) {
     VStack(alignment: .leading, spacing: 10) {
-      HStack(spacing: 8) { Text("⚠ Fillet too large for this edge").font(.headline).foregroundStyle(.red).id("E1").ref("F-APP-4.AC2"); Callout(1); Spacer(); Text("Fillet 1").foregroundStyle(.secondary); ToolButton("✕") }
+      HStack(spacing: 8) { Text("⚠ Fillet 1 could not be built").font(.headline).foregroundStyle(.red).id("E1").ref("F-APP-4.AC2"); Callout(1); Spacer(); ToolButton("✕") }
       HStack(spacing: 8) { Text("The edge is 3 mm long and the radius is 2 mm").id("E2"); Callout(2) }
-      HStack(spacing: 8) { PushButton("Try 1.5 mm", default: true).id("E3").ref("F-APP-4.AC3"); Callout(3); PushButton("Edit fillet").id("E4"); Callout(4) }
-      HStack(spacing: 8) { Link("Suppress", destination: "#").id("E5"); Callout(5); Link("Details", destination: "#").padding(.leading, 10).id("E6"); Callout(6) }
+      Text("2 more after it").foregroundStyle(.secondary)
+      HStack(spacing: 8) { PushButton("Try 1.5 mm", default: true).id("E3").ref("F-APP-4.AC3"); Callout(3); PushButton("Edit").id("E4"); Callout(4); PushButton("Suppress").id("E5"); Callout(5); PushButton("Undo last change") }
+      HStack(spacing: 8) { PushButton("Details").id("E6"); Callout(6) }
     }
     .padding(12).frame(width: 420).background(.surface).border(.red, width: 2).cornerRadius(4).shadow(radius: 6)
   }
@@ -670,8 +667,8 @@ ZStack(alignment: .topLeading) {
 
 **States.**
 
-- state no working value found: → E3 is replaced by the closest helpful action, such as "Use a chamfer"
-- state lost reference: an edge or face no longer exists → "Pick the edge again"; the closest match is highlighted
+- state no working value found: no size builds, or none was found in 0.9 s → E3 is hidden and the cause ends with what else helps, such as using a chamfer
+- state lost reference: an edge or face no longer exists → the card's missing item (DLG-MODEL-01.E7) with "Pick an edge" or "Pick another"; the closest match is highlighted
 - state several failures: → the first failed feature is shown with "2 more after it"; later ones are often solved by fixing it
 - state fixed: → the card closes and the timeline returns to normal
 
@@ -681,19 +678,19 @@ ZStack(alignment: .topLeading) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| What failed, such as "Fillet too large for this edge" | the failed feature | warning triangle and the feature's name |
-| Why, with the measured cause, such as "The edge is 3 mm long and the radius is 2 mm" | the failure's details | one sentence, no codes |
-| First fix button, such as "Try 1.5 mm" | a value checked to work | applies it at once |
-| Second fix button, such as "Edit fillet" | — | opens the feature's fields |
-| "Suppress" link | — | skips the feature and keeps it in the history |
-| "Details" link | the technical message | for a problem report; closed at first |
+| What failed, such as "Fillet 1 could not be built" | the failed feature | the title of the card DLG-MODEL-01 (its E1), with the feature's name |
+| Why, with the measured cause, such as "The edge is 3 mm long and the radius is 2 mm" | the failure's details | the cause of DLG-MODEL-01 (its E2): plain sentences, no codes; a failure the coach does not recognise gets a general explanation |
+| First fix button, such as "Try 1.5 mm" | the largest tidy value that builds, tried in the evaluator | the default button of the card; applies it at once as one step that Undo takes back |
+| Second fix button "Edit" | — | the card's Edit (DLG-MODEL-01.E4): opens the feature's fields, for a failed feature too |
+| "Suppress" button | — | the card's Suppress (DLG-MODEL-01.E5): skips the feature and keeps it in the history |
+| "Details" button | the technical message, such as "kernel_failure: BRep_API: command not done" | a toggle under the buttons; the text is hidden until it is pressed |
 
 </div>
 
 **Entry and exit.**
 
-- entry: a feature fails, or a click on a red feature in the timeline or tree
-- pointing at E3 previews its result
+- entry: the card DLG-MODEL-01 opens on a failed feature as its I1 says; the coach is read beside the window and fills the card when it arrives
+- E3's tooltip says the size is the largest that builds and that Undo takes it back (no preview yet)
 - closing the card leaves the feature red and the rest of the model usable
 
 ### SCR-HELP-04 Interactive tutorial { #scr-help-04 }

@@ -2,8 +2,8 @@
 id: R-APP-016
 title: Hint bar and first actions
 status: active
-version: 0.2.0
-rev: 0
+version: 0.20.13
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 16
@@ -11,8 +11,9 @@ source: [F-APP-4.AC1, F-APP-4.C1, F-APP-4.C3, F-APP-4.C4, SRC-16#p5, SRC-16#p10,
 constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-01, UXR-SHELL-006, UXR-SHELL-001.C2]
 requires: [R-TYPE-004]
-hash: a654cebc8c24
+hash: a2ba4eca03c9
 pins: [specification@0.12.6]
+refs: [A-HELP-1, A-UI-1]
 ---
 
 C1: A-HELP-1 MUST give exactly one hint for the active tool, its state and the selection: one sentence that names the next action, with its shortcut when it has one.
