@@ -4,6 +4,7 @@
  * (R-HIST-011, R-HIST-012).
  */
 #include "core/history/history.h"
+#include "core/history/stoppable.h"
 
 #include "core/eval/evaluator.h"
 #include "core/kernel/kernel.h"
@@ -122,15 +123,7 @@ json::Value read_apart(const Model &model, const json::Value &args, const std::f
         return {json::Object{{"part", {part_id}}, {"steps", {std::move(steps)}}}};
 
     std::atomic<bool> halt = false;
-    const eval::How how{.cache = eval::shared_cache(),
-                        .types = eval::registry(),
-                        .meshes = false,
-                        .last_good = nullptr,
-                        .stop = &halt,
-                        .finished = [&halt, &stop](const eval::Body &, const eval::StepReport &) { halt = stop && stop(); },
-                        .resolve = &naming::resolve,
-                        .renew = false,
-                        .steps = true};
+    const auto how = stoppable_how(halt, stop, true);
     if (stop && stop())
         return {};
     const auto results = eval::evaluate(eval::plan_of(all), how);

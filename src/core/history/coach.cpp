@@ -5,6 +5,7 @@
  * builds, found by trying it in the evaluator within a second.
  */
 #include "core/history/history.h"
+#include "core/history/stoppable.h"
 
 #include "core/eval/evaluator.h"
 #include "core/kernel/kernel.h"
@@ -68,16 +69,7 @@ std::optional<Reports> evaluate(const Model &model, const std::function<bool()> 
     std::atomic<bool> halt = stop && stop();
     if (halt)
         return std::nullopt;
-    const eval::How how{.cache = eval::shared_cache(),
-                        .types = eval::registry(),
-                        .meshes = false,
-                        .last_good = nullptr,
-                        .stop = &halt,
-                        .finished = [&halt, &stop](const eval::Body &, const eval::StepReport &) { halt = stop && stop(); },
-                        .resolve = &naming::resolve,
-                        .renew = false,
-                        .steps = false,
-                        .unkept = unkept};
+    const auto how = stoppable_how(halt, stop, false, unkept);
     const auto results = eval::evaluate(eval::plan_of(model), how);
     if (!results || halt)
         return std::nullopt;
