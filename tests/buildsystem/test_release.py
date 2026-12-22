@@ -88,8 +88,8 @@ class Workflow(unittest.TestCase):
         self.assertEqual(re.findall(r"preset: ([\w-]+), runner: (\w+)", build),
                          [("mac-arm64", "macos"), ("linux-x64", "ubuntu"), ("win-x64", "windows")])
         steps = ['cmake --build --preset "$PRESET"', 'ctest --preset "$PRESET"',
-                 'python3 tools/package.py make "build/$PRESET" --out dist',
-                 'python3 tools/package.py check dist/HackCAD-"$VERSION"-* --version "$VERSION"',
+                 '"$PYTHON" tools/package.py make "build/$PRESET" --out dist',
+                 '"$PYTHON" tools/package.py check dist/HackCAD-"$VERSION"-* --version "$VERSION"',
                  "name: package-${{ matrix.preset }}"]
         places = [build.index(step) for step in steps]
         self.assertEqual(places, sorted(places), "build, test, make, check, keep: in this order")
@@ -109,11 +109,19 @@ class Workflow(unittest.TestCase):
         self.assertIn('gh release create "$GITHUB_REF_NAME"', publish)
         self.assertIn("dist/HackCAD-* dist/SHA256SUMS", publish)
 
+    def test_the_build_job_names_its_interpreter_once_for_each_runner(self):
+        build = job(self.text, "build")
+        self.assertIn("PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}", build)
+        self.assertNotRegex(build, r"(?m)^\s*(?:run:\s*)?python3? ")  # as configure/action.yml: python on Windows
+        self.assertIn('"$PYTHON" tools/package.py make', build)
+        self.assertIn('"$PYTHON" tools/package.py check', build)
+
     def test_only_the_publishing_job_may_write(self):
         found = re.findall(r"(?m)^( *)permissions:\n((?:\1  [\w-]+: \w+\n)+)", self.text)
         self.assertEqual([(len(indent), body.split()) for indent, body in found],
-                         [(0, ["contents:", "read"]), (4, ["contents:", "write"])])
+                         [(0, ["contents:", "read"]), (4, ["actions:", "read", "contents:", "write"])])
         self.assertIn("contents: write", job(self.text, "publish"))
+        self.assertIn("actions: read", job(self.text, "publish"))  # gh run download
         self.assertEqual(self.text.count("actions/checkout@"), self.text.count("persist-credentials: false"))
 
 

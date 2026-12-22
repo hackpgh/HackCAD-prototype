@@ -48,6 +48,8 @@ jobs:
     env:
       PRESET: ${{ matrix.preset }}
       VERSION: ${{ needs.version.outputs.version }}
+      # One interpreter name per runner, as .github/actions/configure does: the Windows runner has `python`, not python3.
+      PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
       HACKCAD_REQUIRE_GRAPHICS: ${{ matrix.preset != 'mac-arm64' && '1' || '0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,10 +70,10 @@ jobs:
           fi
           ${display[@]+"${display[@]}"} ctest --preset "$PRESET" --output-junit junit.xml --output-log "$PWD/build/$PRESET/ctest.log"
       - name: Make the package
-        run: python3 tools/package.py make "build/$PRESET" --out dist
+        run: '"$PYTHON" tools/package.py make "build/$PRESET" --out dist'
       # --version answers before any window opens, so no screen is needed.
       - name: Check the package unpacked, with the app started outside the build folder
-        run: python3 tools/package.py check dist/HackCAD-"$VERSION"-* --version "$VERSION"
+        run: '"$PYTHON" tools/package.py check dist/HackCAD-"$VERSION"-* --version "$VERSION"'
       - name: Keep the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -93,7 +95,9 @@ jobs:
   publish:
     needs: [version, build]
     runs-on: ubuntu-26.04
+    # actions: read is for gh run download, which lists this run's artifacts.
     permissions:
+      actions: read
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
