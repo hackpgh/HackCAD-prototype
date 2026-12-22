@@ -96,7 +96,7 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "clearance, tolerance, gap, press fit, snug, socket, test fit"), 0,
      "tool-fit", NOTHING | FACE | ToolRegister::Body, FACE},
     {"print_features", QT_TRANSLATE_NOOP("ToolWords", "Snap fits, living hinges and springs, printed in place"),
-     QT_TRANSLATE_NOOP("ToolWords", "Add a snap fit, a hinge or a spring"),
+     QT_TRANSLATE_NOOP("ToolWords", "Add snaps, hinges or springs"),
      QT_TRANSLATE_NOOP("ToolWords", "snap fit, clip, hook, catch, living hinge, flexure, spring, print in place"), 0,
      "tool-print_features", NOTHING | FACE | ToolRegister::Body, FACE},
     {"edge_profile", QT_TRANSLATE_NOOP("ToolWords", "Run a profile along edges, as a lip, a groove or a router bit"),
