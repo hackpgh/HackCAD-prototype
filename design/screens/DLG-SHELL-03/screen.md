@@ -2,16 +2,16 @@
 id: DLG-SHELL-03
 title: Settings
 status: active
-version: 0.16.7
-rev: 6
+version: pending
+rev: 7
 maturity: draft
 area: SHELL
 serves: [F-APP-5, F-TYPE-4 (E3), F-VIEW-1 (E2 E7), F-APP-3 (E5)]
 satisfies: [F-APP-5.AC5, F-TYPE-4.AC3, F-VIEW-1.AC6, F-VIEW-1.AC16, F-VIEW-1.AC19]
 over: SCR-SHELL-02
 source: [SRC-42, SRC-41, SRC-16#p3, SRC-16#p10, SRC-16#p11, SRC-16#p35, SRC-15#p58, SRC-34]
-hash: b4cd2b1a7e43
-pins: [definition@0.11.2, design@0.16.15]
+hash: d4db9779949d
+pins: [definition@0.11.2]
 refs: [DLG-HELP-02, SCR-SHELL-06]
 ---
 
@@ -20,12 +20,13 @@ E2: Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings
 E3: Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | —
 E4: Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live
 E5: Page "Tester reports" | DLG-HELP-02 | —
-E6: Page "Network": "Check for updates" switch | the member's settings | off at first; a line says "HackCAD sends nothing unless you ask it to"
+E6: Page "Network": "Check for updates" switch | the member's settings | off at first; under it "When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and the kind of system"; a line says "HackCAD sends nothing unless you ask it to"
 E7: Checkbox "Bring a chosen step into view" on page "Navigation", under the table "Mouse and trackpad" | the member's setting | checked at first; below it the line "When you choose a step, the view moves to it without zooming in. Shift+F does it any time."; unchecked, choosing a step leaves the view where it is
 S1: state folder unreachable: → amber "Can't reach ‹folder›. Using this computer's copy until it's back"
 S2: state language incomplete: → "‹language› is ‹n› % translated; the rest shows in English"
 S3: state space folder unreachable, on page "Files": → amber "Can't reach ‹folder›. Using the built-in project types"
 S4: state faulty project type file, on page "Files": → amber "‹file› is not used. ‹reason›", one line for each file
+S5: state newer version found, on page "Network": → "HackCAD ‹version› is out" and a button "Open the release page", which opens the release page in the system's browser only when clicked
 I1: entry: the app menu ▸ Settings on macOS, File ▸ Settings elsewhere, or a setting found with command search
 I2: changes apply at once; there is no Save button
 A1: every page can be reached with the arrow keys from the page list; at 200 % the dialog scrolls rather than cutting anything off

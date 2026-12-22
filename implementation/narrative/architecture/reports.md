@@ -128,11 +128,29 @@ and sets `server_name` to `127.0.0.1` itself, so nothing is looked up; run with 
 prints its `PORT` line in 0.2 s (the old one never did). Starting one server per test class stays, and a failed start
 still fails the test with the message above. Not shown yet: a green run of the mac-arm64 job.
 
+## The update check, and nothing else on the network (R-APP-020)
+
+Only two parts of HackCAD may open a connection: the report sink above and the update check (`src/shell/update_check.h`, `.cpp`).
+The check is off until the member turns on "Check for updates" on page "Network" of the settings (DLG-SHELL-03.E6). Then, at the start,
+`UpdateCheck` sends one GET to GitHub's `repos/hackpgh/HackCAD-prototype/releases/latest`, with the headers `User-Agent:
+HackCAD/<version> (<system>)`, `Accept` and `Accept-Language`, and nothing else: no cookie, no identifier, no cache headers. A newer
+version is shown on the same page as "HackCAD ‹version› is out" with "Open the release page" (S5), which opens the page in the system's
+browser through `QDesktopServices` only when it is clicked, and only an `https` address. No usage data is collected anywhere.
+
+| Test | What it shows |
+|---|---|
+| `shell.update_check_test` | page Network; off, nothing is sent; on, one request with the version and the system only; an older or no answer shows nothing; the release page opens once, after the click (R-APP-020 TC-3) |
+| `build.network` (`tools/network_check.py symbols`) | no module but `github_sink` and `update_check` imports a socket, DNS or HTTP function (TC-1, with `nm`) |
+| ci.yml, step "The acceptance steps open no connection (Linux)" | the acceptance scripts under `strace`, with every `connect` that is not local counted: zero (TC-2, Linux on GitHub only) |
+
+A double-clicked `.hackcad` file reaches the app as an event on macOS and as the argument elsewhere (`src/shell/file_open.h`, `.cpp`,
+`shell.file_open_test`; R-APP-018 C4).
+
 ## Known limits
 
 - **Only macOS was run here.** The Windows store (Credential Manager) and the Linux store (libsecret through
   `dlopen`) are built and tested by CI only; whether Schannel trusts the test's own certificate is first seen there.
 - **The build number** is the CI run number (`GITHUB_RUN_NUMBER`); a local build says `unknown`.
 - **The graphics driver** is what Dawn reports for the adapter; where it reports nothing the line says `unknown`.
-- **No page "Network"** in the settings yet (DLG-SHELL-03.E6), though the DLG-HELP-02 mockup lists it.
+- **The update check** asks only at the start; a version found while the app runs is shown at the next start.
 

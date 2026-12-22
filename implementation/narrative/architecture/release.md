@@ -4,8 +4,8 @@ title: Release packages
 
 # Release packages
 
-How a version of HackCAD becomes three files that anyone can download, unpack and start. It realizes A-BLD-1 and
-implements R-APP-910 (decision ADR-5: early releases are unsigned zip and tar files with an install note).
+How a version of HackCAD becomes the files that anyone can download, unpack or install, and start. It realizes A-BLD-1 and
+implements R-APP-910 (decision ADR-5: early releases are unsigned zip and tar files with an install note) and, in part, R-APP-018 (installers, signing once certificates exist).
 
 The packaging is one Python tool, `tools/package.py`. The release workflow on GitHub runs the same commands that
 anyone can run on their own computer, so what GitHub does can be tried locally first.
@@ -69,7 +69,7 @@ flowchart TD
   end
   build -->|configure with the version, build, all tests,<br/>make, check| up["package-&lt;preset&gt; download"]
   up --> publish["publish<br/><small>only when all three passed</small>"]
-  publish --> release["GitHub release with the three files<br/>and SHA256SUMS, pre-release below 1.0.0"]
+  publish --> release["GitHub release with the three packages, two installers<br/>and SHA256SUMS, pre-release below 1.0.0"]
 ```
 
 | File | What it does |
@@ -94,6 +94,35 @@ flowchart TD
 
 The ordinary [automatic builds](ci.md) run on the tag's commit as well, as on every push.
 
+## Installers and signatures (R-APP-018)
+
+From the packages, `tools/package.py installer` makes `HackCAD-<version>-windows-x64-setup.exe` with Inno Setup and
+`hackcad_<version>_amd64.deb` (written by Python, without dpkg); `tools/pack/installers.py` holds both. macOS keeps its .zip: the app
+is dragged into Applications.
+
+- **No administrator on Windows (C2).** The installer puts HackCAD into the member's own programs folder; an administrator can choose
+  all users in its first dialog. The `.hackcad` type is registered in the member's or the computer's registry accordingly.
+- **`.hackcad` opens with a double-click (C4).** macOS: the document type `org.hackpgh.hackcad.project` in `Info.plist`; Windows: the
+  registry; Linux: the .deb's menu entry `org.hackpgh.HackCAD.desktop` and its file type `application/x-hackcad`.
+- **Projects, settings and recovery are kept (C6).** They are in the member's own folders, which no installer writes and no
+  uninstaller deletes; the .deb has no maintainer scripts, the Windows uninstaller removes only its own files.
+- **Checksums (C7).** `SHA256SUMS` names every file of the release.
+- **Signatures (C1)** need certificates that cost money and have not been bought. Each signing step runs only where its secrets are
+  set, and otherwise writes a notice in the log and goes on:
+
+| Secret | For |
+|---|---|
+| `MACOS_CERTIFICATE_P12` (base64), `MACOS_CERTIFICATE_PASSWORD`, `MACOS_SIGNING_IDENTITY` | Developer ID signature with the hardened runtime, instead of the ad-hoc one |
+| `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | notarising, stapling, then `stapler validate` and `spctl --assess` |
+| `WINDOWS_CERTIFICATE_PFX` (base64), `WINDOWS_CERTIFICATE_PASSWORD` | `signtool` on `HackCAD.exe`, the installer and its uninstaller, then `signtool verify` |
+
+- **winget.** The job `publish` writes the three manifests (`tools/package.py winget`) with the installer's SHA-256 and keeps them as the
+  artifact `winget`; a person submits them to winget's repository.
+
+`build.installers` (`tests/buildsystem/test_installers.py`) reads all of this back: the document type, the Inno Setup script (no
+administrator, the registry, nothing deleted), the .deb (members, control, files, owners, no scripts), the winget checksum, and that
+each signing step skips with a notice without its secrets.
+
 ## What has been proven
 
 On a Mac with Apple silicon, on 21 December 2026 (issue #57), with the build of the preset `mac-arm64`:
@@ -113,9 +142,16 @@ Not proven yet, because it needs GitHub or the other systems:
 - The workflow itself has not run: the tag filter on GitHub, `gh run download` of the three packages and `gh release create`. Its logic is
   tested by `build.release` (which tags start it, which are refused, the order of the steps, that `publish` waits for all builds).
 
+On the same Mac on 22 December 2026 (issue #138): `build.installers` passes; the macOS package with the `.hackcad` type still passes
+`build.package` with its ad-hoc signature. Not proven: compiling the Windows installer, installing the .deb with dpkg, and every signature,
+notarisation and the winget manifest against a real release; those run first on GitHub, and the signatures only once the secrets exist.
+
 ## Open points
 
 - On Windows the app is a console program, so a console window opens beside it.
+- Not built (R-APP-018): a universal macOS app (arm64 only), Windows and Linux for arm64, the AppImage and the Flatpak, and Help ▸ About
+  with the licences and the source address (C5; the licences are in the package's `licenses` folder).
+- The .deb names no `Depends`: it relies on the libraries every desktop has, as the .tar.gz does.
 - The LGPL source offer points to the libraries' own places (and vcpkg's port of each); the sources are not kept with the release.
 - The repository has no licence file of its own; `vcpkg.json` names MIT.
 
@@ -125,3 +161,4 @@ Not proven yet, because it needs GitHub or the other systems:
 |---|---|---|
 | 1 | 2026-12-21 | The page: packages, the release workflow, what has been proven (#57) |
 | 2 | 2026-12-22 | One interpreter name per runner in the job `build` and `actions: read` for `publish` (#321) |
+| 3 | 2026-12-22 | Installers (Windows setup.exe, .deb), `.hackcad` registered, signing and notarising when the secrets exist, checksums of every file (#138) |

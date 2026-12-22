@@ -89,6 +89,25 @@ and a part used twice is kept once (R-LIB-001 C6). `library::kept()` reads the c
 project file keeps these entries as they are (`kept_part()`, `take_library()`, `put_library()` in `src/core/files.cpp`), so a
 project opens with its parts when the library folder is gone (A-LIB-1 K2). No command calls `keep()` yet: placing a part comes with #56.
 
+## Signed library packages (R-APP-019)
+
+A library package is a zip with `package.json` (`name`, `version`) and part files (`*.json`) at its top level, followed by one line
+`HackCAD signature 1 <key> <signature>`: an ECDSA P-256 signature over SHA-256 of every byte before that line, in hex. The keys a space
+trusts are those built into the app (none yet: the release key is added when one is made, its private half kept only as a secret
+`LIBRARY_SIGNING_KEY` of whoever publishes packages) and the files `keys/<key>.key` of the space folder, which its admin adds. The
+signature is checked by the system's own cryptography (`src/shell/package_signature*.cpp`: Security on macOS, CNG on Windows,
+`libcrypto.so.3` through `dlopen` on Linux; repository `docs/dependencies.md`), never by code of ours.
+
+`install_package()` (`src/core/library/package.h`, `.cpp`) refuses, naming the reason and leaving what is installed as it was: an
+unsigned package ("not signed"), a changed one ("changed after it was signed"), an unknown key ("unknown signer", naming the key), a
+file that is not part data or a link ("A package holds only part files"), and a version older than the installed one unless the admin
+confirmed it. It writes the new files beside the library as `.<name>.new`, sets the old ones aside as `.<name>.old` and swaps them, so
+that `recover_packages()` at the next start finishes or undoes an installation that was cut short (C4). An installed package is the
+folder `library/<name>/` with `.package.json`; the library reads its parts as `<name>/<file>`.
+
+`tools/sign_package.py` makes keys, packs and signs a package with the `openssl` command, and makes the test packages of
+`tests/core/library/packages/` with throwaway keys.
+
 ## In the code
 
 | File | What it does |
@@ -97,6 +116,7 @@ project opens with its parts when the library folder is gone (A-LIB-1 K2). No co
 | `src/core/library/build.h`, `.cpp` | `build()`, `footprint()`, `values_of()`, `keep()`, `kept()` |
 | `src/core/library/search.h`, `.cpp` | `folded()`, `Search` |
 | `src/core/library/view.h`, `.cpp` | `to_json()` (`library` in hc_schema.json), `shown_size()`, `details_of()` (`library_details`) |
+| `src/core/library/package.h`, `.cpp` | `package_keys()`, `install_package()`, `recover_packages()`, `installed_version()` (R-APP-019) |
 | `src/core/hc_library.cpp` | `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details`, `hc_library_mesh` |
 | `src/shell/library_parts.h`, `.cpp` | `LibraryParts`: the library as the shell uses it, its search, settings and pictures |
 | `src/shell/library_rail.h`, `.cpp` | `LibraryRail`: SCR-LIB-01 E1 to E3, S1 to S3 |
@@ -117,6 +137,10 @@ project opens with its parts when the library folder is gone (A-LIB-1 K2). No co
 
 ## Known limits
 
+- **Packages cannot be installed from the app yet:** no screen of the design installs one, so `install_package()` is
+  reached only by its tests, and the app does not call `recover_packages()` at the start. The signature check on Windows and
+  Linux is built and run only by CI.
+
 - **Placing a part** (SCR-LIB-01 I3, I4, A-LIB-1 P2) and the Insert as choice come with #56; dragging a card does nothing yet.
 - **Not built:** the owner line (E6), Measure from my plate (E7), the filter chips (E8), the offline space library (S4), waiting for
   approval (S5), publishing (A-LIB-1 P5) and stock items (P6).
@@ -130,3 +154,4 @@ project opens with its parts when the library folder is gone (A-LIB-1 K2). No co
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-21 | The page: library parts, the starter set, search and the Library rail (#55) |
+| 2 | 2026-12-22 | Signed library packages: the format, the keys, the checks, all or nothing (#138) |

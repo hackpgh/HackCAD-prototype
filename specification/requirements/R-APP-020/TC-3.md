@@ -6,6 +6,6 @@ verifies: [C5]
 
 Qt Test with a fake browser handler.
 
-**Given** a library part with a datasheet link.
-**When** the part is inserted and selected, and then its link is clicked.
-**Then** the handler is called once, only after the click, with that address.
+**Given** the update check found a newer version, so that page "Network" of the settings shows "Open the release page" (DLG-SHELL-03.S5). No library part has a datasheet link: R-LIB-001 C3 keeps a part to the fields that describe it.
+**When** the page is shown, and then the button is clicked.
+**Then** the handler is not called on showing; it is called once, after the click, with the release page's https address.

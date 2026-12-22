@@ -936,6 +936,7 @@ VStack(alignment: .leading, spacing: 10) {
 - state language incomplete: → "‹language› is ‹n› % translated; the rest shows in English"
 - state space folder unreachable, on page "Files": → amber "Can't reach ‹folder›. Using the built-in project types"
 - state faulty project type file, on page "Files": → amber "‹file› is not used. ‹reason›", one line for each file
+- state newer version found, on page "Network": → "HackCAD ‹version› is out" and a button "Open the release page", which opens the release page in the system's browser only when clicked
 
 **Elements.**
 
@@ -948,7 +949,7 @@ VStack(alignment: .leading, spacing: 10) {
 | Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | — |
 | Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live |
 | Page "Tester reports" | DLG-HELP-02 | — |
-| Page "Network": "Check for updates" switch | the member's settings | off at first; a line says "HackCAD sends nothing unless you ask it to" |
+| Page "Network": "Check for updates" switch | the member's settings | off at first; under it "When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and the kind of system"; a line says "HackCAD sends nothing unless you ask it to" |
 | Checkbox "Bring a chosen step into view" on page "Navigation", under the table "Mouse and trackpad" | the member's setting | checked at first; below it the line "When you choose a step, the view moves to it without zooming in. Shift+F does it any time."; unchecked, choosing a step leaves the view where it is |
 
 </div>

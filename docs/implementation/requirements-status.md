@@ -4,13 +4,15 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (61)
+## Partly implemented (63)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-017 | Error coach | 0.20.13 | 0.20.13 | 2026-12-22 | #64 |
+| R-APP-018 | Installers for each system | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
+| R-APP-019 | Library and update packages are verified | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-21 | #307 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
@@ -70,14 +72,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (213)
+## Not started (208)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-015 | Recent projects and starter templates | — | 0.2.0 |  |  |
-| R-APP-018 | Installers for each system | — | 0.2.0 |  |  |
-| R-APP-019 | Library and update packages are verified | — | 0.2.0 |  |  |
-| R-APP-020 | Works offline and sends nothing unasked | — | 0.2.0 |  |  |
 | R-APP-021 | Tutorial engine | — | 0.2.0 |  |  |
 | R-APP-022 | A 10-minute tutorial for each project type | — | 0.2.0 |  |  |
 | R-APP-023 | Hints for eccentric spacers and belt tension | — | 0.2.0 |  |  |
@@ -199,8 +198,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
-| R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
-| R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
 | R-LIB-004 | Insert a part as Reference, Part or Footprint | — | 0.2.0 |  |  |
 | R-LIB-005 | Snap a dragged part into place and propose how it joins | — | 0.2.0 |  |  |
 | R-LIB-006 | Cut a part's footprint into its host | — | 0.2.0 |  |  |
@@ -288,7 +285,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-005 | 3MF plates and opening the slicer | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (127)
+## Implemented (130)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -305,6 +302,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-013 | Send the report to GitHub | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
 | R-APP-016 | Hint bar and first actions | 0.20.18 | 0.20.18 | 2026-12-22 | #64 |
+| R-APP-020 | Works offline and sends nothing unasked | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-029 | A Name field in Properties | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
@@ -334,6 +332,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-030 | Join two bodies with snap fits | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
 | R-FEAT-031 | Join two bodies with a living hinge | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
 | R-FEAT-032 | Print a zigzag spring in place | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
+| R-FEAT-033 | Close an opening with a light diffuser | 0.2.0 | 0.2.0 | 2026-12-22 | #137 |
+| R-FEAT-034 | Add a lip and groove to halves that are already split | 0.2.0 | 0.2.0 | 2026-12-22 | #137 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |

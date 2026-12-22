@@ -74,7 +74,7 @@ R-APP-016 | requirements | active | 0.20.18 r2 | REQ.APP | Hint bar and first ac
 R-APP-017 | requirements | active | 0.20.13 r1 | REQ.APP | Error coach
 R-APP-018 | requirements | active | 0.2.0 r0 | REQ.APP | Installers for each system
 R-APP-019 | requirements | active | 0.2.0 r0 | REQ.APP | Library and update packages are verified
-R-APP-020 | requirements | active | 0.2.0 r0 | REQ.APP | Works offline and sends nothing unasked
+R-APP-020 | requirements | active | pending r1 | REQ.APP | Works offline and sends nothing unasked
 R-APP-021 | requirements | active | 0.2.0 r0 | REQ.APP | Tutorial engine
 R-APP-022 | requirements | active | 0.2.0 r0 | REQ.APP | A 10-minute tutorial for each project type
 R-APP-023 | requirements | active | 0.2.0 r0 | REQ.APP | Hints for eccentric spacers and belt tension

@@ -2,16 +2,17 @@
 id: R-APP-020
 title: Works offline and sends nothing unasked
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 20
 source: [F-APP-5.AC2, F-APP-5.C2, SRC-15#p57]
 constrained_by: [A-UI-1, A-RPT-1]
 design: [DLG-SHELL-03.E6]
-hash: d2a3891e89c5
+hash: 3ed760e15409
 pins: [specification@0.12.6]
+refs: [A-RPT-1, A-UI-1]
 ---
 
 C1: A-UI-1 MUST make network requests only through the report sink of A-RPT-1 and the update check; no other component may open a connection.
