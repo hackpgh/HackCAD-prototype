@@ -1228,12 +1228,12 @@ entries:
   - seq: 137
     issue: 137
     action: implement
-    state: in-progress
+    state: done
     run: vibe-20261214-013149
     queued: 2026-12-14T06:16:37Z
     queued-by: agent:claude
     started: 2026-12-22T16:26:32Z
-    finished:
+    finished: 2026-12-22T18:29:11Z
   - seq: 138
     issue: 138
     action: implement
