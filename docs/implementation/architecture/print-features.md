@@ -42,6 +42,12 @@ arm cannot be long enough for the overlap, the catch half fails with the overlap
 `preview.cpp` shows the other half's message for a step on two bodies. A living hinge and a spring join the second body into the
 first, as a combine does, so the result prints in one piece.
 
+A spring is shown released or compressed, as the step's `shown` value says (released by default): compressed, the moving body is moved by
+the travel in the direction pressed (`-z`, down, by default; `direction_of()` reads the text), and the bars and the room they need are
+measured on that. A spring without room for its turns and travel fails with the missing length ("The spring needs … mm more room for this
+travel."), and a hinge strip under the nozzle or a gap too small to fold fails as well; in the window each is a red ghost with that reason,
+and nothing is added (R-FEAT-031 C6, R-FEAT-032 C6 and C7).
+
 | File in `src/core/` | What it does |
 |---|---|
 | `features/flex_commands.cpp` | The module `flex`: `add_`/`edit_snap_fit`, `add_`/`edit_living_hinge`, `add_`/`edit_spring` through the shared step commands, refusing a wrong direction or shown value and a spring without travel; the view `print_feature_sizes` |

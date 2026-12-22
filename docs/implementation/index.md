@@ -17,18 +17,29 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Shell and draft](architecture/shells.md)
 - [Split and two-part enclosure](architecture/splits.md)
 - [Fits and sockets](architecture/fits.md)
+- [Snap fits, living hinges and springs](architecture/print-features.md)
+- [Printers and the bed check](architecture/printers.md)
+- [Library parts and the Library rail](architecture/library.md)
+- [Export](architecture/export.md)
+- [Import and references](architecture/import.md)
 - [Edge profile](architecture/edge-profiles.md)
 - [Conditions on features](architecture/conditions.md)
 - [The history of a part](architecture/history.md)
+- [The hint bar and the error coach](architecture/hints-and-coach.md)
+- [Drawing sheets](architecture/drawings.md)
+- [Files for the laser cutter](architecture/cutting.md)
+- [The project netlist and the circuit file](architecture/electronics.md)
 - [Names of faces and edges](architecture/naming.md)
 - [Parameters and formulas](architecture/parameters.md)
 - [Sketch solver](architecture/sketch-solver.md)
 - [Sketches on planes and faces](architecture/sketches.md)
+- [The Sketches panel and copies of a sketch](architecture/sketch-copies.md)
 - [Drawing in a sketch](architecture/sketch-drawing.md)
 - [Changing a sketch](architecture/sketch-editing.md)
 - [Rules of a sketch](architecture/sketch-rules.md)
 - [Dimensions of a sketch](architecture/dimensions.md)
 - [Corners of a shape](architecture/corners.md)
+- [A polygon after it is drawn](architecture/polygons.md)
 - [Projected edges](architecture/projected-edges.md)
 - [Measure](architecture/measure.md)
 - [Window and projects](architecture/window.md)
@@ -38,6 +49,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Screens and mockups](architecture/screens.md)
 - [Tutorial steps as tests](architecture/acceptance.md)
 - [Automatic builds](architecture/ci.md)
+- [Release packages](architecture/release.md)
 - [Smoke builds for iPadOS and WebAssembly](architecture/smoke-builds.md)
 
 ## Build and run
@@ -91,3 +103,4 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   and a docs worktree beside the clone). Nothing needed correcting.
 - Followed again on 19 December 2026 in a new clone of `main` at `8929c43d`, in a temporary folder (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named the missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says. With `VCPKG_ROOT`, Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 4 s, `cmake --build --preset mac-arm64` ran 779 steps in 76 s (the libraries came from vcpkg's cache), and `ctest --preset mac-arm64` ran 821 tests in 681 s: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). Nothing needed correcting.
 - Followed again on 21 December 2026 in a new clone of `main` at `f5501343`, in a temporary folder (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named the missing libraries (that `build` folder has to be deleted before the next try, as the message says; a preset run in it fails with "CMAKE_C_COMPILER not set"); with `VCPKG_ROOT`, Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`, in a clean folder: `cmake --preset mac-arm64` took 9 s, `cmake --build --preset mac-arm64` ran 938 steps in 99 s, and `python3 tools/run_tests.py --preset mac-arm64` ran 1004 tests: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). The tool chose one job at a time because the computer was busy with other work, so the run took 981 s. Nothing else needed correcting.
+- Followed again on 22 December 2026 in a new clone of `main` at `c9261c1b`, in a temporary folder (removed afterwards, with the package), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named the missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says (with "CMAKE_C_COMPILER not set" after it, since the clone's `build` folder is then half made; delete it before the next try). With `VCPKG_ROOT`, Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`, in a clean clone: `cmake --preset mac-arm64` took 10 s, `cmake --build --preset mac-arm64` ran 1041 steps in 2 min 49 s (the libraries came from vcpkg's cache), and `python3 tools/run_tests.py --preset mac-arm64` ran 1106 tests in 22 minutes: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). `python3 tools/package.py make build/mac-arm64` wrote `HackCAD-0.1.0-macos-arm64.zip` (37.1 MB, 108.9 MB unpacked), and `check` on it passed: the app started from the unpacked copy and loaded 626 libraries, none from outside the package and the system. Nothing needed correcting.

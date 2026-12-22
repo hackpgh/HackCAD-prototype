@@ -4,29 +4,19 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (6)
-
-| Requirement | Title | Implemented | Specification | Date | Issue |
-|---|---|---|---|---|---|
-| R-APP-016 | Hint bar and first actions | 0.2.0 | 0.20.13 | 2026-12-21 | #64 |
-| R-APP-017 | Error coach | 0.2.0 | 0.20.13 | 2026-12-21 | #64 |
-| R-XCH-010 | Write DXF files | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
-| R-XCH-011 | Write SVG files | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
-| R-XCH-012 | Check outlines and allow for the cut | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
-| R-XCH-013 | HackPGH laser profile | 0.2.0 | 0.20.15 | 2026-12-22 | #71 |
-
-## Partly implemented (58)
+## Partly implemented (61)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
+| R-APP-017 | Error coach | 0.20.13 | 0.20.13 | 2026-12-22 | #64 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-21 | #307 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
-| R-APP-910 | Early releases are unsigned builds with an install note | 0.2.0 | 0.2.0 | 2026-12-21 | #57 |
-| R-DRW-001 | Sheets, projection and scale | 0.20.14 | 0.20.14 | 2026-12-22 | #67 |
+| R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
+| R-DRW-001 | Sheets, projection and scale | 0.20.18 | 0.20.18 | 2026-12-22 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
-| R-DRW-003 | Title block and sheets that follow the model | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
+| R-DRW-003 | Title block and sheets that follow the model | 0.20.18 | 0.20.18 | 2026-12-22 | #67 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -77,8 +67,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
+| R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
+| R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (216)
+## Not started (213)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -207,9 +199,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
-| R-FEAT-030 | Join two bodies with snap fits | — | 0.2.0 |  |  |
-| R-FEAT-031 | Join two bodies with a living hinge | — | 0.2.0 |  |  |
-| R-FEAT-032 | Print a zigzag spring in place | — | 0.2.0 |  |  |
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
 | R-LIB-004 | Insert a part as Reference, Part or Footprint | — | 0.2.0 |  |  |
@@ -299,7 +288,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-005 | 3MF plates and opening the slicer | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (121)
+## Implemented (127)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -315,6 +304,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
 | R-APP-013 | Send the report to GitHub | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
+| R-APP-016 | Hint bar and first actions | 0.20.18 | 0.20.18 | 2026-12-22 | #64 |
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-029 | A Name field in Properties | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
@@ -327,8 +317,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-909 | Speed is measured on every change | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
-| R-ELEC-001 | Project netlist | 0.2.0 | 0.2.0 | 2026-12-22 | #115 |
-| R-ELEC-002 | Circuit export for HackBench | 0.2.0 | 0.2.0 | 2026-12-22 | #115 |
+| R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
+| R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
@@ -341,6 +331,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-024 | Cut a socket shaped like the part it holds | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
+| R-FEAT-030 | Join two bodies with snap fits | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
+| R-FEAT-031 | Join two bodies with a living hinge | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
+| R-FEAT-032 | Print a zigzag spring in place | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
@@ -351,8 +344,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-016 | Show the finished part while its sketch is edited | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
 | R-HIST-017 | Rebuild on release when a part is heavy | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
-| R-LIB-001 | Store library parts as data only | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
-| R-LIB-002 | Find parts in the Library rail | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
+| R-LIB-001 | Store library parts as data only | 0.20.18 | 0.20.18 | 2026-12-22 | #55 |
+| R-LIB-002 | Find parts in the Library rail | 0.20.18 | 0.20.18 | 2026-12-22 | #55 |
 | R-LIB-003 | Ship a starter set for 3D printing | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
@@ -424,3 +417,5 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
 | R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |
+| R-XCH-011 | Write SVG files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
+| R-XCH-012 | Check outlines and allow for the cut | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |

@@ -74,7 +74,7 @@ flowchart TD
 
 | File | What it does |
 |---|---|
-| `.github/workflows/release.yml` | The jobs `version`, `build` and `publish` |
+| `.github/workflows/release.yml` | The jobs `version`, `build` and `publish` (the interpreter of `build` and the permissions of `publish`: #321) |
 | `tools/package.py`, `tools/pack/` | The tool: `common.py` (inputs, names, archives), `macos.py`, `linux.py`, `windows.py` (the layout of each system), `licences.py`, `check.py` |
 | `cmake/HackCADPackage.cmake` | Writes `package_inputs.json` |
 | `tests/buildsystem/test_release.py` | `build.release`: the tag filter, the order of the steps, the names, the checks of a package's contents and the licences, on any system |
@@ -87,6 +87,10 @@ flowchart TD
 - **Pre-release below 1.0.0** (C2): `publish` collects the three packages, counts them, writes `SHA256SUMS` and creates the release
   with `gh release create --verify-tag`, marked as pre-release while the major version is 0.
 - Only `publish` may write to the repository; the other jobs only read.
+- **One interpreter name per runner** (#321). The Windows runner has `python` and no `python3`, so the job `build` sets `PYTHON` once
+  (`python` on Windows, `python3` elsewhere, as `.github/actions/configure` does) and runs `"$PYTHON" tools/package.py make` and `check`;
+  the jobs on Ubuntu, `version` and `publish`, say `python3`. `build.release` fails on a `build` job that names an interpreter in a step.
+- **`actions: read` for `publish`** (#321): `gh run download` lists the artifacts of the run, which needs it besides `contents: write`.
 
 The ordinary [automatic builds](ci.md) run on the tag's commit as well, as on every push.
 
@@ -120,3 +124,4 @@ Not proven yet, because it needs GitHub or the other systems:
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-21 | The page: packages, the release workflow, what has been proven (#57) |
+| 2 | 2026-12-22 | One interpreter name per runner in the job `build` and `actions: read` for `publish` (#321) |

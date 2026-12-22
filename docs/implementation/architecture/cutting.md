@@ -102,7 +102,7 @@ computer for each project (`Settings::lastCutting()`); a project without any get
 | `src/core/cutting/layout.h`, `.cpp` | `check()` and `lay_out()`: what the file will have, at 0,0; `decimal()` |
 | `src/core/cutting/profile.h`, `.cpp` | Profiles from `data/cutting` and the space folder |
 | `src/core/cutting/writers.h`, `dxf.cpp`, `svg.cpp` | `dxf_text()`, `svg_text()` |
-| `src/core/hc_cutting.cpp` | `hc_load_cut_profiles`, `hc_take_cutting`, `hc_check_cutting`, `hc_close_cutting_gaps`, `hc_write_cutting`, `hc_free_cutting` |
+| `src/core/hc_cutting.cpp` | `hc_load_cut_profiles`, `hc_cut_profiles_text`, `hc_free_cut_profiles`, `hc_take_cutting`, `hc_check_cutting`, `hc_close_cutting_gaps`, `hc_write_cutting`, `hc_free_cutting` |
 | `src/shell/cutting_job.h`, `.cpp` | The C functions for the window |
 | `src/shell/cutting_dialog.h`, `.cpp` | `CuttingDialog`, DLG-EXPORT-02; `CuttingDialog::Work` holds the file and question dialogs so that tests put in their own |
 | `src/shell/cutting_preview.h`, `.cpp` | `CuttingPreview`, E4 |

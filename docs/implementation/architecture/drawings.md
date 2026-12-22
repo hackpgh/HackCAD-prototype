@@ -52,6 +52,8 @@ question cancels an older one. A view of a part that fails or was deleted keeps 
   project type (Letter and third angle in inches, A4 and first angle in mm, the flat-part views for woodworking), and a preview from
   `sheet_plan` that is read again on each change. Nothing to draw and a part too big for the sheet are its two other states; Use
   Tabloid (or A3) chooses the larger sheet.
+  The template (E4) is one of Plain, Shop drawing, Woodworking plan and Casting, in a grid of two by two; the choice is kept with the sheet, and
+  the scale the preview picked is shown above it (R-DRW-001 C9).
 - **Responsiveness.** Both the page and the dialog read on a background job (`Job`, as the viewport's rebuild does); the window keeps
   answering while a large part is projected, and a newer change cancels the older reading.
 
