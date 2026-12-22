@@ -199,6 +199,20 @@
     },
     "not_in_mockup": []
   },
+  "SCR-LIB-01": {
+    "title": "Library rail",
+    "clauses": {
+      "E1": "Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first.",
+      "E2": "Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; \"All shelves\" at the end.",
+      "E3": "Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details.",
+      "E4": "Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, \"Dimensions from …\" naming the source as plain text, and \"Back to the parts\" | —",
+      "E5": "Check note | under the source | \"Check against the maker's datasheet before you cut.\"",
+      "E6": "Owner line | on shared parts | \"Shared by Ana\", with Suggest change.",
+      "E7": "Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.",
+      "E8": "My library / Space / Built-in | filter chips | all on by default."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-01": {
     "title": "Model workspace",
     "clauses": {

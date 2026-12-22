@@ -7,7 +7,7 @@
 
 #include <QApplication>
 #include <QFont>
-#include <QListWidget>
+#include <QTreeWidget>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -30,9 +30,9 @@ struct AppWindow {
     // The names of the shelves of the library.
     QStringList shelves() const {
         QStringList names;
-        const auto *list = find<QListWidget>(u"SCR-SHELL-02.E6"_s);
-        for (int i = 0; i < list->count(); ++i)
-            names << list->item(i)->text();
+        const auto *tree = find<QTreeWidget>(u"SCR-LIB-01.E2"_s);
+        for (int i = 0; i < tree->topLevelItemCount(); ++i)
+            names << tree->topLevelItem(i)->text(0);
         return names;
     }
 };

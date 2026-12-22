@@ -4323,6 +4323,71 @@
         "date": { "description": "YYYY-MM-DD.", "type": "string", "minLength": 10 }
       }
     },
+    "library": {
+      "description": "What hc_load_library() gives (R-LIB-001, R-LIB-002): the built-in parts, then those of the space and the member's own, and the files that were refused with the reason.",
+      "type": "object",
+      "required": ["parts", "problems"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "version", "shelf", "origin", "file", "source", "sourceStated", "standard", "tags", "sizes", "shownSize", "bought"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "$ref": "#/$defs/name" },
+              "version": { "type": "string" },
+              "shelf": { "description": "The ID of its shelf, as in the catalogue.", "type": "string" },
+              "origin": { "description": "Where it comes from (M-LIB-1 F4).", "enum": ["builtIn", "space", "member", "project"] },
+              "file": { "description": "Its file, without the folder; `built-in` for a built-in one.", "type": "string" },
+              "source": { "description": "Where its dimensions come from, or `Source not stated` (R-LIB-001 C5).", "type": "string", "minLength": 1 },
+              "sourceStated": { "type": "boolean" },
+              "standard": { "description": "Such as `ISO 4762`; empty when it follows none.", "type": "string" },
+              "tags": { "type": "array", "items": { "type": "string" } },
+              "sizes": { "description": "The names of its sizes, in the order of its table.", "type": "array", "items": { "type": "string" } },
+              "shownSize": { "description": "The size that its picture shows and its details open with; empty when it has no sizes.", "type": "string" },
+              "bought": { "description": "Whether one buys it: its details remind people to check the maker's datasheet (UXR-LIB-001 C2).", "type": "boolean" }
+            }
+          }
+        },
+        "problems": {
+          "description": "The files that were refused, with the fault (R-LIB-001 C2 to C4).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "additionalProperties": false,
+            "properties": { "file": { "$ref": "#/$defs/name" }, "reason": { "$ref": "#/$defs/name" } }
+          }
+        }
+      }
+    },
+    "library_details": {
+      "description": "What hc_library_details() gives: the settings of a part in one size that people see, with their values.",
+      "type": "object",
+      "required": ["part", "size", "settings"],
+      "additionalProperties": false,
+      "properties": {
+        "part": { "type": "string", "minLength": 1 },
+        "size": { "description": "Empty for the part as its settings are.", "type": "string" },
+        "settings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "kind", "value", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["length", "angle", "number", "yes_no"] },
+              "value": { "description": "Millimetres, degrees, the number, or 1 for yes and 0 for no.", "type": "number" },
+              "text": { "description": "The value as a formula would take it, such as `5.5 mm`.", "type": "string" }
+            }
+          }
+        }
+      }
+    },
     "printers": {
       "description": "What hc_load_printers() gives (R-PRT-001, R-PRT-002): the built-in printer profiles, changed and extended by those of the space and then by the member's own, and the files that were ignored.",
       "type": "object",

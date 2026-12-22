@@ -9,7 +9,6 @@
 #include <QAction>
 #include <QGuiApplication>
 #include <QLabel>
-#include <QListWidget>
 #include <QMenu>
 #include <QScreen>
 #include <QTabBar>
@@ -352,8 +351,7 @@ void WorkspacesTest::theTypeIsShown() {
     App app;
     const auto chip = [&] { return app.find<QToolButton>(u"SCR-SHELL-02.E2"_s); };
     QCOMPARE(chip()->text(), u"3D print ▾"_s);
-    auto *library = app.find<QListWidget>(u"SCR-SHELL-02.E6"_s);
-    QVERIFY(library->count() > 0);
+    QCOMPARE(app.find<QTreeWidget>(u"SCR-LIB-01.E2"_s)->topLevelItem(0)->text(0), u"Printer profiles"_s);
     QVERIFY(app.project.create(u"woodworking"_s));
     QCOMPARE(chip()->text(), u"Woodworking ▾"_s);
     QVERIFY(!app.tabs().contains(u"Print"_s));

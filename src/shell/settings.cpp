@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QStandardPaths>
 
 #include <algorithm>
 #include <filesystem>
@@ -294,6 +295,11 @@ void Settings::setSpaceFolder(const QString &folder) {
     m_spaceFolder = folder;
     write(SPACE_FOLDER, folder);
     emit spaceFolderChanged();
+}
+
+QString Settings::memberFolder() const {
+    const auto &folder = m_profile.folder();
+    return !folder.isEmpty() ? folder : QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
 }
 
 bool Settings::setReportRepository(const QString &repository) {

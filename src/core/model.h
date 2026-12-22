@@ -109,6 +109,8 @@ struct Model {
     std::shared_ptr<const Source> machine = {}; ///< The machine that parts of a machining project are made on (R-FEAT-023 C6); null for none.
     /** The shapes that came from files, as text, by their SHA-256 (R-XCH-006 C4). A feature `import` names the one it needs. */
     std::map<std::string, std::shared_ptr<const std::string>, std::less<>> geometry = {};
+    /** The copies of the library parts that it uses, as their files were, by ID (R-LIB-001 C6): `library/<ID>.json` in the file. */
+    std::map<std::string, std::shared_ptr<const std::string>, std::less<>> library = {};
 };
 
 /** A part, a feature, a parameter or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */

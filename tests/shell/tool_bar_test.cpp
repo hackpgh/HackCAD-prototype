@@ -132,7 +132,7 @@ void ToolBarTest::theSwitcher() {
     QCOMPARE(app.window.frame().toolSet(), u"electronics"_s);
     QCOMPARE((app.shown() + app.more()).size(), 5);
     QVERIFY(app.shown().contains(u"Board"_s));
-    QCOMPARE(app.shelves().size(), 3);
+    QCOMPARE(app.shelves().size(), 4); // and All shelves
     QVERIFY(app.shelves() != shelves);
     QCOMPARE(app.window.frame().workspace(), WorkspaceFrame::Model);
     QStringList inserted;

@@ -22,3 +22,7 @@ hackcad_embed(profiles.inc "${PROJECT_SOURCE_DIR}/data/catalogue.json" "${PROJEC
     "${PROJECT_SOURCE_DIR}/data/profiles/electronics.json" "${PROJECT_SOURCE_DIR}/data/profiles/machining.json"
     "${PROJECT_SOURCE_DIR}/data/common_tools.json")
 hackcad_embed(printers.inc "${PROJECT_SOURCE_DIR}/data/printers/prusa-mk4.json" "${PROJECT_SOURCE_DIR}/data/printers/bambu-p1s-ams.json")
+# The built-in library (R-LIB-001, R-LIB-003): every part file, in the order of their names. tests/core/library makes them.
+file(GLOB HACKCAD_LIBRARY_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/library/*.json")
+list(SORT HACKCAD_LIBRARY_FILES)
+hackcad_embed(library.inc ${HACKCAD_LIBRARY_FILES})

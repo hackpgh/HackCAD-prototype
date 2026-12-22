@@ -159,6 +159,8 @@ public:
     const QString &spaceFolder() const { return m_spaceFolder; }
     /** Chooses the shared folder; empty for none. */
     void setSpaceFolder(const QString &folder);
+    /** The member's own folder: that of the profile, or the app's on this computer while there is none. */
+    QString memberFolder() const;
 
     /** The last ten projects, the newest first. */
     const QList<Recent> &recent() const { return m_recent; }

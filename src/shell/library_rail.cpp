@@ -1,26 +1,313 @@
 #include "library_rail.h"
 
+#include "interface_scale.h"
+#include "library_details.h"
 #include "project.h"
 #include "project_types.h"
 #include "screen_part.h"
+#include "settings.h"
 
-#include <QList>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPixmap>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QSignalBlocker>
+#include <QStackedWidget>
+#include <QTreeWidget>
+#include <QVBoxLayout>
 
-LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, QWidget *parent)
-    : QListWidget(parent), m_project(project), m_types(types) {
+#include <memory>
+#include <utility>
+
+namespace {
+
+/** The shelf of a row of the tree: a shelf's ID, or ALL. */
+constexpr int SHELF = Qt::UserRole;
+/** The part of a card, and the key of its picture. */
+constexpr int PART = Qt::UserRole, KEY = Qt::UserRole + 1;
+const QString ALL = QStringLiteral("*");
+
+/** The colour of the parts in their pictures: a light steel, in both themes. */
+const QColor STEEL(182, 190, 198);
+
+/** A button for something that comes later: there, disabled, and saying so. */
+QPushButton *laterButton(const QString &text) {
+    auto *button = new QPushButton(text);
+    button->setEnabled(false);
+    button->setToolTip(LibraryRail::tr("Comes in a later version"));
+    return button;
+}
+
+} // namespace
+
+LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent)
+    : QWidget(parent), m_project(project), m_types(types), m_settings(settings), m_search(new QLineEdit), m_shelves(new QTreeWidget),
+      m_pages(new QStackedWidget), m_results(new QListWidget), m_note(new QLabel), m_noMatchText(new QLabel), m_problems(new QLabel),
+      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails),
+      m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, wanted.colour); },
+                [](const Wanted &) { return true; }, // a picture is kept for whenever it is shown
+                [this](const Wanted &wanted, QImage picture) {
+                    picture.setDevicePixelRatio(devicePixelRatioF());
+                    m_pictures.insert(wanted.key, picture);
+                    for (int i = 0; i < m_results->count() && !picture.isNull(); ++i)
+                        if (auto *card = m_results->item(i); card->data(KEY).toString() == wanted.key)
+                            card->setIcon(QPixmap::fromImage(picture));
+                    m_details->setPicture(wanted.id, wanted.size, picture);
+                    wantPictures();
+                },
+                QThread::LowPriority),
+      m_reading([](const Folders &folders, const JobToken &) { return std::make_shared<const LibraryParts>(folders.space, folders.member); },
+                [this](const Folders &folders) { return folders == this->folders(); },
+                [this](const Folders &, std::shared_ptr<const LibraryParts> parts) { take(std::move(parts)); }) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E6"), tr("Library rail"));
+    auto *layout = new QVBoxLayout(this);
+    setScaledMargins(*layout, 0);
+
+    nameScreenPart(*m_search, QLatin1StringView("SCR-LIB-01.E1"), tr("Search the library"));
+    m_search->setPlaceholderText(tr("Search parts and sizes"));
+    m_search->setClearButtonEnabled(true);
+    connect(m_search, &QLineEdit::textChanged, this, &LibraryRail::showResults); // after each key (I2)
+    connect(m_search, &QLineEdit::returnPressed, this, [this] {
+        if (m_pages->currentIndex() == 0 && m_results->count() > 0 && m_results->isVisible())
+            openPart(m_results->item(0)->data(PART).toString());
+    });
+    layout->addWidget(m_search);
+
+    nameScreenPart(*m_shelves, QLatin1StringView("SCR-LIB-01.E2"), tr("Shelves"));
+    m_shelves->setHeaderHidden(true);
+    m_shelves->setRootIsDecorated(false);
+    m_shelves->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+    m_shelves->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    connect(m_shelves, &QTreeWidget::currentItemChanged, this, [this] {
+        m_pages->setCurrentIndex(0);
+        showResults();
+    });
+    layout->addWidget(m_shelves);
+
+    m_pages->addWidget(makeListPage());
+    auto *scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidget(m_details);
+    m_pages->addWidget(scroll);
+    connect(m_details, &LibraryDetails::closed, this, [this] {
+        m_pages->setCurrentIndex(0);
+        m_results->setFocus();
+    });
+    connect(m_details, &LibraryDetails::pictureWanted, this, &LibraryRail::wantPictures);
+    layout->addWidget(m_pages, 1);
+
+    m_problems->setObjectName(QStringLiteral("libraryProblems"));
+    m_problems->setWordWrap(true);
+    m_problems->hide();
+    layout->addWidget(m_problems);
+
+    connect(&settings, &Settings::spaceFolderChanged, this, &LibraryRail::readLibrary);
+    readLibrary();
+    showResults();
+}
+
+QWidget *LibraryRail::makeListPage() {
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    setScaledMargins(*layout, 0);
+    m_note->setObjectName(QStringLiteral("libraryNote"));
+    m_note->setWordWrap(true);
+    m_note->setForegroundRole(QPalette::PlaceholderText);
+    layout->addWidget(m_note);
+
+    nameScreenPart(*m_results, QLatin1StringView("SCR-LIB-01.E3"), tr("Parts"));
+    m_results->setIconSize(scaled(QSize(56, 40)));
+    m_results->setWordWrap(true);
+    m_results->setToolTip(tr("Click a part, or press Enter, to see its details. Placing parts comes in a later version."));
+    connect(m_results, &QListWidget::itemClicked, this, [this](const QListWidgetItem *card) { openPart(card->data(PART).toString()); });
+    connect(m_results, &QListWidget::itemActivated, this, [this](const QListWidgetItem *card) { openPart(card->data(PART).toString()); });
+    layout->addWidget(m_results, 1);
+
+    // S1: nothing found, with the ways on.
+    m_noMatch->setObjectName(QStringLiteral("libraryNoMatch"));
+    auto *noMatch = new QVBoxLayout(m_noMatch);
+    setScaledMargins(*noMatch, 0);
+    m_noMatchText->setWordWrap(true);
+    noMatch->addWidget(m_noMatchText);
+    auto *all = new QPushButton(tr("Show all shelves"));
+    connect(all, &QPushButton::clicked, this, [this] {
+        m_search->clear();
+        m_shelves->setCurrentItem(m_shelves->topLevelItem(m_shelves->topLevelItemCount() - 1));
+    });
+    auto *import = new QPushButton(tr("Import STEP"));
+    connect(import, &QPushButton::clicked, this, &LibraryRail::importWanted);
+    for (auto *button : {all, import, laterButton(tr("Reference box"))})
+        noMatch->addWidget(button, 0, Qt::AlignLeft);
+    layout->addWidget(m_noMatch);
+
+    // S2: a shelf with nothing on it.
+    m_emptyShelf->setObjectName(QStringLiteral("libraryEmptyShelf"));
+    auto *empty = new QVBoxLayout(m_emptyShelf);
+    setScaledMargins(*empty, 0);
+    empty->addWidget(new QLabel(tr("Nothing here yet")));
+    empty->addWidget(laterButton(tr("Publish a part to this shelf")), 0, Qt::AlignLeft);
+    layout->addWidget(m_emptyShelf);
+    layout->addStretch(0);
+    return page;
+}
+
+LibraryRail::Folders LibraryRail::folders() const { return {m_settings.spaceFolder(), m_settings.memberFolder()}; }
+
+void LibraryRail::readLibrary() { m_reading.start(folders()); }
+
+void LibraryRail::take(std::shared_ptr<const LibraryParts> parts) {
+    m_parts = std::move(parts);
+    showProblems();
+    if (m_pages->currentIndex() == 1 && m_parts->part(m_details->part()))
+        m_details->showPart(m_parts, m_details->part());
+    else
+        m_pages->setCurrentIndex(0);
+    showResults();
+    emit read();
+}
+
+void LibraryRail::showProblems() {
+    const auto &problems = m_parts->problems();
+    m_problems->setVisible(!problems.isEmpty());
+    if (problems.isEmpty())
+        return;
+    QStringList lines;
+    for (const auto &problem : problems)
+        lines << (problem.file.isEmpty() ? problem.reason : tr("%1: %2").arg(problem.file, problem.reason));
+    // There are no translations, so "%n file(s)" would be shown as it stands.
+    m_problems->setText(problems.size() == 1 ? tr("1 library file not read: fix or remove it in the library folder.")
+                                             : tr("%1 library files not read: fix or remove them in the library folder.").arg(problems.size()));
+    m_problems->setToolTip(lines.join(u'\n'));
 }
 
 void LibraryRail::showShelves(const QString &toolSet) {
+    // The shelves of the chosen tool set (R-TYPE-006 C2); in Model those of the type and of each tool set that is on (R-LIB-002 C1).
     QList<ProjectTypes::Named> shelves;
-    if (const auto *set = m_types.toolSet(toolSet))
-        shelves = set->shelves;
-    else if (const auto *type = m_types.type(m_project.usedType(m_types.profiles())))
-        shelves = type->shelves;
-    clear();
-    for (const auto &shelf : shelves) {
-        auto *item = new QListWidgetItem(shelf.name, this);
-        item->setToolTip(tr("Nothing is on this shelf yet"));
-        item->setFlags(Qt::NoItemFlags);
+    const auto add = [&shelves](const QList<ProjectTypes::Named> &more) {
+        for (const auto &shelf : more)
+            if (!shelves.contains(shelf))
+                shelves << shelf;
+    };
+    if (const auto *set = m_types.toolSet(toolSet)) {
+        add(set->shelves);
+    } else {
+        if (const auto *type = m_types.type(m_project.usedType(m_types.profiles())))
+            add(type->shelves);
+        for (const auto &id : m_project.toolSets())
+            if (const auto *on = m_types.toolSet(id))
+                add(on->shelves);
     }
+
+    const auto *current = m_shelves->currentItem();
+    const auto chosen = current ? current->data(0, SHELF).toString() : QString();
+    const QSignalBlocker quiet(m_shelves);
+    m_shelves->clear();
+    for (const auto &shelf : shelves) {
+        auto *item = new QTreeWidgetItem(m_shelves, {shelf.name});
+        item->setData(0, SHELF, shelf.id);
+    }
+    auto *all = new QTreeWidgetItem(m_shelves, {tr("All shelves")});
+    all->setData(0, SHELF, ALL);
+    for (int i = 0; i < m_shelves->topLevelItemCount(); ++i)
+        if (!chosen.isEmpty() && m_shelves->topLevelItem(i)->data(0, SHELF).toString() == chosen)
+            m_shelves->setCurrentItem(m_shelves->topLevelItem(i));
+    showResults();
+}
+
+QStringList LibraryRail::shownShelves() const {
+    QStringList ids;
+    for (int i = 0; i < m_shelves->topLevelItemCount(); ++i)
+        if (const auto id = m_shelves->topLevelItem(i)->data(0, SHELF).toString(); id != ALL)
+            ids << id;
+    return ids;
+}
+
+QString LibraryRail::shelfName(const QString &id) const {
+    for (const auto &type : m_types.types())
+        for (const auto &shelf : type.shelves)
+            if (shelf.id == id)
+                return shelf.name;
+    for (const auto &set : m_types.toolSets())
+        for (const auto &shelf : set.shelves)
+            if (shelf.id == id)
+                return shelf.name;
+    return id;
+}
+
+void LibraryRail::showResults() {
+    const auto text = m_search->text().trimmed();
+    const auto *item = m_shelves->currentItem();
+    const auto shelf = item ? item->data(0, SHELF).toString() : QString();
+    QStringList found;
+    if (m_parts && !text.isEmpty())
+        found = m_parts->search(text, shownShelves());
+    else if (m_parts && !shelf.isEmpty())
+        for (const auto &id : m_parts->search({}, {shelf}))
+            if (shelf == ALL || m_parts->part(id)->shelf == shelf)
+                found << id;
+
+    m_results->clear();
+    const auto searching = !text.isEmpty();
+    for (const auto &id : std::as_const(found)) {
+        const auto &part = *m_parts->part(id);
+        // S3: a search names the shelf of each part, as it may be on another one.
+        const auto line = searching ? tr("%1 · %2").arg(part.shownSize, shelfName(part.shelf)) : part.shownSize;
+        auto *card = new QListWidgetItem(part.name + u'\n' + line, m_results);
+        card->setData(PART, id);
+        card->setData(Qt::AccessibleTextRole, tr("%1, %2").arg(part.name, line));
+        const auto key = pictureKey(id, part.shownSize, m_results->iconSize() * devicePixelRatioF());
+        card->setData(KEY, key);
+        const auto picture = m_pictures.value(key);
+        QPixmap shown(m_results->iconSize() * devicePixelRatioF());
+        shown.fill(Qt::transparent);
+        card->setIcon(picture.isNull() ? shown : QPixmap::fromImage(picture));
+    }
+    const bool chosen = searching || !shelf.isEmpty();
+    m_note->setVisible(!m_parts || !chosen);
+    m_note->setText(!m_parts ? tr("Reading the library…") : tr("Choose a shelf, or search all of them."));
+    m_results->setVisible(m_parts && !found.isEmpty());
+    m_noMatch->setVisible(m_parts && searching && found.isEmpty());
+    m_noMatchText->setText(tr("No match for '%1'").arg(text));
+    m_emptyShelf->setVisible(m_parts && !searching && !shelf.isEmpty() && found.isEmpty());
+    if (m_parts && searching && found.isEmpty() && m_pages->currentIndex() == 1)
+        m_pages->setCurrentIndex(0);
+    wantPictures();
+}
+
+void LibraryRail::openPart(const QString &id) {
+    if (!m_parts || !m_parts->part(id))
+        return;
+    m_details->showPart(m_parts, id);
+    m_pages->setCurrentIndex(1);
+    m_details->setFocus();
+    wantPictures();
+}
+
+QString LibraryRail::pictureKey(const QString &id, const QString &size, QSize pixels) const {
+    const auto *part = m_parts ? m_parts->part(id) : nullptr;
+    return part ? QStringList{part->origin, id, part->version, size, QString::number(pixels.width())}.join(u'\n') : QString();
+}
+
+void LibraryRail::wantPictures() {
+    if (m_drawing.isRunning() || !m_parts)
+        return;
+    const auto want = [this](const QString &id, const QString &size, QSize logical) {
+        const QSize pixels = logical * devicePixelRatioF();
+        const auto key = pictureKey(id, size, pixels);
+        if (key.isEmpty() || m_pictures.contains(key))
+            return false;
+        m_drawing.start({m_parts, id, size, key, pixels, STEEL});
+        return true;
+    };
+    if (m_pages->currentIndex() == 1 && want(m_details->part(), m_details->size(), scaled(QSize(180, 116))))
+        return;
+    if (!m_results->isVisibleTo(this))
+        return;
+    for (int i = 0; i < m_results->count(); ++i)
+        if (const auto id = m_results->item(i)->data(PART).toString(); want(id, m_parts->part(id)->shownSize, m_results->iconSize()))
+            return;
 }

@@ -30,6 +30,18 @@ target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 hackcad_add_core_tests(core_tests)
 
+# The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
+# (library_maker <folder>) and their tests.
+add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes.h)
+target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
+add_executable(library_tests core/library/api_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/part_test.cpp core/library/recipes.cpp
+    core/library/recipes.h core/library/search_test.cpp core/library/shapes_test.cpp)
+target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(library_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(library_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(library_tests)
+
 # Names of faces and edges, with steps that HackCAD does not have yet, and the corpus of models that they are tried on
 # (R-HIST-004 to R-HIST-007). How to add a model: tests/naming/models.cpp.
 add_executable(naming_tests naming/corpus.cpp naming/corpus.h naming/corpus_test.cpp naming/export_test.cpp naming/models.cpp naming/names_test.cpp naming/resolver_test.cpp naming/steps.cpp naming/steps.h)
@@ -150,6 +162,10 @@ if(HACKCAD_BUILD_SHELL)
     target_include_directories(printer_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(printer_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
     hackcad_add_shell_test(printer_test)
+    add_executable(library_rail_test shell/library_rail_test.cpp)
+    target_compile_definitions(library_rail_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(library_rail_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(library_rail_test)
     add_executable(export_dialog_test shell/dialogs.h shell/imported.h shell/model.h shell/export_dialog_test.cpp)
     target_include_directories(export_dialog_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(export_dialog_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)

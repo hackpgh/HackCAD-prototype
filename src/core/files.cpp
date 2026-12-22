@@ -1,5 +1,6 @@
 #include "core/files.h"
 
+#include "core/library/part.h"
 #include "core/schema.h"
 #include "core/title.h"
 
@@ -7,8 +8,10 @@
 #include <cmath>
 #include <cstddef>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -103,6 +106,47 @@ Contents add_naming(Contents contents) {
     return contents;
 }
 
+/** The ID of a library part whose copy a project keeps in an entry (`library/<ID>.json`); empty for any other entry. */
+std::string kept_part(std::string_view name) {
+    constexpr std::string_view folder = "library/", ending = ".json";
+    if (!name.starts_with(folder) || !name.ends_with(ending) || name.size() <= folder.size() + ending.size())
+        return {};
+    const auto id = name.substr(folder.size(), name.size() - folder.size() - ending.size());
+    return id.find('/') == std::string_view::npos ? std::string(id) : std::string();
+}
+
+/**
+ * Moves the copies of library parts from the entries into the model, as they are, read or not (R-LIB-001 C6): an entry that
+ * cannot be unpacked stays where it is. Their places stay in the entries, empty, so that they keep their order.
+ */
+void take_library(std::vector<zip::Entry> &entries, Model &model, std::size_t limit) {
+    for (auto &entry : entries)
+        if (const auto id = kept_part(entry.name); !id.empty())
+            if (auto text = zip::unpack(entry, std::min<std::size_t>(limit, library::LARGEST_FILE));
+                std::holds_alternative<std::string>(text)) {
+                limit -= std::min<std::size_t>(limit, entry.size);
+                model.library.insert_or_assign(id, std::make_shared<const std::string>(std::get<std::string>(std::move(text))));
+                entry = zip::pack(std::move(entry.name), "");
+            }
+}
+
+/** Puts the copies of the model back in their places, leaves out the empty places of those it no longer has, and adds new ones. */
+void put_library(std::vector<zip::Entry> &entries, const Model &model) {
+    std::set<std::string, std::less<>> written;
+    std::erase_if(entries, [&](zip::Entry &entry) {
+        const auto id = kept_part(entry.name);
+        const auto copy = id.empty() ? model.library.end() : model.library.find(id);
+        if (copy == model.library.end())
+            return !id.empty() && entry.size == 0 && entry.data.empty();
+        entry = zip::pack(std::move(entry.name), *copy->second);
+        written.insert(id);
+        return false;
+    });
+    for (const auto &[id, text] : model.library)
+        if (written.count(id) == 0)
+            entries.push_back(zip::pack("library/" + id + ".json", *text));
+}
+
 } // namespace
 
 const Format &current_format() {
@@ -190,6 +234,7 @@ std::variant<Project, Refusal, NewerFile> open_bytes(std::string_view bytes, con
     project.model.tool_sets = read_tool_sets(tool_sets == contents.manifest.end() ? nullptr : &tool_sets->second);
     // Shapes are computed from the document, so a cache may go at any time. This HackCAD neither reads nor makes one.
     std::erase_if(entries, [](const zip::Entry &entry) { return entry.name.starts_with("cache/"); });
+    take_library(entries, project.model, how.limit);
     for (auto &entry : entries)
         if (entry.name == MANIFEST || entry.name == DOCUMENT)
             entry = zip::pack(std::move(entry.name), "");
@@ -212,6 +257,7 @@ std::string pack(const Model &model, const Extras *extras, const Format &format)
     if (!model.tool_sets.empty())
         manifest.insert_or_assign("toolSets", write_tool_sets(model));
     auto entries = extras ? extras->entries : std::vector<zip::Entry>{zip::pack(MANIFEST, ""), zip::pack(DOCUMENT, ""), zip::pack("library/", "")};
+    put_library(entries, model);
     for (auto &entry : entries) {
         if (entry.name == MANIFEST)
             entry = zip::pack(MANIFEST, json::write_lines({manifest}));

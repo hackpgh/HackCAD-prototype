@@ -48,6 +48,9 @@ typedef struct hc_profiles hc_profiles;
 /** The printer profiles: the built-in ones, those of a space and the member's own. Nothing in it changes. */
 typedef struct hc_printers hc_printers;
 
+/** The library parts (R-LIB-001): the built-in ones, those of a space and the member's own. Nothing in its parts changes. */
+typedef struct hc_library hc_library;
+
 /** Triangles and edge lines of one body. Nothing in it changes until hc_free_mesh(). */
 typedef struct hc_mesh {
     size_t point_count;
@@ -163,6 +166,48 @@ const char *hc_printers_text(const hc_printers *printers);
 
 /** Frees printers; null does nothing. */
 void hc_free_printers(hc_printers *printers);
+
+/**
+ * Reads the library (R-LIB-001, A-LIB-1): the built-in parts, then the files in the folder `library` of a space's shared folder,
+ * then those in `library` of the member's own folder. A file that is faulty, too large or holds a part whose ID is already taken
+ * is ignored and reported; nothing in a file is run, loaded or followed. Belongs to no context and can be called on any thread.
+ * @param space_folder, member_folder null or empty when there is none
+ * @return null when there is no memory. Free it with hc_free_library()
+ */
+hc_library *hc_load_library(const char *space_folder, const char *member_folder);
+
+/** The parts and the refused files as JSON: `library` in the schema. The text lives as long as the library. */
+const char *hc_library_text(const hc_library *library);
+
+/** Frees a library; null does nothing. */
+void hc_free_library(hc_library *library);
+
+/**
+ * Finds parts (R-LIB-002 C2, C3): those with every word of the text in their name, a size, a tag or their standard, ignoring
+ * case, spaces and hyphens; exact names first, then names that start with it, then the others, each with the parts on the
+ * shelves shown first. An empty text finds every part. Call it for one library from one thread at a time.
+ * @param shelves a JSON array of the IDs of the shelves shown
+ * @param found receives a JSON array of the IDs of the parts found, in order; it lives until the next search of the library
+ */
+hc_status hc_search_library(hc_library *library, const char *text, const char *shelves, const char **found);
+
+/**
+ * The settings of a part in one size that people see, with their values: `library_details` in the schema. Call it for one
+ * library from one thread at a time.
+ * @param size its name, or null or empty for the part as its settings are
+ * @param details receives the text; it lives until the next call of this function for the library
+ * @return HC_NOT_FOUND when the library has no such part or size; HC_NO_SHAPE when its settings have no value
+ */
+hc_status hc_library_details(hc_library *library, const char *part, const char *size, const char **details);
+
+/**
+ * Builds a part in one size and gives its triangles, on the thread of the caller, which may be any, also beside other calls for
+ * the same library.
+ * @param chord, angle as in hc_fetch_mesh()
+ * @param mesh receives the mesh, or null when the call fails. Free it with hc_free_mesh()
+ * @return HC_NOT_FOUND when the library has no such part or size; HC_NO_SHAPE, with the reason, when it does not build
+ */
+hc_status hc_library_mesh(const hc_library *library, const char *part, const char *size, double chord, double angle, const hc_mesh **mesh);
 
 /**
  * Changes gaps of a printer and saves the result as the member's own profile, `printers/<id>.json` in their folder, which is made

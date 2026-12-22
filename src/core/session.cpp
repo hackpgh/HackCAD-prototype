@@ -22,11 +22,17 @@ namespace {
 
 /** A model in the journal. */
 json::Value whole(const Model &model) {
-    return {json::Object{{"units", {std::string(name_of(model.units))}},
-                         {"projectType", {model.type}},
-                         {"basedOn", {model.based_on}},
-                         {"toolSets", write_tool_sets(model)},
-                         {"document", to_json(model)}}};
+    json::Object result{{"units", {std::string(name_of(model.units))}},
+                        {"projectType", {model.type}},
+                        {"basedOn", {model.based_on}},
+                        {"toolSets", write_tool_sets(model)},
+                        {"document", to_json(model)}};
+    json::Object library; // the copies of library parts, which the file keeps beside the document (R-LIB-001 C6)
+    for (const auto &[id, text] : model.library)
+        library.emplace(id, json::Value{*text});
+    if (!library.empty())
+        result.emplace("library", json::Value{std::move(library)});
+    return {std::move(result)};
 }
 
 /** A text member; empty when it is missing. */
@@ -51,6 +57,10 @@ std::optional<Model> read_whole(const json::Value *value) {
         result.based_on = base;
     }
     result.tool_sets = read_tool_sets(value->member("toolSets"));
+    if (const auto *library = value->member("library"); library && library->as<json::Object>())
+        for (const auto &[id, text] : *library->as<json::Object>())
+            if (const auto *copy = text.as<std::string>())
+                result.library.emplace(id, std::make_shared<const std::string>(*copy));
     return std::move(result);
 }
 

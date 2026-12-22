@@ -6,6 +6,8 @@
 
 #include "core/eval/preview.h"
 #include "core/eval/worker.h"
+#include "core/library/part.h"
+#include "core/library/search.h"
 #include "core/printers.h"
 #include "core/profiles.h"
 #include "core/queries.h"
@@ -14,6 +16,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 /** The project of a shell, and the texts it was given pointers to. */
 struct hc_context {
@@ -46,4 +49,15 @@ struct hc_profiles {
 struct hc_printers {
     core::Printers printers;
     std::string text; ///< For hc_printers_text().
+};
+
+/** The library of a shell, ready to be searched. */
+struct hc_library {
+    explicit hc_library(library::Library loaded) : library(std::move(loaded)), search(library) {}
+
+    library::Library library;
+    library::Search search;
+    std::string text;    ///< For hc_library_text().
+    std::string found;   ///< As hc_search_library() gave it last.
+    std::string details; ///< As hc_library_details() gave it last.
 };

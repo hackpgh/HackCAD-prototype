@@ -5,27 +5,16 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
-#include <QStandardPaths>
 
 #include <algorithm>
 #include <cmath>
-
-namespace {
-
-/** The member's folder: the profile folder, or the app's on this computer while there is none. */
-QString memberFolderOf(const Settings &settings) {
-    const auto &folder = settings.profile().folder();
-    return !folder.isEmpty() ? folder : QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-}
-
-} // namespace
 
 const PrinterProfiles::Gap *PrinterProfiles::Printer::gap(const QString &gapName) const {
     const auto found = std::ranges::find(gaps, gapName, &Gap::name);
     return found == gaps.end() ? nullptr : &*found;
 }
 
-PrinterProfiles::PrinterProfiles(const Settings &settings) : m_space(settings.spaceFolder()), m_member(memberFolderOf(settings)) { load(); }
+PrinterProfiles::PrinterProfiles(const Settings &settings) : m_space(settings.spaceFolder()), m_member(settings.memberFolder()) { load(); }
 
 void PrinterProfiles::load() {
     m_loaded.reset(hc_load_printers(m_space.toUtf8().constData(), m_member.toUtf8().constData()));

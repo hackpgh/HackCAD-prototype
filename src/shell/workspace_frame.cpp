@@ -76,9 +76,14 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     middle->setContentsMargins(0, 0, 0, 0);
     middle->setSpacing(0);
     m_tree = new ModelTree(project, selection);
-    m_area->addPart(PanelArea::Left, tr("Model tree"), QStringLiteral("tree"), m_tree, 3);
-    m_library = new LibraryRail(project, types);
-    m_area->addPart(PanelArea::Left, tr("Library"), QStringLiteral("library"), m_library, 1);
+    m_area->addPart(PanelArea::Left, tr("Model tree"), QStringLiteral("tree"), m_tree, 1);
+    m_library = new LibraryRail(project, types, settings);
+    m_area->addPart(PanelArea::Left, tr("Library"), QStringLiteral("library"), m_library, 1); // the search, the shelves and the parts
+    connect(m_library, &LibraryRail::importWanted, this, [this] {
+        for (auto *mode : m_modes.all())
+            if (mode->useEntry(QStringLiteral("import")))
+                return;
+    });
     m_viewport = new Viewport(project, selection, m_area->centre()); // at its final place, as its window cannot move to another one
     m_switch->keepPlacesOf(*m_viewport);
     m_area->centre()->setFocusProxy(m_viewport);

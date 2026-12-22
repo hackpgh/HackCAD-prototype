@@ -12,6 +12,7 @@
 #include "core/units.h"
 
 #include <chrono>
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
@@ -86,9 +87,11 @@ std::optional<std::vector<ProfileFile>> read_profile_files(const std::string &sp
 /**
  * The `.json` files in a folder of another one, without hidden ones, in the order of their names; also for printers
  * (printers.h). Nothing when `root` is not there; no such folder in it is no files.
- * @param too_large the reason given for a file of more than a megabyte
+ * @param too_large the reason given for a file of more than `largest` bytes, which is not read. A space's profile has a few
+ *                  hundred bytes; the limit keeps a wrong file from filling the memory.
  */
-std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root, std::string_view folder, std::string_view too_large);
+std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root, std::string_view folder, std::string_view too_large,
+                                                        std::uintmax_t largest = 1'000'000);
 
 /**
  * `read(folder)` on another thread, waited for at most `patience`. A drive that is gone can keep a program waiting for

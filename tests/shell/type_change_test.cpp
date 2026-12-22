@@ -115,7 +115,7 @@ void TypeChangeTest::changingChangesEverythingAtOnce() {
     QStringList expected, names;
     for (const auto &shelf : app.window.types().type(u"machining"_s)->shelves)
         expected << shelf.name;
-    QCOMPARE(app.shelves(), expected);
+    QCOMPARE(app.shelves(), expected << u"All shelves"_s);
     for (const auto *action : app.tools())
         names << action->iconText();
     QVERIFY(names.contains(u"Extrude"_s) && names.contains(u"Pocket"_s));

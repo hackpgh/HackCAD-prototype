@@ -40,9 +40,6 @@ std::string_view built_in_file(std::size_t number) {
 }
 constexpr std::size_t CATALOGUE = 0, TOOL_SETS = 1, FIRST_TYPE = 2, TYPES = 4, COMMON = FIRST_TYPE + TYPES;
 
-/** A space's profile has a few hundred bytes. This keeps a wrong file from filling the memory. */
-constexpr std::uintmax_t LARGEST_FILE = 1'000'000;
-
 /** Reads a built-in file. The tests check all of them, so a fault here is one of the build. */
 json::Value built_in(std::size_t number, std::string_view rule) {
     auto value = json::parse(built_in_file(number));
@@ -215,7 +212,8 @@ std::optional<std::vector<ProfileFile>> read_profile_files(const std::string &sp
     return read_json_files(space_folder, "profiles", "The file is too large for a project type.");
 }
 
-std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root, std::string_view folder, std::string_view too_large) {
+std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root, std::string_view folder, std::string_view too_large,
+                                                        std::uintmax_t largest) {
     namespace fs = std::filesystem;
     std::error_code error;
     const auto top = disk::native(root);
@@ -231,7 +229,7 @@ std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root,
         if (name.starts_with(".") || extension != ".json" || at->is_directory(unknown))
             continue;
         const auto size = fs::file_size(at->path(), unknown);
-        if (!unknown && size > LARGEST_FILE)
+        if (!unknown && size > largest)
             result.push_back({.name = name, .text = Refusal{std::string(too_large)}});
         else
             result.push_back({.name = name, .text = disk::read(disk::utf8(at->path()))});

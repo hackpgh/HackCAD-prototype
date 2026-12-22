@@ -920,5 +920,19 @@
         "magnets = no"
       ]
     }
+  },
+  "SCR-LIB-01": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "state": "part details",
+      "except": {
+        "Dimensions from …": "followed by the source of the part, which differs from part to part; library_rail_test checks it"
+      }
+    },
+    "E5": {
+      "state": "part details"
+    }
   }
 }
