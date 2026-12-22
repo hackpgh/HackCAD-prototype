@@ -17,14 +17,20 @@
 #include <QApplication>
 #include <QStandardPaths>
 
+#include <cstdio>
 #include <string_view>
 
 int main(int argc, char *argv[]) {
     if (argc == 2 && std::string_view(argv[1]) == IMPORT_ARGUMENT)
         return serveImport(); // the app started itself to read a file, and shows nothing
+    if (argc == 2 && std::string_view(argv[1]) == "--version") { // R-APP-910 C5: the version of the tag, no window
+        std::fputs("HackCAD " HACKCAD_VERSION "\n", stdout);
+        return 0;
+    }
     QApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings); // only the 3D view has a window of its own
     QApplication app(argc, argv);
     QApplication::setApplicationName(QString::fromUtf8(hc_app_name())); // also names the folder for its data
+    QApplication::setApplicationVersion(QStringLiteral(HACKCAD_VERSION));
     Project project(Project::Recovery{QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
                                       QStringLiteral("/recovery")});
     Settings settings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/settings.ini"));

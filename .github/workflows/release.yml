@@ -1,0 +1,121 @@
+# Release packages (R-APP-910): a tag v<major>.<minor>.<patch> builds and tests the tagged commit with the three
+# desktop presets, packs each with tools/package.py, checks each package unpacked, and only when all of that passed
+# attaches the three archives and SHA256SUMS to a GitHub release, a pre-release below 1.0.0. Every packaging step is a
+# command that runs the same on one's own computer (docs: build and run, "Making a package").
+name: release
+on:
+  push:
+    # GitHub's pattern: + repeats the digit before it, the dots are dots, and the whole tag must match, so v0.1.0-rc
+    # starts no run (C9). tools/package.py version then refuses what the pattern lets through, such as v01.0.0.
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    runs-on: ubuntu-26.04
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The version of the tag
+        id: tag
+        run: |
+          if found=$(python3 tools/package.py version "$GITHUB_REF_NAME"); then
+            echo "$found" | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$GITHUB_REF_NAME is not a release tag v<major>.<minor>.<patch>: nothing is built"
+          fi
+
+  build:
+    needs: version
+    if: needs.version.outputs.version != ''
+    name: ${{ matrix.preset }}
+    strategy:
+      matrix:
+        include:
+          - { preset: mac-arm64, runner: macos-26 }
+          - { preset: linux-x64, runner: ubuntu-26.04 }
+          - { preset: win-x64, runner: windows-2025 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      PRESET: ${{ matrix.preset }}
+      VERSION: ${{ needs.version.outputs.version }}
+      HACKCAD_REQUIRE_GRAPHICS: ${{ matrix.preset != 'mac-arm64' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure
+        with:
+          preset: ${{ matrix.preset }}
+          options: -DHACKCAD_VERSION=${{ needs.version.outputs.version }}
+      - name: Build
+        run: cmake --build --preset "$PRESET"
+      # C7: a failing test ends the job here, and the release job, which needs all three, never starts.
+      - name: Test
+        run: |
+          display=()
+          if [ "$RUNNER_OS" = Linux ]; then
+            display=(xvfb-run --auto-servernum --server-args "-screen 0 1920x1200x24")
+          fi
+          ${display[@]+"${display[@]}"} ctest --preset "$PRESET" --output-junit junit.xml --output-log "$PWD/build/$PRESET/ctest.log"
+      - name: Make the package
+        run: python3 tools/package.py make "build/$PRESET" --out dist
+      # --version answers before any window opens, so no screen is needed.
+      - name: Check the package unpacked, with the app started outside the build folder
+        run: python3 tools/package.py check dist/HackCAD-"$VERSION"-* --version "$VERSION"
+      - name: Keep the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.preset }}
+          path: dist/HackCAD-*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Keep the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-${{ matrix.preset }}
+          path: |
+            build/${{ matrix.preset }}/junit.xml
+            build/${{ matrix.preset }}/ctest.log
+          retention-days: 14
+
+  # Only this job may write, and only after all three builds, tests and package checks passed (C2, C7).
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.version.outputs.version }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Collect the three packages
+        run: gh run download "$GITHUB_RUN_ID" --pattern "package-*" --dir collected
+      - name: SHA256SUMS
+        run: |
+          mkdir dist
+          mv collected/package-*/HackCAD-* dist/
+          test "$(ls dist | wc -l)" -eq 3
+          python3 tools/package.py sums dist
+      - name: Publish the release
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" ${flags[@]+"${flags[@]}"} --verify-tag --title "HackCAD $VERSION" \
+            --notes "Test version $VERSION. Each package has INSTALL.txt, which says how to start it, and the licences of the libraries it brings in licenses/." \
+            dist/HackCAD-* dist/SHA256SUMS

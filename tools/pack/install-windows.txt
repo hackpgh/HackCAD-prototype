@@ -1,0 +1,18 @@
+HackCAD {version} for Windows 10 and 11 on 64-bit PCs (x64)
+
+This is an early test version. It is not signed by a registered developer, so Windows asks you once
+whether you trust it.
+
+1. Right-click the .zip file and choose Extract All. You get a folder with HackCAD.exe, its libraries,
+   this note and the licences.
+2. Open the folder and double-click HackCAD.exe.
+3. Windows shows "Windows protected your PC". Click More info, then Run anyway.
+4. HackCAD starts. A text window opens beside it in this test version; leave it open while you work.
+
+Keep the files of the folder together: HackCAD.exe finds its libraries beside it. Nothing else needs to
+be installed. To remove HackCAD, delete the folder. Your projects stay where you saved them.
+
+To see the version: in a Command Prompt in the folder, run  HackCAD.exe --version
+
+Problems and ideas: https://github.com/hackpgh/HackCAD-prototype/issues
+The licences of the libraries in this folder are in the folder "licenses".

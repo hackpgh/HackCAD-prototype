@@ -6,6 +6,11 @@ option(BUILD_TESTING "Build the tests" ON)
 include(cmake/HackCADLibrarySource.cmake)
 
 project(HackCAD VERSION 0.1.0 LANGUAGES C CXX) # C only for the contract test of the C interface
+# The version the app shows (R-APP-910 C5): the release builds set it from the tag, every other build keeps the project's.
+set(HACKCAD_VERSION "${PROJECT_VERSION}" CACHE STRING "The version the app shows, <major>.<minor>.<patch>")
+if(NOT HACKCAD_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "HACKCAD_VERSION must be <major>.<minor>.<patch>, not '${HACKCAD_VERSION}'")
+endif()
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -57,7 +62,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/title.cpp src/core/units.cpp src/core/zip.cpp
     src/core/params/commands.cpp src/core/params/conditions.cpp src/core/params/edits.cpp src/core/params/expression.cpp
     src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/reuse.cpp src/core/params/sets.cpp src/core/params/sizes.cpp src/core/params/views.cpp)
-set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
+set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${HACKCAD_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs Threads::Threads)
 include(cmake/HackCADLibraryList.cmake)
@@ -170,7 +175,7 @@ if(HACKCAD_BUILD_SHELL)
     # The build number is that of the automatic build, which sets GITHUB_RUN_NUMBER; empty for one made by hand.
     set(HACKCAD_BUILD_NUMBER "$ENV{GITHUB_RUN_NUMBER}" CACHE STRING "The build number that problem reports name")
     set_source_files_properties(src/shell/report_details.cpp PROPERTIES COMPILE_DEFINITIONS
-        "HACKCAD_VERSION=\"${PROJECT_VERSION}\";HACKCAD_BUILD=\"${HACKCAD_BUILD_NUMBER}\"")
+        "HACKCAD_VERSION=\"${HACKCAD_VERSION}\";HACKCAD_BUILD=\"${HACKCAD_BUILD_NUMBER}\"")
     set_target_properties(hackcad_shell PROPERTIES AUTOMOC ON)
     target_include_directories(hackcad_shell PUBLIC src/shell) # not src/: the core is private
     target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets Qt6::Network hackcad_core hackcad_renderer hackcad_report
@@ -178,6 +183,8 @@ if(HACKCAD_BUILD_SHELL)
 
     qt_add_executable(HackCAD src/shell/main.cpp)
     target_link_libraries(HackCAD PRIVATE hackcad_shell hackcad_warnings)
+    set_source_files_properties(src/shell/main.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${HACKCAD_VERSION}\"")
+    include(cmake/HackCADPackage.cmake) # what tools/package.py needs to make the release package (R-APP-910)
 endif()
 
 if(BUILD_TESTING)

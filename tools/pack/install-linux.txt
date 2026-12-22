@@ -1,0 +1,20 @@
+HackCAD {version} for Linux on 64-bit PCs (x86-64)
+
+This is an early test version. It was built on Ubuntu 26.04 and needs a Linux at least as new, with a
+desktop that uses X11 or XWayland, and a graphics driver with Vulkan (Mesa's drivers have it).
+
+1. Unpack the archive:  tar -xzf HackCAD-{version}-linux-x64.tar.gz
+2. Start HackCAD:       HackCAD-{version}-linux-x64/HackCAD
+
+Nothing else needs to be installed on most desktops. If it does not start and names a missing
+library, install it from your distribution; on Ubuntu or Debian these are the usual ones:
+
+    sudo apt install libxcb-cursor0 libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers
+
+Keep the folder together: the start script HackCAD finds the libraries in lib/ beside it. To remove
+HackCAD, delete the folder. Your projects stay where you saved them.
+
+To see the version:  HackCAD-{version}-linux-x64/HackCAD --version
+
+Problems and ideas: https://github.com/hackpgh/HackCAD-prototype/issues
+The licences of the libraries in this folder are in the folder "licenses".
