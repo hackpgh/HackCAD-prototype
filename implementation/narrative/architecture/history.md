@@ -83,6 +83,8 @@ worked on, and those that are new or have another area than before it) and the s
 would. A sketch makes no shape: it gets the bodies of the step before it and no changed faces. A failed step keeps the bodies as last built. Since a step
 after the bar may be built here, the view is read apart, and `hc_fetch_shape_mesh(key, chord, angle, &mesh)` (A-API-1 P20) makes the mesh of one of those
 shapes on any thread, with no context, from the cache that the whole app shares.
+The view `coach` evaluates the same way: both take their `eval::How` from `stoppable_how` (`history/stoppable.h`), which
+looks at the caller's stop after every step and builds no meshes.
 
 **In the window.** `StepPictures` (`src/shell/step_pictures.h`) reads `step_shapes` for the part the timeline shows, after each change, in a `LatestJob`, and
 fetches the meshes it does not have yet. It draws one picture at a time with a `Renderer` of its own, off-screen, at 160 × 110 px times the display scale,
@@ -223,3 +225,4 @@ the Used by strip turns red.
 | 5 | 2026-12-18 | As built (#34): editing an earlier step, Edit on a face and the Used by strip |
 | 6 | 2026-12-20 | As built (#35): the rebuild after a pause, on release for a large part, Result / At this step and the old outline |
 | 7 | 2026-12-20 | A step off by its condition is grey with the Off mark, and Only when… on the menu opens its panel at the Condition row ([Conditions on features](conditions.md), #46) |
+| 8 | 2026-12-21 | `step_shapes` and `coach` share `stoppable_how`; nothing changed in what they do (#64, refactor) |
