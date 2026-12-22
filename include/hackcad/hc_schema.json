@@ -58,6 +58,12 @@
         { "$ref": "#/$defs/command:edit_hole" },
         { "$ref": "#/$defs/command:edit_idler_end" },
         { "$ref": "#/$defs/command:edit_lip" },
+        { "$ref": "#/$defs/command:add_snap_fit" },
+        { "$ref": "#/$defs/command:edit_snap_fit" },
+        { "$ref": "#/$defs/command:add_living_hinge" },
+        { "$ref": "#/$defs/command:edit_living_hinge" },
+        { "$ref": "#/$defs/command:add_spring" },
+        { "$ref": "#/$defs/command:edit_spring" },
         { "$ref": "#/$defs/command:edit_loft" },
         { "$ref": "#/$defs/command:edit_mirror" },
         { "$ref": "#/$defs/command:edit_parameter" },
@@ -405,6 +411,345 @@
             "wall": { "description": "The wall of the shell; the lip is (wall - clearance) / 2 thick and as high as the wall (C3).", "$ref": "#/$defs/length_or_formula" },
             "clearance": { "description": "The gap beside and above the lip; by default the printer's slip fit, else 0.2 mm (C4).", "$ref": "#/$defs/length_or_formula" },
             "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_snap_fit": {
+      "description": "Adds cantilever snap-fit hooks on one body and the catches for them in the hollow body it closes (R-FEAT-030). Its ID is snap_fit-1, snap_fit-2 and so on. The hooks are spread over the two long sides of the opening, opposite their catches, and follow the bodies when they change; the hook length keeps the strain within the material's limit. A hook that does not fit is reported when it is computed, with the overlap that fits.",
+      "properties": {
+        "type": {
+          "const": "add_snap_fit"
+        },
+        "args": {
+          "type": "object",
+          "required": [
+            "part",
+            "hook",
+            "catch"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "part": {
+              "$ref": "#/$defs/id"
+            },
+            "hook": {
+              "description": "The body that gets the hooks, usually the lid.",
+              "$ref": "#/$defs/id"
+            },
+            "catch": {
+              "description": "The hollow body that gets the catches; it is open towards the hook body.",
+              "$ref": "#/$defs/id"
+            },
+            "number": {
+              "description": "How many hooks, 1 to 12; 2 by default.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "width": {
+              "description": "The width of a hook; 8 mm by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "thickness": {
+              "description": "The thickness of a hook's arm; 1.6 mm by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "overlap": {
+              "description": "How far the barb reaches under the catch; 0.8 mm by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "clearance": {
+              "description": "The gap around a hook; by default the printer's slip fit, else 0.2 mm.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "strain": {
+              "description": "The strain the material allows, in percent; 2 by default (PLA).",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10
+            },
+            "create": {
+              "$ref": "#/$defs/create"
+            }
+          }
+        }
+      }
+    },
+    "command:edit_snap_fit": {
+      "description": "Changes the settings of a snap fit that are given and keeps the others.",
+      "properties": {
+        "type": {
+          "const": "edit_snap_fit"
+        },
+        "args": {
+          "type": "object",
+          "required": [
+            "feature"
+          ],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/id"
+            },
+            "hook": {
+              "description": "The body that gets the hooks, usually the lid.",
+              "$ref": "#/$defs/id"
+            },
+            "catch": {
+              "description": "The hollow body that gets the catches; it is open towards the hook body.",
+              "$ref": "#/$defs/id"
+            },
+            "number": {
+              "description": "How many hooks, 1 to 12; 2 by default.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "width": {
+              "description": "The width of a hook; 8 mm by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "thickness": {
+              "description": "The thickness of a hook's arm; 1.6 mm by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "overlap": {
+              "description": "How far the barb reaches under the catch; 0.8 mm by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "clearance": {
+              "description": "The gap around a hook; by default the printer's slip fit, else 0.2 mm.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "strain": {
+              "description": "The strain the material allows, in percent; 2 by default (PLA).",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10
+            }
+          }
+        }
+      }
+    },
+    "command:add_living_hinge": {
+      "description": "Joins two bodies that lie side by side on the bed with a thin strip printed flat (R-FEAT-031). Its ID is living_hinge-1 and so on. The second body becomes part of the first. A strip thinner than the nozzle, or a gap too narrow to fold shut, is reported when it is computed.",
+      "properties": {
+        "type": {
+          "const": "add_living_hinge"
+        },
+        "args": {
+          "type": "object",
+          "required": [
+            "part",
+            "first",
+            "second"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "part": {
+              "$ref": "#/$defs/id"
+            },
+            "first": {
+              "description": "The body that keeps the result.",
+              "$ref": "#/$defs/id"
+            },
+            "second": {
+              "description": "The body joined to it by the hinge.",
+              "$ref": "#/$defs/id"
+            },
+            "thickness": {
+              "description": "The thickness of the strip; 0.5 mm by default, at least the nozzle.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "width": {
+              "description": "The width of the strip across the gap; by default as wide as the bodies face each other.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "create": {
+              "$ref": "#/$defs/create"
+            }
+          }
+        }
+      }
+    },
+    "command:edit_living_hinge": {
+      "description": "Changes the settings of a living hinge that are given and keeps the others.",
+      "properties": {
+        "type": {
+          "const": "edit_living_hinge"
+        },
+        "args": {
+          "type": "object",
+          "required": [
+            "feature"
+          ],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/id"
+            },
+            "first": {
+              "description": "The body that keeps the result.",
+              "$ref": "#/$defs/id"
+            },
+            "second": {
+              "description": "The body joined to it by the hinge.",
+              "$ref": "#/$defs/id"
+            },
+            "thickness": {
+              "description": "The thickness of the strip; 0.5 mm by default, at least the nozzle.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "width": {
+              "description": "The width of the strip across the gap; by default as wide as the bodies face each other.",
+              "$ref": "#/$defs/length_or_formula"
+            }
+          }
+        }
+      }
+    },
+    "command:add_spring": {
+      "description": "Joins a moving body to a fixed one by a printed zig-zag spring (R-FEAT-032). Its ID is spring-1 and so on. The moving body becomes part of the fixed one. A spring without room for its travel is reported when it is computed, with the room it lacks.",
+      "properties": {
+        "type": {
+          "const": "add_spring"
+        },
+        "args": {
+          "type": "object",
+          "required": [
+            "part",
+            "fixed",
+            "moving",
+            "travel"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "part": {
+              "$ref": "#/$defs/id"
+            },
+            "fixed": {
+              "description": "The body the spring stands on.",
+              "$ref": "#/$defs/id"
+            },
+            "moving": {
+              "description": "The body the spring carries.",
+              "$ref": "#/$defs/id"
+            },
+            "direction": {
+              "description": "The way the moving body travels when pressed; -z by default.",
+              "enum": [
+                "-x",
+                "+x",
+                "-y",
+                "+y",
+                "-z",
+                "+z"
+              ]
+            },
+            "travel": {
+              "description": "How far the moving body travels when pressed.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "turns": {
+              "description": "How many bars the zig-zag has; 4 by default.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "thickness": {
+              "description": "The thickness of a bar; twice the nozzle by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "width": {
+              "description": "The width of the spring; 10 mm by default, at most the moving body.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "clearance": {
+              "description": "The gap between the bars when pressed; by default the printer's hinge clearance, else 0.4 mm.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "shown": {
+              "description": "Whether the model shows the spring released (the default) or compressed by the travel.",
+              "enum": [
+                "released",
+                "compressed"
+              ]
+            },
+            "create": {
+              "$ref": "#/$defs/create"
+            }
+          }
+        }
+      }
+    },
+    "command:edit_spring": {
+      "description": "Changes the settings of a spring that are given and keeps the others.",
+      "properties": {
+        "type": {
+          "const": "edit_spring"
+        },
+        "args": {
+          "type": "object",
+          "required": [
+            "feature"
+          ],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/id"
+            },
+            "fixed": {
+              "description": "The body the spring stands on.",
+              "$ref": "#/$defs/id"
+            },
+            "moving": {
+              "description": "The body the spring carries.",
+              "$ref": "#/$defs/id"
+            },
+            "direction": {
+              "description": "The way the moving body travels when pressed; -z by default.",
+              "enum": [
+                "-x",
+                "+x",
+                "-y",
+                "+y",
+                "-z",
+                "+z"
+              ]
+            },
+            "travel": {
+              "description": "How far the moving body travels when pressed.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "turns": {
+              "description": "How many bars the zig-zag has; 4 by default.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "thickness": {
+              "description": "The thickness of a bar; twice the nozzle by default.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "width": {
+              "description": "The width of the spring; 10 mm by default, at most the moving body.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "clearance": {
+              "description": "The gap between the bars when pressed; by default the printer's hinge clearance, else 0.4 mm.",
+              "$ref": "#/$defs/length_or_formula"
+            },
+            "shown": {
+              "description": "Whether the model shows the spring released (the default) or compressed by the travel.",
+              "enum": [
+                "released",
+                "compressed"
+              ]
+            }
           }
         }
       }
@@ -3662,6 +4007,29 @@
               "width": { "type": "number" },
               "height": { "type": "number" }
             }
+          }
+        }
+      }
+    },
+    "query:print_feature_sizes": {
+      "description": "The arguments of the view `print_feature_sizes` of hc_query(): none.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "view:print_feature_sizes": {
+      "description": "What hc_query() gives for `print_feature_sizes` (SCR-MODEL-15 E5): the name of the chosen printer, empty without one, and the sizes that snap fits, living hinges and springs take when they are not given: `nozzle`, `slip` (a snap fit's clearance) and `hinge` (a spring's), each with `printer` true when the printer gives it and false for the built-in value.",
+      "type": "object",
+      "required": ["printer", "sizes"],
+      "additionalProperties": false,
+      "properties": {
+        "printer": { "type": "string" },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["value", "printer"],
+            "additionalProperties": false,
+            "properties": { "value": { "type": "number" }, "printer": { "type": "boolean" } }
           }
         }
       }

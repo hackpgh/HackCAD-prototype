@@ -6,7 +6,7 @@
   { "id": "cnc", "name": "CNC toolpaths", "summary": "the CAM tools, tool library, machine profiles",
     "toolbar": ["job_setup", "toolpaths", "simulate", "post"], "shelves": ["cutting_tools", "sheet_goods"] },
   { "id": "print3d", "name": "3D print", "summary": "printers, plates, print checks",
-    "toolbar": ["split", "shell", "draft", "fits", "edge_profile", "colour", "orient"], "shelves": ["printer_profiles", "hardware"] },
+    "toolbar": ["split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient"], "shelves": ["printer_profiles", "hardware"] },
   { "id": "casting", "name": "Casting", "summary": "patterns, shrink, draft and core checks",
     "toolbar": ["pattern_making", "casting_states"], "shelves": ["casting_materials"] }
 ]

@@ -7,6 +7,7 @@
 #include "core/eval/plan.h"
 #include "core/eval/model_edge_profiles.h"
 #include "core/eval/model_fits.h"
+#include "core/eval/model_flex.h"
 #include "core/eval/model_holes.h"
 #include "core/eval/model_imports.h"
 #include "core/eval/model_patterns.h"
@@ -142,6 +143,29 @@ const Registry &registry() {
           .place = &model_splits::place_lip,
           .read = &model_splits::read_lip,
           .either_way = {}}},
+        {"snap_fit",
+         {.version = 1,
+          .evaluate = &model_flex::snap_fit,
+          .sizes = {"width", "thickness", "overlap", "clearance"},
+          .place = &model_flex::place_snap_fit,
+          .read = &model_flex::read_snap_fit,
+          .either_way = {},
+          .numbers = {"number", "strain"}}},
+        {"living_hinge",
+         {.version = 1,
+          .evaluate = &model_flex::living_hinge,
+          .sizes = {"thickness", "width"},
+          .place = &model_patterns::place_combine,
+          .read = &model_flex::read_living_hinge,
+          .either_way = {}}},
+        {"spring",
+         {.version = 1,
+          .evaluate = &model_flex::spring,
+          .sizes = {"travel", "thickness", "width", "clearance"},
+          .place = &model_patterns::place_combine,
+          .read = &model_flex::read_spring,
+          .either_way = {},
+          .numbers = {"turns"}}},
         {"pattern",
          {.version = 1,
           .evaluate = &model_patterns::pattern,

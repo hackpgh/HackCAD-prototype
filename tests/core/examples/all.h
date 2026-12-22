@@ -18,6 +18,7 @@
 #include "rounds.h"
 #include "shells.h"
 #include "fits.h"
+#include "flex.h"
 #include "splits.h"
 #include "shapes.h"
 #include "sketch.h"
@@ -26,6 +27,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), edge_profiles(), print(), exchange(), drawing(), electronics()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics()}; }
 
 } // namespace examples

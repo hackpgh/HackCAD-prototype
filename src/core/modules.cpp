@@ -10,6 +10,7 @@
 #include "core/features/extrude_commands.h"
 #include "core/features/extrude_views.h"
 #include "core/features/fit_commands.h"
+#include "core/features/flex_commands.h"
 #include "core/features/hole_commands.h"
 #include "core/features/pattern_commands.h"
 #include "core/features/round_commands.h"
@@ -62,6 +63,7 @@ const std::vector<Module> &modules() {
         {"rounds", round_commands::commands(), round_commands::views(), {}},
         {"shells", shell_commands::commands(), {}, {}},
         {"splits", split_commands::commands(), {}, {}},
+        {"flex", flex_commands::commands(), flex_commands::views(), {}},
         {"edge_profiles", edge_profile_commands::commands(), {}, {}},
         {"fits", fit_commands::commands(), fit_commands::views(), {}},
         {"attach", attach::commands(), attach::views(), {}},

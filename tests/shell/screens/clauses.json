@@ -432,6 +432,18 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-15": {
+    "title": "Print features",
+    "clauses": {
+      "E1": "Snap fit | Body with hook, Body with catch, Number, Width, Thickness, Overlap, then the shared Clearance row | the hooks are spread evenly along the edge the bodies share; dragging them is not built yet (I2).",
+      "E2": "Living hinge | Body 1, Body 2, Thickness, Gap, and the note \"PETG, PP or TPU last longer in a hinge than PLA.\" | the strip spans the edge the bodies share; Gap is measured between the bodies and read-only: moving a body changes it.",
+      "E3": "Spring | Moving body, Fixed body, Type \"Zigzag flexure\", Turns, Travel, Pressed (the direction), Show (Released or Compressed), then the shared Clearance row | Show draws the spring as printed or pressed by the whole travel.",
+      "E4": "Diffuser | Opening edge, Thickness, Inset, Material | makes a new translucent body; not built yet.",
+      "E5": "Why line | one sentence under each suggested value | \"0.4 mm: print-in-place gap for this printer\".",
+      "E6": "Test fit | button beside Clearance, in one Clearance row shared by Snap fit and Spring | opens the Fit tool (SCR-MODEL-09) on the first body."
+    },
+    "not_in_mockup": []
+  },
   "SCR-PARAM-01": {
     "title": "Parameters panel",
     "clauses": {

@@ -665,6 +665,40 @@
     },
     "E10": {}
   },
+  "SCR-MODEL-15": {
+    "E1": {
+      "state": "snap",
+      "words": [
+        "Body with hook",
+        "Body with catch",
+        "Number",
+        "Width",
+        "Overlap"
+      ]
+    },
+    "E2": {
+      "state": "hinge",
+      "words": [
+        "Body 1",
+        "Body 2",
+        "Thickness",
+        "Gap"
+      ],
+      "except": {
+        "PETG, PP or TPU last longer in a hinge than PLA.": "a row of its own below the box, shown only with a hinge; viewport_print_features_test aHingeThinnerThanTheNozzleIsRed checks it"
+      }
+    },
+    "E3": {
+      "words": [
+        "Moving body",
+        "Fixed body",
+        "Turns",
+        "Travel"
+      ]
+    },
+    "E5": {},
+    "E6": {}
+  },
   "SCR-MODEL-13": {
     "E1": {},
     "E2": {

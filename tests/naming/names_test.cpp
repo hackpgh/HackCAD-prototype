@@ -267,6 +267,31 @@ TEST(names, every_step_names_every_face) {
              pushed.values = {{"distance", 3}};
              return pushed;
          }()}},
+        // The catches of two snap fits in a plate shelled open at the top, a hinge to a block beside the plate and a spring to
+        // a block above it (#136); the block is the other body, built below. The hooks' names and the rest are in flex_test.
+        {"snap_fit", {plate(), [] {
+             auto hollowed = steps::picking("shell", 2, {steps::face(TOP)});
+             hollowed.values = {{"wall", 2}};
+             return hollowed;
+         }(), [] {
+             auto catches = steps::picking("snap_fit", 3, {});
+             catches.references = {{"side", "catch"}};
+             catches.values = {{"number", 2}, {"width", 8}, {"thickness", 1.6}, {"overlap", 0.3}, {"clearance", 0.2}, {"nozzle", 0.4}, {"strain", 2}};
+             return catches;
+         }()}},
+        {"living_hinge", {plate(), [] {
+             auto hinge = steps::picking("living_hinge", 2, {});
+             hinge.values = {{"thickness", 0.5}, {"nozzle", 0.4}};
+             hinge.uses = {"extrude-2"};
+             return hinge;
+         }()}},
+        {"spring", {plate(), [] {
+             auto spring = steps::picking("spring", 2, {});
+             spring.references = {{"direction", "-z"}, {"shown", "released"}};
+             spring.values = {{"turns", 4}, {"travel", 10}, {"thickness", 0.8}, {"clearance", 0.4}, {"nozzle", 0.4}, {"width", 10}};
+             spring.uses = {"extrude-2"};
+             return spring;
+         }()}},
         // A block that came from a file (#53); that its names stay is in import_test.
         {"import", {[] {
              eval::Cache cache;
@@ -276,17 +301,19 @@ TEST(names, every_step_names_every_face) {
              return imported;
          }()}},
     };
+    // The other body of a step that uses one, built before the plate.
+    const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},
+                                                   {"living_hinge", steps::outline(2, steps::rectangle(85, 0, 40, 40), 0, 10)},
+                                                   {"spring", steps::outline(2, steps::rectangle(25, 10, 30, 20), 40, 5)}};
     for (const auto &[type, code] : steps::types()) {
         if (type == "teststep")
             continue;
         ASSERT_TRUE(parts.contains(type)) << "Give the type " << type << " a small part in this test.";
         eval::Cache cache;
         auto body = steps::build(parts.at(type), cache);
-        if (type == "socket") {
+        if (const auto found = others.find(type); found != others.end()) {
             const eval::How how{cache, steps::types()};
-            const auto both = eval::evaluate({{{"extrude-2", "part-1", {steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)}},
-                                               {"extrude-1", "part-1", parts.at(type)}}},
-                                             how);
+            const auto both = eval::evaluate({{{"extrude-2", "part-1", {found->second}}, {"extrude-1", "part-1", parts.at(type)}}}, how);
             ASSERT_TRUE(both);
             body = both->bodies.back();
         }

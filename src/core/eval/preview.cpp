@@ -90,6 +90,10 @@ Ghost ghost_of(const Results &results, const PreviewPlan &plan, Measured *before
     }
     if (it->state == State::not_built) {
         ghost.failure = waiting_for(*it);
+        for (const auto &other : results.bodies) // a step on two bodies, as a snap fit: why the other half failed
+            for (const auto &one : other.steps)
+                if (one.id == plan.step && one.state == State::failed && one.failure)
+                    ghost.failure = one.failure;
         return ghost;
     }
     if (it->state == State::suppressed || !it->solid)

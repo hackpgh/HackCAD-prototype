@@ -259,7 +259,7 @@ void ToolBarTest::unbuiltToolsSaySo() {
             const auto *action = app.window.tools().action(tool);
             QVERIFY2(action, qPrintable(tool));
             QCOMPARE(app.window.tools().isBuilt(tool), QStringList({u"sketch"_s, u"parameters"_s, u"extrude"_s, u"revolve"_s, u"sweep"_s, u"loft"_s, u"measure"_s, u"hole"_s, u"edges"_s, u"chamfer"_s,
-                                                                  u"pattern"_s, u"mirror"_s, u"combine"_s, u"shell"_s, u"draft"_s, u"split"_s, u"fits"_s, u"edge_profile"_s}).contains(tool));
+                                                                  u"pattern"_s, u"mirror"_s, u"combine"_s, u"shell"_s, u"draft"_s, u"split"_s, u"fits"_s, u"print_features"_s, u"edge_profile"_s}).contains(tool));
             if (app.window.tools().isBuilt(tool))
                 continue;
             QVERIFY(!action->isEnabled());

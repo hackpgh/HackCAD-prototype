@@ -14,6 +14,7 @@
 #include "hole_mode.h"
 #include "shape_mode.h"
 #include "shell_mode.h"
+#include "print_feature_mode.h"
 #include "split_mode.h"
 #include "history_mode.h"
 #include "import_mode.h"
@@ -47,6 +48,7 @@ void buildModes(const ModeHost &host) {
     new ShellMode(host);
     new SplitMode(host);
     new FitMode(host);
+    new PrintFeatureMode(host);
     new EdgeProfileMode(host);
     new EdgesMode(host);
     new PatternMode(host);
