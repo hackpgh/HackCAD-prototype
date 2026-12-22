@@ -3026,6 +3026,41 @@
         "formulas": { "description": "The settings that a formula gives, by name, as `{\"formula\": \"wall\", \"typed\": \"mm\"}`.", "type": "object" }
       }
     },
+    "query:coach": {
+      "description": "The arguments of the view `coach` of hc_query() and hc_query_apart(): the feature, by its ID.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" } }
+    },
+    "view:coach": {
+      "description": "What hc_query() gives for `coach`: what a failed feature is, why it failed in plain words with the sizes that were measured, and, when the failure depends on a size, the largest tidy size that builds, found by trying it within a second (R-APP-017, SCR-HELP-03). Of a feature that did not fail only its state; of one that is not there only its ID. Read it apart: it builds the feature again.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "type": "string" },
+        "name": { "type": "string" },
+        "state": { "description": "As in the events of a rebuild.", "enum": ["built", "check", "failed", "not_built", "suppressed"] },
+        "what": { "description": "What failed, such as `Fillet 1 could not be built.`", "type": "string" },
+        "why": { "description": "Why, in plain words with the measured sizes; a general explanation for a failure of the kernel that is not known (C7).", "type": "string" },
+        "other": { "description": "Another way on, such as `Use a chamfer instead.`", "type": "string" },
+        "details": { "description": "The technical text: the error and the reason as the kernel gave it.", "type": "string" },
+        "later": { "description": "How many steps of the part after it are not built.", "type": "number" },
+        "fix": {
+          "description": "The first fix: the largest size that builds, a multiple of 0.5 mm or 1/32 in; missing when none was found within the second.",
+          "type": "object",
+          "required": ["text", "value", "command", "args"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "description": "Such as `Try 2.5 mm`.", "type": "string" },
+            "value": { "description": "In mm.", "type": "number" },
+            "command": { "description": "The command that applies it, such as `edit_fillet`.", "type": "string" },
+            "args": { "description": "Its arguments.", "type": "object" }
+          }
+        }
+      }
+    },
     "query:step_shapes": {
       "description": "The arguments of the view `step_shapes` of hc_query() and hc_query_apart(): the part, by its ID.",
       "type": "object",

@@ -2,7 +2,7 @@
  * @file
  * The history of a part (R-HIST-008, R-HIST-009): what each step needs, where the rollback bar stands, and whether steps can
  * go in another order. The commands `roll_back`, `suppress_steps` and `move_steps`, and the views `history` and
- * `history_move`, `step_shapes` for the pictures of the steps (R-HIST-011), and `face_steps` and `step_settings` for editing
+ * `history_move`, `step_shapes` for the pictures of the steps (R-HIST-011), `coach` for a failed step (R-APP-017), and `face_steps` and `step_settings` for editing
  * an earlier step (R-HIST-013, R-HIST-015).
  */
 #pragma once
@@ -55,6 +55,12 @@ std::vector<NamedView> views();
 /** The view `step_shapes` (step_shapes.cpp), which views() has too. */
 std::vector<NamedView> picture_views();
 
+/** The view `coach` (coach.cpp), which views() has too: what a failed step is and the largest size that builds (R-APP-017). */
+std::vector<NamedView> coach_views();
+
+/** How the view `coach` is read apart, which apart_views() has. */
+ReadApart coach_apart();
+
 /** The views `face_steps` and `step_settings` (face_steps.cpp), which views() has too. */
 std::vector<NamedView> edit_views();
 
@@ -67,7 +73,7 @@ json::Value step_settings(const Model &model, const json::Value &args);
 /** The setting that the timeline shows beside the name of a step, such as the distance of an extrude; null when it has none. */
 json::Value key_value(const Feature &feature);
 
-/** The views of the module that can be read apart: `step_shapes`. */
+/** The views of the module that can be read apart: `step_shapes` and `coach`. */
 std::vector<ApartView> apart_views();
 
 } // namespace core::history

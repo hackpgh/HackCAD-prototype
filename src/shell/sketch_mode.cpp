@@ -137,7 +137,7 @@ QString SketchMode::shapesHint() const {
         return conflict;
     if (const auto lost = lostHint(); !lost.isEmpty())
         return lost;
-    return m_sketch->entities.isEmpty() ? tr("Pick a tool and draw your first shape")
+    return m_sketch->entities.isEmpty() ? tr("Press L and click where a line starts, or pick another tool")
                                         : tr("Click selects, a drag moves what the rules let move · Enter or Esc finishes the sketch");
 }
 

@@ -186,6 +186,6 @@ json::Value read_step_shapes(const Session &session, const json::Value &args) { 
 
 std::vector<NamedView> picture_views() { return {{.name = "step_shapes", .read = &read_step_shapes, .needs_bodies = false}}; }
 
-std::vector<ApartView> apart_views() { return {{"step_shapes", &read_apart}}; }
+std::vector<ApartView> apart_views() { return {{"step_shapes", &read_apart}, {"coach", coach_apart()}}; }
 
 } // namespace core::history

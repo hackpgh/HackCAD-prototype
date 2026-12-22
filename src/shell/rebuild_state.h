@@ -33,6 +33,7 @@ struct StepToFix {
     QString id, name;
     bool failed = false;
     QString reason, advice; ///< What is wrong, and what can be done about it, each in whole sentences; may be empty.
+    QString error;          ///< Of a failed step, as the core names it, such as `too_large`; `kernel_failure` for one it does not know.
     bool operator==(const StepToFix &) const = default;
 };
 

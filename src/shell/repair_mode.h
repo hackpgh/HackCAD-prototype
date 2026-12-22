@@ -4,12 +4,16 @@
  */
 #pragma once
 
+#include "latest_job.h"
+#include "project.h"
 #include "repair_card.h"
 #include "view_layer.h"
 #include "viewport.h"
 #include "workspace_mode.h"
 
 #include <QObject>
+
+#include <QString>
 
 #include <memory>
 #include <optional>
@@ -66,6 +70,8 @@ private:
     void letGo();
     void suppress();
     void edit();
+    void fix();
+    void askCoach(const StepToFix &step);
     void take(const render::Hit &hit);
     bool replace(const QJsonObject &target);
     std::optional<render::Hit> hitAt(const QPointF &at) const;
@@ -82,4 +88,11 @@ private:
     std::optional<QPointF> m_pressed;
     Marks m_marks;
     RepairCard m_card; ///< In the view, which has not gone yet when this does.
+
+    /** The view `coach` of a failed step, as it was asked for. */
+    struct CoachInput {
+        QString step;
+        std::shared_ptr<hc_apart> apart;
+    };
+    LatestJob<CoachInput, std::optional<Coach>> m_coach; ///< Last: it waits for its thread before the rest goes.
 };

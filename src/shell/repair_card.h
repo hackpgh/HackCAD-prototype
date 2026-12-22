@@ -13,6 +13,9 @@
 #include <QRect>
 #include <QSize>
 #include <QString>
+#include <QStringList>
+
+#include <optional>
 
 class QAbstractButton;
 class QBoxLayout;
@@ -49,8 +52,9 @@ private:
 };
 
 /**
- * The error coach, DLG-MODEL-01: the cause in plain words, what the step misses, one at a time, the closest match for it, and a button
- * for each way out. It is no window, so the view can still be turned.
+ * The error coach, DLG-MODEL-01 and SCR-HELP-03: the cause in plain words, what the step misses, one at a time, the closest match for
+ * it, and a button for each way out; of a failed step the first fix, how many steps after it wait, and the technical text under
+ * Details. It is no window, so the view can still be turned.
  */
 class RepairCard : public FloatingCard {
     Q_OBJECT
@@ -60,8 +64,12 @@ public:
 
     /** Shows a step. Of the same step as before, the same missing part stays in front. `undo` is what undo would take back; empty for nothing. */
     void show(const RepairState &state, const QString &undo);
+    /** Shows what the coach found out about the failed step in front: the measured cause, the first fix, the steps after it. */
+    void showCoach(const Coach &coach);
     /** What the card is about. */
     const RepairState &state() const { return m_state; }
+    /** What the coach said of the step in front; nothing until it has. */
+    const std::optional<Coach> &coach() const { return m_coach; }
     /** The missing part in front, or null. */
     const MissingPart *missing() const;
     /** The candidate in front, or null. */
@@ -89,6 +97,8 @@ signals:
     /** The shape is to stay as it is and follow nothing. */
     void letGo();
     void editWanted();
+    /** The first fix of the coach is to be applied (SCR-HELP-03.E3). */
+    void fixWanted();
     /** The step is to be switched off, so that the later ones are built without it (DLG-MODEL-01.E5). */
     void suppressWanted();
     void undoWanted();
@@ -104,6 +114,7 @@ protected:
 
 private:
     void writePart();
+    QStringList failure();
     void colour();
     void announce(const QString &text);
     void bringIntoView(QWidget *part);
@@ -112,8 +123,10 @@ private:
     int heightIn(int width) const;
 
     RepairState m_state;
+    std::optional<Coach> m_coach;
     QLabel *m_sign;
     WrappedLabel *m_title, *m_cause, *m_what, *m_match, *m_said;
+    WrappedLabel *m_later, *m_details; ///< "2 more after it", and the technical text, hidden until Details is clicked.
     QToolButton *m_close;
     SteadyScrollArea *m_area; ///< All below the title.
     QPointer<QWidget> m_inView; ///< What was used or said last, which stays in view when the card gets another size.
@@ -122,4 +135,5 @@ private:
     QFrame *m_box; ///< About the missing part in front.
     Pager *m_parts, *m_candidates;
     SentenceButton *m_use, *m_pick, *m_letGo, *m_edit, *m_suppress, *m_undo;
+    SentenceButton *m_fix, *m_showDetails;
 };

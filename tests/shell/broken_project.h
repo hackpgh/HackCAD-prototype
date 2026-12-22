@@ -1,4 +1,5 @@
-// Projects with a sketch that has lost what it lies on or follows, for the tests and pictures of DLG-MODEL-01.
+// Projects with a sketch that has lost what it lies on or follows, or with a step that fails, for the tests and pictures of DLG-MODEL-01
+// and SCR-HELP-03.
 #pragma once
 
 #include "../core/broken_links.h"
@@ -9,6 +10,7 @@
 #include <QByteArray>
 #include <QString>
 
+#include <algorithm>
 #include <string>
 
 inline const QByteArray TOP_OF_BLOCK = "region(line-1,line-2,line-3,line-4)/end";
@@ -55,4 +57,23 @@ inline bool loseTheEdge(Project &project, bool isLikely) {
                       R"({"feature":"sketch-1","edges":[{"feature":")" + maker + R"(","path":")" + maker + "/line-2/side+" + maker + "/" + TOP_OF_BLOCK + R"("}]})") &&
            runCommand(project, "delete_feature", R"({"feature":"extrude-2"})") &&
            (!isLikely || openRenamed(project, "extrude-1/line-2/side+", "extrude-1/line-9/side+"));
+}
+
+// A plate of 20 x 20 x 3 in a part with another body, and a fillet on the four edges of its top: they have room for 3 mm. Steps
+// after it are chamfers of 0.5 mm on single edges.
+inline bool roundThePlate(Project &project, const QByteArray &size, int chamfers) {
+    const auto edge = [](int line) {
+        const QByteArray side = "extrude-1/line-" + QByteArray::number(line) + "/side";
+        const QByteArray top = "extrude-1/" + TOP_OF_BLOCK;
+        return R"({"feature":"extrude-1","path":")" + std::min(side, top) + "+" + std::max(side, top) + R"("})";
+    };
+    bool made = runCommand(project, "create_part", R"({"name":"Plate"})") &&
+                runCommand(project, "add_extrude", R"({"part":"part-1","width":20,"depth":20,"distance":3})") &&
+                runCommand(project, "create_part", R"({"name":"Lid"})") &&
+                runCommand(project, "add_extrude", R"({"part":"part-2","width":10,"depth":10,"distance":2})") &&
+                runCommand(project, "add_fillet", R"({"part":"part-1","groups":[{"letter":"A","edges":[)" + edge(1) + "," + edge(2) + "," + edge(3) +
+                                                      "," + edge(4) + R"(]}],"sizeA":)" + size + "}");
+    for (int i = 0; i < chamfers && made; ++i)
+        made = runCommand(project, "add_chamfer", R"({"part":"part-1","groups":[{"letter":"A","edges":[)" + edge(i + 1) + R"(]}],"sizeA":0.5})");
+    return made;
 }

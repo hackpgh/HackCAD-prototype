@@ -395,7 +395,7 @@ void ViewportDrawingTest::undoInTheMiddleOfAChain() {
 // UXR-SKETCH-002, SCR-SKETCH-01.I3
 void ViewportDrawingTest::toolsAndTheirKeys() {
     Drawn on;
-    QCOMPARE(on.hint(), u"Pick a tool and draw your first shape"_s);
+    QCOMPARE(on.hint(), u"Press L and click where a line starts, or pick another tool"_s);
     const std::initializer_list<std::pair<Qt::Key, QString>> keys{{Qt::Key_L, u"line"_s}, {Qt::Key_R, u"rectangle"_s}, {Qt::Key_C, u"circle"_s}, {Qt::Key_A, u"arc"_s},
                                                                      {Qt::Key_O, u"offset"_s}};
     for (const auto &[key, name] : keys) {

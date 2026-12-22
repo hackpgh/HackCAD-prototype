@@ -8,6 +8,7 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 #include <functional>
 #include <optional>
@@ -61,6 +62,13 @@ public:
     virtual std::optional<QString> hint() const { return {}; }
     /** Whether the hint is for everybody, also when the guided setting is off. Asked of all modes. */
     virtual bool hintIsNeeded() const { return false; }
+    /**
+     * Up to three answers that the hint bar offers as buttons beside the hint, such as "Yes", "No" and "Always" (SCR-HELP-01.E2);
+     * none when empty. The first mode that has some wins. They show also when the guided setting is off.
+     */
+    virtual QStringList choices() const { return {}; }
+    /** The button of choices() with this index was clicked. */
+    virtual void choose(int /*choice*/) {}
     /** What the status bar says about the work of this mode; the first registered mode that says something wins. */
     virtual std::optional<ModeStatus> status() const { return {}; }
     /** The text of status() was clicked. Asked only when it has a use. */

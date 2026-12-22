@@ -108,7 +108,7 @@ void WorkspacesTest::regionsStayWhereTheyAre() {
         if (first.isEmpty())
             first = places;
         QCOMPARE(places, first);
-        QCOMPARE(app.find<QLabel>(u"noParts"_s)->text(), u"No parts yet"_s);
+        QCOMPARE(app.find<QLabel>(u"noParts"_s)->text(), u"No parts yet · Press S and click a plane to start one"_s);
         QCOMPARE(app.find<QLabel>(u"propertiesText"_s)->text(), u"Select something to see its settings"_s);
         const auto *tools = app.find<QLabel>(u"noTools"_s);
         QCOMPARE(tools->isVisible(), app.frame.workspace() != WorkspaceFrame::Model);

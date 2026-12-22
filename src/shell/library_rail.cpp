@@ -148,7 +148,7 @@ QWidget *LibraryRail::makeListPage() {
     m_emptyShelf->setObjectName(QStringLiteral("libraryEmptyShelf"));
     auto *empty = new QVBoxLayout(m_emptyShelf);
     setScaledMargins(*empty, 0);
-    empty->addWidget(new QLabel(tr("Nothing here yet")));
+    empty->addWidget(new QLabel(tr("Nothing here yet · Put a part file in your library folder to add one")));
     empty->addWidget(laterButton(tr("Publish a part to this shelf")), 0, Qt::AlignLeft);
     layout->addWidget(m_emptyShelf);
     layout->addStretch(0);

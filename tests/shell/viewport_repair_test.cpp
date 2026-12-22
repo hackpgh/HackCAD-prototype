@@ -1,4 +1,5 @@
 // The card that repairs a step, and what it shows in the view: DLG-MODEL-01, R-HIST-006 TC-3 and TC-6.
+#include "../core/eval_fixtures.h"
 #include "viewport_fixture.h"
 
 #include "broken_project.h"
@@ -21,6 +22,7 @@
 #include <QScrollArea>
 
 #include <functional>
+#include <optional>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -36,6 +38,8 @@ private slots:
     void aShapeKeepsItsForm();
     void theKeysAreEnough();
     void aFailedStep();
+    void theCoachFindsASizeThatBuilds();
+    void theCoachExplainsAnUnknownFailure();
     void suppressSkipsIt();
     void itGoesWhenSomethingElseStarts();
     void theViewShowsWhereItWas();
@@ -242,13 +246,72 @@ void ViewportRepairTest::aFailedStep() {
     QCOMPARE(on.text(u"DLG-MODEL-01.E1"_s), u"Extrude 1 could not be built"_s);
     QVERIFY(on.text(u"DLG-MODEL-01.E2"_s).contains(u"distance"_s));
     QVERIFY(!on.card().findChild<QWidget *>(u"DLG-MODEL-01.E7"_s)->isVisible());
-    const auto *edit = on.find(u"DLG-MODEL-01.E4"_s); // it says why not
-    QVERIFY(!edit->isEnabled() && !edit->toolTip().isEmpty());
+    QVERIFY(on.find(u"DLG-MODEL-01.E4"_s)->isEnabled()); // its settings, to change the distance
     const auto *suppress = on.find(u"DLG-MODEL-01.E5"_s);
     QVERIFY(suppress->isEnabled() && suppress->toolTip().contains(u"Extrude 1"_s));
     on.press(u"DLG-MODEL-01.E6"_s);
     QVERIFY(!on.card().isVisible());
     QVERIFY(on.window.findChild<RebuildMode *>()->state().toFix.isEmpty());
+}
+
+namespace {
+
+void openTheCard(Broken &on) {
+    auto *fix = on.window.findChild<QPushButton *>(u"fixStep"_s);
+    QVERIFY(fix->isVisible() && fix->isEnabled());
+    fix->click();
+    on.settle();
+}
+
+} // namespace
+
+// R-APP-017 TC-2: the coach measures the edge, offers the largest tidy size that builds, stays while the view turns and another
+// part is renamed, and its fix is one change that Undo takes back.
+void ViewportRepairTest::theCoachFindsASizeThatBuilds() {
+    Broken on([](Project &project) { return roundThePlate(project, "4", 0); });
+    openTheCard(on);
+    QCOMPARE(on.text(u"DLG-MODEL-01.E1"_s), u"Fillet 1 could not be built"_s);
+    QTRY_VERIFY(on.find(u"SCR-HELP-03.E3"_s)->isVisible());
+    QCOMPARE(on.find(u"SCR-HELP-03.E3"_s)->text(), u"Try 2.5 mm"_s);
+    const auto why = on.text(u"DLG-MODEL-01.E2"_s);
+    QVERIFY2(why.contains(u"4 mm"_s) && why.contains(u"3 mm"_s), qPrintable(why));
+    QVERIFY(on.find(u"DLG-MODEL-01.E4"_s)->isEnabled() && on.find(u"DLG-MODEL-01.E5"_s)->isEnabled());
+
+    const auto camera = on.view.camera();
+    on.drag(Qt::MiddleButton, {700, 200}, {760, 240});
+    QVERIFY(!(on.view.camera() == camera));
+    QVERIFY(runCommand(on.project, "rename_part", R"({"part":"part-2","name":"Cover"})"));
+    on.settle();
+    QVERIFY(on.card().isVisible());
+    QTRY_VERIFY(on.find(u"SCR-HELP-03.E3"_s)->isVisible());
+
+    on.press(u"SCR-HELP-03.E3"_s);
+    QVERIFY(!on.card().isVisible());
+    QVERIFY(on.window.findChild<RebuildMode *>()->state().toFix.isEmpty());
+    on.project.undo();
+    on.settle();
+    QCOMPARE(on.window.findChild<RebuildMode *>()->state().toFix.size(), 1); // red again at 4 mm
+}
+
+// R-APP-017 TC-3: a failure of the kernel that the coach does not know is said in plain words; the steps after it are counted,
+// Edit and Suppress are offered, and the text of the kernel shows only under Details.
+void ViewportRepairTest::theCoachExplainsAnUnknownFailure() {
+    const evals::Probed failing([](const eval::Step &step) -> std::optional<kernel::Failure> {
+        if (step.id != "fillet-1")
+            return std::nullopt;
+        return kernel::Failure{.error = kernel::Error::kernel_failure, .reason = "BRep_API: command not done"};
+    });
+    Broken on([](Project &project) { return roundThePlate(project, "1", 2); });
+    openTheCard(on);
+    QTRY_VERIFY(on.find<QLabel>(u"laterSteps"_s)->isVisible());
+    QCOMPARE(on.text(u"laterSteps"_s), u"2 more after it"_s);
+    const auto why = on.text(u"DLG-MODEL-01.E2"_s);
+    QVERIFY2(!why.isEmpty() && !why.contains(u"BRep"_s), qPrintable(why));
+    QVERIFY(!on.find(u"SCR-HELP-03.E3"_s)->isVisible());
+    QVERIFY(on.find(u"DLG-MODEL-01.E4"_s)->isEnabled() && on.find(u"DLG-MODEL-01.E5"_s)->isEnabled());
+    QCOMPARE(on.text(u"technicalDetails"_s), QString());
+    on.press(u"SCR-HELP-03.E6"_s);
+    QVERIFY2(on.text(u"technicalDetails"_s).contains(u"BRep_API: command not done"_s), qPrintable(on.text(u"technicalDetails"_s)));
 }
 
 // DLG-MODEL-01.E5: Suppress skips the step, as one change, and the card goes as there is nothing left to fix.

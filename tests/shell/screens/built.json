@@ -958,5 +958,17 @@
         "OK"
       ]
     }
+  },
+  "SCR-HELP-03": {
+    "E3": {
+      "except": {
+        "Try 1.5 mm": "an example; the plate's edges fit 2.5 mm, which viewport_repair_test checks"
+      }
+    },
+    "E6": {
+      "except": {
+        "kernel_failure: BRep_API: command not done": "an example of a failure the coach does not know; viewport_repair_test checks it"
+      }
+    }
   }
 }

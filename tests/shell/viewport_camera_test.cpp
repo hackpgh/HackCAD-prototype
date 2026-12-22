@@ -447,7 +447,7 @@ void ViewportCameraTest::plainDragOrbits() {
         Cube opened(navigation);
         auto &view = opened.view;
         QCOMPARE(opened.window.findChild<QLabel *>(QStringLiteral("hint"))->text(),
-                 QStringLiteral("Click to select · Drag to turn the view · %1 + drag to move it · Shift + drag for a box").arg(option));
+                 QStringLiteral("Click to select · Drag turns the view · %1 + drag moves it · Shift + drag for a box").arg(option));
         const auto orbits = [&](const QPointF &from, const Vec3 &pivot) {
             opened.lookAtTheFront();
             view.setCamera({view.camera().centre, 0, 0, 300, false}); // without perspective, upright edges are exactly upright

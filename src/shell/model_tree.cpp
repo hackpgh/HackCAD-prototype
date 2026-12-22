@@ -57,7 +57,7 @@ QLabel *emptyText(const QString &text) {
 } // namespace
 
 ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
-    : QTabWidget(parent), m_project(project), m_selection(selection), m_tree(new QTreeWidget), m_empty(emptyText(tr("No parts yet"))),
+    : QTabWidget(parent), m_project(project), m_selection(selection), m_tree(new QTreeWidget), m_empty(emptyText(tr("No parts yet · Press S and click a plane to start one"))),
       m_sketches(new QTreeWidget), m_noSketches(emptyText(tr("No sketches yet"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E5"), tr("Model tree"));
     m_tree->setObjectName(QStringLiteral("parts"));

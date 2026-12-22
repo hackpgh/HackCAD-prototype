@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 
 #include <cstdint>
+#include <optional>
 
 RepairState readRepair(const Project &project, const StepToFix &step) {
     RepairState result{.step = step, .missing = {}};
@@ -37,4 +38,19 @@ RepairState readRepair(const Project &project, const StepToFix &step) {
         result.missing << part;
     }
     return result;
+}
+
+std::optional<Coach> readCoach(const QByteArray &view) {
+    const auto json = QJsonDocument::fromJson(view).object();
+    if (!json.contains(QLatin1String("what")))
+        return std::nullopt;
+    const auto fix = json[QLatin1String("fix")].toObject();
+    return Coach{.step = json[QLatin1String("feature")].toString(),
+                 .why = json[QLatin1String("why")].toString(),
+                 .other = json[QLatin1String("other")].toString(),
+                 .details = json[QLatin1String("details")].toString(),
+                 .later = json[QLatin1String("later")].toInt(),
+                 .fix = fix[QLatin1String("text")].toString(),
+                 .command = fix[QLatin1String("command")].toString(),
+                 .arguments = fix[QLatin1String("args")].toObject()};
 }

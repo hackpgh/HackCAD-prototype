@@ -54,6 +54,8 @@ public:
     void setLabel(const QString &label);
     /** Whether it asks for the values of new names and makes parameters; a field in the question itself does not. */
     void setAsking(bool asks) { m_asks = asks; }
+    /** Shows a value that HackCAD recommends, with its one-line reason under it, until somebody uses another (UXR-SHELL-006 C2). */
+    void recommend(const QString &formula, const QString &reason);
     /** Shows a size that only measures, grey and in brackets, which nobody can change here. */
     void showMeasured(const QString &size);
 
@@ -112,6 +114,7 @@ private:
     bool m_fromRest = false, m_gotFocus = false; ///< Whether the last press found the value at rest.
     Line *m_line;
     QLabel *m_below;
+    QLabel *m_reason; ///< Why the value is recommended.
     NameList *m_names = nullptr;
     UsesPopup *m_hover = nullptr;
 };

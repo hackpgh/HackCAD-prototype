@@ -94,6 +94,8 @@ std::vector<NamedView> views() {
         all.push_back(one);
     for (auto &one : edit_views())
         all.push_back(one);
+    for (auto &one : coach_views())
+        all.push_back(one);
     return all;
 }
 

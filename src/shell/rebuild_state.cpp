@@ -138,7 +138,8 @@ RebuildState readRebuildState(const QByteArray &view) {
                     result.advice = advice;
                 }
                 result.failed << name;
-                result.toFix << StepToFix{.id = id, .name = name, .failed = true, .reason = why, .advice = advice};
+                result.toFix << StepToFix{
+                    .id = id, .name = name, .failed = true, .reason = why, .advice = advice, .error = step[QLatin1String("error")].toString()};
                 mark(id, Kind::Failed, text("Not built: %1").arg(why) + u' ' + advice);
                 mark(part, Kind::Failed, text("%1 needs attention").arg(name));
             } else if (state == QLatin1String("not_built") && step.contains(QLatin1String("because"))) {
@@ -148,7 +149,7 @@ RebuildState readRebuildState(const QByteArray &view) {
             } else if (state == QLatin1String("suppressed") && step.contains(QLatin1String("off"))) {
                 result.marks.insert(id, offMark(step[QLatin1String("off")].toString()));
             } else if (state == QLatin1String("check")) {
-                check(part, {.id = id, .name = name, .reason = sentence(reason), .advice = {}});
+                check(part, {.id = id, .name = name, .reason = sentence(reason), .advice = {}, .error = {}});
             } else if (state == QLatin1String("suppressed")) {
                 mark(id, Kind::Suppressed, text("Suppressed · right-click to switch on"));
             }
@@ -157,7 +158,7 @@ RebuildState readRebuildState(const QByteArray &view) {
     for (const auto &entry : all[QLatin1String("sketches")].toArray()) { // they have no body, and go on with what they knew last
         const auto sketch = entry.toObject();
         check(sketch[QLatin1String("part")].toString(), {.id = sketch[QLatin1String("id")].toString(), .name = sketch[QLatin1String("name")].toString(),
-                                                         .reason = sentence(sketch[QLatin1String("reason")].toString()), .advice = {}});
+                                                         .reason = sentence(sketch[QLatin1String("reason")].toString()), .advice = {}, .error = {}});
     }
     result.toFix += toCheck;
     return result;

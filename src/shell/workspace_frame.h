@@ -14,6 +14,7 @@
 #include "workspace_tabs.h"
 
 #include <QList>
+#include <QStringList>
 #include <QWidget>
 
 class CommandSearch;
@@ -21,6 +22,7 @@ class LibraryRail;
 class ModelTree;
 class PanelArea;
 class QBoxLayout;
+class QKeySequence;
 class QLabel;
 class SearchField;
 class ShortLabel;
@@ -98,6 +100,8 @@ private:
     void showBars();
     QWidget *shownBar() const;
     void showSelection();
+    static QString withKey(const QString &hint, const QKeySequence &key);
+    void showChoices(const QStringList &choices);
     void moveFocus(int by);
 
     Project &m_project;
@@ -117,6 +121,8 @@ private:
     LibraryRail *m_library;
     Viewport *m_viewport;
     ShortLabel *m_hint;
+    QWidget *m_answers;        ///< The buttons of the choices a mode offers, after the hint.
+    QStringList m_answerTexts; ///< What they say.
     QLabel *m_what, *m_settings;
     Timeline *m_timeline;
     mutable WorkspaceModes m_modes; ///< Asked through const accessors.

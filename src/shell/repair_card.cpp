@@ -116,12 +116,14 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     : FloatingCard(view, needsWindow, Edge::Line), m_sign(new QLabel), m_title(sentences(QLatin1StringView("DLG-MODEL-01.E1"), Qt::ElideMiddle)),
       m_cause(sentences(QLatin1StringView("DLG-MODEL-01.E2"), Qt::ElideRight)), m_what(sentences(QLatin1StringView("missingPart"), Qt::ElideMiddle)),
       m_match(sentences(QLatin1StringView("closestMatch"), Qt::ElideMiddle)),
-      m_said(sentences(QLatin1StringView("repairSaid"), Qt::ElideRight)), m_close(new QToolButton),
+      m_said(sentences(QLatin1StringView("repairSaid"), Qt::ElideRight)), m_later(sentences(QLatin1StringView("laterSteps"), Qt::ElideRight)),
+      m_details(sentences(QLatin1StringView("technicalDetails"), Qt::ElideRight)), m_close(new QToolButton),
       m_area(new SteadyScrollArea), m_box(new QFrame), m_parts(new Pager(tr("Previous missing part"), tr("Next missing part"))),
       m_candidates(new Pager(tr("More alike"), tr("Less alike"))), m_use(button(QLatin1StringView("useCandidate"), {})),
       m_pick(button(QLatin1StringView("pickAnother"), tr("Pick another"))), m_letGo(button(QLatin1StringView("followNothing"), tr("Keep its shape"))),
       m_edit(button(QLatin1StringView("DLG-MODEL-01.E4"), tr("Edit"))), m_suppress(button(QLatin1StringView("DLG-MODEL-01.E5"), tr("Suppress"))),
-      m_undo(button(QLatin1StringView("DLG-MODEL-01.E6"), tr("Undo last change"))) {
+      m_undo(button(QLatin1StringView("DLG-MODEL-01.E6"), tr("Undo last change"))), m_fix(button(QLatin1StringView("SCR-HELP-03.E3"), {})),
+      m_showDetails(button(QLatin1StringView("SCR-HELP-03.E6"), tr("Details"))) {
     nameScreenPart(*this, QLatin1StringView("DLG-MODEL-01"), tr("A step needs attention"));
     m_title->setForegroundRole(QPalette::WindowText); // not that of the card, which colour() leaves alone
     m_parts->setObjectName(QStringLiteral("missingParts"));
@@ -133,6 +135,11 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     m_close->setToolTip(tr("Close (Esc). The step keeps its mark"));
     m_close->setAccessibleName(tr("Close"));
     m_pick->setCheckable(true);
+    m_showDetails->setCheckable(true);
+    for (QWidget *one : {static_cast<QWidget *>(m_later), static_cast<QWidget *>(m_details), static_cast<QWidget *>(m_fix)})
+        one->hide();
+    m_showDetails->setToolTip(tr("Shows what the modelling kernel said"));
+    m_showDetails->setAccessibleDescription(m_showDetails->toolTip());
     m_letGo->setToolTip(tr("The shape stays as it is and follows no edge any more"));
     m_letGo->setAccessibleDescription(m_letGo->toolTip());
     whenScaled(*this, [this] {
@@ -164,6 +171,9 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     below->setContentsMargins({});
     setScaledSpacing(*below, 8);
     below->addWidget(m_cause);
+    below->addWidget(m_later);
+    below->addWidget(m_showDetails, 0, Qt::AlignLeading);
+    below->addWidget(m_details);
     m_area->setWidget(rest);
     m_area->setFocusPolicy(Qt::NoFocus);
     m_area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -189,7 +199,7 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     below->addWidget(m_box);
 
     m_last = row(*below, 8);
-    for (auto *one : {m_edit, m_suppress, m_undo})
+    for (auto *one : {m_fix, m_edit, m_suppress, m_undo})
         m_last->addWidget(one);
     for (auto *one : findChildren<QAbstractButton *>())
         one->installEventFilter(this);
@@ -212,6 +222,12 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     connect(m_pick, &QPushButton::toggled, this, &RepairCard::pickWanted);
     connect(m_letGo, &QPushButton::clicked, this, &RepairCard::letGo);
     connect(m_edit, &QPushButton::clicked, this, &RepairCard::editWanted);
+    connect(m_fix, &QPushButton::clicked, this, &RepairCard::fixWanted);
+    connect(m_showDetails, &QPushButton::toggled, this, [this](bool on) {
+        m_details->setVisible(on);
+        if (on)
+            bringIntoView(m_details);
+    });
     connect(m_suppress, &QPushButton::clicked, this, &RepairCard::suppressWanted);
     connect(m_undo, &QPushButton::clicked, this, &RepairCard::undoWanted);
     connect(m_close, &QToolButton::clicked, this, &RepairCard::closeWanted);
@@ -232,10 +248,14 @@ void RepairCard::show(const RepairState &state, const QString &undo) {
     const auto entity = before ? before->entity : QString();
     const bool isSame = before && m_state.step.id == state.step.id;
     m_state = state;
+    if (m_coach && m_coach->step != state.step.id)
+        m_coach.reset();
+    if (!isSame || !state.step.failed)
+        m_showDetails->setChecked(false);
     const bool isSketch = !state.step.failed;
     m_title->showText(isSketch ? tr("Check %1").arg(state.step.name) : tr("%1 could not be built").arg(state.step.name));
     setAccessibleName(m_title->text());
-    allow(*m_edit, tr("Opens the sketch"), isSketch ? QString() : tr("Not built yet: changing a step after it was made. Undo takes the change back"));
+    allow(*m_edit, isSketch ? tr("Opens the sketch") : tr("Opens its settings"), {});
     allow(*m_suppress, tr("Skips %1 and builds the later steps").arg(state.step.name), {});
     allow(*m_undo, tr("Takes back: %1").arg(undo), undo.isEmpty() ? tr("There is nothing to take back") : QString());
     {
@@ -252,11 +272,40 @@ void RepairCard::show(const RepairState &state, const QString &undo) {
     FloatingCard::show();
 }
 
+void RepairCard::showCoach(const Coach &coach) {
+    if (coach.step != m_state.step.id || !m_state.step.failed)
+        return;
+    m_coach = coach;
+    writePart();
+    update();
+}
+
+/** Of a failed step: what the coach found out, or, until it has, what the rebuild said, without the text of the kernel (SCR-HELP-03). */
+QStringList RepairCard::failure() {
+    const auto &step = m_state.step;
+    m_fix->setVisible(m_coach && !m_coach->fix.isEmpty());
+    m_fix->setText(m_coach ? m_coach->fix : QString());
+    m_fix->setToolTip(tr("Uses this size: the largest that builds. Undo takes it back"));
+    m_fix->setAccessibleDescription(m_fix->toolTip());
+    m_later->showText(m_coach ? tr("%1 more after it").arg(m_coach->later) : QString()); // shows it: hidden again where there are none
+    m_later->setVisible(m_coach && m_coach->later > 0);
+    m_showDetails->setVisible(step.failed);
+    m_details->showText(m_coach ? m_coach->details : tr("%1: %2").arg(step.error, step.reason));
+    m_details->setVisible(step.failed && m_showDetails->isChecked());
+    if (!step.failed)
+        return {step.reason, step.advice};
+    if (m_coach)
+        return {m_coach->why, m_coach->fix.isEmpty() ? m_coach->other : QString()};
+    if (step.error == QLatin1String("kernel_failure"))
+        return {step.advice};
+    return {step.reason, step.advice};
+}
+
 /** Writes what is known of the missing part in front. */
 void RepairCard::writePart() {
     say({});
     const auto *part = missing();
-    QStringList cause{m_state.step.reason, m_state.step.advice};
+    QStringList cause = failure();
     if (part && !part->reason.isEmpty())
         cause << tr("%1.").arg(part->reason);
     cause.removeAll(QString());
@@ -309,9 +358,9 @@ void RepairCard::bringIntoView(QWidget *part) {
 
 /** `isNarrow`: the buttons are below each other, and not beside, and each pager is below its text. */
 void RepairCard::arrange(int lines, bool isNarrow) {
-    for (auto *label : {m_title, m_cause, m_what, m_match, m_said})
+    for (auto *label : {m_title, m_cause, m_later, m_details, m_what, m_match, m_said})
         label->setMostLines(lines);
-    for (auto *one : {m_use, m_pick, m_letGo, m_edit, m_suppress, m_undo}) // a word is not broken: where it does not fit, they stack
+    for (auto *one : {m_use, m_pick, m_letGo, m_fix, m_edit, m_suppress, m_undo, m_showDetails}) // a word is not broken: where it does not fit, they stack
         one->setMinimumWidth(std::max(scaled(LEAST_BUTTON), widestWord(*one) + scaled(BUTTON_ASIDE)));
     const auto direction = isNarrow ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
     for (auto *row : {m_ways, m_last, m_aboutWhat, m_aboutMatch})
@@ -386,7 +435,7 @@ void RepairCard::enter() {
 /** Those that can be used now, in the order in which they are read. */
 QList<QAbstractButton *> RepairCard::buttons() const {
     QList<QAbstractButton *> all = m_parts->buttons() + m_candidates->buttons();
-    all << m_use << m_pick << m_letGo << m_edit << m_suppress << m_undo << m_close;
+    all << m_use << m_pick << m_letGo << m_fix << m_edit << m_suppress << m_undo << m_showDetails << m_close;
     all.removeIf([this](const QAbstractButton *one) { return !one->isEnabled() || !one->isVisibleTo(this); });
     return all;
 }

@@ -76,12 +76,13 @@ private:
 };
 
 ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
-    : QWidget(parent), m_project(project), m_kind(kind), m_line(new Line), m_below(new QLabel) {
+    : QWidget(parent), m_project(project), m_kind(kind), m_line(new Line), m_below(new QLabel), m_reason(new QLabel) {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*layout, 6);
     layout->addWidget(m_line);
     layout->addWidget(m_below);
+    layout->addWidget(m_reason);
     layout->addStretch(1); // what a row gives beyond the two stays below them
     setFocusProxy(m_line);
     // Only now: setFocusProxy() of a widget that has popups already cuts the line off from what Tab goes to next.
@@ -100,6 +101,10 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
     m_below->setWordWrap(true);
     m_below->setObjectName(QLatin1StringView("SCR-PARAM-02.E3"));
     m_below->hide();
+    m_reason->setTextFormat(Qt::PlainText);
+    m_reason->setWordWrap(true);
+    m_reason->setObjectName(QLatin1StringView("recommendedBecause"));
+    m_reason->hide();
 
     connect(m_names, &NameList::inserted, this, [this] {
         typed();
@@ -122,6 +127,13 @@ void ValueField::setFormula(const QString &formula) {
     m_create.clear();
     m_line->setReadOnly(false);
     restore();
+}
+
+void ValueField::recommend(const QString &formula, const QString &reason) {
+    setFormula(formula);
+    m_reason->setText(reason);
+    m_reason->setAccessibleName(reason);
+    m_reason->setHidden(reason.isEmpty());
 }
 
 void ValueField::setOwner(const QString &id, const QString &field) {
@@ -333,6 +345,7 @@ bool ValueField::use(const QString &text, const QList<NewParameter> &create) {
     m_former = m_formula;
     m_formula = text;
     m_create = create;
+    m_reason->hide(); // the value is somebody's own now
     showProblem(read(text, create), false);
     const QPointer<ValueField> here(this);
     emit formulaChanged(text); // whoever gets it may call refuse()

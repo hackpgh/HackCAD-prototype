@@ -7,6 +7,7 @@
 #include "rebuild_state.h"
 #include "vec.h"
 
+#include <QByteArray>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
@@ -45,3 +46,18 @@ struct RepairState {
 
 /** Asks the core what a step misses. */
 RepairState readRepair(const Project &project, const StepToFix &step);
+
+/** What the error coach says of a failed step (R-APP-017, SCR-HELP-03), from the view `coach`, which is read beside the window. */
+struct Coach {
+    QString step;               ///< Its ID.
+    QString why, other;         ///< Why it failed in plain words with the measured sizes, and what else helps.
+    QString details;            ///< The technical text, under Details (E6).
+    int later = 0;              ///< How many steps after it are not built (S3).
+    QString fix;                ///< The first fix, such as "Try 2.5 mm" (E3); empty when no size was found that builds (S1).
+    QString command;            ///< Which applies it, such as `edit_fillet`.
+    QJsonObject arguments;      ///< Of the command.
+    bool operator==(const Coach &) const = default;
+};
+
+/** Reads the view `coach`; nothing when it says nothing about a failure. */
+std::optional<Coach> readCoach(const QByteArray &view);

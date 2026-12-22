@@ -21,10 +21,10 @@ std::optional<QString> ModelSelectionMode::hint() const {
         return needs.isEmpty() ? tr("%1 is on · Esc ends it").arg(tool->iconText()) : tr("%1 · Esc ends %2").arg(needs, tool->iconText());
     }
     if (!m_project.features().isEmpty())
-        return m_selection.items().empty() ? (MAC_KEYS ? tr("Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box")
-                                                          : tr("Click to select · Drag to turn the view · Alt + drag to move it · Shift + drag for a box"))
+        return m_selection.items().empty() ? (MAC_KEYS ? tr("Click to select · Drag turns the view · Option + drag moves it · Shift + drag for a box")
+                                                          : tr("Click to select · Drag turns the view · Alt + drag moves it · Shift + drag for a box"))
                                        : tr("Shift-click selects more · Esc selects nothing");
-    return QString();
+    return tr("Press S, then click a plane or a face to start a sketch"); // the first action of an empty project (SCR-HELP-01.S1)
 }
 
 /** The features that are selected, each once. */

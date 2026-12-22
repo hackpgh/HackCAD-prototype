@@ -19,6 +19,7 @@
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
+#include <QPushButton>
 #include <QResizeEvent>
 #include <QVBoxLayout>
 
@@ -95,6 +96,13 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_hint = new ShortLabel(ShortLabel::Takes);
     m_hint->setObjectName(QStringLiteral("hint"));
     hintRow->addWidget(m_hint, 1);
+    m_answers = new QWidget;
+    m_answers->setObjectName(QStringLiteral("hintChoices"));
+    m_answers->setAccessibleName(tr("Choices"));
+    auto *answers = new QHBoxLayout(m_answers);
+    setScaledMargins(*answers, 0);
+    m_answers->hide();
+    hintRow->addWidget(m_answers);
     middle->addWidget(hint);
     auto *properties = makeProperties();
     m_area->addPart(PanelArea::Right, tr("Properties"), QStringLiteral("properties"), properties, 1);
@@ -406,17 +414,52 @@ void WorkspaceFrame::searchFor(const QString &text) {
 /** Lists the shelves of the type, or of the chosen tool set. */
 void WorkspaceFrame::showLibrary() { m_library->showShelves(m_toolBar->set()); }
 
+/** The hint with the key that starts the tool at its end, unless it names it already. */
+QString WorkspaceFrame::withKey(const QString &hint, const QKeySequence &key) {
+    const auto text = key.toString(QKeySequence::NativeText);
+    if (text.isEmpty() || hint.endsWith(QStringLiteral(" · ") + text))
+        return hint;
+    return tr("%1 · %2").arg(hint, text);
+}
+
+/** Puts a button for each choice after the hint (SCR-HELP-01.E2), when they are not there already. */
+void WorkspaceFrame::showChoices(const QStringList &choices) {
+    m_answers->setVisible(!choices.isEmpty());
+    if (choices == m_answerTexts)
+        return;
+    m_answerTexts = choices;
+    for (auto *old : m_answers->findChildren<QPushButton *>(Qt::FindDirectChildrenOnly)) { // one of them may be calling this
+        old->setParent(nullptr);
+        old->deleteLater();
+    }
+    for (int i = 0; i < choices.size(); ++i) {
+        auto *button = new QPushButton(choices[i]);
+        button->setObjectName(QStringLiteral("hintChoice%1").arg(i + 1));
+        m_answers->layout()->addWidget(button);
+        connect(button, &QPushButton::clicked, this, [this, i] {
+            for (auto *mode : m_modes.all())
+                if (!mode->choices().isEmpty()) { // the one that offers them now
+                    mode->choose(i);
+                    return;
+                }
+        });
+    }
+}
+
 /** Writes what the hint bar and the properties say about the active tool or the selection, or what a mode says instead. */
 void WorkspaceFrame::showSelection() {
     const auto *tool = m_tools.action(m_tools.active());
     const auto mode = m_viewport->modes().mode();
     std::optional<QString> said, named, described; // the first mode that has a say wins; the last one always has
+    QStringList choices;
     bool needed = false, escapes = false;
     for (const auto *each : m_modes.all()) {
         needed = needed || each->hintIsNeeded();
         escapes = escapes || each->wantsEscape();
         if (!said)
             said = each->hint();
+        if (choices.isEmpty())
+            choices = each->choices();
         if (!named)
             named = each->name();
         if (!described)
@@ -428,7 +471,10 @@ void WorkspaceFrame::showSelection() {
         hint.clear();
     if (mode != ViewMode::Select) // what is on and how to leave it is said to everybody
         hint = mode == ViewMode::Pan ? tr("Drag to pan · Esc to stop") : tr("Drag to orbit · Esc to stop");
+    else if (tool && !hint.isEmpty()) // the key of the tool, as with each of its hints (R-APP-016 C1)
+        hint = withKey(hint, tool->shortcut());
     m_hint->showText(hint);
+    showChoices(choices.mid(0, 3));
 
     m_what->setText(tool ? tool->iconText() : named.value_or(QString())); // a tool wins over the name a mode gives
     m_what->setVisible(!m_what->text().isEmpty());

@@ -7,6 +7,7 @@
 #include "sketch_command.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
+#include "step_edit.h"
 #include "theme.h"
 #include "tool_register.h"
 #include "view_modes.h"
@@ -15,6 +16,7 @@
 #include <QEvent>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QLineF>
 #include <QMouseEvent>
@@ -40,7 +42,17 @@ QString entry(const StepToFix &step) { return QStringLiteral("repair:") + step.i
 } // namespace
 
 RepairMode::RepairMode(const ModeHost &host, RebuildMode &steps)
-    : m_host(host), m_steps(steps), m_viewport(host.viewport), m_card(host.viewport, host.viewport.drawsIntoWindow()) {
+    : m_host(host), m_steps(steps), m_viewport(host.viewport), m_card(host.viewport, host.viewport.drawsIntoWindow()),
+      m_coach([](const CoachInput &input, const JobToken &token) { // seconds at most (R-APP-017 C3)
+                  const auto view = Project::readApart(*input.apart, token.flag());
+                  return view ? readCoach(*view) : std::nullopt;
+              },
+              [this](const CoachInput &input) { return isOpenNow() && input.step == m_card.state().step.id; },
+              [this](const CoachInput &, std::optional<Coach> coach) {
+                  if (coach)
+                      m_card.showCoach(*coach);
+                  placeLater();
+              }) {
     setParent(&host.owner);
     m_viewport.addLayer(*this, Rank::Repair);
     m_viewport.keep(*this);
@@ -70,6 +82,7 @@ RepairMode::RepairMode(const ModeHost &host, RebuildMode &steps)
     connect(&m_card, &RepairCard::accepted, this, &RepairMode::accept, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::letGo, this, &RepairMode::letGo, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::editWanted, this, &RepairMode::edit, Qt::QueuedConnection);
+    connect(&m_card, &RepairCard::fixWanted, this, &RepairMode::fix, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::suppressWanted, this, &RepairMode::suppress, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::undoWanted, &host.project, &Project::undo, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::closeWanted, this, &RepairMode::close, Qt::QueuedConnection);
@@ -98,6 +111,7 @@ void RepairMode::close() {
     if (m_card.isEntered()) // before it is hidden, or Qt looks for another one
         m_viewport.setFocus();
     m_card.hide();
+    m_coach.cancel();
     m_marks = {};
     pick(false);
     announce();
@@ -120,6 +134,7 @@ void RepairMode::refresh() {
 void RepairMode::show(const StepToFix &step) {
     const auto &undo = m_host.project.undoStep();
     m_card.show(readRepair(m_host.project, step), undo ? undo->name : QString());
+    askCoach(step);
     const auto *part = m_card.missing();
     pick(part && part->candidates.isEmpty()); // then there is nothing else to do than to click one
     outline();
@@ -174,10 +189,34 @@ void RepairMode::suppress() {
         m_card.say(m_host.project.problem());
 }
 
+/** Asks the coach about a failed step beside the window; the card says what the rebuild said until it answers. */
+void RepairMode::askCoach(const StepToFix &step) {
+    if (!step.failed)
+        return m_coach.cancel();
+    QString why;
+    auto apart = m_host.project.queryApart(QStringLiteral("coach"),
+                                           QJsonDocument(QJsonObject{{QStringLiteral("feature"), step.id}}).toJson(QJsonDocument::Compact), &why);
+    if (!apart)
+        return m_coach.cancel();
+    m_coach.start({.step = step.id, .apart = std::move(apart)});
+}
+
+/** Applies the first fix of the coach as one step that undo takes back (R-APP-017 C5); the card goes when the step builds. */
+void RepairMode::fix() {
+    const auto &coach = m_card.coach();
+    if (!isOpenNow() || !coach || coach->command.isEmpty())
+        return;
+    if (!m_host.project.execute(commandText(coach->command, coach->arguments, newId())))
+        m_card.say(m_host.project.problem());
+}
+
+/** Opens the sketch of a step to check, or the settings of a failed one (SCR-HELP-03.E4). */
 void RepairMode::edit() {
-    const auto step = m_card.state().step.id;
+    const auto step = m_card.state().step;
     close();
-    m_host.project.showPlace(step, {});
+    if (auto *steps = m_host.modes.find<StepEdit>(); steps && step.failed)
+        return steps->edit(step.id);
+    m_host.project.showPlace(step.id, {});
 }
 
 std::optional<QString> RepairMode::hint() const {
