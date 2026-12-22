@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.20.17
+spec_version: 0.20.18
 status: draft
 updated: 2026-12-22
 page_id: REQ.FEAT
@@ -383,6 +383,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 **As built (#136).** The step is `snap_fit` (`add_snap_fit`, `edit_snap_fit`); hook width, thickness, overlap, clearance and strain are step values with the defaults above, the nozzle and slip fit come from the printer. Hooks are spread evenly along the shared edge; dragging them in the viewport is not built yet.
 
+**In the panel.** Model > Print features adds each of the three as one Undo and fills the clearance from the printer profile with its source named (C6, C7); dragging hooks along the edge (SCR-MODEL-15 I2) is not built.
+
 ---
 
 ### R-FEAT-031 — Join two bodies with a living hinge
@@ -397,6 +399,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 **As built (#136).** The step is `living_hinge` (`add_living_hinge`, `edit_living_hinge`). Too small a gap fails with "The gap must be at least … mm for the hinge to fold shut."; too thin a strip with "Thinnest this printer can make is … mm."
 
+**Refused.** The panel shows the refusal of C3 and C4 as a red ghost and does not add the hinge (C6).
+
 ---
 
 ### R-FEAT-032 — Print a zigzag spring in place
@@ -410,6 +414,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 **Verification.** Geometry checks on the released and the compressed spring, and one print.
 
 **As built (#136).** The step is `spring` (`add_spring`, `edit_spring`); a travel must be given. The panel starts with 4 turns, as in TC-1, and 10 mm of travel: the documents give no defaults for these, so they are conservative choices of the build. The view `print_feature_sizes` gives the printer's nozzle, slip fit and print-in-place gap the panel suggests.
+
+**Refused.** The panel shows the missing length of C5 as a red ghost and does not add the spring (C7).
 
 ---
 
@@ -451,6 +457,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.17 | 2026-12-22 | as built (#136): one Print features tool with a Make choice; snap fit gains Thickness and a shared Clearance row; hinge gap measured with a material note; spring gains Pressed and Show; Test fit opens the Fit tool; diffuser, S4 and dragging not built; snap strain is a step value; spring default turns and travel |
 | 0.20.10 | 2026-12-21 | as built (#310): the refusal of C8 is guarded by tests; TC-4 verifies C8 and names them |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
@@ -467,6 +474,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.17 | 2026-12-22 | as built (#136): one Print features tool with a Make choice; snap fit gains Thickness and a shared Clearance row; hinge gap measured with a material note; spring gains Pressed and Show; Test fit opens the Fit tool; diffuser, S4 and dragging not built; snap strain is a step value; spring default turns and travel |
 | 0.20.10 | 2026-12-21 | as built (#310): the refusal of C8 is guarded by tests; TC-4 verifies C8 and names them |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.19.15 | 2026-12-20 | as built (#47): Edge profile picks a sketch from a drop-down and tangent chains of edges; fits grow a cut and shrink a join; Turn row; red in the panel; edges of another body read at the step; no thumbnails or Sketch a new one |

@@ -1,8 +1,8 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.20.13
+spec_version: 0.20.18
 status: draft
-updated: 2026-12-21
+updated: 2026-12-22
 page_id: REQ.APP
 ---
 
@@ -534,6 +534,8 @@ If there is no baseline yet, the step does not fail for that reason; it is liste
 
 **Verification.** A trial tag produces the pre-release, the packages start on clean machines, and a tester follows each note by hand.
 
+**One command.** `tools/package.py` is the whole of packaging (`version`, `make`, `check`, `sums`); the workflow only calls it, so a package can be made and checked on any computer the same way (C10). `SHA256SUMS` is written as `sha256sum` writes it, so `sha256sum -c` checks the archives.
+
 ---
 
 ### R-APP-911 — Fast start on the slowest supported computer
@@ -618,6 +620,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.13 | 2026-12-21 | as built (#64): the hint row ends a tool's hint with its key and holds up to three choice buttons; a recommended value has its reason under it; the error coach fills the card DLG-MODEL-01 with the measured cause, Try <largest size that builds>, the count of later steps and a Details toggle; no coach line, learned hints, slow-preview note, pictures or F1 yet; TC-1 is a Qt test of each built tool's first hint |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.19.2 | 2026-12-19 | as built (#264): the Name field of Properties is built; a part is selected when its row alone is chosen in the tree, no field while a tool is on, a refused name left keeps its reason |
@@ -642,6 +645,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.13 | 2026-12-21 | as built (#64): the hint row ends a tool's hint with its key and holds up to three choice buttons; a recommended value has its reason under it; the error coach fills the card DLG-MODEL-01 with the measured cause, Try <largest size that builds>, the count of later steps and a Details toggle; no coach line, learned hints, slow-preview note, pictures or F1 yet; TC-1 is a Qt test of each built tool's first hint |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.19.2 | 2026-12-19 | as built (#264): the Name field of Properties is built; a part is selected when its row alone is chosen in the tree, no field while a tool is on, a refused name left keeps its reason |
 | 0.19.1 | 2026-12-19 | as built (#269): the shell sends no command when the name is the same (C7); the R-APP-029 Name field of C8 is not built yet |

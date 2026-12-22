@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.20.11
+spec_version: 0.20.18
 status: draft
-updated: 2026-12-21
+updated: 2026-12-22
 page_id: ARCH.1
 ---
 
@@ -144,6 +144,8 @@ Commands that only change intent return at once. Geometry is computed on the cor
 
 **As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. A test that gives a command naming a face or an edge after a command that changes the block calls `hc_wait_rebuild` first, since the command itself waits only the 100 ms of K5 and answers `HC_BUSY` on a slow machine (#274). Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face`, `sketch_projection` and `repair`, which are refused with `HC_BUSY` at once while a rebuild runs. A command that names a face or an edge of a body waits for the rebuild for up to 100 ms and is then refused the same way (K5). Neither list is kept in `hc_api.cpp`: each module says it in its own tables (#226), a view with a flag `needs_bodies` beside it in `views()`, a command with a function `needs_bodies` that is given its arguments as they were sent (`add_sketch` needs the bodies only `onto` a face or attached to one, `draw_shape` only `across` a face, `project_edges` and `relink_edge` always), and the schema test fails when a command whose rule takes a `face_name` or `edge_name`, or a view whose answer gives one, does not say so. `sketch` gives such names without the flag, since it gives the attachment of its sketch as it is written and its place as the bodies on the screen have it. The views that answer what a sketch command would do (`sketch_shape`, `sketch_edit`, `sketch_rule`, `sketch_clash`) work the formulas out and read the sketch in one shared opening, and answer with the same `problem` as the commands refuse with (#180). Each module offers its views as a table `views()` beside its commands, and the views of `hc_query` are joined from the modules listed in `src/core/modules.cpp` (#186); the tests take the views from that registry and each module's examples of its commands from `tests/core/examples/`, so neither keeps a list of names of its own. A view that takes seconds in a large sketch is read beside the window (#177): `hc_query_apart` takes a copy of the model as it is now (a snapshot that nothing changes) with the checked arguments, `hc_read_apart` reads it on the caller's thread of choice and asks a stop function as often as it can, and `hc_free_apart` gives it back. A module offers such views in its line of `modules.cpp` beside its other tables (`core::Module::apart`, joined by `apart_views_of()`, which refuses a name two modules both use, #226); the sketch module's table is `apart_views()` in `src/core/sketch/views.cpp`, so far `sketch_clash` (the card with its first way and `more` when there may be others) and `sketch_clash_ways` (all the ways, in the same order). The thread rule of K6 is kept, as the read touches no context.
 
+**Functions without a context.** The printer, library, cutting-profile and cutting functions (P23 to P26) work on their own handles and may be called on any thread, one at a time for one handle; `hc_export_circuit` (P27) takes the context. An audit found them missing from this list at the time they were built (#55, #71, #115); each belongs to the module named in its header comment, and this element only lists them.
+
 **Level.** component · **Realizes.** F-APP-1, F-APP-2
 
 | | Statement |
@@ -190,6 +192,11 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P21 | provides: `hc_request_preview`, `hc_take_preview` and `hc_cancel_preview` — ask for the ghost of what a command would make, computed beside the rebuild and announced by the event `preview_ready`, take it once with its mesh, and drop what waits; they change neither the document, its revision nor its undo list, and `HC_NOTHING_TO_DO` answers a command that makes no step with a shape |
 | P22 | provides: `hc_execute_later` and `hc_request_rebuild` — run a command as `hc_execute` does but leave the rebuild it calls for waiting, until `hc_request_rebuild`, the next call that changes the document or `hc_wait_rebuild`, so that each move of a drag in an open sketch is drawn at once and the model is rebuilt when the pointer rests or the drag ends |
 | P19 | provides: `hc_query_apart`, `hc_read_apart` and `hc_free_apart` — take what a slow view needs of the document as it is, read it on any thread with a way to stop it early (`HC_STOPPED`), and free it; the context goes on meanwhile |
+| P23 | provides: `hc_load_printers`, `hc_printers_text`, `hc_free_printers` and `hc_save_printer` — read the printer profiles of the app, the space and the member, give them as JSON and free them; save the member's own changed copy of a printer; they belong to no context |
+| P24 | provides: `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details` and `hc_library_mesh` — the parts of the library with the refused files named, the parts found by words on the shown shelves, the settings of a part at a size, and its triangles; they belong to no context |
+| P25 | provides: `hc_load_cut_profiles`, `hc_cut_profiles_text` and `hc_free_cut_profiles` — read the cutting profiles of the app and the space as JSON and free them; they belong to no context |
+| P26 | provides: `hc_take_cutting`, `hc_check_cutting`, `hc_close_cutting_gaps`, `hc_write_cutting` and `hc_free_cutting` — take the contours of a flat face or a sketch, check them with the operations and the kerf, close gaps with straight lines, write the DXF or SVG file, and free the contours; the model is not changed |
+| P27 | provides: `hc_export_circuit` — write the project's circuit as a JSON file, all or none, `HC_NOTHING_TO_DO` when it has no parts |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
 | K3 | The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON |
@@ -963,6 +970,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
@@ -1006,6 +1014,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |

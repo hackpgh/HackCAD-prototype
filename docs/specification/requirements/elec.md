@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Electronics"
-spec_version: 0.20.16
+spec_version: 0.20.18
 status: draft
 updated: 2026-12-22
 page_id: REQ.ELEC
@@ -25,6 +25,8 @@ The night-light circuit is the standard test circuit of this area. Its parts are
 
 **Verification.** Core tests load the night-light circuit, count it, merge nets, refuse the 5V to GND joint, and undo each step.
 
+**Files.** The netlist and layouts are two optional keys of the project file, so projects from before the circuit existed open and save unchanged and fields of newer versions survive (C10). A netlist is read from an untrusted file, so its size is bounded and what breaks a rule is refused whole (C11).
+
 ---
 
 ### R-ELEC-002 — Circuit export for HackBench
@@ -42,6 +44,8 @@ The same circuit always gives the same bytes. A project without parts exports no
 **Rationale.** HackBench shares HackCAD's model but not its code, so the file is the contract between them (SRC-28#p18). Reading a circuit made in HackBench is not part of version 1. The key names are assumed, since the sources only list the content.
 
 **Verification.** Core tests export the night light, parse the JSON again, compare it with the netlist, and compare the bytes of two exports on all three platforms.
+
+**Menu.** Until the breadboard view is built, the export sits in the File menu and the command search, only in electronics projects, and is grey with its reason while the circuit has no part (C7).
 
 ---
 
@@ -867,8 +871,10 @@ The sheet prints at 100% on Letter or A4 and can be saved as a PDF. A 50 mm bar 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.16 | 2026-12-22 | as built (#115): the first part makes the netlist too when no layout comes first (R-ELEC-001 C1); Export circuit sits in the File menu and the search until the breadboard view is built, grey while there are no parts (SCR-ELEC-01 E15) |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.16 | 2026-12-22 | as built (#115): the first part makes the netlist too when no layout comes first (R-ELEC-001 C1); Export circuit sits in the File menu and the search until the breadboard view is built, grey while there are no parts (SCR-ELEC-01 E15) |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

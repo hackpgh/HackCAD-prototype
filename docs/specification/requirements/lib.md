@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Component library"
-spec_version: 0.20.11
+spec_version: 0.20.18
 status: draft
-updated: 2026-12-21
+updated: 2026-12-22
 page_id: REQ.LIB
 ---
 
@@ -15,6 +15,8 @@ page_id: REQ.LIB
 **Rationale.** One mechanism for built-in parts, gears and members' own parts keeps the library simple (SRC-15#p48, SRC-15#p50). Files from a shared folder must be safe to open (SRC-15#p58).
 
 **Verification.** The shipped parts and faulty files.
+
+**A bad file costs only itself.** A refused file is named with its reason and the rest of the library loads as usual (C8); the member never loses the shelf because of one file.
 
 ---
 
@@ -224,6 +226,8 @@ HackCAD also has ready-made parameter sets. The first, Gridfinity, contains grid
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20.18 | 2026-12-22 | audit (#320): coverage notes on test cases for modules tested only indirectly; as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.2.0 | 2026-12-14 | Page created |
