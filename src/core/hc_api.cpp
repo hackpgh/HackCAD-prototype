@@ -9,6 +9,7 @@
 #include "core/commands.h"
 #include "core/context.h"
 #include "core/hc_support.h"
+#include "core/messages.h"
 #include "core/eval/cache.h"
 #include "core/eval/key.h"
 #include "core/eval/views.h"
@@ -170,6 +171,11 @@ hc_status hc_support::fail(hc_status status, const char *reason) noexcept {
 const char *hc_app_name(void) {
     static const std::string name = core::title();
     return name.c_str();
+}
+
+const char *hc_messages(void) {
+    static const std::string text = messages::register_text();
+    return text.c_str();
 }
 
 const char *hc_last_error(void) { return last_error.c_str(); }

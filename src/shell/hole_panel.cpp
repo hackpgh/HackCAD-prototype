@@ -8,6 +8,7 @@
 #include "step_edit.h"
 #include "theme.h"
 #include "value_field.h"
+#include "translations.h"
 
 #include <QButtonGroup>
 #include <QComboBox>
@@ -42,12 +43,12 @@ struct Type {
     const char *words;
 };
 constexpr std::array<Type, 6> TYPES{{
-    {.kind = QLatin1StringView("simple"), .picture = QLatin1StringView("hole-simple"), .words = QT_TR_NOOP("Simple")},
-    {.kind = QLatin1StringView("counterbore"), .picture = QLatin1StringView("hole-bore"), .words = QT_TR_NOOP("Counterbore")},
-    {.kind = QLatin1StringView("countersink"), .picture = QLatin1StringView("hole-sink"), .words = QT_TR_NOOP("Countersink")},
-    {.kind = QLatin1StringView("tapped"), .picture = QLatin1StringView("hole-tapped"), .words = QT_TR_NOOP("Tapped")},
-    {.kind = QLatin1StringView("insert"), .picture = QLatin1StringView("hole-insert"), .words = QT_TR_NOOP("Heat-set insert")},
-    {.kind = QLatin1StringView("slot"), .picture = QLatin1StringView("hole-slot"), .words = QT_TR_NOOP("Slot")},
+    {.kind = QLatin1StringView("simple"), .picture = QLatin1StringView("hole-simple"), .words = QT_TRANSLATE_NOOP("HolePanel", "Simple")},
+    {.kind = QLatin1StringView("counterbore"), .picture = QLatin1StringView("hole-bore"), .words = QT_TRANSLATE_NOOP("HolePanel", "Counterbore")},
+    {.kind = QLatin1StringView("countersink"), .picture = QLatin1StringView("hole-sink"), .words = QT_TRANSLATE_NOOP("HolePanel", "Countersink")},
+    {.kind = QLatin1StringView("tapped"), .picture = QLatin1StringView("hole-tapped"), .words = QT_TRANSLATE_NOOP("HolePanel", "Tapped")},
+    {.kind = QLatin1StringView("insert"), .picture = QLatin1StringView("hole-insert"), .words = QT_TRANSLATE_NOOP("HolePanel", "Heat-set insert")},
+    {.kind = QLatin1StringView("slot"), .picture = QLatin1StringView("hole-slot"), .words = QT_TRANSLATE_NOOP("HolePanel", "Slot")},
 }};
 
 constexpr auto CUSTOM = QLatin1StringView("custom");
@@ -224,6 +225,7 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     }
     m_problem->setObjectName(u"holeProblem"_s);
     m_warning->setObjectName(u"holeWarning"_s);
+    showsWordsFrom(*m_warning, WordsFrom::core);
 
     addScrolled(*layout, m_fields);
     const auto buttons = addOkCancel(*layout, QLatin1StringView("hole"));

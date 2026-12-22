@@ -34,10 +34,10 @@ ExportDialog::Work workFor(const QString &state) {
         };
     work.write = [state](hc_export &made, const ExportOptions &options, const ExportProgress &progress) {
         if (state == REFUSED)
-            return ExportEnd{.files = {}, .stopped = false, .problem = u"the disk is full"_s};
+            return ExportEnd{.files = {}, .stopped = false, .problem = u"the disk is full"_s, .message = {}};
         while (state == WORKING && !progress(1, 0.4))
             QThread::msleep(1);
-        return ExportEnd{.files = planExport(made, options).value_or(QList<ExportFile>()), .stopped = false, .problem = {}};
+        return ExportEnd{.files = planExport(made, options).value_or(QList<ExportFile>()), .stopped = false, .problem = {}, .message = {}};
     };
     return work;
 }

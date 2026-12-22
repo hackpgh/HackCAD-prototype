@@ -9,6 +9,7 @@
 #include "scene.h"
 
 #include <QByteArray>
+#include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -68,6 +69,7 @@ struct ExportEnd {
     QList<ExportFile> files; ///< Those that are there now; empty when it was stopped or failed, for then there are none.
     bool stopped = false;
     QString problem; ///< Why it failed, from the core.
+    QJsonObject message; ///< What to say when files were written: a message of the core, for sayMessage() (R-APP-027 C2).
 };
 
 /** Hears which file is written and how much of it is, from 0 to 1; true stops the export. On the thread of the work. */

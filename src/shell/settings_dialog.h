@@ -11,6 +11,7 @@
 #include <QDialog>
 
 class QCheckBox;
+class QComboBox;
 class QLabel;
 class QLineEdit;
 class QListWidget;
@@ -44,6 +45,7 @@ private:
 
     void addPage(QLatin1StringView clause, const QString &title, QWidget &page);
     QWidget *appearancePage();
+    QWidget *languageChoice();
     QWidget *navigationPage();
     QWidget *learningPage();
     QWidget *filesPage();
@@ -57,6 +59,8 @@ private:
     ProjectTypes &m_types;
     QListWidget *m_list;
     QStackedWidget *m_pages;
+    QComboBox *m_language = nullptr;
+    QLabel *m_languageShare = nullptr;
     FolderRow m_space{}, m_profile{};
     QLabel *m_faulty = nullptr;
 };

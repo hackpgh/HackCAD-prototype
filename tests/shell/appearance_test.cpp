@@ -580,7 +580,7 @@ void AppearanceTest::theDialogWorksAtOnce() {
     QVERIFY(grounds[0] != grounds[1] && grounds[1] != grounds[2] && grounds[0] != grounds[2]);
 
     const auto *language = dialog.findChild<QComboBox *>(u"language"_s);
-    QVERIFY(!language->isEnabled() && !language->toolTip().isEmpty()); // says why
+    QVERIFY(language->isEnabled() && !language->toolTip().isEmpty()); // reachable, and says where translations come from
 }
 
 // The way back, for a member whose screen is too small for what they chose: by the menu, and by the search.

@@ -8,6 +8,7 @@
 #include "theme.h"
 #include "value_dialog.h"
 #include "value_field.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -39,6 +40,7 @@ public:
         setScaledMargins(*m_layout, 14);
         setScaledSpacing(*m_layout, 10);
         m_problem->setObjectName(QStringLiteral("newParameterProblem"));
+        showsWordsFrom(*m_problem, WordsFrom::core);
         m_problem->setTextFormat(Qt::PlainText);
         m_problem->setWordWrap(true);
         m_problem->hide();
@@ -95,6 +97,7 @@ protected:
 
 /** Asks for the values of new names. */
 class ValuesQuestion : public Question {
+    Q_DECLARE_TR_FUNCTIONS(NewParameterDialog)
 public:
     ValuesQuestion(Project &project, NewNames asked, QWidget &beside) : Question(beside), m_project(project), m_asked(std::move(asked)) {
         const auto all = readParameters(project);
@@ -168,6 +171,7 @@ private:
 
 /** Asks for the name of a size. */
 class NameQuestion : public Question {
+    Q_DECLARE_TR_FUNCTIONS(NewParameterDialog)
 public:
     NameQuestion(Project &project, SizeToName size, QWidget &beside)
         : Question(beside), m_project(project), m_size(std::move(size)), m_name(new QLineEdit), m_there(new QWidget),

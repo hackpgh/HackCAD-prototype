@@ -23,7 +23,8 @@ namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
     ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
-    BODIES("sketchBodies"), GRID("groundGrid"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"); // of the member
+    BODIES("sketchBodies"), GRID("groundGrid"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"),
+    LANGUAGE("language"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings");
@@ -107,6 +108,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit stepIntoViewChanged();
         else if (name == UPDATES)
             emit updateCheckChanged();
+        else if (name == LANGUAGE)
+            emit languageChanged();
         else if (name == THEME)
             emit themeChanged();
         else if (name == SCALE)
@@ -275,6 +278,13 @@ bool Settings::checksUpdates() const { return m_profile.value(UPDATES, false).to
 void Settings::setChecksUpdates(bool checks) {
     if (checks != checksUpdates())
         m_profile.set(UPDATES, checks);
+}
+
+QString Settings::language() const { return m_profile.value(LANGUAGE, QString()).toString(); }
+
+void Settings::setLanguage(const QString &code) {
+    if (code != language())
+        m_profile.set(LANGUAGE, code);
 }
 
 void Settings::setNewerVersion(const QString &version, const QUrl &page) {

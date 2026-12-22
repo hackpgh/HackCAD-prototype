@@ -13,6 +13,7 @@
 #include "start_window.h"
 #include "tester_reports.h"
 #include "theme.h"
+#include "translations.h"
 #include "update_check.h"
 
 #include "hackcad/hc_api.h"
@@ -40,6 +41,7 @@ int main(int argc, char *argv[]) {
                                       QStringLiteral("/recovery")});
     Settings settings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/settings.ini"));
     followAppearance(settings);
+    useLanguage(settings.language(), translationFolders(settings.memberFolder())); // before the first window (R-APP-027 C4)
     // Problem reports of testers: the token in the system's store, the reports to GitHub, and only on the tester's click.
     GitHubSink::tlsBackend(); // the system's TLS, chosen before anything else could start another
     const auto store = CredentialStore::system();

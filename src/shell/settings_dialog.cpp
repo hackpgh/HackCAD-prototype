@@ -5,6 +5,7 @@
 #include "screen_part.h"
 #include "steady_scroll_area.h"
 #include "tester_reports_page.h"
+#include "translations.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -159,12 +160,10 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
         setting.otherNames = otherNames.split(QStringLiteral(", "));
         return setting;
     };
-    auto language = entry("language", tr("Language"), tr("Appearance"), tr("translation, English, locale"));
-    language.reason = tr("Other languages come in a later version");
     //: The last texts are other names that people may search for, with commas between them
     return {entry("themeSystem", tr("Theme"), tr("Appearance"), tr("dark mode, light mode, high contrast, colours, colors, night, black, white")),
             entry("interfaceScale", tr("Interface scale"), tr("Appearance"), tr("zoom, text size, font size, larger, bigger, smaller, letters, retina")),
-            language,
+            entry("language", tr("Language"), tr("Appearance"), tr("translation, English, locale")),
             entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("navigationFusion", tr("Fusion style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("bringStepIntoView", tr("Bring a chosen step into view"), tr("Navigation"), tr("camera, centre, center, focus, frame, move, timeline, history, step")),
@@ -253,15 +252,44 @@ QWidget *SettingsDialog::appearancePage() {
     showScale();
     form->addRow(label(tr("&Interface scale"), scale), scale);
 
-    auto *language = new QComboBox;
-    language->setObjectName(QStringLiteral("language"));
-    language->addItem(tr("English"));
-    setScaledMinimumWidth(*language, 220);
-    language->setEnabled(false);
-    language->setToolTip(tr("Other languages come in a later version"));
-    language->setAccessibleDescription(language->toolTip());
-    form->addRow(label(tr("Language"), language), language);
+    auto *language = languageChoice();
+    form->addRow(label(tr("&Language"), language), language);
+    form->addRow(nullptr, m_languageShare);
     return page;
+}
+
+/** English and the languages that have a file (R-APP-027 C4), and how much of the chosen one is translated (S2). */
+QWidget *SettingsDialog::languageChoice() {
+    m_language = new QComboBox;
+    m_language->setObjectName(QStringLiteral("language"));
+    showsWordsFrom(*m_language, WordsFrom::data); // each language by its own name, which is not translated
+    const auto languages = languagesIn(translationFolders(m_settings.memberFolder()));
+    for (const auto &language : languages)
+        m_language->addItem(language.name, language.code);
+    setScaledMinimumWidth(*m_language, 220);
+    // Stays enabled with English alone, so that the keyboard and a screen reader reach it and the tip says where more come from.
+    m_language->setToolTip(tr("Translations are files in the folder translations beside HackCAD or in your profile folder"));
+    m_language->setAccessibleDescription(m_language->toolTip());
+    m_languageShare = explanation({});
+    m_languageShare->setObjectName(QStringLiteral("languageShare"));
+    const auto show = [this, languages] {
+        const auto at = std::max(0, m_language->findData(m_settings.language()));
+        m_language->setCurrentIndex(at);
+        QStringList lines;
+        if (languages[at].percent < 100)
+            lines << tr("%1 is %2 % translated; the rest shows in English").arg(languages[at].name).arg(languages[at].percent);
+        if (m_settings.language() != languageAtStart())
+            lines << tr("Windows that are open now change when HackCAD starts again");
+        m_languageShare->setText(lines.join(u'\n'));
+        m_languageShare->setVisible(!lines.isEmpty());
+    };
+    connect(m_language, &QComboBox::activated, this, [this](int at) { m_settings.setLanguage(m_language->itemData(at).toString()); });
+    connect(&m_settings, &Settings::languageChanged, m_language, [this, show] {
+        useLanguage(m_settings.language(), translationFolders(m_settings.memberFolder())); // what opens from now on
+        show();
+    });
+    show();
+    return m_language;
 }
 
 /** The two ways to move the camera, each with a picture. */
@@ -402,6 +430,7 @@ SettingsDialog::FolderRow SettingsDialog::addFolder(QFormLayout &form, const QSt
     auto *field = new QLineEdit;
     field->setObjectName(QLatin1StringView(name));
     field->setPlaceholderText(tr("None"));
+    field->setAccessibleName(QString(title).remove(QLatin1Char('&'))); // the label is outside the row, so a reader would not find it
     auto *button = new QPushButton(tr("Choose…"));
     button->setObjectName(QStringLiteral("choose") + QString(QLatin1StringView(name)).replace(0, 1, QChar(name[0]).toUpper()));
     button->setAccessibleDescription(title);

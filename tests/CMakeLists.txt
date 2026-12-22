@@ -8,7 +8,7 @@ target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
     core/document_work.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
-    core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
+    core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp core/messages_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
@@ -100,7 +100,7 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(length_field_test shell/length_field_test.cpp)
     target_link_libraries(length_field_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(length_field_test)
-    foreach(test IN ITEMS value_field_test new_parameter_test delete_parameter_test parameters_panel_test parameters_edit_test paste_parameters_test)
+    foreach(test IN ITEMS value_field_test new_parameter_test delete_parameter_test parameters_panel_test parameters_edit_test paste_parameters_test translation_test)
         add_executable(${test} shell/left_behind.h shell/${test}.cpp)
         target_link_libraries(${test} PRIVATE hackcad_shell hackcad_warnings)
         hackcad_add_shell_test(${test})
@@ -231,6 +231,9 @@ hackcad_add_shell_test(circuit_export_mode_test)
 add_executable(hints_test shell/model.h shell/viewport_fixture.h shell/hints_test.cpp)
 target_link_libraries(hints_test PRIVATE hackcad_shell hackcad_warnings)
 hackcad_add_shell_test(hints_test)
+add_executable(key_map_test shell/model.h shell/viewport_fixture.h shell/key_map_test.cpp)
+target_link_libraries(key_map_test PRIVATE hackcad_shell hackcad_warnings)
+hackcad_add_shell_test(key_map_test)
 add_executable(workspace_modes_test shell/model.h shell/viewport_fixture.h shell/workspace_modes_test.cpp)
 target_link_libraries(workspace_modes_test PRIVATE hackcad_shell hackcad_warnings)
 hackcad_add_shell_test(workspace_modes_test)
@@ -592,6 +595,13 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(idle_test shell/graphics.h shell/shard.h shell/waiting.h shell/idle_test.cpp)
     target_link_libraries(idle_test PRIVATE hackcad_screens)
     hackcad_add_sharded_test(shell.idle_test idle_test ROWS everyScreen)
+
+    # Every screen in a language that marks each translated word: a word left unmarked is fixed in the code, and every
+    # control has a name a screen reader says (R-APP-025, R-APP-027).
+    add_executable(screen_words_test shell/graphics.h shell/shard.h shell/waiting.h shell/words_on_screen.cpp
+        shell/words_on_screen.h shell/screen_words_test.cpp)
+    target_link_libraries(screen_words_test PRIVATE hackcad_screens)
+    hackcad_add_sharded_test(shell.screen_words_test screen_words_test ROWS everyScreen ENVIRONMENT ${smallest_screen})
 
     add_subdirectory(acceptance)
 endif()

@@ -4404,10 +4404,20 @@
         "existing": { "enum": ["ask", "replace", "keep_both"] }
       }
     },
-    "export_files": {
-      "description": "What hc_plan_export() and hc_write_export() give: each file with the bodies in it. One of triangles has their number and its size in bytes; a STEP file has the number of its faces, and how many threads are plain holes in it because they are only shown (R-XCH-007 C5). `exists` tells that the folder had one with this name.",
+    "message": {
+      "description": "A message instead of a sentence (R-APP-027 C2): an ID from hc_messages() and the values that its text names.",
       "type": "object",
-      "required": ["files"],
+      "required": ["id", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "values": { "type": "object", "additionalProperties": { "type": ["number", "string"] } }
+      }
+    },
+    "export_files": {
+      "description": "What hc_plan_export() and hc_write_export() give: each file with the bodies in it. One of triangles has their number and its size in bytes; a STEP file has the number of its faces, and how many threads are plain holes in it because they are only shown (R-XCH-007 C5). `exists` tells that the folder had one with this name. `message` is what to say once they are written (R-APP-027 C2).",
+      "type": "object",
+      "required": ["files", "message"],
       "additionalProperties": false,
       "properties": {
         "files": {
@@ -4418,7 +4428,8 @@
             "additionalProperties": false,
             "properties": { "name": { "$ref": "#/$defs/name" }, "bodies": { "$ref": "#/$defs/ids" }, "triangles": { "type": "number" }, "size": { "type": "number" }, "faces": { "type": "number" }, "plainThreads": { "type": "number" }, "exists": { "type": "boolean" } }
           }
-        }
+        },
+        "message": { "$ref": "#/$defs/message" }
       }
     },
     "query:matching_regions": {

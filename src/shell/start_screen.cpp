@@ -5,6 +5,7 @@
 #include "pictures.h"
 #include "project_name.h"
 #include "screen_part.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QButtonGroup>
@@ -433,6 +434,7 @@ void StartScreen::showRecent() {
                               whenItWas(recent.opened, now));
         row->setObjectName(QStringLiteral("recent-%1").arg(number++)); // the last one opened is recent-1
         row->setToolTip(QDir::toNativeSeparators(recent.path));
+        showsWordsFrom(*row, WordsFrom::data);
         connect(row, &QPushButton::clicked, this, [this, path = recent.path] { emit recentWanted(path); }, Qt::QueuedConnection);
         m_recentList->addWidget(row);
     }

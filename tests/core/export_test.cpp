@@ -463,3 +463,12 @@ TEST(exporting, a_large_mesh_is_made_in_time) {
     EXPECT_GT(checked.facets.triangles.size(), 100000u);
     EXPECT_LT(took.count(), 20) << checked.facets.triangles.size() << " triangles";
 }
+
+// R-APP-027 C2, TC-2: the export tells what it did as a message, an ID with `count`, never a sentence; the shell says it.
+TEST_F(Exported, the_answer_has_a_message_and_no_sentence) {
+    take(R"(["extrude-1","extrude-2","extrude-3"])");
+    const auto written = write(options());
+    const auto *message = written.member("message");
+    ASSERT_NE(message, nullptr);
+    EXPECT_EQ(json::write(*message), R"({"id":"bodies exported","values":{"count":3}})");
+}

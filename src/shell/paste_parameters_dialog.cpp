@@ -7,6 +7,7 @@
 #include "sketch_command.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QButtonGroup>
 #include <QFrame>
@@ -74,6 +75,7 @@ PasteParametersDialog::PasteParametersDialog(Project &project, const QString &te
     groupRow->addWidget(m_group, 1);
     groupRow->addStretch();
     m_problem->setObjectName(QStringLiteral("pasteProblem"));
+    showsWordsFrom(*m_problem, WordsFrom::core);
 
     auto *buttons = new QWidget;
     nameScreenPart(*buttons, QLatin1StringView("DLG-PARAM-03.E5"), tr("Add or cancel"));
@@ -136,6 +138,7 @@ QWidget *PasteParametersDialog::makeRows(const QJsonObject &set) {
         const auto add = [&](const QString &text, int column, bool quiet = false) {
             auto *label = new ShortLabel(ShortLabel::Takes);
             label->showText(text);
+            showsWordsFrom(*label, WordsFrom::data);
             if (quiet)
                 label->setForegroundRole(QPalette::PlaceholderText);
             grid->addWidget(label, line, column);

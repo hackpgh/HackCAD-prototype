@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "left_behind.h"
 #include "project.h"
+#include "translations.h"
 #include "value_field.h"
 
 #include <QApplication>
@@ -53,7 +54,10 @@ void openValueFields(Opened &opened, bool wrong) {
         setScaledSpacing(*row, 8);
         auto *beside = new QLabel(label);
         whenScaled(*beside, [beside] { beside->setFixedWidth(std::max(scaled(60), beside->sizeHint().width())); });
+        for (auto *caption : {grey, title, beside}) // the mockup's captions, not words of HackCAD
+            showsWordsFrom(*caption, WordsFrom::data);
         fields << new ValueField(project);
+        fields.last()->setLabel(QString(label).remove(u':'));
         setScaledFixedWidth(*fields.last(), 190);
         beside->setBuddy(fields.last()->line());
         row->addWidget(beside, 0, Qt::AlignTop);

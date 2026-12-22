@@ -7,6 +7,7 @@
 #include "theme.h"
 #include "uses_popup.h"
 #include "value_dialog.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QFocusEvent>
@@ -253,6 +254,7 @@ void ValueField::showProblem(const FormulaResult &result, bool say) {
         return;
     }
     m_below->setObjectName(QStringLiteral("valueProblem"));
+    showsWordsFrom(*m_below, WordsFrom::core);
     m_below->setFont(font());
     QPalette red;
     red.setColor(QPalette::WindowText, wrongColour(palette()));

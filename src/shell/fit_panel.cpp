@@ -1,6 +1,7 @@
 #include "fit_panel.h"
 
 #include "operation_panel_parts.h"
+#include "translations.h"
 
 #include <QComboBox>
 #include <QEvent>
@@ -126,6 +127,7 @@ FitPanel::FitPanel(QWidget *parent)
 
     // E3: the size that will be made.
     m_result->setAccessibleName(tr("Result"));
+    showsWordsFrom(*m_result, WordsFrom::core); // the sum as the core writes it
     m_result->setWordWrap(true);
     named(tr("Result"), m_result, rowOf(m_result), "SCR-MODEL-09.E3");
 
@@ -162,6 +164,7 @@ FitPanel::FitPanel(QWidget *parent)
     // E7: where the value comes from.
     m_source->setWordWrap(true);
     m_source->setAccessibleName(tr("Source"));
+    showsWordsFrom(*m_source, WordsFrom::core); // the built-in default says so in the core's words
     named(tr("From"), m_source, rowOf(m_source), "SCR-MODEL-09.E7");
 
     m_problem->setWordWrap(true);

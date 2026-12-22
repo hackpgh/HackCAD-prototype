@@ -5,6 +5,7 @@
 #include "interface_scale.h"
 #include "popups.h"
 #include "project.h"
+#include "translations.h"
 
 #include <QLabel>
 #include <QMenu>
@@ -89,6 +90,7 @@ void UsesPopup::fill(const QString &lines, const QList<UsesOf> &all, bool others
         for (const auto &use : uses.first(std::min<qsizetype>(uses.size(), MOST))) {
             auto *place = new ClickLabel(ShortLabel::Takes);
             place->setObjectName(QStringLiteral("use"));
+            showsWordsFrom(*place, WordsFrom::data);
             place->showText(placeOf(use));
             place->setUse(tr("Show it"));
             connect(place, &ClickLabel::used, this, [this, use] {

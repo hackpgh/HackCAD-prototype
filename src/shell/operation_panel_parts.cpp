@@ -24,7 +24,10 @@ namespace operation_panel {
 using Qt::StringLiterals::operator""_s;
 
 namespace {
-QString tr(const char *text) { return QCoreApplication::translate("OperationPanel", text); }
+/** The words of this file, in the context OperationPanel for the translators' tools as well. */
+class PanelWords {
+    Q_DECLARE_TR_FUNCTIONS(OperationPanel)
+};
 } // namespace
 
 QVBoxLayout *panelLayout(QWidget &panel) {
@@ -76,11 +79,11 @@ QWidget *addPart(NamedParts &parts, QFormLayout &form, const QString &label, QWi
 }
 
 void fillOperations(QComboBox &operation) {
-    operation.addItem(tr("New body"), u"new_body"_s);
-    operation.addItem(tr("Join"), u"join"_s);
-    operation.addItem(tr("Cut"), u"cut"_s);
-    operation.addItem(tr("Intersect"), u"intersect"_s);
-    operation.setAccessibleName(tr("Operation"));
+    operation.addItem(PanelWords::tr("New body"), u"new_body"_s);
+    operation.addItem(PanelWords::tr("Join"), u"join"_s);
+    operation.addItem(PanelWords::tr("Cut"), u"cut"_s);
+    operation.addItem(PanelWords::tr("Intersect"), u"intersect"_s);
+    operation.setAccessibleName(PanelWords::tr("Operation"));
 }
 
 void addScrolled(QVBoxLayout &layout, QWidget *fields) {
@@ -102,8 +105,8 @@ OkCancel addOkCancel(QVBoxLayout &layout, QLatin1StringView prefix) {
     auto *row = new QHBoxLayout(buttons);
     row->setContentsMargins(0, 0, 0, 0);
     row->addStretch(1);
-    auto *cancel = new QPushButton(tr("Cancel"));
-    auto *ok = new QPushButton(tr("OK"));
+    auto *cancel = new QPushButton(PanelWords::tr("Cancel"));
+    auto *ok = new QPushButton(PanelWords::tr("OK"));
     ok->setDefault(true);
     row->addWidget(cancel);
     row->addWidget(ok);

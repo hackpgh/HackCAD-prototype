@@ -13,6 +13,7 @@
 #include "top_row.h"
 #include "type_chip.h"
 #include "type_dialog.h"
+#include "translations.h"
 
 #include <QAction>
 #include <QFrame>
@@ -95,6 +96,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     setScaledMargins(*hintRow, 6);
     m_hint = new ShortLabel(ShortLabel::Takes);
     m_hint->setObjectName(QStringLiteral("hint"));
+    showsWordsFrom(*m_hint, WordsFrom::core);
     hintRow->addWidget(m_hint, 1);
     m_answers = new QWidget;
     m_answers->setObjectName(QStringLiteral("hintChoices"));

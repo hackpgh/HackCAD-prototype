@@ -114,10 +114,11 @@ ExportEnd writeExport(hc_export &made, const ExportOptions &options, const Expor
     const auto tell = [](void *to, size_t file, double done) { return (*static_cast<const ExportProgress *>(to))(file, done) ? 1 : 0; };
     switch (hc_write_export(&made, optionsText(options).constData(), tell, const_cast<ExportProgress *>(&progress), &files)) {
     case HC_OK:
-        return {.files = filesOf(files), .stopped = false, .problem = {}};
+        return {.files = filesOf(files), .stopped = false, .problem = {},
+                .message = QJsonDocument::fromJson(files).object()[QLatin1String("message")].toObject()};
     case HC_STOPPED:
-        return {.files = {}, .stopped = true, .problem = {}};
+        return {.files = {}, .stopped = true, .problem = {}, .message = {}};
     default:
-        return {.files = {}, .stopped = false, .problem = QString::fromUtf8(hc_last_error())};
+        return {.files = {}, .stopped = false, .problem = QString::fromUtf8(hc_last_error()), .message = {}};
     }
 }

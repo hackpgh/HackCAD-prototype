@@ -6,6 +6,7 @@
 #include "project.h"
 #include "screen_part.h"
 #include "viewport.h"
+#include "translations.h"
 
 #include <QBoxLayout>
 #include <QDebug>
@@ -31,6 +32,7 @@ LastGoodBanner::LastGoodBanner(QWidget *parent) : QFrame(parent), m_sign(new QLa
     bold.setBold(true);
     m_title->setFont(bold);
     m_reason->setObjectName(QStringLiteral("lastGoodReason"));
+    showsWordsFrom(*m_reason, WordsFrom::core);
     m_reason->setTextFormat(Qt::PlainText);
     m_reason->setWordWrap(true);
     auto *fix = new QPushButton(tr("Fix…"));

@@ -14,6 +14,7 @@
 #include "workspace_tabs.h"
 
 #include "renderer.h"
+#include "translations.h"
 
 #include <QFrame>
 #include <QHBoxLayout>
@@ -51,6 +52,7 @@ BedLine::BedLine(const ModeHost &host)
     nameScreenPart(*m_part, QLatin1StringView("SCR-SHELL-04.E5"), tr("Printer and bed check"));
     m_sign->setObjectName(QStringLiteral("bedSign"));
     m_line->setObjectName(QStringLiteral("bedCheck"));
+    showsWordsFrom(*m_line, WordsFrom::core);
     m_line->setUse(tr("Choose the printer"));
     m_line->setMinimumWidth(1); // with very large letters it gives way, as the message does, before the window has to be wider
     m_split->setObjectName(QStringLiteral("bedSplit"));

@@ -3,8 +3,20 @@
 #include <QCoreApplication>
 #include <QRegularExpression>
 
-QString nameProblem(const QString &name) {
-    const auto tr = [](const char *text) { return QCoreApplication::translate("ProjectName", text); };
+namespace {
+
+/** The words of nameProblem(), in the context ProjectName for the translators' tools as well. */
+class NameWords {
+    Q_DECLARE_TR_FUNCTIONS(ProjectName)
+public:
+    static QString problem(const QString &name);
+};
+
+} // namespace
+
+QString nameProblem(const QString &name) { return NameWords::problem(name); }
+
+QString NameWords::problem(const QString &name) {
     for (const auto letter : name) {
         if (QStringLiteral("\\/:*?\"<>|").contains(letter))
             return tr("A name can't contain %1").arg(letter);

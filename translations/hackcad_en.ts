@@ -1,0 +1,9450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en_US">
+<context>
+    <name>AxisWidget</name>
+    <message>
+        <source>X: Right view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>−X: Left view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y: Back view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>−Y: Front view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z: Top view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>−Z: Bottom view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BedLine</name>
+    <message>
+        <source>%1 mm too wide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm too deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm too tall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split for printing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Printer and bed check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the printer and its clearances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> and </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · fits if turned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source> · %n more do not fit</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pick a printer to check the bed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fits the %1 (%2 × %3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the body into pieces that fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BodiesButton</name>
+    <message>
+        <source>Show bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide bodies: see only the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show bodies: see the sketch on the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BottomView</name>
+    <message>
+        <source>Bottom (flipped on X)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front and back of the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FRONT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BACK</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CardButton</name>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CircuitExportMode</name>
+    <message>
+        <source>Export c&amp;ircuit…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The circuit has no parts yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the circuit as a file for HackBench</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export circuit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the circuit as a .json file for HackBench, to simulate it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackBench</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Netlist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simulate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>JSON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>circuit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circuit files for HackBench (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The circuit could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CommandSearch</name>
+    <message>
+        <source>Command search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search tools, parts, settings, help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing is on this shelf yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n result(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing matches “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse all tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type to search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n recent tool(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n tool(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CompactButton</name>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConditionRow</name>
+    <message>
+        <source>Off at the moment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only when:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only when</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build this step only while a yes/no parameter has this value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 = yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 = no</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New yes/no parameter…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a yes/no parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CornersPanel</name>
+    <message>
+        <source>All the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top / bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left / right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diagonals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+Click to choose, Shift-click to add, Alt-click for its own value; drag onto another letter to join that group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size of the corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corners %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>chamfer of corners %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>radius of corners %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest that fits: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too large: the corners take more than their side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close this outline to set its corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Own value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make equal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the chosen corner a group of its own, at its present size (Alt-click)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the chosen corners into the first one&apos;s group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grouping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Groups of corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CuttingDialog</name>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Score</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Engrave</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the cutting file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SVG files (*.svg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF files (*.dxf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cutting file options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open with…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contour check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closes the gaps with straight lines; asks for those of 0.01 mm or more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SVG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2000</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>R12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Polylines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Splines and ellipses as short straight lines within 0.01 mm, for a program that cannot read them; R12 always writes them so</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers, colours and line widths of the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not used:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space&apos;s folder did not answer: its profiles are missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kerf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The width of the cut; the cut lines move out by half of it, the holes in. 0 means no offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The kerf&apos;s path in the preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For DXF files only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 closed · %2 open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 open line will be exported as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 open lines will be exported as they are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 lie on each other: the laser would cut there twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> and </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cross each other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A contour is narrower than the cut: make the kerf smaller, or leave it out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick that the open lines are exported as they are first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close a %1 mm gap with a straight line?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CuttingPreview</name>
+    <message>
+        <source>Wheel: zoom · drag: move · double-click: fit · click a line to choose it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DeleteParameterDialog</name>
+    <message>
+        <source>Its value now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace and delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete a parameter in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is used in 1 place. What should replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is used in %2 places. What should replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, as a plain number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other length to use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other angle to use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other yes or no to use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other number to use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace and delete, or cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a parameter first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawingMode</name>
+    <message>
+        <source>View properties</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hidden lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tangent edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No drawings yet · Click New sheet to draw a part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a view to set it, drag it to move it · Click a cell of the title block to type in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select something to see its settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawingPage</name>
+    <message>
+        <source>Drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No drawings yet · Click New sheet to draw a part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EdgePick</name>
+    <message>
+        <source>References can&apos;t be changed. Click an edge of another body</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EdgeProfileMode</name>
+    <message>
+        <source>Pick a profile sketch, or sketch a new one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the edges to run the profile along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more edges · Click a picked edge to take its chain out · Enter adds the step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EdgeProfilePanel</name>
+    <message>
+        <source>Upside down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A closed sketch: across the edge it runs into the face, up along the other face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take the edges away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Operation: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the profile away from the body, as a router bit does</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds the profile to the body, as a lip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the profile a body of its own, as a foot that matches a lip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance · Falls in freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running · Turns or slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slip · Slides in by hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press · Pressed in, holds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gap of the fit makes a cut larger and a lip smaller, so that the parts go together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns the profile over, so that it points away from the other face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the profile on the outside of the face, rather than into it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the profile away from the edge; below 0 the other way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the edges to run along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EdgesMode</name>
+    <message>
+        <source>Click an edge of the body first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This body has no inside corners.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the edges to round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more edges · Click a picked edge to take it out · Drag a badge onto another to move its edge · Enter adds the step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EdgesPanel</name>
+    <message>
+        <source>Tangent chain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inside corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet or chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Groups of edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starts the next letter; edges you click next go to it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picks every inside edge of the body into the active group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A click on an edge takes all edges that go on from it smoothly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smooth blend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smooth blend fills each corner where three or more rounds meet with one smooth patch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Equal distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two distances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance + angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swaps which face of the active group&apos;s edges gets the first distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges you click go to group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle of group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>second distance of group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second distance of group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group %1 takes its size from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another group whose size this one takes; type a parameter&apos;s name in the size to use a parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same as:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · 1 edge ·</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 edges ·</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>distance of group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>radius of group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditBanner</name>
+    <message>
+        <source>Back to latest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editing an earlier step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps the changes to this step and goes back to the end of the history</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editing step %1 of %2 · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editing step %1 of %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExportChoices</name>
+    <message>
+        <source>Format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quality</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One file per body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off, all bodies go into one file, where they are in the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Units</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Triangles, for a slicer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3MF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exact surfaces, for another CAD program</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Form of the STEP file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AP242</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AP214</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AP242 is the newer form. Choose AP214 for a program that cannot read it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SVG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines for a laser or a cutter: select a flat face first, or right-click a face or a sketch ▸ Export for cutting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines of the selected face for a laser or a cutter; continues in the next window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A STEP file has the exact surfaces, not triangles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A STEP file is always in millimetres, and says so</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An STL file does not say its unit: choose inches only for a program that reads it so</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>exact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The surfaces are written as they are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The largest distance between the triangles and the shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExportDialog</name>
+    <message>
+        <source>Comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm long; the %2 bed is %3 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm deep; the %2 bed is %3 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm tall; the %2 prints up to %3 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, and it is </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What to export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bodies with their triangles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save and open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every visible body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 body · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bodies · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What to export: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bodies cannot be read now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Making the triangles…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 face · exact, in millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 faces · exact, in millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 triangles · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of file %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Progress of file %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There&apos;s nothing to export yet. Reference parts are left out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose at least one body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the folder for the files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelled. No file was written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t save to %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is left out: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 isn&apos;t a closed solid. It is left out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 more are left out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split for printing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 more are larger than the bed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 thread is a plain hole in the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 threads are plain holes in the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference parts are left out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopping…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace %1 files?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep both saves the new files under other names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep both</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExportMode</name>
+    <message>
+        <source>&amp;Export…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is open along the red edges. Close it there, then export it · Esc hides them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save bodies as STL files for a slicer, or as STEP for other CAD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as STL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slicer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 face %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExportPreview</name>
+    <message>
+        <source>No picture: this computer has no graphics device for it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExtrudeMode</name>
+    <message>
+        <source>Click a closed region or a flat face first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face where it ends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed region or a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more to add them · drag the arrow or type the distance · Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExtrudePanel</name>
+    <message>
+        <source>Pick nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>second distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>start offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ends at a face that you click, and follows it when it moves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two distances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Taper in degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above 0 the sides lean in, below 0 they lean out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Taper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part it holds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the face a socket shaped to hold this part, with the gap of the fit round it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance · Falls in freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running · Turns or slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slip · Slides in by hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press · Pressed in, holds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit of the socket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK and Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 region</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 regions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To face ✓</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FaceMenu</name>
+    <message>
+        <source>Export for cutting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A DXF or SVG file of this face, for a laser or a cutter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The steps that made this face, the newest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens %1 again</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FinalResult</name>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At this step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which part shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the finished part, with every step built on this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the part as it was before the steps built on this sketch; the history stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FitMode</name>
+    <message>
+        <source>1 place updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 places updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1 mm · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part that goes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the fit · Test fit makes five pieces to print · pick the one that fitted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test fit added: five pieces as a part of their own · print them, then pick the one that fitted</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FitPanel</name>
+    <message>
+        <source>Which one fitted?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part that goes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>falls in freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>turns or slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>slides in by hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pressed in, holds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the gap between the part and the wall, magnified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes five test pieces of this fit as a part of their own, ready to print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part that goes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>built-in %1 = %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1 · tested %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1 · not tested on it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gap %1 mm per side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap %1 mm fitted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save %1 mm as the gap of this fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GapSection</name>
+    <message>
+        <source>Gap section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>drawn %1:1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GroundGrid</name>
+    <message>
+        <source>Show grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A grid on the ground plane in the 3D view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GroupHeader</name>
+    <message>
+        <source>1 tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 tools, shrunk, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 tools, open, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Option</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2 · Click to show them, %3+click to show only these</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2 · Click to shrink them to this button, %3+click to shrink the other groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>▸ %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>▾ %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HiddenMarks</name>
+    <message>
+        <source>Hidden marks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 mark hidden at this zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 marks hidden at this zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom in to see them, or select a shape to see its marks</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HoleMode</name>
+    <message>
+        <source>Click a face, a sketch point or a round edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more places on the face to add holes · Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HolePanel</name>
+    <message>
+        <source>Simple</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counterbore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Countersink</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tapped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heat-set insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction in degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw or insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type to search, as M3; Custom lets you type the sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Head</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>head</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth of head</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>depth of the head</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take the positions away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the origin of the project, seen on the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shown only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shown only marks the thread for drawings; Modelled cuts it, which needs a fine printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slot length, to each side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the screw may move to each side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length ±</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insert length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a face, a sketch point or a round edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 holes, one step</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ImportDialog</name>
+    <message>
+        <source>1 mesh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2 bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading the file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much of the file is read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is in the file, beside a bar of 100 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring in as:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bodies to work on: cut them, join them, print them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Something to model around: grey and see-through, and left out of every export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mesh has no exact faces to change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file&apos;s units:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 faces couldn&apos;t be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import anyway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 body is not closed and comes in as a surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bodies are not closed and come in as surfaces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 × %3 %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That&apos;s very small. Are the units right?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That&apos;s very large. Are the units right?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ImportMode</name>
+    <message>
+        <source>&amp;Import…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring in a STEP file as a part, or a mesh to model around</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OBJ</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3MF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open STEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STEP files and meshes (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ImportReader</name>
+    <message>
+        <source>Its text is damaged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no room for temporary files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD could not start reading it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LastGoodBanner</name>
+    <message>
+        <source>A step needs attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows what is wrong and what can be done about it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 needs attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 and %n more need attention</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Showing the last good model · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LibraryDetails</name>
+    <message>
+        <source>Dimensions from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source not stated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Footprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insert as</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placing parts comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insert as:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check against the maker&apos;s datasheet before you cut.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No picture: the part does not build in this size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LibraryRail</name>
+    <message>
+        <source>Comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library rail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search parts and sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shelves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part, or press Enter, to see its details. Placing parts comes in a later version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all shelves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import STEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing here yet · Put a part file in your library folder to add one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Publish a part to this shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 library file not read: fix or remove it in the library folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 library files not read: fix or remove them in the library folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All shelves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading the library…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a shelf, or search all of them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No match for &apos;%1&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LostFaceBanner</name>
+    <message>
+        <source>This sketch lost its face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a new face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then click a flat face. The sketch moves there as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MarkToggle</name>
+    <message>
+        <source>Marks in the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the marks of all rules, and the sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows only the sizes. The other rules still hold.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows only what fights. All rules still hold.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MatchingCard</name>
+    <message>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Matching regions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the matching one too?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select all %1 matching regions?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MeasureMode</name>
+    <message>
+        <source>corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> square millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> square inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre to centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touching</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overlapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a point, edge or face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a second thing to measure between them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a point, edge or face to measure · Esc clears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a point, edge or face to measure · Esc closes Measure</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MeasurePanel</name>
+    <message>
+        <source>Picks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the first pick</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the second pick</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear both picks · Esc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close Measure · Esc twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear and Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the value with its unit on the clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModelOperationMode</name>
+    <message>
+        <source>This face is not flat. Click a flat one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This step cannot be built.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A step opened again stays what it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the changes?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the changes to %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModelSelectionMode</name>
+    <message>
+        <source>%1 is on · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Esc ends %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to select · Drag turns the view · Option + drag moves it · Shift + drag for a box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to select · Drag turns the view · Alt + drag moves it · Shift + drag for a box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shift-click selects more · Esc selects nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press S, then click a plane or a face to start a sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select something to see its settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No settings to change here yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModelTree</name>
+    <message>
+        <source>No parts yet · Press S and click a plane to start one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No sketches yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model tree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (open)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hidden reference from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference from %1: it can be moved and hidden, not changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tags, separated by commas, such as openings, screws:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tags…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export for cutting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MoveReferenceDialog</name>
+    <message>
+        <source>Move a reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the zero point of the file is in the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NameField</name>
+    <message>
+        <source>New name of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A name can&apos;t be empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NameList</name>
+    <message>
+        <source>Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NamedFeaturesCard</name>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project from part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Named features</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find a feature</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This part has no named features · Click its edges or faces instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part whose features are listed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n named features</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Ticked: all edges of it are in the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NewParameterDialog</name>
+    <message>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create, or cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is new. Value?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give %1 a value first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 sizes will use it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick another name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is another kind of value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 exists already (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give it a name first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You could use %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NewSheetDialog</name>
+    <message>
+        <source>New sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What to draw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tabloid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Third angle (US)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First angle (Europe)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Third angle, views unfold like a glass box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First angle, views fold back like the pages of a book</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shop drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Woodworking plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Casting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sheet could not be made</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>OperationPanel</name>
+    <message>
+        <source>New body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intersect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>OriginDialog</name>
+    <message>
+        <source>Sketch origin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counts from the plane&apos;s 0,0 until you set one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>origin %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset the origin to the plane&apos;s 0,0</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Pager</name>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ParametersEditor</name>
+    <message>
+        <source>Finish this row first: correct it, or press Esc to leave it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value of the new parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the new parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New name of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New name of the group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the new group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The row is gone. You were typing: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The row is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the value a name, like wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give %1 a value, like 2 or wall * 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is a group %1 already. Choose another name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a name for the group</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ParametersMode</name>
+    <message>
+        <source>Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ParametersPanel</name>
+    <message>
+        <source>Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Values or variants</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Variants</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Variants, several sets of values for one project, come in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find a parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a name, Enter, a value, Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More for the chosen values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste set…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the values that were copied in another project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No name has &quot;%1&quot; in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No named values yet · Add your main sizes first, like width or wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose some values first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the heading of a group first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This project has no parts yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put in group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The settings of a library part have no groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose values of one part first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New group…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a group…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The settings of a library part keep their order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is the first already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is the last already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The group has nothing in it yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied 1 value as the set %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied %1 values as the set %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ParametersTree</name>
+    <message>
+        <source>not used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>used once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>used %1 times</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set in the printer profile %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set in the stock of each part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set in the stock of the part %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, read-only. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Formulas use it as %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, the last value that it had</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used in %1 instead of the project&apos;s %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set in the stock %1 of the part %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2, %3, read-only. %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening the printer profile from here comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening the stock from here comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose one value first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PasteParametersDialog</name>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste a parameter set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add 1 parameter from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add %1 parameters from %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add or cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The values of the set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You already have it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yours is %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: yours is %2, the set has %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep mine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use theirs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add as a new name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New name for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Needs %1; it will be added as the number %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Needs %1; it will be added as %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not in this project; formulas get its value %2 instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses the %1 of this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PatternMode</name>
+    <message>
+        <source>Make this an idler end…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Works on a copy of a motor mount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds a slot for the belt tensioner to this mirrored motor mount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is in another part. Combine bodies of one part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (body)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A face of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body to repeat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body to mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the flat face to mirror across</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body that is kept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the bodies to join, cut or intersect with it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more bodies, or one again to take it away · Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PatternPanel</name>
+    <message>
+        <source>Direction 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge into one body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep linked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the other bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit evenly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take what is picked away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circular</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along path comes in a later version; the API can do it already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>length to fit the copies into</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>count</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>360° spaces the copies evenly around; less puts the last one at the end of the angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies that touch the body become one body with it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mid-plane across X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mid-plane across Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mid-plane across Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset of the plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the plane is moved from the plane of the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On, the copy follows the original; off, it keeps the shape it has now as a body of its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intersect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off, the other bodies become part of the first one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The first body clicked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Combine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>slot length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slot length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Between the centres of the slot&apos;s ends, along the belt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>count in direction %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count in direction %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many, the original included</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spacing in direction %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spread the copies evenly over a length from the origin, instead of a spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body that is kept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the other bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n copies</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 by %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The counts come from parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the original goes too</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PictureOffer</name>
+    <message>
+        <source>Offer to hide the pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You know these tools now. Hide the pictures to see more of your model?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep them</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlaneButtons</name>
+    <message>
+        <source>Sketch on a plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top (XY)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch on the Top plane (XY)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front (XZ)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch on the Front plane (XZ)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right (YZ)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch on the Right plane (YZ)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PolygonPanel</name>
+    <message>
+        <source>Polygon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number of sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1 to %2; Up and Down make it one more or one less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One side less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One side more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>width of the polygon, corner to corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From corner to corner: a number, a parameter or a formula</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A polygon has %1 to %2 sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 rule on the removed sides was removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n rules on the removed sides were removed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>PreviewGhost</name>
+    <message>
+        <source>This step cannot be built.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintFeatureMode</name>
+    <message>
+        <source>Edge of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the edge of a closed opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click an edge round the opening to fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the sizes · Enter adds the diffuser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body with the hooks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the first body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the moving body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the body it moves against</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the sizes · Enter adds the step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added in the opening of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added between %2 and %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintFeaturePanel</name>
+    <message>
+        <source>Snap fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Living hinge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diffuser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body with hook</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body with catch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hook width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide each hook is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hook thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the arm of a hook is; its length follows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overlap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>overlap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the barb reaches under the catch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>strip thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the strip is that bends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space between the two bodies, measured; move a body to change it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PETG, PP or TPU last longer in a hinge than PLA.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moving body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixed body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zigzag flexure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the moving body goes when it is pressed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Down (−Z)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up (+Z)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left (−X)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right (+X)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back (+Y)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front (−Y)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pressed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The way the moving body goes when it is pressed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Released</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compressed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the spring as printed, or pressed by the whole travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>diffuser thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the diffuser is, from the surface inwards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gap it keeps from the sides of the opening, all round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make test pieces to print, as in the Fit tool, and keep the gap that fitted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click an edge round the opening to fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick another edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Translucent white</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the diffuser is printed in; it is a body of its own, so it can have another filament</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick another body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: bends well, and this printer&apos;s nozzle (%2 mm) can make it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: bends well · built-in nozzle of 0.4 mm · Choose a printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>print-in-place gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>slip fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 for this printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: built-in %2 · Choose a printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then the body it moves against</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick both bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrinterDialog</name>
+    <message>
+        <source>Tight · press fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal · sliding fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running · turning parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loose · print-in-place hinges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance · drop-in parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the printer you will use. You can change it later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nozzle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit clearances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved as your own copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No printer is selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your own profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A profile of the space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes with HackCAD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>edited, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to my printers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a gap between 0 and 2 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrinterProfiles</name>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 × %3 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 slot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 slots</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProjectFiles</name>
+    <message>
+        <source>HackCAD projects (*.%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save changes to %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Don&apos;t save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t save: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your changes are still here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made with HackCAD %1. You can open it; parts this version doesn&apos;t know are kept but not shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 opens as %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its project type &quot;%1&quot; isn&apos;t on this computer. The project keeps that type when you save it</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProjectName</name>
+    <message>
+        <source>A name can&apos;t contain %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A name can&apos;t contain a line break or a tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A name can&apos;t end in a space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A name can&apos;t end in a point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Windows keeps the name %1 for itself</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>untitled</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RebuildLine</name>
+    <message>
+        <source>Rebuilding: %1 of %2 steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RebuildMode</name>
+    <message>
+        <source>1 step to check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n steps to check</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Shows what changed and what can be done about it</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RepairCard</name>
+    <message>
+        <source>Previous missing part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next missing part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More alike</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Less alike</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep its shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suppress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo last change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A step needs attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close (Esc). The step keeps its mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows what the modelling kernel said</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The shape stays as it is and follows no edge any more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closest match: %1 · %2&#xa0;% alike</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 could not be built</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens its settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skips %1 and builds the later steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes back: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is nothing to take back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses this size: the largest that builds. Undo takes it back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 more after it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · was made by %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing similar was found · click a flat face in the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing similar was found · click an edge in the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looks right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch lies on this face from now on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The shape follows this edge from now on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick an edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next click in the model takes a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next click in the model takes an edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RepairMode</name>
+    <message>
+        <source>Click the flat face that %1 lies on from now on · Esc ends picking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the edge that %1 follows from now on · Esc ends picking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Broken</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No flat face is there. Click one that is flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No edge is there. Click closer to one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This one cannot be used. Click another one</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReportDialog</name>
+    <message>
+        <source>Send report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What happened?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What did you do, what did you expect, what happened instead?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This will be posted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;What happened?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This will be &amp;posted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sending…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thanks! Report #%1 was created</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t reach GitHub. Your text is safe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GitHub didn&apos;t accept your token. It may have expired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t find %1, or your token can&apos;t see it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GitHub asks us to wait until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GitHub had a problem (%1). Your text is safe</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RestoreDialog</name>
+    <message>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open last saved version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decide later</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore your work</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD closed unexpectedly. Your work on %1 was kept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last change %1 · %2 since you last saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>untitled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 can&apos;t be restored. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restored up to %1. The last change couldn&apos;t be replayed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restored up to %1. The last %2 changes couldn&apos;t be replayed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Discard work on %1? This can&apos;t be undone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RevolveAxes</name>
+    <message>
+        <source>X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch y</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RuleKind</name>
+    <message>
+        <source>Coincident</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joins them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 points, or a point and a line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes it level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a line, or 2 points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes it upright</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parallel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps them pointing the same way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perpendicular</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps them at 90°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tangent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes them meet smoothly, with no corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a line and an arc or circle, or 2 arcs or circles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Equal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same length or same radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 or more lines, or 2 or more arcs or circles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror images either side of the line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 points or items, then a line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Midpoint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the point halfway along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a point and a line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Concentric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 arcs or circles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Collinear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the same infinite line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On curve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps the point on it, free to slide along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a point and a curve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixes it where it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a point, or the whole sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Construction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns it into a dashed helper line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RuleList</name>
+    <message>
+        <source>Remove rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove rule (Delete)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change these corners in the Corners panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show its mark in the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide its mark in the sketch. The rule still holds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, from parameter %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, from the formula %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, not added yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, fights another rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show valid constraints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Constraints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whole sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Constraints (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No rules yet · Draw a shape and obvious rules are added for you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No rules · The edge of the part says where this is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No rules · This stays where its lost edge was</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing holds this yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RulePicker</name>
+    <message>
+        <source>Rules that fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These items keep to every rule that fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing fits these items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select two lines, or a point and a line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n rule(s) fit</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>SectionView</name>
+    <message>
+        <source>Section through the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog</name>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Learning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tester reports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <extracomment>The last texts are other names that people may search for, with commas between them</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>dark mode, light mode, high contrast, colours, colors, night, black, white</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interface scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>zoom, text size, font size, larger, bigger, smaller, letters, retina</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>translation, English, locale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SketchUp style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fusion style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring a chosen step into view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>camera, centre, center, focus, frame, move, timeline, history, step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guided mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hints, help, tutorial, beginner, step by step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset hints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hints, tips, show again, newcomer, beginner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>shared folder, network drive, makerspace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Member profile folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>my settings, roaming, user folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>update, new version, upgrade, internet, online, offline, privacy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High contrast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text, icons and controls grow together, on top of the scale of the system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Interface scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Translations are files in the folder translations beside HackCAD or in your profile folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is %2 % translated; the rest shows in English</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Windows that are open now change when HackCAD starts again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orbit with Shift and the middle button, pan with the middle button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orbit with the middle button, pan with Shift and the middle button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orbit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mouse and trackpad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left drag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Option + left drag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alt + left drag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shift + left drag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select with a box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll up and down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom at the pointer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll sideways</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Option + scroll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alt + scroll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Control + scroll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ctrl + scroll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pinch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When you choose a step, the view moves to it without zooming in. Shift+F does it any time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD says what to do next. The model is the same with and without it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the hints for newcomers again, as on the first day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hints are back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Space folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Member profile folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t reach %1. Using the built-in project types</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not used. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t reach %1. Using this computer&apos;s copy until it&apos;s back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and the kind of system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD sends nothing unless you ask it to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the release page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD %1 is out</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShapeMode</name>
+    <message>
+        <source>%1 · region %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That is not an axis. Click a line of the sketch, its x or y, or the X, Y or Z line of the origin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 does not lie in the plane of %2. Click an axis in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The profile crosses the axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed region to turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed region, or click the path for a round profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed region: the first profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the next profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The profiles are out of order · Alt+Up and Alt+Down in the list move them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more to add them · Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShapePanel</name>
+    <message>
+        <source>Follow the path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep upright</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profiles, in order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The loft goes through them in this order. Alt+Up and Alt+Down move the chosen one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle in degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>360° makes a whole turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick no path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile along the path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The profile turns with the path, as a pipe does</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The profile keeps its direction, as a rail on a stair does</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circle diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A round profile, when no region is picked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circle Ø</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circle (or click a region)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed region</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 region</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 regions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a line or an axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click lines or arcs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 curve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 curves</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SheetPaper</name>
+    <message>
+        <source>Scale %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isometric</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShellMode</name>
+    <message>
+        <source>Pull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces to lean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face the mould comes off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more faces · Click the arrow to turn the pull round · Enter adds the step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces to leave open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click more faces to leave open · Click an open face to close it · Enter adds the step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShellPanel</name>
+    <message>
+        <source>1 face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the wall is, at right angles to each face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close all faces again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inside keeps the outer size; Outside keeps the inner one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2: outer + liner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two layers make a double wall with air between, which keeps heat or cold in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Liner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>liner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ribs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ribs join the liner to the wall; with none they are two pieces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take the faces away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draft angle in degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1° to 3° lets a part come out of a mould</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A face…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The way the mould comes off; the faces get smaller that way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the pull direction round, as a click on the arrow does</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip the pull direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None: a closed hollow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces to lean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picked face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 rib</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 ribs</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchBar</name>
+    <message>
+        <source>Copies edges of parts into the sketch, where they follow the part. Click an edge, or a face for all its edges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lists the named features of a part, such as its holes, to project them by name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws lines one after the other. A drag from the end of one draws an arc.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws a rectangle from two corners, or from its centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws a circle from its centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws an arc through three points, or from its centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws a slot from the centres of its ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Polygon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws a shape with 3 to 64 equal sides.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws an ellipse from its centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws a smooth curve through the points that you click.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies lines, arcs or a circle at a distance that stays the same.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removes the piece under the pointer. Holding T does the same with any tool; with Shift an end goes on to the next curve.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rounds a corner of two lines or arcs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies shapes to the other side of a line, where they follow the originals.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Construction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the selected shapes dashed helpers that bound no area, or normal again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives what you click its size: a line, a circle, or the distance or angle between two shapes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Constrain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives the selected shapes a rule that they keep, such as Parallel. Space in the view lists those that fit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch toolbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes back to the model. Enter and Esc in the view do the same.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)
+%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> or </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges and faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in a sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a sketch first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project from part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select lines or curves first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchClashCard</name>
+    <message>
+        <source>These rules disagree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove another rule instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for other ways…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other rule can go instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchConstrain</name>
+    <message>
+        <source>%1 needs %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Constrain…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock position · Already in place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a new source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Break %n links</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>SketchCopyMode</name>
+    <message>
+        <source>Placing the copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Anchor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Anchor of the copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate 90°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre of circle %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre of curve %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre of the outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a face to put a copy of %1 on · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click or Enter places it · R turns, M mirrors, A next anchor · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That is no face of the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A copy cannot lie on that face</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchCorners</name>
+    <message>
+        <source>Top left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>sharp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>chamfer %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, group %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a closed shape first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The corners cannot be changed in that way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest that fits: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchDimension</name>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length of the arc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width, left to right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height, up and down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Short diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size or a name, then Enter · Enter alone keeps %1 · Esc goes back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size or a name, then Enter · Esc goes back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a line, a circle, or two points · Esc ends the tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2: click where it should go</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle %1: move into the corner that you mean, and click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right-click for the diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right-click for the radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A for its angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L for the length of the arc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>or click a second shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch is seen from the side. Turn the view to measure in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchEdits</name>
+    <message>
+        <source>Select what to mirror first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch is seen from the side. Turn the view to draw in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest that fits: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 rule no longer applied and was removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 rules no longer applied and were removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Esc to end what you have begun; then hold T to trim</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click how round the corner becomes, or type the radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a corner of two lines or arcs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the copy goes, or type the distance · A minus turns it to the other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a line, an arc or a circle to copy at a distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the line to mirror across</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click what to mirror, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click near the end that goes on to the next curve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a piece to remove it, or drag across several · With Shift an end goes on to the next curve</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchFromPart</name>
+    <message>
+        <source>Tick features to project · Click another part to list it · Esc ends the tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part to list its named features · Esc ends the tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No part is there. Click a face or an edge of one</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchInPlace</name>
+    <message>
+        <source>%1 · lost its face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · on a face of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · on %2 of %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · on %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · on a plane parallel to the %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchMode</name>
+    <message>
+        <source>Space repeats the last tool. Pick one first, or select shapes to see which rules fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Large part: it rebuilds when you let go</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This outline crosses itself here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-click a spline to add a point · Delete takes the selected points away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete removes this rule · The eye in the list hides its mark · Esc selects nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Space shows the rules that fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space shows the rules that fit · Shift-click selects more · Esc selects nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press L and click where a line starts, or pick another tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click selects, a drag moves what the rules let move · Enter or Esc finishes the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 projected edge lost its source · Right-click it to pick a new one, or to break the link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 projected edges lost their source · Right-click one to pick a new one, or to break the link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 lost its source · Right-click it to pick a new one, or to break the link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 follows the part · Space shows the rules that fit · Right-click breaks the link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Construction needs a line or a curve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What it was on is gone. It lies where that was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish the sketch first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchOfferPopup</name>
+    <message>
+        <source>Tangent plane here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projected sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this face anyway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch on a plane through this</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This face is too narrow to sketch on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This face is curved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This face points away from you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Planes through the point you clicked</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchOrigin</name>
+    <message>
+        <source>Set origin here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set origin here · Turn the view to the sketch first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set origin here · It is here already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set origin…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset origin</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchPart</name>
+    <message>
+        <source>Click to select what is free</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchPicks</name>
+    <message>
+        <source>Hold T and click what you want to remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A projected shape follows its part and cannot be dragged. Right-click it to break the link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch is seen from the side. Turn the view to draw in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That move isn&apos;t possible with the rules you have</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchPlacement</name>
+    <message>
+        <source>Click a flat face or a plane to sketch on · Esc keeps the sketch where it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face or a plane to sketch on, in %1 · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face or a plane to sketch on · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On a plane that touches %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On a face of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the Front plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the Right plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the Top plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On a plane parallel to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing flat is there. Click a flat face or a plane · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 Click another one or a plane · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This face is curved. Click a flat one or a plane · Esc keeps the sketch where it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchProject</name>
+    <message>
+        <source>Click the edge that %1 follows from now on · Esc leaves it as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>this shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click an edge of a part to project it, or a face for all its edges · Esc ends the tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No part is there. Click an edge or a face of one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click an edge of a part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 follows the edge that you picked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchRules</name>
+    <message>
+        <source>The other sizes give %1 already, so it only measures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove one of the rules in red, they fight: %1 · and %2 more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove one of the rules in red, they fight: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two rules disagree</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchShape</name>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the edge to the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Short axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let go where the arc ends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the spline starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the next point · Double-click or Enter ends the spline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the next point, or the first one to close it · Double-click or Enter ends the spline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the next point, or drag from the last one for an arc · Double-click or Esc ends the lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the line starts, or drag from the end of a line for an arc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the line ends, or type its length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A slot right across the face: click, or type its width, then how far its middle is from the edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a corner, or hold %1 and click the centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a corner, or type the width and the height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the opposite corner, or type the width and the height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a point of the circle, or type its diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the arc starts, or type its radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the arc ends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the arc starts, or hold %1 and click its centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a point on the way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the centre of one end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the centre of the other end, or type the length and the width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click how wide it is, or type it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a corner, or type the width and the number of sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the end of the long axis, or type both axes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click how wide it is, or type the short axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchShelf</name>
+    <message>
+        <source>Not used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used %1 times</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear filters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No sketch matches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use here ▸ Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place a copy of this sketch on a face: it has its own lines and sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use here ▸ Linked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linked copies are not built yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No sketches yet · Click a face and press S to draw one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, sketch in %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchSizes</name>
+    <message>
+        <source> millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from parameter %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>only measured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This size only measures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make parameter…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 sizes are chosen: let them use one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is %1 already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use one parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change size…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change only this size…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose only one size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch R / Ø</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make driving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove %1 rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New parameter…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This size is measured, so it can&apos;t be typed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only this size changes. A number takes the place of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchTargets</name>
+    <message>
+        <source>move in every direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>move left and right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>move up and down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>move along one slope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is fully defined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 can still change its size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 stays in place · Not set yet: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 can still %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Not set yet: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchTools</name>
+    <message>
+        <source>From the centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The first click is the centre. %1 does the same while it is held.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch is seen from the side. Turn the view to draw in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchValues</name>
+    <message>
+        <source>Sizes of the shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why this can&apos;t be drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to type sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a value · Tab for the next · Enter to place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This number can&apos;t follow a formula yet. Type a whole number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a whole number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the formulas come to</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SplitMode</name>
+    <message>
+        <source>Click the body that gets the lip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the body that gets the groove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter adds the lip and the groove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the split the lip goes on · Enter adds the lip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body to split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the flat face to split along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the offset or choose the plane · Enter adds the step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split a body first: a lip goes on the two halves of a split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two-part enclosure added: Front shell and Back shell</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added: the lip on one body, the groove in the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added: the body is in two halves</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SplitPanel</name>
+    <message>
+        <source>Split a body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two-part enclosure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lip on a split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A two-part enclosure hollows the body, splits it at a height and adds a lip, as one step in the history</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A flat face…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the body is cut; the offset moves the cut along the plane&apos;s normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the cut is from the plane or the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alignment pins</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dovetails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw bosses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split at height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The split whose halves get the lip and the groove, or two bodies that are already apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back half</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front half</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other half gets the groove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lip on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slip fit of the printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gap on each side of a pin, a dovetail or the lip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two bodies you click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lip on %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lip on %1 · groove in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body with the lip, then the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picked face</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SplitView</name>
+    <message>
+        <source>Split view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cameras linked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to move the two views separately</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close split (V)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cameras separate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 could not be built</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part as rolled back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finished part</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StartScreen</name>
+    <message>
+        <source>%1 come in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Today %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What are you making?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Units</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add tool sets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space library isn&apos;t connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New here?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>10-minute tutorial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a phone stand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tutorial comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No projects yet · Choose what you&apos;re making to start one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what you&apos;re making first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StartWindow</name>
+    <message>
+        <source>Menu bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;New…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Open…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save &amp;as…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Close project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se&amp;ttings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project &amp;type…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tool &amp;sets…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Guided mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Report a problem…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Read-only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attach %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StatusBar</name>
+    <message>
+        <source>Status bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rebuilt in under 0.1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rebuilt in %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Units</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inches (fractions)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inches (decimals)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mm · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · grid %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t autosave: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>· recovery copy %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StepFraming</name>
+    <message>
+        <source>Bring into view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring the chosen steps, else what is selected, else the whole model to the middle of the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StepViews</name>
+    <message>
+        <source>Split view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part after the step under the pointer beside the finished part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split view (V)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the step to roll back to it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not built</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No picture yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StyleToggle</name>
+    <message>
+        <source>Dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes show the names of parameters, and the letter of equal corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes look as on a drawing; resting on one shows its parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TesterReportsPage</name>
+    <message>
+        <source>A token is saved on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About tester reports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For testers: send problem reports straight to the developers. You need a GitHub token for the repository with Issues: read and write</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to make a token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repository</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Repository</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To&amp;ken</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the form owner/name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the token with GitHub…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ Ready. Help ▸ Report a problem is now in the menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GitHub didn&apos;t accept this token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t find %1, or this token can&apos;t see it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t check the token now. Save it anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer has no safe place for the token, so reports are off</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Timeline</name>
+    <message>
+        <source>No steps yet · Click a plane and press S to sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>History timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rollback bar: drag it between the steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roll to end: build every step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roll to end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show step pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New steps go here · Roll to end to see the finished part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is partly free</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, step %2 of %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, after the rollback bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suppressed · right-click to switch on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not built</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>to check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>suppressed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 uses %2. Delete it anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 use %2. Delete it anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suppress instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New name of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suppress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only when…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A sketch has no condition: give one to the step that uses it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This step has no panel to choose a condition in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build this step only while a yes/no parameter has a value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only when %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roll back to here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bar stays after %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Release to build up to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 stays where it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It cannot go here: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Release to move %1 here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide step pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show only the names of the steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show a picture of the part after each step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1 of %2 · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolBar</name>
+    <message>
+        <source>Context toolbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tool sets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show tool pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide tool pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show only the names of the tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show a picture and a few words for each tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · no tools here yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolCard</name>
+    <message>
+        <source>Key %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolRegister</name>
+    <message>
+        <source>Select a face or an edge first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select an edge first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a face first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a flat face first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a round face first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a body first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a sketch first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a corner first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click beside the model first, so that nothing is selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All crafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolStrip</name>
+    <message>
+        <source>More ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolWords</name>
+    <message>
+        <source>Draw lines and shapes on a plane or a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw on a plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>draw, 2D, profile, outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give a sketch or a flat face a height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give a sketch height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>push, pull, push-pull, pad, boss, thicken, raise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push-pull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn a sketch around an axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spin a sketch around</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>lathe, turn, rotate, spin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move a sketch along a path, as a pipe or a handle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move a sketch along curves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pipe, tube, path, rail, handle, wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blend from one sketch to the next, as a funnel or a spout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blend between sketches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>blend, transition, funnel, spout, morph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drill a hole into a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drill a hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>drill, bore, countersink, screw hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round edges, or cut them at an angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round an edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fillet, round, rounding, radius, bevel, blend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut edges at an angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bevel an edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bevel, break edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat something in rows or around a circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat a feature</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>array, repeat, copy, grid, mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes a matching copy on the other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy to the other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mirror, flip, symmetry, symmetric, reflect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join bodies, or cut one with another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join or cut bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>union, join, subtract, difference, intersect, boolean, merge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read lengths, angles and distances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure lengths and angles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ruler, distance, length, calipers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put letters on a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put letters on faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>letters, label, engrave, emboss, font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take a board or a panel from the lumber you can buy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take boards from stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>lumber, board, panel, plywood, stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join boards with dowels, dadoes or tenons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join boards together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>joint, dado, rabbet, dowel, tenon, mortise, biscuit, pocket screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move parts to where they belong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move parts into place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>move, place, align, position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull the parts apart to show how they go together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull the parts apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>explode, assembly instructions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut a part that is too large for the printer, with pins to align it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut a large part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cut, divide, halves, alignment pins, dovetail, screw boss, lip, groove, two-part enclosure, case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a body hollow, with walls of one thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a body hollow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hollow, wall, thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lean faces so that a part comes out of a mould</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lean faces for a mould</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>draft, taper, mould, mold, angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave the gap that parts need to slide or to hold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave room between parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>clearance, tolerance, gap, press fit, snug, socket, test fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap fits, living hinges and springs, printed in place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add snaps, hinges or springs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>snap fit, clip, hook, catch, living hinge, flexure, spring, print in place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run a profile along edges, as a lip, a groove or a router bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run a profile along edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>lip, groove, gridfinity, stacking, router, roundover, ogee, cove, moulding, molding, rebate, rabbet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give parts and faces a colour or a filament</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour parts and faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>color, paint, filament, multi-color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the side that lies on the print bed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the bed side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>lay flat, rotate, bed, supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the outline of a circuit board, with its mounting holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a circuit board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PCB, circuit board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put a module or a component on the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put parts on boards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>component, module, sensor, chip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect pins with wires or traces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect pins with wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>wire, wiring, trace, net, connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a case that fits around the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a fitting case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>case, box, housing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look for mistakes in the wiring and on the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find wiring mistakes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DRC, ERC, verify, errors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make holes for standard screws and taps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holes for standard screws</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>tap, tapped hole, drill, clearance hole, counterbore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut a thread on a shaft or into a hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut a screw thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>screw, tap, die, bolt, pitch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut a sketch into a face, to a depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut a sketch down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cut, recess, slot, mill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say how exact a size has to be</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say how exact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>limits, precision, GD&amp;T, fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add rails, carriages, belts, screws and wheels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add rails and belts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>rail, carriage, lead screw, bearing, gear, belt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say how two parts move against each other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let parts move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hinge, slider, constraint, mate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make one movement follow another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make movements follow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>linkage, gear ratio, couple</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the parts through their travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move parts through travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>animate, motor, motion study</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the machine, the stock and its zero point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>setup, stock, origin, zero, machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plan where the cutter goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plan the cutter&apos;s path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>path, profile, contour, clearing, CAM, milling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watch the cut before the machine makes it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watch the cut first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>preview, verify, collision</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write the file for the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write the machine file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>g-code, gcode, export, NC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the named values of the project and where they are used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Named values and formulas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>variables, named values, formulas, equations, table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the pattern for a casting, with shrink and draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Patterns for castings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>casting, shrink, draft, mold, foundry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch between the finished part, its pattern and the raw casting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch casting states</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>casting, raw, machined, states</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeCard</name>
+    <message>
+        <source>✓ Selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeChip</name>
+    <message>
+        <source>Project type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The toolbar shows the tools of every project type, until you turn this off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tool sets…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the tools of another craft to this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeDialog</name>
+    <message>
+        <source>Project type and tool sets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tool sets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply or cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your model and units stay as they are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its tools will be hidden; what you made with them stays</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UsedByChip</name>
+    <message>
+        <source>Opens %1; the sketch stays open behind it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cannot be built: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not built, as a step before it failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot be built: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not built</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UsedByStrip</name>
+    <message>
+        <source>Used by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other steps built on this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more steps</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>UsesPopup</name>
+    <message>
+        <source>Nothing else uses it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has no other use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing uses %1 yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is also used in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is used in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and %1 more</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ValueDialog</name>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ValueField</name>
+    <message>
+        <source>This only shows the size. It follows the drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from parameter %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from parameters %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make parameter…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This size only measures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is the parameter %1 already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a value first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Enter first, so that the value is in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the parameter…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The value is not from one parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For all places where it is used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, a parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a parameter yet. Press Enter to make it, or pick another name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 are not parameters yet. Press Enter to make them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> and </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes all %1 places where it is used</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ValueInPlace</name>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ViewCorner</name>
+    <message>
+        <source>View cube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis widget</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ViewCube</name>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ViewRow</name>
+    <message>
+        <source>View buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pan: drag to move the view (Option + drag, Control + scroll)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orbit: drag to turn the view, also over the model; clicks select nothing (Alt + scroll)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pan: drag to move the view (Alt + drag, Ctrl + scroll)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orbit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show axes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show axes: drag them to turn the model freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show view cube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show view cube: click a side to look at it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perspective: far things look smaller.
+Click for a flat view%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orthographic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flat view (orthographic): parallel edges stay parallel.
+Click for perspective%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Viewport</name>
+    <message>
+        <source>Viewport</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isometric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom to fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD can&apos;t use this computer&apos;s graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WorkspaceFrame</name>
+    <message>
+        <source>Model tree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hint bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Properties</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workspace tabs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Command search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search tools, parts, settings, help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Properties panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to pan · Esc to stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to orbit · Esc to stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WorkspaceSwitch</name>
+    <message>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CAM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+</TS>

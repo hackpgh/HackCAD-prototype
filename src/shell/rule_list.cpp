@@ -6,6 +6,7 @@
 #include "sketch_glyphs.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QContextMenuEvent>
 #include <QEvent>
@@ -112,6 +113,7 @@ public:
         m_text->setWordWrap(true);
         m_text->setTextFormat(Qt::PlainText);
         m_text->setObjectName(QStringLiteral("ruleText"));
+        showsWordsFrom(*m_text, WordsFrom::core);
         m_text->setAttribute(Qt::WA_TransparentForMouseEvents);
         m_eye = new PictureButton({}, [this](QPainter &painter, const QPalette &palette) { drawEye(painter, palette, !m_row.hidden); }, nullptr);
         m_eye->setObjectName(QStringLiteral("hideMark"));
@@ -400,6 +402,7 @@ void RuleList::fill() {
             if (headings == m_headings.size()) {
                 auto *heading = new QLabel;
                 heading->setObjectName(QStringLiteral("ruleGroup"));
+                showsWordsFrom(*heading, WordsFrom::core);
                 heading->setTextFormat(Qt::PlainText);
                 heading->setWordWrap(true);
                 auto bold = heading->font();

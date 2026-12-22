@@ -6,6 +6,7 @@
 #include "project_types.h"
 #include "screen_part.h"
 #include "settings.h"
+#include "translations.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -120,6 +121,7 @@ QWidget *LibraryRail::makeListPage() {
     layout->addWidget(m_note);
 
     nameScreenPart(*m_results, QLatin1StringView("SCR-LIB-01.E3"), tr("Parts"));
+    showsWordsFrom(*m_results, WordsFrom::data);
     m_results->setIconSize(scaled(QSize(56, 40)));
     m_results->setWordWrap(true);
     m_results->setToolTip(tr("Click a part, or press Enter, to see its details. Placing parts comes in a later version."));

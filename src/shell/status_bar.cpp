@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QActionGroup>
@@ -84,6 +85,7 @@ StatusBar::StatusBar(Project &project, const Selection *selection, QWidget *pare
     addWidget(m_selected);
     m_messageLine = addLine();
     nameScreenPart(*m_message, QLatin1StringView("SCR-SHELL-04.E4"), tr("Message"));
+    showsWordsFrom(*m_message, WordsFrom::core);
     addWidget(m_message, 1);
     connect(m_message, &ClickLabel::used, this, &StatusBar::messageUsed);
     if (selection)

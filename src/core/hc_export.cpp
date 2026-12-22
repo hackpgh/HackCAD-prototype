@@ -12,6 +12,7 @@
 #include "core/exchange/step_export.h"
 #include "core/exchange/stl.h"
 #include "core/hc_support.h"
+#include "core/messages.h"
 #include "core/json.h"
 #include "core/schema.h"
 
@@ -156,7 +157,9 @@ std::optional<std::string> read_options(const hc_export &taken, const char *text
 
 json::Value to_json(const hc_export &taken, const Options &options) {
     json::Array files;
+    std::size_t exported = 0;
     for (const auto &file : options.files) {
+        exported += file.bodies.size();
         json::Array bodies;
         for (const auto *body : file.bodies)
             bodies.push_back({body->id});
@@ -176,7 +179,9 @@ json::Value to_json(const hc_export &taken, const Options &options) {
         }
         files.push_back({std::move(about)});
     }
-    return {json::Object{{"files", {std::move(files)}}}};
+    // What the shell says once they are written, in the member's language (R-APP-027 C2).
+    auto said = messages::make("bodies exported", {{"count", {static_cast<double>(exported)}}});
+    return {json::Object{{"files", {std::move(files)}}, {"message", std::move(said)}}};
 }
 
 /** Works out the files and does something with them. */

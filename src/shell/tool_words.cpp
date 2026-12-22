@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QHash>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -200,4 +201,29 @@ QStringList wordProblems(const QList<std::pair<QString, ToolWords>> &tools) {
             problems << QStringLiteral("%1: a description of %2 %3, not 3 to 5").arg(id).arg(count).arg(count == 1 ? QStringLiteral("word") : QStringLiteral("words"));
     }
     return problems;
+}
+
+QStringList toolsWithWords() {
+    QStringList ids;
+    for (const auto &entry : ENTRIES)
+        ids << QString::fromLatin1(entry.id);
+    return ids;
+}
+
+QStringList keyClashes(const QList<std::pair<QString, ToolWords>> &tools) {
+    QList<std::pair<QKeySequence, QStringList>> byKey; // in the order of the tools, so the lines do not change between runs
+    for (const auto &[id, words] : tools) {
+        if (words.key.isEmpty())
+            continue;
+        auto it = std::find_if(byKey.begin(), byKey.end(), [&words](const auto &seen) { return seen.first == words.key; });
+        if (it == byKey.end())
+            byKey.append({words.key, {id}});
+        else
+            it->second << id;
+    }
+    QStringList clashes;
+    for (const auto &[key, ids] : byKey)
+        if (ids.size() > 1)
+            clashes << QStringLiteral("%1: %2").arg(key.toString(QKeySequence::PortableText), ids.join(QStringLiteral(", ")));
+    return clashes;
 }

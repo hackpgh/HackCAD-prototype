@@ -11,7 +11,10 @@ namespace {
 
 using Kind = SketchDirection::Kind;
 
-QString tr(const char *text) { return QCoreApplication::translate("SketchTargets", text); }
+/** The words of this file, in the context SketchTargets for the translators' tools as well. */
+class TargetWords {
+    Q_DECLARE_TR_FUNCTIONS(SketchTargets)
+};
 
 QList<SketchDirection> withoutSizes(QList<SketchDirection> all) {
     all.removeIf([](const SketchDirection &one) { return one.kind == Kind::Size; });
@@ -31,16 +34,16 @@ QString sayMoves(const QList<SketchDirection> &ways) {
     }
     QString where;
     if (moves.size() > 1)
-        where = tr("move in every direction");
+        where = TargetWords::tr("move in every direction");
     else if (moves.size() == 1 && std::abs(moves[0].y) < 1e-6)
-        where = tr("move left and right");
+        where = TargetWords::tr("move left and right");
     else if (moves.size() == 1 && std::abs(moves[0].x) < 1e-6)
-        where = tr("move up and down");
+        where = TargetWords::tr("move up and down");
     else if (moves.size() == 1)
-        where = tr("move along one slope");
+        where = TargetWords::tr("move along one slope");
     if (!turns)
         return where;
-    return where.isEmpty() ? tr("turn") : tr("%1 and turn").arg(where);
+    return where.isEmpty() ? TargetWords::tr("turn") : TargetWords::tr("%1 and turn").arg(where);
 }
 
 } // namespace
@@ -105,15 +108,15 @@ QString sayFreedom(const SketchRules &rules, const QList<SketchItem> &items) {
     if (isState(ShapeState::Conflict) || isState(ShapeState::Projected) || isState(ShapeState::Lost))
         return {};
     if (!target.isFree)
-        return tr("%1 is fully defined").arg(target.name);
+        return TargetWords::tr("%1 is fully defined").arg(target.name);
     auto missing = target.missing;
     if (!target.moves.isEmpty()) // which says as much
         missing.removeIf([](const QString &word) { return word.contains(QLatin1String("position")); });
     const auto unset = missing.join(QStringLiteral(", "));
     if (target.moves.isEmpty())
-        return unset.isEmpty() ? tr("%1 can still change its size").arg(target.name) : tr("%1 stays in place · Not set yet: %2").arg(target.name, unset);
-    const auto can = tr("%1 can still %2").arg(target.name, sayMoves(target.moves));
-    return unset.isEmpty() ? can : tr("%1 · Not set yet: %2").arg(can, unset);
+        return unset.isEmpty() ? TargetWords::tr("%1 can still change its size").arg(target.name) : TargetWords::tr("%1 stays in place · Not set yet: %2").arg(target.name, unset);
+    const auto can = TargetWords::tr("%1 can still %2").arg(target.name, sayMoves(target.moves));
+    return unset.isEmpty() ? can : TargetWords::tr("%1 · Not set yet: %2").arg(can, unset);
 }
 
 SelectionPlace placeOfSelection(const SketchRules &rules, const QList<SketchItem> &items) {

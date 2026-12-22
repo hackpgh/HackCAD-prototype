@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QColor>
+#include <QCoreApplication>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QString>
@@ -50,6 +51,7 @@ QString pictureOfType(const QString &basedOn);
 
 /** A button that looks like a card: what is on it comes from whoever makes it, and it is as large as that needs. */
 class CardButton : public QPushButton {
+    Q_DECLARE_TR_FUNCTIONS(CardButton) // without it tr() would take the words of QPushButton, which no catalogue has
 public:
     /** An empty card. Screen readers say the name and the description. */
     CardButton(const QString &name, const QString &description, bool framed, QWidget *parent = nullptr);

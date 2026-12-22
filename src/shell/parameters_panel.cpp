@@ -10,6 +10,7 @@
 #include "sketch_command.h"
 #include "theme.h"
 #include "uses_popup.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -47,6 +48,7 @@ ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget
     setCursor(Qt::ArrowCursor);
 
     nameScreenPart(*m_tree, QLatin1StringView("SCR-PARAM-01.E2"), tr("Parameters"));
+    showsWordsFrom(*m_tree, WordsFrom::data);
     m_tree->installEventFilter(this);
     m_empty->setObjectName(QStringLiteral("noParameters"));
     m_empty->setWordWrap(true);

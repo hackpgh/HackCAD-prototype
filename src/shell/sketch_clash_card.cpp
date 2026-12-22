@@ -5,6 +5,7 @@
 #include "screen_part.h"
 #include "sketch_glyphs.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -110,6 +111,9 @@ SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWi
     m_new->setObjectName(QStringLiteral("DLG-SKETCH-03.E3"));
     m_old->setObjectName(QStringLiteral("DLG-SKETCH-03.E4"));
     m_measure->setObjectName(QStringLiteral("DLG-SKETCH-03.E5"));
+    showsWordsFrom(*m_new, WordsFrom::core);
+    showsWordsFrom(*m_old, WordsFrom::core);
+    showsWordsFrom(*m_measure, WordsFrom::core);
     m_others->setObjectName(QStringLiteral("DLG-SKETCH-03.E6"));
     m_others->setText(tr("Remove another rule instead")); // in two lines when the letters are wide
     m_others->setMenu(m_menu);
@@ -175,6 +179,7 @@ void SketchClashCard::write() {
     }
     m_why->setText(text);
     nameScreenPart(*m_why, QLatin1StringView("DLG-SKETCH-03.E2"), spoken);
+    showsWordsFrom(*m_why, WordsFrom::core);
 }
 
 QSize SketchClashCard::sizeIn(const QSize &room) {

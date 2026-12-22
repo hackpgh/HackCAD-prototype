@@ -33,3 +33,12 @@ ToolWords wordsOf(const QString &tool);
  * five words. One line for each mistake, such as "hole: no picture"; empty when they are complete.
  */
 QStringList wordProblems(const QList<std::pair<QString, ToolWords>> &tools);
+
+/** The ids of every tool that has words, in their order in the source. */
+QStringList toolsWithWords();
+
+/**
+ * The keys that start more than one of these tools (R-APP-025 C4): one line for each, the key and then the tools by id, such as
+ * "F: edges, chamfer"; empty when every key starts one tool.
+ */
+QStringList keyClashes(const QList<std::pair<QString, ToolWords>> &tools);

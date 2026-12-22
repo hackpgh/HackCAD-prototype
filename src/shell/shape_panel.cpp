@@ -6,6 +6,7 @@
 #include "screen_part.h"
 #include "step_edit.h"
 #include "value_field.h"
+#include "translations.h"
 
 #include <QButtonGroup>
 #include <QComboBox>
@@ -57,6 +58,7 @@ ShapePanel::ShapePanel(Kind kind, Project &project, QWidget *parent)
         connect(clear, &QToolButton::clicked, this, &ShapePanel::clearWanted);
     } else {
         m_profile->setAccessibleName(tr("Profile"));
+        showsWordsFrom(*m_profile, WordsFrom::data);
         auto *clear = crossOf(tr("Pick nothing"));
         add(tr("Profile"), clear, rowOf(m_profile, clear), QLatin1StringView("SCR-MODEL-13.E1"));
         connect(clear, &QToolButton::clicked, this, &ShapePanel::clearWanted);
@@ -65,6 +67,7 @@ ShapePanel::ShapePanel(Kind kind, Project &project, QWidget *parent)
     if (kind == Kind::Revolve) {
         // E2 and E3: the axis, and how far it turns.
         m_axis->setAccessibleName(tr("Axis"));
+        showsWordsFrom(*m_axis, WordsFrom::data);
         add(tr("Axis"), m_axis, rowOf(m_axis), QLatin1StringView("SCR-MODEL-13.E2"));
         m_angle->setRange(0.01, 360);
         m_angle->setDecimals(2);

@@ -12,6 +12,7 @@
 #include "settings.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QAbstractButton>
 #include <QButtonGroup>
@@ -226,6 +227,7 @@ QWidget *CuttingDialog::makeForm() {
 
     m_profile = new QComboBox;
     nameScreenPart(*m_profile, QLatin1StringView("DLG-EXPORT-02.E3"), tr("Profile"));
+    showsWordsFrom(*m_profile, WordsFrom::data);
     for (const auto &profile : std::as_const(m_profiles.profiles))
         m_profile->addItem(profile.name, profile.id);
     auto tip = tr("Layers, colours and line widths of the file");
@@ -288,6 +290,7 @@ QWidget *CuttingDialog::makeList() {
     column->addWidget(m_openAgreed);
     m_note = new QLabel;
     m_note->setObjectName(u"cuttingNote"_s);
+    showsWordsFrom(*m_note, WordsFrom::core);
     m_note->setTextFormat(Qt::PlainText);
     m_note->setWordWrap(true);
     column->addWidget(m_note);
@@ -393,6 +396,7 @@ void CuttingDialog::showRows() {
             auto *sample = new QLabel;
             auto *name = new QLabel(contour.name);
             name->setTextFormat(Qt::PlainText);
+            showsWordsFrom(*name, WordsFrom::data);
             auto *operation = new QComboBox;
             operation->setObjectName(u"operation"_s);
             operation->setAccessibleName(contour.name);

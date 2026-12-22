@@ -6,6 +6,7 @@
 #include "steady_scroll_area.h"
 #include "theme.h"
 #include "wrapped_label.h"
+#include "translations.h"
 
 #include <QAbstractButton>
 #include <QAccessible>
@@ -171,6 +172,8 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     below->setContentsMargins({});
     setScaledSpacing(*below, 8);
     below->addWidget(m_cause);
+    for (QWidget *core : {static_cast<QWidget *>(m_cause), static_cast<QWidget *>(m_fix)}) // the core says why and what fits (R-APP-027 C2)
+        showsWordsFrom(*core, WordsFrom::core);
     below->addWidget(m_later);
     below->addWidget(m_showDetails, 0, Qt::AlignLeading);
     below->addWidget(m_details);

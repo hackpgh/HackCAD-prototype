@@ -139,6 +139,9 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   server written in Python, `tests/shell/fake_github.py`). SQL and ICU are left out of the manifest, and OpenSSL on
   macOS and Windows. Qt D-Bus is not linked: the credential store on Linux is reached through libsecret (below).
   Other Qt modules are separate libraries and need their own entry; some are GPL only.
+  Translations (#142): the app reads Qt Linguist `.ts` files itself, so no `.qm` and no Linguist tools at build or run
+  time. Where Qt's Linguist tools are installed (the Qt installer has them, vcpkg's qtbase not), the optional target
+  `hackcad_translations` runs `lupdate` to write the English source `translations/hackcad_en.ts`; a tool, never linked.
 - **Licence:** `LGPL-3.0-only`, the choice we take from Qt's
   [licences](https://doc.qt.io/qt-6/licensing.html); the bill of materials shipped with 6.12.1 offers it for Core, Gui,
   Widgets, Network and Test. Must be a shared library. Used by the desktop app only, never by the core.

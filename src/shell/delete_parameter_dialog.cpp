@@ -4,6 +4,7 @@
 #include "screen_part.h"
 #include "selection.h"
 #include "sketch_command.h"
+#include "translations.h"
 
 #include <QButtonGroup>
 #include <QComboBox>
@@ -130,6 +131,7 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
     m_places->setCheckable(true);
     nameScreenPart(*m_places, QLatin1StringView("DLG-PARAM-02.E4"), tr("Places (%1)").arg(count));
     m_uses->setObjectName(QStringLiteral("places"));
+    showsWordsFrom(*m_uses, WordsFrom::data);
     m_uses->setAccessibleName(tr("Places"));
     m_uses->setTextElideMode(Qt::ElideRight);
     m_uses->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

@@ -334,7 +334,7 @@ void ExportDialogTest::cancelledAndFailed() {
     }));
 
     work.write = [](hc_export &, const ExportOptions &, const ExportProgress &) {
-        return ExportEnd{.files = {}, .stopped = false, .problem = u"the disk is full"_s}; // the core's own test fills a disk
+        return ExportEnd{.files = {}, .stopped = false, .problem = u"the disk is full"_s, .message = {}}; // the core's own test fills a disk
     };
     at.mode().setWork(work);
     QVERIFY(at.withDialog([&](ExportDialog &dialog) {

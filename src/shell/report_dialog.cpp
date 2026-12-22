@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QClipboard>
@@ -46,6 +47,7 @@ ReportDialog::ReportDialog(TesterReports &reports, QWidget *parent)
     m_notes->setPlaceholderText(tr("What did you do, what did you expect, what happened instead?"));
     m_notes->setTabChangesFocus(true);
     nameScreenPart(*m_preview, QLatin1StringView("DLG-HELP-01.E3"), tr("This will be posted"));
+    showsWordsFrom(*m_preview, WordsFrom::data);
     m_preview->setReadOnly(true);
     m_preview->setAcceptRichText(false);
     m_preview->setTabChangesFocus(true);

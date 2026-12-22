@@ -6,6 +6,7 @@
 #include "left_behind.h"
 #include "new_parameter_dialog.h"
 #include "project.h"
+#include "translations.h"
 #include "value_field.h"
 
 #include <QBoxLayout>
@@ -55,7 +56,10 @@ void openState(Opened &opened, const QString &state) {
     setScaledMargins(*row, 16);
     setScaledSpacing(*row, 8);
     auto *field = new ValueField(project);
-    row->addWidget(new QLabel(u"Radius:"_s), 0, Qt::AlignTop);
+    field->setLabel(u"Radius"_s);
+    auto *label = new QLabel(u"Radius:"_s);
+    showsWordsFrom(*label, WordsFrom::data); // the mockup's caption, not a word of HackCAD
+    row->addWidget(label, 0, Qt::AlignTop);
     row->addWidget(field, 1, Qt::AlignTop);
     opened.window->setMinimumSize(scaled(460), scaled(220));
     opened.popup = [&project, state, field] {

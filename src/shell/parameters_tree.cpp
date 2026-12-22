@@ -9,6 +9,7 @@
 #include "sketch_command.h"
 #include "theme.h"
 #include "uses_popup.h"
+#include "translations.h"
 
 #include <QButtonGroup>
 #include <QDragMoveEvent>
@@ -323,6 +324,7 @@ void ParametersTree::addOutside(QTreeWidgetItem *heading, const ParameterShown &
     auto *from = new QToolButton;
     const auto source = tr("From %1").arg(value.source);
     nameScreenPart(*from, QLatin1StringView("SCR-PARAM-01.E6"), source);
+    showsWordsFrom(*from, WordsFrom::data);
     from->setAutoRaise(true);
     from->setText(from->fontMetrics().elidedText(source, Qt::ElideRight, scaled(136)));
     from->setEnabled(false);

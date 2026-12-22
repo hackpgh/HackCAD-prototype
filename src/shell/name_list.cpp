@@ -2,6 +2,7 @@
 
 #include "popups.h"
 #include "screen_part.h"
+#include "translations.h"
 
 #include <QEvent>
 #include <QLineEdit>
@@ -36,6 +37,7 @@ NameList::NameList(QLineEdit &line, std::function<QList<NameShown>()> names, QWi
     : QListWidget(parent), m_line(line), m_names(std::move(names)) {
     standOver(*this);
     nameScreenPart(*this, QLatin1StringView("SCR-PARAM-02.E2"), tr("Parameters"));
+    showsWordsFrom(*this, WordsFrom::data);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setTextElideMode(Qt::ElideRight);
     setUniformItemSizes(true);

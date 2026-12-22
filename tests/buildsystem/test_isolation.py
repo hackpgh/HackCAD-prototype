@@ -51,7 +51,7 @@ class Isolation(unittest.TestCase):
     def test_shell_tests_that_need_it_run_alone(self):
         # Every screen is looked at by several runs of one program (hackcad_add_sharded_test): those that draw take turns.
         sharded = {test.program for test in self.tests if "HACKCAD_TEST_SHARD" in test.environment}
-        self.assertEqual(sharded, {"screens_test", "appearance_test", "idle_test"} & set(self.sources))
+        self.assertEqual(sharded, {"screens_test", "appearance_test", "idle_test", "screen_words_test"} & set(self.sources))
         wrong = []
         for test in self.of("shell") + self.of("acceptance"):
             if test.runs_alone:

@@ -14,6 +14,7 @@
 #include "short_label.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -683,7 +684,9 @@ void ExportDialog::wrote(const Writing &writing, const ExportEnd &end) {
     showFiles();
     (saved ? m_cancel : m_export)->setFocus();
     m_scroll->ensureVisible(0, m_content->sizeHint().height()); // how it ended stands at the foot
-    if (const auto *note = m_notes->count() > 0 ? m_notes->itemAt(m_notes->count() - 1)->widget()->findChild<QLabel *>() : nullptr)
+    if (saved && !end.message.isEmpty())
+        say(sayMessage(end.message)); // "Exported 3 bodies", in the member's language
+    else if (const auto *note = m_notes->count() > 0 ? m_notes->itemAt(m_notes->count() - 1)->widget()->findChild<QLabel *>() : nullptr)
         say(note->text());
 }
 

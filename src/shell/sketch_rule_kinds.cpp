@@ -4,11 +4,19 @@
 
 #include <algorithm>
 
-const QList<RuleKind> &ruleKinds() {
-    const auto tr = [](const char *text) { return QCoreApplication::translate("RuleKind", text); };
+namespace {
+
+/** Makes the list; a class so that its words are in the context RuleKind for the translators' tools as well. */
+class RuleWords {
+    Q_DECLARE_TR_FUNCTIONS(RuleKind)
+public:
+    static QList<RuleKind> all();
+};
+
+QList<RuleKind> RuleWords::all() {
     const auto id = [](const char *text) { return QString::fromLatin1(text); };
     const auto shift = [](Qt::Key key) { return QKeySequence(Qt::SHIFT | key); };
-    static const QList<RuleKind> all{
+    return {
         {id("coincident"), tr("Coincident"), tr("Joins them"), tr("2 points, or a point and a line"), shift(Qt::Key_C)},
         {id("horizontal"), tr("Horizontal"), tr("Makes it level"), tr("a line, or 2 points"), shift(Qt::Key_H)},
         {id("vertical"), tr("Vertical"), tr("Makes it upright"), tr("a line, or 2 points"), shift(Qt::Key_V)},
@@ -24,6 +32,12 @@ const QList<RuleKind> &ruleKinds() {
         {id("lock"), tr("Lock"), tr("Fixes it where it is"), tr("a point, or the whole sketch"), shift(Qt::Key_K)},
         {id("construction"), tr("Construction"), tr("Turns it into a dashed helper line"), tr("a shape"), shift(Qt::Key_X)},
     };
+}
+
+} // namespace
+
+const QList<RuleKind> &ruleKinds() {
+    static const QList<RuleKind> all = RuleWords::all();
     return all;
 }
 

@@ -8,6 +8,7 @@
 #include "sketch_command.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -88,6 +89,7 @@ PrinterDialog::PrinterDialog(Project &project, const Settings &settings, QWidget
     }
     auto *cards = new QWidget;
     nameScreenPart(*cards, QLatin1StringView("DLG-PRINT-01.E1"), tr("Printers"));
+    showsWordsFrom(*cards, WordsFrom::data);
     m_cards = new QVBoxLayout(cards);
     m_cards->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*m_cards, 8);
@@ -139,6 +141,7 @@ QWidget *PrinterDialog::makeDetails() {
     setScaledSpacing(*right, 8);
     m_name = boldLabel({});
     m_name->setObjectName(QStringLiteral("printerName"));
+    showsWordsFrom(*m_name, WordsFrom::data);
     m_owner = quietLabel({});
     m_owner->setObjectName(QStringLiteral("printerOwner"));
     auto *details = new QWidget;
@@ -156,6 +159,7 @@ QWidget *PrinterDialog::makeDetails() {
     m_nozzle->setObjectName(QStringLiteral("nozzle"));
     m_slots->setObjectName(QStringLiteral("slots"));
     m_sources->setObjectName(QStringLiteral("sources"));
+    showsWordsFrom(*m_sources, WordsFrom::data);
     int line = 0;
     for (auto *whole : {m_name, m_owner})
         grid->addWidget(whole, line++, 0, 1, 2);

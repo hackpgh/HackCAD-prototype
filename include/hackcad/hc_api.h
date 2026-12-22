@@ -118,6 +118,13 @@ typedef int64_t (*hc_clock)(void *user);
 /** The app's name in UTF-8. The text lives as long as the program; do not free it. */
 const char *hc_app_name(void);
 
+/**
+ * The messages that answers can carry instead of a sentence (R-APP-027 C2), as JSON in UTF-8:
+ * {"messages": [{"id": "bodies exported", "one": "Exported {count} body", "other": "Exported {count} bodies"}, …]}.
+ * The English, with {name} for each value, is the source of the translations. The text lives as long as the program.
+ */
+const char *hc_messages(void);
+
 /** Why the last call on this thread that failed did so, in UTF-8. Valid until the next call that fails. */
 const char *hc_last_error(void);
 

@@ -9,6 +9,7 @@
 #include "screen_part.h"
 #include "sketch_command.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -60,6 +61,7 @@ MoveReferenceDialog::MoveReferenceDialog(Project &project, const ImportedBody &b
     }
     layout->addWidget(fields);
     m_problem->setObjectName(QStringLiteral("moveProblem"));
+    showsWordsFrom(*m_problem, WordsFrom::core);
     m_problem->setTextFormat(Qt::PlainText);
     m_problem->setWordWrap(true);
     m_problem->hide();

@@ -7,6 +7,7 @@
 #include "screen_part.h"
 #include "sheet_paper.h"
 #include "sketch_command.h"
+#include "translations.h"
 
 #include <QButtonGroup>
 #include <QDate>
@@ -120,6 +121,7 @@ NewSheetDialog::NewSheetDialog(Project &project, const QStringList &chosen, QWid
     right->addWidget(makePreview(), 1);
     m_message = new QLabel;
     m_message->setObjectName(u"sheetMessage"_s);
+    showsWordsFrom(*m_message, WordsFrom::core);
     m_message->setTextFormat(Qt::PlainText);
     m_message->setWordWrap(true);
     m_message->hide();
@@ -129,8 +131,8 @@ NewSheetDialog::NewSheetDialog(Project &project, const QStringList &chosen, QWid
     m_next->hide();
     connect(m_next, &QPushButton::clicked, this, [this] {
         const auto next = m_plan[u"next"].toString();
-        if (const auto found = m_sizes->findItems(next, Qt::MatchExactly); !found.isEmpty())
-            m_sizes->setCurrentItem(found.first());
+        if (const auto row = SIZES.indexOf(next); row >= 0)
+            m_sizes->setCurrentRow(int(row));
     });
     m_create = new QPushButton(tr("Create sheet"));
     nameScreenPart(*m_create, QLatin1StringView("DLG-DRAW-01.E6"), tr("Create sheet"));
@@ -178,7 +180,7 @@ QWidget *NewSheetDialog::makeSheet() {
     m_sizes = new QListWidget;
     m_sizes->setObjectName(u"sheetSizes"_s);
     m_sizes->setAccessibleName(tr("Sheet size"));
-    m_sizes->addItems(SIZES);
+    m_sizes->addItems({tr("Letter"), tr("Tabloid"), u"A4"_s, u"A3"_s}); // in the order of SIZES, which the core takes
     whenScaled(*m_sizes, [this] { m_sizes->setMaximumHeight(scaled(96)); }); // four rows; not from the font, which changes after this
     m_landscape = new QRadioButton(tr("Landscape"));
     m_landscape->setObjectName(u"landscape"_s);
@@ -277,8 +279,8 @@ QJsonObject NewSheetDialog::wish() const {
         args[u"parts"_s] = QJsonArray{u"none"_s}; // nothing chosen: nothing to draw, not all
     if (!m_hasDefaults)
         return args;
-    if (m_sizes->currentItem())
-        args[u"size"_s] = m_sizes->currentItem()->text();
+    if (m_sizes->currentRow() >= 0)
+        args[u"size"_s] = SIZES.value(m_sizes->currentRow());
     args[u"portrait"_s] = m_portrait->isChecked();
     args[u"projection"_s] = m_projection->checkedId() == 0 ? u"third"_s : u"first"_s;
     args[u"layout"_s] = LAYOUTS.value(std::max(0, m_layout->checkedId()));

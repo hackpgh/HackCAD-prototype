@@ -151,6 +151,9 @@ public:
     bool checksUpdates() const;
     /** Turns the update check on or off; the member's. */
     void setChecksUpdates(bool checks);
+    /** The language the words are in, such as "de" or "pt_BR"; empty for English, the language of the source (R-APP-027). */
+    QString language() const;
+    void setLanguage(const QString &code);
     /** A newer version that the update check found in this session: its number and its release page; empty for none. */
     QString newerVersion() const { return m_newerVersion; }
     QUrl newerVersionPage() const { return m_newerPage; }
@@ -242,6 +245,8 @@ signals:
     void stepIntoViewChanged();
     /** checksUpdates() is different. */
     void updateCheckChanged();
+    /** language() is different: it is used from the next start. */
+    void languageChanged();
     /** newerVersion() is different. */
     void newerVersionChanged();
     /** theme() is different. */

@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "translations.h"
 
 #include <QComboBox>
 #include <QFormLayout>
@@ -40,6 +41,7 @@ LibraryDetails::LibraryDetails(QWidget *parent)
     m_name->setWordWrap(true);
     m_name->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(m_name);
+    showsWordsFrom(*m_name, WordsFrom::data);
     m_picture->setObjectName(QStringLiteral("libraryPicture"));
     m_picture->setAlignment(Qt::AlignCenter);
     setScaledFixedSize(*m_picture, {180, 116});
@@ -47,6 +49,7 @@ LibraryDetails::LibraryDetails(QWidget *parent)
 
     auto *form = new QFormLayout;
     m_sizes->setAccessibleName(tr("Size"));
+    showsWordsFrom(*m_sizes, WordsFrom::data);
     form->addRow(tr("Size:"), m_sizes);
     connect(m_sizes, &QComboBox::currentIndexChanged, this, [this] {
         showSize();

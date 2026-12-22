@@ -1,4 +1,5 @@
 #include "project_types.h"
+#include "translations.h"
 
 #include <QDebug>
 #include <QJsonArray>
@@ -46,15 +47,15 @@ void ProjectTypes::readTypes(const QJsonObject &json) {
     const auto named = [](const QJsonValue &list) {
         QList<Named> result;
         for (const auto &value : list.toArray())
-            result << Named{value[QStringLiteral("id")].toString(), value[QStringLiteral("name")].toString()};
+            result << Named{value[QStringLiteral("id")].toString(), coreWords(value[QStringLiteral("name")].toString())};
         return result;
     };
     m_common = named(json[QStringLiteral("common")]);
     m_types.clear();
     for (const auto &value : json[QStringLiteral("types")].toArray()) {
         const auto type = value.toObject();
-        m_types << Type{type[QStringLiteral("id")].toString(), type[QStringLiteral("name")].toString(),
-                        type[QStringLiteral("summary")].toString(), type[QStringLiteral("units")].toString(),
+        m_types << Type{type[QStringLiteral("id")].toString(), coreWords(type[QStringLiteral("name")].toString()),
+                        coreWords(type[QStringLiteral("summary")].toString()), type[QStringLiteral("units")].toString(),
                         named(type[QStringLiteral("toolbar")]), named(type[QStringLiteral("shelves")]),
                         named(type[QStringLiteral("templates")]), type[QStringLiteral("toolSets")].toVariant().toStringList(),
                         type[QStringLiteral("addable")].toVariant().toStringList(), type[QStringLiteral("basedOn")].toString()};
@@ -68,8 +69,8 @@ void ProjectTypes::readTypes(const QJsonObject &json) {
     m_toolSets.clear();
     for (const auto &value : json[QStringLiteral("toolSets")].toArray()) {
         const auto set = value.toObject();
-        m_toolSets << ToolSet{set[QStringLiteral("id")].toString(), set[QStringLiteral("name")].toString(),
-                              set[QStringLiteral("summary")].toString(), named(set[QStringLiteral("toolbar")]), named(set[QStringLiteral("shelves")])};
+        m_toolSets << ToolSet{set[QStringLiteral("id")].toString(), coreWords(set[QStringLiteral("name")].toString()),
+                              coreWords(set[QStringLiteral("summary")].toString()), named(set[QStringLiteral("toolbar")]), named(set[QStringLiteral("shelves")])};
     }
 }
 
