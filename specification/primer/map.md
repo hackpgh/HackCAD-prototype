@@ -246,7 +246,7 @@ R-FEAT-030 | requirements | active | pending r3 | REQ.FEAT | Join two bodies wit
 R-FEAT-031 | requirements | active | 0.20.18 r2 | REQ.FEAT | Join two bodies with a living hinge
 R-FEAT-032 | requirements | active | 0.20.18 r2 | REQ.FEAT | Print a zigzag spring in place
 R-FEAT-033 | requirements | active | 0.2.0 r0 | REQ.FEAT | Close an opening with a light diffuser
-R-FEAT-034 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add a lip and groove to halves that are already split
+R-FEAT-034 | requirements | active | pending r1 | REQ.FEAT | Add a lip and groove to halves that are already split
 R-FEAT-035 | requirements | active | 0.14.5 r1 | REQ.FEAT | Combine bodies in a part
 R-HIST-001 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild from the first changed step, reusing cached results
 R-HIST-002 | requirements | active | 0.10.15 r2 | REQ.HIST | Rebuild in the background and drop outdated jobs

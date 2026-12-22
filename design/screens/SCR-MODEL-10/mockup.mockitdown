@@ -74,7 +74,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         Label("Lip").bold()
         HStack(spacing: 6) {
           FormLayout {
-            FormRow("Split:") { ComboBox(items: ["Split 1"], currentText: "Split 1") }
+            FormRow("Split:") { ComboBox(items: ["Split 1", "Two bodies you click"], currentText: "Split 1") }
             FormRow("Wall:") { LineEdit("2 mm") }
             FormRow("Lip on:") { ComboBox(items: ["Back half", "Front half"], currentText: "Back half") }
             FormRow("Clearance:") { LineEdit("0.2 mm") }

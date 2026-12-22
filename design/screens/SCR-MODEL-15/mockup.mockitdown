@@ -79,10 +79,10 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
     Image("SCR-MODEL-15/diffuser.svg").resizable().frame(width: 300, height: 120)
     HStack(spacing: 6) {
       FormLayout {
-        FormRow("Opening edge:") { LineEdit("Oval opening", clearButtonEnabled: true) }
-        FormRow("Thickness:") { LineEdit("=window_t") }
+        FormRow("Opening edge:") { LineEdit("Edge of Front shell", clearButtonEnabled: true) }
+        FormRow("Thickness:") { LineEdit("1.2 mm") }
         FormRow("Inset:") { LineEdit("0.2 mm") }
-        FormRow("Material:") { ComboBox(items: ["PETG translucent"], currentText: "PETG translucent") }
+        FormRow("Material:") { ComboBox(items: ["Translucent white"], currentText: "Translucent white") }
       }
       .id("E4")
       Callout(4)
