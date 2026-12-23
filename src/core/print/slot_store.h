@@ -33,6 +33,12 @@ std::string text_in(const json::Object &entry, std::string_view name, std::strin
  */
 void store_entry(Model &model, std::string_view name, std::string_view key, json::Object entry);
 
+/** Puts a member of `print` other than the lists, such as `packing`, or takes it out when `value` is null. */
+void store_member(Model &model, std::string_view name, const json::Value *value);
+
+/** A member of `print` other than the lists; null when there is none. */
+const json::Value *member_of(const Model &model, std::string_view name);
+
 /** How many filament slots the chosen printer has; 1 without one. */
 int printer_slots(const Model &model);
 

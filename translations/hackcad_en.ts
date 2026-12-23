@@ -67,6 +67,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Compare the ways it can lie on the bed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose the printer and its clearances</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1793,6 +1797,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source> · fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · too big</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>slot %1 is not on this printer</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3012,6 +3024,34 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CNC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bought</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Edit sketch</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3349,6 +3389,181 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>OrientPanel</name>
+    <message>
+        <source>smooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>rough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supports: none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supports: 1 area, %1 mm²</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supports: %1 areas, %2 mm²</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · tree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is the only flat side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The only way without supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The fewest supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The smoothest finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The lowest way up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The lowest way up, no supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The steadiest way, with supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest flat face down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest flat face down, no supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face of the body in the view to lie on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the way the body lies (Esc)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lay the body as the marked card shows (Enter)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why the first card is recommended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ways to lie</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face of %1 in the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orient %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking at that face…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comparing the ways %1 can lie…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The ways to lie could not be compared.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this to lie on the face you picked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ Recommended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is the only flat side.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No flat side · expect supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 way to lie · Enter uses it, Esc keeps how it lies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 ways to lie · Enter uses the marked card, Esc keeps how it lies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Way %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lies %1 × %2 mm on the bed, %3 mm high, %4, finish %5.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to mark, double-click to use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face of %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4193,6 +4408,41 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>PlateStrip</name>
+    <message>
+        <source>Pack again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chosen plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plate %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fits on no plate: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model changed · Pack again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 plate · drag a body to move it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 plates · drag a body to move it</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PolygonPanel</name>
     <message>
         <source>Polygon</source>
@@ -4591,6 +4841,124 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Pick both bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintPrep</name>
+    <message>
+        <source>Print tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pack variants</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes with variants in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export 3MF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to print yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to print yet · Mark a body as print in the model tree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go to Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a printer first: its bed and its overhang limit decide this</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compare the ways the selected body can lie on the bed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a body to print first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mark a body as print first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show where the bodies need supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lay the bodies out on plates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes with 3MF export in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Packing the plates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintSupports</name>
+    <message>
+        <source>Looking for overhangs…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The overhangs could not be found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supports: none needed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supports needed: 1 area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supports needed: %1 areas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tree supports suit %1: the overhang is high over the bed, and a tree reaches it from one small foot.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, </source>
         <translation type="unfinished"></translation>
     </message>
 </context>

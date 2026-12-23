@@ -6,9 +6,9 @@
 
 #include "core/attach/body.h"
 #include "core/bodies.h"
-#include "core/eval/model_imports.h"
 #include "core/eval/plan.h"
 #include "core/kernel/kernel.h"
+#include "core/print/process.h"
 #include "core/print/slot_store.h"
 
 #include <algorithm>
@@ -154,9 +154,7 @@ json::Value read_slot_map(const Session &session, const json::Value & /*args*/) 
     std::map<int, double> total;
     std::set<int> used;
     json::Array bodies, notes;
-    for (const auto &body : eval::plan_of(*model).bodies) {
-        if (!body.merged_into.empty() || eval::model_imports::is_reference(body)) // a reference is not printed
-            continue;
+    for (const auto &body : printed_bodies(*model)) { // a reference is not printed, nor a body made otherwise (R-TYPE-010)
         const auto entry = entry_of(bodies_list, "body", json::Value{body.id});
         const int slot = number_in(entry, "slot", 1), quantity = number_in(entry, "quantity", 1);
         const auto held = filament(slot);

@@ -12,7 +12,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
-    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/bed_check_test.cpp core/print_slots_test.cpp core/cutting_test.cpp core/cutting_files_test.cpp core/cutting_readers.h core/export_test.cpp core/import_test.cpp core/import_work.h core/kept_shape_test.cpp core/damage.h core/stl_reader.h core/process.cpp
+    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/bed_check_test.cpp core/print_slots_test.cpp core/print_orient_test.cpp core/print_shapes.h core/print_pack_test.cpp core/print_process_test.cpp core/cutting_test.cpp core/cutting_files_test.cpp core/cutting_readers.h core/export_test.cpp core/import_test.cpp core/import_work.h core/kept_shape_test.cpp core/damage.h core/stl_reader.h core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
     core/examples/exchange.h core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/print.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
@@ -61,10 +61,11 @@ target_link_libraries(sketch_clash_wishes PRIVATE hackcad_core hackcad_warnings)
 
 # The benchmarks, each a program of its own so that nothing else runs beside it in the same process: a drag step of a
 # 200-entity sketch (R-SKT-004), a part of 50 steps rebuilt (R-HIST-001), the ghost of a step (R-FEAT-008) and the lighter
-# meshes of an orbit round 500 000 and 2 million triangles (R-APP-024). A build
+# meshes of an orbit round 500 000 and 2 million triangles (R-APP-024), the orientations of a body of 100 000 triangles
+# (R-PRT-006) and the plates of 100 bodies (R-PRT-008). A build
 # with sanitizers or without optimisation runs them but does not time them. Each writes its medians into
 # build/<preset>/benchmarks, which tools/benchmarks.py compares with the version before (R-APP-909).
-foreach(benchmark sketch rebuild preview orbit)
+foreach(benchmark sketch rebuild preview orbit print)
     add_executable(${benchmark}_benchmark benchmarks/${benchmark}_benchmark_test.cpp benchmarks/record.h)
     target_compile_definitions(${benchmark}_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
     target_include_directories(${benchmark}_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
@@ -321,6 +322,9 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(print_colours_test shell/graphics.h shell/print_scenes.h shell/viewport_fixture.h shell/print_colours_test.cpp)
     target_link_libraries(print_colours_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(print_colours_test)
+    add_executable(print_prep_test shell/graphics.h shell/print_scenes.h shell/viewport_fixture.h shell/print_prep_test.cpp)
+    target_link_libraries(print_prep_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(print_prep_test)
     add_executable(viewport_fit_test shell/graphics.h shell/viewport_fixture.h shell/viewport_fit_test.cpp)
     target_link_libraries(viewport_fit_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_fit_test)

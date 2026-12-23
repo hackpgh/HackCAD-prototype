@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 LIMIT = 0.10  # how much slower than the old version a median may be
-PROGRAMS = ("sketch_benchmark", "preview_benchmark", "rebuild_benchmark", "orbit_benchmark")
+PROGRAMS = ("sketch_benchmark", "preview_benchmark", "rebuild_benchmark", "orbit_benchmark", "print_benchmark")
 EXE = ".exe" if os.name == "nt" else ""
 
 

@@ -11,6 +11,7 @@
 #include <QIcon>
 #include <QInputDialog>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -408,6 +409,34 @@ void ModelTree::askTags(const QString &sketch) {
         QToolTip::showText(m_sketches->viewport()->mapToGlobal(m_sketches->viewport()->rect().center()), m_project.problem(), m_sketches);
 }
 
+/**
+ * The process of a body that a step makes, for the steps that make one (R-FAB-001 as far as #50 needs it): print gives the project a
+ * Print tab (R-TYPE-010 C3).
+ */
+void ModelTree::addProcessMenu(QMenu &menu, const QString &id) {
+    const auto view = m_project.query(QStringLiteral("print_processes"));
+    QString process;
+    for (const auto &value : (view ? QJsonDocument::fromJson(*view).object() : QJsonObject())[QLatin1String("bodies")].toArray())
+        if (value[QLatin1String("id")].toString() == id)
+            process = value[QLatin1String("process")].toString();
+    if (process.isEmpty() || process == QLatin1String("ref"))
+        return;
+    auto *processes = menu.addMenu(tr("Process"));
+    processes->setObjectName(QStringLiteral("process"));
+    const std::pair<const char *, QString> choices[] = {{"print", tr("3D print")}, {"cut", tr("Cut")},       {"laser", tr("Laser cut")},
+                                                        {"cnc", tr("CNC")},        {"cast", tr("Cast")},    {"bought", tr("Bought")}};
+    for (const auto &[name, text] : choices) {
+        const auto chosen = QString::fromLatin1(name);
+        auto *action = processes->addAction(text, this, [this, id, chosen] {
+            if (!m_project.execute(commandText(QStringLiteral("set_process"), {{QStringLiteral("bodies"), QJsonArray{id}}, {QStringLiteral("process"), chosen}}, newId())))
+                QToolTip::showText(m_tree->viewport()->mapToGlobal(m_tree->viewport()->rect().center()), m_project.problem(), m_tree);
+        });
+        action->setObjectName(QStringLiteral("process-") + chosen);
+        action->setCheckable(true);
+        action->setChecked(chosen == process);
+    }
+}
+
 QMenu *ModelTree::rowMenu(const QString &id) {
     auto *menu = new QMenu(this);
     menu->setObjectName(QStringLiteral("SCR-MODEL-01.E2"));
@@ -428,8 +457,10 @@ QMenu *ModelTree::rowMenu(const QString &id) {
             ->setObjectName(QStringLiteral("move"));
         menu->addAction(hides ? tr("Hide") : tr("Show"), this, [this, id, hides] { emit hideWanted(id, hides); })
             ->setObjectName(QStringLiteral("hide"));
-    } else if (!type.isEmpty())
+    } else if (!type.isEmpty()) {
         menu->addAction(tr("Edit"), this, [this, id] { emit editWanted(id); })->setObjectName(QStringLiteral("edit"));
+        addProcessMenu(*menu, id);
+    }
     auto *rename = menu->addAction(tr("Rename"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { this->rename(id); }); });
     rename->setObjectName(QStringLiteral("rename"));
     rename->setShortcut(QKeySequence(Qt::Key_F2)); // shown in the menu; F2 itself is a key of the lists

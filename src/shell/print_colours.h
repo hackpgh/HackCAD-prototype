@@ -20,7 +20,6 @@
 #include <optional>
 
 class Project;
-class ProjectTypes;
 class Selection;
 class Viewport;
 class WorkspaceSwitch;
@@ -58,7 +57,6 @@ private:
     Project &m_project;
     Selection &m_selection;
     Viewport &m_viewport;
-    const ProjectTypes &m_types;
     WorkspaceSwitch &m_workspaces;
     QPointer<FilamentPanel> m_panel;
     std::optional<render::Item> m_target; ///< Outlined while a filament is dragged over it.

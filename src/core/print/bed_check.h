@@ -9,6 +9,7 @@
 #include "core/queries.h"
 #include "core/session.h"
 
+#include <optional>
 #include <vector>
 
 namespace core::print {
@@ -39,10 +40,15 @@ struct BedFit {
  */
 BedFit check_bed(const Size &body, const Size &volume);
 
+/** The bed of the chosen printer; nothing without one, or for a printer chosen before printers had a bed. */
+std::optional<Size> bed_of(const Model &model);
+
 /** The view `bed_check`: every body of the project with its size and whether it fits the chosen printer. */
 json::Value read_bed_check(const Session &session, const json::Value &args);
 
 /** The views of the module `print`. */
 std::vector<NamedView> views();
+/** Those of them that can be read apart. */
+std::vector<ApartView> apart_views();
 
 } // namespace core::print

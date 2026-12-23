@@ -103,6 +103,10 @@
         { "$ref": "#/$defs/command:set_slot" },
         { "$ref": "#/$defs/command:set_filament" },
         { "$ref": "#/$defs/command:set_quantity" },
+        { "$ref": "#/$defs/command:set_process" },
+        { "$ref": "#/$defs/command:set_orientation" },
+        { "$ref": "#/$defs/command:set_plates" },
+        { "$ref": "#/$defs/command:move_on_plate" },
         { "$ref": "#/$defs/command:add_sheet" },
         { "$ref": "#/$defs/command:move_view" },
         { "$ref": "#/$defs/command:set_view" },
@@ -2235,6 +2239,54 @@
         }
       }
     },
+    "command:set_process": {
+      "description": "Gives bodies a process (R-FAB-001, as far as R-TYPE-010 needs it): `print` puts them on the Print tab. The default of the project type is not stored: cut in woodworking, cnc in machining, print otherwise. Refused for a body that does not exist, a reference, and `ref`.",
+      "properties": {
+        "type": { "const": "set_process" },
+        "args": {
+          "type": "object",
+          "required": ["bodies", "process"],
+          "additionalProperties": false,
+          "properties": { "bodies": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "process": { "$ref": "#/$defs/process" } }
+        }
+      }
+    },
+    "command:set_orientation": {
+      "description": "Chooses how a printed body lies on the bed (R-PRT-006 C6): the direction of the body, in the axes of the project, that points down. Null goes back to the recommended one. Refused for a body that is not printed.",
+      "properties": {
+        "type": { "const": "set_orientation" },
+        "args": {
+          "type": "object",
+          "required": ["body", "down"],
+          "additionalProperties": false,
+          "properties": { "body": { "$ref": "#/$defs/id" }, "down": { "oneOf": [{ "$ref": "#/$defs/direction" }, { "type": "null" }] } }
+        }
+      }
+    },
+    "command:set_plates": {
+      "description": "Keeps the plates that the view `print_pack` gave, as one step (R-PRT-008 C10), or drops them with null.",
+      "properties": {
+        "type": { "const": "set_plates" },
+        "args": {
+          "type": "object",
+          "required": ["packing"],
+          "additionalProperties": false,
+          "properties": { "packing": { "oneOf": [{ "$ref": "#/$defs/packing" }, { "type": "null" }] } }
+        }
+      }
+    },
+    "command:move_on_plate": {
+      "description": "Moves one copy of a body on its plate, so that the corner of its box is at x, y of the bed in mm. Refused off the bed and over another body.",
+      "properties": {
+        "type": { "const": "move_on_plate" },
+        "args": {
+          "type": "object",
+          "required": ["body", "copy", "x", "y"],
+          "additionalProperties": false,
+          "properties": { "body": { "$ref": "#/$defs/id" }, "copy": { "type": "integer", "minimum": 1, "maximum": 999 }, "x": { "type": "number" }, "y": { "type": "number" } }
+        }
+      }
+    },
     "command:set_stock": {
       "description": "Chooses the stock or filament of a part, whose values its formulas read as `stock.thickness`, or none without `stock` (R-PRM-010). The project keeps a copy of the values.",
       "properties": {
@@ -2912,6 +2964,8 @@
               "body": { "$ref": "#/$defs/id" },
               "slot": { "$ref": "#/$defs/slot_number" },
               "quantity": { "type": "integer", "minimum": 1, "maximum": 999 },
+              "process": { "description": "How it is made, when not the default of the project type (R-FAB-001).", "$ref": "#/$defs/process" },
+              "down": { "description": "The orientation chosen for printing (R-PRT-006 C6): the direction of the body that points down.", "$ref": "#/$defs/direction" },
               "faces": {
                 "description": "Faces with a slot of their own, by name (A-NAME-1); the pieces of a divided face share it.",
                 "type": "array",
@@ -2919,7 +2973,53 @@
               }
             }
           }
+        },
+        "packing": { "$ref": "#/$defs/packing" }
+      }
+    },
+    "process": { "enum": ["print", "cut", "laser", "cnc", "cast", "bought", "ref"] },
+    "direction": { "description": "Three numbers, not all 0.", "type": "array", "items": { "type": "number" } },
+    "packing": {
+      "description": "Plates of a print (R-PRT-008): by group, each with the bodies on it, every copy where its box lies (x, y, width, depth in mm) and `at`, the turn and shift that put it there; the bodies left off with the axes they are over; and the fingerprint of what they were packed from, which tells whether they are out of date (C10).",
+      "type": "object",
+      "required": ["fingerprint", "plates", "leftOff"],
+      "properties": {
+        "fingerprint": { "type": "string" },
+        "plates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["material", "edge", "bodies"],
+            "properties": {
+              "material": { "type": "string" },
+              "colour": { "description": "On a printer with one slot.", "type": "string" },
+              "edge": { "type": "number", "minimum": 0 },
+              "bodies": { "type": "array", "items": { "$ref": "#/$defs/packed_body" } }
+            }
+          }
+        },
+        "leftOff": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "over"],
+            "properties": { "body": { "$ref": "#/$defs/id" }, "over": { "type": "array" }, "fitsIfTurned": { "type": "boolean" } }
+          }
         }
+      }
+    },
+    "packed_body": {
+      "type": "object",
+      "required": ["body", "copy", "x", "y", "width", "depth", "at"],
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "copy": { "type": "integer", "minimum": 1 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "depth": { "type": "number" },
+        "turned": { "type": "boolean" },
+        "at": { "$ref": "#/$defs/import_place" }
       }
     },
     "geometry": { "description": "Shapes as text, by the SHA-256 of the text.", "type": "object", "additionalProperties": { "type": "string" } },
@@ -4264,6 +4364,121 @@
         "required": ["numbers", "slot", "colour"],
         "additionalProperties": false,
         "properties": { "numbers": { "type": "array", "items": { "type": "integer", "minimum": 1 } }, "slot": { "$ref": "#/$defs/slot_number" }, "colour": { "type": "string" } }
+      }
+    },
+    "query:print_processes": { "description": "The arguments of the view `print_processes` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:print_processes": {
+      "description": "What hc_query() gives for `print_processes` (R-TYPE-010): each body but those combined into another, with its process, and whether the Print tab is shown: in a 3D print project, or when a body has the process print.",
+      "type": "object",
+      "required": ["printTab", "default", "bodies"],
+      "additionalProperties": false,
+      "properties": {
+        "printTab": { "type": "boolean" },
+        "default": { "$ref": "#/$defs/process" },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "part", "process"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "part": { "$ref": "#/$defs/id" }, "process": { "$ref": "#/$defs/process" } }
+          }
+        }
+      }
+    },
+    "query:print_orient": {
+      "description": "The arguments of the view `print_orient`: a printed body, and with `face` the number of a flat face of it to lie on (R-PRT-006 C8).",
+      "type": "object",
+      "required": ["body"],
+      "additionalProperties": false,
+      "properties": { "body": { "$ref": "#/$defs/id" }, "face": { "type": "integer", "minimum": 1 } }
+    },
+    "view:print_orient": {
+      "description": "What hc_query() gives for `print_orient` (R-PRT-006): up to six ways the body can lie, the recommended one first, with the reason for it (`only`, `no_support`, `least_support`, `finish`, `contact`, `lowest`, or `no_flat` for up to three that are marked No flat side); `chosen`, the way chosen before; or with `face`, `picked`. `message` when there is nothing to show.",
+      "type": "object",
+      "required": ["body"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "message": { "type": "string" },
+        "candidates": { "type": "array", "items": { "$ref": "#/$defs/orientation" } },
+        "reason": { "enum": ["only", "no_support", "least_support", "finish", "contact", "lowest", "no_flat"] },
+        "chosen": { "$ref": "#/$defs/orientation" },
+        "picked": { "$ref": "#/$defs/orientation" }
+      }
+    },
+    "orientation": {
+      "description": "One way to lie (R-PRT-006 C2): the direction of the body that points down, the area it rests on in mm2, its height and box as it lies, the overhangs as R-PRT-007 finds them, the finish and the share of surface that slopes 1 to 30 degrees; `flat`: it rests on a flat side; `at`: the turn and shift that lay it with the corner of its box at 0, 0, 0.",
+      "type": "object",
+      "required": ["down", "contact", "height", "size", "supportAreas", "supportArea", "tree", "finish", "slopeShare", "flat", "stable", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "down": { "$ref": "#/$defs/direction" },
+        "contact": { "type": "number" },
+        "height": { "type": "number" },
+        "size": { "type": "object", "required": ["x", "y", "z"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } } },
+        "supportAreas": { "type": "integer", "minimum": 0 },
+        "supportArea": { "type": "number" },
+        "tree": { "type": "boolean" },
+        "finish": { "enum": ["smooth", "fair", "rough"] },
+        "slopeShare": { "type": "number" },
+        "flat": { "type": "boolean" },
+        "stable": { "type": "boolean" },
+        "at": { "$ref": "#/$defs/import_place" }
+      }
+    },
+    "query:print_supports": {
+      "description": "The arguments of the view `print_supports`: the bodies to check; all printed ones without `bodies`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "bodies": { "type": "array", "items": { "$ref": "#/$defs/id" } } }
+    },
+    "view:print_supports": {
+      "description": "What hc_query() gives for `print_supports` (R-PRT-007): each printed body lying as chosen, else as recommended, with its overhang areas, their size projected on the bed, whether one lies over the body itself (tree supports), and to draw them (C3) the triangles of the overhangs, nine numbers each, and the hatching, six numbers a line, in the axes of the project; and the angle used.",
+      "type": "object",
+      "required": ["bodies", "limit"],
+      "additionalProperties": false,
+      "properties": {
+        "limit": { "type": "number" },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "down", "areas", "area", "tree", "triangles", "hatch"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "down": { "$ref": "#/$defs/direction" },
+              "areas": { "type": "integer", "minimum": 0 },
+              "area": { "type": "number" },
+              "tree": { "type": "boolean" },
+              "triangles": { "type": "array", "items": { "type": "number" } },
+              "hatch": { "type": "array", "items": { "type": "number" } }
+            }
+          }
+        }
+      }
+    },
+    "query:print_pack": { "description": "The arguments of the view `print_pack` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:print_pack": {
+      "description": "What hc_query() gives for `print_pack` (R-PRT-008): the plates of the printed bodies, for `set_plates`; or `message` without a printer or anything to print.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "packing": { "$ref": "#/$defs/packing" }, "message": { "type": "string" } }
+    },
+    "query:print_plates": { "description": "The arguments of the view `print_plates` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:print_plates": {
+      "description": "What hc_query() gives for `print_plates` (R-PRT-008 C10): the plates kept in the document, each body with its name and whether it is still printed, and whether a packed body changed since.",
+      "type": "object",
+      "required": ["packed", "outOfDate", "plates", "leftOff"],
+      "additionalProperties": false,
+      "properties": {
+        "packed": { "type": "boolean" },
+        "outOfDate": { "type": "boolean" },
+        "plates": { "type": "array", "items": { "type": "object" } },
+        "leftOff": { "type": "array", "items": { "type": "object" } }
       }
     },
     "query:export": { "description": "The arguments of the view `export` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },

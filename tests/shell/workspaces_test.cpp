@@ -98,6 +98,8 @@ void WorkspacesTest::regionsStayWhereTheyAre() {
         QList<QRect> places;
         for (int number = 1; number <= 12; ++number) {
             const auto *region = app.region(number);
+            if (number == 4 && app.frame.workspace() == WorkspaceFrame::Print) // the Print tab's bar takes the toolbar's place (#50)
+                region = app.find(u"SCR-PRINT-01.E4"_s);
             QVERIFY2(region, qPrintable(QString::number(number)));
             QVERIFY2(region->isVisible(), qPrintable(QString::number(number)));
             QVERIFY(!region->accessibleName().isEmpty());
@@ -111,7 +113,8 @@ void WorkspacesTest::regionsStayWhereTheyAre() {
         QCOMPARE(app.find<QLabel>(u"noParts"_s)->text(), u"No parts yet · Press S and click a plane to start one"_s);
         QCOMPARE(app.find<QLabel>(u"propertiesText"_s)->text(), u"Select something to see its settings"_s);
         const auto *tools = app.find<QLabel>(u"noTools"_s);
-        QCOMPARE(tools->isVisible(), app.frame.workspace() != WorkspaceFrame::Model);
+        const bool print = app.frame.workspace() == WorkspaceFrame::Print; // which has a bar of its own in the toolbar's place (#50)
+        QCOMPARE(tools->isVisible(), app.frame.workspace() != WorkspaceFrame::Model && !print);
         if (tools->isVisible())
             QVERIFY2(tools->text().endsWith(u" · no tools here yet"), qPrintable(tools->text()));
     }

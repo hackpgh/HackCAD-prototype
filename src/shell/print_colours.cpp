@@ -2,8 +2,8 @@
 
 #include "filament_panel.h"
 #include "interface_scale.h"
+#include "print_prep.h"
 #include "project.h"
-#include "project_types.h"
 #include "selection.h"
 #include "sketch_command.h"
 #include "viewport.h"
@@ -32,7 +32,7 @@ render::Colour colourOf(const QString &name) {
 } // namespace
 
 PrintColours::PrintColours(const ModeHost &host)
-    : m_project(host.project), m_selection(host.selection), m_viewport(host.viewport), m_types(host.types), m_workspaces(host.workspaces),
+    : m_project(host.project), m_selection(host.selection), m_viewport(host.viewport), m_workspaces(host.workspaces),
       m_panel(new FilamentPanel) {
     setParent(&host.owner);
     m_panel->hide();
@@ -67,8 +67,7 @@ PrintColours::PrintColours(const ModeHost &host)
 }
 
 bool PrintColours::isWorking() const {
-    return !m_project.isClosed() && m_project.usedType(m_types.profiles()) == QLatin1String("print3d") &&
-           m_workspaces.workspace() == WorkspaceSwitch::Print;
+    return m_workspaces.workspace() == WorkspaceSwitch::Print && hasPrintTab(m_project);
 }
 
 void PrintColours::projectStarted() { refresh(); }
@@ -77,7 +76,9 @@ void PrintColours::projectStarted() { refresh(); }
 void PrintColours::refresh() {
     if (isWorking() && !m_project.rebuild().isRunning) {
         const auto view = m_project.query(QStringLiteral("slot_map"));
-        m_panel->showMap(view ? QJsonDocument::fromJson(*view).object() : QJsonObject());
+        const auto bed = m_project.query(QStringLiteral("bed_check"));
+        m_panel->showMap(view ? QJsonDocument::fromJson(*view).object() : QJsonObject(),
+                         bed ? QJsonDocument::fromJson(*bed).object() : QJsonObject());
     }
     show();
 }

@@ -719,8 +719,14 @@
     },
     "E3": {
       "except": {
-        "fits": "comes with the bed check of each body in the list, #50",
-        "too big": "comes with the bed check of each body in the list, #50"
+        "fits": "at the end of each row, after its name and slot; print_prep_test checks it",
+        "too big": "at the end of the row of a body that does not fit; print_prep_test checks it"
+      }
+    },
+    "E4": {},
+    "E5": {
+      "except": {
+        "Plate 1 · PETG": "an example; the plate's own number and material are shown"
       }
     }
   },
@@ -1061,5 +1067,17 @@
       }
     },
     "E6": {}
+  },
+  "SCR-PRINT-02": {
+    "E1": {
+      "except": {
+        "Finish: smooth / fair / rough": "one of the three on each card",
+        "Supports: none": "or the area the way needs"
+      }
+    },
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {}
   }
 }

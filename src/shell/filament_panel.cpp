@@ -179,8 +179,11 @@ QString FilamentPanel::gramsOf(int slot) const {
     return {};
 }
 
-void FilamentPanel::showMap(const QJsonObject &map) {
+void FilamentPanel::showMap(const QJsonObject &map, const QJsonObject &bed) {
     m_map = map;
+    m_fits.clear();
+    for (const auto &value : bed[QLatin1String("bodies")].toArray())
+        m_fits.insert(value[ID].toString(), value[QLatin1String("fits")].toBool());
     m_showing = true;
     buildRows();
     showRows();
@@ -263,6 +266,8 @@ void FilamentPanel::showBodies() {
         const int quantity = body[QLatin1String("quantity")].toInt(1);
         if (quantity > 1)
             text += tr(" · × %1").arg(quantity);
+        if (const auto fits = m_fits.find(body[ID].toString()); fits != m_fits.end())
+            text += *fits ? tr(" · fits") : tr(" · too big");
         auto *item = new QListWidgetItem(QIcon(swatchOf(QColor(body[COLOUR].toString()), scaled(SWATCH))), text);
         item->setData(Qt::UserRole, body[ID].toString());
         if (body.contains(QLatin1String("message"))) {

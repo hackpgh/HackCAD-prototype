@@ -80,6 +80,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    void addProcessMenu(QMenu &menu, const QString &id);
     void showParts();
     void showSketches();
     void markRows();

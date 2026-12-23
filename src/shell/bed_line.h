@@ -16,7 +16,6 @@
 
 class ClickLabel;
 class Project;
-class ProjectTypes;
 class QLabel;
 class QPushButton;
 class Selection;
@@ -30,7 +29,7 @@ class WorkspaceSwitch;
  * check mark, or "Baseplate is 44 mm too wide" in red with a warning sign, then "fits if turned" when another way up would fit; without a
  * printer "Pick a printer to check the bed". The core checks (the view `bed_check`); this asks again after every change that is on the
  * screen, and outlines in red the bodies that do not fit. With a result that does not fit come "Split for printing", which starts the
- * Split tool on the first such body, and "Orient", which comes in a later version.
+ * Split tool on the first such body, and "Orient", which compares the ways it can lie on the Print tab (orientWanted()).
  *
  * It is there in projects based on 3D printing, on the Model and the Print tab. A click on the line, or "Printer" in the search, opens the
  * printer picker (DLG-PRINT-01).
@@ -55,6 +54,10 @@ public:
     /** The bodies that do not fit, by ID, as they are outlined. */
     const QStringList &unfit() const { return m_unfit; }
 
+signals:
+    /** Orient was clicked for the first body that does not fit. */
+    void orientWanted(const QString &body);
+
 private:
     void check();
     void showPart();
@@ -64,7 +67,6 @@ private:
     Selection &m_selection;
     ToolRegister &m_tools;
     Viewport &m_viewport;
-    const ProjectTypes &m_types;
     WorkspaceSwitch &m_workspaces;
     QPointer<QWidget> m_part; ///< Belongs to the status bar once the window has put it there.
     QLabel *m_sign;

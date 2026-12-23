@@ -4,8 +4,10 @@
  */
 #include "core/attach/body.h"
 #include "core/bodies.h"
-#include "core/eval/model_imports.h"
 #include "core/eval/plan.h"
+#include "core/print/orient_views.h"
+#include "core/print/plates.h"
+#include "core/print/process.h"
 #include "core/print/slot_store.h"
 #include "core/print/slots.h"
 
@@ -32,8 +34,8 @@ const std::string &text(const json::Value &args, std::string_view name) { return
 
 /** A body that is printed, as the view lists it; nothing when there is none. */
 std::optional<eval::Body> printed_body(const Model &model, const std::string &id) {
-    for (const auto &body : eval::plan_of(model).bodies)
-        if (body.id == id && body.merged_into.empty() && !eval::model_imports::is_reference(body))
+    for (auto &body : printed_bodies(model))
+        if (body.id == id)
             return body;
     return std::nullopt;
 }
@@ -155,7 +157,10 @@ bool slot_needs_bodies(const json::Value &args) { return args.member("face") != 
 } // namespace
 
 std::vector<Command> commands() {
-    return {{"set_slot", &set_slot, &slot_needs_bodies}, {"set_filament", &set_filament}, {"set_quantity", &set_quantity}};
+    std::vector<Command> all{{"set_slot", &set_slot, &slot_needs_bodies}, {"set_filament", &set_filament}, {"set_quantity", &set_quantity}};
+    for (const auto &more : {process_commands(), orient_commands(), plate_commands()})
+        all.insert(all.end(), more.begin(), more.end());
+    return all;
 }
 
 } // namespace core::print

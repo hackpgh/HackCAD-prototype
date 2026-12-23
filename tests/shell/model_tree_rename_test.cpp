@@ -298,7 +298,7 @@ void ModelTreeRenameTest::arrowEnterF2AndMenu() {
 
     QCOMPARE(on.entries(u"sketch-1"_s), (QStringList{u"Edit sketch"_s, u"Tags…"_s, u"Export for cutting…"_s, u"Rename"_s, u"Delete"_s}));
     QCOMPARE(on.entries(u"part-1"_s), (QStringList{u"Rename"_s, u"Delete"_s}));
-    QCOMPARE(on.entries(u"extrude-1"_s), (QStringList{u"Edit"_s, u"Rename"_s, u"Delete"_s}));
+    QCOMPARE(on.entries(u"extrude-1"_s), (QStringList{u"Edit"_s, u"Process"_s, u"Rename"_s, u"Delete"_s})); // Process: R-TYPE-010 (#50)
     on.choose(u"sketch-1"_s, u"Edit sketch"_s);
     QTRY_VERIFY(on.mode().sketch());
     on.mode().finish();

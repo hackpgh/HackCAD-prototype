@@ -199,7 +199,7 @@ void PrinterTest::lineFollowsTheModel() {
     QVERIFY(fitting != wrongColour(at.window->palette()));
     QVERIFY(split->isVisible() && orient->isVisible());
     QVERIFY(split->isEnabled());
-    QVERIFY(!orient->isEnabled());
+    QVERIFY(orient->isEnabled()); // Orient opens the cards on the Print tab since #50 (print_prep_test)
     QCOMPARE(at.bed().unfit().size(), 1);
     render::View view;
     at.bed().draw(view, viewColours(at.window->palette()));

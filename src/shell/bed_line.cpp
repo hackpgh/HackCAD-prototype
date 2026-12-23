@@ -3,9 +3,9 @@
 #include "click_label.h"
 #include "interface_scale.h"
 #include "printer_dialog.h"
+#include "print_prep.h"
 #include "printer_profiles.h"
 #include "project.h"
-#include "project_types.h"
 #include "screen_part.h"
 #include "selection.h"
 #include "theme.h"
@@ -46,7 +46,7 @@ QString excessText(const QJsonObject &over) {
 
 BedLine::BedLine(const ModeHost &host)
     : m_project(host.project), m_settings(host.settings), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
-      m_types(host.types), m_workspaces(host.workspaces), m_part(new QWidget), m_sign(new QLabel), m_line(new ClickLabel(ShortLabel::Asks)),
+      m_workspaces(host.workspaces), m_part(new QWidget), m_sign(new QLabel), m_line(new ClickLabel(ShortLabel::Asks)),
       m_split(new QPushButton(tr("Split for printing"))), m_orient(new QPushButton(tr("Orient"))) {
     setParent(&host.owner);
     nameScreenPart(*m_part, QLatin1StringView("SCR-SHELL-04.E5"), tr("Printer and bed check"));
@@ -57,8 +57,7 @@ BedLine::BedLine(const ModeHost &host)
     m_line->setMinimumWidth(1); // with very large letters it gives way, as the message does, before the window has to be wider
     m_split->setObjectName(QStringLiteral("bedSplit"));
     m_orient->setObjectName(QStringLiteral("bedOrient"));
-    m_orient->setEnabled(false);
-    m_orient->setToolTip(tr("Comes in a later version"));
+    m_orient->setToolTip(tr("Compare the ways it can lie on the bed"));
     for (auto *button : {m_split, m_orient}) {
         button->setFlat(true);
         button->setAutoDefault(false);
@@ -84,6 +83,10 @@ BedLine::BedLine(const ModeHost &host)
         m_selection.set({render::Item{.body = m_unfit.first().toStdString(), .kind = render::Kind::body, .number = 0}});
         m_tools.start(SPLIT);
     });
+    connect(m_orient, &QPushButton::clicked, this, [this] {
+        if (!m_unfit.isEmpty())
+            emit orientWanted(m_unfit.first());
+    });
     m_later.setSingleShot(true);
     connect(&m_later, &QTimer::timeout, this, &BedLine::check);
     const auto later = [this] { m_later.start(); };
@@ -102,7 +105,7 @@ BedLine::~BedLine() { delete m_part.data(); } // when the status bar did not tak
 void BedLine::projectStarted() { check(); }
 
 QList<SearchEntry> BedLine::searchEntries() const {
-    if (m_project.isClosed() || m_project.usedType(m_types.profiles()) != QLatin1String("print3d"))
+    if (!hasPrintTab(m_project))
         return {};
     return {SearchEntry{.id = PRINTER_ENTRY,
                         .name = tr("Printer"),
@@ -182,8 +185,7 @@ void BedLine::check() {
 /** The line is there in projects based on 3D printing, on the Model and the Print tab; the actions with a body that does not fit. */
 void BedLine::showPart() {
     const auto tab = m_workspaces.workspace();
-    const bool shown = !m_project.isClosed() && m_project.usedType(m_types.profiles()) == QLatin1String("print3d") &&
-                       (tab == WorkspaceSwitch::Model || tab == WorkspaceSwitch::Print);
+    const bool shown = (tab == WorkspaceSwitch::Model || tab == WorkspaceSwitch::Print) && hasPrintTab(m_project);
     m_part->setVisible(shown);
     m_split->setVisible(!m_unfit.isEmpty());
     m_orient->setVisible(!m_unfit.isEmpty());

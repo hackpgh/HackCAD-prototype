@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QColor>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QPixmap>
@@ -56,8 +57,8 @@ class FilamentPanel : public QWidget {
 public:
     explicit FilamentPanel(QWidget *parent = nullptr);
 
-    /** Shows the view `slot_map` of the core. */
-    void showMap(const QJsonObject &map);
+    /** Shows the view `slot_map` of the core, and whether each body fits the bed as the view `bed_check` says (E3). */
+    void showMap(const QJsonObject &map, const QJsonObject &bed = {});
     /** Marks the row of a body, or none, without saying so. */
     void markBody(const QString &id);
     /** The body of the marked row; empty for none. */
@@ -104,6 +105,7 @@ private:
     QJsonObject filamentOf(int slot) const;
 
     QJsonObject m_map;
+    QHash<QString, bool> m_fits; ///< Of the bodies the bed check knows, by ID.
     int m_rowsFor = -1; ///< The number of slots that the rows were built for.
     QGridLayout *m_grid;
     std::vector<Row> m_rows;

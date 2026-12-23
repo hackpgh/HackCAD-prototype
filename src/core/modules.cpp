@@ -72,7 +72,7 @@ const std::vector<Module> &modules() {
         {"params", params::commands(), params::views(), {}},
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},
-        {"print", print::commands(), print::views(), {}},
+        {"print", print::commands(), print::views(), print::apart_views()},
         {"exchange", exchange::commands(), exchange::views(), {}},
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), {}},

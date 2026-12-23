@@ -61,6 +61,22 @@ void store_entry(Model &model, std::string_view name, std::string_view key, json
     model.print = print.empty() ? nullptr : std::make_shared<const json::Object>(std::move(print));
 }
 
+void store_member(Model &model, std::string_view name, const json::Value *value) {
+    auto print = model.print ? *model.print : json::Object{};
+    if (value)
+        print.insert_or_assign(std::string(name), *value);
+    else
+        print.erase(std::string(name));
+    model.print = print.empty() ? nullptr : std::make_shared<const json::Object>(std::move(print));
+}
+
+const json::Value *member_of(const Model &model, std::string_view name) {
+    if (!model.print)
+        return nullptr;
+    const auto found = model.print->find(name);
+    return found == model.print->end() ? nullptr : &found->second;
+}
+
 int printer_slots(const Model &model) {
     if (!model.printer)
         return 1;

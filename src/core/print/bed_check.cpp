@@ -3,6 +3,9 @@
 #include "core/bodies.h"
 #include "core/eval/model_imports.h"
 #include "core/eval/plan.h"
+#include "core/print/orient_views.h"
+#include "core/print/plates.h"
+#include "core/print/process.h"
 #include "core/print/slots.h"
 
 #include <algorithm>
@@ -54,19 +57,6 @@ std::optional<double> side(const json::Value &volume, const char *axis) {
     return number && *number > 0 ? std::optional(*number) : std::nullopt;
 }
 
-/** The bed of the chosen printer; nothing without one, or for a printer chosen before printers had a bed. */
-std::optional<Size> bed_of(const Model &model) {
-    if (!model.printer)
-        return {};
-    const auto found = model.printer->unknown.find("buildVolume");
-    if (found == model.printer->unknown.end())
-        return {};
-    const auto x = side(found->second, "x"), y = side(found->second, "y"), z = side(found->second, "z");
-    if (!x || !y || !z)
-        return {};
-    return Size{.x = *x, .y = *y, .z = *z};
-}
-
 json::Value size_json(const Size &size) { return {json::Object{{"x", {size.x}}, {"y", {size.y}}, {"z", {size.z}}}}; }
 
 /** One body and what the check says of it; nothing when it has no shape now. */
@@ -105,6 +95,18 @@ BedFit check_bed(const Size &body, const Size &volume) {
     return {.fits = false, .turned = better_turned, .over = better_turned ? turned : lying, .fits_if_turned = fits_somehow(body, volume)};
 }
 
+std::optional<Size> bed_of(const Model &model) {
+    if (!model.printer)
+        return {};
+    const auto found = model.printer->unknown.find("buildVolume");
+    if (found == model.printer->unknown.end())
+        return {};
+    const auto x = side(found->second, "x"), y = side(found->second, "y"), z = side(found->second, "z");
+    if (!x || !y || !z)
+        return {};
+    return Size{.x = *x, .y = *y, .z = *z};
+}
+
 json::Value read_bed_check(const Session &session, const json::Value & /*args*/) {
     const auto model = session.document().snapshot();
     const auto bed = bed_of(*model);
@@ -120,6 +122,18 @@ json::Value read_bed_check(const Session &session, const json::Value & /*args*/)
         {"bodies", {std::move(bodies)}}}};
 }
 
-std::vector<NamedView> views() { return {{"bed_check", &read_bed_check}, {"slot_map", &read_slot_map, true}}; }
+std::vector<NamedView> views() {
+    std::vector<NamedView> all{{"bed_check", &read_bed_check}, {"slot_map", &read_slot_map, true}, {"print_processes", &read_print_processes}};
+    for (const auto &more : {orient_views(), plate_views()})
+        all.insert(all.end(), more.begin(), more.end());
+    return all;
+}
+
+std::vector<ApartView> apart_views() {
+    auto all = orient_apart_views();
+    const auto more = plate_apart_views();
+    all.insert(all.end(), more.begin(), more.end());
+    return all;
+}
 
 } // namespace core::print

@@ -9,6 +9,7 @@
 #include "short_label.h"
 #include "side_panel.h"
 #include "picture_offer.h"
+#include "print_prep.h"
 #include "tool_bar.h"
 #include "top_row.h"
 #include "type_chip.h"
@@ -22,6 +23,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QResizeEvent>
+#include <QVariant>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -166,6 +168,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     });
     connect(&types, &ProjectTypes::changed, this, &WorkspaceFrame::showProject); // after the type chip has forgotten its menu
     showBars();
+    whenScaled(*this, [this] { showBars(); }); // a tab's own bar takes the toolbar's new height
     showProject();
     start();
     arrangeFocus();
@@ -346,8 +349,11 @@ void WorkspaceFrame::showBars() {
     for (const auto *mode : m_modes.all())
         if (mode->bar() && mode->bar() != shown)
             mode->bar()->hide(); // first, as there is room for one
-    if (shown != m_toolBar)
+    if (shown != m_toolBar) {
         m_toolBar->hide();
+        if (shown->property("takesToolbarPlace").toBool()) // a tab's own bar: the regions stay where they are (R-TYPE-004)
+            shown->setFixedHeight(m_toolBar->minimumHeight());
+    }
     shown->show();
 }
 
@@ -401,7 +407,7 @@ void WorkspaceFrame::setWorkspace(Workspace workspace) { m_switch->go(workspace)
 /** Shows the type, the workspaces it has, and its library. */
 void WorkspaceFrame::showProject() {
     m_type->showType();
-    m_switch->showPrint(m_project.usedType(m_types.profiles()) == QLatin1String("print3d"));
+    m_switch->showPrint(hasPrintTab(m_project));
     showLibrary();
     showSelection();
 }
