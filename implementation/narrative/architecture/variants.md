@@ -56,7 +56,8 @@ The view `variants` names the row whose values the model has at present (`curren
 ## The tab
 
 The tick boxes of Columns to vary (SCR-PARAM-03 E1) are one line that scrolls sideways when they do not all fit, so a narrow
-panel or a large scale never squeezes them; the table below takes what height is left and scrolls. While the Variants tab is
+panel or a large scale never squeezes them; the table below takes what height is left and scrolls, and never less than its headings and one whole row: where the panel is lower than that
+(the smallest window at 200 %), the page scrolls as a whole (#330). While the Variants tab is
 open the panel is wider, and keeps clear of the view cube and the view buttons at the right of the view (SCR-SHELL-06), which
 take clicks although the corner around them does not.
 
@@ -67,7 +68,7 @@ The view `variant_shapes` is read apart from the window, as the background rebui
 built again (TC-5), and gives the shapes of the parts the varied parameters reach. A variant that does not build carries the first
 reason, also when no body of it has a shape at all, and the row turns red with it (C7, SCR-PARAM-03 S4).
 
-`VariantPictures` draws a picture of each variant, one at a time, in the fixed view of the history pictures, at 160 × 110 (C4), which a row shows at half that size so the table stays compact;
+`VariantPictures` draws a picture of each variant, one at a time, in the fixed view of the history pictures, at 160 × 110 (C4), which a row shows at that size (it showed half of it until #330);
 a row shows a placeholder until its picture is there (S3), and a picture is drawn again only when its shapes changed. It works
 only while the Variants tab is open.
 
@@ -97,7 +98,7 @@ the dialog waits for it first.
 | Test | What it checks |
 |---|---|
 | `tests/core/variants_test.cpp` | The four bins of SRC-25 saved, reopened and evaluated; names and quantities; columns and rows; using a row; only what changed is built again; values in names (R-PRM-014 TC-1, TC-3, R-PRM-015 TC-5, R-PRM-016 TC-2) |
-| `tests/shell/variants_page_test.cpp` | Columns and cells, unticking, clicking a row, pictures, Show all, a row that fails (R-PRM-014 TC-2, TC-4, R-PRM-015 TC-1 to TC-4) |
+| `tests/shell/variants_page_test.cpp` | Columns and cells, unticking, clicking a row, pictures, Show all, a row that fails, a row in sight on the smallest window at 200 % (R-PRM-014 TC-2, TC-4, R-PRM-015 TC-1 to TC-4; #330) |
 | `tests/shell/batch_export_test.cpp` | The five files of SRC-25 step 14, names that cannot work, a variant that fails and files that exist (R-PRM-016 TC-1, TC-3, TC-4) |
 | `tests/shell/screens/param_variants.cpp`, `dlg_batch_export.cpp` | The two screens and their states against their designs |
 
