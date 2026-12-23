@@ -251,9 +251,22 @@ void look_for_needs(const Model &model, Plan &plan) {
         twice(need.name);
 }
 
-/** Works out what a set does to a project; nothing when the text is no set. */
+/** The sets that HackCAD brings (R-LIB-010 C4), by name. */
+std::optional<std::string> builtin_set(const std::string &name) {
+    if (name != "Gridfinity")
+        return std::nullopt;
+    json::Array items;
+    for (const auto &[item, formula] : {std::pair("grid", "42 mm"), std::pair("unit_h", "7 mm"), std::pair("r_cell", "4 mm"), std::pair("base_h", "5 mm")})
+        items.push_back({json::Object{{"name", {std::string(item)}}, {"formula", {std::string(formula)}}, {"kind", {std::string("length")}},
+                                      {"typed", {std::string("mm")}}}});
+    return json::write({json::Object{{"hackcadParameters", {1.0}}, {"name", {name}}, {"parameters", {std::move(items)}}, {"needs", {json::Array{}}}}});
+}
+
+/** Works out what a set does to a project, from its text or the name of a built-in one; nothing when the text is no set. */
 std::optional<Plan> plan_of(const Model &model, const json::Value &args) {
-    auto set = read(text_of(args, "text"));
+    const auto *builtin = optional_text(args, "set");
+    const auto text = builtin ? builtin_set(*builtin) : std::optional(text_of(args, "text"));
+    auto set = text ? read(*text) : std::nullopt;
     if (!set)
         return std::nullopt;
     Plan plan{std::move(*set), {}, {}, {}, {}, {}, {}};

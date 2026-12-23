@@ -187,9 +187,11 @@ void LibraryRailTest::anEmptyShelfSaysSo() {
     rail.shelves()->setCurrentItem(rail.shelves()->topLevelItem(0)); // Lumber
     QVERIFY(!rail.cards()->isVisible());
     QVERIFY(rail.find(u"libraryEmptyShelf"_s)->isVisible());
-    const auto *publish = rail.button(u"Publish a part to this shelf"_s);
-    QVERIFY(publish && !publish->isEnabled());
-    QCOMPARE(publish->toolTip(), u"Comes in a later version"_s);
+    auto *publish = rail.button(u"Publish a part to this shelf"_s);
+    QVERIFY(publish && publish->isEnabled()); // DLG-LIB-01.I1 (R-LIB-009)
+    QSignalSpy wanted(rail.rail.get(), &LibraryRail::publishWanted);
+    publish->click();
+    QCOMPARE(wanted.count(), 1);
 }
 
 // SCR-LIB-01 E4, UXR-LIB-001 C1 to C3: a size, its settings, and where its dimensions come from, before anything is placed.

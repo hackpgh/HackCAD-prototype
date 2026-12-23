@@ -2302,12 +2302,12 @@
       "properties": { "type": { "const": "paste_parameters" }, "args": { "$ref": "#/$defs/paste" } }
     },
     "paste": {
-      "description": "A set that goes into the project. `text` is what the view `parameter_set` gave. `group` is the heading for what is added, the name of the set when missing.",
+      "description": "A set that goes into the project. `text` is what the view `parameter_set` gave, or `set` names one HackCAD brings. `group` is the heading for what is added, the name of the set when missing.",
       "type": "object",
-      "required": ["text"],
       "additionalProperties": false,
       "properties": {
         "text": { "type": "string" },
+        "set": { "description": "A set that HackCAD brings, in place of `text` (R-LIB-010 C4).", "enum": ["Gridfinity"] },
         "group": { "type": "string" },
         "choices": {
           "description": "For names of the set that the project has with another value: keep `mine`, as without a choice, use `theirs`, or add it as a `new` name, by default the suggested one.",
@@ -5917,6 +5917,60 @@
         }
       }
     },
+    "query:part_template": {
+      "description": "The arguments of the view `part_template` (R-LIB-009, DLG-LIB-01): the part of the project, the first when missing, and what the dialog says of the template.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "part": { "type": "string" }, "name": { "type": "string" }, "shelf": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "source": { "description": "Where its dimensions come from, as plain text (E7).", "type": "string" },
+        "settings": {
+          "description": "The settings others may change (`open`), with a label and limits; one not listed is locked (E3).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string", "minLength": 1 }, "open": { "type": "boolean" }, "label": { "type": "string" }, "smallest": { "type": "string" }, "largest": { "type": "string" } }
+          }
+        },
+        "sizes": {
+          "description": "The named sizes, with a formula for some of the settings (E4).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "values"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "values": { "type": "object", "additionalProperties": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "view:part_template": {
+      "description": "A part of the project as a template (R-LIB-009 C1, C2, C4): the project's parts, the parameters the part depends on, the template's ID and file, or why it cannot be made, and why each named size, or the part without sizes, does not build. Read apart, as it builds.",
+      "type": "object",
+      "required": ["parts", "part", "id", "parameters", "problem", "file", "fault", "sizes"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "name": { "type": "string" } } } },
+        "part": { "type": "string" },
+        "id": { "type": "string", "minLength": 1 },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "kind", "formula", "group"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "kind": { "enum": ["length", "angle", "number", "yes_no"] }, "formula": { "type": "string" }, "group": { "type": "string" } }
+          }
+        },
+        "problem": { "description": "Why the template cannot be made; empty when it can.", "type": "string" },
+        "file": { "description": "The template's file, version 1 until it is published; empty with a problem.", "type": "string" },
+        "fault": { "description": "For a template without sizes: why it does not build; empty when it builds.", "type": "string" },
+        "sizes": { "type": "array", "items": { "type": "object", "required": ["name", "fault"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "fault": { "type": "string" } } } }
+      }
+    },
     "query:part_matches": {
       "description": "The arguments of the view `part_matches` of hc_query(): an inserted library part, the face of a body it is dropped on by its number in the mesh from 1, where it was dropped in mm, and how far from there a hole may be, in mm (24 px in the view).",
       "type": "object",
@@ -6442,7 +6496,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "version", "shelf", "origin", "file", "source", "sourceStated", "standard", "tags", "sizes", "shownSize", "bought", "mode"],
+            "required": ["id", "name", "version", "shelf", "origin", "file", "source", "sourceStated", "standard", "tags", "sizes", "shownSize", "bought", "mode", "owner"],
             "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "minLength": 1 },
@@ -6458,7 +6512,8 @@
               "sizes": { "description": "The names of its sizes, in the order of its table.", "type": "array", "items": { "type": "string" } },
               "shownSize": { "description": "The size that its picture shows and its details open with; empty when it has no sizes.", "type": "string" },
               "bought": { "description": "Whether one buys it: its details remind people to check the maker's datasheet (UXR-LIB-001 C2).", "type": "boolean" },
-              "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint"] }
+              "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint"] },
+              "owner": { "description": "Who published it (R-LIB-009 C5, R-LIB-010 C1); empty when its file names nobody.", "type": "string" }
             }
           }
         },
@@ -6475,7 +6530,7 @@
         "space": {
           "description": "What hc_read_library() adds about the space library (R-LIB-007, R-LIB-008).",
           "type": "object",
-          "required": ["state", "admin", "askForApproval", "requests", "earlier"],
+          "required": ["state", "admin", "askForApproval", "requests", "earlier", "mayPublish", "suggestions"],
           "additionalProperties": false,
           "properties": {
             "state": { "description": "`none`: no space folder; `reached`; `offline`: not reached, its parts from the local copy (R-LIB-007 C4, C5); `waiting`: the local copy, the folder not read yet.", "enum": ["none", "reached", "offline", "waiting"] },
@@ -6503,7 +6558,22 @@
                 }
               }
             },
-            "earlier": { "description": "For the admin: the kept versions of each part of the space, oldest first (C7).", "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+            "earlier": { "description": "For the admin: the kept versions of each part of the space, oldest first (C7).", "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+            "mayPublish": { "description": "Whether the member may publish to the space: write a request, or onto the shelf when it does not ask for approval (R-LIB-009 C7).", "type": "boolean" },
+            "suggestions": {
+              "description": "The open suggestions to the parts of the space that the member owns, by part and number (R-LIB-010 C3).",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["part", "number", "author", "date", "text", "copy"],
+                "additionalProperties": false,
+                "properties": {
+                  "part": { "type": "string", "minLength": 1 }, "number": { "type": "string", "minLength": 1 },
+                  "author": { "type": "string" }, "date": { "type": "string" }, "text": { "type": "string" },
+                  "copy": { "description": "Whether a changed copy of the part comes with it, which Take over opens.", "type": "boolean" }
+                }
+              }
+            }
           }
         }
       }
@@ -6519,18 +6589,31 @@
       }
     },
     "space_library_change": {
-      "description": "What hc_change_space_library() takes (R-LIB-007 C2, R-LIB-008): `save` a part in the member's own library, `send` one to the space, `approve`, `return` or `bringBack` one, or switch `askForApproval`.",
+      "description": "What hc_change_space_library() takes (R-LIB-007 C2, R-LIB-008, R-LIB-009, R-LIB-010): `save` a part in the member's own library, `send` one to the space, `approve`, `return` or `bringBack` one, switch `askForApproval`, `publish` a template to the space or, `to` `mine`, to the member's own library; `suggest` a change to a part of the space with `text` and an optional changed `copy`; for the part's owner `takeOver` the copy of suggestion `number` or `closeSuggestion` it with a `reply`.",
       "type": "object",
       "required": ["do"],
       "additionalProperties": false,
       "properties": {
-        "do": { "enum": ["save", "send", "approve", "return", "bringBack", "askForApproval"] },
+        "do": { "enum": ["save", "send", "approve", "return", "bringBack", "askForApproval", "publish", "suggest", "takeOver", "closeSuggestion"] },
         "space": { "type": "string" }, "member": { "type": "string" }, "who": { "type": "string" },
         "file": { "description": "The part's file, for `save` and `send`.", "type": "string" },
         "date": { "description": "YYYY-MM-DD, for `send`.", "type": "string" },
         "id": { "type": "string" }, "reason": { "type": "string" }, "version": { "type": "string" },
-        "ask": { "type": "boolean" }
+        "ask": { "type": "boolean" },
+        "to": { "description": "For `publish`: `space`, as when missing, or `mine`.", "enum": ["space", "mine"] },
+        "text": { "description": "For `suggest`: what is suggested.", "type": "string" },
+        "copy": { "description": "For `suggest`: the changed copy of the part, at most 20 MB.", "type": "string" },
+        "number": { "description": "For `takeOver` and `closeSuggestion`: the suggestion's number.", "type": "string" },
+        "reply": { "description": "For `closeSuggestion`.", "type": "string" },
+        "project": { "description": "For `takeOver`: where to write the changed copy as a project file (`.hackcad`) to edit; none when empty.", "type": "string" }
       }
+    },
+    "space_library_answer": {
+      "description": "What hc_space_library_answer() gives after a change: for `publish` the version and where it went (`request`, `shelf` or `mine`), for `takeOver` the changed copy's file and the project file written of it; empty texts for the others.",
+      "type": "object",
+      "required": ["version", "where", "file", "project"],
+      "additionalProperties": false,
+      "properties": { "version": { "type": "string" }, "where": { "enum": ["", "request", "shelf", "mine"] }, "file": { "type": "string" }, "project": { "type": "string" } }
     },
     "library_details": {
       "description": "What hc_library_details() gives: the settings of a part in one size that people may change and those that are locked, with their values, and the part's file.",

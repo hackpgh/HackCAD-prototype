@@ -123,6 +123,8 @@ void StartWindow::makeMenus() {
 
     m_projectActions << add(projectMenu, tr("Project &type…"), {}, "projectType", m_frame, &WorkspaceFrame::changeTypeAndSets)
                      << add(projectMenu, tr("Tool &sets…"), {}, "projectToolSets", m_frame, &WorkspaceFrame::changeTypeAndSets);
+    projectMenu->addSeparator();
+    m_projectActions << add(projectMenu, tr("&Publish as template…"), {}, "projectPublish", m_frame, &WorkspaceFrame::publishTemplate);
     auto *guided = help->addAction(tr("&Guided mode"));
     guided->setObjectName(QStringLiteral("helpGuided"));
     guided->setMenuRole(QAction::NoRole);
@@ -140,6 +142,7 @@ void StartWindow::makeMenus() {
         }
     });
     connect(m_frame, &WorkspaceFrame::settingWanted, this, &StartWindow::showSetting);
+    connect(m_frame, &WorkspaceFrame::projectWanted, this, [this](const QString &path) { m_files.open(path); }); // asks to save first
     connect(m_frame, &WorkspaceFrame::toolSetChanged, this, &StartWindow::showTools);
     connect(m_frame, &WorkspaceFrame::workspaceChanged, this, &StartWindow::showTools);
     connect(&m_tools, &ToolRegister::changed, this, &StartWindow::showTools);

@@ -166,7 +166,7 @@ QWidget *ParametersPanel::makeBottom() {
     nameScreenPart(*paste, QLatin1StringView("SCR-PARAM-01.E12"), tr("Paste set…"));
     paste->setToolTip(tr("Add the values that were copied in another project"));
     nameScreenPart(*done, QLatin1StringView("SCR-PARAM-01.E9"), tr("Done"));
-    connect(paste, &QPushButton::clicked, this, &ParametersPanel::paste);
+    connect(paste, &QPushButton::clicked, this, [this] { this->paste(); });
     connect(done, &QPushButton::clicked, this, &ParametersPanel::doneWanted);
     row->addWidget(m_more);
     row->addWidget(paste);
@@ -414,7 +414,13 @@ void ParametersPanel::fillMenu() {
     m_menu->addSeparator();
     auto *copy = m_menu->addAction(tr("Copy set"), this, &ParametersPanel::copySet);
     set(copy, "copySet", !ids.isEmpty() ? QString() : why.isEmpty() ? tr("Choose some values first") : why, QKeySequence(QKeySequence::Copy));
-    set(m_menu->addAction(tr("Paste set…"), this, &ParametersPanel::paste), "pasteSetHere", {}, QKeySequence(QKeySequence::Paste));
+    set(m_menu->addAction(tr("Paste set…"), this, [this] { paste(); }), "pasteSetHere", {}, QKeySequence(QKeySequence::Paste));
+    set(m_menu->addAction(tr("Add the Gridfinity set…"), this,
+                          [this] { paste(QJsonObject{{QStringLiteral("set"), QStringLiteral("Gridfinity")}}); }), // R-LIB-010 C4
+        "addGridfinity", {});
+    auto *publish = window()->findChild<QAction *>(QStringLiteral("projectPublish")); // DLG-LIB-01.I1
+    set(m_menu->addAction(tr("Make template…"), this, [publish] { publish->trigger(); }), "makeTemplate",
+        publish ? QString() : tr("Publishing needs the app's window"));
     m_menu->addSeparator();
     set(m_menu->addAction(tr("Remove group"), this, [this, group] { m_editor->removeGroup(*group); }), "removeGroup",
         group ? QString() : tr("Choose the heading of a group first"));
@@ -572,9 +578,10 @@ void ParametersPanel::copySet() {
     say(ids.size() == 1 ? tr("Copied 1 value as the set %1").arg(name) : tr("Copied %1 values as the set %2").arg(ids.size()).arg(name), false);
 }
 
-void ParametersPanel::paste() {
+void ParametersPanel::paste(const QJsonObject &source) {
     QString problem;
-    if (pasteParameters(m_project, QGuiApplication::clipboard()->text(), &problem, window()))
+    if (pasteParameters(m_project, source.isEmpty() ? QJsonObject{{QStringLiteral("text"), QGuiApplication::clipboard()->text()}} : source,
+                        &problem, window()))
         say({}, false);
     else
         say(problem, true);

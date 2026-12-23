@@ -14,13 +14,17 @@
 namespace library::space_files {
 
 /** The folders of a space: approved parts, requests, and replaced versions (space.h). */
-inline constexpr std::string_view SHELF = "library", REQUESTS = "library-requests", EARLIER = "library-earlier";
+inline constexpr std::string_view SHELF = "library", REQUESTS = "library-requests", EARLIER = "library-earlier",
+                                  SUGGESTIONS = "library-suggestions";
 /** The end of the name of what a request says about itself. */
 inline constexpr std::string_view ABOUT = ".request.json";
 /** The space's settings for its library, in SHELF. */
 inline constexpr std::string_view SETTINGS = "approval.settings";
 /** The reason given for a file that is too large. */
 inline constexpr std::string_view TOO_LARGE = "The file is too large for a library part.";
+
+/** Whether a member may make files in a folder of a space, or in the space when that folder is not there yet: a probe is made. */
+bool may_write(const std::string &space_folder, std::string_view sub);
 
 /** Whether the space asks for approval (R-LIB-008 C6): yes unless its settings say no. */
 bool asks_for_approval(const std::string &space_folder);

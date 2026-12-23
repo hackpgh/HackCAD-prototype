@@ -32,7 +32,7 @@ void openPaste(Opened &opened, const QString &state) {
         addValue(project, "height_unit", "7 * wall", "length");
     }
     addValue(project, "grid", state == u"the same already" ? "42" : "40", "length");
-    opened.window = std::make_unique<PasteParametersDialog>(project, set, nullptr);
+    opened.window = std::make_unique<PasteParametersDialog>(project, QJsonObject{{QStringLiteral("text"), set}}, nullptr);
 }
 
 const ScreenRegistration registration([] {

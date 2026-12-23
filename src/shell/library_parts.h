@@ -23,6 +23,7 @@ public:
     /** One part, as hc_library_text() has it. */
     struct Part {
         QString id, name, version, shelf, origin, source, standard, shownSize;
+        QString owner; ///< Who published it (R-LIB-009 C5); empty for a part that nobody did.
         QString mode; ///< How it is inserted unless people choose: `reference`, `part` or `footprint` (R-LIB-004 C4).
         QStringList tags, sizes;
         bool sourceStated = false, bought = false;
@@ -56,11 +57,18 @@ public:
         QString fault;  ///< Why it cannot be read or does not build; empty when it builds.
         QList<Change> changes;
     };
+    /** A suggestion to a part of the member's (R-LIB-010 C3). */
+    struct Suggestion {
+        QString part, number, author, date, text;
+        bool copy = false; ///< It comes with a changed copy, which Take over opens.
+    };
     /** The space library as this reading found it. */
     struct Space {
         QString state = QStringLiteral("none"); ///< `none`, `reached`, `offline` or `waiting`.
         bool admin = false, askForApproval = true;
+        bool mayPublish = false; ///< The member may write a request or a part there (R-LIB-009 C7).
         QList<Request> requests;
+        QList<Suggestion> suggestions; ///< The open ones to the member's parts.
         QHash<QString, QStringList> earlier; ///< For the admin: the kept versions of a part, oldest first.
     };
 

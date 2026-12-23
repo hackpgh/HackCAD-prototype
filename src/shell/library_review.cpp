@@ -1,7 +1,9 @@
 #include "library_review.h"
 
 #include "interface_scale.h"
+#include "library_suggestions.h"
 #include "screen_part.h"
+#include "scroll_dialog.h"
 #include "translations.h"
 
 #include <QCheckBox>
@@ -34,7 +36,7 @@ LibraryReview::LibraryReview(QWidget *parent)
     : QDialog(parent), m_list(new QListWidget), m_empty(new QLabel(tr("Nothing to review"))), m_name(new QLabel), m_picture(new QLabel),
       m_fault(new QLabel), m_refusal(new QLabel), m_sizes(new QComboBox), m_settings(new QFormLayout), m_changes(new QTreeWidget), m_reason(new QLineEdit),
       m_return(new QPushButton(tr("Return with reason"))), m_approve(new QPushButton(tr("Approve"))), m_ask(new QCheckBox(tr("Ask for approval"))),
-      m_part(new QWidget),
+      m_part(new QWidget), m_requests(new QWidget), m_content(new QWidget), m_suggestions(new LibrarySuggestions),
       m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, STEEL); },
                 [this](const Wanted &wanted) { return wanted.parts == m_requestParts && wanted.size == m_sizes->currentText(); },
                 [this](const Wanted &, QImage picture) {
@@ -44,9 +46,10 @@ LibraryReview::LibraryReview(QWidget *parent)
                 QThread::LowPriority) {
     nameScreenPart(*this, QLatin1StringView("DLG-LIB-04"), tr("Review a request or a suggestion"));
     setWindowTitle(tr("Review a request or a suggestion"));
-    auto *layout = new QVBoxLayout(this);
+    auto *requests = new QVBoxLayout(m_requests);
+    setScaledMargins(*requests, 0);
     auto *columns = new QHBoxLayout;
-    layout->addLayout(columns, 1);
+    requests->addLayout(columns, 1);
 
     auto *left = new QVBoxLayout;
     auto *heading = new QLabel(tr("Waiting for approval"));
@@ -56,7 +59,7 @@ LibraryReview::LibraryReview(QWidget *parent)
     left->addWidget(heading);
     nameScreenPart(*m_list, QLatin1StringView("DLG-LIB-04.E1"), tr("Parts waiting for approval"));
     showsWordsFrom(*m_list, WordsFrom::data);
-    setScaledMinimumWidth(*m_list, 180);
+    setScaledFixedWidth(*m_list, 220); // the same in every window, whatever the scale was before
     connect(m_list, &QListWidget::currentRowChanged, this, &LibraryReview::showRequest);
     left->addWidget(m_list, 1);
     m_empty->setObjectName(u"reviewEmpty"_s); // S1
@@ -81,6 +84,8 @@ LibraryReview::LibraryReview(QWidget *parent)
     setScaledFixedSize(*m_picture, {280, 170});
     previewRow->addWidget(m_picture);
     m_sizes->setAccessibleName(tr("Size"));
+    m_sizes->setMinimumContentsLength(12);
+    m_sizes->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon); // one width, whatever sizes the part has
     showsWordsFrom(*m_sizes, WordsFrom::data);
     connect(m_sizes, &QComboBox::currentIndexChanged, this, &LibraryReview::showSize);
     m_settings->addRow(tr("Size:"), m_sizes);
@@ -124,14 +129,26 @@ LibraryReview::LibraryReview(QWidget *parent)
             emit changeWanted({{u"do"_s, u"approve"_s}, {u"id"_s, request->id}});
     });
     row->addWidget(m_approve);
-    layout->addWidget(actions);
+    requests->addWidget(actions);
+    auto *inside = new QVBoxLayout(m_content);
+    setScaledMargins(*inside, 0);
+    inside->addWidget(m_requests, 1);
+    connect(m_suggestions, &LibrarySuggestions::changeWanted, this, &LibraryReview::changeWanted);
+    inside->addWidget(m_suggestions);
     m_refusal->setObjectName(u"reviewRefusal"_s);
     m_refusal->setWordWrap(true);
     m_refusal->hide();
-    layout->addWidget(m_refusal);
-    makeRoomToHit(*this);
-    fitWhenScaled(*this, [this] { return naturalSize(*this); }); // smaller again when the scale is
+    auto *bottom = new QHBoxLayout;
+    bottom->addWidget(m_refusal, 1);
+    m_scroll = scroll_dialog::fill(*this, m_content, bottom); // the smallest window at a large scale scrolls it as a whole
+    scroll_dialog::fit(*this, [this] {
+        askSizesAgain(*this); // with the letters of the new scale
+        return wantedSize();
+    });
 }
+
+/** The line below the area is as high as a button at most: Approve stands for it. */
+QSize LibraryReview::wantedSize() const { return scroll_dialog::wantedSize(*this, *m_content, *m_scroll, *m_approve, 720, 480); } // more than 480 scrolls
 
 void LibraryReview::showRefusal(const QString &reason) {
     m_refusal->setText(reason);
@@ -164,9 +181,14 @@ void LibraryReview::showRequests(std::shared_ptr<const LibraryParts> parts) {
         m_ask->setChecked(m_parts->space().askForApproval);
     }
     m_ask->setEnabled(m_parts->space().admin);
+    m_requests->setVisible(m_parts->space().admin);
+    m_suggestions->showSuggestions(m_parts);
+    m_suggestions->setVisible(m_suggestions->count() > 0 || !m_parts->space().admin);
     showRequest();
-    if (!isVisible())
-        fitToScreen(*this, naturalSize(*this)); // the size it has when the scale changes to this one
+    if (!isVisible()) { // the size it has when the scale changes to this one, without the hidden parts
+        askSizesAgain(*this);
+        fitToScreen(*this, wantedSize());
+    }
 }
 
 const LibraryParts::Request *LibraryReview::chosen() const {

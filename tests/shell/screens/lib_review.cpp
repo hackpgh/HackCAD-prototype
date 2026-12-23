@@ -1,6 +1,6 @@
 // Review a request (DLG-LIB-04) as the admin of a space library of the test sees it: a new version of a bin waiting for approval,
-// as in the mockup; nothing to review (S1); and a part with a size that does not build here (S2). The suggestions of E5 come with
-// R-LIB-010 and are not built.
+// as in the mockup, with a suggestion from Ben to the admin's own bin and its changed copy (E5); nothing to review (S1); and a part
+// with a size that does not build here (S2).
 #include "screen_states.h"
 
 #include "library_parts.h"
@@ -32,6 +32,9 @@ QByteArray bin(const QString &version, const QString &outside, bool broken = fal
     part[u"id"_s] = u"gridfinity-bin"_s;
     part[u"name"_s] = u"Gridfinity bin"_s;
     part[u"version"_s] = version;
+    auto metadata = part[u"metadata"_s].toObject();
+    metadata[u"owner"_s] = u"admin"_s;
+    part[u"metadata"_s] = metadata;
     const QJsonObject first{{u"name"_s, u"small"_s}, {u"values"_s, QJsonObject{{u"outside"_s, outside}, {u"h"_s, u"2 mm"_s}}}};
     const QJsonObject second{{u"name"_s, u"large"_s},
                             {u"values"_s, QJsonObject{{u"outside"_s, broken ? u"-4 mm"_s : u"10 mm"_s}, {u"h"_s, broken ? u"0 mm"_s : u"3 mm"_s}}}};
@@ -57,6 +60,18 @@ void openState(Opened &opened, const QString &state) {
                                                       {u"file"_s, QString::fromUtf8(bin(u"2"_s, u"6.2 mm"_s, state == BROKEN))}})
                                 .toJson(QJsonDocument::Compact);
         if (hc_change_space_library(change.constData()) != HC_OK)
+            return;
+    }
+    if (state.isEmpty()) { // E5: Ben suggests a change to the admin's bin, with a changed copy
+        const auto suggestion = QJsonDocument(QJsonObject{{u"do"_s, u"suggest"_s},
+                                                          {u"space"_s, space.path()},
+                                                          {u"who"_s, u"Ben"_s},
+                                                          {u"date"_s, u"2026-12-13"_s},
+                                                          {u"id"_s, u"gridfinity-bin"_s},
+                                                          {u"text"_s, u"A label slot on the front would help."_s},
+                                                          {u"copy"_s, QString::fromUtf8(bin(u"1"_s, u"6 mm"_s))}})
+                                    .toJson(QJsonDocument::Compact);
+        if (hc_change_space_library(suggestion.constData()) != HC_OK)
             return;
     }
     const auto parts = std::make_shared<const LibraryParts>(LibraryParts::Reading{.space = space.path(), .member = {}, .cache = {}, .who = u"admin"_s});

@@ -79,7 +79,7 @@ const std::vector<Module> &modules() {
         {"exchange", exchange::commands(), exchange::views(), {}},
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), {}},
-        {"library", library_commands::commands(), library_commands::views(), {}},
+        {"library", library_commands::commands(), library_commands::views(), {library_commands::template_apart_view()}},
     };
     return all;
 }

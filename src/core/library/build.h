@@ -7,9 +7,11 @@
 #include "core/kernel/kernel.h"
 #include "core/library/part.h"
 #include "core/model.h"
+#include "core/params/expression.h"
 #include "core/refusal.h"
 
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -53,8 +55,17 @@ std::variant<std::vector<PlacedCut>, core::Refusal> cuts_of(const Part &part, st
 /** How a part is inserted unless people choose (R-LIB-004 C4): as it names, else `footprint` when it has one, else `part`. */
 std::string preset_mode(const Part &part);
 
-/** Whether a setting is locked: the part names the settings that are open, and not this one (R-LIB-004 C5). */
+/**
+ * Whether a setting is locked: the part names the settings that are open, and not this one (R-LIB-004 C5); a template names them
+ * exactly, so that all of its settings may be locked (R-LIB-009 C1).
+ */
 bool is_locked(const Part &part, std::string_view setting);
+
+/**
+ * Why a value of a setting is outside the limits that its template gives it (R-LIB-009 C3), naming them; nothing when it is
+ * within them, or the part gives none. `value` in mm, degrees or as a number, as `kind` has it.
+ */
+std::optional<core::Refusal> outside_limits(const Part &part, std::string_view setting, core::params::Kind kind, double value);
 
 /** Keeps a copy of a part in a project, as its file was; a copy of an older version is replaced (R-LIB-001 C6). */
 void keep(core::Model &model, const Part &part);

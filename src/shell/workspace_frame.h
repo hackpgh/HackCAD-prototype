@@ -74,6 +74,8 @@ public slots:
     void searchFor(const QString &text = {});
     /** Opens the project type and the tool sets, DLG-SHELL-01. */
     void changeTypeAndSets();
+    /** Opens Publish as template, DLG-LIB-01. */
+    void publishTemplate();
 
 signals:
     /** Somebody found a setting, by the object name of its control. */
@@ -84,6 +86,8 @@ signals:
     void toolSetChanged();
     /** A mode joined or left the list, or said that something about it changed. */
     void modesChanged();
+    /** A project file is to be opened, as the copy of a suggestion that the owner took over (DLG-LIB-04.E5). */
+    void projectWanted(const QString &path);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

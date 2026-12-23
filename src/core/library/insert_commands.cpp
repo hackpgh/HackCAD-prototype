@@ -75,7 +75,10 @@ std::optional<Refusal> not_a_size(const library::Part &part, const std::string &
     return Refusal{part.name + " has no size \"" + size + "\"."};
 }
 
-/** Takes the formulas of `settings` as the part's settings, `set.<name>`; refuses a locked one (R-LIB-004 C1, C5). */
+/**
+ * Takes the formulas of `settings` as the part's settings, `set.<name>`; refuses a locked one (R-LIB-004 C1, C5) and a value
+ * outside the limits of a template (R-LIB-009 C3).
+ */
 std::optional<Refusal> take_settings(Model &model, const std::string &in, const library::Part &part, const std::string &size,
                                      Feature &feature, const json::Value *settings) {
     if (!settings)
@@ -99,6 +102,8 @@ std::optional<Refusal> take_settings(Model &model, const std::string &in, const 
         auto taken = params::take(model, in, *formula, (*found)->kind);
         if (const auto *refused = std::get_if<Refusal>(&taken))
             return Refusal{"`args.settings." + name + "`: " + refused->reason};
+        if (auto outside = library::outside_limits(part, name, (*found)->kind, std::get<params::Taken>(taken).value))
+            return outside;
         feature.formulas[field] = std::move(std::get<params::Taken>(taken).kept);
     }
     return std::nullopt;
@@ -313,7 +318,7 @@ json::Value read_parts_list(const Session &session, const json::Value & /*args*/
 std::vector<Command> commands() { return {{"insert_part", &insert_part}, {"edit_part", &edit_part}, {"update_part", &update_part}}; }
 
 std::vector<NamedView> views() {
-    return {{"inserted_parts", &read_inserted_parts}, {"parts_list", &read_parts_list}, {"part_matches", &read_part_matches, true}};
+    return {{"inserted_parts", &read_inserted_parts}, {"parts_list", &read_parts_list}, {"part_matches", &read_part_matches, true}, template_view()};
 }
 
 json::Value inserted_parts(const Model &model) {

@@ -8,6 +8,7 @@
 #include "project.h"
 
 #include <QFrame>
+#include <QJsonObject>
 #include <QString>
 #include <QStringList>
 
@@ -83,7 +84,8 @@ private:
     void arrange(const QStringList &parameters, const QString &scope, const std::optional<QString> &group, const QString &before);
     void switchOver(const QString &parameter);
     void copySet();
-    void paste();
+    /** Adds a set: the one on the clipboard, or that of `source` as pasteParameters() takes it. */
+    void paste(const QJsonObject &source = {});
     void remove();
     void say(const QString &text, bool wrong);
     bool showsVariants() const;

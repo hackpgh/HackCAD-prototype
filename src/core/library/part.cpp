@@ -38,8 +38,10 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
-                                                "parameters", "part", "sizes", "connectors", "footprint", "metadata"};
-const std::set<std::string, std::less<>> METADATA = {"source", "standard", "tags", "bom", "supplier", "owner", "licence", "bought", "mode"};
+                                                "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings"};
+const std::set<std::string, std::less<>> METADATA = {"source", "standard", "tags", "bom",   "supplier", "owner",
+                                                     "licence", "bought", "mode", "date"};
+const std::set<std::string, std::less<>> SETTING_INFO = {"label", "smallest", "largest"};
 const std::set<std::string, std::less<>> CONNECTOR = {"name", "kind", "at", "direction"};
 const std::set<std::string, std::less<>> CUT = {"shape", "diameter", "diameter2", "top", "depth", "x", "y", "length", "fit"};
 
@@ -240,6 +242,29 @@ void read_metadata(const json::Value *metadata, Part &part) {
     const auto *bought = metadata->member("bought");
     part.bought = bought && bought->as<bool>() && *bought->as<bool>();
     part.mode = text(*metadata, "mode");
+    part.date = text(*metadata, "date");
+}
+
+/** The labels and limits of a template's settings (R-LIB-009 C1, C3): of settings it has, texts only. */
+std::optional<Refusal> read_setting_info(const json::Value *info, const std::set<std::string, std::less<>> &settings, Part &part) {
+    if (!info)
+        return std::nullopt;
+    const auto *object = info->as<json::Object>();
+    if (!object)
+        return Refusal{"\"settings\" is not an object."};
+    for (const auto &[name, entry] : *object) {
+        if (settings.count(name) == 0)
+            return Refusal{"\"settings\" names \"" + name + "\", which is not a setting of the part."};
+        if (!entry.as<json::Object>())
+            return Refusal{"\"settings\" gives \"" + name + "\" no object."};
+        if (auto unknown = unknown_entry(entry, SETTING_INFO, "the settings"))
+            return unknown;
+        for (const auto &[key, member] : *entry.as<json::Object>())
+            if (!member.as<std::string>())
+                return Refusal{"\"settings\" gives \"" + name + "\" a " + key + " that is no text."};
+        part.settings.emplace(name, SettingInfo{text(entry, "label"), text(entry, "smallest"), text(entry, "largest")});
+    }
+    return std::nullopt;
 }
 
 /** All that read_part() checks, in the order in which it is cheapest. */
@@ -283,6 +308,8 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
     for (const auto &name : part.exposed)
         if (settings.count(name) == 0)
             return Refusal{"\"exposed\" names \"" + name + "\", which is not a setting of the part."};
+    if (auto refusal = read_setting_info(file.member("settings"), settings, part))
+        return refusal;
     if (auto refusal = read_connectors(std::get<const json::Array *>(connectors), part))
         return refusal;
     if (auto refusal = read_footprint(std::get<const json::Array *>(footprint), part))

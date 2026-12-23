@@ -77,6 +77,7 @@ private slots:
     void otherTextIsRefused_data();
     void otherTextIsRefused();
     void everyControlHasAName();
+    void theGridfinitySetIsBuiltIn();
 };
 
 void PasteParametersTest::aClashIsChosen_data() {
@@ -218,6 +219,32 @@ void PasteParametersTest::everyControlHasAName() {
         for (const auto *button : dialog.findChildren<QAbstractButton *>())
             QVERIFY(!button->text().isEmpty());
     }));
+}
+
+
+// R-LIB-010 C4, C5: the Parameters panel's "Add the Gridfinity set…" shows the same dialog; a grid of the project's own is kept.
+void PasteParametersTest::theGridfinitySetIsBuiltIn() {
+    Project to;
+    add(to, "grid", "50 mm");
+    bool added = false;
+    QVERIFY(dialogCame<PasteParametersDialog>(
+        [&] {
+            QString problem;
+            added = pasteParameters(to, QJsonObject{{u"set"_s, u"Gridfinity"_s}}, &problem, nullptr);
+        },
+        [](PasteParametersDialog &dialog) {
+            QCOMPARE(part<QLabel>(dialog, u"DLG-PARAM-03.E1"_s)->text(), u"Add 4 parameters from Gridfinity"_s);
+            QVERIFY(choice(dialog, u"Keep mine"_s)->isChecked()); // the clash is listed
+            part<QPushButton>(dialog, u"addSet"_s)->click();
+        }));
+    QVERIFY(added);
+    const auto values = valuesOf(to);
+    QVERIFY2(values.contains(u"grid = 50 mm = 50 mm"_s), qPrintable(values.join(u", ")));
+    QVERIFY2(values.contains(u"unit_h = 7 mm = 7 mm"_s), qPrintable(values.join(u", ")));
+    QVERIFY2(values.contains(u"r_cell = 4 mm = 4 mm"_s), qPrintable(values.join(u", ")));
+    QVERIFY2(values.contains(u"base_h = 5 mm = 5 mm"_s), qPrintable(values.join(u", ")));
+    to.undo(); // in one step
+    QCOMPARE(valuesOf(to).size(), 1);
 }
 
 QTEST_MAIN(PasteParametersTest)

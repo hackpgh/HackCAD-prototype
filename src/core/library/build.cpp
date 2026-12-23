@@ -204,7 +204,31 @@ std::string preset_mode(const Part &part) {
 }
 
 bool is_locked(const Part &part, std::string_view setting) {
-    return !part.exposed.empty() && std::find(part.exposed.begin(), part.exposed.end(), setting) == part.exposed.end();
+    return (!part.exposed.empty() || !part.settings.empty()) && std::find(part.exposed.begin(), part.exposed.end(), setting) == part.exposed.end();
+}
+
+std::optional<Refusal> outside_limits(const Part &part, std::string_view setting, core::params::Kind kind, double value) {
+    const auto info = part.settings.find(setting);
+    if (info == part.settings.end() || (info->second.smallest.empty() && info->second.largest.empty()))
+        return std::nullopt;
+    const auto limit = [kind](const std::string &formula) -> std::optional<double> {
+        if (formula.empty())
+            return std::nullopt;
+        auto result = core::params::evaluate(formula, core::Units::mm, [](std::string_view) { return std::nullopt; });
+        if (const auto *quantity = std::get_if<core::params::Quantity>(&result))
+            result = core::params::as_kind(*quantity, kind);
+        const auto *quantity = std::get_if<core::params::Quantity>(&result);
+        return quantity ? std::optional(quantity->value) : std::nullopt;
+    };
+    const auto &[label, smallest, largest] = info->second;
+    const auto low = limit(smallest), high = limit(largest);
+    constexpr double SLACK = 1e-9;
+    if ((!low || value >= *low - SLACK) && (!high || value <= *high + SLACK))
+        return std::nullopt;
+    const auto who = (label.empty() ? std::string(setting) : label + " (" + std::string(setting) + ")") + " of " + part.name;
+    if (!smallest.empty() && !largest.empty())
+        return Refusal{who + " may be from " + smallest + " to " + largest + "."};
+    return Refusal{who + (smallest.empty() ? " may be at most " + largest : " may be at least " + smallest) + "."};
 }
 
 void keep(core::Model &model, const Part &part) {

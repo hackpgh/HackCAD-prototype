@@ -59,7 +59,8 @@ json::Value part_json(const Part &part) {
                          {"sizes", json::Value{texts(sizes)}},
                          {"shownSize", text(std::string(shown_size(part)))},
                          {"bought", json::Value{part.bought}},
-                         {"mode", text(preset_mode(part))}}};
+                         {"mode", text(preset_mode(part))},
+                         {"owner", text(part.owner)}}};
 }
 
 } // namespace

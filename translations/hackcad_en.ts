@@ -2739,6 +2739,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Suggest change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Part details</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2788,6 +2796,54 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Bring back version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggestion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What should change, and why</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A part of the open project that shows the change; the owner can open it with Take over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changed copy:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared by a member of the space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part&apos;s file does not name its owner, so nobody would read a suggestion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is your own part: change it and publish it again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send %1 a suggestion, with a changed copy if you made one</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2875,6 +2931,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Publish a part to this shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The changed copy could not be made.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The changed copy could not be made: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3081,6 +3145,72 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>1 suggestion to your parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n suggestions to your parts</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>LibrarySuggestions</name>
+    <message>
+        <source>Take over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close with reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggestions to your parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggestion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your answer to the member</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, from %2 on %3, with a changed copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, from %2 on %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the changed copy as a project, to edit it and publish it again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This suggestion came without a changed copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Answers the suggestion and closes it; the part stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write a reply first</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4210,6 +4340,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Choose some values first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the Gridfinity set…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make template…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Publishing needs the app&apos;s window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5626,6 +5768,245 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>untitled</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PublishDialog</name>
+    <message>
+        <source>Part:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smallest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Publish as template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name, shelf and tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shelf:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words to find it by, with commas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tags:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimension source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measured by me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the dimensions come from, as plain text: a datasheet, a standard, or your own measurement</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimension source:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Publish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can&apos;t write to the space library · Save to My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings others can change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add at least one parameter to let others change the size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick what others may change; everything else is locked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Named sizes, each built before the template is published</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap points, the cut into the part it sits on and a picture come in a later version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a project with a part to publish one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Being built</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Does not build</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Builds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Others can change this setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locked: others keep it as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD&apos;s built-in library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>another member</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is already there, shared by %2 · Choose another name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is yours already: this publishes a new version of it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part does not build: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sizes are being built</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Being published</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the template a name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template could not be made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A size does not build: change it or remove it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the template into the space library for everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the template into your own library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sent for approval as version %1: the admin of the space library looks at it next.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Published as version %1 in the space library.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved to My library as version %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8709,6 +9090,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Tool &amp;sets…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Publish as template…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

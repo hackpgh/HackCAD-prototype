@@ -8,6 +8,8 @@
 #include "library_parts.h"
 
 #include <QHash>
+#include <QList>
+#include <QPair>
 #include <QWidget>
 
 #include <memory>
@@ -23,6 +25,7 @@ class QComboBox;
 class QFormLayout;
 class QLabel;
 class QLineEdit;
+class QPlainTextEdit;
 class QPushButton;
 
 /**
@@ -44,6 +47,8 @@ public:
     void setPicture(const QString &id, const QString &size, const QImage &picture);
     /** Whether Insert can be used: a project is open. */
     void setInsertable(bool insertable);
+    /** The parts of the open project, by ID and name, one of which can go with a suggestion as its changed copy. */
+    void setProjectParts(const QList<QPair<QString, QString>> &parts);
 
     /** What a mode means, in one line: what it does, and whether the part is in the parts list and in exports (UXR-LIB-002 C3). */
     static QString explanation(const QString &mode, bool bought);
@@ -57,8 +62,12 @@ signals:
     void insertWanted(const LibraryInsertion &insertion);
     /** "Bring back version …" was clicked, which the admin of the space library sees on a part with earlier versions (R-LIB-008 C5). */
     void bringBackWanted(const QString &id, const QString &version);
+    /** A suggestion to the owner of a space part was sent (SCR-LIB-01.E6, R-LIB-010 C2), with the project part that is its changed copy, if any. */
+    void suggestWanted(const QString &id, const QString &text, const QString &copyPart);
 
 private:
+    QWidget *makeOwner();
+    void showOwner(const LibraryParts::Part &part);
     void showSize();
     void showMode();
     /** The newest kept version of a space part other than its own, which its admin may bring back; empty otherwise. */
@@ -72,6 +81,11 @@ private:
     QFormLayout *m_settings;
     QLabel *m_explanation;
     QPushButton *m_insert, *m_bringBack;
+    QLabel *m_owner;
+    QPushButton *m_suggest, *m_send;
+    QWidget *m_ownerLine, *m_suggestion;
+    QPlainTextEdit *m_suggestText;
+    QComboBox *m_copy;
     QHash<QString, QLineEdit *> m_fields; ///< The open settings, by name.
     QHash<QString, QString> m_shown;      ///< Their values as the size has them.
     bool m_bought = false;

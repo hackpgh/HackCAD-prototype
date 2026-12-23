@@ -48,12 +48,12 @@ QLabel *wrapped(QLabel *label) {
 
 } // namespace
 
-PasteParametersDialog::PasteParametersDialog(Project &project, const QString &text, QWidget *parent)
-    : QDialog(parent), m_project(project), m_text(text), m_group(new QLineEdit), m_rest(wrapped(new QLabel)), m_problem(wrapped(new QLabel)),
+PasteParametersDialog::PasteParametersDialog(Project &project, const QJsonObject &source, QWidget *parent)
+    : QDialog(parent), m_project(project), m_source(source), m_group(new QLineEdit), m_rest(wrapped(new QLabel)), m_problem(wrapped(new QLabel)),
       m_add(new QPushButton(tr("Add"))) {
     setObjectName(QStringLiteral("DLG-PARAM-03"));
     setWindowTitle(tr("Paste a parameter set"));
-    const auto set = readPaste(project, {{QStringLiteral("text"), text}});
+    const auto set = readPaste(project, source);
     const auto name = textOf(set, "name");
     const auto count = set[QLatin1StringView("rows")].toArray().size();
     auto *heading = wrapped(boldLabel(count == 1 ? tr("Add 1 parameter from %1").arg(name) : tr("Add %1 parameters from %2").arg(count).arg(name)));
@@ -207,7 +207,10 @@ QJsonObject PasteParametersDialog::arguments() const {
             choice[QStringLiteral("name")] = clash.newName->text().trimmed();
         choices[clash.name] = choice;
     }
-    return {{QStringLiteral("text"), m_text}, {QStringLiteral("group"), m_group->text().trimmed()}, {QStringLiteral("choices"), choices}};
+    auto arguments = m_source;
+    arguments[QStringLiteral("group")] = m_group->text().trimmed();
+    arguments[QStringLiteral("choices")] = choices;
+    return arguments;
 }
 
 /** Says what comes along with the set as it is chosen now, and why it cannot be added. */
@@ -243,8 +246,8 @@ void PasteParametersDialog::paste() {
     m_problem->show();
 }
 
-bool pasteParameters(Project &project, const QString &text, QString *problem, QWidget *parent) {
-    const auto set = readPaste(project, {{QStringLiteral("text"), text}});
+bool pasteParameters(Project &project, const QJsonObject &source, QString *problem, QWidget *parent) {
+    const auto set = readPaste(project, source);
     *problem = set.contains(QLatin1StringView("rows")) ? QString() : textOf(set, "problem");
-    return problem->isEmpty() && PasteParametersDialog(project, text, parent).exec() == QDialog::Accepted;
+    return problem->isEmpty() && PasteParametersDialog(project, source, parent).exec() == QDialog::Accepted;
 }

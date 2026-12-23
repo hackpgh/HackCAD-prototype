@@ -123,6 +123,7 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
                         .source = text("source"),
                         .standard = text("standard"),
                         .shownSize = text("shownSize"),
+                        .owner = text("owner"),
                         .mode = text("mode"),
                         .tags = texts(one[QLatin1String("tags")].toArray()),
                         .sizes = texts(one[QLatin1String("sizes")].toArray()),
@@ -141,6 +142,17 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
     m_space.state = space[QLatin1String("state")].toString();
     m_space.admin = space[QLatin1String("admin")].toBool();
     m_space.askForApproval = space[QLatin1String("askForApproval")].toBool(true);
+    m_space.mayPublish = space[QLatin1String("mayPublish")].toBool();
+    for (const auto &value : space[QLatin1String("suggestions")].toArray()) {
+        const auto one = value.toObject();
+        const auto text = [&](const char *key) { return one[QLatin1String(key)].toString(); };
+        m_space.suggestions << Suggestion{.part = text("part"),
+                                          .number = text("number"),
+                                          .author = text("author"),
+                                          .date = text("date"),
+                                          .text = text("text"),
+                                          .copy = one[QLatin1String("copy")].toBool()};
+    }
     for (const auto &value : space[QLatin1String("requests")].toArray()) {
         const auto one = value.toObject();
         const auto text = [&](const char *key) { return one[QLatin1String(key)].toString(); };

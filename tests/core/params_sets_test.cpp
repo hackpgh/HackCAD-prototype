@@ -201,3 +201,31 @@ TEST(params_sets, one_name_means_one_thing_in_a_set) {
     EXPECT_EQ(named(b.document(), "rib").scope, "document");
     EXPECT_EQ(worth_of(b, "rib"), 6);
 }
+
+// R-LIB-010 TC-2: the built-in Gridfinity set comes in one step of undo, and a project's own grid is kept and listed.
+TEST(params_sets, the_gridfinity_set_is_built_in) {
+    const auto gridfinity = commands::make("paste_parameters", R"({"set":"Gridfinity"})");
+    core::Session empty;
+    const auto before = core::write(*empty.document().snapshot());
+    run(empty, gridfinity);
+    EXPECT_EQ(worth_of(empty, "grid"), 42);
+    EXPECT_EQ(worth_of(empty, "unit_h"), 7);
+    EXPECT_EQ(worth_of(empty, "r_cell"), 4);
+    EXPECT_EQ(worth_of(empty, "base_h"), 5);
+    EXPECT_EQ(named(empty.document(), "base_h").group, "Gridfinity");
+    EXPECT_EQ(empty.document().snapshot()->parameters.size(), 4u);
+    ASSERT_TRUE(empty.undo());
+    EXPECT_EQ(core::write(*empty.document().snapshot()), before);
+
+    core::Session mine;
+    run(mine, add("grid", "50 mm", "length"));
+    const auto shown = view(mine, "parameter_paste", {json::Object{{"set", {std::string("Gridfinity")}}}});
+    const auto *rows = shown.member("rows")->as<json::Array>();
+    ASSERT_EQ(rows->size(), 4u);
+    EXPECT_EQ(text(rows->front(), "name"), "grid");
+    EXPECT_EQ(text(rows->front(), "state"), "clash");
+    run(mine, gridfinity);
+    EXPECT_EQ(worth_of(mine, "grid"), 50);
+    EXPECT_EQ(worth_of(mine, "r_cell"), 4);
+    EXPECT_EQ(mine.document().snapshot()->parameters.size(), 4u);
+}

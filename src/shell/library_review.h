@@ -22,11 +22,14 @@ class QLineEdit;
 class QListWidget;
 class QPushButton;
 class QTreeWidget;
+class LibrarySuggestions;
+class SteadyScrollArea;
 
 /**
  * The requests on the left (E1), the chosen part with its picture and the settings of a size (E2), what it changes against the
  * part on the shelf (E3), and Approve or Return with reason (E4). A part that does not build here is marked and Approve is off
- * (S2); with no request it says "Nothing to review" (S1). The space's "Ask for approval" is switched here too (R-LIB-008 C6).
+ * (S2); with no request it says "Nothing to review" (S1). The space's "Ask for approval" is switched here too (R-LIB-008 C6). Under
+ * them the owner of parts finds the suggestions to them (E5); a member who is not the admin sees only those.
  * It changes nothing itself: it asks, and is shown the library again when it was read.
  */
 class LibraryReview : public QDialog {
@@ -55,6 +58,7 @@ private:
     void showRequest();
     void showSize();
     const LibraryParts::Request *chosen() const;
+    QSize wantedSize() const;
 
     std::shared_ptr<const LibraryParts> m_parts, m_requestParts;
     QListWidget *m_list;
@@ -65,6 +69,8 @@ private:
     QLineEdit *m_reason;
     QPushButton *m_return, *m_approve;
     QCheckBox *m_ask;
-    QWidget *m_part;
+    QWidget *m_part, *m_requests, *m_content;
+    SteadyScrollArea *m_scroll = nullptr;
+    LibrarySuggestions *m_suggestions;
     LatestJob<Wanted, QImage> m_drawing;
 };

@@ -76,19 +76,8 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
                     if (!reading.trySpace)
                         m_reading.start(this->reading(true));
                 }),
-      m_changing(
-          [](const QJsonObject &change, const JobToken &) {
-              const auto text = QJsonDocument(change).toJson(QJsonDocument::Compact);
-              return hc_change_space_library(text.constData()) == HC_OK ? QString() : QString::fromUtf8(hc_last_error());
-          },
-          [](const QJsonObject &) { return true; }, // a refusal is said even when another change follows
-          [this](const QJsonObject &, const QString &refusal) {
-              m_refusal->setText(refusal);
-              m_refusal->setVisible(!refusal.isEmpty());
-              if (m_review)
-                  m_review->showRefusal(refusal);
-              readLibrary();
-          }) {
+      m_changing(&LibraryRail::make, [](const Change &) { return true; }, // a refusal is said even when another change follows
+                 [this](const Change &change, const Changed &result) { changed(change.change, result); }) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E6"), tr("Library rail"));
     auto *layout = new QVBoxLayout(this);
     setScaledMargins(*layout, 0);
@@ -135,10 +124,17 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
     });
     connect(m_details, &LibraryDetails::pictureWanted, this, &LibraryRail::wantPictures);
     connect(m_details, &LibraryDetails::insertWanted, this, &LibraryRail::insertWanted);
+    connect(m_details, &LibraryDetails::suggestWanted, this, &LibraryRail::suggest);
     connect(m_details, &LibraryDetails::bringBackWanted, this, [this](const QString &id, const QString &version) {
         changeSpace({{QStringLiteral("do"), QStringLiteral("bringBack")}, {QStringLiteral("id"), id}, {QStringLiteral("version"), version}});
     });
-    const auto insertable = [this, &project] { m_details->setInsertable(!project.isClosed()); };
+    const auto insertable = [this, &project] {
+        m_details->setInsertable(!project.isClosed());
+        QList<QPair<QString, QString>> parts;
+        for (const auto &part : project.parts())
+            parts.append({part.id, part.name});
+        m_details->setProjectParts(parts);
+    };
     connect(&project, &Project::opened, this, insertable);
     connect(&project, &Project::changed, this, insertable);
     insertable();
@@ -194,7 +190,10 @@ QWidget *LibraryRail::makeListPage() {
     auto *empty = new QVBoxLayout(m_emptyShelf);
     setScaledMargins(*empty, 0);
     empty->addWidget(new QLabel(tr("Nothing here yet · Put a part file in your library folder to add one")));
-    empty->addWidget(laterButton(tr("Publish a part to this shelf")), 0, Qt::AlignLeft);
+    auto *publish = new QPushButton(tr("Publish a part to this shelf"));
+    publish->setObjectName(QStringLiteral("publishToShelf"));
+    connect(publish, &QPushButton::clicked, this, &LibraryRail::publishWanted);
+    empty->addWidget(publish, 0, Qt::AlignLeft);
     layout->addWidget(m_emptyShelf);
     layout->addStretch(0);
     return page;
@@ -211,12 +210,79 @@ LibraryParts::Reading LibraryRail::reading(bool trySpace) const {
 
 void LibraryRail::readLibrary() { m_reading.start(reading(m_parts != nullptr)); }
 
-void LibraryRail::changeSpace(QJsonObject change) {
+void LibraryRail::changeSpace(QJsonObject change) { start(std::move(change), {}); }
+
+void LibraryRail::start(QJsonObject change, std::shared_ptr<hc_apart> copy) {
     change.insert(QStringLiteral("space"), m_settings.spaceFolder());
     change.insert(QStringLiteral("member"), m_settings.memberFolder());
     change.insert(QStringLiteral("who"), LibrarySpace::who());
     change.insert(QStringLiteral("date"), QDate::currentDate().toString(Qt::ISODate));
-    m_changing.start(change);
+    const auto member = m_settings.memberFolder();
+    if (change.value(QStringLiteral("do")).toString() == QLatin1String("takeOver") && !member.isEmpty()) {
+        const auto name = change.value(QStringLiteral("id")).toString() + u'-' + change.value(QStringLiteral("number")).toString();
+        change.insert(QStringLiteral("project"), QDir(member).filePath(QStringLiteral("suggestions/%1.hackcad").arg(name)));
+    }
+    m_changing.start({.change = change, .copy = std::move(copy)});
+}
+
+LibraryRail::Changed LibraryRail::make(Change change, const JobToken &token) {
+    if (change.copy) { // the changed copy, built here, as the part file it would be
+        const auto read = Project::readApart(*change.copy, token.flag());
+        const auto made = read ? QJsonDocument::fromJson(*read).object() : QJsonObject();
+        const auto file = made.value(QStringLiteral("file")).toString();
+        if (file.isEmpty()) {
+            auto why = made.value(QStringLiteral("problem")).toString();
+            if (why.isEmpty())
+                why = made.value(QStringLiteral("fault")).toString();
+            return {.refusal = why.isEmpty() ? tr("The changed copy could not be made.") : tr("The changed copy could not be made: %1").arg(why),
+                    .answer = {}};
+        }
+        change.change.insert(QStringLiteral("copy"), file);
+    }
+    const auto text = QJsonDocument(change.change).toJson(QJsonDocument::Compact);
+    if (hc_change_space_library(text.constData()) != HC_OK)
+        return {.refusal = QString::fromUtf8(hc_last_error()), .answer = {}};
+    return {.refusal = {}, .answer = QJsonDocument::fromJson(hc_space_library_answer()).object()}; // of this thread
+}
+
+void LibraryRail::suggest(const QString &id, const QString &text, const QString &copyPart) {
+    const auto *part = m_parts ? m_parts->part(id) : nullptr;
+    if (!part)
+        return;
+    QJsonObject change{{QStringLiteral("do"), QStringLiteral("suggest")}, {QStringLiteral("id"), id}, {QStringLiteral("text"), text}};
+    std::shared_ptr<hc_apart> copy;
+    if (!copyPart.isEmpty()) { // made as a template of the shared part's name, so that its ID is the part's (R-LIB-010 C2)
+        const QJsonObject arguments{{QStringLiteral("part"), copyPart}, {QStringLiteral("name"), part->name}, {QStringLiteral("shelf"), part->shelf}};
+        QString reason;
+        copy = m_project.queryApart(QStringLiteral("part_template"), QJsonDocument(arguments).toJson(QJsonDocument::Compact), &reason);
+        if (!copy)
+            return changed(change, {.refusal = reason, .answer = {}});
+    }
+    start(change, std::move(copy));
+}
+
+void LibraryRail::changed(const QJsonObject &change, const Changed &result) {
+    m_refusal->setText(result.refusal);
+    m_refusal->setVisible(!result.refusal.isEmpty());
+    if (m_review)
+        m_review->showRefusal(result.refusal);
+    readLibrary();
+    emit spaceChanged(change, result.refusal, result.answer);
+    if (const auto project = result.answer.value(QStringLiteral("project")).toString(); !project.isEmpty())
+        emit projectWanted(project);
+}
+
+QList<QPair<QString, QString>> LibraryRail::shelves() const {
+    QList<QPair<QString, QString>> shelves;
+    for (const auto &id : shownShelves())
+        shelves.append({id, shelfName(id)});
+    return shelves;
+}
+
+QString LibraryRail::shelf() const {
+    const auto *item = m_shelves->currentItem();
+    const auto id = item ? item->data(0, SHELF).toString() : QString();
+    return id == ALL ? QString() : id;
 }
 
 void LibraryRail::openReview() {

@@ -33,7 +33,7 @@
   "DLG-PARAM-03": {
     "E1": {
       "except": {
-        "Add 2 parameters from Gridfinity": "an example; paste_parameters_test checks it"
+        "Add 4 parameters from Gridfinity": "the built-in set; paste_parameters_test checks it and a copied set's own count"
       }
     },
     "E2": {},
@@ -1013,6 +1013,9 @@
     "E5": {
       "state": "part details"
     },
+    "E6": {
+      "state": "shared part"
+    },
     "E8": {}
   },
   "SCR-LIB-02": {
@@ -1117,6 +1120,19 @@
     "E1": {},
     "E2": {},
     "E3": {},
-    "E4": {}
+    "E4": {},
+    "E5": {}
+  },
+  "DLG-LIB-01": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "except": {
+        "Does not build": "only on a size that fails (S2); publish_dialog_test checks it"
+      }
+    },
+    "E7": {},
+    "E9": {}
   }
 }

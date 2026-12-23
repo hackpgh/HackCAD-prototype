@@ -90,9 +90,16 @@ void LibrarySpace::showSpace(const LibraryParts::Space &space, const QString &wh
             sent << (request.state == QLatin1String("returned") ? tr("%1: returned · %2").arg(request.name, request.reason)
                                                                  : tr("%1: Waiting for approval").arg(request.name));
     }
-    m_review->setVisible(space.admin && space.state == QLatin1String("reached"));
-    m_review->setText(QString::number(waiting));
-    m_review->setToolTip(waiting == 1 ? tr("1 part waits for your approval") : tr("%n parts wait for your approval", nullptr, waiting));
+    // The admin's parts waiting, and for the owner of parts the open suggestions to them (R-LIB-010 C3).
+    const int forAdmin = space.admin ? waiting : 0, suggested = int(space.suggestions.size());
+    m_review->setVisible(space.state == QLatin1String("reached") && (space.admin || suggested > 0));
+    m_review->setText(QString::number(forAdmin + suggested));
+    QStringList says;
+    if (space.admin)
+        says << (waiting == 1 ? tr("1 part waits for your approval") : tr("%n parts wait for your approval", nullptr, waiting));
+    if (suggested > 0)
+        says << (suggested == 1 ? tr("1 suggestion to your parts") : tr("%n suggestions to your parts", nullptr, suggested));
+    m_review->setToolTip(says.join(u'\n'));
     m_sent->setVisible(!sent.isEmpty());
     m_sent->setText(sent.join(u'\n'));
 }

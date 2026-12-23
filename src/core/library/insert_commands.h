@@ -22,8 +22,14 @@ namespace core::library_commands {
 /** The commands of the module `library`: `insert_part`, `edit_part` and `update_part`. */
 std::vector<Command> commands();
 
-/** Its views: `inserted_parts`, `parts_list` and `part_matches`. */
+/** Its views: `inserted_parts`, `parts_list`, `part_matches` and `part_template`. */
 std::vector<NamedView> views();
+
+/** The view `part_template` (R-LIB-009, DLG-LIB-01): a part of the project as a template, with each named size built. */
+NamedView template_view();
+
+/** The same, read apart from the window, as it builds. */
+ApartView template_apart_view();
 
 /** The inserted parts, each with the version of the copy that the project keeps: view `inserted_parts` (UXR-LIB-002). */
 json::Value inserted_parts(const Model &model);

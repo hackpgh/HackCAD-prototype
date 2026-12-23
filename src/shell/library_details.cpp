@@ -1,6 +1,7 @@
 #include "library_details.h"
 
 #include "interface_scale.h"
+#include "library_space.h"
 #include "lock.h"
 #include "screen_part.h"
 #include "translations.h"
@@ -11,6 +12,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPixmap>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
@@ -31,7 +33,8 @@ QString sourceText(const LibraryParts::Part &part) {
 LibraryDetails::LibraryDetails(QWidget *parent)
     : QWidget(parent), m_name(new QLabel), m_picture(new QLabel), m_source(new QLabel), m_check(new QLabel), m_sizes(new QComboBox),
       m_mode(new QComboBox), m_settings(new QFormLayout), m_explanation(new QLabel), m_insert(new QPushButton(tr("Insert"))),
-      m_bringBack(new QPushButton) {
+      m_bringBack(new QPushButton), m_owner(new QLabel), m_suggest(new QPushButton(tr("Suggest change"))), m_send(new QPushButton(tr("Send"))),
+      m_ownerLine(new QWidget), m_suggestion(new QWidget), m_suggestText(new QPlainTextEdit), m_copy(new QComboBox) {
     nameScreenPart(*this, QLatin1StringView("SCR-LIB-01.E4"), tr("Part details"));
     auto *layout = new QVBoxLayout(this);
     setScaledMargins(*layout, 0);
@@ -89,6 +92,7 @@ LibraryDetails::LibraryDetails(QWidget *parent)
             emit bringBackWanted(m_id, version);
     });
     layout->addWidget(m_bringBack, 0, Qt::AlignRight);
+    layout->addWidget(makeOwner());
 
     m_source->setObjectName(QStringLiteral("librarySource"));
     m_source->setWordWrap(true);
@@ -105,7 +109,10 @@ LibraryDetails::LibraryDetails(QWidget *parent)
 
 void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const QString &id) {
     m_parts = std::move(parts);
-    m_id = id;
+    if (m_id != id)
+        m_suggestion->hide(); // a suggestion is to one part
+    m_id = id; // not std::exchange: the rail passes part(), which is m_id itself
+
     const auto *part = m_parts ? m_parts->part(id) : nullptr;
     if (!part)
         return;
@@ -121,6 +128,7 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
     const auto earlier = earlierVersion();
     m_bringBack->setVisible(!earlier.isEmpty());
     m_bringBack->setText(tr("Bring back version %1").arg(earlier));
+    showOwner(*part);
     m_source->setText(sourceText(*part));
     m_source->setToolTip(part->sourceStated ? part->source : QString());
     m_check->setVisible(part->bought);
@@ -131,6 +139,92 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
     }
     showMode();
     showSize();
+}
+
+QWidget *LibraryDetails::makeOwner() {
+    auto *owner = new QWidget;
+    auto *rows = new QVBoxLayout(owner);
+    setScaledMargins(*rows, 0);
+    nameScreenPart(*m_ownerLine, QLatin1StringView("SCR-LIB-01.E6"), tr("Owner"));
+    auto *line = new QHBoxLayout(m_ownerLine);
+    setScaledMargins(*line, 0);
+    m_owner->setObjectName(QStringLiteral("libraryOwner"));
+    m_owner->setWordWrap(true);
+    m_owner->setTextFormat(Qt::PlainText);
+    showsWordsFrom(*m_owner, WordsFrom::data);
+    line->addWidget(m_owner, 1);
+    m_suggest->setObjectName(QStringLiteral("librarySuggest"));
+    connect(m_suggest, &QPushButton::clicked, this, [this] {
+        m_suggestion->show();
+        m_suggest->setEnabled(false);
+        m_suggestText->setFocus();
+    });
+    line->addWidget(m_suggest);
+    rows->addWidget(m_ownerLine);
+
+    // What is suggested: a text for the owner, and a part of the open project as the changed copy if there is one (R-LIB-010 C2).
+    m_suggestion->setObjectName(QStringLiteral("librarySuggestion"));
+    auto *form = new QFormLayout(m_suggestion);
+    form->setContentsMargins(0, 0, 0, 0);
+    m_suggestText->setObjectName(QStringLiteral("suggestText"));
+    m_suggestText->setAccessibleName(tr("Suggestion"));
+    m_suggestText->setPlaceholderText(tr("What should change, and why"));
+    m_suggestText->setTabChangesFocus(true);
+    setScaledMinimumSize(*m_suggestText, {0, 60});
+    showsWordsFrom(*m_suggestText, WordsFrom::data);
+    connect(m_suggestText, &QPlainTextEdit::textChanged, this, [this] { m_send->setEnabled(!m_suggestText->toPlainText().trimmed().isEmpty()); });
+    form->addRow(m_suggestText);
+    m_copy->setObjectName(QStringLiteral("suggestCopy"));
+    m_copy->setToolTip(tr("A part of the open project that shows the change; the owner can open it with Take over"));
+    showsWordsFrom(*m_copy, WordsFrom::data);
+    form->addRow(tr("Changed copy:"), m_copy);
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch(1);
+    auto *cancel = new QPushButton(tr("Cancel"));
+    connect(cancel, &QPushButton::clicked, this, [this] {
+        m_suggestion->hide();
+        m_suggest->setEnabled(true);
+    });
+    buttons->addWidget(cancel);
+    m_send->setObjectName(QStringLiteral("suggestSend"));
+    m_send->setEnabled(false);
+    connect(m_send, &QPushButton::clicked, this, [this] {
+        emit suggestWanted(m_id, m_suggestText->toPlainText().trimmed(), m_copy->currentData().toString());
+        m_suggestText->clear();
+        m_suggestion->hide();
+        m_suggest->setEnabled(true);
+    });
+    buttons->addWidget(m_send);
+    form->addRow(buttons);
+    m_suggestion->hide();
+    rows->addWidget(m_suggestion);
+    setProjectParts({});
+    return owner;
+}
+
+void LibraryDetails::setProjectParts(const QList<QPair<QString, QString>> &parts) {
+    const auto chosen = m_copy->currentData().toString();
+    m_copy->clear();
+    m_copy->addItem(tr("None"), QString());
+    for (const auto &[id, name] : parts)
+        m_copy->addItem(name, id);
+    m_copy->setCurrentIndex(std::max(0, m_copy->findData(chosen)));
+}
+
+void LibraryDetails::showOwner(const LibraryParts::Part &part) {
+    const bool shared = part.origin == QLatin1String("space");
+    m_ownerLine->setVisible(shared);
+    if (!shared)
+        m_suggestion->hide();
+    const auto owner = part.owner.trimmed();
+    m_owner->setText(owner.isEmpty() ? tr("Shared by a member of the space") : tr("Shared by %1").arg(owner));
+    QString why;
+    if (owner.isEmpty())
+        why = tr("The part's file does not name its owner, so nobody would read a suggestion");
+    else if (owner == LibrarySpace::who().trimmed())
+        why = tr("It is your own part: change it and publish it again");
+    m_suggest->setEnabled(why.isEmpty() && m_suggestion->isHidden());
+    m_suggest->setToolTip(why.isEmpty() ? tr("Send %1 a suggestion, with a changed copy if you made one").arg(owner) : why);
 }
 
 QString LibraryDetails::earlierVersion() const {

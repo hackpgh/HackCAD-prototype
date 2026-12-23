@@ -81,14 +81,29 @@
     },
     "not_in_mockup": []
   },
+  "DLG-LIB-01": {
+    "title": "Publish as template",
+    "clauses": {
+      "E1": "Part, name, shelf and tags | fields | the part list holds the open project's parts, the chosen one first; the shelf list comes from the project type's shelves.",
+      "E2": "Library | \"My library\" or \"Space library\" | Space library is off when no space folder is chosen in Settings.",
+      "E3": "Settings others can change | one row per parameter with a tick, a label, and an optional smallest and largest value | none is ticked at first; unticked ones show a lock; an inserted copy keeps to the smallest and largest value.",
+      "E4": "Sizes | table of named rows, with Add size and Remove size | one column per ticked setting; each row is built in the background and gets a tick or \"Does not build\" with the reason in its tip.",
+      "E5": "Snap points | list with names | click a hole, axis or face in the viewport to add one. Not built yet: a muted line in the dialog says that snap points, the cut and the picture come in a later version.",
+      "E6": "Cuts into its host | steps picked as the footprint | optional. Not built yet (see E5).",
+      "E7": "Dimension source | field | plain text, \"Measured by me\" as its placeholder; a link is not offered, because the library shows sources as plain text only.",
+      "E8": "Picture | taken from the current view | \"Take again\". Not built yet (see E5).",
+      "E9": "Publish | button | \"Send for approval\" when the space asks for approval; off, with the reason in its tip, while sizes are built, without a name, or when a size fails; afterwards a line says where the template went and Cancel becomes Close."
+    },
+    "not_in_mockup": []
+  },
   "DLG-LIB-04": {
     "title": "Review a request or a suggestion",
     "clauses": {
-      "E1": "Request list | parts waiting for approval (admin), suggestions on one's own parts (owner) | name, author, date.",
+      "E1": "Request list | parts waiting for approval (admin only), and below them the suggestions on one's own parts (owner) | name, author, date; an owner who is not the admin sees only the suggestions.",
       "E2": "Preview | the part's picture in the chosen size, a size chooser and the settings of that size | each size is built when it is chosen; the settings are shown, not changed.",
       "E3": "What changed | for a new version | changed settings, sizes and values, old and new.",
       "E4": "Ask for approval, Reason, Return with reason, Approve | for the admin | the reason is required when returning; Ask for approval switches the space's setting.",
-      "E5": "Take over, Close with reply | for the owner of a suggestion | Take over opens the attached copy for editing."
+      "E5": "Suggestion text, Take over, Reply, Close with reply | for the owner of a suggestion | Take over saves the attached copy as a project in the member's suggestions folder, opens it (asking to save the open project first) and marks the suggestion taken; it is off when no copy is attached; Close needs a reply."
     },
     "not_in_mockup": []
   },
@@ -131,7 +146,7 @@
   "DLG-PARAM-03": {
     "title": "Paste a parameter set",
     "clauses": {
-      "E1": "Heading | \"Add 2 parameters from Gridfinity\" | the set's name and count",
+      "E1": "Heading | \"Add 4 parameters from Gridfinity\" | the set's name and count",
       "E2": "Rows | each name with its value | in the order of the set",
       "E3": "Choice on a clash | Keep mine · Use theirs · Add as a new name, below each other, with a field for the new name | shown below a name that already exists with another value; Keep mine is selected",
       "E4": "Group | the group the parameters go into | pre-filled with the set's name",
@@ -283,9 +298,9 @@
       "E3": "Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details.",
       "E4": "Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, \"Dimensions from …\" naming the source as plain text, \"Back to the parts\", and for the admin on a space part with a kept earlier version \"Bring back version <n>\" | —",
       "E5": "Check note | under the source | \"Check against the maker's datasheet before you cut.\"",
-      "E6": "Owner line | on shared parts | \"Shared by Ana\", with Suggest change.",
+      "E6": "Owner line | on shared parts | \"Shared by Ana\", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner.",
       "E7": "Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.",
-      "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting (DLG-LIB-04 I1)."
+      "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1)."
     },
     "not_in_mockup": []
   },

@@ -1,6 +1,7 @@
 // The library rail (SCR-LIB-01) on its own, as wide as the left panel: a search, the details of a part, no match (S1) and an empty
 // shelf (S2). The details are also where a part is inserted (SCR-LIB-02): the socket head cap screw, whose Insert as is preset to
-// Footprint, with the line that says what that means and Insert under it; the steps in the view (E4 to E7) are not built.
+// Footprint, with the line that says what that means and Insert under it; the steps in the view (E4 to E7) are not built. A part of
+// the space library that Ana shares shows the owner line with Suggest change (E6).
 #include "screen_states.h"
 
 #include "library_rail.h"
@@ -8,6 +9,10 @@
 #include "project_types.h"
 #include "settings.h"
 
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QTest>
@@ -19,11 +24,32 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-const QString DETAILS = u"part details"_s, NO_MATCH = u"no match"_s, EMPTY_SHELF = u"shelf empty"_s, INSERT_AS = u"insert as"_s;
+const QString DETAILS = u"part details"_s, NO_MATCH = u"no match"_s, EMPTY_SHELF = u"shelf empty"_s, INSERT_AS = u"insert as"_s,
+              SHARED = u"shared part"_s;
+
+// A space library with one part, the built-in disc magnet as a bin that Ana shares.
+QString spaceOfAna(const QDir &folder) {
+    const QDir space(folder.filePath(u"space"_s));
+    QDir().mkpath(space.filePath(u"library"_s));
+    QFile file(u"" HACKCAD_DATA "/library/disc-magnet.json"_s);
+    QFile shared(space.filePath(u"library/gridfinity-bin.json"_s));
+    if (!file.open(QIODevice::ReadOnly) || !shared.open(QIODevice::WriteOnly))
+        return {};
+    auto part = QJsonDocument::fromJson(file.readAll()).object();
+    part[u"id"_s] = u"gridfinity-bin"_s;
+    part[u"name"_s] = u"Gridfinity bin"_s;
+    auto metadata = part[u"metadata"_s].toObject();
+    metadata[u"owner"_s] = u"Ana"_s;
+    part[u"metadata"_s] = metadata;
+    shared.write(QJsonDocument(part).toJson());
+    return space.path();
+}
 
 void openState(Opened &opened, const QString &state) {
     opened.folder = std::make_unique<QTemporaryDir>(); // the member's own library: none
     opened.settings->setProfileFolder(opened.folder->path());
+    if (state == SHARED)
+        opened.settings->setSpaceFolder(spaceOfAna(QDir(opened.folder->path())));
     opened.project->create(u"woodworking"_s);
     opened.types = std::make_unique<ProjectTypes>(*opened.settings);
     auto rail = std::make_unique<LibraryRail>(*opened.project, *opened.types, *opened.settings);
@@ -36,12 +62,13 @@ void openState(Opened &opened, const QString &state) {
         auto *shelves = rail->findChild<QTreeWidget *>(u"SCR-LIB-01.E2"_s);
         shelves->setCurrentItem(shelves->topLevelItem(0)); // Lumber
     } else {
-        search->setText(state == NO_MATCH ? u"nema 99"_s : u"screw M3"_s);
+        search->setText(state == NO_MATCH ? u"nema 99"_s : state == SHARED ? u"Gridfinity bin"_s : u"screw M3"_s);
     }
-    if (state == DETAILS || state == INSERT_AS) { // a screw cuts its hole: Insert as is preset to Footprint
+    if (state == DETAILS || state == INSERT_AS || state == SHARED) { // a screw cuts its hole: Insert as is preset to Footprint
+        const auto name = state == SHARED ? u"Gridfinity bin"_s : u"Socket head cap screw (metric)"_s;
         auto *cards = rail->findChild<QListWidget *>(u"SCR-LIB-01.E3"_s);
         for (int i = 0; i < cards->count(); ++i)
-            if (cards->item(i)->text().startsWith(u"Socket head cap screw (metric)"_s))
+            if (cards->item(i)->text().startsWith(name))
                 emit cards->itemActivated(cards->item(i));
     }
     if (!QTest::qWaitFor([&rail] { return !rail->isDrawing(); }, 20000))
@@ -52,7 +79,7 @@ void openState(Opened &opened, const QString &state) {
 const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-LIB-01"_s;
-    screen.states = QStringList{DETAILS, NO_MATCH, EMPTY_SHELF};
+    screen.states = QStringList{DETAILS, NO_MATCH, EMPTY_SHELF, SHARED};
     screen.pictureStates = QStringList{NO_MATCH, EMPTY_SHELF};
     screen.open = openState;
     return screen;

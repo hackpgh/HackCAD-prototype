@@ -7,9 +7,11 @@
 
 #include "core/disk.h"
 #include "core/in_time.h"
+#include "core/library/publish.h"
 #include "core/library/space_files.h"
 
 #include <filesystem>
+#include <string_view>
 #include <functional>
 #include <map>
 #include <optional>
@@ -71,19 +73,21 @@ std::vector<Request> requests_of(const std::string &space_folder, const std::str
 
 } // namespace
 
-bool may_approve(const std::string &space_folder) {
+bool space_files::may_write(const std::string &space_folder, std::string_view sub) {
     if (space_folder.empty())
         return false;
     std::error_code error;
-    auto folder = disk::native(space_folder) / space_files::SHELF;
+    auto folder = disk::native(space_folder) / disk::native(std::string(sub));
     if (!fs::is_directory(folder, error))
-        folder = disk::native(space_folder); // the first part makes it
+        folder = disk::native(space_folder); // the first file makes it
     const auto probe = folder / disk::native(".hackcad-may-write." + disk::unique_name() + ".tmp");
     const bool made = disk::open(probe, "wbx", error) != nullptr;
     if (made)
         fs::remove(probe, error);
     return made;
 }
+
+bool may_approve(const std::string &space_folder) { return space_files::may_write(space_folder, space_files::SHELF); }
 
 std::optional<SpaceRead> read_space(const std::string &space_folder, const std::string &member) {
     auto files = read_library_files(space_folder);
@@ -94,6 +98,7 @@ std::optional<SpaceRead> read_space(const std::string &space_folder, const std::
     read.admin = may_approve(space_folder);
     read.ask_for_approval = space_files::asks_for_approval(space_folder);
     read.requests = requests_of(space_folder, member, read.admin);
+    read.suggestions = open_suggestions(space_folder, member);
     return read;
 }
 

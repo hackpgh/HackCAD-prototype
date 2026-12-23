@@ -11,6 +11,7 @@
  * - `library-requests/`: a part waiting for approval, `<id>.json`, with `<id>.request.json`: `owner`, `sent`, `state`
  *   (`waiting` or `returned`) and the `reason` of a return.
  * - `library-earlier/`: each replaced version, `<id>@<version>.json`, so that it can be brought back (R-LIB-008 C7).
+ * - `library-suggestions/<id>/`: suggestions to the owner of a part (R-LIB-010, publish.h).
  *
  * Every file is written to another one first and takes the place in one step (R-LIB-007 C3), so that a reader never sees half of
  * one. Nothing in a file is run, loaded or followed; a faulty file is skipped and named (C7).
@@ -23,6 +24,7 @@
 #include "core/refusal.h"
 
 #include <chrono>
+#include <cstddef>
 #include <functional>
 #include <optional>
 #include <string>
@@ -44,12 +46,27 @@ struct Request {
     std::string fault;             ///< Why its files cannot be read; empty when they can.
 };
 
+/** A suggestion to the owner of a part of the space (R-LIB-010 C2): publish.h stores and reads them. */
+struct Suggestion {
+    std::string part, number; ///< The part's ID, and the suggestion's number from 1.
+    std::string author, date, text;
+    std::string state = "open"; ///< `open`, `taken` or `closed`.
+    std::string reply;          ///< The owner's, when it was closed.
+    bool copy = false;          ///< Whether a changed copy comes with it.
+};
+
+/** The most suggestions that are read for one part. */
+inline constexpr std::size_t MOST_SUGGESTIONS = 1000;
+/** The longest text of a suggestion or a reply, in bytes. */
+inline constexpr std::size_t LONGEST_TEXT = 10000;
+
 /** What one reading of a space folder found, for one member. */
 struct SpaceRead {
     std::vector<core::ProfileFile> files; ///< Those of `library`, as read_library_files() gives them.
     bool admin = false;                   ///< Whether this member may write to `library` (R-LIB-008 C2).
     bool ask_for_approval = true;         ///< The space's setting (C6).
     std::vector<Request> requests;        ///< Those this member may see: their own, or every one for the admin (C1).
+    std::vector<Suggestion> suggestions;  ///< The open ones to the parts that this member owns (R-LIB-010 C3).
 };
 
 /** Reads a space folder for a member; nothing when it is not there or cannot be read. Tests put in one that hangs. */

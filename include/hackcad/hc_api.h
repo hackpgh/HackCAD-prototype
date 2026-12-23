@@ -201,14 +201,23 @@ hc_library *hc_read_library(const char *reading);
 hc_library *hc_request_library(const hc_library *library);
 
 /**
- * Changes a library (R-LIB-007 C2, C3, R-LIB-008): saves a part in the member's own library, sends one to the space library,
- * approves, returns or brings back one there, or switches "Ask for approval". Every file is written whole in one step. Belongs to
+ * Changes a library (R-LIB-007 C2, C3, R-LIB-008, R-LIB-009, R-LIB-010): saves a part in the member's own library, sends one to the
+ * space library, approves, returns or brings back one there, switches "Ask for approval", publishes a template, or suggests a change
+ * to a part of the space and, for its owner, takes it over or closes it with a reply. Every file is written whole in one step. Belongs to
  * no context; the folder may be slow.
  * @param change `space_library_change` in the schema
  * @return HC_BAD_COMMAND, with the reason in hc_last_error(), when it is refused: a built-in ID, a part that does not build, a
- * member who is not the admin, a return without a reason, a file that cannot be written
+ * member who is not the admin, a return without a reason, a name another owner uses, a member who does not own the part, a
+ * file that cannot be written
  */
 hc_status hc_change_space_library(const char *change);
+
+/**
+ * What the last hc_change_space_library() of this thread gave (R-LIB-009 C5, R-LIB-010 C3): `space_library_answer` in the schema,
+ * the version and the place of a published template, or the file of a suggestion's changed copy that was taken over and the project
+ * file written of it to edit it. The text lasts until the next change on this thread.
+ */
+const char *hc_space_library_answer(void);
 
 /** The parts and the refused files as JSON: `library` in the schema. The text lives as long as the library. */
 const char *hc_library_text(const hc_library *library);
@@ -331,7 +340,7 @@ typedef struct hc_apart hc_apart;
 
 /**
  * Takes what a view needs of the document as it is now, so that hc_read_apart() can read it on another thread while the
- * context goes on. Only `sketch_clash`, `sketch_clash_ways`, `step_shapes`, `sheet_plan` and `sheet` can be read so. Errors are those of hc_query().
+ * context goes on. Only `sketch_clash`, `sketch_clash_ways`, `step_shapes`, `sheet_plan`, `sheet`, `variant_shapes` and `part_template` can be read so. Errors are those of hc_query().
  * @param apart receives the view to read, or null when the call fails; free it with hc_free_apart()
  */
 hc_status hc_query_apart(hc_context *context, const char *view, const char *arguments, hc_apart **apart);

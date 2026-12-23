@@ -5,7 +5,9 @@
  * A file has `format` 1, `id`, `version`, `name`, `shelf` (an ID of the catalogue, such as `hardware`), `exposed` (the names
  * of its open settings), `parameters` and `part` as document.json has them, `sizes` (rows with a `name` and `values`: formulas
  * by setting), `connectors` (`name`, `kind` axis or seat, `at` and `direction` in the part's frame), `footprint` (what it cuts
- * into its host) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `mode`). The part's
+ * into its host) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `mode`, `date`). A
+ * published template (R-LIB-009) also has `settings`: by the name of a setting, its `label` and the `smallest` and `largest`
+ * formulas that an inserted copy may give it; `exposed` then names exactly the open settings, none when it is empty. The part's
  * frame: the seat on z = 0, the axis along z, what goes into the host below it.
  */
 #pragma once
@@ -66,6 +68,12 @@ struct Cut {
     std::string fit = {}; ///< Empty: cut as drawn.
 };
 
+/** What a template says of one of its settings (R-LIB-009 C1): a label for people, and limits for an inserted copy (C3). */
+struct SettingInfo {
+    std::string label;             ///< Empty: people see its name.
+    std::string smallest, largest; ///< Formulas without names; empty for no limit.
+};
+
 /** Where a part comes from (M-LIB-1 F4). */
 enum class Origin { builtin, space, user, project }; ///< `project`: the copy that a project keeps (R-LIB-001 C6).
 
@@ -82,6 +90,9 @@ struct Part {
     std::vector<std::string> tags;
     bool bought = false;              ///< A part one buys: its details remind people to check the maker's datasheet.
     std::string mode;                 ///< How it is inserted unless people choose: `reference`, `part`, `footprint`; empty for none.
+    std::string date;                 ///< When its owner published this version, YYYY-MM-DD (R-LIB-009 C5); empty for none.
+    /** Of a template (R-LIB-009): labels and limits by setting. When there are any, `exposed` names exactly the open settings. */
+    std::map<std::string, SettingInfo, std::less<>> settings;
     json::Value parameters, features; ///< As in document.json: a list of settings, and the part with its steps.
     std::string file;                 ///< Its name without the folder; empty for the copy of a project.
     std::string text;                 ///< The file as it was read: what a project keeps (R-LIB-001 C6).

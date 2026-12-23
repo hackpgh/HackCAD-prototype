@@ -9,9 +9,13 @@
 #include "library_parts.h"
 #include "library_review.h"
 
+#include <hackcad/hc_api.h>
+
 #include <QHash>
 #include <QImage>
 #include <QJsonObject>
+#include <QList>
+#include <QPair>
 #include <QPointer>
 #include <QWidget>
 
@@ -45,8 +49,15 @@ public:
     bool isReading() const { return m_reading.isRunning() || m_changing.isRunning(); }
     /** Reads the library again. */
     void readLibrary();
-    /** Changes the space library beside the window (R-LIB-008), then reads the library again; a refusal is shown on the rail. */
+    /**
+     * Changes the space library beside the window (R-LIB-008, R-LIB-009, R-LIB-010), then reads the library again; a refusal is
+     * shown on the rail. A suggestion taken over is written as a project in the member's folder, which is then wanted open.
+     */
     void changeSpace(QJsonObject change);
+    /** The shelves listed, as ID and name, without "All shelves". */
+    QList<QPair<QString, QString>> shelves() const;
+    /** The shelf chosen; empty for none or "All shelves". */
+    QString shelf() const;
     /** The review of requests, while it is open (DLG-LIB-04); null otherwise. */
     LibraryReview *review() const { return m_review; }
     /** Whether a picture that the rail shows is still being drawn. */
@@ -61,6 +72,12 @@ signals:
     void insertWanted(const LibraryInsertion &insertion);
     /** The library was read. */
     void read();
+    /** A change of the space library was made, or refused with the reason; `answer` is `space_library_answer` in the schema. */
+    void spaceChanged(const QJsonObject &change, const QString &refusal, const QJsonObject &answer);
+    /** "Publish a part to this shelf" was clicked (DLG-LIB-01.I1). */
+    void publishWanted();
+    /** A project file to open: the changed copy of a suggestion that was taken over (DLG-LIB-04 E5). */
+    void projectWanted(const QString &path);
 
 private:
     /** A picture to draw: a part in a size. */
@@ -81,6 +98,20 @@ private:
     QString pictureKey(const QString &id, const QString &size, QSize pixels) const;
     QStringList shownShelves() const;
     QString shelfName(const QString &id) const;
+    /** What a change gave: the reason it was refused, or the answer. */
+    struct Changed {
+        QString refusal;
+        QJsonObject answer;
+    };
+    /** A change to make, with the part of the project that is the changed copy of a suggestion, taken to be built beside the window. */
+    struct Change {
+        QJsonObject change;
+        std::shared_ptr<hc_apart> copy;
+    };
+    static Changed make(Change change, const JobToken &token);
+    void start(QJsonObject change, std::shared_ptr<hc_apart> copy);
+    void changed(const QJsonObject &change, const Changed &result);
+    void suggest(const QString &id, const QString &text, const QString &copyPart);
     LibraryParts::Reading reading(bool trySpace) const;
 
     const Project &m_project;
@@ -100,5 +131,5 @@ private:
     QPointer<LibraryReview> m_review;
     LatestJob<Wanted, QImage> m_drawing;  // after what it shows
     LatestJob<LibraryParts::Reading, std::shared_ptr<const LibraryParts>> m_reading;
-    LatestJob<QJsonObject, QString> m_changing; ///< A change of the space library, and the reason when it was refused.
+    LatestJob<Change, Changed> m_changing; ///< A change of the space library, and what it gave.
 };
