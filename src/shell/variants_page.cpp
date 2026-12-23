@@ -32,9 +32,8 @@
 
 namespace {
 
-/** How many tick boxes E1 has in a line. */
-/** The size of a picture in a row, in units of the desktop: half of that which is drawn, which stays sharp on any screen. */
-const QSize THUMBNAIL(80, 55);
+/** The size of a picture in a row, in units of the desktop: that which is drawn. */
+const QSize THUMBNAIL(VariantPictures::WIDTH, VariantPictures::HEIGHT);
 
 QString text(const QJsonValue &value, const char *key) { return value.toObject()[QLatin1String(key)].toString(); }
 
@@ -52,6 +51,24 @@ QPixmap placeholder(QSize size, const QPalette &palette, qreal ratio) {
     painter.drawText(QRect(QPoint(), size), Qt::AlignCenter, QStringLiteral("…"));
     return picture;
 }
+
+/**
+ * The page in a frame that scrolls when the panel is too low for it (#330): wanting what the page wants, so that the panel is as high
+ * as the page when there is room, and giving up all the rest when there is not.
+ */
+class PageScroll : public QScrollArea {
+public:
+    using QScrollArea::QScrollArea;
+    QSize sizeHint() const override {
+        const auto inner = widget() ? widget()->sizeHint() : QSize();
+        return inner + QSize(2 * frameWidth(), 2 * frameWidth());
+    }
+    bool eventFilter(QObject *watched, QEvent *event) override {
+        if (watched == widget() && event->type() == QEvent::LayoutRequest)
+            updateGeometry(); // what the page wants changed: so does what the panel makes of it
+        return QScrollArea::eventFilter(watched, event);
+    }
+};
 
 } // namespace
 
@@ -92,7 +109,19 @@ VariantsPage::VariantsPage(Project &project, VariantPictures &pictures, QWidget 
     connect(m_table->verticalHeader(), &QHeaderView::sectionMoved, this,
             [this](int logical, int, int to) { QMetaObject::invokeMethod(this, [this, logical, to] { rowMoved(logical, to); }, Qt::QueuedConnection); });
 
-    auto *layout = new QVBoxLayout(this);
+    // What is in the page keeps the room that a row needs; where the panel has less, the page scrolls, instead of leaving the table
+    // with its scroll bars only.
+    auto *outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    auto *scroll = new PageScroll;
+    scroll->setObjectName(QStringLiteral("variantsScroll"));
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->viewport()->setAutoFillBackground(false);
+    auto *inner = new QWidget;
+    scroll->setWidget(inner);
+    outer->addWidget(scroll);
+    auto *layout = new QVBoxLayout(inner);
     layout->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*layout, 8);
     layout->addWidget(makeColumns());
@@ -283,6 +312,10 @@ void VariantsPage::fitSizes() {
     m_table->resizeRowsToContents();
     for (int i = 0; i < m_table->rowCount(); ++i)
         m_table->setRowHeight(i, std::max(m_table->rowHeight(i), m_table->iconSize().height() + scaled(8)));
+    // never less than the headings and one whole row; the page scrolls when the panel is lower than that (#330)
+    const int first = m_table->rowCount() > 0 ? m_table->rowHeight(0) : 0;
+    m_table->setMinimumHeight(m_table->horizontalHeader()->sizeHint().height() + first + 2 * m_table->frameWidth() +
+                              m_table->horizontalScrollBar()->sizeHint().height());
 }
 
 void VariantsPage::fillRow(int at, const Row &row) {

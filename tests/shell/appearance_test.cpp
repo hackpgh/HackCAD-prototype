@@ -76,6 +76,15 @@ const QWidget *scrollsIn(const QWidget &part) {
 
 QRect placeIn(const QWidget &part, const QWidget &window) { return {part.mapTo(&window, QPoint()), part.size()}; }
 
+/** Where a part can be seen: its place, less what the areas around it that scroll (one in another, as the table of the variants in its
+ *  page) do not show. */
+QRect seenIn(const QWidget &part, const QWidget &window) {
+    auto place = placeIn(part, window);
+    for (const auto *area = scrollsIn(part); area; area = scrollsIn(*area))
+        place &= placeIn(*static_cast<const QAbstractScrollArea *>(area)->viewport(), window);
+    return place;
+}
+
 /** Whether `upper` is in a side panel that is open over the view in a narrow window, and `lower` in what that panel covers there. */
 bool covers(const QWidget &upper, const QWidget &lower) {
     for (const QWidget *at = &upper; at->parentWidget(); at = at->parentWidget()) {
@@ -149,7 +158,7 @@ QStringList problemsOf(const QWidget &window, const QWidget *within = nullptr) {
             const auto *inA = scrollsIn(a), *inB = scrollsIn(b);
             // Of two that do not scroll together, only what their areas show can meet.
             const auto seen = [&](const QWidget &part, const QWidget *area) {
-                return area && inA != inB ? placeIn(part, window) & placeIn(*area, window) : placeIn(part, window);
+                return area && inA != inB ? seenIn(part, window) & seenIn(*area, window) : placeIn(part, window);
             };
             if (seen(a, inA).intersects(seen(b, inB)))
                 problems << nameOf(a) + u" is on top of "_s + nameOf(b);

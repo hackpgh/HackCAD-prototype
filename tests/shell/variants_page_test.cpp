@@ -1,5 +1,6 @@
 // The Variants tab of the Parameters panel (SCR-PARAM-03): R-PRM-014 TC-2, TC-4 and R-PRM-015 TC-1 to TC-4.
 #include "graphics.h"
+#include "interface_scale.h"
 #include "settings.h"
 #include "start_window.h"
 #include "tool_register.h"
@@ -21,6 +22,8 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QTabBar>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -210,6 +213,32 @@ private slots:
                 5000));
             QVERIFY2(clock.elapsed() <= 400, qPrintable(u"%1 ms"_s.arg(clock.elapsed())));
         }
+    }
+
+    // #330: on the smallest window at 200 % the table shows a row (not only its scroll bars), and the pictures in it are as large as drawn.
+    void aRowShowsOnTheSmallestWindow() {
+        Bins bins;
+        for (const int percent : {100, 200}) {
+            setInterfaceScale(percent);
+            bins.window->resize(1280, 800);
+            settleLayout();
+            auto &table = bins.table();
+            QVERIFY(table.isVisible());
+            const auto picture = scaled(QSize(VariantPictures::WIDTH, VariantPictures::HEIGHT));
+            QCOMPARE(table.iconSize(), picture);
+            const auto first = table.visualRect(table.model()->index(0, 0));
+            QVERIFY2(first.height() >= picture.height(), qPrintable(u"row of %1 px"_s.arg(first.height())));
+            QVERIFY2(table.viewport()->rect().contains(first),
+                     qPrintable(u"At %1 %: the row %2 is not in the viewport %3x%4"_s.arg(percent).arg(first.height()).arg(table.viewport()->width()).arg(table.viewport()->height())));
+            // where the panel is lower than the page, the page scrolls to it
+            const auto *scroll = bins.page().findChild<QScrollArea *>(u"variantsScroll"_s);
+            QVERIFY(scroll);
+            const auto *bar = scroll->verticalScrollBar();
+            QVERIFY2(bar->maximum() == 0 || bar->isVisible(), "the page cannot be scrolled");
+            if (percent == 200)
+                QVERIFY(bar->maximum() > 0);
+        }
+        setInterfaceScale(100);
     }
 
     // R-PRM-015 TC-3: Show all puts the bins side by side with their names, a tenth of the widest apart, while the model can be changed.
