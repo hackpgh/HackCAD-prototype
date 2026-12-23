@@ -211,7 +211,7 @@ TEST(print_pack, kept_and_out_of_date) {
     EXPECT_FALSE(*view(session, "print_plates").member("packed")->as<bool>());
 }
 
-// R-TYPE-010 TC-2 and SCR-PRINT-02 I5: a body moved on its plate keeps its place; it cannot leave the bed or lie on another.
+// R-TYPE-010 TC-2 and SCR-PRINT-01 I5: a body moved on its plate keeps its place; it cannot leave the bed or lie on another.
 TEST(print_pack, moved_on_a_plate) {
     core::Session session;
     boxes(session, {20, 30});
