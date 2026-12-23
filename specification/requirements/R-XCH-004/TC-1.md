@@ -4,7 +4,7 @@ title: Round trip
 verifies: [C1, C2, C5, C6]
 ---
 
-GoogleTest, core, reading with lib3mf.
+GoogleTest, core, reading the file back with HackCAD's own zip and XML reader.
 
 **Given** the bodies "Shell" (slot 1, silver #C0C0C0), "Wing" (slot 2, white #FFFFFF) and "Pin" (no slot).
 **When** they are exported and read back.

@@ -88,7 +88,7 @@ bodies' shapes, orientations, slots and quantities; `print_plates` reads it back
 matches. `move_on_plate {body, copy, x, y}` moves one copy (copies count from 1) and refuses a place off the bed or over another body.
 
 **PrintPrep** (`src/shell/print_prep.cpp`) puts the tab's bar where the toolbar is, as high as the toolbar so that no region moves (R-TYPE-004): Orient, Supports,
-Pack ▸ Auto, and Export 3MF.
+Pack ▸ Auto, and Export 3MF, which opens the export dialog with 3MF and the printed bodies ([Export](export.md#3mf-for-a-slicer), #52).
 A tool that cannot be used is grey with its reason in the tooltip ("Pick a printer first: …", "Select a body to print first").
 Without a printed body the bar says "Nothing to print yet" with a button back to Model (in the bar: a line above the view would
 move it, and one over the view would be an empty box where the renderer draws into the window). The properties have the supports line and
@@ -142,7 +142,6 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 ## Known limits
 
 - **Pack variants** (R-PRT-008 C9) is grey: it comes with the variant table's quantities (#54).
-- **Export 3MF** is grey (#52).
 - **The process** is only what R-TYPE-010 needs: the menu in the model tree, no process chip (#74).
 - **Checked by printing:** nothing yet. The finish words, the 45° limit and the tree suggestion are worth a print at the space.
 - The cards show the body from the front only; a body lying on a long side may be hard to read.
@@ -153,3 +152,4 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-23 | The page: the Print tab by process, orient, supports, packing (#50) |
+| 2 | 2026-12-23 | Export 3MF opens the export dialog (#52) |

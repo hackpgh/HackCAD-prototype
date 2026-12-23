@@ -89,8 +89,8 @@ Selecting a body in the list selects it in the model and the other way round.
 
 ## Known limits
 
-- **Export carries no colour.** STL has none; colour reaches a file with the 3MF export (#52), which can read the colours from
-  `slot_map`. R-PRT-004 V1 (slots reach the mesh handed to export) waits for it.
+- **Colour reaches a file only by 3MF** ([Export](export.md#3mf-for-a-slicer), #52); STL has none. Faces over slot 16 keep
+  their body's slot there.
 - **The densities** are R-PRT-005's starting values, not checked against data sheets.
 - **The Bodies list** ends each row with " · fits" or " · too big" from the bed check (#50); the quantity is set in the properties of
   the selected body, not in the list.
@@ -104,3 +104,4 @@ Selecting a body in the list selects it in the model and the other way round.
 |---|---|---|
 | 1 | 2026-12-23 | The page: filament slots of bodies and faces, the filament list with grams, the colours on the Print tab (#49) |
 | 2 | 2026-12-23 | The quantity is sent; fits and too big in the Bodies list (#50) |
+| 3 | 2026-12-23 | Colour reaches a file by 3MF (#52) |

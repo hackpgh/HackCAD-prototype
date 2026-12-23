@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (68)
+## Partly implemented (71)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -49,8 +49,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
-| R-PRT-004 | Filament slot per body and face | 0.2.0 | 0.2.0 | 2026-12-23 | #49 |
 | R-PRT-005 | Filament list with grams | 0.2.0 | 0.2.0 | 2026-12-23 | #49 |
+| R-PRT-008 | Plate packing by quantity | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
+| R-PRT-009 | The Print tab | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-SKT-013 | Offset, trim and extend | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
@@ -73,11 +74,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
+| R-XCH-004 | Write 3MF with colours and slots | 0.2.0 | 0.2.0 | 2026-12-23 | #52 |
+| R-XCH-005 | 3MF plates and opening the slicer | 0.2.0 | 0.2.0 | 2026-12-23 | #52 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (201)
+## Not started (194)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -241,17 +244,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-014 | A table of variants | — | 0.2.0 |  |  |
 | R-PRM-015 | See a variant, or all of them | — | 0.2.0 |  |  |
 | R-PRM-016 | Export every variant with names built from its values | — | 0.2.0 |  |  |
-| R-PRT-006 | Orientation candidates side by side | — | 0.2.0 |  |  |
-| R-PRT-007 | Support check | — | 0.2.0 |  |  |
-| R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
-| R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
 | R-SKT-040 | Add to this sketch, or show as reference: always asked | — | 0.2.0 |  |  |
 | R-SKT-041 | Reference overlays line up but never join in | — | 0.2.0 |  |  |
 | R-SKT-042 | Text in a sketch becomes outlines | — | 0.2.0 |  |  |
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
-| R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
@@ -279,11 +277,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-017 | Board feet and lumber order | — | 0.2.0 |  |  |
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
-| R-XCH-004 | Write 3MF with colours and slots | — | 0.2.0 |  |  |
-| R-XCH-005 | 3MF plates and opening the slicer | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (132)
+## Implemented (136)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -358,6 +354,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-001 | Printer profiles and the two that ship | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-002 | Printer clearances by name | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-003 | Bed check | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
+| R-PRT-004 | Filament slot per body and face | 0.2.0 | 0.2.0 | 2026-12-23 | #52 |
+| R-PRT-006 | Orientation candidates side by side | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
+| R-PRT-007 | Support check | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
@@ -403,6 +402,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-TYPE-010 | When the Print tab appears | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-TYPE-017 | Common tools in every project type | 0.19.12 | 0.19.12 | 2026-12-21 | #307 |
 | R-VIEW-003 | Highlight and select | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |

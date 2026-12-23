@@ -446,8 +446,8 @@ R-WOOD-019 | requirements | active | 0.2.0 r0 | REQ.WOOD | Printed plan set
 R-XCH-001 | requirements | active | 0.20.5 r1 | REQ.XCH | Write STL files
 R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are closed
 R-XCH-003 | requirements | active | 0.20.5 r1 | REQ.XCH | Export sheet: choose, name and save
-R-XCH-004 | requirements | active | 0.2.0 r0 | REQ.XCH | Write 3MF with colours and slots
-R-XCH-005 | requirements | active | 0.2.0 r0 | REQ.XCH | 3MF plates and opening the slicer
+R-XCH-004 | requirements | active | pending r1 | REQ.XCH | Write 3MF with colours and slots
+R-XCH-005 | requirements | active | pending r1 | REQ.XCH | 3MF plates and opening the slicer
 R-XCH-006 | requirements | active | 0.20.8 r2 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
 R-XCH-008 | requirements | active | 0.20.7 r1 | REQ.XCH | Meshes as references

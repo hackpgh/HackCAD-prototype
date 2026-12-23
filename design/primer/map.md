@@ -18,7 +18,7 @@ DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
 DLG-ELEC-06 | screens | active | 0.4.0 r1 | - | Mounting plate
 DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
-DLG-EXPORT-01 | screens | active | 0.16.12 r4 | - | Export sheet
+DLG-EXPORT-01 | screens | active | pending r6 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.16.12 r2 | - | Cutting file options
 DLG-EXPORT-03 | screens | active | 0.4.0 r1 | - | PDF options
 DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
@@ -245,7 +245,7 @@ UC-ELEC-09 | usecases | active | 0.16.7 r1 | - | Place a part from the case
 UC-ELEC-10 | usecases | active | 0.16.7 r1 | - | Build the board at the bench
 UC-EXPORT-01 | usecases | active | 0.1.0 r0 | - | Export bodies to STL
 UC-EXPORT-02 | usecases | active | 0.1.0 r0 | - | Export a face or sketch for the laser or CNC
-UC-EXPORT-03 | usecases | active | 0.1.0 r0 | - | Send a multicolour print to the slicer
+UC-EXPORT-03 | usecases | active | pending r1 | - | Send a multicolour print to the slicer
 UC-EXPORT-04 | usecases | active | 0.1.0 r0 | - | Print a plan at true scale
 UC-EXPORT-05 | usecases | active | 0.16.5 r1 | - | Bring in a part or a mesh
 UC-HELP-01 | usecases | active | 0.1.0 r0 | - | Make a part with guidance

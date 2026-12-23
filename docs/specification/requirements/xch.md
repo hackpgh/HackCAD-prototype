@@ -56,11 +56,11 @@ The sources name the presets but not their values; the values above are assumed.
 
 **Requires:** R-XCH-002
 
-**Requirement.** A 3MF file holds one object per body, in millimetres, with its name, filament slot and colour. A body without a slot uses slot 1. A face with its own colour, such as embossed letters, keeps it without becoming a separate object. The slots are written the way the chosen slicer (Bambu Studio or PrusaSlicer) reads them, because the two differ. Colours are also written in the standard form for other programs. The file records the project name and app version, but no path or member name.
+**Requirement.** A 3MF file holds one object per body, in millimetres, with its name, filament slot and colour. A body without a slot uses slot 1. A face with its own colour, such as embossed letters, keeps it without becoming a separate object. The slicers paint at most 16 slots, so a face in a higher slot keeps its body's slot, and the export says so. The slots are written the way the chosen slicer (Bambu Studio or PrusaSlicer) reads them, because the two differ. Colours are also written in the standard form for other programs. The file records the project name and app version, but no path or member name.
 
 **Rationale.** The slot for each body and face is what saves members from colouring the model again in the slicer (EX-3, P3-1).
 
-**Verification.** Reading back with lib3mf, and opening in both slicers.
+**Verification.** Reading the file back with HackCAD's own reader of the zip and its XML, as a slicer would, and opening it in both slicers. Outside the tests, `unzip -t` and `xmllint` find the archive and every XML part well formed.
 
 ---
 
@@ -68,7 +68,7 @@ The sources name the presets but not their values; the values above are assumed.
 
 **Requires:** R-XCH-004
 
-**Requirement.** If the project has plates, each body is written at its place and orientation on its plate. Without plates, bodies are placed side by side. Bambu Studio gets all plates in one file. PrusaSlicer works with one bed per file here, so it gets one file per plate, such as `flying-toaster-plate-2.3mf` (assumed, to be confirmed with the current PrusaSlicer). HackCAD looks for both programs, proposes the one that matches the chosen printer, and lets the member choose another. "Save and open" starts it with the finished files. If it is missing or does not start, the file is kept and the message says where.
+**Requirement.** If the project has plates, each body is written at its place and orientation on its plate. Without plates, bodies are placed side by side. Bambu Studio gets all plates in one file. PrusaSlicer works with one bed per file here, so it gets one file per plate, such as `flying-toaster-plate-2.3mf` (assumed, to be confirmed with the current PrusaSlicer). HackCAD looks for both programs where they are usually installed (the Applications folders on macOS, Program Files on Windows, the program path and Flatpak on Linux), proposes the one that matches the chosen printer, and lets the member choose another. When the model changed after the plates were packed, the plates no longer fit it, so the bodies are placed side by side and the export says the plates are out of date. "Save and open" starts it with the finished files. If it is missing or does not start, the file is kept and the message says where.
 
 **Rationale.** The plate layout made in HackCAD must not be lost on the way to the slicer (SRC-24#p24, step 23).
 
