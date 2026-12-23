@@ -853,7 +853,14 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 
 **Kind:** — · **Use cases:** [UC-LIB-02](#uc-lib-02) · **Status:** draft
 
-**Purpose.** The panel appears while a library part is being placed and again when an inserted part is selected. The mode chip keeps the choice visible in the tree.
+**Purpose.**
+
+The panel appears while a library part is being placed and again when an inserted part is selected. The mode chip keeps the choice visible in the tree.
+
+As built (#56), the panel is the details page of the Library rail (SCR-LIB-01 E4): the size list, the open settings with the
+locked ones under a padlock, Insert as with its line, and Insert. A part is not dragged into the view yet, and choosing an
+inserted part does not bring the panel back: its mode is changed on its row in the tree (E8). The mockup shows the panel as
+designed, beside the view, with what is still to come (E4 to E7, E9).
 
 **Mockup.**
 
@@ -942,12 +949,12 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 |---|---|---|
 | Size | list from the part's size table | the most used size in the space is preselected. |
 | Settings | the part's open settings | "Length = rail_len"; locked ones are shown with a lock. |
-| Insert as | Reference, Part, Footprint | one line explains the choice: "Footprint: cuts its holes into the part it sits on". |
+| Insert as | Reference, Part, Footprint, and Insert | one line explains the choice and says whether the part is in the parts list and in exports: "Footprint: cuts its holes into the part it sits on · in the parts list, not exported"; Insert puts the part at the origin as a part of its own, one step of undo. |
 | Snap marks | in the viewport | small frames on the part's connectors, and highlights on matching holes, axes and faces. |
 | Ghost cut | Footprint only | red-tinted ghost of the material that will be removed, follows the drag. |
 | Join proposal | chip beside the part after the drop | "Fixed: flange on this face, shaft in this hole · Enter · Tab for next". |
 | Holes in | list of hosts | Footprint only; the touched body is ticked. |
-| Mode chip | on the part's row in the tree | Footprint, Part or Reference; click to change it. |
+| Mode chip | on the part's row in the tree, after its name | "NEMA 17 stepper · Footprint"; Insert as in the row's menu changes it. |
 | Travel envelope | switch on machine references | shows the space in which the machine moves. |
 
 </div>
@@ -1106,11 +1113,11 @@ A wrong hole pattern is noticed only after cutting. Naming the source is cheaper
 
 ### UXR-LIB-002 The insert mode is always visible { #uxr-lib-002 }
 
-Members could not tell why a part was missing from the parts list. The chip answers that where they look first.
+Members could not tell why a part was missing from the parts list. The mode beside the name answers that where they look first.
 
 | | Statement |
 |---|---|
-| C1 | Every inserted part MUST show its mode (Footprint, Part or Reference) as a chip on its tree row. |
+| C1 | Every inserted part MUST show its mode (Footprint, Part or Reference) on its tree row, after its name. |
 | C2 | References MUST be drawn grey and see-through with a lock icon, in every workspace. |
 | C3 | The explanation of a mode MUST say whether the part appears in the parts list and in exports. |
 | V1 | The same part inserted in the three modes can be told apart in the tree and in a greyscale screenshot. |

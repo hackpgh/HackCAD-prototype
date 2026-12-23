@@ -163,7 +163,7 @@ SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
 SCR-LIB-01 | screens | active | 0.16.8 r2 | - | Library rail
-SCR-LIB-02 | screens | active | 0.16.7 r2 | - | Insert and join panel
+SCR-LIB-02 | screens | active | pending r3 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.4.0 r1 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
 SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
@@ -324,7 +324,7 @@ UXR-GEN-001 | requirements | active | 0.4.0 r1 | - | Every screen matches its mo
 UXR-HELP-001 | requirements | active | 0.1.0 r0 | - | What fades and what stays
 UXR-HELP-002 | requirements | active | 0.1.0 r0 | - | How messages are worded
 UXR-LIB-001 | requirements | active | 0.1.0 r0 | - | Sizes always name their source
-UXR-LIB-002 | requirements | active | 0.1.0 r0 | - | The insert mode is always visible
+UXR-LIB-002 | requirements | active | pending r1 | - | The insert mode is always visible
 UXR-MACH-001 | requirements | active | 0.1.0 r0 | - | Standards are shown by name
 UXR-MODEL-001 | requirements | active | 0.1.0 r0 | - | Every tool works the same way
 UXR-MODEL-002 | requirements | active | 0.1.0 r0 | - | Problems are shown where they are

@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (71)
+## Partly implemented (73)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -44,6 +44,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-008 | Show the history and roll it back | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-010 | Explain a failed step and offer fixes that work | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.10.38 | 0.10.38 | 2026-12-21 | #307 |
+| R-LIB-005 | Snap a dragged part into place and propose how it joins | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
+| R-LIB-006 | Cut a part's footprint into its host | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -80,7 +82,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (194)
+## Not started (188)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -201,9 +203,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
-| R-LIB-004 | Insert a part as Reference, Part or Footprint | — | 0.2.0 |  |  |
-| R-LIB-005 | Snap a dragged part into place and propose how it joins | — | 0.2.0 |  |  |
-| R-LIB-006 | Cut a part's footprint into its host | — | 0.2.0 |  |  |
 | R-LIB-007 | Keep built-in, space and own libraries side by side | — | 0.2.0 |  |  |
 | R-LIB-008 | Approve parts for the space library | — | 0.2.0 |  |  |
 | R-LIB-009 | Publish a part with open and locked settings | — | 0.2.0 |  |  |
@@ -241,9 +240,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
 | R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
-| R-PRM-014 | A table of variants | — | 0.2.0 |  |  |
-| R-PRM-015 | See a variant, or all of them | — | 0.2.0 |  |  |
-| R-PRM-016 | Export every variant with names built from its values | — | 0.2.0 |  |  |
 | R-SKT-040 | Add to this sketch, or show as reference: always asked | — | 0.2.0 |  |  |
 | R-SKT-041 | Reference overlays line up but never join in | — | 0.2.0 |  |  |
 | R-SKT-042 | Text in a sketch becomes outlines | — | 0.2.0 |  |  |
@@ -279,7 +275,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (136)
+## Implemented (140)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -343,6 +339,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-001 | Store library parts as data only | 0.20.18 | 0.20.18 | 2026-12-22 | #55 |
 | R-LIB-002 | Find parts in the Library rail | 0.20.18 | 0.20.18 | 2026-12-22 | #55 |
 | R-LIB-003 | Ship a starter set for 3D printing | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
+| R-LIB-004 | Insert a part as Reference, Part or Footprint | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
@@ -351,6 +348,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-011 | Copy a set of parameters between projects | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-012 | A condition switches a feature on and off | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
 | R-PRM-013 | The Condition row and the greyed step | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
+| R-PRM-014 | A table of variants | 0.2.0 | 0.2.0 | 2026-12-23 | #54 |
+| R-PRM-015 | See a variant, or all of them | 0.2.0 | 0.2.0 | 2026-12-23 | #54 |
+| R-PRM-016 | Export every variant with names built from its values | 0.2.0 | 0.2.0 | 2026-12-23 | #54 |
 | R-PRT-001 | Printer profiles and the two that ship | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-002 | Printer clearances by name | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-003 | Bed check | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |

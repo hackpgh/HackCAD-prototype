@@ -133,6 +133,7 @@ nav:
       - Colours and filaments: implementation/architecture/print-colours.md
       - Orient, supports and packing: implementation/architecture/print-preparation.md
       - Library parts and the Library rail: implementation/architecture/library.md
+      - Inserting library parts: implementation/architecture/inserting-parts.md
       - Export: implementation/architecture/export.md
       - Import and references: implementation/architecture/import.md
       - Edge profile: implementation/architecture/edge-profiles.md

@@ -76,7 +76,8 @@ name, then names beginning with the text, then the rest; in each, parts on the s
 - **No match** (S1): "No match for '…'", Show all shelves, Import STEP (the import dialog) and Reference box (disabled: "Comes in a
   later version"). **Empty shelf** (S2): "Nothing here yet" and Publish a part to this shelf (disabled).
 - **Details** (E4, E5): a second page of the rail. `LibraryDetails` shows the picture, the size list, the open settings of the chosen
-  size, Insert as (disabled until placing is built), "Dimensions from …" with the source as plain text, or "Source not stated"
+  size, the open settings of the chosen size and the locked ones with a padlock, Insert as with its line and Insert
+  ([Inserting library parts](inserting-parts.md)), "Dimensions from …" with the source as plain text, or "Source not stated"
   (UXR-LIB-001 C3), "Check against the maker's datasheet before you cut." and Back to the parts.
 
 The library is read off the window's thread when the rail is made and when the space folder changes; until then the rail says
@@ -87,7 +88,7 @@ The library is read off the window's thread when the rail is made and when the s
 `library::keep()` puts the part's file, as it was read, into the model as `library/<ID>.json`; a copy of another version replaces it,
 and a part used twice is kept once (R-LIB-001 C6). `library::kept()` reads the copies of an opened project; a damaged one is named. The
 project file keeps these entries as they are (`kept_part()`, `take_library()`, `put_library()` in `src/core/files.cpp`), so a
-project opens with its parts when the library folder is gone (A-LIB-1 K2). No command calls `keep()` yet: placing a part comes with #56.
+project opens with its parts when the library folder is gone (A-LIB-1 K2). `insert_part` calls it ([Inserting library parts](inserting-parts.md)).
 
 ## Signed library packages (R-APP-019)
 
@@ -115,7 +116,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `src/core/library/part.h`, `.cpp` | `read_part()`, `load_library()`, `builtin_library()`, `find_part()`, `find_size()`, `source_of()`, the limits |
 | `src/core/library/build.h`, `.cpp` | `build()`, `footprint()`, `values_of()`, `keep()`, `kept()` |
 | `src/core/library/search.h`, `.cpp` | `folded()`, `Search` |
-| `src/core/library/view.h`, `.cpp` | `to_json()` (`library` in hc_schema.json), `shown_size()`, `details_of()` (`library_details`) |
+| `src/core/library/view.h`, `.cpp` | `to_json()` (`library` in hc_schema.json, with each part's mode), `shown_size()`, `details_of()` (`library_details`: open and locked settings, the part's file) |
 | `src/core/library/package.h`, `.cpp` | `package_keys()`, `install_package()`, `recover_packages()`, `installed_version()` (R-APP-019) |
 | `src/core/hc_library.cpp` | `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details`, `hc_library_mesh` |
 | `src/shell/library_parts.h`, `.cpp` | `LibraryParts`: the library as the shell uses it, its search, settings and pictures |
@@ -141,7 +142,8 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
   reached only by its tests, and the app does not call `recover_packages()` at the start. The signature check on Windows and
   Linux is built and run only by CI.
 
-- **Placing a part** (SCR-LIB-01 I3, I4, A-LIB-1 P2) and the Insert as choice come with #56; dragging a card does nothing yet.
+- **Dragging a card** (SCR-LIB-01 I3) and double-clicking one (I4) do nothing yet: a part is placed with Insert on its details
+  ([Inserting library parts](inserting-parts.md)).
 - **Not built:** the owner line (E6), Measure from my plate (E7), the filter chips (E8), the offline space library (S4), waiting for
   approval (S5), publishing (A-LIB-1 P5) and stock items (P6).
 - **The card shows the middle size**, not the most used one: nothing counts uses yet.
@@ -155,3 +157,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 |---|---|---|
 | 1 | 2026-12-21 | The page: library parts, the starter set, search and the Library rail (#55) |
 | 2 | 2026-12-22 | Signed library packages: the format, the keys, the checks, all or nothing (#138) |
+| 3 | 2026-12-23 | The details insert the part; `keep()` is called by `insert_part` (#56) |

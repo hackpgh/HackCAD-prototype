@@ -1,0 +1,128 @@
+---
+title: Inserting library parts
+---
+
+# Inserting library parts
+
+How a part of the [library](library.md) comes into a project, as the code on `main` is built (#56): as a Reference, a Part or a
+Footprint (R-LIB-004), joined to the holes of a face (R-LIB-005) and cutting what it needs into its host (R-LIB-006). The screen is
+SCR-LIB-02, whose built part is the details page of the Library rail (SCR-LIB-01 E4); the rule UXR-LIB-002 keeps the mode in sight.
+The work is that of A-LIB-1, A-DOC-1 and A-EVAL-1.
+
+## From the rail to the model
+
+```mermaid
+flowchart TD
+  details["LibraryDetails<br/><small>size, settings, Insert as, Insert</small>"] -->|"insertWanted"| insert["LibraryInsert<br/><small>src/shell/library_insert.cpp</small>"]
+  insert -->|"insert_part: the part's file, as, size, settings"| command["library_commands::insert_part()<br/><small>one step of undo</small>"]
+  command -->|"library::keep()"| kept["Model.library<br/><small>the file, as it was read</small>"]
+  command --> step["feature library_part<br/><small>part, size, as, at, move, joint, set.&lt;setting&gt;</small>"]
+  command --> foot["feature footprint in each host<br/><small>as Footprint, when joined</small>"]
+  step --> eval["eval::model_library::library_part()"]
+  foot --> cut["eval::model_library::footprint()"]
+  tree["ModelTree: the row's mode, Insert as"] -->|"edit_part: as"| edit["library_commands::edit_part()"]
+```
+
+## The commands
+
+`insert_part` (`src/core/library/insert_commands.cpp`) reads the file it is given as a part of the project (`library::read_part`,
+so nothing in it is run), keeps it with `library::keep()` (R-LIB-001 C6) and adds one step `library_part`, all as one step of undo
+(R-LIB-004 C1). Where it goes: into the part of the body it is joined to, into the part `into` names, or else into a new part named
+after it, at the origin (what Insert in the rail does). Its mode is the one given, or `library::preset_mode()`: the one the part
+names, else Footprint when it has a footprint, else Part (C4). Its settings are formulas, so a parameter of the project can drive one
+(C5); a setting the part does not leave open (`library::is_locked()`) is refused with its name.
+
+`edit_part` changes the mode, the size, the settings, the place, the joint or the bodies its footprint cuts into. Every change that
+gives the part a footprint or takes it away adds or removes the steps `footprint` in the same step of undo (C3). `joint: null` makes
+the part free where it is.
+
+Deleting a `library_part` step deletes its footprints with it (`project_commands.cpp`).
+
+## What each mode reaches (R-LIB-004 C2)
+
+| Mode | Model | Parts list | Exports |
+|---|---|---|---|
+| Reference | a body drawn grey and see-through, with the padlock of a reference (as an import, [Import](import.md)) | no | no |
+| Part | a body of its own | yes | yes, unless the part is bought |
+| Footprint | a body, and the cut in its host | yes | no |
+
+A body is left out of exports and of print checks through `eval::model_imports::is_left_out()`, which now knows library parts as well
+as imported references; `exchange::left_out()` names them. The view `parts_list` counts the inserted parts in Part and Footprint mode
+by part and size; `inserted_parts` lists every inserted part with its mode, size, settings, place, joint and footprints.
+
+## Joints (R-LIB-005)
+
+The view `part_matches` (`src/core/library/matches.cpp`) takes the part, its size and a point on a flat face, and gives the joints
+it may make, best first: each round piece of the footprint in each round hole of the face near the point, turned by quarter turns
+about the face's normal; a joint counts the pieces that then sit in a hole of their size (C1, C2). The last proposal seats the part
+on the face where it was dropped, in no hole.
+
+A joint is kept by names (C6): the `body`, the flat `face` and the round `hole` by their persistent names, the part's `connector`
+and the piece `cut` whose axis is the hole's. The step works the place out again on every rebuild with `onto_face()`, so the part
+follows its hole when the host changes; `move` adds a typed offset to that place (C7, through the command).
+
+## Footprints (R-LIB-006)
+
+A part in Footprint mode that is joined gets one step `footprint` in each body it cuts into, named "Footprint · &lt;part&gt;" (C1);
+without `bodies`, that is the body it sits on only (C6). `eval::model_library::footprint()` makes each piece with
+`library::cuts_of()`, widened or narrowed by the gap of its fit for the host's printer or machine (`clearance`, `running`, `slip`,
+`press`: C4), and:
+
+- leaves out a round piece where the host has a hole already, at the same place and as large or larger (C2);
+- cuts the rest, so the cut moves and goes with the part (C3);
+- counts a piece that meets no material, says "2 holes miss the part." on the step, and keeps the part (C7).
+
+The T-track of the built-in library (`t-track`, R-LIB-006 C5) has the length `L` open and the rest locked; its footprint is a slot
+of the track's width and depth, with the slot's centre line as its connector, and the pilot holes of its screws.
+
+## In the window
+
+- **Insert as** (SCR-LIB-02 E3): a list in the rail's details, preset to the part's mode, with one line under it that says what
+  the mode does and whether the part is in the parts list and in exports (UXR-LIB-002 C3), and **Insert** (enabled when a project
+  is open).
+- **Settings** (E2): the open settings of the chosen size are fields; the others are shown with a padlock and "Locked: the part
+  keeps this setting as it is".
+- **The tree** (E8, S5, UXR-LIB-002 C1): an inserted part's row reads "Disc magnet · Part", with "· free" when it has no joint;
+  Insert as in its right-click menu changes the mode, one step of undo. A reference keeps the padlock and the tooltip of a
+  reference, and Move… opens the same dialog as an imported reference, which sends `edit_part` with `at`.
+
+## In the code
+
+| File | What it does |
+|---|---|
+| `src/core/library/insert_commands.h`, `.cpp` | The module `library`: `insert_part`, `edit_part`, the views `inserted_parts`, `parts_list`, `part_matches` |
+| `src/core/library/matches.cpp` | `read_part_matches()`: the joints, best first |
+| `src/core/library/build.h`, `.cpp` | `model_of()`, `cuts_of()`, `preset_mode()`, `is_locked()`, `keep()` |
+| `src/core/eval/model_library.h`, `.cpp` | The steps `library_part` and `footprint` |
+| `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: settings with padlocks, Insert as and its line, Insert |
+| `src/shell/library_insert.h`, `.cpp` | `LibraryInsert`: Insert and the tree's Insert as as commands, the modes shown in the tree |
+| `src/shell/model_tree.h`, `.cpp` | `showInserted()`, the Insert as menu |
+| `src/shell/imported_bodies.h`, `.cpp` | References inserted from the library, beside imported ones |
+
+## Tests
+
+| Test | What it holds |
+|---|---|
+| `tests/core/library/insert_test.cpp` | Each mode in the list and the files (R-LIB-004 TC-1), the mode changed and undone (TC-2), settings by a parameter and a locked one refused (TC-3), the ranking (R-LIB-005 TC-1), a joined part follows its hole (TC-3), holes not cut twice (R-LIB-006 TC-1), the T-track let in with the slip fit (TC-2), a magnet pocket with the press fit (TC-3) |
+| `tests/shell/library_insert_test.cpp` | The preset mode and its line, settings with padlocks, Insert as one step with the chosen settings, the tree's mode and its menu |
+| `tests/core/examples/library.h`, `tests/core/walks/library.h` | The commands there and back, and in the random walk |
+| `tests/naming/names_test.cpp`, `tests/naming/gaps.txt` | A library part and its footprint name every face (R-HIST-004 TC-5); both step types are listed as not yet in the naming corpus |
+| `tests/shell/screens/lib_rail.cpp` | SCR-LIB-02 for the screens check: the details of a socket head cap screw, preset to Footprint, with its line (E3) |
+
+## Known limits
+
+- **No dragging yet** (SCR-LIB-01 I3, I4, SCR-LIB-02 I1): Insert places the part at the origin as a part of its own. So the live
+  snap (R-LIB-005 C3), the proposal chip with Enter, Tab and Esc (C4, C5, SCR-LIB-02 E6, I2, A1), the snap marks (E4), the ghost
+  cut (E5) and the matched colours (S1, S2) are not built. The joints are there in the core (`part_matches`, `edit_part` with
+  `joint`), waiting for the drag.
+- **Holes in** (E7, R-LIB-006 C6): the bodies a footprint cuts into are chosen with `edit_part` `bodies` only; the panel has no list
+  of hosts yet.
+- **Typed X, Y and Z** (R-LIB-005 C7): only for a part inserted as Reference, through Move…; the arrow keys do not move a part.
+- **No travel envelope** (E9) and no "nothing to cut" warning on the panel (S3): a miss is said on the step.
+- **The first size shown** is the middle one, not the most used in the space (E1).
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-23 | The page: the commands, the modes, joints, footprints and the window (#56) |

@@ -155,4 +155,4 @@ On Apple silicon, 14 December 2026, optimised core:
 - **Numbers** are 64-bit floating point. An unknown whole number above 2^53 loses digits.
 - **A project open in two HackCADs** is not noticed; the last one to save wins.
 - **"Open last autosave"** (SCR-SHELL-01.S5) is not offered for a damaged file. After a crash the work is restored as before.
-- **Not there to test yet:** parameters, the shape cache and thumbnails. Library copies are tested with `library::keep` ([Library](library.md)), as no command inserts a part yet.
+- **Not there to test yet:** parameters, the shape cache and thumbnails. Library copies are tested with `library::keep` ([Library](library.md)) and `insert_part` ([Inserting library parts](inserting-parts.md)).

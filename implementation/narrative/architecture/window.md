@@ -42,7 +42,7 @@ flowchart TD
 | `workspace_frame.h` | `WorkspaceFrame`: the regions, and the shortcuts between them |
 | `workspace_tabs.h` | `WorkspaceTabs` and `WorkspaceSwitch`: the workspace tabs, their shortcuts Ctrl+1 to Ctrl+5, and the camera place each workspace keeps |
 | `top_row.h` | `TopRow`: the layout of the tabs, the type chip and the search field, which [always fits](#interface-scale) |
-| `type_chip.h`, `library_rail.h` | `TypeChip`: the project type button and its menu, with "Show all tools" and "Tool sets…". `LibraryRail`: the [Library rail](library.md) |
+| `type_chip.h`, `library_rail.h` | `TypeChip`: the project type button and its menu, with "Show all tools" and "Tool sets…". `LibraryRail`: the [Library rail](library.md); `LibraryInsert` (`library_insert.h`) turns its Insert and the tree's Insert as into commands ([Inserting library parts](inserting-parts.md)) |
 | `workspace_mode.h`, `workspace_mode.cpp` | `WorkspaceMode`, the [interface of a mode](#modes), and `WorkspaceModes`, the list that the frame and the window ask |
 | `workspace_modes.cpp` | `buildModes()`: the one place that lists the modes of the window, one line each |
 | `sketch_in_place.h`, `bodies_button.h` | The sketch that is selected and shown in the 3D view, and the switch for the bodies while a sketch is open: [3D view](viewport.md) |
