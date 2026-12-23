@@ -5,6 +5,7 @@
 #include "form_rows.h"
 #include "project.h"
 #include "screen_part.h"
+#include "slicers.h"
 #include "theme.h"
 
 #include <QButtonGroup>
@@ -20,12 +21,13 @@
 #include <QRadioButton>
 #include <QSignalBlocker>
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
 namespace {
 
-const QString STL = QStringLiteral("stl"), AP242 = QStringLiteral("ap242"), AP214 = QStringLiteral("ap214");
+const QString STL = QStringLiteral("stl"), THREE_MF = QStringLiteral("3mf"), AP242 = QStringLiteral("ap242"), AP214 = QStringLiteral("ap214");
 
 /** A row whose choices are one part with the name of its clause; gives the row of the choices. */
 QHBoxLayout *addChoices(QGridLayout &form, QLatin1StringView clause, const QString &word) {
@@ -53,9 +55,9 @@ ExportChoices::ExportChoices(QGridLayout &form, const Project &project, const st
 
     m_onePerBody = new QCheckBox(tr("One file per body"));
     nameScreenPart(*m_onePerBody, QLatin1StringView("DLG-EXPORT-01.E4"), tr("One file per body"));
-    m_onePerBody->setToolTip(tr("Off, all bodies go into one file, where they are in the project"));
     connect(m_onePerBody, &QCheckBox::toggled, this, [this](bool on) {
-        (isStep() ? m_eachStep : m_eachStl) = on;
+        if (!is3mf())
+            (isStep() ? m_eachStep : m_eachStl) = on;
         emit changed();
     });
     auto *one = newFormRow();
@@ -87,11 +89,10 @@ ChoiceButton *ExportChoices::addChoice(QHBoxLayout &row, const QString &text, co
 }
 
 void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
-    auto *stl = addChoice(row, tr("STL"), QStringLiteral("format-stl"));
-    stl->setToolTip(tr("Triangles, for a slicer"));
-    auto *later = addChoice(row, tr("3MF"), QStringLiteral("format-3mf"));
-    later->setEnabled(false);
-    later->setToolTip(tr("Comes in a later version"));
+    m_stl = addChoice(row, tr("STL"), QStringLiteral("format-stl"));
+    m_stl->setToolTip(tr("Triangles, for a slicer"));
+    m_3mf = addChoice(row, tr("3MF"), QStringLiteral("format-3mf"));
+    m_3mf->setToolTip(tr("Triangles with their plates, colours and filament slots, for the slicer that opens it"));
     m_step = addChoice(row, tr("STEP"), QStringLiteral("format-step"));
     m_step->setToolTip(tr("Exact surfaces, for another CAD program"));
     m_form = new QComboBox;
@@ -111,12 +112,12 @@ void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
         m_cutting << button;
     }
     row.addStretch();
-    (last == AP242 || last == AP214 ? m_step : stl)->setChecked(true);
+    (last == AP242 || last == AP214 ? m_step : last == THREE_MF ? m_3mf : m_stl)->setChecked(true);
     m_form->setCurrentIndex(last == AP214 ? 1 : 0);
     auto *one = new QButtonGroup(this);
-    for (auto *button : {stl, later, m_step})
+    for (auto *button : {m_stl, m_3mf, m_step})
         one->addButton(button);
-    for (auto *button : {stl, m_step})
+    for (auto *button : {m_stl, m_3mf, m_step})
         connect(button, &QAbstractButton::clicked, this, [this] {
             showFormat();
             emit changed();
@@ -157,9 +158,41 @@ void ExportChoices::addQualities(QHBoxLayout &row, const QString &last) {
 
 bool ExportChoices::isStep() const { return m_step->isChecked(); }
 
-QString ExportChoices::format() const { return isStep() ? m_form->currentData().toString() : STL; }
+bool ExportChoices::is3mf() const { return m_3mf->isChecked(); }
 
-QString ExportChoices::ending() const { return isStep() ? QStringLiteral("step") : STL; }
+void ExportChoices::choose(const QString &format) {
+    (format == THREE_MF ? m_3mf : format == STL ? m_stl : m_step)->setChecked(true);
+    showFormat();
+    emit changed();
+}
+
+QString ExportChoices::format() const { return isStep() ? m_form->currentData().toString() : is3mf() ? THREE_MF : STL; }
+
+QString ExportChoices::ending() const { return isStep() ? QStringLiteral("step") : is3mf() ? THREE_MF : STL; }
+
+void ExportChoices::addOpenWith(QGridLayout &form, const QString &proposed) {
+    m_proposed = proposed;
+    m_slicers = new QComboBox;
+    nameScreenPart(*m_slicers, QLatin1StringView("DLG-EXPORT-01.E8"), tr("Open with"));
+    for (const auto &slicer : slicers::known())
+        m_slicers->addItem(slicer.name, slicer.id);
+    m_slicers->addItem(tr("Don't open"), QString());
+    m_slicers->setCurrentIndex(std::max(0, m_slicers->findData(proposed)));
+    m_slicers->setToolTip(tr("The slicer that opens the files on Save and open; a 3MF file is written for it"));
+    connect(m_slicers, &QComboBox::currentIndexChanged, this, &ExportChoices::changed);
+    auto *row = newFormRow();
+    row->addWidget(m_slicers);
+    row->addStretch();
+    addFormRow(form, tr("Open with"), *m_slicers, row);
+}
+
+QString ExportChoices::slicer() const { return m_slicers ? m_slicers->currentData().toString() : QString(); }
+
+QString ExportChoices::fileSlicer() const {
+    if (const auto named = slicer(); !named.isEmpty())
+        return named;
+    return m_proposed.isEmpty() ? slicers::known().first().id : m_proposed;
+}
 
 QString ExportChoices::quality() const {
     for (const auto *button : m_qualities)
@@ -174,20 +207,23 @@ bool ExportChoices::inInches() const { return m_inches->isChecked(); }
 
 /** The choices that the format has, with what was chosen for it. */
 void ExportChoices::showFormat() {
-    const bool step = isStep();
+    const bool step = isStep(), plates = is3mf();
     const QSignalBlocker noFiles(m_onePerBody), noUnit(m_inches); // one change, and it is told once
     m_form->setVisible(step);
     for (auto *button : std::as_const(m_qualities)) {
         button->setEnabled(!step);
         button->setToolTip(step ? tr("A STEP file has the exact surfaces, not triangles") : QString());
     }
-    m_onePerBody->setChecked(step ? m_eachStep : m_eachStl);
-    (!step && m_stlInInches ? m_inches : m_millimetres)->setChecked(true);
+    m_onePerBody->setChecked(step ? m_eachStep : !plates && m_eachStl);
+    m_onePerBody->setEnabled(!plates);
+    m_onePerBody->setToolTip(plates ? tr("A 3MF file has every body once, on its plate; PrusaSlicer gets one file per plate")
+                                    : tr("Off, all bodies go into one file, where they are in the project"));
+    (!step && !plates && m_stlInInches ? m_inches : m_millimetres)->setChecked(true);
     for (auto *unit : {m_millimetres, m_inches})
-        unit->setEnabled(!step);
-    m_millimetres->setToolTip(step ? tr("A STEP file is always in millimetres, and says so") : QString());
-    m_inches->setToolTip(step ? tr("A STEP file is always in millimetres, and says so")
-                              : tr("An STL file does not say its unit: choose inches only for a program that reads it so"));
+        unit->setEnabled(!step && !plates);
+    const auto always = step ? tr("A STEP file is always in millimetres, and says so") : tr("A 3MF file is always in millimetres, and says so");
+    m_millimetres->setToolTip(step || plates ? always : QString());
+    m_inches->setToolTip(step || plates ? always : tr("An STL file does not say its unit: choose inches only for a program that reads it so"));
     showDistance();
 }
 

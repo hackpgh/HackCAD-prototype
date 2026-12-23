@@ -1,6 +1,6 @@
 /**
  * @file
- * The work of an export beside the window: the triangles of the bodies, and the files (R-XCH-001 to R-XCH-003, R-XCH-007).
+ * The work of an export beside the window: the triangles of the bodies, and the files (R-XCH-001 to R-XCH-005, R-XCH-007).
  */
 #pragma once
 
@@ -47,7 +47,8 @@ struct ExportOptions {
     enum class Existing { Ask, Replace, KeepBoth };
 
     QString project; ///< The names of the files begin with it.
-    QString format; ///< `stl`, or a STEP file as `ap242` or `ap214`.
+    QString format; ///< `stl`, `3mf`, or a STEP file as `ap242` or `ap214`.
+    QString slicer; ///< That a 3MF file is written for: `bambustudio` or `prusaslicer`.
     QString folder;
     bool onePerBody = true;
     bool inInches = false;
@@ -83,6 +84,8 @@ ExportReport makeExport(const std::shared_ptr<hc_export> &taken, const std::atom
 
 /** The files that would be written, on any thread and at once; nothing when the core refused the options, and then why. */
 std::optional<QList<ExportFile>> planExport(hc_export &made, const ExportOptions &options, QString *reason = nullptr);
+/** Likewise, with what the core says about the files: messages for sayMessage(), such as a body that is on no plate. */
+std::optional<QList<ExportFile>> planExport(hc_export &made, const ExportOptions &options, QString *reason, QList<QJsonObject> &notes);
 
 /** Writes the files, all of them or none, on any thread. */
 ExportEnd writeExport(hc_export &made, const ExportOptions &options, const ExportProgress &progress);

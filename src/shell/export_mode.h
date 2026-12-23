@@ -53,8 +53,12 @@ public:
     void setWork(ExportDialog::Work work) { m_work = std::move(work); }
     /** What the cutting dialog has others do, from now on; for tests. */
     void setCuttingWork(CuttingDialog::Work work) { m_cuttingWork = std::move(work); }
-    /** Opens the dialog, and does what the member asked for there. */
-    void open();
+    /**
+     * Opens the dialog, and does what the member asked for there.
+     * @param format chosen at first, such as `3mf` from the Print tab; empty for that of the last export
+     * @param bodies those to export, such as the printed ones; empty for the selected or the visible ones
+     */
+    void open(const QString &format = {}, const QStringList &bodies = {});
     /** Opens DLG-EXPORT-02 for `{"sketch":id}` or `{"body":id,"face":n}`; `format` is `dxf` or `svg` when one was chosen already. */
     void openCutting(const QByteArray &request, const QString &format = {});
     /** Shows where a body is open, and moves the view there. */

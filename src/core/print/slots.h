@@ -45,6 +45,8 @@ std::string about_grams(double grams);
  * quantity and the faces that have a slot of their own, found in the body as it is now; and the bodies that lost such a face.
  */
 json::Value read_slot_map(const Session &session, const json::Value &args);
+/** That of a model, as the export of 3MF reads it (R-XCH-004 C2, C3). */
+json::Value slot_map_of(const Model &model);
 
 /** The commands of the module `print`. */
 std::vector<Command> commands();

@@ -32,6 +32,7 @@ void PrinterProfiles::load() {
                         .z = volume[QLatin1String("z")].toDouble(),
                         .nozzle = one[QLatin1String("nozzle")].toDouble(),
                         .slotCount = one[QLatin1String("slots")].toInt(),
+                        .slicer = one[QLatin1String("slicer")].toString(),
                         .gaps = {},
                         .sources = {},
                         .source = one[QLatin1String("source")].toObject()};

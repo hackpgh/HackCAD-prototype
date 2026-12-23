@@ -209,6 +209,11 @@ public:
     /** Remembers them, for the projects that had cutting files last. */
     void setLastCutting(const QString &project, const QJsonObject &choices);
 
+    /** The program the member chose for a slicer, `bambustudio` or `prusaslicer` (R-XCH-005 C3); empty when none was chosen. */
+    QString slicerProgram(const QString &slicer) const { return m_slicers.value(slicer).toString(); }
+    /** Remembers it. */
+    void setSlicerProgram(const QString &slicer, const QString &program);
+
     /** The size of a panel that the member gave it, or the other number. */
     int panelSize(const QString &panel, int otherwise) const { return m_panels.value(panel, otherwise).toInt(); }
     /** Remembers the size of a panel. */
@@ -274,6 +279,7 @@ private:
     QRect m_place;
     bool m_maximized = false;
     QVariantMap m_panels;
+    QVariantMap m_slicers; ///< The programs chosen by hand, by slicer.
     QStringList m_exports; ///< The path of each project with its last export, as JSON; the last one first.
     QStringList m_cuttings; ///< Likewise with its last cutting file.
 };

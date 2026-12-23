@@ -4751,13 +4751,14 @@
       "properties": { "gaps": { "type": "array", "items": { "type": "integer", "minimum": 0 } } }
     },
     "export_options": {
-      "description": "What hc_plan_export() and hc_write_export() take. `format` is `stl` when not given, or a STEP file in the form `ap242` or `ap214` (R-XCH-007), which has exact shapes in millimetres whatever `units` and `encoding` say. The files are `<project>-<body>.stl`, or `<project>.stl` with all bodies in one, and `.step` for STEP; `names` are others instead, one for each file, with or without a character that a file name cannot hold but without the ending. `existing` is what happens to files with the same names.",
+      "description": "What hc_plan_export() and hc_write_export() take. `format` is `stl` when not given, a STEP file in the form `ap242` or `ap214` (R-XCH-007), which has exact shapes in millimetres whatever `units` and `encoding` say, or `3mf` (R-XCH-004, R-XCH-005): triangles in millimetres with their filament slots, placed as on the plates of the Print tab, in the form of `slicer` (PrusaSlicer when not given); `onePerBody`, `units` and `encoding` do not change it. The files are `<project>-<body>.stl`, or `<project>.stl` with all bodies in one, and `.step` for STEP; a 3MF file is `<project>.3mf`, or `<project>-plate-<n>.3mf` for each plate for PrusaSlicer. `names` are others instead, one for each file, with or without a character that a file name cannot hold but without the ending. `existing` is what happens to files with the same names.",
       "type": "object",
       "required": ["project", "folder", "onePerBody", "units", "encoding", "existing"],
       "additionalProperties": false,
       "properties": {
         "project": { "type": "string" },
-        "format": { "enum": ["stl", "ap242", "ap214"] },
+        "format": { "enum": ["stl", "ap242", "ap214", "3mf"] },
+        "slicer": { "enum": ["bambustudio", "prusaslicer"] },
         "folder": { "type": "string", "minLength": 1 },
         "onePerBody": { "type": "boolean" },
         "units": { "enum": ["mm", "in"] },
@@ -4777,7 +4778,7 @@
       }
     },
     "export_files": {
-      "description": "What hc_plan_export() and hc_write_export() give: each file with the bodies in it. One of triangles has their number and its size in bytes; a STEP file has the number of its faces, and how many threads are plain holes in it because they are only shown (R-XCH-007 C5). `exists` tells that the folder had one with this name. `message` is what to say once they are written (R-APP-027 C2).",
+      "description": "What hc_plan_export() and hc_write_export() give: each file with the bodies in it. One of triangles has their number and its size in bytes; a STEP file has the number of its faces, and how many threads are plain holes in it because they are only shown (R-XCH-007 C5). `exists` tells that the folder had one with this name. `message` is what to say once they are written (R-APP-027 C2); `notes` are messages to show before, such as a body of a 3MF file without a slot of its own (UC-EXPORT-03 X2).",
       "type": "object",
       "required": ["files", "message"],
       "additionalProperties": false,
@@ -4791,7 +4792,8 @@
             "properties": { "name": { "$ref": "#/$defs/name" }, "bodies": { "$ref": "#/$defs/ids" }, "triangles": { "type": "number" }, "size": { "type": "number" }, "faces": { "type": "number" }, "plainThreads": { "type": "number" }, "exists": { "type": "boolean" } }
           }
         },
-        "message": { "$ref": "#/$defs/message" }
+        "message": { "$ref": "#/$defs/message" },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/message" } }
       }
     },
     "query:matching_regions": {

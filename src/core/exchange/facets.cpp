@@ -64,7 +64,7 @@ class Welder {
 };
 
 /** Takes out pairs of triangles that lie on each other back to back: what welding leaves of a sliver of the body thinner than WELD. */
-void take_out_folds(std::vector<Corners> &triangles) {
+void take_out_folds(std::vector<Corners> &triangles, std::vector<std::uint32_t> &faces) {
     std::map<Corners, std::vector<std::size_t>> waiting; // by the corners, the smallest first
     std::vector<bool> gone(triangles.size());
     for (std::size_t t = 0; t < triangles.size(); ++t) {
@@ -80,9 +80,12 @@ void take_out_folds(std::vector<Corners> &triangles) {
     }
     std::size_t kept = 0;
     for (std::size_t t = 0; t < triangles.size(); ++t)
-        if (!gone[t])
+        if (!gone[t]) {
+            faces[kept] = faces[t];
             triangles[kept++] = triangles[t];
+        }
     triangles.resize(kept);
+    faces.resize(kept);
 }
 
 /** Which triangles run along a side this way. */
@@ -208,11 +211,13 @@ CheckedFacets check_facets(const kernel::Mesh &mesh) {
     CheckedFacets result;
     for (const auto &triangle : mesh.triangles) {
         const Corners corners{numbers[triangle.points[0]], numbers[triangle.points[1]], numbers[triangle.points[2]]};
-        if (corners[0] != corners[1] && corners[1] != corners[2] && corners[2] != corners[0])
+        if (corners[0] != corners[1] && corners[1] != corners[2] && corners[2] != corners[0]) {
             result.facets.triangles.push_back(corners);
+            result.facets.faces.push_back(triangle.face);
+        }
     }
     result.facets.points = std::move(welder.points);
-    take_out_folds(result.facets.triangles);
+    take_out_folds(result.facets.triangles, result.facets.faces);
     Flattener(result.facets).run();
     result.open = open_edges(result.facets);
     // One that could not be taken out is as bad as a hole: its sides are reported.

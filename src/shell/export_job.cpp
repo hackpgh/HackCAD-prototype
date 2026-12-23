@@ -35,6 +35,8 @@ QByteArray optionsText(const ExportOptions &options) {
     }
     if (!options.names.isEmpty())
         object[QStringLiteral("names")] = QJsonArray::fromStringList(options.names);
+    if (options.format == QLatin1String("3mf"))
+        object[QStringLiteral("slicer")] = options.slicer;
     return compact(object);
 }
 
@@ -100,12 +102,20 @@ ExportReport makeExport(const std::shared_ptr<hc_export> &taken, const std::atom
 }
 
 std::optional<QList<ExportFile>> planExport(hc_export &made, const ExportOptions &options, QString *reason) {
+    QList<QJsonObject> notes;
+    return planExport(made, options, reason, notes);
+}
+
+std::optional<QList<ExportFile>> planExport(hc_export &made, const ExportOptions &options, QString *reason, QList<QJsonObject> &notes) {
     const char *files = nullptr;
+    notes.clear();
     if (hc_plan_export(&made, optionsText(options).constData(), &files) != HC_OK) {
         if (reason)
             *reason = QString::fromUtf8(hc_last_error());
         return std::nullopt;
     }
+    for (const auto &note : QJsonDocument::fromJson(files).object()[QLatin1String("notes")].toArray())
+        notes << note.toObject();
     return filesOf(files);
 }
 

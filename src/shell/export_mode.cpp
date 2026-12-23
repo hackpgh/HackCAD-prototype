@@ -28,6 +28,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -60,7 +61,7 @@ ExportMode::ExportMode(const ModeHost &host)
     m_action->setShortcut(Qt::CTRL | Qt::Key_E); // Qt turns Ctrl into Cmd on macOS
     m_action->setMenuRole(QAction::NoRole);
     m_action->setEnabled(!m_project.isClosed());
-    connect(m_action, &QAction::triggered, this, &ExportMode::open);
+    connect(m_action, &QAction::triggered, this, [this] { open(); });
     const auto follow = [this] { m_action->setEnabled(!m_project.isClosed()); };
     connect(&m_project, &Project::opened, this, follow);
     connect(&m_project, &Project::changed, this, follow);
@@ -101,13 +102,14 @@ bool ExportMode::useEntry(const QString &id) {
 
 QList<ModeMenuItem> ExportMode::menuItems() const { return {{QStringLiteral("fileMenu"), m_action}}; }
 
-void ExportMode::open() {
+void ExportMode::open(const QString &format, const QStringList &bodies) {
     if (m_project.isClosed())
         return;
     hideOpenEdges();
-    QStringList selected;
+    QStringList selected = bodies;
     std::optional<render::Item> face;
-    for (const auto &item : m_selection.items())
+    const std::vector<render::Item> none;
+    for (const auto &item : bodies.isEmpty() ? m_selection.items() : none)
         if (item.kind == render::Kind::body)
             selected << QString::fromStdString(item.body);
         else if (item.kind == render::Kind::face && !face)
@@ -126,6 +128,8 @@ void ExportMode::open() {
     ExportDialog dialog(m_project, m_settings, choices, selected.isEmpty(), m_work, m_viewport.window());
     if (face)
         dialog.offerCutting();
+    if (!format.isEmpty())
+        dialog.chooseFormat(format);
     dialog.exec();
     if (face && !dialog.cuttingFormat().isEmpty())
         openCutting(QJsonDocument(QJsonObject{{QStringLiteral("body"), QString::fromStdString(face->body)}, {QStringLiteral("face"), double(face->number)}})

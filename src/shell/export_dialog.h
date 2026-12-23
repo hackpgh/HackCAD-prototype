@@ -1,6 +1,6 @@
 /**
  * @file
- * Export the bodies as files, DLG-EXPORT-01 (R-XCH-001 to R-XCH-003, R-XCH-007).
+ * Export the bodies as files, DLG-EXPORT-01 (R-XCH-001 to R-XCH-005, R-XCH-007).
  */
 #pragma once
 
@@ -10,6 +10,7 @@
 
 #include <QDialog>
 #include <QHash>
+#include <QJsonObject>
 #include <QList>
 #include <QSize>
 #include <QString>
@@ -39,7 +40,8 @@ class SteadyScrollArea;
 
 /**
  * Asks which bodies to export (E1), in which format (E2), how finely (E3), into one file or one each (E4), in which unit (E5) and where
- * (E7), and shows their triangles and how large the files get (E6). The triangles are made beside the window and kept while the dialog is
+ * (E7), and shows their triangles and how large the files get (E6); "Save and open" starts the slicer of E8 with the files once they are
+ * written (I5), and says where they are when it cannot (S6). The triangles are made beside the window and kept while the dialog is
  * open, so that a quality that was seen before is there at once; the files are written beside the window too, all of them or none.
  *
  * What only the member can settle stands above the buttons: a body that is not closed (S3), one that is larger than the printer's bed
@@ -60,6 +62,9 @@ public:
         std::function<ExportEnd(hc_export &, const ExportOptions &, const ExportProgress &)> write = writeExport;
         std::function<QString(QWidget &over, const QString &folder)> askFolder; ///< Empty is Cancel.
         std::function<void(const QString &folder)> showFolder;
+        std::function<QString(const Settings &, const QString &slicer)> findSlicer; ///< Its program; empty when it is not there.
+        std::function<bool(const QString &program, const QStringList &files)> openFiles; ///< False when it does not start.
+        std::function<QString(QWidget &over, const QString &slicer)> askProgram; ///< Empty is Cancel.
     };
     /** The folder dialog and the file manager of the system. */
     static Work systemWork();
@@ -77,6 +82,8 @@ public:
     const QString &splitBody() const { return m_splitBody; }
     /** Makes DXF and SVG ready, for a face that is selected. */
     void offerCutting();
+    /** Chooses a format, such as `3mf` from the Print tab. */
+    void chooseFormat(const QString &format);
     /** `dxf` or `svg` when the member chose one of them, which continue in DLG-EXPORT-02; else empty. */
     const QString &cuttingFormat() const { return m_cuttingFormat; }
 
@@ -136,6 +143,8 @@ private:
     void write(ExportOptions::Existing existing);
     void showProgress();
     void wrote(const Writing &writing, const ExportEnd &end);
+    void openSlicer();
+    void chooseProgram();
     void say(const QString &text);
 
     Project &m_project;
@@ -149,9 +158,13 @@ private:
     QString m_waitsFor;                     ///< Why the triangles cannot be made now; the end of a rebuild tries again.
     QList<ExportFile> m_files;              ///< Those that Export writes.
     QHash<QString, QString> m_names;        ///< The names that the member typed, by the bodies in the file.
+    QList<QJsonObject> m_fileNotes;         ///< What the core says about the files, such as a body on no plate.
     ExportEnd m_end;                        ///< Of the last export, until something else is chosen.
     QString m_endFolder;
     bool m_hasEnd = false;
+    bool m_opens = false;      ///< "Save and open" was clicked: the slicer starts once the files are written.
+    QString m_slicerMissing;   ///< The slicer that was not found or did not start, after the last export (S6).
+    bool m_slicerFailed = false; ///< It was found and did not start.
     QString m_said; ///< The count that was announced last.
     std::optional<ExportBody> m_openBody;
     QString m_splitBody;
@@ -168,7 +181,7 @@ private:
     QList<FileRow> m_rows;
     ExportPreview *m_preview;
     QVBoxLayout *m_notes;
-    QPushButton *m_cancel, *m_export;
+    QPushButton *m_cancel, *m_open, *m_export;
     QTimer m_look{this}; ///< Looks at the progress while files are written.
     std::shared_ptr<Progress> m_progress;
     LatestJob<Making, ExportReport> m_making;

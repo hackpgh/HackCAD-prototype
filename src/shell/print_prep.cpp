@@ -1,6 +1,7 @@
 #include "print_prep.h"
 
 #include "bed_line.h"
+#include "export_mode.h"
 #include "interface_scale.h"
 #include "orient_panel.h"
 #include "plate_strip.h"
@@ -173,6 +174,8 @@ PrintPrep::PrintPrep(const ModeHost &host)
     });
     if (auto *bed = host.modes.find<BedLine>())
         connect(bed, &BedLine::orientWanted, this, &PrintPrep::orient);
+    if (auto *exporting = host.modes.find<ExportMode>())
+        connect(m_exportButton, &QToolButton::clicked, this, [this, exporting] { exporting->open(u"3mf"_s, m_printed); });
 
     m_later.setSingleShot(true);
     connect(&m_later, &QTimer::timeout, this, &PrintPrep::refresh);
@@ -281,7 +284,7 @@ void PrintPrep::showPanel() {
           any ? tr("Select a body to print first") : tr("Mark a body as print first"));
     allow(*m_supportsButton, shown && any && m_printer, tr("Show where the bodies need supports"), any ? noPrinter : tr("Mark a body as print first"));
     allow(*m_packButton, shown && any && m_printer, tr("Lay the bodies out on plates"), any ? noPrinter : tr("Mark a body as print first"));
-    allow(*m_exportButton, false, {}, tr("Comes with 3MF export in a later version"));
+    allow(*m_exportButton, shown && any, tr("Export the printed bodies as 3MF, with their plates and colours"), tr("Mark a body as print first"));
     m_supportsLine->setText(m_supports->line());
     m_supportsLine->setVisible(m_supports->isOn() && !m_supports->line().isEmpty());
     m_treeLine->setText(m_supports->treeLine());

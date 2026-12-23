@@ -152,18 +152,18 @@ Outcome move_on_plate(const Model &before, const json::Value &args) {
     return Refusal{"There is no copy " + std::to_string(static_cast<int>(copy)) + " of " + id + " on the plates."};
 }
 
-/** The packing stored, with the names of the bodies and whether it is out of date. */
-json::Value read_plates(const Session &session, const json::Value & /*args*/) {
-    const auto model = session.document().snapshot();
-    const auto *stored = member_of(*model, "packing");
+} // namespace
+
+json::Value plates_of(const Model &model) {
+    const auto *stored = member_of(model, "packing");
     if (!stored || !stored->as<json::Object>())
         return {json::Object{{"packed", {false}}, {"outOfDate", {false}}, {"plates", {json::Array{}}}, {"leftOff", {json::Array{}}}}};
-    const auto bodies = printed_now(*model, {}, {}, false);
+    const auto bodies = printed_now(model, {}, {}, false);
     std::map<std::string, std::string> names;
     for (const auto &body : bodies ? *bodies : std::vector<PrintedBody>{})
         names.emplace(body.id, body.name);
     const auto *kept = stored->member("fingerprint");
-    const bool out_of_date = !bodies || !kept || !kept->as<std::string>() || *kept->as<std::string>() != fingerprint(*model, *bodies);
+    const bool out_of_date = !bodies || !kept || !kept->as<std::string>() || *kept->as<std::string>() != fingerprint(model, *bodies);
     const auto named = [&](const json::Value *list) {
         json::Array result;
         for (const auto &item : list && list->as<json::Array>() ? *list->as<json::Array>() : json::Array{}) {
@@ -188,6 +188,10 @@ json::Value read_plates(const Session &session, const json::Value & /*args*/) {
                          {"plates", {std::move(plates)}},
                          {"leftOff", {named(stored->member("leftOff"))}}}};
 }
+
+namespace {
+
+json::Value read_plates(const Session &session, const json::Value & /*args*/) { return plates_of(*session.document().snapshot()); }
 
 json::Value read_pack_now(const Session &session, const json::Value &args) { return read_pack(*session.document().snapshot(), args, {}); }
 

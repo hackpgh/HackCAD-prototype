@@ -11,6 +11,8 @@
 #include "core/exchange/shapes.h"
 #include "core/exchange/step_export.h"
 #include "core/exchange/stl.h"
+#include "core/exchange/three_mf_plan.h"
+#include "core/exchange/three_mf_write.h"
 #include "core/hc_support.h"
 #include "core/messages.h"
 #include "core/json.h"
@@ -19,6 +21,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <system_error>
@@ -38,6 +41,8 @@ struct hc_export {
     exchange::Quality quality;
     std::vector<exchange::Ready> ready; ///< Empty until hc_make_export().
     std::string report, files;          ///< The texts that were given last.
+    std::shared_ptr<const core::Model> model;     ///< As it was taken, for the slots and plates of a 3MF file.
+    std::optional<exchange::PrintMarks> marks;    ///< Read from it when a 3MF file is first planned.
 };
 
 namespace {
@@ -50,6 +55,7 @@ struct Planned {
     std::string name;                            ///< With its ending.
     std::vector<const exchange::Ready *> bodies; ///< What is in it.
     bool exists = false;                         ///< The folder has one with this name.
+    std::optional<exchange::ThreeMf> content = {}; ///< Of a 3MF file.
 
     std::vector<const exchange::Facets *> facets() const {
         std::vector<const exchange::Facets *> result;
@@ -75,6 +81,8 @@ struct Planned {
 struct Options {
     exchange::StlOptions stl;
     std::optional<kernel::StepForm> step; ///< Exact shapes in this form instead of triangles.
+    std::optional<exchange::Slicer> three_mf; ///< A 3MF file for this slicer instead of STL (R-XCH-004, R-XCH-005).
+    json::Array notes;                        ///< What to say about the files.
     std::filesystem::path folder;
     std::string existing;
     std::vector<Planned> files;
@@ -113,14 +121,36 @@ std::vector<const exchange::Ready *> with_shapes(const hc_export &taken) {
     return result;
 }
 
+/** The files of a 3MF export: one with every plate, or one for each (R-XCH-005 C2), whatever `onePerBody` says. */
+std::vector<std::string> plan_3mf(hc_export &taken, exchange::Slicer slicer, const std::string &project, Options &result) {
+    if (!taken.marks)
+        taken.marks = taken.model ? exchange::print_marks(*taken.model) : exchange::PrintMarks{};
+    auto plan = exchange::plan_3mf(*taken.marks, exchange::closed(taken.ready), slicer, project);
+    std::vector<std::string> names;
+    for (auto &file : plan.files) {
+        names.push_back(file.name);
+        result.files.push_back({.name = {}, .bodies = file.bodies, .exists = false, .content = std::move(file.content)});
+    }
+    result.notes = std::move(plan.notes);
+    return names;
+}
+
 /** Works out the files; the reason when the options do not fit. */
-std::optional<std::string> read_options(const hc_export &taken, const char *text, Options &result) {
+std::optional<std::string> read_options(hc_export &taken, const char *text, Options &result) {
     json::Value given;
     if (auto problem = read_object(text, "export_options", given))
         return problem;
     result.stl = {.ascii = text_of(given, "encoding") == "ascii", .inches = text_of(given, "units") == "in"};
-    if (const auto *format = given.member("format"); format && *format->as<std::string>() != "stl")
-        result.step = exchange::step_form(*format->as<std::string>());
+    const auto *format = given.member("format");
+    const std::string form = format ? *format->as<std::string>() : "stl";
+    if (form == "3mf") {
+        if (given.member("slicer"))
+            result.three_mf = exchange::slicer_named(text_of(given, "slicer"));
+        if (!result.three_mf) // the shell names the printer's slicer, or the one the member chose (DLG-EXPORT-01 E8)
+            return std::string("slicer: a 3MF file is written for bambustudio or prusaslicer.");
+    } else if (form != "stl") {
+        result.step = exchange::step_form(form);
+    }
     result.folder = disk::native(text_of(given, "folder"));
     result.existing = text_of(given, "existing");
     const auto wanted = result.step ? with_shapes(taken) : exchange::closed(taken.ready);
@@ -128,7 +158,9 @@ std::optional<std::string> read_options(const hc_export &taken, const char *text
     if (project.empty())
         project = "untitled";
     std::vector<std::string> names;
-    if (*given.member("onePerBody")->as<bool>())
+    if (result.three_mf)
+        names = plan_3mf(taken, *result.three_mf, project, result);
+    else if (*given.member("onePerBody")->as<bool>())
         for (const auto *body : wanted) {
             names.push_back(project + "-" + body->name);
             result.files.push_back({.name = {}, .bodies = {body}});
@@ -147,7 +179,7 @@ std::optional<std::string> read_options(const hc_export &taken, const char *text
     std::error_code ignored;
     const auto is_there = [&](const std::string &name) { return std::filesystem::exists(result.folder / disk::native(name), ignored); };
     const auto chosen =
-        exchange::file_names(names, result.step ? "step" : "stl", result.existing == "keep_both" ? std::function<bool(const std::string &)>(is_there) : nullptr);
+        exchange::file_names(names, result.three_mf ? "3mf" : result.step ? "step" : "stl", result.existing == "keep_both" ? std::function<bool(const std::string &)>(is_there) : nullptr);
     for (std::size_t i = 0; i < chosen.size(); ++i) {
         result.files[i].name = chosen[i];
         result.files[i].exists = is_there(chosen[i]);
@@ -174,14 +206,18 @@ json::Value to_json(const hc_export &taken, const Options &options) {
             number("plainThreads", exchange::plain_threads(sources));
         } else {
             number("triangles", file.triangles());
-            number("size",
-                   options.stl.ascii ? exchange::write_stl(file.facets(), options.stl).size() : exchange::binary_stl_size(file.triangles()));
+            number("size", file.content            ? exchange::write_3mf(*file.content).size()
+                           : options.stl.ascii     ? exchange::write_stl(file.facets(), options.stl).size()
+                                                   : exchange::binary_stl_size(file.triangles()));
         }
         files.push_back({std::move(about)});
     }
     // What the shell says once they are written, in the member's language (R-APP-027 C2).
     auto said = messages::make("bodies exported", {{"count", {static_cast<double>(exported)}}});
-    return {json::Object{{"files", {std::move(files)}}, {"message", std::move(said)}}};
+    json::Object result{{"files", {std::move(files)}}, {"message", std::move(said)}};
+    if (options.three_mf)
+        result.emplace("notes", json::Value{options.notes});
+    return {std::move(result)};
 }
 
 /** Works out the files and does something with them. */
@@ -223,9 +259,10 @@ hc_status hc_take_export(hc_context *context, const char *request, hc_export **t
         for (const auto &id : *given.member("bodies")->as<json::Array>())
             ids.push_back(*id.as<std::string>());
         std::vector<exchange::Source> sources;
+        auto model = context->session->document().snapshot();
         if (const auto shown = context->worker.shown())
-            sources = exchange::sources(*context->session->document().snapshot(), *shown, ids);
-        *taken = new hc_export{std::move(sources), *exchange::find_quality(text_of(given, "quality")), {}, {}, {}};
+            sources = exchange::sources(*model, *shown, ids);
+        *taken = new hc_export{std::move(sources), *exchange::find_quality(text_of(given, "quality")), {}, {}, {}, std::move(model), {}};
         return HC_OK;
     });
 }
@@ -278,6 +315,8 @@ hc_status hc_write_export(hc_export *taken, const char *options, hc_export_progr
         std::vector<exchange::OutFile> out;
         for (const auto &file : read.files) {
             std::function<std::string()> bytes = [facets = file.facets(), stl = read.stl] { return exchange::write_stl(facets, stl); };
+            if (file.content)
+                bytes = [content = &*file.content] { return exchange::write_3mf(*content); };
             if (read.step) { // all are made before the first is written, for one may not be made
                 const auto text = kernel::write_step(exchange::step_bodies(file.sources(*taken)), file.name.substr(0, file.name.rfind('.')),
                                                      *read.step, [&](double done) {

@@ -1,5 +1,6 @@
 // The STL export: triangles, files and the C interface (R-XCH-001, R-XCH-002, R-XCH-003).
 #include "core/exchange/files.h"
+#include "core/exchange/mesh_file.h"
 #include "core/exchange/names.h"
 #include "core/exchange/shapes.h"
 #include "core/exchange/stl.h"
@@ -23,6 +24,7 @@
 #include <string_view>
 #include <system_error>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -471,4 +473,24 @@ TEST_F(Exported, the_answer_has_a_message_and_no_sentence) {
     const auto *message = written.member("message");
     ASSERT_NE(message, nullptr);
     EXPECT_EQ(json::write(*message), R"({"id":"bodies exported","values":{"count":3}})");
+}
+
+// R-XCH-004 C1, R-XCH-005 C1: a 3MF file holds every body once, whatever `onePerBody` says, and says what it did of its own.
+TEST_F(Exported, a_3mf_file_for_a_slicer) {
+    take(R"(["extrude-1","extrude-2","extrude-3"])");
+    const auto planned = plan(options(R"("onePerBody":true,"existing":"ask","format":"3mf","slicer":"bambustudio")"));
+    EXPECT_EQ(names(planned), std::vector<std::string>{"box.3mf"});
+    EXPECT_TRUE(planned.member("notes")->as<json::Array>()->empty()) << "every body is printed from slot 1";
+    const auto written = write(options(R"("onePerBody":false,"existing":"ask","format":"3mf","slicer":"prusaslicer","names":["all"])"));
+    EXPECT_EQ(names(written), std::vector<std::string>{"all.3mf"});
+    const auto bytes = bytes_of(folder_.path("all.3mf"));
+    EXPECT_EQ(static_cast<double>(bytes.size()), *written.member("files")->as<json::Array>()->at(0).member("size")->as<double>());
+    const auto again = read_3mf(bytes);
+    ASSERT_TRUE(std::holds_alternative<MeshFile>(again));
+    EXPECT_EQ(std::get<MeshFile>(again).triangles.size(), 36u);
+    EXPECT_EQ(plan(options()).member("notes"), nullptr) << "an STL file has none";
+    const char *files = nullptr;
+    EXPECT_EQ(hc_plan_export(export_.get(), options(R"("onePerBody":false,"existing":"ask","format":"3mf")").c_str(), &files),
+              HC_BAD_ARGUMENT)
+        << "a 3MF file is written for one slicer";
 }

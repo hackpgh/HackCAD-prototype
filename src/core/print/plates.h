@@ -19,6 +19,9 @@ namespace core::print {
 /** Packs the printed bodies on plates of the chosen printer: `packing` as `set_plates` takes it, or a message. */
 json::Value read_pack(const Model &model, const json::Value &args, const std::function<bool()> &stop);
 
+/** The view `print_plates` of a model: the packing stored, with the names of the bodies and whether it is out of date (R-XCH-005 C1). */
+json::Value plates_of(const Model &model);
+
 /** `print_pack` and `print_plates`, read on the thread of the document. */
 std::vector<NamedView> plate_views();
 /** `print_pack`, read apart. */

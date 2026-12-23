@@ -16,6 +16,7 @@ namespace core::exchange {
 struct Facets {
     std::vector<std::array<float, 3>> points; ///< In mm, where the body is in the project.
     std::vector<std::array<std::uint32_t, 3>> triangles;
+    std::vector<std::uint32_t> faces; ///< Of each triangle, the number of the body's face that it is part of; 0 when that is not known.
 };
 
 /** A side of a triangle that has not exactly one other running the other way. */

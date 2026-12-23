@@ -1,4 +1,4 @@
-// The Export dialog and the open edges it shows: R-XCH-003 TC-1 to TC-3, R-XCH-002 TC-3.
+// The Export dialog and the open edges it shows: R-XCH-003 TC-1 to TC-3, R-XCH-002 TC-3; 3MF for a slicer: R-XCH-005 TC-2.
 #include "dialogs.h"
 #include "export_dialog.h"
 #include "export_mode.h"
@@ -7,6 +7,7 @@
 #include "model.h"
 #include "printer_profiles.h"
 #include "settings.h"
+#include "slicers.h"
 #include "start_window.h"
 #include "theme.h"
 #include "viewport.h"
@@ -33,6 +34,8 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cstddef>
+#include <functional>
 #include <memory>
 
 namespace {
@@ -73,7 +76,7 @@ struct Arcade {
         return QDir(folder.path()).filePath(name.isEmpty() ? u"models"_s : u"models/"_s + name);
     }
     QStringList files() const {
-        return QDir(path()).entryList({u"*.stl"_s, u"*.step"_s, u"*.part"_s, u"*.tmp"_s}, QDir::Files | QDir::Hidden, QDir::Name);
+        return QDir(path()).entryList({u"*.stl"_s, u"*.3mf"_s, u"*.step"_s, u"*.part"_s, u"*.tmp"_s}, QDir::Files | QDir::Hidden, QDir::Name);
     }
     ExportMode &mode() const { return *window->findChild<ExportMode *>(); }
     // Presses the shortcut, does this in the dialog and closes it when it is still there.
@@ -137,6 +140,8 @@ class ExportDialogTest : public QObject {
     void nothingToExport();
     void stepFiles();
     void threadsAndReferencesOfAStepFile();
+    void aSlicerOpensThe3mfFile();
+    void aProgramGetsTheFiles();
 };
 
 // R-XCH-003 TC-1: one file per body beside the project, with equal names numbered and "/" replaced.
@@ -227,10 +232,10 @@ void ExportDialogTest::previewFollowsTheChoices() {
     QVERIFY(at.withDialog([&](ExportDialog &dialog) {
         QVERIFY(triangles(dialog));
         QVERIFY(button(dialog, u"format-stl"_s).isChecked());
-        for (const auto &later : {u"format-3mf"_s, u"saveAndOpen"_s}) {
-            QVERIFY(!button(dialog, later).isEnabled());
-            QCOMPARE(button(dialog, later).toolTip(), u"Comes in a later version"_s);
-        }
+        QVERIFY(button(dialog, u"format-3mf"_s).isEnabled());
+        QCOMPARE(in<QComboBox>(dialog, u"DLG-EXPORT-01.E8"_s).currentText(), u"Don't open"_s); // no printer, so no slicer of it
+        QVERIFY(!button(dialog, u"saveAndOpen"_s).isEnabled());
+        QCOMPARE(button(dialog, u"saveAndOpen"_s).toolTip(), u"Choose a slicer under Open with first"_s);
         QVERIFY(button(dialog, u"quality-normal"_s).isChecked());
         QVERIFY(textOf(dialog, u"tolerance"_s).startsWith(QLocale().toString(0.1)));
         QCOMPARE(in<ExportPreview>(dialog, u"exportPicture"_s).bodyCount(), std::size_t(1));
@@ -497,6 +502,86 @@ void ExportDialogTest::threadsAndReferencesOfAStepFile() {
         QCOMPARE(textOf(dialog, u"plainThreads"_s), u"1 thread is a plain hole in the file"_s);
         QCOMPARE(textOf(dialog, u"exportCount"_s), u"7 faces · exact, in millimetres"_s);
     }));
+}
+
+// R-XCH-005 TC-2: a stand-in registered as Bambu Studio, and the Bambu P1S + AMS as the printer. Save and open proposes Bambu Studio
+// and gives the stand-in the path of a complete, readable 3MF file; once the stand-in is gone the file is saved all the same, and the
+// note names its folder and offers Choose the program….
+void ExportDialogTest::aSlicerOpensThe3mfFile() {
+    Arcade at({"Front", "Back"});
+    const PrinterProfiles profiles(at.settings);
+    const auto *printer = profiles.find(u"bambu-p1s-ams"_s);
+    QVERIFY(printer);
+    QVERIFY(
+        runCommand(at.project, "set_printer", QJsonDocument(QJsonObject{{u"printer"_s, printer->source}}).toJson(QJsonDocument::Compact)));
+    QVERIFY(runCommand(at.project, "set_slot", R"({"body":"extrude-2","slot":2})")); // UC-EXPORT-03 X2: Front is in no slot of its own
+    const auto standIn = QDir(at.folder.path()).filePath(u"stand-in-slicer"_s);
+    QVERIFY(putFile(standIn, "a slicer"));
+    at.settings.setSlicerProgram(u"bambustudio"_s, standIn);
+    QStringList opened;
+    QByteArray seen; // what the file held when the slicer got it
+    auto work = ExportDialog::systemWork();
+    work.findSlicer = slicers::chosen;
+    work.openFiles = [&](const QString &program, const QStringList &files) {
+        opened = files;
+        seen = contentsOf(files.value(0));
+        return program == standIn;
+    };
+    work.askProgram = [&](QWidget &, const QString &slicer) { return slicer == u"bambustudio"_s ? standIn : QString(); };
+    at.mode().setWork(work);
+    QVERIFY(at.withDialog([&](ExportDialog &dialog) {
+        QVERIFY(triangles(dialog));
+        QCOMPARE(in<QComboBox>(dialog, u"DLG-EXPORT-01.E8"_s).currentText(), u"Bambu Studio"_s);
+        press(dialog, u"format-3mf"_s);
+        QVERIFY(!button(dialog, u"DLG-EXPORT-01.E4"_s).isEnabled());
+        QCOMPARE(button(dialog, u"DLG-EXPORT-01.E4"_s).toolTip(),
+                 u"A 3MF file has every body once, on its plate; PrusaSlicer gets one file per plate"_s);
+        QVERIFY(!button(dialog, u"inches"_s).isEnabled() && button(dialog, u"millimetres"_s).isChecked());
+        QCOMPARE(namesIn(dialog), QStringList{u"pocket-arcade.3mf"_s});
+        QCOMPARE(textOf(dialog, u"fileNote-0"_s), u"Front has no slot of its own, so it is printed from slot 1."_s);
+        QVERIFY(textOf(dialog, u"fileNote-1"_s).isEmpty());
+        QVERIFY(button(dialog, u"saveAndOpen"_s).isEnabled());
+        press(dialog, u"saveAndOpen"_s);
+        QVERIFY(QTest::qWaitFor([&] { return !textOf(dialog, u"exportSaved"_s).isEmpty(); }, 15000));
+        const auto file = at.path(u"pocket-arcade.3mf"_s);
+        QCOMPARE(opened, QStringList{file});
+        QVERIFY(seen.startsWith("PK"));
+        QCOMPARE(seen, contentsOf(file));
+        QVERIFY(textOf(dialog, u"slicerMissing"_s).isEmpty());
+
+        QVERIFY(QFile::remove(standIn));
+        opened.clear();
+        const Answers yes({u"Replace"_s});
+        press(dialog, u"saveAndOpen"_s);
+        const auto missing = u"Bambu Studio wasn't found. The files are saved in %1"_s.arg(QDir::toNativeSeparators(at.path()));
+        QVERIFY(QTest::qWaitFor([&] { return textOf(dialog, u"slicerMissing"_s) == missing; }, 15000));
+        QVERIFY(opened.isEmpty());
+        QVERIFY(contentsOf(file).startsWith("PK"));
+        QCOMPARE(button(dialog, u"slicerMissingUse"_s).text(), u"Choose the program…"_s);
+        QVERIFY(putFile(standIn, "a slicer"));
+        press(dialog, u"slicerMissingUse"_s);
+        QCOMPARE(opened, QStringList{file});
+        QCOMPARE(at.settings.slicerProgram(u"bambustudio"_s), standIn);
+        QVERIFY(textOf(dialog, u"slicerMissing"_s).isEmpty());
+    }));
+}
+
+// R-XCH-005 C4: the program of a slicer is started with the files and not waited for.
+void ExportDialogTest::aProgramGetsTheFiles() {
+#if defined(Q_OS_WIN)
+    QSKIP("the stand-in is a shell script");
+#else
+    const QTemporaryDir folder;
+    const auto record = QDir(folder.path()).filePath(u"got.txt"_s);
+    const auto standIn = QDir(folder.path()).filePath(u"slicer.sh"_s);
+    QVERIFY(putFile(standIn, "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$0.txt\"\nmv \"$0.txt\" '" + record.toUtf8() + "'\n"));
+    QVERIFY(QFile::setPermissions(standIn, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+    const QStringList files{QDir(folder.path()).filePath(u"a plate.3mf"_s), QDir(folder.path()).filePath(u"b.3mf"_s)};
+    QVERIFY(slicers::open(standIn, files));
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(record), 10000);
+    QCOMPARE(QString::fromUtf8(contentsOf(record)), files.join(u'\n') + u'\n');
+    QVERIFY(!slicers::open(QDir(folder.path()).filePath(u"nothing"_s), files));
+#endif
 }
 
 QTEST_MAIN(ExportDialogTest)

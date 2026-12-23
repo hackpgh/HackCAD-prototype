@@ -1160,6 +1160,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Triangles with their plates, colours and filament slots, for the slicer that opens it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Off, all bodies go into one file, where they are in the project</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1185,10 +1189,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>3MF</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Comes in a later version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1244,11 +1244,31 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Open with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Don&apos;t open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The slicer that opens the files on Save and open; a 3MF file is written for it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A STEP file has the exact surfaces, not triangles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A 3MF file has every body once, on its plate; PrusaSlicer gets one file per plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A STEP file is always in millimetres, and says so</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A 3MF file is always in millimetres, and says so</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1275,10 +1295,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
 <context>
     <name>ExportDialog</name>
     <message>
-        <source>Comes in a later version</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>%1 mm long; the %2 bed is %3 mm</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1303,6 +1319,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Where is %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Export</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1312,10 +1332,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Change</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Open with</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1435,6 +1451,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 didn&apos;t start. The files are saved in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 wasn&apos;t found. The files are saved in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the program…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 is left out: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1468,6 +1496,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Reference parts are left out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a slicer under Open with first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves the files, then opens them in %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4923,7 +4959,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Comes with 3MF export in a later version</source>
+        <source>Export the printed bodies as 3MF, with their plates and colours</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9893,6 +9929,17 @@ Click for perspective%1</source>
     </message>
     <message>
         <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>slicers</name>
+    <message>
+        <source>Bambu Studio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PrusaSlicer</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

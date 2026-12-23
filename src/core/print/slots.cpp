@@ -141,27 +141,28 @@ std::string about_grams(double grams) {
     return "about " + std::to_string(static_cast<long long>(std::llround(grams))) + " g";
 }
 
-json::Value read_slot_map(const Session &session, const json::Value & /*args*/) {
-    const auto model = session.document().snapshot();
-    const auto filaments = filaments_of(*model);
+json::Value read_slot_map(const Session &session, const json::Value & /*args*/) { return slot_map_of(*session.document().snapshot()); }
+
+json::Value slot_map_of(const Model &model) {
+    const auto filaments = filaments_of(model);
     const auto filament = [&](int slot) {
         const auto found = filaments.find(slot);
         return found == filaments.end() ? Filament{} : found->second;
     };
-    const int on_printer = printer_slots(*model);
-    const auto bodies_list = list_of(*model, "bodies");
-    const auto named = attach::bodies_of(*model);
+    const int on_printer = printer_slots(model);
+    const auto bodies_list = list_of(model, "bodies");
+    const auto named = attach::bodies_of(model);
     std::map<int, double> total;
     std::set<int> used;
     json::Array bodies, notes;
-    for (const auto &body : printed_bodies(*model)) { // a reference is not printed, nor a body made otherwise (R-TYPE-010)
+    for (const auto &body : printed_bodies(model)) { // a reference is not printed, nor a body made otherwise (R-TYPE-010)
         const auto entry = entry_of(bodies_list, "body", json::Value{body.id});
         const int slot = number_in(entry, "slot", 1), quantity = number_in(entry, "quantity", 1);
         const auto held = filament(slot);
-        const double one = grams_of(*model, body.id, density_of(held.material));
+        const double one = grams_of(model, body.id, density_of(held.material));
         total[slot] += one * quantity; // faces in other slots count in the body's (R-PRT-005 C4)
         used.insert(slot);
-        const auto name = body_name(*model, body.id, body.name, body.part);
+        const auto name = body_name(model, body.id, body.name, body.part);
         const auto with_name = named(body.id);
         auto faces = faces_now(entry, with_name.get(), filaments);
         used.insert(faces.slots.begin(), faces.slots.end());
@@ -197,8 +198,8 @@ json::Value read_slot_map(const Session &session, const json::Value & /*args*/) 
                         {"bodies", {std::move(bodies)}},
                         {"notes", {std::move(notes)}},
                         {"oneColour", {on_printer == 1 && used.size() > 1}}};
-    if (model->printer)
-        result.emplace("printer", json::Value{json::Object{{"id", {model->printer->id}}, {"name", {model->printer->name}}}});
+    if (model.printer)
+        result.emplace("printer", json::Value{json::Object{{"id", {model.printer->id}}, {"name", {model.printer->name}}}});
     return {std::move(result)};
 }
 

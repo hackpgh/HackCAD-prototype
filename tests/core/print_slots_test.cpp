@@ -7,8 +7,6 @@
 #include "core/printers.h"
 #include "core/schema.h"
 #include "core/session.h"
-#include "core/sketch/regions.h"
-#include "core/sketch/sketch.h"
 
 #include <cmath>
 #include <cstdint>
@@ -20,11 +18,14 @@
 #include <gtest/gtest.h>
 
 #include "commands.h"
-#include "sketch_fixtures.h"
+#include "slot_work.h"
 
 namespace {
 
-const std::string TOP = "extrude-1/region(line-1,line-2,line-3,line-4)/end";
+using slot_work::choose;
+using slot_work::raise_block;
+using slot_work::run;
+using slot_work::slot;
 
 json::Value slot_map(const core::Session &session) {
     const json::Value args{json::Object{}};
@@ -34,23 +35,10 @@ json::Value slot_map(const core::Session &session) {
     return result;
 }
 
-void run(core::Session &session, const std::string &command) {
-    ASSERT_TRUE(std::holds_alternative<std::uint64_t>(session.execute(command))) << command;
-}
-
 std::string refused(core::Session &session, const std::string &command) {
     const auto done = session.execute(command);
     const auto *refusal = std::get_if<core::Refusal>(&done);
     return refusal ? refusal->reason : "ok";
-}
-
-std::string choose(const std::string &printer) {
-    const auto &found = *core::find_printer(core::builtin_printers(), printer);
-    return commands::make("set_printer", json::write(json::Value{json::Object{{"printer", core::source_json(found)}}}));
-}
-
-std::string slot(const std::string &body, int number) {
-    return commands::make("set_slot", R"({"body":")" + body + R"(","slot":)" + std::to_string(number) + "}");
 }
 
 const json::Value *body_of(const json::Value &map, const std::string &id) {
@@ -100,18 +88,6 @@ std::uint32_t face_with_area(const core::Session &session, const std::string &bo
             found = face;
         }
     return found;
-}
-
-// A 10 x 5 block 0.6 mm high, joined to the top of the box `extrude-1`.
-void raise_block(core::Session &session) {
-    const json::Value drawn{sketch::to_json(fixtures::rectangle(5, 5, 10, 5))};
-    run(session, commands::make("add_sketch", R"({"part":"part-1","entities":)" + json::write(*drawn.member("entities")) +
-                                                  R"(,"constraints":)" + json::write(*drawn.member("constraints")) +
-                                                  R"(,"attachment":{"face":{"feature":"extrude-1","path":")" + TOP + R"("}}})"));
-    const auto found = sketch::regions(fixtures::rectangle(5, 5, 10, 5)).list;
-    ASSERT_EQ(found.size(), 1u);
-    run(session, commands::make("add_extrude", R"({"part":"part-1","sketch":"sketch-1","regions":[")" + found.front().name +
-                                                   R"("],"distance":0.6,"operation":"join"})"));
 }
 
 core::Session reopened(const core::Session &session) {

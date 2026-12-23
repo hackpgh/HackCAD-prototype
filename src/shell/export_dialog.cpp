@@ -6,12 +6,14 @@
 #include "form_rows.h"
 #include "interface_scale.h"
 #include "scroll_dialog.h"
+#include "printer_dialog.h"
 #include "printer_profiles.h"
 #include "project.h"
 #include "project_files.h"
 #include "project_name.h"
 #include "screen_part.h"
 #include "short_label.h"
+#include "slicers.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
 #include "translations.h"
@@ -19,7 +21,6 @@
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
 #include <QCheckBox>
-#include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
@@ -36,6 +37,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSet>
+#include <QStandardPaths>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -51,8 +53,6 @@ namespace {
 constexpr int LOOK_EVERY = 50;  ///< Milliseconds between two looks at the progress.
 constexpr int WHOLE_FILE = 100; ///< The progress of a file that is written.
 constexpr qsizetype NOTES = 4;  ///< So many bodies have a line of their own for one reason.
-
-QString laterText() { return ExportDialog::tr("Comes in a later version"); }
 
 /** "262 mm long; the Prusa MK4 bed is 250 mm", for a side of a body that is larger than the build volume. */
 QString overText(const QJsonObject &body, const QJsonObject &over, const QString &printer) {
@@ -91,6 +91,12 @@ ExportDialog::Work ExportDialog::systemWork() {
     Work work;
     work.askFolder = [](QWidget &over, const QString &folder) { return QFileDialog::getExistingDirectory(&over, tr("Save to"), folder); };
     work.showFolder = [](const QString &folder) { QDesktopServices::openUrl(QUrl::fromLocalFile(folder)); };
+    work.findSlicer = slicers::find;
+    work.openFiles = slicers::open;
+    work.askProgram = [](QWidget &over, const QString &slicer) {
+        return QFileDialog::getOpenFileName(&over, tr("Where is %1?").arg(slicers::nameOf(slicer)),
+                                            QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation).value(0));
+    };
     return work;
 }
 
@@ -171,6 +177,8 @@ ExportDialog::ExportDialog(Project &project, Settings &settings, const QList<Cho
 
 void ExportDialog::offerCutting() { m_wanted->offerCutting(); }
 
+void ExportDialog::chooseFormat(const QString &format) { m_wanted->choose(format); }
+
 QSize ExportDialog::wantedSize() const {
     return scroll_dialog::wantedSize(*this, *m_content, *m_scroll, *m_export, 812, 560); // more bodies than 560 scroll
 }
@@ -221,14 +229,9 @@ QWidget *ExportDialog::makeForm() {
     placeRow->addWidget(place);
     addFormRow(*form, tr("Save to"), *place, placeRow, m_folder);
 
-    auto *slicers = new QComboBox;
-    nameScreenPart(*slicers, QLatin1StringView("DLG-EXPORT-01.E8"), tr("Open with"));
-    slicers->addItem(laterText());
-    slicers->setEnabled(false);
-    auto *slicerRow = newFormRow();
-    slicerRow->addWidget(slicers);
-    slicerRow->addStretch();
-    addFormRow(*form, tr("Open with"), *slicers, slicerRow);
+    const PrinterProfiles profiles(m_settings); // E8 proposes the slicer of the printer's profile (R-XCH-005 C4)
+    const auto *printer = profiles.find(PrinterDialog::printerOf(m_project));
+    m_wanted->addOpenWith(*form, printer ? printer->slicer : QString());
     form->setRowStretch(form->rowCount(), 1);
     return parts;
 }
@@ -294,16 +297,21 @@ QHBoxLayout *ExportDialog::makeButtons() {
     nameScreenPart(*actions, QLatin1StringView("DLG-EXPORT-01.E9"), tr("Export"));
     auto *both = newFormRow();
     actions->setLayout(both);
-    auto *open = new QPushButton(tr("Save and open"));
-    open->setObjectName(QStringLiteral("saveAndOpen"));
-    open->setAutoDefault(false);
-    open->setEnabled(false);
-    open->setToolTip(laterText());
+    m_open = new QPushButton(tr("Save and open"));
+    m_open->setObjectName(QStringLiteral("saveAndOpen"));
+    m_open->setAutoDefault(false);
+    connect(m_open, &QPushButton::clicked, this, [this] {
+        m_opens = true;
+        exportFiles();
+    });
     m_export = new QPushButton(tr("Export"));
     m_export->setObjectName(QStringLiteral("exportFiles"));
     m_export->setDefault(true);
-    connect(m_export, &QPushButton::clicked, this, &ExportDialog::exportFiles);
-    both->addWidget(open);
+    connect(m_export, &QPushButton::clicked, this, [this] {
+        m_opens = false;
+        exportFiles();
+    });
+    both->addWidget(m_open);
     both->addWidget(m_export);
     auto *buttons = newFormRow();
     buttons->addStretch();
@@ -323,6 +331,7 @@ QStringList ExportDialog::chosenBodies() const {
 ExportOptions ExportDialog::options() const {
     ExportOptions options{.project = nameOr(m_project.name()),
                           .format = m_wanted->format(),
+                          .slicer = m_wanted->fileSlicer(),
                           .folder = QDir::fromNativeSeparators(m_folder->text().trimmed()),
                           .onePerBody = m_wanted->onePerBody(),
                           .inInches = m_wanted->inInches(),
@@ -393,13 +402,14 @@ void ExportDialog::showReport() {
 /** Works out the files, shows their names (E7) and what they come to. */
 void ExportDialog::showFiles() {
     m_files.clear();
+    m_fileNotes.clear();
     const auto made = m_reports.value(m_shown).made;
     QString refused;
     if (made) {
         auto wanted = options();
         if (!QDir::isAbsolutePath(wanted.folder))
             wanted.folder = QDir::rootPath(); // nothing is written there: Export waits for a folder
-        m_files = planExport(*made, wanted, &refused).value_or(QList<ExportFile>());
+        m_files = planExport(*made, wanted, &refused, m_fileNotes).value_or(QList<ExportFile>());
         bool typed = false;
         for (const auto &file : std::as_const(m_files)) {
             const auto name = m_names.value(file.bodies.join(QLatin1Char('/')));
@@ -407,7 +417,7 @@ void ExportDialog::showFiles() {
             wanted.names << (name.isEmpty() ? QFileInfo(file.name).completeBaseName() : name);
         }
         if (typed)
-            m_files = planExport(*made, wanted, &refused).value_or(QList<ExportFile>());
+            m_files = planExport(*made, wanted, &refused, m_fileNotes).value_or(QList<ExportFile>());
     }
     showRows(m_files);
     if (!m_shown.isEmpty()) {
@@ -533,6 +543,12 @@ void ExportDialog::showNotes() {
                                                     : tr("%1 files saved").arg(m_end.files.size()),
                             rightColour(palette()), tr("Show in folder")),
                     &QPushButton::clicked, this, [this] { m_work.showFolder(m_endFolder); });
+        if (!m_end.files.isEmpty() && !m_slicerMissing.isEmpty()) // S6: the files are kept either way
+            connect(addNote(QStringLiteral("slicerMissing"),
+                            (m_slicerFailed ? tr("%1 didn't start. The files are saved in %2") : tr("%1 wasn't found. The files are saved in %2"))
+                                .arg(slicers::nameOf(m_slicerMissing), folder),
+                            wrong, tr("Choose the program…")),
+                    &QPushButton::clicked, this, &ExportDialog::chooseProgram);
     }
     showButtons();
     makeRoomToHit(*this);
@@ -581,8 +597,10 @@ void ExportDialog::showBodyNotes(const ExportReport &report) {
     }
 }
 
-/** What the files do not have. */
+/** What the files do not have, and what the core says about them. */
 void ExportDialog::showFileNotes() {
+    for (qsizetype i = 0; i < m_fileNotes.size(); ++i)
+        addNote(QStringLiteral("fileNote-%1").arg(i), sayMessage(m_fileNotes[i]), checkColour(palette()));
     qint64 threads = 0;
     for (const auto &file : std::as_const(m_files))
         threads += file.plainThreads;
@@ -603,6 +621,9 @@ void ExportDialog::showButtons() {
     m_bodyList->setEnabled(!writes);
     m_formParts->setEnabled(!writes);
     m_export->setEnabled(!writes && !m_files.isEmpty() && QDir::isAbsolutePath(options().folder));
+    m_open->setEnabled(m_export->isEnabled() && !m_wanted->slicer().isEmpty());
+    m_open->setToolTip(m_wanted->slicer().isEmpty() ? tr("Choose a slicer under Open with first")
+                                                    : tr("Saves the files, then opens them in %1").arg(slicers::nameOf(m_wanted->slicer())));
     const bool stops = writes && m_progress->stop;
     m_cancel->setEnabled(!stops);
     m_cancel->setText(stops ? tr("Stopping…") : m_hasEnd && !m_end.files.isEmpty() ? tr("Close") : tr("Cancel"));
@@ -650,6 +671,7 @@ void ExportDialog::write(ExportOptions::Existing existing) {
         for (const auto &file : std::as_const(m_files))
             wanted.names << QFileInfo(file.name).completeBaseName();
     m_hasEnd = false;
+    m_slicerMissing.clear();
     m_progress = std::make_shared<Progress>();
     m_writing.start({.made = m_reports.value(m_shown).made, .options = wanted, .progress = m_progress});
     for (const auto &row : std::as_const(m_rows)) {
@@ -681,6 +703,8 @@ void ExportDialog::wrote(const Writing &writing, const ExportEnd &end) {
     const bool saved = !end.files.isEmpty();
     if (saved)
         m_settings.setLastExport(m_project.path(), {.format = m_wanted->format(), .quality = m_wanted->quality(), .folder = m_endFolder});
+    if (saved && std::exchange(m_opens, false))
+        openSlicer(); // I5: only once every file is complete (R-XCH-005 C5)
     showFiles();
     (saved ? m_cancel : m_export)->setFocus();
     m_scroll->ensureVisible(0, m_content->sizeHint().height()); // how it ended stands at the foot
@@ -688,6 +712,27 @@ void ExportDialog::wrote(const Writing &writing, const ExportEnd &end) {
         say(sayMessage(end.message)); // "Exported 3 bodies", in the member's language
     else if (const auto *note = m_notes->count() > 0 ? m_notes->itemAt(m_notes->count() - 1)->widget()->findChild<QLabel *>() : nullptr)
         say(note->text());
+}
+
+/** Starts the slicer of E8 with the files that were written; remembers it when it is not there or does not start (S6). */
+void ExportDialog::openSlicer() {
+    const auto slicer = m_wanted->slicer();
+    QStringList paths;
+    for (const auto &file : std::as_const(m_end.files))
+        paths << m_endFolder + QLatin1Char('/') + file.name;
+    const auto program = m_work.findSlicer(m_settings, slicer);
+    m_slicerFailed = !program.isEmpty() && !m_work.openFiles(program, paths);
+    m_slicerMissing = program.isEmpty() || m_slicerFailed ? slicer : QString();
+}
+
+/** "Choose the program…" of S6: remembers the program and opens the saved files with it. */
+void ExportDialog::chooseProgram() {
+    const auto program = m_work.askProgram(*this, m_slicerMissing);
+    if (program.isEmpty())
+        return;
+    m_settings.setSlicerProgram(m_slicerMissing, program);
+    openSlicer();
+    showNotes();
 }
 
 void ExportDialog::reject() {

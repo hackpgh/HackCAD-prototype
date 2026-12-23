@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <set>
 #include <string>
 #include <string_view>
@@ -27,7 +28,8 @@ TEST(messages, the_register_is_given_as_json) {
     ASSERT_TRUE(text);
     const auto &list = *text->member("messages")->as<json::Array>();
     ASSERT_EQ(list.size(), messages::all().size());
-    EXPECT_EQ(*list[0].member("id")->as<std::string>(), "bodies exported");
-    EXPECT_EQ(*list[0].member("one")->as<std::string>(), "Exported {count} body");
-    EXPECT_EQ(*list[0].member("other")->as<std::string>(), "Exported {count} bodies");
+    const auto exported = std::find_if(list.begin(), list.end(), [](const json::Value &one) { return *one.member("id")->as<std::string>() == "bodies exported"; });
+    ASSERT_NE(exported, list.end());
+    EXPECT_EQ(*exported->member("one")->as<std::string>(), "Exported {count} body");
+    EXPECT_EQ(*exported->member("other")->as<std::string>(), "Exported {count} bodies");
 }

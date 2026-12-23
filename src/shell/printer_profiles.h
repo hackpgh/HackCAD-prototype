@@ -41,6 +41,7 @@ public:
         QString owner; ///< `builtIn`, `space` or `member`.
         double x = 0, y = 0, z = 0, nozzle = 0;
         int slotCount = 0; ///< Filaments it can print at once.
+        QString slicer;    ///< `bambustudio` or `prusaslicer`, that the profile names; empty when it names none.
         QList<Gap> gaps;                ///< press, slip, run, hinge, clear.
         QMap<QString, QString> sources; ///< By field of the file: where its numbers come from.
         QJsonObject source;             ///< What set_printer takes.

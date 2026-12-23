@@ -1,7 +1,10 @@
 // The Print tab's tools (SCR-PRINT-01 E4, E5, S1, S3, S4; SCR-PRINT-02): when the tab is there (R-TYPE-010 TC-1, TC-2), Orient
-// (R-PRT-006 TC-4), Supports (R-PRT-007 TC-3), the plates (R-PRT-008 TC-4) and the tab as a whole (R-PRT-009 TC-1, TC-2).
+// (R-PRT-006 TC-4), Supports (R-PRT-007 TC-3), the plates (R-PRT-008 TC-4), the tab as a whole (R-PRT-009 TC-1, TC-2) and Export
+// 3MF (R-XCH-005 C1).
 #include "viewport_fixture.h"
 
+#include "dialogs.h"
+#include "export_dialog.h"
 #include "model_tree.h"
 #include "orient_panel.h"
 #include "plate_strip.h"
@@ -12,6 +15,7 @@
 #include "theme.h"
 #include "workspace_tabs.h"
 
+#include <QAbstractButton>
 #include <QAction>
 #include <QFrame>
 #include <QJsonArray>
@@ -326,11 +330,12 @@ void PrintPrepTest::theToolsSayWhyTheyWait() {
     at.workspaces().go(WorkspaceSwitch::Print);
     at.settle();
     QVERIFY(!mode.emptyState().isVisible());
-    for (const auto *button : {&mode.supportsButton(), &mode.packButton(), &mode.exportButton()}) {
+    for (const auto *button : {&mode.supportsButton(), &mode.packButton()}) {
         QVERIFY2(!button->isEnabled(), qPrintable(button->objectName()));
         QVERIFY2(!button->toolTip().isEmpty(), qPrintable(button->objectName()));
     }
     QVERIFY(mode.packButton().toolTip().startsWith(u"Pick a printer first"_s));
+    QVERIFY(mode.exportButton().isEnabled()); // without a printer it is written for Bambu Studio
     QVERIFY(!mode.orientButton().isEnabled());
     QCOMPARE(mode.orientButton().toolTip(), u"Select a body to print first"_s);
 
@@ -338,7 +343,12 @@ void PrintPrepTest::theToolsSayWhyTheyWait() {
     at.settle();
     QVERIFY(mode.supportsButton().isEnabled());
     QVERIFY(mode.packButton().isEnabled());
-    QVERIFY(!mode.exportButton().isEnabled()); // 3MF export comes with #52
+    QVERIFY(mode.exportButton().isEnabled()); // R-XCH-005 C1: Export 3MF opens the export dialog with 3MF and the printed bodies
+    QVERIFY(dialogCame<ExportDialog>([&] { mode.exportButton().click(); },
+                                     [](ExportDialog &dialog) {
+                                         const auto *three = dialog.findChild<QAbstractButton *>(u"format-3mf"_s);
+                                         QVERIFY(three && three->isChecked());
+                                     }));
     QVERIFY(!mode.orientButton().isEnabled());
     at.select("extrude-1");
     QVERIFY(mode.orientButton().isEnabled());
