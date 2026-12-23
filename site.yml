@@ -115,6 +115,7 @@ nav:
       - Snap fits, living hinges, springs and diffusers: implementation/architecture/print-features.md
       - Printers and the bed check: implementation/architecture/printers.md
       - Colours and filaments: implementation/architecture/print-colours.md
+      - Orient, supports and packing: implementation/architecture/print-preparation.md
       - Library parts and the Library rail: implementation/architecture/library.md
       - Export: implementation/architecture/export.md
       - Import and references: implementation/architecture/import.md

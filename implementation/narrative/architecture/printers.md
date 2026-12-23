@@ -71,7 +71,7 @@ are not those of the model yet. It writes:
 
 - "✓ fits the Prusa MK4 (250 × 210)" in green (`rightColour()` of `theme.h`);
 - "⚠ Baseplate is 44 mm too wide" in red, with " · fits if turned" and " · 2 more do not fit" where they apply, the buttons "Split for
-  printing" (selects the first body that does not fit and starts the Split tool) and "Orient" (disabled, "Comes in a later version"),
+  printing" (selects the first body that does not fit and starts the Split tool) and "Orient" (goes to the Print tab and opens [Orient](print-preparation.md) for that body, since #50),
   and a red outline over every such body (`Rank::BedCheck`);
 - the core's message when there is no printer. A click on the line opens the picker, as "Printer" in command search does.
 
@@ -103,8 +103,8 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 
 ## Known limits
 
-- **Every body counts.** There is no print process or chosen orientation of a body yet; the check uses every body as modelled.
-- **Orient** is shown but disabled until the orientation tool exists.
+- **The bed check uses the bodies as modelled.** It counts the printed bodies (#50) but not their chosen orientation; packing does
+  (R-PRT-008 C5, [print preparation](print-preparation.md)).
 - **No printer chip** on the Print tab (SCR-PRINT-01.E1); the picker opens from the status bar and command search.
 - **One picture** for every printer card; the mockup's pictures of a bed slinger and an enclosed printer are not drawn yet.
 - **No "Save for this project only"** for a shared profile (R-FEAT-025 C5, #297).
@@ -115,3 +115,4 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-20 | The page: printer profiles, clearances and the bed check (#48) |
+| 2 | 2026-12-23 | Orient works; only printed bodies are checked (#50) |

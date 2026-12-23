@@ -192,7 +192,7 @@ SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.4.0 r1 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
 SCR-PRINT-01 | screens | active | pending r2 | - | Print tab
-SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
+SCR-PRINT-02 | screens | active | pending r2 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search

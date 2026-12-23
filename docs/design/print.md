@@ -421,8 +421,8 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", 
 | Candidate cards | two to six orientations of the selected body | each shows the body standing on the bed, "Finish: smooth / fair / rough", "Supports: none" or an area, and the height |
 | Why line | the recommended candidate | one sentence, such as "Largest flat face down, no supports" |
 | Recommended badge | the best candidate | on one card |
-| Use this | the selected card | commits |
-| Pick a face | — | the member clicks any flat face to lay it on the bed; it is added as a card |
+| Use this | the marked card | one button under the cards, grey until a card is marked; commits the marked card as one step of undo |
+| Pick a face | — | the member clicks any flat face to lay it on the bed; it is added as the first card and marked |
 
 </div>
 
@@ -430,7 +430,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", 
 
 - entry: select a body on the Print tab and click "Orient"
 - hover a card → the main view turns the body to that orientation as a ghost
-- Enter uses the selected card; Esc keeps the orientation the body had
+- a click (or Tab to it) marks a card, and the recommended one is marked when the cards appear; Enter, a double click or "Use this" uses the marked card; Esc keeps the orientation the body had
 
 ## UX requirements
 

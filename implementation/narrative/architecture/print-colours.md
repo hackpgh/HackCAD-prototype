@@ -30,7 +30,7 @@ older or newer project opens unchanged.
 - `set_slot {body, slot}` gives a body its slot (1 to 99); with `face` (the number of a face in the 3D view) it gives that face a slot
   of its own, kept by its persistent name (`attach::clicked_face()`, A-NAME-1), and slot 0 takes the face's slot away.
 - `set_filament {slot, material, colour}` sets what a slot holds; the material must be one of the list and the colour `#RRGGBB`.
-- `set_quantity {body, quantity}` is there for the quantity of the Bodies list (#50); nothing in the window sends it yet.
+- `set_quantity {body, quantity}` sets how many of a body are printed (1 to 999); the quantity field of the Print tab sends it (#50).
 
 Each is one command, so each is one step of undo.
 
@@ -92,9 +92,10 @@ Selecting a body in the list selects it in the model and the other way round.
 - **Export carries no colour.** STL has none; colour reaches a file with the 3MF export (#52), which can read the colours from
   `slot_map`. R-PRT-004 V1 (slots reach the mesh handed to export) waits for it.
 - **The densities** are R-PRT-005's starting values, not checked against data sheets.
-- **The Bodies list** has no "fits" or "too big" and no quantity field yet; both come with #50. Every body counts, as in the bed check.
-- **Layout:** the lists are in the right panel, not the left as in the mockup; the printer chip, toolbar and plates of SCR-PRINT-01 are
-  not built.
+- **The Bodies list** ends each row with " · fits" or " · too big" from the bed check (#50); the quantity is set in the properties of
+  the selected body, not in the list.
+- **Layout:** the lists are in the right panel, not the left as in the mockup; the printer chip of SCR-PRINT-01 is not built; its toolbar and
+  plates are ([print preparation](print-preparation.md), #50).
 - A face found again only by a guess is drawn in its body's colour until its slot is set again.
 
 ## Revision history
@@ -102,3 +103,4 @@ Selecting a body in the list selects it in the model and the other way round.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-23 | The page: filament slots of bodies and faces, the filament list with grams, the colours on the Print tab (#49) |
+| 2 | 2026-12-23 | The quantity is sent; fits and too big in the Bodies list (#50) |
