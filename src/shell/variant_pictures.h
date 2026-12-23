@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "body_meshes.h"
 #include "latest_job.h"
 #include "project.h"
 #include "renderer.h"
@@ -85,7 +86,7 @@ signals:
 private:
     struct Input {
         std::shared_ptr<hc_apart> apart;
-        std::map<QByteArray, std::shared_ptr<const render::Body>> known; ///< Meshes there are already, by shape.
+        KnownMeshes known; ///< Meshes there are already, by shape.
     };
     void readSoon();
     void read();

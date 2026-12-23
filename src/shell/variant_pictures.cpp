@@ -1,5 +1,6 @@
 #include "variant_pictures.h"
 
+#include "body_meshes.h"
 #include "interface_scale.h"
 #include "render_image.h"
 #include "theme.h"
@@ -70,15 +71,8 @@ VariantPictures::VariantPictures(Project &project, QObject *parent)
               auto shapes = readVariantShapes(*view);
               auto known = input.known;
               for (auto &shape : shapes)
-                  for (auto &body : shape.bodies) {
-                      if (token.isCancelled())
-                          return QList<VariantShape>{};
-                      auto &mesh = known[body.shape];
-                      if (!mesh)
-                          if (const auto fetched = Project::shapeMesh(body.shape))
-                              mesh = std::make_shared<render::Body>(*fetched);
-                      body.mesh = mesh;
-                  }
+                  if (!fillMeshes(shape.bodies, known, token))
+                      return QList<VariantShape>{};
               return shapes;
           },
           [this](const Input &) { return m_wanted; }, [this](const Input &, QList<VariantShape> shapes) { take(std::move(shapes)); },

@@ -175,7 +175,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/export_dialog.cpp src/shell/export_dialog.h src/shell/export_mode.cpp src/shell/export_mode.h
         src/shell/cutting_job.cpp src/shell/cutting_job.h src/shell/cutting_preview.cpp src/shell/cutting_preview.h
         src/shell/cutting_dialog.cpp src/shell/cutting_dialog.h
-        src/shell/variant_pictures.cpp src/shell/variant_pictures.h src/shell/variants_page.cpp src/shell/variants_page.h src/shell/variants_show.cpp src/shell/variants_show.h
+        src/shell/body_meshes.h src/shell/variant_pictures.cpp src/shell/variant_pictures.h src/shell/variants_page.cpp src/shell/variants_page.h src/shell/variants_show.cpp src/shell/variants_show.h
         src/shell/batch_export.cpp src/shell/batch_export.h src/shell/batch_export_dialog.cpp src/shell/batch_export_dialog.h
         src/shell/import_reader.cpp src/shell/import_reader.h src/shell/import_dialog.cpp src/shell/import_dialog.h
         src/shell/imported_bodies.cpp src/shell/imported_bodies.h src/shell/move_reference_dialog.cpp src/shell/move_reference_dialog.h

@@ -1,5 +1,6 @@
 #include "step_pictures.h"
 
+#include "body_meshes.h"
 #include "interface_scale.h"
 #include "render_image.h"
 #include "theme.h"
@@ -72,15 +73,8 @@ StepPictures::StepPictures(Project &project, QObject *parent)
               auto shapes = readStepShapes(*view);
               auto known = input.known;
               for (auto &step : shapes.steps)
-                  for (auto &body : step.bodies) {
-                      if (token.isCancelled())
-                          return StepShapes{};
-                      auto &mesh = known[body.shape];
-                      if (!mesh)
-                          if (const auto fetched = Project::shapeMesh(body.shape))
-                              mesh = std::make_shared<render::Body>(*fetched);
-                      body.mesh = mesh;
-                  }
+                  if (!fillMeshes(step.bodies, known, token))
+                      return StepShapes{};
               return shapes;
           },
           [this](const Input &input) { return input.part == m_part; }, [this](const Input &, StepShapes shapes) { take(std::move(shapes)); },
