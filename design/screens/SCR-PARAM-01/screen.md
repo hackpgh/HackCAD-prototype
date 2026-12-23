@@ -3,15 +3,15 @@ id: SCR-PARAM-01
 title: Parameters panel
 status: active
 version: pending
-rev: 6
+rev: 7
 area: PARAM
 serves: [F-PRM-1, F-PRM-2 (E4 E6 S3 S4)]
 satisfies: [F-PRM-1.AC1, F-PRM-1.AC2, F-PRM-1.AC5, F-PRM-2.AC1, F-PRM-2.AC2, F-PRM-2.AC3]
 source: [SRC-15#p39, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-23#p3, SRC-25#p3, SRC-27#p3]
 maturity: draft
-hash: 6fe24c55e508
+hash: ef1e40ded410
 pins: [definition@0.11.2]
-refs: [DLG-PARAM-03, SCR-PARAM-02, SCR-PARAM-03]
+refs: [DLG-LIB-01, DLG-PARAM-03, SCR-PARAM-02, SCR-PARAM-03]
 ---
 
 E1: + Add button | fixed label | opens an empty row in the selected group with the name field focused; its hover text is "Type a name, Enter, a value, Enter"
@@ -32,7 +32,7 @@ S3: state read-only: printer or material → grey field with a lock; the hover t
 S4: state shadowed: a part's value hides a project value of the same name → a line below the row says "Used in Back shell instead of the project's 10"
 S5: state unfinished: the panel closes, or the project changes, while a row is typed → the text is kept and is there when the panel opens again; when the row itself is gone, a line below the list says "The row is gone. You were typing: wall * 2"
 I1: entry: Parameters on the toolbar, or command search
-I2: right-click a row, the Menu key or Shift+F10: Rename (F2), Move up, Move down, Show uses ▸, Copy set (Ctrl/⌘+C), Paste set… (Ctrl/⌘+V), Move to ▸ project or a part, Put in group ▸, Add a group…, Remove group, Delete… (Del); an entry that cannot be used is disabled and says why
+I2: right-click a row, the Menu key or Shift+F10: Rename (F2), Move up, Move down, Show uses ▸, Copy set (Ctrl/⌘+C), Paste set… (Ctrl/⌘+V), Move to ▸ project or a part, Put in group ▸, Add a group…, Remove group, Delete… (Del), Add the Gridfinity set…, Make template… (DLG-LIB-01); an entry that cannot be used is disabled and says why
 I3: a change takes effect on Enter or when the field loses focus; one undo reverses it; Esc first closes the suggestions, then leaves the row as it was
 I4: the panel lies over the upper left of the 3D view and never covers the view's own controls; Done, Esc, another tool or a sketch closes it
 I5: several rows can be chosen for Copy set; a heading stands for the rows below it; Move up, Move down and Put in group take several rows too; the other entries need one row

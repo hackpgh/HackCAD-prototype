@@ -467,9 +467,9 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **States.**
 
-- no parameters: "Add at least one parameter to let others change the size", with a link to Parameters; publishing with everything locked is possible.
+- no parameters: "Add at least one parameter to let others change the size · Parameters", the link opening the Parameters panel; publishing with everything locked is possible.
 - a size fails: the row is red with the failing step; Publish is off.
-- the name exists on the shelf: the owner can publish a new version; other members must pick another name.
+- the name exists on the shelf: the owner reads "<name> is yours already: this publishes a new version of it"; other members read "<name> is already there, shared by <owner> · Choose another name" and Publish is off.
 - library not writable: "You can't write to the space library · Save to My library".
 
 **Elements.**
@@ -478,21 +478,21 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Name, shelf and tags | fields | the shelf list comes from the chosen library. |
-| Library | My library or the space's library | the space's name is shown. |
-| Settings others can change | one row per parameter with a tick, a label, and an optional smallest and largest value | unticked ones show a lock. |
-| Sizes | table of named rows | one column per ticked setting; each row is built in the background and gets a tick or a red mark. |
-| Snap points | list with names | click a hole, axis or face in the viewport to add one. |
-| Cuts into its host | steps picked as the footprint | optional. |
-| Dimension source | field | "Measured by me" or a link. |
-| Picture | taken from the current view | "Take again". |
-| Publish | button | "Send for approval" when the space asks for approval. |
+| Part, name, shelf and tags | fields | the part list holds the open project's parts, the chosen one first; the shelf list comes from the project type's shelves. |
+| Library | "My library" or "Space library" | Space library is off when no space folder is chosen in Settings. |
+| Settings others can change | one row per parameter with a tick, a label, and an optional smallest and largest value | none is ticked at first; unticked ones show a lock; an inserted copy keeps to the smallest and largest value. |
+| Sizes | table of named rows, with Add size and Remove size | one column per ticked setting; each row is built in the background and gets a tick or "Does not build" with the reason in its tip. |
+| Snap points | list with names | click a hole, axis or face in the viewport to add one. Not built yet: a muted line in the dialog says that snap points, the cut and the picture come in a later version. |
+| Cuts into its host | steps picked as the footprint | optional. Not built yet (see E5). |
+| Dimension source | field | plain text, "Measured by me" as its placeholder; a link is not offered, because the library shows sources as plain text only. |
+| Picture | taken from the current view | "Take again". Not built yet (see E5). |
+| Publish | button | "Send for approval" when the space asks for approval; off, with the reason in its tip, while sizes are built, without a name, or when a size fails; afterwards a line says where the template went and Cancel becomes Close. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Library ▸ Publish as template, or Make template in the Parameters panel.
+- entry: Project ▸ Publish as template…, "Publish a part to this shelf" on an empty shelf (SCR-LIB-01 S2), or Make template… in the Parameters panel's menu.
 
 ### DLG-LIB-02 Publish as sample project { #dlg-lib-02 }
 
@@ -731,17 +731,17 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Request list | parts waiting for approval (admin), suggestions on one's own parts (owner) | name, author, date. |
+| Request list | parts waiting for approval (admin only), and below them the suggestions on one's own parts (owner) | name, author, date; an owner who is not the admin sees only the suggestions. |
 | Preview | the part's picture in the chosen size, a size chooser and the settings of that size | each size is built when it is chosen; the settings are shown, not changed. |
 | What changed | for a new version | changed settings, sizes and values, old and new. |
 | Ask for approval, Reason, Return with reason, Approve | for the admin | the reason is required when returning; Ask for approval switches the space's setting. |
-| Take over, Close with reply | for the owner of a suggestion | Take over opens the attached copy for editing. |
+| Suggestion text, Take over, Reply, Close with reply | for the owner of a suggestion | Take over saves the attached copy as a project in the member's suggestions folder, opens it (asking to save the open project first) and marks the suggestion taken; it is off when no copy is attached; Close needs a reply. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: the badge on the Space chip in SCR-LIB-01.
+- entry: the badge on the Space chip in SCR-LIB-01, for the admin and for an owner with open suggestions.
 
 ### SCR-LIB-01 Library rail { #scr-lib-01 }
 
@@ -837,9 +837,9 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 | Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details. |
 | Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, "Dimensions from …" naming the source as plain text, "Back to the parts", and for the admin on a space part with a kept earlier version "Bring back version <n>" | — |
 | Check note | under the source | "Check against the maker's datasheet before you cut." |
-| Owner line | on shared parts | "Shared by Ana", with Suggest change. |
+| Owner line | on shared parts | "Shared by Ana", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner. |
 | Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03. |
-| My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting (DLG-LIB-04 I1). |
+| My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1). |
 
 </div>
 

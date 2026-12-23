@@ -5,8 +5,9 @@ title: The space library and approval
 # The space library and approval
 
 How the library of a space is read from a shared folder, kept for when that folder cannot be reached, and how parts sent to it
-wait for the admin's approval, as the code on `main` is built (#58). It implements R-LIB-007 (built-in, space and own libraries
-side by side) and R-LIB-008 (approval), on the Library rail SCR-LIB-01 (E8, S4, S5) and the dialog DLG-LIB-04. The work is that of
+wait for the admin's approval, as the code on `main` is built (#58, #59). It implements R-LIB-007 (built-in, space and own libraries
+side by side), R-LIB-008 (approval), R-LIB-009 (publishing a part as a template) and R-LIB-010 (suggestions to a part's owner), on
+the Library rail SCR-LIB-01 (E6, E8, S4, S5), the Publish dialog DLG-LIB-01 and the review dialog DLG-LIB-04. The work is that of
 A-LIB-1; [Library parts and the Library rail](library.md) describes the parts themselves.
 
 ## The folders
@@ -20,6 +21,7 @@ network connection of its own (R-APP-020): the drive does that.
 | `library/approval.settings` | `{"askForApproval": true}`, the space's setting | the admin |
 | `library-requests/<id>.json`, `<id>.request.json` | a part waiting, with its owner, date, state (`waiting`, `returned`) and the reason of a return | members and the admin |
 | `library-earlier/<id>@<version>.json` | each version that a newer one replaced | the admin |
+| `library-suggestions/<id>/<n>.suggestion.json`, `<n>.part.json` | a suggestion to a part's owner (author, date, text, state `open`, `taken` or `closed`, reply) and its changed copy, at most 20 MB | any member; the owner answers |
 
 The admin is whoever may write to `library/`: `library::may_approve()` tries to make a file there (R-LIB-008 C2). HackCAD keeps
 no accounts; the owner of a request is the name of the computer account. The requests folder can be read by everyone who can read
@@ -63,12 +65,23 @@ line each, waiting or returned with the reason (S5). The admin has a badge after
 
 ## Changes
 
-Each change goes through `hc_change_space_library()` with `do`: `send`, `approve`, `return`, `bringBack` or `askForApproval`
+Each change goes through `hc_change_space_library()` with `do`: `save`, `send`, `publish`, `approve`, `return`, `bringBack`,
+`askForApproval`, `suggest`, `takeOver` or `closeSuggestion`
 (`src/core/hc_space.cpp`), on a worker thread, because the folder may be slow. A refusal comes back as text and is shown on the rail
 and in the dialog (DLG-LIB-04 S3); the library is read again after every change.
 
 - **Send**: a request, or straight onto the shelf when the space does not ask for approval (R-LIB-008 C1, C6). A built-in ID, or
-  one that another member's waiting request has, is refused. There is no Publish dialog yet (DLG-LIB-01, a later issue).
+  one that another member's waiting request has, is refused.
+- **Publish** (R-LIB-009): `library::template_of()` (`src/core/library/publish.cpp`) makes the file of a template from a part of
+  the open project: its steps and only the parameters they depend on (C2), each setting open or locked with its label and limits
+  (C1, C3), and the named sizes. `library::publish()` builds every size first and refuses when one fails (C4), refuses a name or
+  ID that another owner has on the shelf or waiting (C6), and counts the owner's versions from 1 (C5). It goes to the space (as a
+  request, or onto the shelf without approval) or to the member's own library when the space cannot be written (C7); the project is
+  not touched.
+- **Suggest, Take over, Close** (R-LIB-010 C2, C3): `src/core/library/space_suggestions.cpp`. A suggestion is stored beside the
+  part, never in it; a changed copy must be a library part of the same ID and at most 20 MB. Only the part's owner takes one over
+  (the copy is written as a project with `library::write_project()` in the member's suggestions folder and opened) or closes one,
+  with a reply that is not empty.
 - **Approve**: only by the admin, and only when every size of the part builds here: `library::fails_to_build()` builds each size
   with the model's commands and names the one that fails (C5). The version on the shelf moves to `library-earlier/` first (C7).
 - **Return**: only with a reason that is not empty; the request stays, marked `returned`, for its owner (C3, C4).
@@ -82,7 +95,33 @@ requests' parts, so that their pictures, sizes and settings come from the same c
 waiting; the preview (E2) draws the chosen size in the background, which also shows whether it builds; the settings are shown, not
 changed. What changed (E3) comes from `library::changes()`: version, name, sizes, open settings and values, old and new. The row
 of E4 has "Ask for approval", the reason, Return with reason and Approve, which is off when the part does not build (S2).
-Suggestions to the owner of a part (E5) are not built.
+Below the requests, `LibrarySuggestions` (`src/shell/library_suggestions.cpp`) lists the open suggestions to the member's own
+parts (E5): the text, Take over (off without a copy) and Close with a reply. A member who is not the admin sees only this part, and
+the badge on the Space chip counts requests and suggestions together.
+
+## The Publish dialog
+
+`PublishDialog` (`src/shell/publish_dialog.cpp`) is DLG-LIB-01. It opens from Project ▸ Publish as template…, from "Publish a part
+to this shelf" on an empty shelf, and from Make template… in the Parameters panel's menu. It lists the project's parts and the
+shelves (E1), My library or Space library (E2; Space is off without a folder and while it cannot be written, S4), the part's
+parameters with a tick, a label and limits (E3), named sizes with Add and Remove, each built in the background and marked "Does
+not build" when it fails (E4, S2), and the source of the dimensions as plain text (E7; R-LIB-001 C3 allows no link). Publish is
+off with the reason beside it while anything is missing; afterwards the result line says where the part went and Cancel becomes
+Close. Not built yet: the picture (E5), the test print (E6) and the tolerance (E8).
+
+## Suggest change
+
+The details of a shared part on the rail (SCR-LIB-01 E6) say "Shared by <owner>" and have a Suggest change box: a text and,
+optionally, a part of the open project as the changed copy, made as a template of the shared part's name so that its ID is the
+part's (R-LIB-010 C1, C2). A member's own part takes no suggestion.
+
+## Untrusted templates
+
+A published template, and a suggestion, is data written by another member. A template is read with the same checks as every
+library part; its settings may hold only a label and limits as text, so a script, a link or an unknown entry is refused (R-APP-019
+C3, R-LIB-001 C3). A suggestion to a part that is not there, with an ID that is a path, an empty or too long text, or a copy that
+is no part, of another ID or over 20 MB, is refused and nothing is written; a broken suggestion file on the drive is listed as far
+as it can be read and never followed. `tests/core/library/publish_test.cpp` tries these broken, huge and hostile files.
 
 ## Newer versions in a project
 
@@ -93,7 +132,9 @@ undo.
 
 ## Tests
 
-`tests/core/library/space_test.cpp` covers the three origins, a folder that hangs, writing while another reader reads, approval,
+`tests/core/library/publish_test.cpp` covers R-LIB-009 TC-1 to TC-3 and R-LIB-010 TC-1 and TC-2 in the core, with a part that
+has no parameters; `tests/core/params_sets_test.cpp` adds the Gridfinity set; `tests/shell/publish_dialog_test.cpp` goes through
+the dialog and a suggestion that reaches the owner. `tests/core/library/space_test.cpp` covers the three origins, a folder that hangs, writing while another reader reads, approval,
 return, a part that does not build, earlier versions and the space without approval (R-LIB-007 TC-1 to TC-3, R-LIB-008 TC-1 to
 TC-3). `tests/shell/library_space_test.cpp` takes the folder away while HackCAD runs, switches the chips and goes through a review
 in the dialog; `tests/shell/library_insert_test.cpp` updates a part to a newer version and undoes it. The test of folder permissions is skipped

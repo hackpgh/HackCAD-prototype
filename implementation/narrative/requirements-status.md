@@ -82,7 +82,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (188)
+## Not started (184)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -203,10 +203,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
-| R-LIB-007 | Keep built-in, space and own libraries side by side | — | 0.2.0 |  |  |
-| R-LIB-008 | Approve parts for the space library | — | 0.2.0 |  |  |
-| R-LIB-009 | Publish a part with open and locked settings | — | 0.2.0 |  |  |
-| R-LIB-010 | Show the owner, take suggestions, and ship the Gridfinity sizes | — | 0.2.0 |  |  |
 | R-LIB-011 | Publish a project as a sample and start from it | — | 0.2.0 |  |  |
 | R-LIB-012 | Insert the space's machines with their travel | — | 0.2.0 |  |  |
 | R-LIB-013 | Show the cut while dragging and the mode in the tree | — | 0.2.0 |  |  |
@@ -275,7 +271,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (140)
+## Implemented (144)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -340,6 +336,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-002 | Find parts in the Library rail | 0.20.18 | 0.20.18 | 2026-12-22 | #55 |
 | R-LIB-003 | Ship a starter set for 3D printing | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
 | R-LIB-004 | Insert a part as Reference, Part or Footprint | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
+| R-LIB-007 | Keep built-in, space and own libraries side by side | 0.2.0 | 0.2.0 | 2026-12-23 | #58 |
+| R-LIB-008 | Approve parts for the space library | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
+| R-LIB-009 | Publish a part with open and locked settings | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
+| R-LIB-010 | Show the owner, take suggestions, and ship the Gridfinity sizes | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

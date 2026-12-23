@@ -126,6 +126,12 @@ A name that a copied formula uses and the project has means the project's parame
 Nothing is overwritten without a choice: for a clash the command keeps the project's value unless `choices` says `theirs` or `new` with
 another name. All goes into the project scope, in one group and one undo step.
 
+HackCAD brings one set of its own, Gridfinity (R-LIB-010 C4): `grid` = 42 mm, `unit_h` = 7 mm, `r_cell` = 4 mm and `base_h` = 5 mm.
+`builtin_set()` (`src/core/params/sets.cpp`) writes it as set text, and `parameter_paste` takes `{"set": "Gridfinity"}` in place
+of a text, so it goes through the same paste and dialog (DLG-PARAM-03) as a copied set: a parameter of the same name is kept and
+listed (C5), and the rest is added in one undo step. The panel's menu has Add the Gridfinity set… and Make template…, which opens
+the Publish dialog ([The space library](space-library.md#the-publish-dialog)).
+
 ## The panel
 
 `ParametersPanel` lies over the 3D view at its left edge and keeps off the buttons at the right. The button Parameters in the tool bar

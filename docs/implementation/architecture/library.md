@@ -121,7 +121,9 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `src/core/hc_library.cpp` | `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details`, `hc_library_mesh` |
 | `src/shell/library_parts.h`, `.cpp` | `LibraryParts`: the library as the shell uses it, its search, settings and pictures |
 | `src/shell/library_rail.h`, `.cpp` | `LibraryRail`: SCR-LIB-01 E1 to E3, S1 to S3 |
-| `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: SCR-LIB-01 E4, E5 |
+| `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: SCR-LIB-01 E4 to E6, with Suggest change for a shared part |
+| `src/core/library/publish.h`, `publish.cpp`, `publish_view.cpp`, `space_suggestions.cpp` | Templates and suggestions (R-LIB-009, R-LIB-010): [The space library](space-library.md) |
+| `src/shell/publish_dialog.h`, `.cpp`, `library_suggestions.h`, `.cpp` | DLG-LIB-01 and the suggestions of DLG-LIB-04 |
 
 ## Tests
 
@@ -144,8 +146,9 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 
 - **Dragging a card** (SCR-LIB-01 I3) and double-clicking one (I4) do nothing yet: a part is placed with Insert on its details
   ([Inserting library parts](inserting-parts.md)).
-- **Not built:** the owner line (E6), Measure from my plate (E7), the filter chips (E8), the offline space library (S4), waiting for
-  approval (S5), publishing (A-LIB-1 P5) and stock items (P6).
+- **Not built:** Measure from my plate (E7) and stock items (P6). The owner line and Suggest change (E6), the chips (E8), the
+  offline space library (S4), waiting for approval (S5) and publishing (A-LIB-1 P5) are described in
+  [The space library and approval](space-library.md).
 - **The card shows the middle size**, not the most used one: nothing counts uses yet.
 - **No NEMA 17 in the built-in library**: the test puts one in a member folder; motors come with their own issue.
 - **Dimension tables** of M2 and M2.5 button and flat heads, nyloc nuts and inserts are from common maker tables; they are to be
@@ -158,3 +161,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 1 | 2026-12-21 | The page: library parts, the starter set, search and the Library rail (#55) |
 | 2 | 2026-12-22 | Signed library packages: the format, the keys, the checks, all or nothing (#138) |
 | 3 | 2026-12-23 | The details insert the part; `keep()` is called by `insert_part` (#56) |
+| 4 | 2026-12-23 | Publishing a part as a template and suggestions; the files in the code (#59) |

@@ -548,7 +548,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Heading | "Add 2 parameters from Gridfinity" | the set's name and count |
+| Heading | "Add 4 parameters from Gridfinity" | the set's name and count |
 | Rows | each name with its value | in the order of the set |
 | Choice on a clash | Keep mine · Use theirs · Add as a new name, below each other, with a field for the new name | shown below a name that already exists with another value; Keep mine is selected |
 | Group | the group the parameters go into | pre-filled with the set's name |
@@ -558,7 +558,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **Entry and exit.**
 
-- entry: Paste set in SCR-PARAM-01
+- entry: Paste set in SCR-PARAM-01, or Add the Gridfinity set… in its menu, which brings the built-in set
 
 ### DLG-PARAM-04 Batch export { #dlg-param-04 }
 
@@ -751,7 +751,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **Entry and exit.**
 
 - entry: Parameters on the toolbar, or command search
-- right-click a row, the Menu key or Shift+F10: Rename (F2), Move up, Move down, Show uses ▸, Copy set (Ctrl/⌘+C), Paste set… (Ctrl/⌘+V), Move to ▸ project or a part, Put in group ▸, Add a group…, Remove group, Delete… (Del); an entry that cannot be used is disabled and says why
+- right-click a row, the Menu key or Shift+F10: Rename (F2), Move up, Move down, Show uses ▸, Copy set (Ctrl/⌘+C), Paste set… (Ctrl/⌘+V), Move to ▸ project or a part, Put in group ▸, Add a group…, Remove group, Delete… (Del), Add the Gridfinity set…, Make template… (DLG-LIB-01); an entry that cannot be used is disabled and says why
 - a change takes effect on Enter or when the field loses focus; one undo reverses it; Esc first closes the suggestions, then leaves the row as it was
 - the panel lies over the upper left of the 3D view and never covers the view's own controls; Done, Esc, another tool or a sketch closes it
 - several rows can be chosen for Copy set; a heading stands for the rows below it; Move up, Move down and Put in group take several rows too; the other entries need one row

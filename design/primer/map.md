@@ -25,10 +25,10 @@ DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
 DLG-EXPORT-05 | screens | active | 0.16.5 r0 | - | Move a reference
 DLG-HELP-01 | screens | active | 0.4.9 r2 | - | Report a problem
 DLG-HELP-02 | screens | active | 0.4.9 r2 | - | Tester reports settings
-DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
+DLG-LIB-01 | screens | active | pending r2 | - | Publish as template
 DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
-DLG-LIB-04 | screens | active | pending r2 | - | Review a request or a suggestion
+DLG-LIB-04 | screens | active | pending r3 | - | Review a request or a suggestion
 DLG-MODEL-01 | screens | active | 0.10.9 r7 | - | Error coach for a step
 DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
@@ -38,7 +38,7 @@ DLG-MOTION-05 | screens | active | 0.4.0 r1 | - | Mirror mechanism
 DLG-MOTION-06 | screens | active | 0.4.0 r1 | - | Lift mechanism
 DLG-PARAM-01 | screens | active | 0.8.6 r2 | - | New parameter
 DLG-PARAM-02 | screens | active | 0.6.1 r2 | - | Delete a parameter in use
-DLG-PARAM-03 | screens | active | 0.7.1 r2 | - | Paste a parameter set
+DLG-PARAM-03 | screens | active | pending r3 | - | Paste a parameter set
 DLG-PARAM-04 | screens | active | pending r2 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.16.1 r2 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
@@ -162,7 +162,7 @@ SCR-HELP-01 | screens | active | 0.16.10 r2 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | pending r3 | - | Library rail
+SCR-LIB-01 | screens | active | pending r4 | - | Library rail
 SCR-LIB-02 | screens | active | pending r3 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.4.0 r1 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
@@ -187,7 +187,7 @@ SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | pending r4 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
-SCR-PARAM-01 | screens | active | pending r6 | - | Parameters panel
+SCR-PARAM-01 | screens | active | pending r7 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | pending r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
