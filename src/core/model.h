@@ -120,9 +120,14 @@ struct Model {
     std::shared_ptr<const electronics::Netlist> netlist = {};
     /** The layouts of the circuit, in the order they were made (M-ELEC-2). */
     std::vector<std::shared_ptr<const electronics::Layout>> layouts = {};
+    /**
+     * The slot map of a print (R-PRT-004, R-PRT-005): `filaments` and `bodies`, as `print_setup` in the schema has them and
+     * core/print/slots.h reads them; null when nobody chose a slot, a filament or a quantity.
+     */
+    std::shared_ptr<const json::Object> print = {};
 };
 
-/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */
+/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer` and `print`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout` or `setting`.
     std::string id;

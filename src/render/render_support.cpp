@@ -69,7 +69,7 @@ ViewData view_data(const Scene &scene, const View &view) {
 }
 
 std::vector<PaintData> paint_table(const View &view) {
-    std::vector<PaintData> paint(LOOKS + BODY_PAINTS * view.colours.size());
+    std::vector<PaintData> paint(LOOKS + BODY_PAINTS * view.colours.size() + view.face_colours.size());
     const auto mix = [&](std::size_t which, const Colour &c, double line_width, double towards_eye, bool lit) {
         paint[which] = {{c.red, c.green, c.blue, c.alpha},
                         {static_cast<float>(line_width * view.scale), static_cast<float>(towards_eye * view.scale), lit ? 1.0F : 0.0F, 0}};
@@ -109,6 +109,8 @@ std::vector<PaintData> paint_table(const View &view) {
         edges(own + OWN_EDGE, own + OWN_HOVER_EDGE, own + OWN_SELECTED_EDGE, colour.alpha);
         own += BODY_PAINTS;
     }
+    for (const FaceColour &face : view.face_colours)
+        mix(own++, face.colour, 0, 0, true);
     return paint;
 }
 

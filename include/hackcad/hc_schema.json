@@ -100,6 +100,9 @@
         { "$ref": "#/$defs/command:set_polygon_sides" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
+        { "$ref": "#/$defs/command:set_slot" },
+        { "$ref": "#/$defs/command:set_filament" },
+        { "$ref": "#/$defs/command:set_quantity" },
         { "$ref": "#/$defs/command:add_sheet" },
         { "$ref": "#/$defs/command:move_view" },
         { "$ref": "#/$defs/command:set_view" },
@@ -2188,6 +2191,50 @@
         }
       }
     },
+    "command:set_slot": {
+      "description": "Sets the filament slot of a body (R-PRT-004 C1), or with `face` that of one face of it, which then has its own (C2); slot 0 gives the face back to its body. The face is kept by its name (A-NAME-1). Refused for a body that does not exist, slot 0 without `face`, and a face without a name.",
+      "properties": {
+        "type": { "const": "set_slot" },
+        "args": {
+          "type": "object",
+          "required": ["body", "slot"],
+          "additionalProperties": false,
+          "properties": {
+            "body": { "$ref": "#/$defs/id" },
+            "face": { "description": "Its number, the first face being 1, as the view gives them.", "type": "integer", "minimum": 1 },
+            "slot": { "type": "integer", "minimum": 0, "maximum": 99 }
+          }
+        }
+      }
+    },
+    "command:set_filament": {
+      "description": "Sets the material and the colour that a slot holds (R-PRT-005 C1); what is left out stays. Refused for a colour that is not #RRGGBB.",
+      "properties": {
+        "type": { "const": "set_filament" },
+        "args": {
+          "type": "object",
+          "required": ["slot"],
+          "additionalProperties": false,
+          "properties": {
+            "slot": { "$ref": "#/$defs/slot_number" },
+            "material": { "enum": ["PLA", "PETG", "ABS", "ASA", "TPU"] },
+            "colour": { "description": "Such as #FFFFFF.", "type": "string", "minLength": 7 }
+          }
+        }
+      }
+    },
+    "command:set_quantity": {
+      "description": "Sets how many of a body are printed (R-PRT-005 C4). 0 is refused: a body that is not printed gets another process.",
+      "properties": {
+        "type": { "const": "set_quantity" },
+        "args": {
+          "type": "object",
+          "required": ["body", "quantity"],
+          "additionalProperties": false,
+          "properties": { "body": { "$ref": "#/$defs/id" }, "quantity": { "type": "integer", "minimum": 0, "maximum": 999 } }
+        }
+      }
+    },
     "command:set_stock": {
       "description": "Chooses the stock or filament of a part, whose values its formulas read as `stock.thickness`, or none without `stock` (R-PRM-010). The project keeps a copy of the values.",
       "properties": {
@@ -2836,10 +2883,43 @@
         "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } },
         "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" },
         "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
+        "print": { "description": "The slot map (R-PRT-004, R-PRT-005). Missing when nobody chose a slot, a filament or a quantity.", "$ref": "#/$defs/print_setup" },
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
         "layouts": { "description": "The layouts of the circuit, in the order they were made (M-ELEC-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/layout" } }
+      }
+    },
+    "slot_number": { "description": "A filament slot of a printer, the first being 1.", "type": "integer", "minimum": 1, "maximum": 99 },
+    "print_setup": {
+      "description": "What each filament slot holds, and the slot and quantity of the bodies that do not have the defaults: slot 1, printed once (R-PRT-004, R-PRT-005). A slot that is not listed holds white PLA. A body is named by the step that made it.",
+      "type": "object",
+      "properties": {
+        "filaments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["slot"],
+            "properties": { "slot": { "$ref": "#/$defs/slot_number" }, "material": { "type": "string", "minLength": 1 }, "colour": { "description": "#RRGGBB.", "type": "string", "minLength": 7 } }
+          }
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body"],
+            "properties": {
+              "body": { "$ref": "#/$defs/id" },
+              "slot": { "$ref": "#/$defs/slot_number" },
+              "quantity": { "type": "integer", "minimum": 1, "maximum": 999 },
+              "faces": {
+                "description": "Faces with a slot of their own, by name (A-NAME-1); the pieces of a divided face share it.",
+                "type": "array",
+                "items": { "type": "object", "required": ["face", "slot"], "properties": { "face": { "$ref": "#/$defs/face_name" }, "slot": { "$ref": "#/$defs/slot_number" } } }
+              }
+            }
+          }
+        }
       }
     },
     "geometry": { "description": "Shapes as text, by the SHA-256 of the text.", "type": "object", "additionalProperties": { "type": "string" } },
@@ -4117,6 +4197,73 @@
             }
           }
         }
+      }
+    },
+    "query:slot_map": {
+      "description": "The arguments of the view `slot_map` of hc_query(): none.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "view:slot_map": {
+      "description": "What hc_query() gives for `slot_map` (R-PRT-004, R-PRT-005): the slots of the chosen printer (1 without one) and any other that a body uses, each with its material, colour and grams; each body of the project, but references and those combined into another, with its slot, quantity, grams and the faces with a slot of their own as they are found now; and a note for each body that lost such a face (C3). `oneColour`: the printer has one slot and bodies use more.",
+      "type": "object",
+      "required": ["slots", "materials", "filaments", "bodies", "notes", "oneColour"],
+      "additionalProperties": false,
+      "properties": {
+        "printer": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } } },
+        "slots": { "description": "How many the printer has.", "type": "integer", "minimum": 1 },
+        "materials": {
+          "type": "array",
+          "items": { "type": "object", "required": ["name", "density", "source"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "density": { "description": "g per cm3", "type": "number" }, "source": { "type": "string" } } }
+        },
+        "filaments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["slot", "material", "colour", "grams", "about", "onPrinter"],
+            "additionalProperties": false,
+            "properties": {
+              "slot": { "$ref": "#/$defs/slot_number" },
+              "material": { "type": "string" },
+              "colour": { "type": "string" },
+              "grams": { "description": "Of all bodies in it, each times its quantity (C4).", "type": "number" },
+              "about": { "description": "As the list says it: about 34 g, under 1 g (C5).", "type": "string" },
+              "onPrinter": { "type": "boolean" }
+            }
+          }
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "part", "slot", "quantity", "colour", "grams", "faces", "toCheck", "lostFaces"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "part": { "$ref": "#/$defs/id" },
+              "slot": { "$ref": "#/$defs/slot_number" },
+              "quantity": { "type": "integer" },
+              "colour": { "description": "Of its slot.", "type": "string" },
+              "grams": { "description": "Of one.", "type": "number" },
+              "message": { "description": "slot 3 is not on this printer (C4). Missing when it is.", "type": "string" },
+              "faces": { "$ref": "#/$defs/slot_faces" },
+              "toCheck": { "description": "Faces with a slot of their own that are only guessed now: not coloured until someone sets them again.", "$ref": "#/$defs/slot_faces" },
+              "lostFaces": { "description": "Faces with a slot of their own that are gone.", "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "notes": { "description": "One for each body that lost a face with a slot of its own, naming the body.", "type": "array", "items": { "type": "string" } },
+        "oneColour": { "type": "boolean" }
+      }
+    },
+    "slot_faces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["numbers", "slot", "colour"],
+        "additionalProperties": false,
+        "properties": { "numbers": { "type": "array", "items": { "type": "integer", "minimum": 1 } }, "slot": { "$ref": "#/$defs/slot_number" }, "colour": { "type": "string" } }
       }
     },
     "query:export": { "description": "The arguments of the view `export` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },

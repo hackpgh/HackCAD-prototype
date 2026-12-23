@@ -483,6 +483,18 @@
     },
     "not_in_mockup": []
   },
+  "SCR-PRINT-01": {
+    "title": "Print tab",
+    "clauses": {
+      "E1": "Printer chip | the project's printer | name and bed size; click opens DLG-PRINT-01",
+      "E2": "Filaments list | one row per slot of the printer | slot number, material, colour swatch, \"about 34 g\"; the material and colour are chosen in the row",
+      "E3": "Bodies list | bodies with the print process | name, swatch, quantity, and \"fits\" or \"too big\"",
+      "E4": "Toolbar | — | \"Orient\", \"Supports\", \"Pack\" with the choices \"Auto\" and \"Pack variants\", \"Export 3MF\"",
+      "E5": "Plate view | the packed plates | the bed to scale with its bodies in print colours; one thumbnail per plate with its material, \"Plate 1 · PETG\"",
+      "E6": "Bed check line | the last check | in the status bar: \"fits the Prusa MK4 (250 × 210)\" in green with a check mark, or \"Baseplate is 44 mm too wide\" in red with a warning triangle"
+    },
+    "not_in_mockup": []
+  },
   "SCR-SHELL-01": {
     "title": "Start screen",
     "clauses": {

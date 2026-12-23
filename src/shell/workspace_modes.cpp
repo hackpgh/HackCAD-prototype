@@ -14,6 +14,7 @@
 #include "hole_mode.h"
 #include "shape_mode.h"
 #include "shell_mode.h"
+#include "print_colours.h"
 #include "print_feature_mode.h"
 #include "split_mode.h"
 #include "history_mode.h"
@@ -57,6 +58,7 @@ void buildModes(const ModeHost &host) {
     new ExportMode(host);
     new CircuitExportMode(host); // Export circuit, in the File menu until the breadboard view has its menu
     new ImportMode(host); // after StepEdit, which opens its steps
+    new PrintColours(host); // after ImportMode, whose filter of the view refuses every drag but files
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
     new StepViews(host);

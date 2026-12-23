@@ -1747,6 +1747,80 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>FilamentPanel</name>
+    <message>
+        <source>under 1 g</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>about %1 g</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filaments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This printer prints one colour at a time. Bodies are grouped by colour on separate plates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bodies to print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 to 9 put the marked body on that slot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material of slot %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This slot is not on the printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · slot %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · × %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>slot %1 is not on this printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: a face with a slot of its own is gone, so that slot was dropped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour of slot %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FilamentSwatch</name>
+    <message>
+        <source>Colour of slot %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to choose the colour; drag onto a body, or with Shift onto a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FinalResult</name>
     <message>
         <source>Result</source>
@@ -4180,6 +4254,13 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     <name>PreviewGhost</name>
     <message>
         <source>This step cannot be built.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintColours</name>
+    <message>
+        <source>Drag a filament onto a body, Shift for a face · Right-click for slots · 1 to 9 in the list</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

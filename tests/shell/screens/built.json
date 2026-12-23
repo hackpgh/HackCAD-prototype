@@ -711,6 +711,19 @@
     "E5": {},
     "E6": {}
   },
+  "SCR-PRINT-01": {
+    "E2": {
+      "except": {
+        "about 34 g": "an example; print_colours_test checks the weight of a row"
+      }
+    },
+    "E3": {
+      "except": {
+        "fits": "comes with the bed check of each body in the list, #50",
+        "too big": "comes with the bed check of each body in the list, #50"
+      }
+    }
+  },
   "SCR-MODEL-13": {
     "E1": {},
     "E2": {

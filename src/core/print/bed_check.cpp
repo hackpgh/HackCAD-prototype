@@ -3,6 +3,7 @@
 #include "core/bodies.h"
 #include "core/eval/model_imports.h"
 #include "core/eval/plan.h"
+#include "core/print/slots.h"
 
 #include <algorithm>
 #include <array>
@@ -119,6 +120,6 @@ json::Value read_bed_check(const Session &session, const json::Value & /*args*/)
         {"bodies", {std::move(bodies)}}}};
 }
 
-std::vector<NamedView> views() { return {{"bed_check", &read_bed_check}}; }
+std::vector<NamedView> views() { return {{"bed_check", &read_bed_check}, {"slot_map", &read_slot_map, true}}; }
 
 } // namespace core::print

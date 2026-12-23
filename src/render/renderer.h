@@ -92,6 +92,13 @@ struct Layer {
 /** How many layers a view can have; more are left out. */
 inline constexpr std::size_t LAYERS = 32;
 
+/** A face that has a colour of its own over that of its body, such as the filament of its slot (R-PRT-004 C1). */
+struct FaceColour {
+    std::string body;
+    std::uint32_t face = 0; ///< As Scene::Body::faces counts them.
+    Colour colour;          ///< Opaque; the face of a see-through body keeps the body's colour.
+};
+
 /** How a scene is shown. */
 struct View {
     Camera camera;
@@ -99,6 +106,7 @@ struct View {
     double scale = 1; ///< Pixels per unit of the desktop: 2 makes lines twice as many pixels wide.
     Style style;
     std::map<std::string, Colour> colours; ///< Of single bodies by their ID, instead of that of the style; see-through with an alpha below 1.
+    std::vector<FaceColour> face_colours;  ///< Over those of their bodies.
     std::optional<Item> hovered;
     std::vector<Item> selected;
     bool origin_planes = false;

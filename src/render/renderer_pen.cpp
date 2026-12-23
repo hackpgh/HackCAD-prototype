@@ -54,6 +54,15 @@ void Renderer::Inside::Pen::faces() const {
         use(own.paints + (own.paints ? std::size_t{OWN_FACE} : std::size_t{FACE}));
         triangles(in.upload(body), all_triangles(*body));
     }
+    std::size_t paint = LOOKS + BODY_PAINTS * view.colours.size();
+    for (const FaceColour &face : view.face_colours) { // over the face of its body, as the marks are
+        const auto body = scene.bodies().find(face.body);
+        if (body != scene.bodies().end() && !look(face.body).clear && face.face < body->second->faces.size()) {
+            use(paint);
+            triangles(in.upload(body->second), body->second->faces[face.face]);
+        }
+        ++paint;
+    }
     for (const auto &[id, body] : scene.bodies())
         if (!look(id).clear)
             mark_faces(id, HOVER_FACE, SELECTED_FACE);

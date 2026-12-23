@@ -56,7 +56,7 @@ ViewData view_data(const Scene &scene, const View &view);
 
 /**
  * All Paints of a style, at a scale; from PAINTS on two for each layer, its fill and its lines; and from LOOKS on the BodyPaints of each
- * of View::colours, in their order.
+ * of View::colours, in their order; after them one for each of View::face_colours.
  */
 std::vector<PaintData> paint_table(const View &view);
 
