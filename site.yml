@@ -121,6 +121,7 @@ nav:
       - Import and references: implementation/architecture/import.md
       - Edge profile: implementation/architecture/edge-profiles.md
       - Conditions on features: implementation/architecture/conditions.md
+      - Variants and batch export: implementation/architecture/variants.md
       - The history of a part: implementation/architecture/history.md
       - The hint bar and the error coach: implementation/architecture/hints-and-coach.md
       - Drawing sheets: implementation/architecture/drawings.md

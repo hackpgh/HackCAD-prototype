@@ -397,7 +397,7 @@ VStack(alignment: .leading, spacing: 14) {
 **Entry and exit.**
 
 - entry: Ctrl/Cmd+E, File ▸ Export, "Export" in command search, or "Export" on any toolbar as the toolbars that have it are built; "Export 3MF" on the Print tab opens it with 3MF and the bodies marked for printing
-- the arrow beside "Export" lists other outputs, such as "Batch…", "By process…" and "Bill of materials…"; each opens its own dialog; the arrow is left out until the first of them is built
+- the arrow beside "Export" lists other outputs, such as "Batch…", "By process…" and "Bill of materials…"; each opens its own dialog; the arrow is left out until the first of them is built; Batch export is reached from the File menu, the search and the Variants tab instead
 - the last format, quality and folder are remembered for the project on this computer; the folder only while it exists
 - "Show me" closes the sheet and frames the open edges in red with a warning triangle; they stay over everything, with a hint line, until Esc or a change of the bodies
 - "Save and open" starts the slicer with all the written files once every one is complete, and does not wait for it; the program is the one chosen under S6, else the one installed in the usual place of each system; on macOS an app is started through `open`, so that one that runs already takes the files

@@ -18,7 +18,7 @@ DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
 DLG-ELEC-06 | screens | active | 0.4.0 r1 | - | Mounting plate
 DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
-DLG-EXPORT-01 | screens | active | pending r6 | - | Export sheet
+DLG-EXPORT-01 | screens | active | pending r7 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.16.12 r2 | - | Cutting file options
 DLG-EXPORT-03 | screens | active | 0.4.0 r1 | - | PDF options
 DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
@@ -39,7 +39,7 @@ DLG-MOTION-06 | screens | active | 0.4.0 r1 | - | Lift mechanism
 DLG-PARAM-01 | screens | active | 0.8.6 r2 | - | New parameter
 DLG-PARAM-02 | screens | active | 0.6.1 r2 | - | Delete a parameter in use
 DLG-PARAM-03 | screens | active | 0.7.1 r2 | - | Paste a parameter set
-DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
+DLG-PARAM-04 | screens | active | pending r2 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.16.1 r2 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
@@ -187,9 +187,9 @@ SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | pending r4 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
-SCR-PARAM-01 | screens | active | 0.10.8 r5 | - | Parameters panel
+SCR-PARAM-01 | screens | active | pending r6 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
-SCR-PARAM-03 | screens | active | 0.4.0 r1 | - | Variant table
+SCR-PARAM-03 | screens | active | pending r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
 SCR-PRINT-01 | screens | active | pending r2 | - | Print tab
 SCR-PRINT-02 | screens | active | pending r2 | - | Compare orientations

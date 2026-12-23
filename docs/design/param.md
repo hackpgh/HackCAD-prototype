@@ -601,7 +601,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 - state unknown name: → "There is no parameter called units_w" under the field; Export is disabled
 - state same name twice: → both rows are red with "Screws and Bits would overwrite each other"; Export is disabled
 - state files exist: → "2 of these files exist already", with Replace and Cancel
-- state working: → a progress bar with the variant's name, and Cancel
+- state working: → a progress bar with the variant's name and "2 of 5", and Cancel; while the model is still being rebuilt, "Waiting for the model to be rebuilt…"
 - state finished: → "5 files written", with Show in folder; failed variants are listed with their reason
 
 **Elements.**
@@ -613,7 +613,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 | Format | 3MF or STL | remembers the last choice |
 | Parameter buttons | one per varied parameter, such as {units_x} | above the name field; a click inserts the name at the cursor |
 | Name field | a pattern such as bin-{units_x}x{units_y}x{units_h} | the extension is added by the format |
-| Include rows | one tick per other part, such as "Include baseplate", each with its own name field | off by default |
+| Include rows | one tick per other part, such as "Include baseplate", each with its own name field | off by default; the part's name is shown as the project writes it |
 | File list | the name each variant will get | updates while typing |
 | Folder | the last used folder | Browse opens the system dialog |
 | Export button | "Export 5 files" | counts the files |
@@ -622,8 +622,8 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **Entry and exit.**
 
-- entry: Export ▸ Batch, or the link in SCR-PARAM-03
-- Cancel while working keeps the files already written and says which they are
+- entry: File ▸ Batch export…, the search ("Batch export", also found as Variants, Design table or Sizes), or the Export ▸ Batch link in SCR-PARAM-03
+- Cancel while working keeps the files already written and says which they are: "Stopped; these files are kept: …"; no file is left half-written
 
 ### SCR-PARAM-01 Parameters panel { #scr-param-01 }
 
@@ -740,7 +740,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group |
 | Where it lives link | on printer and material rows: "From Prusa MK4" | opens the printer profile or the stock |
 | Search field | "Find a parameter" | filters by name; with no hit the list says: No name has "rale" in it |
-| Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling |
+| Variants tab | beside Values | opens SCR-PARAM-03; always enabled, its tooltip says what variants are; the panel is wider while it is open; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling |
 | Done button | fixed label | closes the panel |
 | Uses list | after half a second on the count, or Show uses in the menu: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use |
 | More button | "More ▾" | the menu of I2 for the chosen rows |
@@ -938,11 +938,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Columns to vary | tick boxes over the project's parameters | ticking adds a column filled with the present values |
+| Columns to vary | tick boxes over the project's parameters, in one line that scrolls sideways when they do not all fit | ticking adds a column filled with the present values |
 | Variant row | thumbnail, name, one value field per column, quantity | a click on the thumbnail or the name brings the model to those sizes |
 | + Add variant | fixed label | adds a row copied from the selected one |
 | Show all | toggle | shows every variant side by side in the viewport, named |
-| Status mark | green tick or red warning with a reason | per row |
+| Status mark | green tick or red warning with a reason | per row, in a Status column after Quantity; the row the model has at present is highlighted |
 | Export ▸ Batch link | fixed label | opens DLG-PARAM-04 |
 
 </div>
@@ -950,8 +950,8 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **Entry and exit.**
 
 - entry: Parameters ▸ Variants
-- the model animates to the chosen row; with reduce motion it cuts
-- Delete removes the selected row; drag reorders rows
+- the model cuts to the chosen row's sizes; it does not animate
+- Delete removes the selected row while no value is being typed; dragging a row by its number at the left reorders rows
 
 ### SCR-PARAM-04 Condition row { #scr-param-04 }
 

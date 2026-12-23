@@ -10,4 +10,4 @@ Framework: Qt Test.
 
 **When** Drivers is clicked each time.
 
-**Then** the last camera and size change ends within 400 ms, and in one frame; each row has a 160 × 110 picture.
+**Then** the model is at the sizes of Drivers in one frame both times; each row has a 160 × 110 picture.
