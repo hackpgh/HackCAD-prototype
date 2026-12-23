@@ -183,6 +183,33 @@ void hc_free_printers(hc_printers *printers);
  */
 hc_library *hc_load_library(const char *space_folder, const char *member_folder);
 
+/**
+ * Reads the library with the state of the space library (R-LIB-007, R-LIB-008): as hc_load_library(), the space folder read on
+ * another thread for at most `patienceMs` (C4). When it is reached its parts are kept in the local copy `cache`; when it is not,
+ * they come from that copy, marked `offline` (C5). The text has `space`: the state, whether the member is its admin, the space's
+ * "Ask for approval", the requests the member may see, and for the admin the kept versions. Belongs to no context.
+ * @param reading `library_reading` in the schema
+ * @return null with the reason in hc_last_error() when `reading` is not one. Free it with hc_free_library()
+ */
+hc_library *hc_read_library(const char *reading);
+
+/**
+ * The parts of the requests of a library that hc_read_library() gave, as a library of their own, for their pictures and
+ * details (DLG-LIB-04 E2); a request whose file cannot be read is among its problems.
+ * @return null when there is no memory. Free it with hc_free_library()
+ */
+hc_library *hc_request_library(const hc_library *library);
+
+/**
+ * Changes a library (R-LIB-007 C2, C3, R-LIB-008): saves a part in the member's own library, sends one to the space library,
+ * approves, returns or brings back one there, or switches "Ask for approval". Every file is written whole in one step. Belongs to
+ * no context; the folder may be slow.
+ * @param change `space_library_change` in the schema
+ * @return HC_BAD_COMMAND, with the reason in hc_last_error(), when it is refused: a built-in ID, a part that does not build, a
+ * member who is not the admin, a return without a reason, a file that cannot be written
+ */
+hc_status hc_change_space_library(const char *change);
+
 /** The parts and the refused files as JSON: `library` in the schema. The text lives as long as the library. */
 const char *hc_library_text(const hc_library *library);
 

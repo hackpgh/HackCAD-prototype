@@ -57,6 +57,7 @@ struct hc_library {
 
     library::Library library;
     library::Search search;
+    library::Library requests; ///< The parts of the requests that hc_read_library() found, for hc_request_library().
     std::string text;    ///< For hc_library_text().
     std::string found;   ///< As hc_search_library() gave it last.
     std::string details; ///< As hc_library_details() gave it last.

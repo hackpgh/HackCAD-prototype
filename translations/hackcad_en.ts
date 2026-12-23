@@ -2775,11 +2775,19 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Puts the version before this one back on the shelf; this one is kept too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Check note</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Check against the maker&apos;s datasheet before you cut.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring back version %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2904,6 +2912,175 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     <message>
         <source>No match for &apos;%1&apos;</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LibraryReview</name>
+    <message>
+        <source>Nothing to review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Return with reason</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ask for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Review a request or a suggestion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts waiting for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Old</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve or return</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When this is off, a part sent to the space library goes onto its shelf at once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reason:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reason</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why it goes back to its owner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, from %2, waiting for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, from %2, does not build</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Does not build here: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (locked)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LibrarySpace</name>
+    <message>
+        <source>My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built-in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Libraries shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the parts of your own library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the parts of the space library, which everyone in the space shares</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the parts that come with HackCAD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Review the parts sent to the space library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space library offline · parts already used in projects still work</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read the space folder again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No space folder is chosen: Settings &gt; Space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: returned · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: Waiting for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part waits for your approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n parts wait for your approval</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -3286,7 +3463,15 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Version %1 is in the library: Update in the menu of this row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Insert as</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update to version %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

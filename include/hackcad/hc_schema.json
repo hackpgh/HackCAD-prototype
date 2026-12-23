@@ -80,6 +80,7 @@
         { "$ref": "#/$defs/command:import" },
         { "$ref": "#/$defs/command:insert_part" },
         { "$ref": "#/$defs/command:edit_part" },
+        { "$ref": "#/$defs/command:update_part" },
         { "$ref": "#/$defs/command:lock_position" },
         { "$ref": "#/$defs/command:move_reference" },
         { "$ref": "#/$defs/command:move_parameter" },
@@ -199,6 +200,18 @@
             "into": { "description": "The part to put it in, when it has no joint.", "$ref": "#/$defs/id" },
             "bodies": { "$ref": "#/$defs/library_bodies" }
           }
+        }
+      }
+    },
+    "command:update_part": {
+      "description": "Gives a project another version of a library part it uses (R-LIB-007 C6): the copy it keeps is replaced, every insert of the part takes it, as one step of undo. Refused for a part the project does not use, or a version without a size the project uses.",
+      "properties": {
+        "type": { "const": "update_part" },
+        "args": {
+          "type": "object",
+          "required": ["file"],
+          "additionalProperties": false,
+          "properties": { "file": { "description": "The part's file as text, as the library has it.", "type": "string", "minLength": 1 } }
         }
       }
     },
@@ -5867,6 +5880,7 @@
               "name": { "$ref": "#/$defs/name" },
               "in": { "description": "Its part in the project.", "$ref": "#/$defs/id" },
               "part": { "description": "The ID of the library part.", "type": "string" },
+              "version": { "description": "The version of the copy the project keeps (R-LIB-007 C6).", "type": "string" },
               "size": { "type": "string" },
               "as": { "$ref": "#/$defs/library_mode" },
               "bought": { "type": "boolean" },
@@ -6457,7 +6471,65 @@
             "additionalProperties": false,
             "properties": { "file": { "$ref": "#/$defs/name" }, "reason": { "$ref": "#/$defs/name" } }
           }
+        },
+        "space": {
+          "description": "What hc_read_library() adds about the space library (R-LIB-007, R-LIB-008).",
+          "type": "object",
+          "required": ["state", "admin", "askForApproval", "requests", "earlier"],
+          "additionalProperties": false,
+          "properties": {
+            "state": { "description": "`none`: no space folder; `reached`; `offline`: not reached, its parts from the local copy (R-LIB-007 C4, C5); `waiting`: the local copy, the folder not read yet.", "enum": ["none", "reached", "offline", "waiting"] },
+            "admin": { "description": "Whether the member may write to the approved folder (R-LIB-008 C2).", "type": "boolean" },
+            "askForApproval": { "type": "boolean" },
+            "requests": {
+              "description": "The requests the member may see: their own, or every one for the admin (C1).",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "name", "owner", "sent", "state", "reason", "fault", "changes"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "name": { "description": "The part's name; its ID when it cannot be read.", "type": "string" },
+                  "owner": { "type": "string" }, "sent": { "type": "string" },
+                  "state": { "enum": ["waiting", "returned"] },
+                  "reason": { "description": "Why it was returned.", "type": "string" },
+                  "fault": { "description": "Why it cannot be read or does not build, naming the size (C5); empty when it builds.", "type": "string" },
+                  "changes": {
+                    "description": "What it changes against the part on the shelf (DLG-LIB-04 E3).",
+                    "type": "array",
+                    "items": { "type": "object", "required": ["what", "old", "new"], "additionalProperties": false, "properties": { "what": { "type": "string" }, "old": { "type": "string" }, "new": { "type": "string" } } }
+                  }
+                }
+              }
+            },
+            "earlier": { "description": "For the admin: the kept versions of each part of the space, oldest first (C7).", "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+          }
         }
+      }
+    },
+    "library_reading": {
+      "description": "What hc_read_library() takes: the folders, the file of the local copy of the space library, the member's name as requests name their owner, whether to try the space folder, and for how long.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "space": { "type": "string" }, "member": { "type": "string" }, "cache": { "type": "string" }, "who": { "type": "string" },
+        "trySpace": { "description": "False: the local copy only, for a first look while the folder is read.", "type": "boolean" },
+        "patienceMs": { "description": "5000 when missing (R-LIB-007 C4).", "type": "number", "minimum": 0, "maximum": 600000 }
+      }
+    },
+    "space_library_change": {
+      "description": "What hc_change_space_library() takes (R-LIB-007 C2, R-LIB-008): `save` a part in the member's own library, `send` one to the space, `approve`, `return` or `bringBack` one, or switch `askForApproval`.",
+      "type": "object",
+      "required": ["do"],
+      "additionalProperties": false,
+      "properties": {
+        "do": { "enum": ["save", "send", "approve", "return", "bringBack", "askForApproval"] },
+        "space": { "type": "string" }, "member": { "type": "string" }, "who": { "type": "string" },
+        "file": { "description": "The part's file, for `save` and `send`.", "type": "string" },
+        "date": { "description": "YYYY-MM-DD, for `send`.", "type": "string" },
+        "id": { "type": "string" }, "reason": { "type": "string" }, "version": { "type": "string" },
+        "ask": { "type": "boolean" }
       }
     },
     "library_details": {

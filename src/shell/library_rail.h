@@ -7,9 +7,12 @@
 #include "latest_job.h"
 #include "library_details.h"
 #include "library_parts.h"
+#include "library_review.h"
 
 #include <QHash>
 #include <QImage>
+#include <QJsonObject>
+#include <QPointer>
 #include <QWidget>
 
 #include <memory>
@@ -21,10 +24,12 @@ class QLineEdit;
 class QListWidget;
 class QStackedWidget;
 class QTreeWidget;
+class LibrarySpace;
 class Settings;
 
 /**
- * Reads the library beside the window, and again when the space folder changes. The shelves are those of the project type and
+ * Reads the library beside the window, and again when the space folder changes: first with the local copy of the space library,
+ * then with the space folder, which may take up to 5 s (R-LIB-007 C4, C5). The shelves are those of the project type and
  * its tool sets, with "All shelves" at the end (R-LIB-002 C1); the search covers every shelf (C2, C3). Pictures of the parts
  * are drawn beside the window too, one at a time, and kept.
  */
@@ -36,8 +41,14 @@ public:
 
     /** Lists the shelves of the project type and its tool sets, and of this tool set when it is not one of them. */
     void showShelves(const QString &toolSet);
-    /** Whether the library is still being read. */
-    bool isReading() const { return m_reading.isRunning(); }
+    /** Whether the library is still being read, or the space library changed. */
+    bool isReading() const { return m_reading.isRunning() || m_changing.isRunning(); }
+    /** Reads the library again. */
+    void readLibrary();
+    /** Changes the space library beside the window (R-LIB-008), then reads the library again; a refusal is shown on the rail. */
+    void changeSpace(QJsonObject change);
+    /** The review of requests, while it is open (DLG-LIB-04); null otherwise. */
+    LibraryReview *review() const { return m_review; }
     /** Whether a picture that the rail shows is still being drawn. */
     bool isDrawing() const { return m_drawing.isRunning(); }
     /** The library as read last; null while it is read for the first time. */
@@ -52,11 +63,6 @@ signals:
     void read();
 
 private:
-    /** Where the library is read from. */
-    struct Folders {
-        QString space, member;
-        bool operator==(const Folders &) const = default;
-    };
     /** A picture to draw: a part in a size. */
     struct Wanted {
         std::shared_ptr<const LibraryParts> parts;
@@ -66,7 +72,7 @@ private:
     };
 
     QWidget *makeListPage();
-    void readLibrary();
+    void openReview();
     void take(std::shared_ptr<const LibraryParts> parts);
     void showResults();
     void showProblems();
@@ -75,7 +81,7 @@ private:
     QString pictureKey(const QString &id, const QString &size, QSize pixels) const;
     QStringList shownShelves() const;
     QString shelfName(const QString &id) const;
-    Folders folders() const;
+    LibraryParts::Reading reading(bool trySpace) const;
 
     const Project &m_project;
     const ProjectTypes &m_types;
@@ -89,6 +95,10 @@ private:
     QLabel *m_note, *m_noMatchText, *m_problems;
     QWidget *m_noMatch, *m_emptyShelf;
     LibraryDetails *m_details;
+    LibrarySpace *m_space;
+    QLabel *m_refusal; ///< Why the last change of the space library was refused.
+    QPointer<LibraryReview> m_review;
     LatestJob<Wanted, QImage> m_drawing;  // after what it shows
-    LatestJob<Folders, std::shared_ptr<const LibraryParts>> m_reading;
+    LatestJob<LibraryParts::Reading, std::shared_ptr<const LibraryParts>> m_reading;
+    LatestJob<QJsonObject, QString> m_changing; ///< A change of the space library, and the reason when it was refused.
 };

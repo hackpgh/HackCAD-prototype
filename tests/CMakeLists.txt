@@ -37,7 +37,7 @@ add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp cor
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
 add_executable(library_tests core/library/api_test.cpp core/library/insert_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/package_test.cpp
-    core/library/part_test.cpp core/library/recipes.cpp core/library/recipes.h core/library/search_test.cpp core/library/shapes_test.cpp)
+    core/library/part_test.cpp core/library/recipes.cpp core/library/recipes.h core/library/search_test.cpp core/library/shapes_test.cpp core/library/space_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")
 target_include_directories(library_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/shell")
@@ -178,7 +178,12 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(library_parts_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_parts_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(library_parts_test)
+    add_executable(library_space_test shell/library_space_test.cpp)
+    target_compile_definitions(library_space_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(library_space_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(library_space_test)
     add_executable(library_insert_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/library_insert_test.cpp)
+    target_compile_definitions(library_insert_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_insert_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(library_insert_test)
     add_executable(export_dialog_test shell/dialogs.h shell/imported.h shell/model.h shell/export_dialog_test.cpp)
@@ -560,6 +565,7 @@ hackcad_add_shell_test(focus_order_test)
         shell/screen_states.h ${screen_files})
     target_include_directories(hackcad_screens PUBLIC shell PRIVATE "${PROJECT_SOURCE_DIR}/src") # broken_project.h changes a file
     target_link_libraries(hackcad_screens PUBLIC hackcad_shell hackcad_warnings Qt6::Test PRIVATE hackcad_core)
+    target_compile_definitions(hackcad_screens PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"") # parts for the space library of DLG-LIB-04
     # These programs are the longest tests there are, and each runs as several (hackcad_add_sharded_test).
     add_executable(screens_test shell/shard.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""

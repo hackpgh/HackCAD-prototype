@@ -283,11 +283,43 @@ Outcome edit_part(const Model &before, const json::Value &args) {
     return outcome;
 }
 
-/** The inserted parts, for the tree, the panel and the drawing of references (UXR-LIB-002). */
-json::Value read_inserted_parts(const Session &session, const json::Value & /*args*/) {
-    const auto model = session.document().snapshot();
+/**
+ * Takes a newer version of a part in place of the copy that the project keeps (R-LIB-007 C6), as one step of undo; every size
+ * that the project uses must still be one of the part.
+ */
+Outcome update_part(const Model &before, const json::Value &args) {
+    auto read = library::read_part(text(args, "file"), library::Origin::project);
+    if (const auto *refusal = std::get_if<Refusal>(&read))
+        return Refusal{"`args.file` is not a library part: " + refusal->reason};
+    const auto part = std::get<library::Part>(std::move(read));
+    if (!before.library.contains(part.id))
+        return Refusal{"The project does not use " + part.name + "."};
+    for (const auto &in : before.parts)
+        for (const auto &feature : in->features)
+            if (feature->type == "library_part" && param(*feature, "part") == part.id)
+                if (auto wrong = not_a_size(part, param(*feature, "size")))
+                    return Refusal{"Version " + part.version + " cannot take the place of the one used: " + wrong->reason};
+    Applied result{before, "Update " + part.name + " to version " + part.version};
+    library::keep(result.model, part);
+    return result;
+}
+
+json::Value read_inserted_parts(const Session &session, const json::Value & /*args*/) { return inserted_parts(*session.document().snapshot()); }
+
+json::Value read_parts_list(const Session &session, const json::Value & /*args*/) { return parts_list(*session.document().snapshot()); }
+
+} // namespace
+
+std::vector<Command> commands() { return {{"insert_part", &insert_part}, {"edit_part", &edit_part}, {"update_part", &update_part}}; }
+
+std::vector<NamedView> views() {
+    return {{"inserted_parts", &read_inserted_parts}, {"parts_list", &read_parts_list}, {"part_matches", &read_part_matches, true}};
+}
+
+json::Value inserted_parts(const Model &model) {
+    std::map<std::string, std::string, std::less<>> versions; // of the copies kept, by part
     json::Array list;
-    for (const auto &part : model->parts)
+    for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
             if (feature->type != "library_part")
                 continue;
@@ -295,28 +327,25 @@ json::Value read_inserted_parts(const Session &session, const json::Value & /*ar
             for (const char *name : {"part", "size", "as", "bought", "at", "move", "joint"})
                 if (const auto found = feature->params.find(name); found != feature->params.end())
                     one.emplace(name, found->second);
+            const auto id = param(*feature, "part");
+            if (!versions.contains(id)) {
+                const auto kept = kept_part(model, *feature);
+                versions.emplace(id, kept ? kept->version : std::string());
+            }
+            if (const auto &version = versions.find(id)->second; !version.empty())
+                one.emplace("version", json::Value{version});
             json::Object settings;
             for (const auto &[field, formula] : feature->formulas)
                 if (field.starts_with(SETTING))
                     settings.emplace(field.substr(SETTING.size()), json::Value{params::formula_text(formula)});
             json::Array footprints;
-            for (const auto &[footprint, body] : footprints_of(*model, feature->id))
+            for (const auto &[footprint, body] : footprints_of(model, feature->id))
                 footprints.push_back({json::Object{{"feature", {footprint}}, {"body", {body}}}});
             one.emplace("settings", json::Value{std::move(settings)});
             one.emplace("footprints", json::Value{std::move(footprints)});
             list.push_back({std::move(one)});
         }
     return {json::Object{{"parts", {std::move(list)}}}};
-}
-
-json::Value read_parts_list(const Session &session, const json::Value & /*args*/) { return parts_list(*session.document().snapshot()); }
-
-} // namespace
-
-std::vector<Command> commands() { return {{"insert_part", &insert_part}, {"edit_part", &edit_part}}; }
-
-std::vector<NamedView> views() {
-    return {{"inserted_parts", &read_inserted_parts}, {"parts_list", &read_parts_list}, {"part_matches", &read_part_matches, true}};
 }
 
 json::Value parts_list(const Model &model) {

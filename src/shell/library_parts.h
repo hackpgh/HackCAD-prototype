@@ -7,6 +7,7 @@
 #include "hackcad/hc_api.h"
 
 #include <QColor>
+#include <QHash>
 #include <QImage>
 #include <QJsonObject>
 #include <QList>
@@ -36,8 +37,41 @@ public:
         bool isLocked = false; ///< The part keeps it as it is (R-LIB-004 C5).
     };
 
+    /** What the library is read from (R-LIB-007): the folders, the local copy of the space library, and the member's name. */
+    struct Reading {
+        QString space, member, cache, who;
+        bool trySpace = true;   ///< False: the local copy only, for a first look while the folder is read.
+        int patienceMs = 5000;  ///< How long the space folder may take (C4).
+        bool operator==(const Reading &) const = default;
+    };
+    /** A row of what a new version changes (DLG-LIB-04 E3). */
+    struct Change {
+        QString what, old, now;
+    };
+    /** A part sent to the space library (R-LIB-008). */
+    struct Request {
+        QString id, name, owner, sent;
+        QString state;  ///< `waiting` or `returned`.
+        QString reason; ///< Why it was returned.
+        QString fault;  ///< Why it cannot be read or does not build; empty when it builds.
+        QList<Change> changes;
+    };
+    /** The space library as this reading found it. */
+    struct Space {
+        QString state = QStringLiteral("none"); ///< `none`, `reached`, `offline` or `waiting`.
+        bool admin = false, askForApproval = true;
+        QList<Request> requests;
+        QHash<QString, QStringList> earlier; ///< For the admin: the kept versions of a part, oldest first.
+    };
+
     /** Reads the library; the folders may be empty or missing. On any thread. */
     LibraryParts(const QString &spaceFolder, const QString &memberFolder);
+    /** Reads the library with the state of the space library; the space folder takes at most `patienceMs`. On any thread. */
+    explicit LibraryParts(const Reading &reading);
+
+    const Space &space() const { return m_space; }
+    /** The parts of the requests, for their pictures and settings (DLG-LIB-04 E2). */
+    std::shared_ptr<const LibraryParts> requestParts() const;
 
     const QList<Part> &parts() const { return m_parts; }
     const QList<Problem> &problems() const { return m_problems; }
@@ -60,6 +94,7 @@ public:
     QImage picture(const QString &id, const QString &size, QSize pixels, const QColor &colour) const;
 
 private:
+    explicit LibraryParts(hc_library *library);
     QJsonObject detailsOf(const QString &id, const QString &size) const;
 
     struct Free {
@@ -69,4 +104,5 @@ private:
     std::unique_ptr<hc_library, Free> m_library;
     QList<Part> m_parts;
     QList<Problem> m_problems;
+    Space m_space;
 };

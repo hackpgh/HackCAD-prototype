@@ -81,6 +81,17 @@
     },
     "not_in_mockup": []
   },
+  "DLG-LIB-04": {
+    "title": "Review a request or a suggestion",
+    "clauses": {
+      "E1": "Request list | parts waiting for approval (admin), suggestions on one's own parts (owner) | name, author, date.",
+      "E2": "Preview | the part's picture in the chosen size, a size chooser and the settings of that size | each size is built when it is chosen; the settings are shown, not changed.",
+      "E3": "What changed | for a new version | changed settings, sizes and values, old and new.",
+      "E4": "Ask for approval, Reason, Return with reason, Approve | for the admin | the reason is required when returning; Ask for approval switches the space's setting.",
+      "E5": "Take over, Close with reply | for the owner of a suggestion | Take over opens the attached copy for editing."
+    },
+    "not_in_mockup": []
+  },
   "DLG-MODEL-01": {
     "title": "Error coach for a step",
     "clauses": {
@@ -270,11 +281,11 @@
       "E1": "Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first.",
       "E2": "Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; \"All shelves\" at the end.",
       "E3": "Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details.",
-      "E4": "Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, \"Dimensions from …\" naming the source as plain text, and \"Back to the parts\" | —",
+      "E4": "Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, \"Dimensions from …\" naming the source as plain text, \"Back to the parts\", and for the admin on a space part with a kept earlier version \"Bring back version <n>\" | —",
       "E5": "Check note | under the source | \"Check against the maker's datasheet before you cut.\"",
       "E6": "Owner line | on shared parts | \"Shared by Ana\", with Suggest change.",
       "E7": "Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.",
-      "E8": "My library / Space / Built-in | filter chips | all on by default."
+      "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting (DLG-LIB-04 I1)."
     },
     "not_in_mockup": []
   },

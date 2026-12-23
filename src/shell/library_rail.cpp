@@ -2,13 +2,20 @@
 
 #include "interface_scale.h"
 #include "library_details.h"
+#include "library_review.h"
+#include "library_space.h"
 #include "project.h"
 #include "project_types.h"
 #include "screen_part.h"
 #include "settings.h"
 #include "translations.h"
 
+#include <hackcad/hc_api.h>
+
+#include <QDate>
+#include <QDir>
 #include <QHBoxLayout>
+#include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -19,6 +26,7 @@
 #include <QStackedWidget>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+#include <QtLogging>
 
 #include <memory>
 #include <utility>
@@ -47,7 +55,7 @@ QPushButton *laterButton(const QString &text) {
 LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_settings(settings), m_search(new QLineEdit), m_shelves(new QTreeWidget),
       m_pages(new QStackedWidget), m_results(new QListWidget), m_note(new QLabel), m_noMatchText(new QLabel), m_problems(new QLabel),
-      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails),
+      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails), m_space(new LibrarySpace), m_refusal(new QLabel),
       m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, wanted.colour); },
                 [](const Wanted &) { return true; }, // a picture is kept for whenever it is shown
                 [this](const Wanted &wanted, QImage picture) {
@@ -60,9 +68,27 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
                     wantPictures();
                 },
                 QThread::LowPriority),
-      m_reading([](const Folders &folders, const JobToken &) { return std::make_shared<const LibraryParts>(folders.space, folders.member); },
-                [this](const Folders &folders) { return folders == this->folders(); },
-                [this](const Folders &, std::shared_ptr<const LibraryParts> parts) { take(std::move(parts)); }) {
+      m_reading([](const LibraryParts::Reading &reading, const JobToken &) { return std::make_shared<const LibraryParts>(reading); },
+                [this](const LibraryParts::Reading &reading) { return reading == this->reading(reading.trySpace); },
+                [this](const LibraryParts::Reading &reading, std::shared_ptr<const LibraryParts> parts) {
+                    take(std::move(parts));
+                    // The local copy first, then the space folder, which may be slow (R-LIB-007 C4).
+                    if (!reading.trySpace)
+                        m_reading.start(this->reading(true));
+                }),
+      m_changing(
+          [](const QJsonObject &change, const JobToken &) {
+              const auto text = QJsonDocument(change).toJson(QJsonDocument::Compact);
+              return hc_change_space_library(text.constData()) == HC_OK ? QString() : QString::fromUtf8(hc_last_error());
+          },
+          [](const QJsonObject &) { return true; }, // a refusal is said even when another change follows
+          [this](const QJsonObject &, const QString &refusal) {
+              m_refusal->setText(refusal);
+              m_refusal->setVisible(!refusal.isEmpty());
+              if (m_review)
+                  m_review->showRefusal(refusal);
+              readLibrary();
+          }) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E6"), tr("Library rail"));
     auto *layout = new QVBoxLayout(this);
     setScaledMargins(*layout, 0);
@@ -76,6 +102,15 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
             openPart(m_results->item(0)->data(PART).toString());
     });
     layout->addWidget(m_search);
+
+    connect(m_space, &LibrarySpace::originsChanged, this, &LibraryRail::showResults);
+    connect(m_space, &LibrarySpace::retryWanted, this, &LibraryRail::readLibrary);
+    connect(m_space, &LibrarySpace::reviewWanted, this, &LibraryRail::openReview);
+    layout->addWidget(m_space);
+    m_refusal->setObjectName(QStringLiteral("spaceRefusal"));
+    m_refusal->setWordWrap(true);
+    m_refusal->hide();
+    layout->addWidget(m_refusal);
 
     nameScreenPart(*m_shelves, QLatin1StringView("SCR-LIB-01.E2"), tr("Shelves"));
     m_shelves->setHeaderHidden(true);
@@ -100,6 +135,9 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
     });
     connect(m_details, &LibraryDetails::pictureWanted, this, &LibraryRail::wantPictures);
     connect(m_details, &LibraryDetails::insertWanted, this, &LibraryRail::insertWanted);
+    connect(m_details, &LibraryDetails::bringBackWanted, this, [this](const QString &id, const QString &version) {
+        changeSpace({{QStringLiteral("do"), QStringLiteral("bringBack")}, {QStringLiteral("id"), id}, {QStringLiteral("version"), version}});
+    });
     const auto insertable = [this, &project] { m_details->setInsertable(!project.isClosed()); };
     connect(&project, &Project::opened, this, insertable);
     connect(&project, &Project::changed, this, insertable);
@@ -162,12 +200,44 @@ QWidget *LibraryRail::makeListPage() {
     return page;
 }
 
-LibraryRail::Folders LibraryRail::folders() const { return {m_settings.spaceFolder(), m_settings.memberFolder()}; }
+LibraryParts::Reading LibraryRail::reading(bool trySpace) const {
+    const auto member = m_settings.memberFolder();
+    return {.space = m_settings.spaceFolder(),
+            .member = member,
+            .cache = member.isEmpty() ? QString() : QDir(member).filePath(QStringLiteral("cache/space-library.json")),
+            .who = LibrarySpace::who(),
+            .trySpace = trySpace};
+}
 
-void LibraryRail::readLibrary() { m_reading.start(folders()); }
+void LibraryRail::readLibrary() { m_reading.start(reading(m_parts != nullptr)); }
+
+void LibraryRail::changeSpace(QJsonObject change) {
+    change.insert(QStringLiteral("space"), m_settings.spaceFolder());
+    change.insert(QStringLiteral("member"), m_settings.memberFolder());
+    change.insert(QStringLiteral("who"), LibrarySpace::who());
+    change.insert(QStringLiteral("date"), QDate::currentDate().toString(Qt::ISODate));
+    m_changing.start(change);
+}
+
+void LibraryRail::openReview() {
+    if (!m_parts)
+        return;
+    if (!m_review) {
+        m_review = new LibraryReview(window());
+        m_review->setAttribute(Qt::WA_DeleteOnClose);
+        connect(m_review, &LibraryReview::changeWanted, this, &LibraryRail::changeSpace);
+    }
+    m_review->showRequests(m_parts);
+    m_review->show();
+    m_review->raise();
+    m_review->activateWindow();
+}
 
 void LibraryRail::take(std::shared_ptr<const LibraryParts> parts) {
     m_parts = std::move(parts);
+    m_space->showSpace(m_parts->space(), LibrarySpace::who());
+    if (m_review)
+        m_review->showRequests(m_parts);
     showProblems();
     if (m_pages->currentIndex() == 1 && m_parts->part(m_details->part()))
         m_details->showPart(m_parts, m_details->part());
@@ -183,8 +253,10 @@ void LibraryRail::showProblems() {
     if (problems.isEmpty())
         return;
     QStringList lines;
-    for (const auto &problem : problems)
+    for (const auto &problem : problems) {
         lines << (problem.file.isEmpty() ? problem.reason : tr("%1: %2").arg(problem.file, problem.reason));
+        qWarning().noquote() << "library:" << lines.last(); // the log names each file and why (R-LIB-007 C7)
+    }
     // There are no translations, so "%n file(s)" would be shown as it stands.
     m_problems->setText(problems.size() == 1 ? tr("1 library file not read: fix or remove it in the library folder.")
                                              : tr("%1 library files not read: fix or remove them in the library folder.").arg(problems.size()));
@@ -257,6 +329,7 @@ void LibraryRail::showResults() {
             if (shelf == ALL || m_parts->part(id)->shelf == shelf)
                 found << id;
 
+    found.removeIf([this](const QString &id) { return !m_space->shows(m_parts->part(id)->origin); }); // E8
     m_results->clear();
     const auto searching = !text.isEmpty();
     for (const auto &id : std::as_const(found)) {

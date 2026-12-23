@@ -55,10 +55,14 @@ signals:
     void closed();
     /** Insert was clicked. */
     void insertWanted(const LibraryInsertion &insertion);
+    /** "Bring back version …" was clicked, which the admin of the space library sees on a part with earlier versions (R-LIB-008 C5). */
+    void bringBackWanted(const QString &id, const QString &version);
 
 private:
     void showSize();
     void showMode();
+    /** The newest kept version of a space part other than its own, which its admin may bring back; empty otherwise. */
+    QString earlierVersion() const;
     LibraryInsertion insertion() const;
 
     std::shared_ptr<const LibraryParts> m_parts;
@@ -67,7 +71,7 @@ private:
     QComboBox *m_sizes, *m_mode;
     QFormLayout *m_settings;
     QLabel *m_explanation;
-    QPushButton *m_insert;
+    QPushButton *m_insert, *m_bringBack;
     QHash<QString, QLineEdit *> m_fields; ///< The open settings, by name.
     QHash<QString, QString> m_shown;      ///< Their values as the size has them.
     bool m_bought = false;

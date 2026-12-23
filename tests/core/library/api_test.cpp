@@ -105,3 +105,40 @@ TEST(library_api, gives_details_and_meshes) {
     EXPECT_EQ(hc_library_mesh(library.get(), "no-such-part", nullptr, 0.05, 12, &mesh), HC_NOT_FOUND);
     EXPECT_EQ(mesh, nullptr);
 }
+
+// The space library through the C interface (R-LIB-007, R-LIB-008): its state and requests in the text, kept to the schema; a
+// request's part read for its picture; a change refused with its reason.
+TEST(library_api, reads_the_space_state_and_changes_it) {
+    Temporary space, cache;
+    std::filesystem::create_directories(space.folder() / "library");
+    const auto bin = changed(builtin("disc-magnet"), [](json::Value &file) {
+        at(file, "id") = {std::string("shop-bin")};
+        at(file, "name") = {std::string("Shop bin")};
+    });
+    const auto change = [&](const std::string &what) {
+        return hc_change_space_library(json::write({json::Object{{"do", {what}}, {"space", {space.path("")}}, {"who", {std::string("ana")}},
+                                                                 {"file", {bin}}, {"date", {std::string("2026-12-12")}}, {"id", {std::string("shop-bin")}}}})
+                                           .c_str());
+    };
+    EXPECT_EQ(change("send"), HC_OK) << hc_last_error();
+    const auto reading = json::write({json::Object{{"space", {space.path("")}}, {"cache", {cache.path("copy.json")}}, {"who", {std::string("ana")}}}});
+    const Library library(hc_read_library(reading.c_str()));
+    ASSERT_TRUE(library) << hc_last_error();
+    const auto text = parsed(hc_library_text(library.get()));
+    EXPECT_EQ(schema::check(text, *schema::definition("library")).value_or(""), "");
+    const auto *state = text.member("space");
+    ASSERT_NE(state, nullptr);
+    EXPECT_EQ(*state->member("state")->as<std::string>(), "reached");
+    EXPECT_TRUE(*state->member("askForApproval")->as<bool>());
+    const auto &requests = *state->member("requests")->as<json::Array>();
+    ASSERT_EQ(requests.size(), 1u);
+    EXPECT_EQ(*requests[0].member("name")->as<std::string>(), "Shop bin");
+    EXPECT_EQ(*requests[0].member("fault")->as<std::string>(), "");
+    const Library sent(hc_request_library(library.get()));
+    ASSERT_TRUE(sent);
+    EXPECT_EQ(parsed(hc_library_text(sent.get())).member("parts")->as<json::Array>()->size(), 1u);
+
+    EXPECT_EQ(hc_change_space_library(R"({"do":"return","space":"x","id":"shop-bin","reason":" "})"), HC_BAD_COMMAND);
+    EXPECT_EQ(hc_change_space_library(R"({"do":"fly"})"), HC_BAD_COMMAND);
+    EXPECT_EQ(hc_read_library(R"({"space":3})"), nullptr);
+}

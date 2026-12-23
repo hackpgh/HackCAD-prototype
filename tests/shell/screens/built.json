@@ -1006,12 +1006,14 @@
     "E4": {
       "state": "part details",
       "except": {
-        "Dimensions from …": "followed by the source of the part, which differs from part to part; library_rail_test checks it"
+        "Dimensions from …": "followed by the source of the part, which differs from part to part; library_rail_test checks it",
+        "Bring back version <n>": "only for the admin, on a space part with a kept earlier version; library_space_test checks it"
       }
     },
     "E5": {
       "state": "part details"
-    }
+    },
+    "E8": {}
   },
   "SCR-LIB-02": {
     "E3": {}
@@ -1110,5 +1112,11 @@
     "E5": {},
     "E6": {},
     "E7": {}
+  },
+  "DLG-LIB-04": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {}
   }
 }

@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QToolTip>
+#include <QVersionNumber>
 #include <QWidget>
 
 #include <optional>
@@ -24,6 +25,11 @@ LibraryInsert::LibraryInsert(Project &project, LibraryRail &rail, ModelTree &tre
         if (!changeMode(step, mode))
             tell(m_tree);
     });
+    connect(&tree, &ModelTree::updateWanted, this, [this](const QString &step) {
+        if (!update(step))
+            tell(m_tree);
+    });
+    connect(&rail, &LibraryRail::read, this, &LibraryInsert::showInTree);
     connect(&project, &Project::opened, this, &LibraryInsert::showInTree);
     connect(&project, &Project::changed, this, &LibraryInsert::showInTree);
     showInTree();
@@ -49,15 +55,38 @@ bool LibraryInsert::changeMode(const QString &step, const QString &mode) {
     return m_project.execute(commandText(QStringLiteral("edit_part"), {{QStringLiteral("feature"), step}, {QStringLiteral("as"), mode}}, newId()));
 }
 
+namespace {
+
+/** The inserted parts of the project, as the core lists them. */
+QJsonArray insertedParts(const Project &project) {
+    const auto view = project.isClosed() ? std::nullopt : project.query(QStringLiteral("inserted_parts"));
+    return view ? QJsonDocument::fromJson(*view).object()[QLatin1String("parts")].toArray() : QJsonArray();
+}
+
+} // namespace
+
+QString LibraryInsert::newer(const QJsonObject &inserted) const {
+    const auto &parts = m_rail.parts();
+    const auto *part = parts ? parts->part(inserted[QLatin1String("part")].toString()) : nullptr;
+    if (!part || QVersionNumber::fromString(part->version) <= QVersionNumber::fromString(inserted[QLatin1String("version")].toString()))
+        return {};
+    return part->version;
+}
+
+bool LibraryInsert::update(const QString &step) {
+    for (const auto &value : insertedParts(m_project))
+        if (const auto one = value.toObject(); one[QLatin1String("feature")].toString() == step && !newer(one).isEmpty())
+            return m_project.execute(commandText(QStringLiteral("update_part"), {{QStringLiteral("file"), m_rail.parts()->file(one[QLatin1String("part")].toString())}}, newId()));
+    return false;
+}
+
 void LibraryInsert::showInTree() {
     QHash<QString, ModelTree::Inserted> inserted;
-    const auto view = m_project.isClosed() ? std::nullopt : m_project.query(QStringLiteral("inserted_parts"));
-    if (view)
-        for (const auto &value : QJsonDocument::fromJson(*view).object()[QLatin1String("parts")].toArray()) {
-            const auto one = value.toObject();
-            inserted.insert(one[QLatin1String("feature")].toString(),
-                            {.mode = one[QLatin1String("as")].toString(), .isFree = !one.contains(QLatin1String("joint"))});
-        }
+    for (const auto &value : insertedParts(m_project)) {
+        const auto one = value.toObject();
+        inserted.insert(one[QLatin1String("feature")].toString(),
+                        {.mode = one[QLatin1String("as")].toString(), .isFree = !one.contains(QLatin1String("joint")), .newer = newer(one)});
+    }
     m_tree.showInserted(inserted);
 }
 

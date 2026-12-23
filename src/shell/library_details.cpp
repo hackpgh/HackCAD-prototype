@@ -30,7 +30,8 @@ QString sourceText(const LibraryParts::Part &part) {
 
 LibraryDetails::LibraryDetails(QWidget *parent)
     : QWidget(parent), m_name(new QLabel), m_picture(new QLabel), m_source(new QLabel), m_check(new QLabel), m_sizes(new QComboBox),
-      m_mode(new QComboBox), m_settings(new QFormLayout), m_explanation(new QLabel), m_insert(new QPushButton(tr("Insert"))) {
+      m_mode(new QComboBox), m_settings(new QFormLayout), m_explanation(new QLabel), m_insert(new QPushButton(tr("Insert"))),
+      m_bringBack(new QPushButton) {
     nameScreenPart(*this, QLatin1StringView("SCR-LIB-01.E4"), tr("Part details"));
     auto *layout = new QVBoxLayout(this);
     setScaledMargins(*layout, 0);
@@ -81,6 +82,13 @@ LibraryDetails::LibraryDetails(QWidget *parent)
     m_insert->setObjectName(QStringLiteral("libraryInsert"));
     connect(m_insert, &QPushButton::clicked, this, [this] { emit insertWanted(insertion()); });
     layout->addWidget(m_insert, 0, Qt::AlignRight);
+    m_bringBack->setObjectName(QStringLiteral("libraryBringBack"));
+    m_bringBack->setToolTip(tr("Puts the version before this one back on the shelf; this one is kept too"));
+    connect(m_bringBack, &QPushButton::clicked, this, [this] {
+        if (const auto version = earlierVersion(); !version.isEmpty())
+            emit bringBackWanted(m_id, version);
+    });
+    layout->addWidget(m_bringBack, 0, Qt::AlignRight);
 
     m_source->setObjectName(QStringLiteral("librarySource"));
     m_source->setWordWrap(true);
@@ -110,6 +118,9 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
         m_sizes->setCurrentText(part->shownSize);
         m_sizes->setEnabled(part->sizes.size() > 1);
     }
+    const auto earlier = earlierVersion();
+    m_bringBack->setVisible(!earlier.isEmpty());
+    m_bringBack->setText(tr("Bring back version %1").arg(earlier));
     m_source->setText(sourceText(*part));
     m_source->setToolTip(part->sourceStated ? part->source : QString());
     m_check->setVisible(part->bought);
@@ -120,6 +131,15 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
     }
     showMode();
     showSize();
+}
+
+QString LibraryDetails::earlierVersion() const {
+    const auto *part = m_parts ? m_parts->part(m_id) : nullptr;
+    if (!part || !m_parts->space().admin || part->origin != QLatin1String("space"))
+        return {};
+    auto earlier = m_parts->space().earlier.value(m_id);
+    earlier.removeAll(part->version);
+    return earlier.isEmpty() ? QString() : earlier.last();
 }
 
 QString LibraryDetails::size() const { return m_sizes->currentText(); }

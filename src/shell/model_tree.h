@@ -50,6 +50,7 @@ public:
     struct Inserted {
         QString mode;        ///< `reference`, `part` or `footprint`.
         bool isFree = false; ///< Joined to nothing.
+        QString newer;       ///< A newer version that the library has, which it may be updated to (R-LIB-007 C6); empty otherwise.
         bool operator==(const Inserted &) const = default;
     };
     /** Marks these steps, by ID, as inserted library parts: their mode beside the name, and Insert as in their menus. */
@@ -75,6 +76,8 @@ signals:
     void moveWanted(const QString &step);
     /** Insert as in the menu of an inserted library part: `reference`, `part` or `footprint` (R-LIB-004 C3). */
     void modeWanted(const QString &step, const QString &mode);
+    /** "Update to version …" in the menu of an inserted library part of which the library has a newer version (R-LIB-007 C6). */
+    void updateWanted(const QString &step);
     /** Hide or Show in the menu of a reference. */
     void hideWanted(const QString &step, bool hidden);
     /** Delete in the menu of a step or a sketch. */

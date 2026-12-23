@@ -11,9 +11,12 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 namespace {
+
+using Qt::StringLiterals::operator""_s;
 
 QStringList texts(const QJsonArray &array) {
     QStringList list;
@@ -91,7 +94,23 @@ QImage draw(const hc_mesh &mesh, QSize pixels, const QColor &colour) {
 } // namespace
 
 LibraryParts::LibraryParts(const QString &spaceFolder, const QString &memberFolder)
-    : m_library(hc_load_library(spaceFolder.toUtf8().constData(), memberFolder.toUtf8().constData())) {
+    : LibraryParts(hc_load_library(spaceFolder.toUtf8().constData(), memberFolder.toUtf8().constData())) {}
+
+LibraryParts::LibraryParts(const Reading &reading)
+    : LibraryParts(hc_read_library(QJsonDocument(QJsonObject{{u"space"_s, reading.space},
+                                                             {u"member"_s, reading.member},
+                                                             {u"cache"_s, reading.cache},
+                                                             {u"who"_s, reading.who},
+                                                             {u"trySpace"_s, reading.trySpace},
+                                                             {u"patienceMs"_s, reading.patienceMs}})
+                                       .toJson(QJsonDocument::Compact)
+                                       .constData())) {}
+
+std::shared_ptr<const LibraryParts> LibraryParts::requestParts() const {
+    return std::shared_ptr<const LibraryParts>(new LibraryParts(hc_request_library(m_library.get())));
+}
+
+LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
     const auto json = QJsonDocument::fromJson(hc_library_text(m_library.get())).object();
     for (const auto &value : json[QLatin1String("parts")].toArray()) {
         const auto one = value.toObject();
@@ -116,6 +135,27 @@ LibraryParts::LibraryParts(const QString &spaceFolder, const QString &memberFold
     }
     if (!m_library)
         m_problems << Problem{QString(), QString::fromUtf8(hc_last_error())};
+    const auto space = json[QLatin1String("space")].toObject();
+    if (space.isEmpty())
+        return;
+    m_space.state = space[QLatin1String("state")].toString();
+    m_space.admin = space[QLatin1String("admin")].toBool();
+    m_space.askForApproval = space[QLatin1String("askForApproval")].toBool(true);
+    for (const auto &value : space[QLatin1String("requests")].toArray()) {
+        const auto one = value.toObject();
+        const auto text = [&](const char *key) { return one[QLatin1String(key)].toString(); };
+        Request request{.id = text("id"), .name = text("name"), .owner = text("owner"), .sent = text("sent"), .state = text("state"),
+                        .reason = text("reason"), .fault = text("fault"), .changes = {}};
+        for (const auto &row : one[QLatin1String("changes")].toArray()) {
+            const auto change = row.toObject();
+            request.changes << Change{change[QLatin1String("what")].toString(), change[QLatin1String("old")].toString(),
+                                      change[QLatin1String("new")].toString()};
+        }
+        m_space.requests << request;
+    }
+    const auto earlier = space[QLatin1String("earlier")].toObject();
+    for (auto at = earlier.begin(); at != earlier.end(); ++at)
+        m_space.earlier.insert(at.key(), texts(at.value().toArray()));
 }
 
 const LibraryParts::Part *LibraryParts::part(const QString &id) const {

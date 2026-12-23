@@ -7,6 +7,8 @@
 
 #include <QAction>
 #include <QComboBox>
+#include <QDir>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -14,6 +16,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
+#include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QtTest>
 
@@ -63,6 +66,7 @@ private slots:
     void lockedSettingsAreShownWithALock();
     void insertIsOneStepWithTheChosenSettings();
     void theTreeShowsAndChangesTheMode();
+    void aNewerVersionIsOfferedNotTaken();
 };
 
 // R-LIB-004 C4, C6, UXR-LIB-002 C3: the part's own mode is chosen; one line says what each mode does and where the part goes.
@@ -137,6 +141,55 @@ void LibraryInsertTest::theTreeShowsAndChangesTheMode() {
     QCOMPARE(row->text(0), u"Disc magnet · Reference · free"_s);
     QVERIFY(!row->icon(0).isNull()); // the padlock of a reference
     QVERIFY(row->toolTip(0).startsWith(u"Reference from Disc magnet"_s));
+}
+
+// R-LIB-007 C6, TC-3 (window): a newer version in the library leaves the project as it is and is offered in the row's menu; taking
+// it is one step of undo.
+void LibraryInsertTest::aNewerVersionIsOfferedNotTaken() {
+    Inserting window;
+    QTemporaryDir profile;
+    QVERIFY(QDir(profile.path()).mkpath(u"library"_s));
+    const auto write = [&profile](const QString &version) {
+        QFile built(u"" HACKCAD_DATA "/library/disc-magnet.json"_s);
+        QVERIFY(built.open(QIODevice::ReadOnly));
+        auto part = QJsonDocument::fromJson(built.readAll()).object();
+        part[u"id"_s] = u"my-magnet"_s;
+        part[u"name"_s] = u"My magnet"_s;
+        part[u"version"_s] = version;
+        QFile file(QDir(profile.path()).filePath(u"library/my-magnet.json"_s));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(part).toJson());
+    };
+    const auto read = [&window] {
+        window.rail().readLibrary();
+        QVERIFY(QTest::qWaitFor([&window] { return !window.rail().isReading(); }, 20000));
+    };
+    write(u"1.0.0"_s);
+    window.settings.setProfileFolder(profile.path());
+    read();
+    window.open(u"my-magnet"_s);
+    window.details().findChild<QPushButton *>(u"libraryInsert"_s)->click();
+    QVERIFY(rebuilt(window.project));
+    QCOMPARE(window.inserted(0)[u"version"_s].toString(), u"1.0.0"_s);
+    auto *tree = window.window.findChild<ModelTree *>();
+    QVERIFY(!std::unique_ptr<QMenu>(tree->rowMenu(u"library_part-1"_s))->findChild<QAction *>(u"updatePart"_s));
+
+    write(u"2.0.0"_s);
+    read();
+    QCOMPARE(window.inserted(0)[u"version"_s].toString(), u"1.0.0"_s); // not changed on its own
+    {
+        const std::unique_ptr<QMenu> menu(tree->rowMenu(u"library_part-1"_s));
+        auto *update = menu->findChild<QAction *>(u"updatePart"_s);
+        QVERIFY(update);
+        QCOMPARE(update->text(), u"Update to version 2.0.0"_s);
+        update->trigger();
+    }
+    QVERIFY(rebuilt(window.project));
+    QCOMPARE(window.inserted(0)[u"version"_s].toString(), u"2.0.0"_s);
+    QVERIFY(!std::unique_ptr<QMenu>(tree->rowMenu(u"library_part-1"_s))->findChild<QAction *>(u"updatePart"_s));
+    window.project.undo();
+    QVERIFY(rebuilt(window.project));
+    QCOMPARE(window.inserted(0)[u"version"_s].toString(), u"1.0.0"_s);
 }
 
 QTEST_MAIN(LibraryInsertTest)

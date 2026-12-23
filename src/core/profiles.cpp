@@ -1,25 +1,23 @@
 #include "core/profiles.h"
 
 #include "core/disk.h"
+#include "core/in_time.h"
 #include "core/schema.h"
 
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
 #include <map>
 #include <memory>
-#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <thread>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -243,30 +241,7 @@ std::optional<std::vector<ProfileFile>> read_json_files(const std::string &root,
 
 std::optional<std::vector<ProfileFile>> read_in_time(const ReadProfiles &read, const std::string &folder,
                                                      std::chrono::milliseconds patience) {
-    /** What the two threads share. The one that reads may outlive the one that waits. */
-    struct Reading {
-        std::mutex mutex;
-        std::condition_variable done;
-        bool finished = false;
-        std::optional<std::vector<ProfileFile>> files;
-    };
-    const auto reading = std::make_shared<Reading>();
-    std::thread([reading, read, folder] {
-        std::optional<std::vector<ProfileFile>> files;
-        try {
-            files = read(folder);
-        } catch (const std::exception &) {
-            files.reset(); // the same as a folder that is not there
-        }
-        const std::lock_guard lock(reading->mutex);
-        reading->files = std::move(files);
-        reading->finished = true;
-        reading->done.notify_all();
-    }).detach();
-
-    std::unique_lock lock(reading->mutex);
-    reading->done.wait_for(lock, patience, [&] { return reading->finished; });
-    return reading->files;
+    return in_time<std::vector<ProfileFile>>([read, folder] { return read(folder); }, patience);
 }
 
 std::vector<ProfileFile> embedded_files(std::string_view bytes) {

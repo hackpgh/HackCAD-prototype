@@ -272,6 +272,8 @@ void ModelTree::markInserted(QTreeWidgetItem &row) {
         return;
     const auto name = row.data(0, NAME).toString();
     row.setText(0, inserted->isFree ? tr("%1 · %2 · free").arg(name, modeName(inserted->mode)) : tr("%1 · %2").arg(name, modeName(inserted->mode)));
+    if (!inserted->newer.isEmpty())
+        row.setToolTip(0, tr("Version %1 is in the library: Update in the menu of this row").arg(inserted->newer));
 }
 
 /** Insert as: changes the mode of an inserted library part, with its cut and its line in the parts list (R-LIB-004 C3). */
@@ -288,6 +290,10 @@ void ModelTree::addModeMenu(QMenu &menu, const QString &id) {
         action->setCheckable(true);
         action->setChecked(chosen == inserted->mode);
     }
+    // Never on its own: a newer version is offered, and the part keeps the one it has until it is chosen (R-LIB-007 C6).
+    if (!inserted->newer.isEmpty())
+        menu.addAction(tr("Update to version %1").arg(inserted->newer), this, [this, id] { emit updateWanted(id); })
+            ->setObjectName(QStringLiteral("updatePart"));
 }
 
 void ModelTree::showOpen(const QString &sketch) {

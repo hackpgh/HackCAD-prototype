@@ -6,6 +6,7 @@
  * `insert_part` keeps the part's file in the project (library::keep) and adds a step `library_part`; a part inserted as
  * Footprint and joined to a body also gets a step `footprint` in each body it cuts into, "Footprint · <part>". `edit_part` changes
  * its mode, size, settings, place, joint or the bodies it cuts into, and adds or removes those steps with it, as one step of undo.
+ * `update_part` takes a newer version of a part that the project uses in place of the copy it keeps (R-LIB-007 C6).
  */
 #pragma once
 
@@ -18,11 +19,14 @@
 
 namespace core::library_commands {
 
-/** The commands of the module `library`: `insert_part` and `edit_part`. */
+/** The commands of the module `library`: `insert_part`, `edit_part` and `update_part`. */
 std::vector<Command> commands();
 
 /** Its views: `inserted_parts`, `parts_list` and `part_matches`. */
 std::vector<NamedView> views();
+
+/** The inserted parts, each with the version of the copy that the project keeps: view `inserted_parts` (UXR-LIB-002). */
+json::Value inserted_parts(const Model &model);
 
 /** The parts list (R-LIB-004 C2): the parts inserted as Part or Footprint, counted by part and size. */
 json::Value parts_list(const Model &model);
