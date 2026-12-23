@@ -44,7 +44,13 @@
   },
   "health": {
     "audit_every": 10,
-    "thresholds": "defaults"
+    "thresholds": "defaults",
+    "dup_exclude": [
+      "translations/*.ts"
+    ],
+    "large_file_limits": {
+      "translations/*.ts": 1000000
+    }
   },
   "labels": [
     {
