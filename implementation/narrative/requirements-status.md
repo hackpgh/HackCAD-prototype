@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (64)
+## Partly implemented (68)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -14,7 +14,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-018 | Installers for each system | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-019 | Library and update packages are verified | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-024 | Speed on the hardware floor | 0.2.0 | 0.2.0 | 2026-12-22 | #141 |
-| R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-21 | #307 |
+| R-APP-025 | Everything from the keyboard, announced to screen readers | 0.2.0 | 0.2.0 | 2026-12-22 | #142 |
+| R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-22 | #142 |
+| R-APP-027 | All wording can be translated | 0.2.0 | 0.2.0 | 2026-12-22 | #142 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
 | R-DRW-001 | Sheets, projection and scale | 0.20.18 | 0.20.18 | 2026-12-22 | #67 |
@@ -47,6 +49,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
+| R-PRT-004 | Filament slot per body and face | 0.2.0 | 0.2.0 | 2026-12-23 | #49 |
+| R-PRT-005 | Filament list with grams | 0.2.0 | 0.2.0 | 2026-12-23 | #49 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-SKT-013 | Offset, trim and extend | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
@@ -73,7 +77,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (205)
+## Not started (201)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -81,8 +85,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-021 | Tutorial engine | — | 0.2.0 |  |  |
 | R-APP-022 | A 10-minute tutorial for each project type | — | 0.2.0 |  |  |
 | R-APP-023 | Hints for eccentric spacers and belt tension | — | 0.2.0 |  |  |
-| R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
-| R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
 | R-ASM-001 | Instances of one source | — | 0.2.0 |  |  |
@@ -239,8 +241,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-014 | A table of variants | — | 0.2.0 |  |  |
 | R-PRM-015 | See a variant, or all of them | — | 0.2.0 |  |  |
 | R-PRM-016 | Export every variant with names built from its values | — | 0.2.0 |  |  |
-| R-PRT-004 | Filament slot per body and face | — | 0.2.0 |  |  |
-| R-PRT-005 | Filament list with grams | — | 0.2.0 |  |  |
 | R-PRT-006 | Orientation candidates side by side | — | 0.2.0 |  |  |
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |

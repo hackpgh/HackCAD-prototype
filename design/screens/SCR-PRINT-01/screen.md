@@ -2,15 +2,15 @@
 id: SCR-PRINT-01
 title: Print tab
 status: active
-version: 0.4.0
-rev: 1
+version: pending
+rev: 2
 maturity: draft
 area: PRINT
 serves: [F-PRT-1 (E1 E6 S2), F-PRT-2 (E2 E3 I2 I3), F-PRT-3]
 satisfies: [F-PRT-1.AC3, F-PRT-2.AC1, F-PRT-2.AC2, F-PRT-2.AC4, F-PRT-3.AC1, F-PRT-3.AC2, F-PRT-3.AC3, F-PRT-3.AC4]
 source: [SRC-24#p22, SRC-24#p23, SRC-25#p16, SRC-27#p23, SRC-19#p23]
-hash: f316ad801bdc
-pins: [definition@0.11.1, design@0.16.6]
+hash: 259437cee06e
+pins: [definition@0.11.2]
 refs: [DLG-PRINT-01]
 ---
 
@@ -26,8 +26,8 @@ S3: state overhangs shown: after Supports → faces over 45° are red and hatche
 S4: state out of date: the model changed after packing → plates are dimmed with "The model changed · Pack again"
 S5: state one slot: the printer has one slot and bodies use several colours → amber "This printer prints one colour at a time. Bodies are grouped by colour on separate plates."
 I1: entry: the Print tab, or Ctrl/Cmd and its number
-I2: drag a filament from E2 onto a body or face → colours it; the target is outlined while dragging
-I3: right-click a body in E3 or in the view → its menu shows the slots as swatches with their names
+I2: drag a filament's swatch from E2 onto a body → colours it, with Shift held onto a face → colours that face; the target is outlined while dragging
+I3: right-click a body in E3 or in the view → its menu shows the slots as swatches with their number and material, "3 · PLA"
 I4: "Pack" ▸ "Auto" → orients bodies that have no chosen orientation, then fills plates; Undo restores the previous plates
 I5: drag a body on a plate → moves it; it cannot be dropped overlapping another or outside the bed
 A1: every colour is paired with its slot number and name; red overhangs are also hatched

@@ -327,7 +327,7 @@ R-PRM-016 | requirements | active | 0.2.0 r0 | REQ.PRM | Export every variant wi
 R-PRT-001 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer profiles and the two that ship
 R-PRT-002 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer clearances by name
 R-PRT-003 | requirements | active | 0.20.1 r1 | REQ.PRT | Bed check
-R-PRT-004 | requirements | active | 0.2.0 r0 | REQ.PRT | Filament slot per body and face
+R-PRT-004 | requirements | active | pending r1 | REQ.PRT | Filament slot per body and face
 R-PRT-005 | requirements | active | 0.2.0 r0 | REQ.PRT | Filament list with grams
 R-PRT-006 | requirements | active | 0.2.0 r0 | REQ.PRT | Orientation candidates side by side
 R-PRT-007 | requirements | active | 0.2.0 r0 | REQ.PRT | Support check

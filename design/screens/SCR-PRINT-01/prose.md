@@ -1,1 +1,3 @@
 The place where bodies become plates. It appears in 3D print projects, or once any body is marked for printing. The slicer is the next stop, so this tab only decides what the slicer cannot know: colour, orientation, quantity and grouping.
+
+As built (#49) the Filaments and Bodies lists stand one above the other in the panel on the right, where the mockup has the Bodies list on the left; the left panel keeps the model tree until the other parts of the tab (plates, orientation, packing) come. The Filaments list also shows a slot above the printer's when a body still uses it, so that it can be moved. A click on a swatch opens the colour picker; the material is a choice in the row. Colours have no names, so a slot is named by its number and material.
