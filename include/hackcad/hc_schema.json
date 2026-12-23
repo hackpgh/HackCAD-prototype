@@ -122,7 +122,13 @@
         { "$ref": "#/$defs/command:set_units" },
         { "$ref": "#/$defs/command:suppress_steps" },
         { "$ref": "#/$defs/command:replace_step" },
-        { "$ref": "#/$defs/command:use_parameter" }
+        { "$ref": "#/$defs/command:use_parameter" },
+        { "$ref": "#/$defs/command:vary_parameter" },
+        { "$ref": "#/$defs/command:add_variant" },
+        { "$ref": "#/$defs/command:change_variant" },
+        { "$ref": "#/$defs/command:delete_variant" },
+        { "$ref": "#/$defs/command:move_variant" },
+        { "$ref": "#/$defs/command:use_variant" }
       ]
     },
     "envelope": {
@@ -2064,6 +2070,86 @@
         }
       }
     },
+    "variant_name": { "description": "Unique among the variants of a project, also in other capitals; refused when blank (R-PRM-014 C1).", "type": "string" },
+    "variant_quantity": { "description": "How many of a variant are made (R-PRM-014 C1).", "type": "integer", "minimum": 0, "maximum": 9999 },
+    "variant_values": {
+      "description": "The formula of each varied parameter, by its ID, as it was typed; in the units of the project.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/formula" }
+    },
+    "command:vary_parameter": {
+      "description": "Ticks a parameter of the project or of a part as a column of the table of variants, each row with its present formula, or unticks it and drops its values (R-PRM-014 C2, C3).",
+      "properties": {
+        "type": { "const": "vary_parameter" },
+        "args": {
+          "type": "object",
+          "required": ["parameter", "vary"],
+          "additionalProperties": false,
+          "properties": { "parameter": { "$ref": "#/$defs/id" }, "vary": { "type": "boolean" } }
+        }
+      }
+    },
+    "command:add_variant": {
+      "description": "Adds a row at the end of the table of variants (R-PRM-014 C1): with the formulas of `copy` or of the project, and those of `values` over them. Refused when a value is in a loop or of the wrong kind (C7).",
+      "properties": {
+        "type": { "const": "add_variant" },
+        "args": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/variant_name" },
+            "copy": { "$ref": "#/$defs/id" },
+            "quantity": { "$ref": "#/$defs/variant_quantity" },
+            "values": { "$ref": "#/$defs/variant_values" }
+          }
+        }
+      }
+    },
+    "command:change_variant": {
+      "description": "Renames a row of the table of variants, or changes its quantity or some of its values (R-PRM-014 C1, C4, C7).",
+      "properties": {
+        "type": { "const": "change_variant" },
+        "args": {
+          "type": "object",
+          "required": ["variant"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "variant": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/variant_name" },
+            "quantity": { "$ref": "#/$defs/variant_quantity" },
+            "values": { "$ref": "#/$defs/variant_values" }
+          }
+        }
+      }
+    },
+    "command:delete_variant": {
+      "description": "Deletes a row of the table of variants (R-PRM-014 C1).",
+      "properties": {
+        "type": { "const": "delete_variant" },
+        "args": { "type": "object", "required": ["variant"], "additionalProperties": false, "properties": { "variant": { "$ref": "#/$defs/id" } } }
+      }
+    },
+    "command:move_variant": {
+      "description": "Moves a row of the table of variants to place `to`, the first being 0; past the end it goes last (R-PRM-014 C1).",
+      "properties": {
+        "type": { "const": "move_variant" },
+        "args": {
+          "type": "object",
+          "required": ["variant", "to"],
+          "additionalProperties": false,
+          "properties": { "variant": { "$ref": "#/$defs/id" }, "to": { "type": "integer", "minimum": 0, "maximum": 9999 } }
+        }
+      }
+    },
+    "command:use_variant": {
+      "description": "Gives the varied parameters the formulas of a row, in one step that one undo takes back (R-PRM-015 C1).",
+      "properties": {
+        "type": { "const": "use_variant" },
+        "args": { "type": "object", "required": ["variant"], "additionalProperties": false, "properties": { "variant": { "$ref": "#/$defs/id" } } }
+      }
+    },
     "command:arrange_parameters": {
       "description": "Puts parameters of one scope in a group or in another order, in one step (R-PRM-005). With `group` they are in it from now on, in none when it is empty. With `before` they come before that parameter, or last when it is empty, in the order they had; without it they stay where they are.",
       "properties": {
@@ -2936,6 +3022,7 @@
         "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" },
         "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
         "print": { "description": "The slot map (R-PRT-004, R-PRT-005). Missing when nobody chose a slot, a filament or a quantity.", "$ref": "#/$defs/print_setup" },
+        "variants": { "description": "The table of variants (R-PRM-014). Missing when no parameter varies and there is no row.", "$ref": "#/$defs/variant_table" },
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
@@ -2943,6 +3030,29 @@
       }
     },
     "slot_number": { "description": "A filament slot of a printer, the first being 1.", "type": "integer", "minimum": 1, "maximum": 99 },
+    "variant_table": {
+      "description": "Sizes of one model (R-PRM-014): the parameters that vary, by ID, in the order of the columns, and the rows, each with a formula for every column.",
+      "type": "object",
+      "required": ["columns", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "columns": { "$ref": "#/$defs/ids" },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "quantity", "values"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "quantity": { "$ref": "#/$defs/variant_quantity" },
+              "values": { "$ref": "#/$defs/variant_values" }
+            }
+          }
+        }
+      }
+    },
     "print_setup": {
       "description": "What each filament slot holds, and the slot and quantity of the bodies that do not have the defaults: slot 1, printed once (R-PRT-004, R-PRT-005). A slot that is not listed holds white PLA. A body is named by the step that made it.",
       "type": "object",
@@ -3740,6 +3850,140 @@
         "properties": {
           "feature": { "$ref": "#/$defs/id" },
           "field": { "description": "A setting such as `distance`, or the ID of a dimension of a sketch.", "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "variant_column": {
+      "description": "A parameter as a column of the table of variants or as one that can be ticked: `part` is the name of its part, empty for the project.",
+      "type": "object",
+      "required": ["id", "name", "kind", "group", "part"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "kind": { "$ref": "#/$defs/kind" },
+        "group": { "type": "string" },
+        "part": { "type": "string" },
+        "varied": { "type": "boolean" }
+      }
+    },
+    "query:variants": { "description": "The arguments of the view `variants` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:variants": {
+      "description": "What hc_query() gives for `variants` (SCR-PARAM-03): the columns, the parameters that can be ticked, the rows with each value as typed and as shown, the first `problem` of a row, the row whose values the model has (`current`, empty for none) and the parts that the columns reach.",
+      "type": "object",
+      "required": ["columns", "candidates", "rows", "current", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/variant_column" } },
+        "candidates": { "type": "array", "items": { "$ref": "#/$defs/variant_column" } },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "quantity", "values", "problem"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "quantity": { "type": "integer", "minimum": 0 },
+              "problem": { "type": "string" },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["parameter", "formula"],
+                  "additionalProperties": false,
+                  "properties": { "parameter": { "$ref": "#/$defs/id" }, "formula": { "type": "string" }, "shown": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "current": { "type": "string" },
+        "parts": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "query:batch_files": {
+      "description": "The arguments of the view `batch_files` of hc_query(): the pattern of the names of the files of the variants, with `{variant}` and `{parameter}`, and the parts that are not varied that go too, each with a pattern of its own (R-PRM-016 C2, C8).",
+      "type": "object",
+      "required": ["pattern"],
+      "additionalProperties": false,
+      "properties": {
+        "pattern": { "type": "string" },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "pattern"],
+            "additionalProperties": false,
+            "properties": { "part": { "$ref": "#/$defs/id" }, "pattern": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "view:batch_files": {
+      "description": "What hc_query() gives for `batch_files` (DLG-PARAM-04): each file name without its ending, of a `variant` or a `part`, with `who` it is for; the parts that are not varied with the pattern they start with; the parts that are; and why the files cannot be written, one reason a line, empty when they can (R-PRM-016 C6).",
+      "type": "object",
+      "required": ["files", "others", "parts", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "who"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "variant": { "$ref": "#/$defs/id" }, "part": { "$ref": "#/$defs/id" }, "who": { "type": "string" } }
+          }
+        },
+        "others": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "name", "pattern"],
+            "additionalProperties": false,
+            "properties": { "part": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "pattern": { "type": "string" } }
+          }
+        },
+        "parts": { "$ref": "#/$defs/ids" },
+        "problem": { "type": "string" }
+      }
+    },
+    "query:variant_shapes": {
+      "description": "The arguments of the view `variant_shapes` of hc_query() and hc_query_apart(): the variants to build, all when missing.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "variants": { "$ref": "#/$defs/ids" } }
+    },
+    "view:variant_shapes": {
+      "description": "What hc_query() and hc_query_apart() give for `variant_shapes` (R-PRM-015 C4 to C8): each variant built with its values, through the cache that the window uses too; `ok` false with the first `reason` when a value or a step fails; `rebuilt` when a step had to be computed; and the shapes of the bodies of the varied parts, of all when none is, with those that failed at their last good shape.",
+      "type": "object",
+      "required": ["variants"],
+      "additionalProperties": false,
+      "properties": {
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "ok", "reason", "rebuilt", "bodies"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "ok": { "type": "boolean" },
+              "reason": { "type": "string" },
+              "rebuilt": { "type": "boolean" },
+              "bodies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["body", "shape", "failed"],
+                  "additionalProperties": false,
+                  "properties": { "body": { "$ref": "#/$defs/id" }, "shape": { "type": "string", "minLength": 64 }, "failed": { "type": "boolean" } }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4561,9 +4805,14 @@
     "export_request": {
       "description": "What hc_take_export() takes.",
       "type": "object",
-      "required": ["bodies", "quality"],
+      "required": ["quality"],
       "additionalProperties": false,
-      "properties": { "bodies": { "$ref": "#/$defs/ids" }, "quality": { "$ref": "#/$defs/export_quality" } }
+      "properties": {
+        "bodies": { "$ref": "#/$defs/ids" },
+        "parts": { "description": "Instead of `bodies`: all bodies of these parts; with `variant`, those of the variant, of all parts when missing.", "$ref": "#/$defs/ids" },
+        "variant": { "description": "A row of the table of variants (R-PRM-016): the bodies are built with its values when hc_make_export() is called, and stay apart on one plate in a 3MF file.", "$ref": "#/$defs/id" },
+        "quality": { "$ref": "#/$defs/export_quality" }
+      }
     },
     "export_report": {
       "description": "What hc_make_export() gives: each body with its triangles. `problem` tells why it has none; `openEdges` are the edges that have not exactly two triangles, each with the x, y and z of its two ends in mm. A body with either is not written.",

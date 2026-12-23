@@ -128,6 +128,19 @@
     },
     "not_in_mockup": []
   },
+  "DLG-PARAM-04": {
+    "title": "Batch export",
+    "clauses": {
+      "E1": "Format | 3MF or STL | remembers the last choice",
+      "E2": "Parameter buttons | one per varied parameter, such as {units_x} | above the name field; a click inserts the name at the cursor",
+      "E3": "Name field | a pattern such as bin-{units_x}x{units_y}x{units_h} | the extension is added by the format",
+      "E4": "Include rows | one tick per other part, such as \"Include baseplate\", each with its own name field | off by default; the part's name is shown as the project writes it",
+      "E5": "File list | the name each variant will get | updates while typing",
+      "E6": "Folder | the last used folder | Browse opens the system dialog",
+      "E7": "Export button | \"Export 5 files\" | counts the files"
+    },
+    "not_in_mockup": []
+  },
   "DLG-PRINT-01": {
     "title": "Printer picker and printer profile",
     "clauses": {
@@ -454,7 +467,7 @@
       "E5": "Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group",
       "E6": "Where it lives link | on printer and material rows: \"From Prusa MK4\" | opens the printer profile or the stock",
       "E7": "Search field | \"Find a parameter\" | filters by name; with no hit the list says: No name has \"rale\" in it",
-      "E8": "Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling",
+      "E8": "Variants tab | beside Values | opens SCR-PARAM-03; always enabled, its tooltip says what variants are; the panel is wider while it is open; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling",
       "E9": "Done button | fixed label | closes the panel",
       "E10": "Uses list | after half a second on the count, or Show uses in the menu: \"Width of Sketch 1, Extrude 2 distance\" | a click goes to that use",
       "E11": "More button | \"More ▾\" | the menu of I2 for the chosen rows",
@@ -470,6 +483,18 @@
       "E3": "Result | the worked-out value after a formula, such as \"= 85 mm\" | updates while typing",
       "E4": "Purple value | name = value for a single parameter; the formula with its value otherwise | shown when the field is not being edited; half a second of hovering shows the parameter's other uses, and a click on one goes there; a double-click changes the parameter",
       "E5": "Other unit | the value in the other unit system | on hover"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-PARAM-03": {
+    "title": "Variant table",
+    "clauses": {
+      "E1": "Columns to vary | tick boxes over the project's parameters, in one line that scrolls sideways when they do not all fit | ticking adds a column filled with the present values",
+      "E2": "Variant row | thumbnail, name, one value field per column, quantity | a click on the thumbnail or the name brings the model to those sizes",
+      "E3": "+ Add variant | fixed label | adds a row copied from the selected one",
+      "E4": "Show all | toggle | shows every variant side by side in the viewport, named",
+      "E5": "Status mark | green tick or red warning with a reason | per row, in a Status column after Quantity; the row the model has at present is highlighted",
+      "E6": "Export ▸ Batch link | fixed label | opens DLG-PARAM-04"
     },
     "not_in_mockup": []
   },

@@ -518,13 +518,16 @@ typedef struct hc_export hc_export;
  * Takes the shapes of bodies as the last rebuild left them, for the other functions of an export. Those need no context, work on any
  * thread, one at a time for one hc_export, and change neither the document nor what was taken. A body that a failed step left behind is
  * taken as one that cannot be exported; one that does not exist is left out. HC_BUSY while a rebuild runs, waits or has news.
- * @param request JSON as `export_request` in hc_schema.json: the bodies and the quality
+ * @param request JSON as `export_request` in hc_schema.json: the bodies, or those of some parts, and the quality. With `variant`, the
+ * parts of that variant of the project (R-PRM-016), which hc_make_export() builds first; HC_NOT_FOUND when there is no such variant, and
+ * HC_BAD_ARGUMENT with the reason when one of its values cannot be used
  * @param taken receives the export, or null when the call fails; free it with hc_free_export()
  */
 hc_status hc_take_export(hc_context *context, const char *request, hc_export **taken);
 
 /**
- * Makes the triangles and checks that they close; on the calling thread.
+ * Makes the triangles and checks that they close; on the calling thread. For a variant it builds the variant first, through the cache of
+ * the rebuild, and a body that fails has the reason of its step.
  * @param stop asked between two bodies, may be null; when it says so, the call ends with HC_STOPPED and nothing changed
  * @param report receives JSON as `export_report`: of each body how many triangles, and the edges that are open or another problem. It
  * belongs to the export until the next call

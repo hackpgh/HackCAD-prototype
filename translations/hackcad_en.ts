@@ -29,6 +29,168 @@
     </message>
 </context>
 <context>
+    <name>BatchExport</name>
+    <message>
+        <source>%1 is not closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BatchExportDialog</name>
+    <message>
+        <source>Batch export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the export is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3MF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For a slicer: the bodies of a variant with their names and colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Triangles only, which every slicer reads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parameters for the name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts {%1} into the name, where the cursor is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of each file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{variant} is the name of the row; a parameter in braces is its value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts to include</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the file of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export 1 file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export %1 files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no folder %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 of these files exists already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of these files exist already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for the model to be rebuilt…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 of %3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopped; no file was written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopped; these files are kept: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 file written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left out:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BedLine</name>
     <message>
         <source>%1 mm too wide</source>
@@ -1542,6 +1704,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>&amp;Batch export…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 is open along the red edges. Close it there, then export it · Esc hides them</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1571,6 +1737,26 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Batch export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save a file for each variant of the Variants table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Variants</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Design table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3718,7 +3904,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Variants, several sets of values for one project, come in a later version</source>
+        <source>Several sets of values for one project, like sizes of a bin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9693,6 +9879,125 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     <name>ValueInPlace</name>
     <message>
         <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VariantsPage</name>
+    <message>
+        <source>Variants</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a row to put it elsewhere</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Columns to vary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ticking adds a column with the present values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Add variant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a variant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new row with the values of the chosen one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all variants side by side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every variant side by side in the view, with its name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export ▸ Batch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export every variant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A file for each variant, named from its values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name some sizes first, on the %1 tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One model, many sizes · Tick what should vary, then add a row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A parameter of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to bring the model to these sizes · double-click to rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quantity of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, does not build: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2, builds without errors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> by </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Variant %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

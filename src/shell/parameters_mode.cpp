@@ -1,5 +1,6 @@
 #include "parameters_mode.h"
 
+#include "export_mode.h"
 #include "parameters.h"
 #include "parameters_panel.h"
 #include "project.h"
@@ -9,6 +10,8 @@
 #include "sketch_rules.h"
 #include "tool_register.h"
 #include "value_dialog.h"
+#include "variants_page.h"
+#include "variants_show.h"
 #include "viewport.h"
 
 #include <algorithm>
@@ -23,6 +26,13 @@ ParametersMode::ParametersMode(const ModeHost &host) {
         tools.add(id, tr("Parameters"), ToolRegister::Nothing | ToolRegister::Face | ToolRegister::Edge | ToolRegister::Vertex | ToolRegister::Body);
     tools.build(id, [panel] { panel->open(); }, [panel] { panel->close(); }, panel);
     connect(panel, &ParametersPanel::doneWanted, &tools, &ToolRegister::endActive);
+    auto *show = new VariantsShow(host.viewport, panel->pictures(), this);
+    connect(&panel->variants(), &VariantsPage::showAllWanted, show, &VariantsShow::setShowing);
+    auto &modes = host.modes;
+    connect(&panel->variants(), &VariantsPage::batchWanted, this, [&modes] {
+        if (auto *exporting = modes.find<ExportMode>())
+            exporting->openBatch();
+    });
     // Queued: what asks for a place may be a part of what goes away when it is shown.
     connect(&host.project, &Project::placeWanted, this, [this, host](const QString &wanted, const QString &field) { showPlace(host, wanted, field); },
             Qt::QueuedConnection);

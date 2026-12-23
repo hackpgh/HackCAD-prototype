@@ -494,3 +494,39 @@ TEST_F(Exported, a_3mf_file_for_a_slicer) {
               HC_BAD_ARGUMENT)
         << "a 3MF file is written for one slicer";
 }
+
+// R-PRM-016 C1, C9: a variant is built for its export, with the bodies of the parts asked for, and the project stays as it is.
+TEST_F(Exported, a_variant_is_built_for_its_file) {
+    run(commands::make("use_parameter", R"({"places":[{"feature":"extrude-1","field":"distance"}],"name":"size"})"));
+    run(commands::make("vary_parameter", R"({"parameter":"parameter-1","vary":true})"));
+    run(commands::make("add_variant", R"({"name":"Tall","values":{"parameter-1":"35"}})"));
+    run(commands::make("add_variant", R"({"name":"Flat","values":{"parameter-1":"0"}})"));
+    ASSERT_EQ(hc_wait_rebuild(context_.get(), 60000), HC_OK) << hc_last_error();
+    const auto made = [&](const std::string &request) {
+        hc_export *taken = nullptr;
+        EXPECT_EQ(hc_take_export(context_.get(), request.c_str(), &taken), HC_OK) << hc_last_error();
+        export_.reset(taken);
+        const char *report = nullptr;
+        EXPECT_EQ(hc_make_export(taken, nullptr, nullptr, &report), HC_OK) << hc_last_error();
+        return read(report, "export_report");
+    };
+    const auto tall = made(R"({"variant":"variant-1","parts":["part-1"],"quality":"normal"})");
+    ASSERT_EQ(tall.member("bodies")->as<json::Array>()->size(), 1u);
+    write(options(R"("onePerBody":false,"existing":"ask","names":["tall"])"));
+    EXPECT_EQ(stl::look_at(stl::read_binary(bytes_of(folder_.path("tall.stl")))).high[2], 35);
+
+    const auto flat = made(R"({"variant":"variant-2","quality":"normal"})");
+    const auto &bodies = *flat.member("bodies")->as<json::Array>();
+    ASSERT_EQ(bodies.size(), 3u) << "all parts without `parts`";
+    const auto *problem = bodies[0].member("problem");
+    ASSERT_NE(problem, nullptr);
+    EXPECT_EQ(problem->as<std::string>()->find("The step "), 0u) << *problem->as<std::string>();
+
+    hc_export *none = nullptr;
+    EXPECT_EQ(hc_take_export(context_.get(), R"({"variant":"variant-9","quality":"normal"})", &none), HC_NOT_FOUND);
+    const char *text = nullptr;
+    ASSERT_EQ(hc_query(context_.get(), "variants", "{}", &text), HC_OK) << hc_last_error();
+    EXPECT_EQ(json::parse(text)->member("current")->as<std::string>()->size(), 0u) << "the project keeps its own size";
+    made(R"({"parts":["part-2"],"quality":"normal"})");
+    EXPECT_EQ(names(plan(options())), std::vector<std::string>{"box-Back.stl"});
+}

@@ -65,7 +65,8 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/sketch/figures.cpp src/core/sketch/lock_position.cpp src/core/sketch/missing.cpp src/core/sketch/outlines.cpp src/core/sketch/standing.cpp
     src/core/title.cpp src/core/units.cpp src/core/zip.cpp
     src/core/params/commands.cpp src/core/params/conditions.cpp src/core/params/edits.cpp src/core/params/expression.cpp
-    src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/reuse.cpp src/core/params/sets.cpp src/core/params/sizes.cpp src/core/params/views.cpp)
+    src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/reuse.cpp src/core/params/sets.cpp src/core/params/sizes.cpp src/core/params/variant_commands.cpp
+    src/core/params/variant_views.cpp src/core/params/variants.cpp src/core/params/views.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${HACKCAD_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs Threads::Threads)
@@ -174,6 +175,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/export_dialog.cpp src/shell/export_dialog.h src/shell/export_mode.cpp src/shell/export_mode.h
         src/shell/cutting_job.cpp src/shell/cutting_job.h src/shell/cutting_preview.cpp src/shell/cutting_preview.h
         src/shell/cutting_dialog.cpp src/shell/cutting_dialog.h
+        src/shell/variant_pictures.cpp src/shell/variant_pictures.h src/shell/variants_page.cpp src/shell/variants_page.h src/shell/variants_show.cpp src/shell/variants_show.h
+        src/shell/batch_export.cpp src/shell/batch_export.h src/shell/batch_export_dialog.cpp src/shell/batch_export_dialog.h
         src/shell/import_reader.cpp src/shell/import_reader.h src/shell/import_dialog.cpp src/shell/import_dialog.h
         src/shell/imported_bodies.cpp src/shell/imported_bodies.h src/shell/move_reference_dialog.cpp src/shell/move_reference_dialog.h
         src/shell/import_mode.cpp src/shell/import_mode.h src/shell/circuit_export_mode.cpp src/shell/circuit_export_mode.h

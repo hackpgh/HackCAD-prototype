@@ -20,6 +20,7 @@
 #include "core/history/history.h"
 #include "core/measure_views.h"
 #include "core/params/commands.h"
+#include "core/params/variants.h"
 #include "core/params/views.h"
 #include "core/print/bed_check.h"
 #include "core/print/slots.h"
@@ -70,6 +71,7 @@ const std::vector<Module> &modules() {
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},
+        {"variants", params::variant_commands(), params::variant_views(), params::variant_apart_views()},
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},
         {"print", print::commands(), print::views(), print::apart_views()},

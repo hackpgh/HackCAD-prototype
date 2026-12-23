@@ -125,9 +125,11 @@ struct Model {
      * core/print/slots.h reads them; null when nobody chose a slot, a filament or a quantity.
      */
     std::shared_ptr<const json::Object> print = {};
+    /** The table of variants (R-PRM-014): `variant_table` in the schema, read by core/params/variants.h; null when there is none. */
+    std::shared_ptr<const json::Object> variants = {};
 };
 
-/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer` and `print`, as events name them. */
+/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer`, `print` and `variants`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout` or `setting`.
     std::string id;

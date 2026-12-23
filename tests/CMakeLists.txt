@@ -12,7 +12,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
-    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/bed_check_test.cpp core/print_slots_test.cpp core/slot_work.h core/three_mf_test.cpp core/print_orient_test.cpp core/print_shapes.h core/print_pack_test.cpp core/print_process_test.cpp core/cutting_test.cpp core/cutting_files_test.cpp core/cutting_readers.h core/export_test.cpp core/import_test.cpp core/import_work.h core/kept_shape_test.cpp core/damage.h core/stl_reader.h core/process.cpp
+    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/variants_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/bed_check_test.cpp core/print_slots_test.cpp core/slot_work.h core/three_mf_test.cpp core/print_orient_test.cpp core/print_shapes.h core/print_pack_test.cpp core/print_process_test.cpp core/cutting_test.cpp core/cutting_files_test.cpp core/cutting_readers.h core/export_test.cpp core/import_test.cpp core/import_work.h core/kept_shape_test.cpp core/damage.h core/stl_reader.h core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
     core/examples/exchange.h core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/print.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
@@ -182,6 +182,12 @@ if(HACKCAD_BUILD_SHELL)
     target_include_directories(export_dialog_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(export_dialog_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
     hackcad_add_shell_test(export_dialog_test)
+    add_executable(variants_page_test shell/left_behind.h shell/variant_bins.h shell/variants_page_test.cpp)
+    target_link_libraries(variants_page_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(variants_page_test)
+    add_executable(batch_export_test shell/dialogs.h shell/left_behind.h shell/variant_bins.h shell/batch_export_test.cpp)
+    target_link_libraries(batch_export_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(batch_export_test)
     add_executable(cutting_dialog_test shell/dialogs.h shell/model.h core/cutting_readers.h shell/cutting_dialog_test.cpp)
     target_include_directories(cutting_dialog_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(cutting_dialog_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)

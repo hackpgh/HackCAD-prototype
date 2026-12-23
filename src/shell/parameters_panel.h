@@ -18,10 +18,13 @@ class QLabel;
 class QLineEdit;
 class QMenu;
 class QPushButton;
+class QTabBar;
 class QToolButton;
 class ParametersEditor;
 class ParametersTree;
 class Selection;
+class VariantPictures;
+class VariantsPage;
 
 /**
  * The panel "Parameters", SCR-PARAM-01: the values that count in the whole project, those of each part, and those that the
@@ -47,6 +50,12 @@ public:
     void showParameter(const QString &parameter);
     /** Hides it, also what is being typed, which is there again when it opens; the focus goes to the view if the panel had it. */
     void close();
+    /** The page of the Variants tab, SCR-PARAM-03. */
+    VariantsPage &variants() const { return *m_variants; }
+    /** The pictures of the variants, drawn while the Variants tab is open. */
+    VariantPictures &pictures() const { return *m_pictures; }
+    /** Goes to the tab Values (0) or Variants (1). */
+    void showTab(int tab);
 
 signals:
     /** Somebody is done with it. */
@@ -77,6 +86,8 @@ private:
     void paste();
     void remove();
     void say(const QString &text, bool wrong);
+    bool showsVariants() const;
+    void switchTab();
 
     Project &m_project;
     Selection &m_selection;
@@ -87,5 +98,8 @@ private:
     QToolButton *m_more = nullptr;
     QBoxLayout *m_top = nullptr;
     QLineEdit *m_find = nullptr;
-    QPushButton *m_add = nullptr;
+    QPushButton *m_add = nullptr, *m_paste = nullptr;
+    QTabBar *m_tabs = nullptr;
+    VariantPictures *m_pictures;
+    VariantsPage *m_variants;
 };

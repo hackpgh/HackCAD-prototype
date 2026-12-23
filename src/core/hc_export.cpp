@@ -13,11 +13,15 @@
 #include "core/exchange/stl.h"
 #include "core/exchange/three_mf_plan.h"
 #include "core/exchange/three_mf_write.h"
+#include "core/history/stoppable.h"
+#include "core/params/variants.h"
 #include "core/hc_support.h"
 #include "core/messages.h"
 #include "core/json.h"
 #include "core/schema.h"
 
+#include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <filesystem>
 #include <functional>
@@ -43,6 +47,10 @@ struct hc_export {
     std::string report, files;          ///< The texts that were given last.
     std::shared_ptr<const core::Model> model;     ///< As it was taken, for the slots and plates of a 3MF file.
     std::optional<exchange::PrintMarks> marks;    ///< Read from it when a 3MF file is first planned.
+    /** Of a variant (R-PRM-016): `model` has its values, and hc_make_export() builds it and takes the bodies of these parts, all when empty. */
+    bool variant = false;
+    std::vector<std::string> parts = {};
+    bool side_by_side = false; ///< Asked for by variant or by parts, as a batch export does: a 3MF file has its bodies on one plate.
 };
 
 namespace {
@@ -123,8 +131,11 @@ std::vector<const exchange::Ready *> with_shapes(const hc_export &taken) {
 
 /** The files of a 3MF export: one with every plate, or one for each (R-XCH-005 C2), whatever `onePerBody` says. */
 std::vector<std::string> plan_3mf(hc_export &taken, exchange::Slicer slicer, const std::string &project, Options &result) {
-    if (!taken.marks)
+    if (!taken.marks) {
         taken.marks = taken.model ? exchange::print_marks(*taken.model) : exchange::PrintMarks{};
+        if (taken.side_by_side) // one file for each request, and a variant's bodies differ from those that were packed
+            taken.marks->plates = json::Value{json::Object{}};
+    }
     auto plan = exchange::plan_3mf(*taken.marks, exchange::closed(taken.ready), slicer, project);
     std::vector<std::string> names;
     for (auto &file : plan.files) {
@@ -240,6 +251,41 @@ template <typename Function> hc_status with_files(hc_export *taken, const char *
     });
 }
 
+/** The IDs of the bodies of a result that belong to these parts, all when none is named. */
+std::vector<std::string> bodies_of(const eval::Results &built, const std::vector<std::string> &parts) {
+    std::vector<std::string> result;
+    for (const auto &body : built.bodies)
+        if (body.merged_into.empty() && (parts.empty() || std::find(parts.begin(), parts.end(), body.part) != parts.end()))
+            result.push_back(body.id);
+    return result;
+}
+
+std::vector<std::string> ids_in(const json::Value &given, const char *name) {
+    std::vector<std::string> result;
+    if (const auto *list = given.member(name))
+        for (const auto &id : *list->as<json::Array>())
+            result.push_back(*id.as<std::string>());
+    return result;
+}
+
+/** Builds a variant on the calling thread; false when `stop` said so. Why a body failed is told with the step (R-PRM-016 C9). */
+bool build_variant(hc_export &taken, hc_stop stop, void *user) {
+    const std::function<bool()> stopped = [stop, user] { return stop && stop(user) != 0; };
+    std::atomic<bool> halt = false;
+    const auto built = eval::evaluate(eval::plan_of(*taken.model), core::history::stoppable_how(halt, stopped, false));
+    if (!built || stopped())
+        return false;
+    taken.sources = exchange::sources(*taken.model, *built, bodies_of(*built, taken.parts));
+    for (auto &source : taken.sources)
+        if (const auto *body = built->body(source.id); body && !body->up_to_date)
+            for (const auto &step : body->steps)
+                if (step.failure && source.problem.back() == '.') {
+                    source.problem.back() = ':';
+                    source.problem += " " + step.failure->reason;
+                }
+    return true;
+}
+
 } // namespace
 
 hc_status hc_take_export(hc_context *context, const char *request, hc_export **taken) {
@@ -255,14 +301,26 @@ hc_status hc_take_export(hc_context *context, const char *request, hc_export **t
             return fail(HC_BAD_ARGUMENT, problem->c_str());
         if (context->worker.busy() || context->worker.has_news() || context->rebuild_waits)
             return fail(HC_BUSY, "The model is still being rebuilt.");
-        std::vector<std::string> ids;
-        for (const auto &id : *given.member("bodies")->as<json::Array>())
-            ids.push_back(*id.as<std::string>());
+        auto ids = ids_in(given, "bodies");
+        auto parts = ids_in(given, "parts");
         std::vector<exchange::Source> sources;
         auto model = context->session->document().snapshot();
-        if (const auto shown = context->worker.shown())
+        const auto *variant = given.member("variant");
+        if (variant) { // the project as that variant has it; built by hc_make_export()
+            const auto table = core::params::table_of(*model);
+            const auto row = std::find_if(table.rows.begin(), table.rows.end(), [&](const auto &one) { return one.id == *variant->as<std::string>(); });
+            if (row == table.rows.end())
+                return fail(HC_NOT_FOUND, "The project has no such variant.");
+            if (auto problem = core::params::variant_problem(*model, table, *row))
+                return fail(HC_BAD_ARGUMENT, problem->c_str());
+            model = std::make_shared<const core::Model>(core::params::variant_model(*model, table, *row));
+        } else if (const auto shown = context->worker.shown()) {
+            if (given.member("parts"))
+                ids = bodies_of(*shown, parts);
             sources = exchange::sources(*model, *shown, ids);
-        *taken = new hc_export{std::move(sources), *exchange::find_quality(text_of(given, "quality")), {}, {}, {}, std::move(model), {}};
+        }
+        *taken = new hc_export{std::move(sources), *exchange::find_quality(text_of(given, "quality")), {}, {}, {}, std::move(model), {}, variant != nullptr,
+                               std::move(parts), variant != nullptr || given.member("parts") != nullptr};
         return HC_OK;
     });
 }
@@ -273,6 +331,8 @@ hc_status hc_make_export(hc_export *taken, hc_stop stop, void *user, const char 
     if (!taken || !report)
         return fail(HC_BAD_ARGUMENT, "hc_make_export needs what hc_take_export() took and a place for the answer.");
     return run([&] {
+        if (taken->variant && taken->ready.empty() && !build_variant(*taken, stop, user))
+            return fail(HC_STOPPED, "The export was not wanted any more.");
         std::vector<exchange::Ready> made;
         json::Array bodies;
         for (const auto &source : taken->sources) {

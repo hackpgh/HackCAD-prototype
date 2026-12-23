@@ -61,6 +61,8 @@ public:
     void open(const QString &format = {}, const QStringList &bodies = {});
     /** Opens DLG-EXPORT-02 for `{"sketch":id}` or `{"body":id,"face":n}`; `format` is `dxf` or `svg` when one was chosen already. */
     void openCutting(const QByteArray &request, const QString &format = {});
+    /** Opens DLG-PARAM-04, which writes a file per variant of the table (R-PRM-016). */
+    void openBatch();
     /** Shows where a body is open, and moves the view there. */
     void showOpenEdges(const ExportBody &body);
 
@@ -76,7 +78,7 @@ private:
     std::function<void()> m_showModel;
     ExportDialog::Work m_work = ExportDialog::systemWork();
     CuttingDialog::Work m_cuttingWork = CuttingDialog::systemWork();
-    QAction *m_action;
+    QAction *m_action, *m_batch;
     QString m_name; ///< Of the body whose open edges are shown.
     std::shared_ptr<const render::Body> m_edges;
     render::Vec3 m_middle; ///< Of the open edges.

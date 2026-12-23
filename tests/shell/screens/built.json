@@ -1084,5 +1084,28 @@
     "E3": {},
     "E4": {},
     "E5": {}
+  },
+  "SCR-PARAM-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {
+      "in": "E2"
+    },
+    "E6": {}
+  },
+  "DLG-PARAM-04": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "except": {
+        "Include baseplate": "the part's name is shown as the project writes it: Include Baseplate"
+      }
+    },
+    "E5": {},
+    "E6": {},
+    "E7": {}
   }
 }

@@ -10,6 +10,9 @@
 #include "sketch_command.h"
 #include "theme.h"
 #include "uses_popup.h"
+#include "variant_pictures.h"
+#include "variants_page.h"
+#include "view_corner.h"
 #include "translations.h"
 
 #include <QAccessible>
@@ -32,12 +35,14 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <initializer_list>
 #include <optional>
 #include <utility>
 
 ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget &view, bool needsWindow)
     : QFrame(&view), m_project(project), m_selection(selection), m_tree(new ParametersTree(project)),
-      m_editor(new ParametersEditor(project, *m_tree)), m_empty(quietLabel({})), m_message(new QLabel), m_menu(new QMenu(this)) {
+      m_editor(new ParametersEditor(project, *m_tree)), m_empty(quietLabel({})), m_message(new QLabel), m_menu(new QMenu(this)),
+      m_pictures(new VariantPictures(project, this)), m_variants(new VariantsPage(project, *m_pictures)) {
     nameScreenPart(*this, QLatin1StringView("SCR-PARAM-01"), tr("Parameters"));
     if (needsWindow) { // over a picture that the graphics card draws into the view's own window
         setAttribute(Qt::WA_DontCreateNativeAncestors);
@@ -65,9 +70,11 @@ ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget
     layout->addWidget(makeTop());
     layout->addWidget(m_empty);
     layout->addWidget(m_tree, 1);
+    layout->addWidget(m_variants, 1);
     layout->addWidget(m_message);
     layout->addWidget(makeBottom());
     makeRoomToHit(*this);
+    m_variants->hide();
     hide();
 
     connect(m_menu, &QMenu::aboutToShow, this, &ParametersPanel::fillMenu);
@@ -88,8 +95,10 @@ ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget
     connect(m_editor, &ParametersEditor::said, this, &ParametersPanel::say);
     connect(m_editor, &ParametersEditor::allWanted, m_find, &QLineEdit::clear);
     connect(m_editor, &ParametersEditor::resized, this, &ParametersPanel::placeLater);
+    connect(m_variants, &VariantsPage::resized, this, &ParametersPanel::placeLater);
+    connect(m_variants, &VariantsPage::valuesWanted, this, [this] { showTab(0); });
     connect(&project, &Project::changed, this, [this] {
-        if (!isHidden())
+        if (!isHidden() && !showsVariants())
             showAll();
     });
     view.installEventFilter(this);
@@ -107,16 +116,16 @@ QWidget *ParametersPanel::makeTop() {
     auto *what = new QHBoxLayout, *ways = new QHBoxLayout;
     for (auto *row : {what, ways})
         setScaledSpacing(*row, 8);
-    auto *tabs = new QTabBar;
+    auto *tabs = m_tabs = new QTabBar;
     nameScreenPart(*tabs, QLatin1StringView("SCR-PARAM-01.E8"), tr("Values or variants"));
     tabs->setDrawBase(false);
     tabs->setExpanding(false);
     tabs->setUsesScrollButtons(false); // two tabs need all their room: with wide letters the search goes below them instead (#219)
     tabs->setElideMode(Qt::ElideNone);
     tabs->addTab(tr("Values"));
-    const int variants = tabs->addTab(tr("Variants"));
-    tabs->setTabEnabled(variants, false);
-    tabs->setTabToolTip(variants, tr("Variants, several sets of values for one project, come in a later version"));
+    tabs->addTab(tr("Variants"));
+    tabs->setTabToolTip(1, tr("Several sets of values for one project, like sizes of a bin"));
+    connect(tabs, &QTabBar::currentChanged, this, &ParametersPanel::switchTab);
     m_find = new QLineEdit;
     nameScreenPart(*m_find, QLatin1StringView("SCR-PARAM-01.E7"), tr("Find a parameter"));
     m_find->setPlaceholderText(tr("Find a parameter"));
@@ -152,7 +161,8 @@ QWidget *ParametersPanel::makeBottom() {
     m_more->setPopupMode(QToolButton::InstantPopup);
     m_more->setMenu(m_menu);
     whenScaled(*m_more, [this] { m_more->setStyleSheet(QStringLiteral("QToolButton::menu-indicator { image: none; }")); });
-    auto *paste = new QPushButton(tr("Paste set…")), *done = new QPushButton(tr("Done"));
+    auto *paste = m_paste = new QPushButton(tr("Paste set…"));
+    auto *done = new QPushButton(tr("Done"));
     nameScreenPart(*paste, QLatin1StringView("SCR-PARAM-01.E12"), tr("Paste set…"));
     paste->setToolTip(tr("Add the values that were copied in another project"));
     nameScreenPart(*done, QLatin1StringView("SCR-PARAM-01.E9"), tr("Done"));
@@ -169,6 +179,10 @@ void ParametersPanel::open() {
     say({}, false);
     show();
     raise();
+    if (showsVariants()) {
+        switchTab();
+        return;
+    }
     showAll();
     if (m_editor->resume()) // what was being typed when it was closed
         return;
@@ -178,7 +192,39 @@ void ParametersPanel::open() {
         m_tree->setFocus();
 }
 
+bool ParametersPanel::showsVariants() const { return m_tabs->currentIndex() == 1; }
+
+void ParametersPanel::showTab(int tab) {
+    if (m_tabs->currentIndex() == tab)
+        switchTab();
+    else
+        m_tabs->setCurrentIndex(tab); // switchTab()
+}
+
+/** The Values tab has the list and what works on it; the Variants tab its page, which is wider (SCR-PARAM-03). */
+void ParametersPanel::switchTab() {
+    const bool variants = showsVariants();
+    for (QWidget *values : std::initializer_list<QWidget *>{m_find, m_add, m_tree, m_more, m_paste})
+        values->setVisible(!variants);
+    m_message->hide();
+    m_variants->setVisible(variants);
+    m_pictures->setWanted(variants && !isHidden());
+    if (!variants)
+        m_variants->stopShowingAll();
+    if (isHidden())
+        return;
+    if (variants) {
+        m_empty->hide();
+        m_variants->showAll();
+        placeLater();
+        return;
+    }
+    showAll();
+    m_tree->setFocus();
+}
+
 void ParametersPanel::showParameter(const QString &parameter) {
+    showTab(0);
     m_find->clear();
     showAll();
     if (m_tree->choose(parameter))
@@ -193,6 +239,8 @@ void ParametersPanel::showAll() {
 
 /** Says why the list has no rows. */
 void ParametersPanel::showEmpty() {
+    if (showsVariants())
+        return;
     const auto text = m_tree->findsNothing()         ? tr("No name has \"%1\" in it").arg(m_find->text().trimmed())
                       : m_tree->parameters().isEmpty() ? tr("No named values yet · Add your main sizes first, like width or wall")
                                                        : QString();
@@ -206,6 +254,8 @@ void ParametersPanel::showEmpty() {
 void ParametersPanel::close() {
     const auto *focused = window()->focusWidget();
     const bool had = focused && (focused == this || isAncestorOf(focused));
+    m_variants->stopShowingAll();
+    m_pictures->setWanted(false);
     hide();
     if (had)
         parentWidget()->setFocus();
@@ -305,9 +355,10 @@ void ParametersPanel::place() {
     const int margin = scaled(12);
     int right = room.width() - margin;
     for (const auto *child : parentWidget()->findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
-        if (child != this && child->isVisible() && !child->testAttribute(Qt::WA_TransparentForMouseEvents) && child->x() > room.width() / 2)
+        if (child != this && child->isVisible() && child->x() > room.width() / 2
+            && (!child->testAttribute(Qt::WA_TransparentForMouseEvents) || qobject_cast<const ViewCorner *>(child))) // its buttons take clicks
             right = std::min(right, child->x() - margin);
-    const int width = std::max(1, std::min(scaled(676), right - margin));
+    const int width = std::max(1, std::min(scaled(showsVariants() ? 900 : 676), right - margin));
     resize(width, height());
     // The search goes under the title when both do not fit beside each other.
     const auto margins = layout()->contentsMargins();

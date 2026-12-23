@@ -6,6 +6,7 @@
 #include "step_pictures.h"
 #include "theme.h"
 #include "timeline_step.h"
+#include "translations.h"
 
 #include <QApplication>
 #include <QEvent>
@@ -234,6 +235,7 @@ void Timeline::showSteps() {
             description += u'\n' + tr("%1 is partly free").arg(step.free ? step.name : find(free.first())->name);
         auto *button = new TimelineStep(text, description);
         button->setObjectName(QStringLiteral("step-") + step.id);
+        showsWordsFrom(*button, WordsFrom::data); // the step's name, and its formula and value
         button->setFree(dotted.contains(step.id));
         button->setAccessibleName(tr("%1, step %2 of %3").arg(spoken).arg(i + 1).arg(count));
         button->setContextMenuPolicy(Qt::DefaultContextMenu);

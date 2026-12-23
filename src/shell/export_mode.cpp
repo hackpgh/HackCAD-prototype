@@ -1,5 +1,6 @@
 #include "export_mode.h"
 
+#include "batch_export_dialog.h"
 #include "interface_scale.h"
 #include "model_tree.h"
 #include "project.h"
@@ -33,7 +34,7 @@
 namespace {
 
 const QString SPLIT = QStringLiteral("split");
-const QString EXPORT_ENTRY = QStringLiteral("export");
+const QString EXPORT_ENTRY = QStringLiteral("export"), BATCH_ENTRY = QStringLiteral("batchExport");
 constexpr double EDGE_WIDTH = 4;
 /** The view shows so much more than the open edges, for one to see which part of the body it is, and never less than so many mm. */
 constexpr double AROUND = 3, LEAST_AROUND = 10;
@@ -55,14 +56,22 @@ std::shared_ptr<const render::Image> signPicture(double ratio) {
 
 ExportMode::ExportMode(const ModeHost &host)
     : m_project(host.project), m_settings(host.settings), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
-      m_showModel(host.showModel), m_action(new QAction(tr("&Export…"), this)) {
+      m_showModel(host.showModel), m_action(new QAction(tr("&Export…"), this)),
+      m_batch(new QAction(tr("&Batch export…"), this)) {
     setParent(&host.owner);
     m_action->setObjectName(QStringLiteral("fileExport"));
     m_action->setShortcut(Qt::CTRL | Qt::Key_E); // Qt turns Ctrl into Cmd on macOS
     m_action->setMenuRole(QAction::NoRole);
     m_action->setEnabled(!m_project.isClosed());
     connect(m_action, &QAction::triggered, this, [this] { open(); });
-    const auto follow = [this] { m_action->setEnabled(!m_project.isClosed()); };
+    m_batch->setObjectName(QStringLiteral("fileBatchExport"));
+    m_batch->setMenuRole(QAction::NoRole);
+    m_batch->setEnabled(!m_project.isClosed());
+    connect(m_batch, &QAction::triggered, this, &ExportMode::openBatch);
+    const auto follow = [this] {
+        m_action->setEnabled(!m_project.isClosed());
+        m_batch->setEnabled(!m_project.isClosed());
+    };
     connect(&m_project, &Project::opened, this, follow);
     connect(&m_project, &Project::changed, this, follow);
     connect(&m_project, &Project::bodiesChanged, this, &ExportMode::hideOpenEdges);
@@ -90,17 +99,33 @@ QList<SearchEntry> ExportMode::searchEntries() const {
                         .key = m_action->shortcut().toString(QKeySequence::NativeText),
                         .place = tr("File"),
                         .picture = {},
+                        .reason = {}},
+            SearchEntry{.id = BATCH_ENTRY,
+                        .name = tr("Batch export"),
+                        .line = tr("Save a file for each variant of the Variants table"),
+                        .otherNames = {tr("Variants"), tr("Design table"), tr("Sizes")},
+                        .key = {},
+                        .place = tr("File"),
+                        .picture = {},
                         .reason = {}}};
 }
 
 bool ExportMode::useEntry(const QString &id) {
-    if (id != EXPORT_ENTRY)
-        return false;
-    open();
-    return true;
+    if (id == BATCH_ENTRY)
+        openBatch();
+    else if (id == EXPORT_ENTRY)
+        open();
+    return id == BATCH_ENTRY || id == EXPORT_ENTRY;
 }
 
-QList<ModeMenuItem> ExportMode::menuItems() const { return {{QStringLiteral("fileMenu"), m_action}}; }
+QList<ModeMenuItem> ExportMode::menuItems() const { return {{QStringLiteral("fileMenu"), m_action}, {QStringLiteral("fileMenu"), m_batch}}; }
+
+void ExportMode::openBatch() {
+    if (m_project.isClosed())
+        return;
+    hideOpenEdges();
+    BatchExportDialog(m_project, m_settings, m_work, m_viewport.window()).exec();
+}
 
 void ExportMode::open(const QString &format, const QStringList &bodies) {
     if (m_project.isClosed())
