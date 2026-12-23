@@ -112,6 +112,8 @@ T-track is part of the library from this stage: its footprint is a slot as wide 
 
 **Verification.** Two accounts with different folder rights.
 
+**As built.** The folders for requests and earlier versions are plain folders of the drive: whoever can read the drive can read them. HackCAD shows a request only to its owner and the admin; it does not hide the files. The owner of a request is the name of the computer account that sent it.
+
 ---
 
 ### R-LIB-009 — Publish a part with open and locked settings

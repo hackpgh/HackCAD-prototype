@@ -680,11 +680,11 @@ VStack(alignment: .leading, spacing: 14) {
         HStack(alignment: .top, spacing: 14) {
           Image("DLG-LIB-04/bin.svg").resizable().frame(width: 280, height: 170).border(.separator)
           VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) { Label("Cells wide:").frame(width: 76); SpinBox(value: 2).frame(width: 80) }
-            HStack(spacing: 8) { Label("Cells deep:").frame(width: 76); SpinBox(value: 1).frame(width: 80) }
-            HStack(spacing: 8) { Label("Height units:").frame(width: 76); SpinBox(value: 3).frame(width: 80) }
-            HStack(spacing: 8) { Label("Dividers:").frame(width: 76); SpinBox(value: 1).frame(width: 80) }
-            HStack(spacing: 8) { Label("Magnets:").frame(width: 76); ComboBox(items: ["Yes", "No"], currentText: "Yes").frame(width: 80) }
+            HStack(spacing: 8) { Label("Size:").frame(width: 76); ComboBox(items: ["2 x 1 x 3", "4 x 2 x 6"], currentText: "2 x 1 x 3").frame(width: 100) }
+            HStack(spacing: 8) { Label("Cells wide:").frame(width: 76); Label("2") }
+            HStack(spacing: 8) { Label("Cells deep:").frame(width: 76); Label("1") }
+            HStack(spacing: 8) { Label("Height units:").frame(width: 76); Label("3") }
+            HStack(spacing: 8) { Label("Magnets:").frame(width: 76); Label("Yes") }
           }
         }
         .id("E2")
@@ -698,7 +698,7 @@ VStack(alignment: .leading, spacing: 14) {
       }
     }
     Divider()
-    HStack(spacing: 8) { HStack(spacing: 8) { Label("Reason:"); LineEdit("").frame(width: 360); PushButton("Return with reason").disabled(); PushButton("Approve", default: true) }.id("E4"); Callout(4) }
+    HStack(spacing: 8) { HStack(spacing: 8) { CheckBox("Ask for approval", checked: true); Spacer(); Label("Reason:"); LineEdit("").frame(width: 300); PushButton("Return with reason").disabled(); PushButton("Approve", default: true) }.id("E4"); Callout(4) }
   }
   Text("The owner of a part: a suggestion").foregroundStyle(.secondary)
   DialogWindow(title: "Review a request or a suggestion", width: 860) {
@@ -723,6 +723,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 - empty: "Nothing to review".
 - the part cannot be built here: red mark, and Approve is off.
+- a change cannot be written to the space folder: a line at the bottom with the reason.
 
 **Elements.**
 
@@ -731,9 +732,9 @@ VStack(alignment: .leading, spacing: 14) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Request list | parts waiting for approval (admin), suggestions on one's own parts (owner) | name, author, date. |
-| Preview | the part with its open settings | can be turned and its settings tried. |
+| Preview | the part's picture in the chosen size, a size chooser and the settings of that size | each size is built when it is chosen; the settings are shown, not changed. |
 | What changed | for a new version | changed settings, sizes and values, old and new. |
-| Approve, Return with reason | for the admin | the reason is required when returning. |
+| Ask for approval, Reason, Return with reason, Approve | for the admin | the reason is required when returning; Ask for approval switches the space's setting. |
 | Take over, Close with reply | for the owner of a suggestion | Take over opens the attached copy for editing. |
 
 </div>
@@ -822,8 +823,8 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 - no results: "No match for 'nema 99' · Show all shelves · Import STEP · Reference box".
 - shelf empty: "Nothing here yet · Publish a part to this shelf".
 - search shows parts of other shelves: each result names its shelf.
-- space library not reachable: a grey line "Space library offline · parts already used in projects still work" and Retry.
-- waiting for approval: the owner's card says "Waiting for approval"; other members do not see it.
+- space library not reachable: a grey line under the chips "Space library offline · parts already used in projects still work" and Retry; the shelves show the parts as last read.
+- sent to the space: a line under the chips for each of the member's own parts, "<name>: Waiting for approval", or "<name>: returned · <reason>"; other members do not see them.
 
 **Elements.**
 
@@ -834,11 +835,11 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 | Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first. |
 | Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; "All shelves" at the end. |
 | Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details. |
-| Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, "Dimensions from …" naming the source as plain text, and "Back to the parts" | — |
+| Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, "Dimensions from …" naming the source as plain text, "Back to the parts", and for the admin on a space part with a kept earlier version "Bring back version <n>" | — |
 | Check note | under the source | "Check against the maker's datasheet before you cut." |
 | Owner line | on shared parts | "Shared by Ana", with Suggest change. |
 | Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03. |
-| My library / Space / Built-in | filter chips | all on by default. |
+| My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting (DLG-LIB-04 I1). |
 
 </div>
 

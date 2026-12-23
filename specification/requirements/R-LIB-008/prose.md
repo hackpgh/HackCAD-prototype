@@ -3,3 +3,5 @@
 **Rationale.** The sources differ here: the tutorial shows the part on the shelf at once (SRC-25#p17), the UX design has the admin approve it (SRC-16#p15). Approval protects a shelf that everyone relies on, and the switch serves small spaces. Using folder permissions avoids accounts and passwords in HackCAD (assumed).
 
 **Verification.** Two accounts with different folder rights.
+
+**As built.** The folders for requests and earlier versions are plain folders of the drive: whoever can read the drive can read them. HackCAD shows a request only to its owner and the admin; it does not hide the files. The owner of a request is the name of the computer account that sent it.

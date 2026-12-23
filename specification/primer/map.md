@@ -271,8 +271,8 @@ R-LIB-003 | requirements | active | 0.20.11 r1 | REQ.LIB | Ship a starter set fo
 R-LIB-004 | requirements | active | 0.2.0 r0 | REQ.LIB | Insert a part as Reference, Part or Footprint
 R-LIB-005 | requirements | active | 0.2.0 r0 | REQ.LIB | Snap a dragged part into place and propose how it joins
 R-LIB-006 | requirements | active | 0.2.0 r0 | REQ.LIB | Cut a part's footprint into its host
-R-LIB-007 | requirements | active | 0.2.0 r0 | REQ.LIB | Keep built-in, space and own libraries side by side
-R-LIB-008 | requirements | active | 0.2.0 r0 | REQ.LIB | Approve parts for the space library
+R-LIB-007 | requirements | active | pending r1 | REQ.LIB | Keep built-in, space and own libraries side by side
+R-LIB-008 | requirements | active | pending r1 | REQ.LIB | Approve parts for the space library
 R-LIB-009 | requirements | active | 0.2.0 r0 | REQ.LIB | Publish a part with open and locked settings
 R-LIB-010 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the owner, take suggestions, and ship the Gridfinity sizes
 R-LIB-011 | requirements | active | 0.2.0 r0 | REQ.LIB | Publish a project as a sample and start from it

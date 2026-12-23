@@ -28,7 +28,7 @@ DLG-HELP-02 | screens | active | 0.4.9 r2 | - | Tester reports settings
 DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
 DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
-DLG-LIB-04 | screens | active | 0.4.0 r1 | - | Review a request or a suggestion
+DLG-LIB-04 | screens | active | pending r2 | - | Review a request or a suggestion
 DLG-MODEL-01 | screens | active | 0.10.9 r7 | - | Error coach for a step
 DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
@@ -162,7 +162,7 @@ SCR-HELP-01 | screens | active | 0.16.10 r2 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | 0.16.8 r2 | - | Library rail
+SCR-LIB-01 | screens | active | pending r3 | - | Library rail
 SCR-LIB-02 | screens | active | pending r3 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.4.0 r1 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
