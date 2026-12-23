@@ -68,7 +68,9 @@ void ImportedBodies::setHidden(const QString &id, bool hidden) {
 
 void ImportedBodies::read() {
     const bool none = std::ranges::none_of(m_project.parts(), [](const Project::Part &part) {
-        return std::ranges::any_of(part.features, [](const Project::Feature &step) { return step.type == QLatin1String("import"); });
+        return std::ranges::any_of(part.features, [](const Project::Feature &step) {
+            return step.type == QLatin1String("import") || step.type == QLatin1String("library_part");
+        });
     });
     if (none && m_bodies.isEmpty())
         return; // as in most projects, at each of their changes
@@ -77,6 +79,20 @@ void ImportedBodies::read() {
         for (const auto &value : QJsonDocument::fromJson(*view).object()[QLatin1String("bodies")].toArray()) {
             auto body = bodyOf(value.toObject());
             body.isHidden = body.isReference && m_hidden.contains(body.id);
+            m_bodies.insert(body.id, std::move(body));
+        }
+    if (const auto view = m_project.query(QStringLiteral("inserted_parts")))
+        for (const auto &value : QJsonDocument::fromJson(*view).object()[QLatin1String("parts")].toArray()) {
+            const auto one = value.toObject();
+            if (one[QLatin1String("as")].toString() != QLatin1String("reference"))
+                continue;
+            auto body = bodyOf(QJsonObject{{QLatin1String("id"), one[QLatin1String("feature")]},
+                                           {QLatin1String("part"), one[QLatin1String("in")]},
+                                           {QLatin1String("file"), one[QLatin1String("name")]},
+                                           {QLatin1String("reference"), true},
+                                           {QLatin1String("at"), one[QLatin1String("at")]}});
+            body.isLibraryPart = true;
+            body.isHidden = m_hidden.contains(body.id);
             m_bodies.insert(body.id, std::move(body));
         }
     tellView();

@@ -207,15 +207,15 @@ void LibraryRailTest::detailsShowSizesSettingsAndSource() {
     QCOMPARE(details->size(), u"M3 × 10"_s);
     QApplication::processEvents(); // rows added to a shown form are shown a moment later
     QStringList settings;
-    for (const auto *label : details->findChildren<QLabel *>())
-        if (label->isVisibleTo(details))
-            settings << label->text();
+    for (const auto *field : details->findChildren<QLineEdit *>())
+        if (field->isVisibleTo(details))
+            settings << field->text();
     QVERIFY2(settings.contains(u"10 mm"_s), qPrintable(settings.join(u" | "_s)));
     QVERIFY(rail.source().startsWith(u"Dimensions from ISO 4762"_s));
     QVERIFY(rail.find<QLabel>(u"SCR-LIB-01.E5"_s)->isVisible());
-    const auto *insert = details->findChildren<QComboBox *>().last();
-    QVERIFY(!insert->isEnabled());
-    QCOMPARE(insert->toolTip(), u"Placing parts comes in a later version"_s);
+    const auto *insert = details->findChild<QComboBox *>(u"libraryMode"_s);
+    QVERIFY(insert->isEnabled()); // SCR-LIB-02 E3 (#56)
+    QCOMPARE(insert->currentData().toString(), u"footprint"_s); // a screw cuts its hole (R-LIB-004 C4)
 
     rail.button(u"Back to the parts"_s)->click();
     QVERIFY(rail.cards()->isVisible());

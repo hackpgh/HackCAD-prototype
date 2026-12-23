@@ -21,29 +21,6 @@ using namespace command_support;
 /** How far a turn may be from one that keeps every length: files write their directions with few digits. */
 constexpr double ROUNDED = 1e-5;
 
-/** Why twelve numbers are not a turn and a shift; nothing when they are. */
-std::optional<Refusal> not_a_place(const json::Value &at) {
-    const auto *list = at.as<json::Array>();
-    std::array<double, 12> m{};
-    if (!list || list->size() != m.size())
-        return Refusal{"`at` is the nine numbers of a turn, by rows, and the three of a shift."};
-    for (std::size_t i = 0; i < m.size(); ++i)
-        m[i] = *(*list)[i].as<double>();
-    for (std::size_t a = 0; a < 3; ++a)
-        for (std::size_t b = a; b < 3; ++b) {
-            const double dot = m[3 * a] * m[3 * b] + m[3 * a + 1] * m[3 * b + 1] + m[3 * a + 2] * m[3 * b + 2];
-            if (!(std::abs(dot - (a == b ? 1 : 0)) <= ROUNDED))
-                return Refusal{"`at` does not keep the size of the body."};
-        }
-    const double turn = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
-    if (turn < 0)
-        return Refusal{"`at` mirrors the body."};
-    for (std::size_t i = 9; i < 12; ++i)
-        if (!(std::abs(m[i]) <= 1e6))
-            return Refusal{"`at` is more than a kilometre away."};
-    return {};
-}
-
 /** Brings in the parts of a file, each with a step for each of its bodies (R-XCH-006 C2 to C4). */
 Outcome import(const Model &before, const json::Value &args) {
     const auto &file = text(args, "file");
@@ -97,6 +74,28 @@ Outcome move_reference(const Model &before, const json::Value &args) {
 }
 
 } // namespace
+
+std::optional<Refusal> not_a_place(const json::Value &at) {
+    const auto *list = at.as<json::Array>();
+    std::array<double, 12> m{};
+    if (!list || list->size() != m.size())
+        return Refusal{"`at` is the nine numbers of a turn, by rows, and the three of a shift."};
+    for (std::size_t i = 0; i < m.size(); ++i)
+        m[i] = *(*list)[i].as<double>();
+    for (std::size_t a = 0; a < 3; ++a)
+        for (std::size_t b = a; b < 3; ++b) {
+            const double dot = m[3 * a] * m[3 * b] + m[3 * a + 1] * m[3 * b + 1] + m[3 * a + 2] * m[3 * b + 2];
+            if (!(std::abs(dot - (a == b ? 1 : 0)) <= ROUNDED))
+                return Refusal{"`at` does not keep the size of the body."};
+        }
+    const double turn = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
+    if (turn < 0)
+        return Refusal{"`at` mirrors the body."};
+    for (std::size_t i = 9; i < 12; ++i)
+        if (!(std::abs(m[i]) <= 1e6))
+            return Refusal{"`at` is more than a kilometre away."};
+    return {};
+}
 
 std::vector<Command> commands() { return {{"import", &import}, {"move_reference", &move_reference}}; }
 

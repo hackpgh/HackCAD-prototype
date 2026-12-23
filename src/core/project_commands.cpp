@@ -11,6 +11,7 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace core::project_commands {
@@ -98,9 +99,8 @@ Outcome rename_feature(const Model &before, const json::Value &args) {
     });
 }
 
-/** Deletes one feature. */
-Outcome delete_feature(const Model &before, const json::Value &args) {
-    const auto &id = text(args, "feature");
+/** Takes one feature out of its part. */
+Outcome erase_feature(const Model &before, const std::string &id) {
     for (std::size_t p = 0; p < before.parts.size(); ++p) {
         const auto i = place(before.parts[p]->features, id);
         if (i == before.parts[p]->features.size())
@@ -116,6 +116,31 @@ Outcome delete_feature(const Model &before, const json::Value &args) {
         return result;
     }
     return unknown("feature", id);
+}
+
+/** The ID of a footprint that a feature has (R-LIB-006 C3); empty when it has none. */
+std::string footprint_of(const Model &model, const std::string &id) {
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (const auto of = feature->params.find("of");
+                feature->type == "footprint" && of != feature->params.end() && of->second.as<std::string>() && *of->second.as<std::string>() == id)
+                return feature->id;
+    return {};
+}
+
+/** Deletes one feature; a library part with the footprints it cuts into its hosts (R-LIB-006 C3). */
+Outcome delete_feature(const Model &before, const json::Value &args) {
+    const auto &id = text(args, "feature");
+    auto outcome = erase_feature(before, id);
+    while (auto *done = std::get_if<Applied>(&outcome)) {
+        const auto footprint = footprint_of(done->model, id);
+        if (footprint.empty())
+            break;
+        auto next = erase_feature(done->model, footprint);
+        std::get<Applied>(next).name = done->name;
+        outcome = std::move(next);
+    }
+    return outcome;
 }
 
 /** Adds a datum plane to a part. */

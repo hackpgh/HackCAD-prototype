@@ -33,7 +33,7 @@ constexpr std::size_t SHIFT = 9; ///< Where the shift begins in the numbers of a
 } // namespace
 
 MoveReferenceDialog::MoveReferenceDialog(Project &project, const ImportedBody &body, QWidget *parent)
-    : QDialog(parent), m_project(project), m_id(body.id), m_at(body.at), m_problem(new QLabel) {
+    : QDialog(parent), m_project(project), m_id(body.id), m_command(body.isLibraryPart ? QStringLiteral("edit_part") : QStringLiteral("move_reference")), m_at(body.at), m_problem(new QLabel) {
     setObjectName(QStringLiteral("DLG-EXPORT-05"));
     setWindowTitle(tr("Move a reference"));
     auto *layout = new QVBoxLayout(this);
@@ -102,7 +102,7 @@ void MoveReferenceDialog::accept() {
     QJsonArray numbers;
     for (const double number : at)
         numbers << number;
-    if (!m_project.execute(commandText(QStringLiteral("move_reference"), {{QStringLiteral("feature"), m_id}, {QStringLiteral("at"), numbers}}, newId())))
+    if (!m_project.execute(commandText(m_command, {{QStringLiteral("feature"), m_id}, {QStringLiteral("at"), numbers}}, newId())))
         return refuse(m_project.problem());
     QDialog::accept();
 }

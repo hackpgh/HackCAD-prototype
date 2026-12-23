@@ -23,8 +23,8 @@ json::Value to_json(const Library &library);
 std::string_view shown_size(const Part &part);
 
 /**
- * The settings of a part in one size that people may see (its exposed ones, or all when it names none), with their values:
- * `library_details` in hc_schema.json.
+ * The settings of a part in one size that people may change (its exposed ones, or all when it names none) and those that are locked,
+ * with their values, and the part's file that a project keeps when it is inserted (R-LIB-004 C1, C5): `library_details` in hc_schema.json.
  * @param size empty for the part as its settings are
  */
 std::variant<json::Value, core::Refusal> details_of(const Part &part, std::string_view size);

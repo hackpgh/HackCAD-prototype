@@ -58,7 +58,8 @@ json::Value part_json(const Part &part) {
                          {"tags", json::Value{texts(part.tags)}},
                          {"sizes", json::Value{texts(sizes)}},
                          {"shownSize", text(std::string(shown_size(part)))},
-                         {"bought", json::Value{part.bought}}}};
+                         {"bought", json::Value{part.bought}},
+                         {"mode", text(preset_mode(part))}}};
 }
 
 } // namespace
@@ -78,17 +79,20 @@ std::variant<json::Value, core::Refusal> details_of(const Part &part, std::strin
     auto model = model_of(part, size);
     if (auto *refusal = std::get_if<core::Refusal>(&model))
         return std::move(*refusal);
-    json::Array settings;
+    json::Array settings, locked;
     for (const auto &parameter : std::get<core::Model>(model).parameters) {
-        if (!part.exposed.empty() && std::find(part.exposed.begin(), part.exposed.end(), parameter->name) == part.exposed.end())
-            continue;
         const auto &value = std::get<core::params::Quantity>(parameter->value);
-        settings.push_back({json::Object{{"name", text(parameter->name)},
+        json::Value setting{json::Object{{"name", text(parameter->name)},
                                          {"kind", text(std::string(core::params::name_of(value.kind)))},
                                          {"value", json::Value{value.value}},
-                                         {"text", text(core::params::as_formula(value))}}});
+                                         {"text", text(core::params::as_formula(value))}}};
+        (is_locked(part, parameter->name) ? locked : settings).push_back(std::move(setting));
     }
-    return json::Value{json::Object{{"part", text(part.id)}, {"size", text(std::string(size))}, {"settings", json::Value{std::move(settings)}}}};
+    return json::Value{json::Object{{"part", text(part.id)},
+                                    {"size", text(std::string(size))},
+                                    {"settings", json::Value{std::move(settings)}},
+                                    {"locked", json::Value{std::move(locked)}},
+                                    {"partFile", text(part.text)}}};
 }
 
 } // namespace library

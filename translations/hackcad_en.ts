@@ -2735,6 +2735,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Part details</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2767,10 +2771,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Placing parts comes in a later version</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Insert as:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2784,6 +2784,34 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>No picture: the part does not build in this size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the part into the model, on a part of its own; Move or Edit places it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open or start a project to insert parts into it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference: shows the part to model around it · not in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Footprint: cuts its holes into the part it sits on · in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part: a body of its own, bought · in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part: a body of its own · in the parts list and exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locked: the part keeps this setting as it is</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3235,6 +3263,30 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Reference from %1: it can be moved and hidden, not changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Footprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 · free</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insert as</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

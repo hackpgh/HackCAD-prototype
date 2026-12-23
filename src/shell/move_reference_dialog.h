@@ -31,6 +31,7 @@ private:
 
     Project &m_project;
     const QString m_id;
+    const QString m_command; ///< `move_reference`, or `edit_part` for a library part.
     const std::array<double, 12> m_at;
     std::array<LengthField *, 3> m_fields{};
     QLabel *m_problem;

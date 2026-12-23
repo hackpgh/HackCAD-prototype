@@ -10,6 +10,7 @@
 #include "extrude.h"
 #include "history.h"
 #include "holes.h"
+#include "library.h"
 #include "measure.h"
 #include "params.h"
 #include "patterns.h"
@@ -28,6 +29,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library()}; }
 
 } // namespace examples

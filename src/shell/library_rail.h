@@ -5,6 +5,7 @@
 #pragma once
 
 #include "latest_job.h"
+#include "library_details.h"
 #include "library_parts.h"
 
 #include <QHash>
@@ -13,7 +14,6 @@
 
 #include <memory>
 
-class LibraryDetails;
 class Project;
 class ProjectTypes;
 class QLabel;
@@ -46,6 +46,8 @@ public:
 signals:
     /** "Import STEP" was chosen where a search found nothing. */
     void importWanted();
+    /** Insert was clicked on the details of a part. */
+    void insertWanted(const LibraryInsertion &insertion);
     /** The library was read. */
     void read();
 

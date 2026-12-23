@@ -16,14 +16,15 @@
 class Project;
 class Viewport;
 
-/** A body that came from a file; its ID is also that of its step. */
+/** A body that came from a file, or a library part inserted as a reference (UXR-LIB-002 C2); its ID is also that of its step. */
 struct ImportedBody {
     QString id, part;
-    QString file;   ///< Its name, without a folder.
+    QString file;   ///< Its name, without a folder; the name of the step for a library part.
     QString colour; ///< As the file gives it, such as "#1f6fd6"; empty for none.
     bool isReference = false;
     bool isMesh = false; ///< It has triangles and no exact faces.
     bool isHidden = false;
+    bool isLibraryPart = false; ///< A step `library_part`, which `edit_part` moves rather than `move_reference`.
     /** Where it is: nine numbers of a rotation, row by row, then the shift in millimetres. */
     std::array<double, 12> at{};
 };

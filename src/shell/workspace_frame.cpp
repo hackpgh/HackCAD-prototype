@@ -2,6 +2,7 @@
 
 #include "command_search.h"
 #include "interface_scale.h"
+#include "library_insert.h"
 #include "library_rail.h"
 #include "model_tree.h"
 #include "timeline.h"
@@ -88,6 +89,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
             if (mode->useEntry(QStringLiteral("import")))
                 return;
     });
+    new LibraryInsert(project, *m_library, *m_tree, this); // Insert on the details, and the modes in the tree (SCR-LIB-02)
     m_viewport = new Viewport(project, selection, m_area->centre()); // at its final place, as its window cannot move to another one
     m_switch->keepPlacesOf(*m_viewport);
     m_area->centre()->setFocusProxy(m_viewport);

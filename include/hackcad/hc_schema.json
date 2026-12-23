@@ -78,6 +78,8 @@
         { "$ref": "#/$defs/command:edit_sweep" },
         { "$ref": "#/$defs/command:hide_rules" },
         { "$ref": "#/$defs/command:import" },
+        { "$ref": "#/$defs/command:insert_part" },
+        { "$ref": "#/$defs/command:edit_part" },
         { "$ref": "#/$defs/command:lock_position" },
         { "$ref": "#/$defs/command:move_reference" },
         { "$ref": "#/$defs/command:move_parameter" },
@@ -176,6 +178,66 @@
             "shapes": { "description": "The shapes of the bodies as text, by their SHA-256.", "$ref": "#/$defs/geometry" }
           }
         }
+      }
+    },
+    "command:insert_part": {
+      "description": "Inserts a library part (R-LIB-004 C1, C4): keeps its file in the project and adds a step `library_part`, and when it is a joined Footprint a step `footprint` in each body it cuts into, as one step of undo. Without `joint` or `into` it gets a part of its own.",
+      "properties": {
+        "type": { "const": "insert_part" },
+        "args": {
+          "type": "object",
+          "required": ["file"],
+          "additionalProperties": false,
+          "properties": {
+            "file": { "description": "The part's file as text, as the library has it.", "type": "string", "minLength": 1 },
+            "size": { "description": "A size of the part. Missing for the one its details show first.", "type": "string" },
+            "as": { "$ref": "#/$defs/library_mode" },
+            "settings": { "$ref": "#/$defs/library_settings" },
+            "at": { "description": "Where it is: the nine numbers of a turn, by rows, and the three of a shift in mm.", "$ref": "#/$defs/import_place" },
+            "move": { "$ref": "#/$defs/library_move" },
+            "joint": { "$ref": "#/$defs/library_joint" },
+            "into": { "description": "The part to put it in, when it has no joint.", "$ref": "#/$defs/id" },
+            "bodies": { "$ref": "#/$defs/library_bodies" }
+          }
+        }
+      }
+    },
+    "command:edit_part": {
+      "description": "Changes an inserted library part (R-LIB-004 C3, C5, R-LIB-005 C5 to C7, R-LIB-006 C6): its mode, size, settings, place, joint or the bodies its footprint cuts into; its steps `footprint` come and go with it, as one step of undo. A locked setting is refused.",
+      "properties": {
+        "type": { "const": "edit_part" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "description": "Its step `library_part`.", "$ref": "#/$defs/id" },
+            "size": { "type": "string" },
+            "as": { "$ref": "#/$defs/library_mode" },
+            "settings": { "$ref": "#/$defs/library_settings" },
+            "at": { "description": "Where it is: the nine numbers of a turn, by rows, and the three of a shift in mm.", "$ref": "#/$defs/import_place" },
+            "move": { "$ref": "#/$defs/library_move" },
+            "joint": { "description": "Null makes it free: it keeps its place and loses its joint and `move`.", "oneOf": [{ "$ref": "#/$defs/library_joint" }, { "type": "null" }] },
+            "bodies": { "$ref": "#/$defs/library_bodies" }
+          }
+        }
+      }
+    },
+    "library_mode": { "description": "Reference: in neither the parts list nor exports; part: in both; footprint: in the parts list, cuts its holes into the part it sits on (R-LIB-004 C2). Missing for the one the part names.", "enum": ["reference", "part", "footprint"] },
+    "library_settings": { "description": "Formulas for the part's open settings, by name; null gives a setting back to its size.", "type": "object", "additionalProperties": { "oneOf": [{ "$ref": "#/$defs/formula" }, { "type": "null" }] } },
+    "library_move": { "description": "Three numbers in mm added to a joined place (R-LIB-005 C7).", "type": "array", "items": { "type": "number" } },
+    "library_bodies": { "description": "The bodies of its part that its footprint cuts into (R-LIB-006 C6); missing for the one it sits on.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "library_joint": {
+      "description": "Where it sits (R-LIB-005 C6): on the flat `face` of `body`, its piece `cut` of the footprint (1 for the first) in the round `hole`, or its `connector`; the faces by their names.",
+      "type": "object",
+      "required": ["body", "face"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "face": { "type": "string", "minLength": 1 },
+        "hole": { "type": "string", "minLength": 1 },
+        "cut": { "type": "number", "minimum": 1 },
+        "connector": { "type": "string", "minLength": 1 }
       }
     },
     "command:move_reference": {
@@ -3229,6 +3291,34 @@
         "last": { "description": "What it was worth when it last had a value, in mm or degrees. Missing while it has one.", "type": "number" }
       }
     },
+    "feature:library_part": {
+      "properties": {
+        "type": { "const": "library_part" },
+        "params": {
+          "type": "object",
+          "required": ["part", "as", "at"],
+          "properties": {
+            "part": { "description": "The ID of a library part that the project keeps.", "type": "string", "minLength": 1 },
+            "size": { "type": "string" },
+            "as": { "$ref": "#/$defs/library_mode" },
+            "bought": { "type": "boolean" },
+            "at": { "$ref": "#/$defs/import_place" },
+            "move": { "$ref": "#/$defs/library_move" },
+            "joint": { "$ref": "#/$defs/library_joint" }
+          }
+        }
+      }
+    },
+    "feature:footprint": {
+      "properties": {
+        "type": { "const": "footprint" },
+        "params": {
+          "type": "object",
+          "required": ["of", "body"],
+          "properties": { "of": { "description": "Its step `library_part`.", "$ref": "#/$defs/id" }, "body": { "description": "The body it cuts into.", "$ref": "#/$defs/id" } }
+        }
+      }
+    },
     "feature:extrude": {
       "properties": {
         "type": { "const": "extrude" },
@@ -5760,6 +5850,95 @@
         }
       }
     },
+    "query:inserted_parts": { "description": "The arguments of the view `inserted_parts` of hc_query(): none.", "type": "object", "additionalProperties": false },
+    "view:inserted_parts": {
+      "description": "What hc_query() gives for `inserted_parts`: each step `library_part` with its part, size, mode, place, joint, the formulas of its settings and its footprints (UXR-LIB-002).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "in", "part", "as", "settings", "footprints"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "in": { "description": "Its part in the project.", "$ref": "#/$defs/id" },
+              "part": { "description": "The ID of the library part.", "type": "string" },
+              "size": { "type": "string" },
+              "as": { "$ref": "#/$defs/library_mode" },
+              "bought": { "type": "boolean" },
+              "at": { "$ref": "#/$defs/import_place" },
+              "move": { "$ref": "#/$defs/library_move" },
+              "joint": { "$ref": "#/$defs/library_joint" },
+              "settings": { "type": "object", "additionalProperties": { "type": "string" } },
+              "footprints": {
+                "type": "array",
+                "items": { "type": "object", "required": ["feature", "body"], "additionalProperties": false, "properties": { "feature": { "$ref": "#/$defs/id" }, "body": { "$ref": "#/$defs/id" } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "query:parts_list": { "description": "The arguments of the view `parts_list` of hc_query(): none.", "type": "object", "additionalProperties": false },
+    "view:parts_list": {
+      "description": "What hc_query() gives for `parts_list` (R-LIB-004 C2): the library parts inserted as Part or Footprint, counted by part and size; references are left out.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "size", "name", "bought", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "part": { "type": "string" }, "size": { "type": "string" }, "name": { "description": "As a parts list names it.", "type": "string" },
+              "bought": { "type": "boolean" }, "count": { "type": "number", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "query:part_matches": {
+      "description": "The arguments of the view `part_matches` of hc_query(): an inserted library part, the face of a body it is dropped on by its number in the mesh from 1, where it was dropped in mm, and how far from there a hole may be, in mm (24 px in the view).",
+      "type": "object",
+      "required": ["feature", "body", "face"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "body": { "$ref": "#/$defs/id" },
+        "face": { "type": "number", "minimum": 1 },
+        "at": { "type": "array", "items": { "type": "number" } },
+        "reach": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "view:part_matches": {
+      "description": "What hc_query() gives for `part_matches` (R-LIB-005 C1, C2, C4): the joints it may make, best first (more pieces of its footprint in holes of their size, then holes nearer their size, then nearer the drop); the last one seats it where it was dropped, in no hole. `at` and `joint` are as edit_part takes them. Or only `problem`, as for a face that is not flat.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["matches", "of", "turn", "at", "joint"],
+            "additionalProperties": false,
+            "properties": {
+              "matches": { "description": "The round pieces of its footprint that sit in a hole.", "type": "number", "minimum": 0 },
+              "of": { "description": "The round pieces it has.", "type": "number", "minimum": 0 },
+              "turn": { "description": "Degrees about the face's normal.", "type": "number" },
+              "at": { "$ref": "#/$defs/import_place" },
+              "joint": { "$ref": "#/$defs/library_joint" }
+            }
+          }
+        }
+      }
+    },
     "query:hole_place": {
       "description": "The arguments of the view `hole_place` of hc_query(): a face of a body, by its number in the mesh from 1, and the point on it that was clicked, in mm.",
       "type": "object",
@@ -6249,7 +6428,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "version", "shelf", "origin", "file", "source", "sourceStated", "standard", "tags", "sizes", "shownSize", "bought"],
+            "required": ["id", "name", "version", "shelf", "origin", "file", "source", "sourceStated", "standard", "tags", "sizes", "shownSize", "bought", "mode"],
             "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "minLength": 1 },
@@ -6264,7 +6443,8 @@
               "tags": { "type": "array", "items": { "type": "string" } },
               "sizes": { "description": "The names of its sizes, in the order of its table.", "type": "array", "items": { "type": "string" } },
               "shownSize": { "description": "The size that its picture shows and its details open with; empty when it has no sizes.", "type": "string" },
-              "bought": { "description": "Whether one buys it: its details remind people to check the maker's datasheet (UXR-LIB-001 C2).", "type": "boolean" }
+              "bought": { "description": "Whether one buys it: its details remind people to check the maker's datasheet (UXR-LIB-001 C2).", "type": "boolean" },
+              "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint"] }
             }
           }
         },
@@ -6281,27 +6461,27 @@
       }
     },
     "library_details": {
-      "description": "What hc_library_details() gives: the settings of a part in one size that people see, with their values.",
+      "description": "What hc_library_details() gives: the settings of a part in one size that people may change and those that are locked, with their values, and the part's file.",
       "type": "object",
-      "required": ["part", "size", "settings"],
+      "required": ["part", "size", "settings", "locked", "partFile"],
       "additionalProperties": false,
       "properties": {
         "part": { "type": "string", "minLength": 1 },
         "size": { "description": "Empty for the part as its settings are.", "type": "string" },
-        "settings": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["name", "kind", "value", "text"],
-            "additionalProperties": false,
-            "properties": {
-              "name": { "type": "string", "minLength": 1 },
-              "kind": { "enum": ["length", "angle", "number", "yes_no"] },
-              "value": { "description": "Millimetres, degrees, the number, or 1 for yes and 0 for no.", "type": "number" },
-              "text": { "description": "The value as a formula would take it, such as `5.5 mm`.", "type": "string" }
-            }
-          }
-        }
+        "settings": { "description": "The open settings, which an inserted part may change (R-LIB-004 C5).", "type": "array", "items": { "$ref": "#/$defs/library_setting" } },
+        "locked": { "description": "The settings that the part keeps as they are, shown with a lock (SCR-LIB-02 E2).", "type": "array", "items": { "$ref": "#/$defs/library_setting" } },
+        "partFile": { "description": "The part's file, as `insert_part` takes it.", "type": "string", "minLength": 1 }
+      }
+    },
+    "library_setting": {
+      "type": "object",
+      "required": ["name", "kind", "value", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["length", "angle", "number", "yes_no"] },
+        "value": { "description": "Millimetres, degrees, the number, or 1 for yes and 0 for no.", "type": "number" },
+        "text": { "description": "The value as a formula would take it, such as `5.5 mm`.", "type": "string" }
       }
     },
     "printers": {

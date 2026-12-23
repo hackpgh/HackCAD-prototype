@@ -104,6 +104,7 @@ LibraryParts::LibraryParts(const QString &spaceFolder, const QString &memberFold
                         .source = text("source"),
                         .standard = text("standard"),
                         .shownSize = text("shownSize"),
+                        .mode = text("mode"),
                         .tags = texts(one[QLatin1String("tags")].toArray()),
                         .sizes = texts(one[QLatin1String("sizes")].toArray()),
                         .sourceStated = one[QLatin1String("sourceStated")].toBool(),
@@ -131,15 +132,23 @@ QStringList LibraryParts::search(const QString &text, const QStringList &shownSh
 }
 
 QList<LibraryParts::Setting> LibraryParts::settings(const QString &id, const QString &size) const {
+    QList<Setting> list;
+    const auto details = detailsOf(id, size);
+    for (const bool isLocked : {false, true})
+        for (const auto &value : details[QLatin1String(isLocked ? "locked" : "settings")].toArray()) {
+            const auto one = value.toObject();
+            list << Setting{.name = one[QLatin1String("name")].toString(), .text = one[QLatin1String("text")].toString(), .isLocked = isLocked};
+        }
+    return list;
+}
+
+QString LibraryParts::file(const QString &id) const { return detailsOf(id, {})[QLatin1String("partFile")].toString(); }
+
+QJsonObject LibraryParts::detailsOf(const QString &id, const QString &size) const {
     const char *details = nullptr;
     if (!m_library || hc_library_details(m_library.get(), id.toUtf8().constData(), size.toUtf8().constData(), &details) != HC_OK)
         return {};
-    QList<Setting> list;
-    for (const auto &value : QJsonDocument::fromJson(details).object()[QLatin1String("settings")].toArray()) {
-        const auto one = value.toObject();
-        list << Setting{one[QLatin1String("name")].toString(), one[QLatin1String("text")].toString()};
-    }
-    return list;
+    return QJsonDocument::fromJson(details).object();
 }
 
 QImage LibraryParts::picture(const QString &id, const QString &size, QSize pixels, const QColor &colour) const {

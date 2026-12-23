@@ -46,6 +46,15 @@ public:
     /** Marks these steps, by ID, as references: with a padlock, and with moving and hiding in their menus. */
     void showReferences(const QHash<QString, Reference> &references);
 
+    /** What the tree says of a library part that was inserted (SCR-LIB-02 E8, S5). */
+    struct Inserted {
+        QString mode;        ///< `reference`, `part` or `footprint`.
+        bool isFree = false; ///< Joined to nothing.
+        bool operator==(const Inserted &) const = default;
+    };
+    /** Marks these steps, by ID, as inserted library parts: their mode beside the name, and Insert as in their menus. */
+    void showInserted(const QHash<QString, Inserted> &inserted);
+
     /** Puts a name field over the row of a part, step or sketch, in the list that is shown (R-APP-028 C1). */
     void rename(const QString &id);
     /** The right-click menu of the row of a part, step or sketch (SCR-MODEL-01.E2); the caller owns it. */
@@ -64,6 +73,8 @@ signals:
     void editWanted(const QString &step);
     /** Move… in the menu of a reference. */
     void moveWanted(const QString &step);
+    /** Insert as in the menu of an inserted library part: `reference`, `part` or `footprint` (R-LIB-004 C3). */
+    void modeWanted(const QString &step, const QString &mode);
     /** Hide or Show in the menu of a reference. */
     void hideWanted(const QString &step, bool hidden);
     /** Delete in the menu of a step or a sketch. */
@@ -85,6 +96,8 @@ private:
     void showSketches();
     void markRows();
     void markReference(QTreeWidgetItem &row, const QIcon &lock);
+    void markInserted(QTreeWidgetItem &row);
+    void addModeMenu(QMenu &menu, const QString &id);
     void showSelection();
     void openRow(const QTreeWidgetItem *row);
     void select(const QTreeWidget &list);
@@ -103,6 +116,7 @@ private:
     QString m_open;
     StepMarks m_marks;
     QHash<QString, Reference> m_references;
+    QHash<QString, Inserted> m_inserted;
     QHash<QString, QTreeWidgetItem *> m_rows;  ///< By the ID of the feature.
     QHash<QString, QTreeWidgetItem *> m_cards; ///< Of the Sketches tab, by the ID of the sketch.
     bool m_showing = false;

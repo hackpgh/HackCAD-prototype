@@ -27,8 +27,13 @@ void read_import(Step &step, const core::Feature &feature, const core::Model &mo
 /** Places the body, which has the name that the file gave it. */
 void place_import(Plan &plan, Step step, std::string_view part);
 
-/** Whether a body is a reference: it is looked at and measured, never changed or exported. */
+/** Whether a body is a reference: it is looked at and measured, never changed or exported. A file's or a library part's. */
 bool is_reference(const Body &body);
+/**
+ * Whether a body is left out of exports and the Print tab (R-XCH-008 C7, R-LIB-004 C2): a reference, a library part inserted as a
+ * footprint, or one that is bought.
+ */
+bool is_left_out(const Body &body);
 /** Whether a body has triangles and no exact faces. */
 bool is_mesh(const Body &body);
 

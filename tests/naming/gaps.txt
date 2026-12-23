@@ -34,6 +34,12 @@ fit_piece: merge
 fit_piece: draw again
 fit_piece: reorder
 fit_piece: suppress
+footprint: resize
+footprint: divide
+footprint: merge
+footprint: draw again
+footprint: reorder
+footprint: suppress
 hole: merge
 hole: draw again
 idler_end: resize
@@ -48,6 +54,12 @@ import: merge
 import: draw again
 import: reorder
 import: suppress
+library_part: resize
+library_part: divide
+library_part: merge
+library_part: draw again
+library_part: reorder
+library_part: suppress
 lip: resize
 lip: divide
 lip: merge

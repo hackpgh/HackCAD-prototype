@@ -15,16 +15,20 @@
 namespace core::exchange {
 namespace {
 
-/** Whether a model has a reference: most have none, and the rule then costs nothing. */
+/** Whether a model has a feature that `wanted` takes: most have none, and the rules then cost nothing. */
+template <typename Wanted> bool has_feature(const Model &model, Wanted wanted) {
+    return std::any_of(model.parts.begin(), model.parts.end(),
+                       [&](const auto &part) { return std::any_of(part->features.begin(), part->features.end(), [&](const auto &feature) { return wanted(*feature); }); });
+}
+
+/** Whether a model has a reference: a file's or a library part's (R-LIB-004 C2). */
 bool has_reference(const Model &model) {
-    return std::any_of(model.parts.begin(), model.parts.end(), [](const auto &part) {
-        return std::any_of(part->features.begin(), part->features.end(), [](const auto &feature) {
-            if (feature->type != "import")
-                return false;
-            const auto as = feature->params.find("as");
-            const auto *text = as == feature->params.end() ? nullptr : as->second.template as<std::string>();
-            return text && *text == "reference";
-        });
+    return has_feature(model, [](const Feature &feature) {
+        if (feature.type != "import" && feature.type != "library_part")
+            return false;
+        const auto as = feature.params.find("as");
+        const auto *text = as == feature.params.end() ? nullptr : as->second.template as<std::string>();
+        return text && *text == "reference";
     });
 }
 
@@ -59,6 +63,15 @@ std::vector<std::string> references(const Model &model) {
     if (has_reference(model))
         for (const auto &body : eval::plan_of(model).bodies)
             if (eval::model_imports::is_reference(body))
+                result.push_back(body.id);
+    return result;
+}
+
+std::vector<std::string> left_out(const Model &model) {
+    std::vector<std::string> result;
+    if (has_reference(model) || has_feature(model, [](const Feature &feature) { return feature.type == "library_part"; }))
+        for (const auto &body : eval::plan_of(model).bodies)
+            if (eval::model_imports::is_left_out(body))
                 result.push_back(body.id);
     return result;
 }

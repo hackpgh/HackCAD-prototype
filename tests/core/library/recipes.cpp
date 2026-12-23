@@ -59,6 +59,16 @@ class Drawing {
         extrude(sketch, "circle-1", distance, way);
     }
 
+    /** A rectangle of a width along x and a length along y, centred on the axis of the seat plane, extruded. */
+    void block(const std::string &width, const std::string &length, const std::string &distance, const Way &way = {}) {
+        const auto sketch = new_sketch();
+        run("draw_shape", Object{{"feature", text(sketch)},
+                                 {"shape", text("centred_rectangle")},
+                                 {"points", Value{Array{Value{Array{Value{0.0}, Value{0.0}}}, Value{Array{Value{1.0}, Value{1.0}}}}}},
+                                 {"values", Value{Array{text(width), text(length)}}}});
+        extrude(sketch, region_of(sketch), distance, way);
+    }
+
     /** A hexagon of a width across its flats on the seat plane, extruded. */
     void hexagon(const std::string &across, const std::string &distance, const Way &way = {}) {
         const auto sketch = new_sketch();
@@ -138,6 +148,9 @@ struct Facts {
     std::vector<std::string> tags, exposed;
     std::vector<Row> rows;
     Array footprint;
+    std::string version = "1.0.0";
+    std::string mode = {};  ///< How it is inserted unless people choose; empty: from its footprint.
+    Array connectors = {};  ///< Empty: an axis and a seat at the origin.
 };
 
 /** A cut of the footprint: a cylinder, or a cone from `diameter` at `top` to `diameter2` at the bottom. */
@@ -146,6 +159,12 @@ Value cut(const std::string &diameter, const std::string &depth, const std::stri
     if (!diameter2.empty())
         one["diameter2"] = text(diameter2);
     return Value{std::move(one)};
+}
+
+/** A cut that the host's printer or machine widens or narrows by its gap for a fit (R-LIB-006 C4). */
+Value fitted(Value cut, const std::string &fit) {
+    std::get<Object>(cut.content)["fit"] = text(fit);
+    return cut;
 }
 
 /** The file of a part. */
@@ -166,18 +185,20 @@ File file(const Facts &facts, const Drawing &drawing) {
         return Value{Object{{"name", text(name)}, {"kind", text(kind)}, {"at", Value{Array{Value{0.0}, Value{0.0}, Value{0.0}}}},
                             {"direction", Value{Array{Value{0.0}, Value{0.0}, Value{z}}}}}};
     };
-    const Object metadata{{"source", text(facts.source)}, {"standard", text(facts.standard)}, {"tags", Value{std::move(tags)}},
-                          {"bom", text(facts.bom)}, {"bought", Value{true}}};
+    Object metadata{{"source", text(facts.source)}, {"standard", text(facts.standard)}, {"tags", Value{std::move(tags)}},
+                    {"bom", text(facts.bom)}, {"bought", Value{true}}};
+    if (!facts.mode.empty())
+        metadata["mode"] = text(facts.mode);
     const Object whole{{"format", Value{1.0}},
                        {"id", text(facts.id)},
-                       {"version", text("1.0.0")},
+                       {"version", text(facts.version)},
                        {"name", text(facts.name)},
                        {"shelf", text(facts.shelf)},
                        {"exposed", Value{std::move(exposed)}},
                        {"parameters", parameters},
                        {"part", part},
                        {"sizes", Value{std::move(sizes)}},
-                       {"connectors", Value{Array{frame("axis", "axis", -1), frame("seat", "seat", 1)}}},
+                       {"connectors", Value{facts.connectors.empty() ? Array{frame("axis", "axis", -1), frame("seat", "seat", 1)} : facts.connectors}},
                        {"footprint", Value{facts.footprint}},
                        {"metadata", Value{metadata}}};
     return {facts.id + ".json", json::write(Value{whole}) + "\n"};
@@ -447,7 +468,46 @@ File pressed(bool bearing) {
                 .exposed = {},
                 .rows = {{bearing ? "608" : "6 × 2 mm", bearing ? std::map<std::string, std::string>{{"outside", "22 mm"}, {"h", "7 mm"}, {"bore", "8 mm"}}
                                                                  : std::map<std::string, std::string>{{"outside", "6 mm"}, {"h", "2 mm"}}}},
-                .footprint = {cut("outside", "h")}};
+                .footprint = {fitted(cut("outside", "h"), "press")},
+                .version = "1.1.0"};
+    return file(facts, drawing);
+}
+
+/**
+ * A T-track let into a bench or table top: a bar as wide and deep as its slot, flush with the top, screwed down through
+ * pilot holes in the middle and an inch from each end (R-LIB-006 C5). Its slot is cut with the machine's slip fit.
+ */
+File track() {
+    Drawing drawing("track");
+    drawing.setting("w", "0.75 in");
+    drawing.setting("d", "0.375 in");
+    drawing.setting("L", "24 in", true);
+    drawing.setting("pilot", "2.8 mm");
+    drawing.block("w", "L", "d", {.reverse = true});
+    Array footprint{fitted(Value{Object{{"shape", text("slot")}, {"diameter", text("w")}, {"length", text("L")}, {"top", text("0 mm")},
+                                        {"depth", text("d")}}},
+                           "slip")};
+    for (const char *y : {"0 mm", "L / 2 - 1 in", "1 in - L / 2"})
+        footprint.push_back(Value{Object{{"shape", text("cylinder")}, {"diameter", text("pilot")}, {"top", text("0 mm")},
+                                         {"depth", text("d + 6 mm")}, {"y", text(y)}}});
+    const Value centre_line{Object{{"name", text("centre line")}, {"kind", text("axis")},
+                                   {"at", Value{Array{Value{0.0}, Value{0.0}, Value{0.0}}}},
+                                   {"direction", Value{Array{Value{0.0}, Value{1.0}, Value{0.0}}}}}};
+    Facts facts{.id = "t-track",
+                .name = "T-track",
+                .shelf = "hardware",
+                .source = "Typical 3/4 in aluminium T-track for woodworking; not one maker's datasheet",
+                .standard = {},
+                .bom = "T-track",
+                .tags = {"t-track", "track", "woodworking", "jig", "inch"},
+                .exposed = {"L"},
+                .rows = {{"3/4 in", {{"w", "0.75 in"}, {"d", "0.375 in"}}}},
+                .footprint = std::move(footprint),
+                .version = "1.0.0",
+                .mode = "footprint",
+                .connectors = {centre_line, Value{Object{{"name", text("seat")}, {"kind", text("seat")},
+                                                         {"at", Value{Array{Value{0.0}, Value{0.0}, Value{0.0}}}},
+                                                         {"direction", Value{Array{Value{0.0}, Value{0.0}, Value{1.0}}}}}}}};
     return file(facts, drawing);
 }
 
@@ -465,6 +525,7 @@ std::vector<File> all() {
     files.push_back(insert());
     files.push_back(pressed(false));
     files.push_back(pressed(true));
+    files.push_back(track());
     std::sort(files.begin(), files.end(), [](const File &a, const File &b) { return a.name < b.name; });
     return files;
 }

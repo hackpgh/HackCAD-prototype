@@ -3,6 +3,7 @@
 
 #include "core/eval/key.h"
 #include "core/kernel/motion.h"
+#include "core/library/part.h"
 #include "core/naming/scheme.h"
 #include "core/naming/words.h"
 
@@ -67,6 +68,17 @@ Index built(const std::vector<eval::Step> &all) {
         EXPECT_TRUE(step.state == eval::State::built || step.state == eval::State::suppressed)
             << step.name << ": " << eval::name(step.state) << " " << (step.failure ? step.failure->reason : step.check);
     return steps::index_of(body);
+}
+
+/** A disc magnet of the library as a step of `type`, its seat at the middle of the plate's top. */
+eval::Step magnet(const std::string &type, int number) {
+    auto step = steps::picking(type, number, {});
+    step.data = std::make_shared<const std::string>(library::find_part(library::builtin_library(), "disc-magnet")->text);
+    step.references = {{"part", "disc-magnet"}, {"size", "6 × 2 mm"}, {"data", eval::text_of(eval::sha256(*step.data))}};
+    const std::vector<double> at{1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 20, 10};
+    for (std::size_t i = 0; i < at.size(); ++i)
+        step.values["at" + std::to_string(i)] = at[i];
+    return step;
 }
 
 } // namespace
@@ -311,6 +323,10 @@ TEST(names, every_step_names_every_face) {
              imported.references = {{"kind", "shape"}, {"data", eval::text_of(eval::sha256(*imported.data))}};
              return imported;
          }()}},
+        // A disc magnet from the library (#56), a body of its own, and its footprint pressed into the top of the plate; the names
+        // of the part's own faces are in insert_test.
+        {"library_part", {magnet("library_part", 1)}},
+        {"footprint", {plate(), magnet("footprint", 2)}},
     };
     // The other body of a step that uses one, built before the plate.
     const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},

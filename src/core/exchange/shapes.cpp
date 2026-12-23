@@ -74,12 +74,12 @@ std::vector<std::string> shown_threads(const eval::Solid &solid, const std::vect
 
 std::vector<Source> sources(const Model &model, const eval::Results &built, const std::vector<std::string> &ids) {
     std::vector<Source> result;
-    const auto left_out = references(model); // R-XCH-008 C7
+    const auto left = left_out(model); // R-XCH-008 C7, R-LIB-004 C2
     const auto plan = eval::plan_of(model);
     const auto tapped = shown_only(model);
     const auto named = [](const std::vector<std::string> &list, const std::string &id) { return std::find(list.begin(), list.end(), id) != list.end(); };
     for (const auto &body : built.bodies) {
-        if (!body.merged_into.empty() || !named(ids, body.id) || named(left_out, body.id))
+        if (!body.merged_into.empty() || !named(ids, body.id) || named(left, body.id))
             continue;
         Source one{.id = body.id,
                    .name = body_name(model, body.id, body.name, body.part),

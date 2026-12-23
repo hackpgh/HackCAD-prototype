@@ -10,6 +10,7 @@
 #include "core/eval/model_flex.h"
 #include "core/eval/model_holes.h"
 #include "core/eval/model_imports.h"
+#include "core/eval/model_library.h"
 #include "core/eval/model_openings.h"
 #include "core/eval/model_patterns.h"
 #include "core/eval/model_rounds.h"
@@ -209,6 +210,20 @@ const Registry &registry() {
           .sizes = {},
           .place = &model_imports::place_import,
           .read = &model_imports::read_import,
+          .either_way = {}}},
+        {"library_part",
+         {.version = 1,
+          .evaluate = &model_library::library_part,
+          .sizes = {},
+          .place = &model_library::place_library_part,
+          .read = &model_library::read_library_part,
+          .either_way = {}}},
+        {"footprint",
+         {.version = 1,
+          .evaluate = &model_library::footprint,
+          .sizes = {},
+          .place = &onto_body,
+          .read = &model_library::read_footprint,
           .either_way = {}}}};
     return types;
 }

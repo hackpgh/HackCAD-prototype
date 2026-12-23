@@ -105,7 +105,19 @@ void place_import(Plan &plan, Step step, std::string_view part) {
     plan.bodies.back().name = std::move(name);
 }
 
-bool is_reference(const Body &body) { return starts_with_import(body) && reference(body.steps.front(), "as") == "reference"; }
+bool is_reference(const Body &body) {
+    return !body.steps.empty() && (body.steps.front().type == "import" || body.steps.front().type == "library_part") &&
+           reference(body.steps.front(), "as") == "reference";
+}
+
+bool is_left_out(const Body &body) {
+    if (is_reference(body))
+        return true;
+    if (body.steps.empty() || body.steps.front().type != "library_part")
+        return false;
+    const auto &first = body.steps.front();
+    return reference(first, "as") == "footprint" || reference(first, "bought") == "yes";
+}
 bool is_mesh(const Body &body) { return starts_with_import(body) && reference(body.steps.front(), "kind") == "mesh"; }
 
 std::optional<Placed> unchanged(const Body &body) {

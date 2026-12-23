@@ -42,6 +42,7 @@ render::Item bodyOf(const QString &feature) { return {feature.toStdString(), ren
 constexpr int FEATURE = Qt::UserRole;  ///< The ID of the feature in its row.
 constexpr int TYPE = Qt::UserRole + 1; ///< What it is.
 constexpr int PART = Qt::UserRole + 2; ///< The part that it is in.
+constexpr int NAME = Qt::UserRole + 3; ///< The name of a step, without what the tree adds to it.
 
 /** A text for a place that is empty. */
 QLabel *emptyText(const QString &text) {
@@ -134,6 +135,7 @@ void ModelTree::showParts() {
                 step->setData(0, FEATURE, feature.id);
                 step->setData(0, TYPE, feature.type);
                 step->setData(0, PART, part.id);
+                step->setData(0, NAME, feature.name);
                 m_rows[feature.id] = step;
                 if (feature.id == current)
                     m_tree->setCurrentItem(step, 0, QItemSelectionModel::NoUpdate);
@@ -224,6 +226,7 @@ void ModelTree::markRows() {
         for (int k = 0; k < part->childCount(); ++k) {
             show(part->child(k));
             markReference(*part->child(k), lock);
+            markInserted(*part->child(k));
         }
     }
 }
@@ -243,6 +246,48 @@ void ModelTree::markReference(QTreeWidgetItem &row, const QIcon &lock) {
                                           : tr("Reference from %1: it can be moved and hidden, not changed").arg(reference->file);
     row.setToolTip(0, text.toHtmlEscaped()); // or a file named "<b>" would be a format
     row.setData(0, Qt::AccessibleDescriptionRole, text);
+}
+
+void ModelTree::showInserted(const QHash<QString, Inserted> &inserted) {
+    if (inserted == m_inserted)
+        return;
+    m_inserted = inserted;
+    markRows();
+}
+
+namespace {
+
+QString modeName(const QString &mode) {
+    if (mode == QLatin1String("reference"))
+        return ModelTree::tr("Reference");
+    return mode == QLatin1String("footprint") ? ModelTree::tr("Footprint") : ModelTree::tr("Part");
+}
+
+} // namespace
+
+/** Writes the mode of an inserted library part beside its name, and "free" when it is joined to nothing (SCR-LIB-02 E8, S5). */
+void ModelTree::markInserted(QTreeWidgetItem &row) {
+    const auto inserted = m_inserted.constFind(row.data(0, FEATURE).toString());
+    if (inserted == m_inserted.constEnd())
+        return;
+    const auto name = row.data(0, NAME).toString();
+    row.setText(0, inserted->isFree ? tr("%1 · %2 · free").arg(name, modeName(inserted->mode)) : tr("%1 · %2").arg(name, modeName(inserted->mode)));
+}
+
+/** Insert as: changes the mode of an inserted library part, with its cut and its line in the parts list (R-LIB-004 C3). */
+void ModelTree::addModeMenu(QMenu &menu, const QString &id) {
+    const auto inserted = m_inserted.constFind(id);
+    if (inserted == m_inserted.constEnd())
+        return;
+    auto *modes = menu.addMenu(tr("Insert as"));
+    modes->setObjectName(QStringLiteral("insertAs"));
+    for (const auto *mode : {"reference", "part", "footprint"}) {
+        const auto chosen = QString::fromLatin1(mode);
+        auto *action = modes->addAction(modeName(chosen), this, [this, id, chosen] { emit modeWanted(id, chosen); });
+        action->setObjectName(QStringLiteral("insertAs-") + chosen);
+        action->setCheckable(true);
+        action->setChecked(chosen == inserted->mode);
+    }
 }
 
 void ModelTree::showOpen(const QString &sketch) {
@@ -461,6 +506,7 @@ QMenu *ModelTree::rowMenu(const QString &id) {
         menu->addAction(tr("Edit"), this, [this, id] { emit editWanted(id); })->setObjectName(QStringLiteral("edit"));
         addProcessMenu(*menu, id);
     }
+    addModeMenu(*menu, id);
     auto *rename = menu->addAction(tr("Rename"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { this->rename(id); }); });
     rename->setObjectName(QStringLiteral("rename"));
     rename->setShortcut(QKeySequence(Qt::Key_F2)); // shown in the menu; F2 itself is a key of the lists

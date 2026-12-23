@@ -66,6 +66,8 @@ std::string_view default_process(const Model &model) {
 std::string process_of(const Model &model, const eval::Body &body) {
     if (eval::model_imports::is_reference(body))
         return "ref";
+    if (eval::model_imports::is_left_out(body)) // a library part that is bought or only cuts its footprint (R-LIB-004 C2)
+        return "bought";
     const auto entry = entry_of(list_of(model, "bodies"), "body", json::Value{body.id});
     return text_in(entry, "process", default_process(model));
 }

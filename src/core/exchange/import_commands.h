@@ -7,9 +7,13 @@
 #include "core/commands.h"
 #include "core/queries.h"
 
+#include <optional>
 #include <vector>
 
 namespace core::exchange {
+
+/** Why twelve numbers are not a turn and a shift that keep sizes (`import_place`); nothing when they are. */
+std::optional<Refusal> not_a_place(const json::Value &at);
 
 /** The table of the module `exchange`: `import` and `move_reference`. */
 std::vector<Command> commands();

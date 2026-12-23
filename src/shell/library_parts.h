@@ -8,6 +8,7 @@
 
 #include <QColor>
 #include <QImage>
+#include <QJsonObject>
 #include <QList>
 #include <QSize>
 #include <QString>
@@ -21,6 +22,7 @@ public:
     /** One part, as hc_library_text() has it. */
     struct Part {
         QString id, name, version, shelf, origin, source, standard, shownSize;
+        QString mode; ///< How it is inserted unless people choose: `reference`, `part` or `footprint` (R-LIB-004 C4).
         QStringList tags, sizes;
         bool sourceStated = false, bought = false;
     };
@@ -31,6 +33,7 @@ public:
     /** One setting of a size. */
     struct Setting {
         QString name, text;
+        bool isLocked = false; ///< The part keeps it as it is (R-LIB-004 C5).
     };
 
     /** Reads the library; the folders may be empty or missing. On any thread. */
@@ -46,8 +49,10 @@ public:
      * for an empty text. On the window's thread.
      */
     QStringList search(const QString &text, const QStringList &shownShelves) const;
-    /** The settings of a size, as the part exposes them; empty when the core cannot give them. On the window's thread. */
+    /** The settings of a size, the open ones first, then the locked ones; empty when the core cannot give them. On the window's thread. */
     QList<Setting> settings(const QString &id, const QString &size) const;
+    /** The file of a part, as a project keeps it when the part is inserted; empty when the core cannot give it. On the window's thread. */
+    QString file(const QString &id) const;
     /**
      * A picture of a part in one size: flat-shaded, seen from the front, the right and above, on a clear ground; a null image when the
      * part does not build. Reads nothing that changes, so that a worker may call it while the window searches.
@@ -55,6 +60,8 @@ public:
     QImage picture(const QString &id, const QString &size, QSize pixels, const QColor &colour) const;
 
 private:
+    QJsonObject detailsOf(const QString &id, const QString &size) const;
+
     struct Free {
         void operator()(hc_library *library) const { hc_free_library(library); }
     };

@@ -99,6 +99,11 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
         m_results->setFocus();
     });
     connect(m_details, &LibraryDetails::pictureWanted, this, &LibraryRail::wantPictures);
+    connect(m_details, &LibraryDetails::insertWanted, this, &LibraryRail::insertWanted);
+    const auto insertable = [this, &project] { m_details->setInsertable(!project.isClosed()); };
+    connect(&project, &Project::opened, this, insertable);
+    connect(&project, &Project::changed, this, insertable);
+    insertable();
     layout->addWidget(m_pages, 1);
 
     m_problems->setObjectName(QStringLiteral("libraryProblems"));

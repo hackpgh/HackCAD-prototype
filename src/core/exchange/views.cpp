@@ -17,7 +17,7 @@ json::Value read_export(const Session &session, const json::Value & /*args*/) {
     const auto model = session.document().snapshot();
     json::Array bodies, exact;
     for (const auto &body : eval::plan_of(*model).bodies)
-        if (body.merged_into.empty() && !eval::model_imports::is_reference(body)) // R-XCH-008 C7
+        if (body.merged_into.empty() && !eval::model_imports::is_left_out(body)) // R-XCH-008 C7, R-LIB-004 C2
             bodies.push_back({json::Object{{"id", {body.id}}, {"name", {body_name(*model, body.id, body.name, body.part)}}}});
     for (const auto &one : qualities())
         exact.push_back({json::Object{{"id", {std::string(one.id)}}, {"distance", {one.distance}}, {"angle", {one.angle}}}});

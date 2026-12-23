@@ -1,5 +1,6 @@
 // The library rail (SCR-LIB-01) on its own, as wide as the left panel: a search, the details of a part, no match (S1) and an empty
-// shelf (S2).
+// shelf (S2). The details are also where a part is inserted (SCR-LIB-02): the socket head cap screw, whose Insert as is preset to
+// Footprint, with the line that says what that means and Insert under it; the steps in the view (E4 to E7) are not built.
 #include "screen_states.h"
 
 #include "library_rail.h"
@@ -18,7 +19,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-const QString DETAILS = u"part details"_s, NO_MATCH = u"no match"_s, EMPTY_SHELF = u"shelf empty"_s;
+const QString DETAILS = u"part details"_s, NO_MATCH = u"no match"_s, EMPTY_SHELF = u"shelf empty"_s, INSERT_AS = u"insert as"_s;
 
 void openState(Opened &opened, const QString &state) {
     opened.folder = std::make_unique<QTemporaryDir>(); // the member's own library: none
@@ -37,7 +38,7 @@ void openState(Opened &opened, const QString &state) {
     } else {
         search->setText(state == NO_MATCH ? u"nema 99"_s : u"screw M3"_s);
     }
-    if (state == DETAILS) {
+    if (state == DETAILS || state == INSERT_AS) { // a screw cuts its hole: Insert as is preset to Footprint
         auto *cards = rail->findChild<QListWidget *>(u"SCR-LIB-01.E3"_s);
         for (int i = 0; i < cards->count(); ++i)
             if (cards->item(i)->text().startsWith(u"Socket head cap screw (metric)"_s))
@@ -54,6 +55,13 @@ const ScreenRegistration registration([] {
     screen.states = QStringList{DETAILS, NO_MATCH, EMPTY_SHELF};
     screen.pictureStates = QStringList{NO_MATCH, EMPTY_SHELF};
     screen.open = openState;
+    return screen;
+}());
+
+const ScreenRegistration insertion([] {
+    ScreenSetup screen;
+    screen.id = u"SCR-LIB-02"_s; // only the state of its mockup
+    screen.open = [](Opened &opened, const QString &) { openState(opened, INSERT_AS); };
     return screen;
 }());
 

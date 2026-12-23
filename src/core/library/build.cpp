@@ -11,6 +11,7 @@
 #include "core/params/names.h"
 #include "core/params/parameters.h"
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <map>
@@ -41,35 +42,55 @@ std::optional<Refusal> join(std::optional<kernel::Shape> &so_far, const kernel::
     return std::nullopt;
 }
 
-/** A cut as a solid: from `top` down by `depth`, a cylinder, or a cone that narrows to `diameter2`. */
-std::variant<kernel::Shape, Refusal> cut_of(const Cut &cut, const core::Model &model) {
+/** A length of a setting's formula in the part, in mm; nothing when it has none. */
+std::optional<double> length_in(const core::Model &model, const std::string &formula) {
+    if (formula.empty())
+        return std::nullopt;
     const core::params::Names names(model);
     const auto scope = model.parts.front()->id;
-    const auto length = [&](const std::string &formula) -> std::optional<double> {
-        if (formula.empty())
-            return std::nullopt;
-        const auto result =
-            core::params::evaluate(formula, core::Units::mm, [&](std::string_view name) { return names.value(name, scope); });
-        const auto *value = std::get_if<core::params::Quantity>(&result);
-        if (!value)
-            return std::nullopt;
-        return value->kind == core::params::Kind::number ? value->value * value->unit : value->value;
-    };
-    const auto diameter = length(cut.diameter), top = length(cut.top.empty() ? "0 mm" : cut.top), depth = length(cut.depth);
-    if (!diameter || !top || !depth || *diameter <= 0 || *depth <= 0)
+    const auto result = core::params::evaluate(formula, core::Units::mm, [&](std::string_view name) { return names.value(name, scope); });
+    const auto *value = std::get_if<core::params::Quantity>(&result);
+    if (!value)
+        return std::nullopt;
+    return value->kind == core::params::Kind::number ? value->value * value->unit : value->value;
+}
+
+/**
+ * A cut as a solid: from `top` down by `depth` at (x, y), a cylinder, a cone that narrows to `diameter2`, or a slot along y.
+ * `gap` widens it on each side, or narrows it for a press fit; a slot is also that much deeper.
+ */
+std::variant<PlacedCut, Refusal> cut_of(const Cut &cut, const core::Model &model, double gap = 0) {
+    const auto length = [&](const std::string &formula) { return length_in(model, formula); };
+    const auto x = length(cut.x), y = length(cut.y);
+    auto diameter = length(cut.diameter), top = length(cut.top), depth = length(cut.depth);
+    if (!diameter || !top || !depth || !x || !y || *diameter <= 0 || *depth <= 0)
         return Refusal{"A cut of the footprint has no size that can be worked out."};
-    const kernel::Profile circle{{kernel::Circle{{0, 0}, *diameter / 2}}, {}, {{0, 0, *top}, {1, 0, 0}, {0, 0, 1}}};
+    const double widened = cut.fit == "press" ? -gap : 2 * gap;
+    *diameter += widened;
+    if (*diameter <= 0)
+        return Refusal{"A cut of the footprint is narrower than its gap."};
+    const kernel::Plane plane{{*x, *y, *top}, {1, 0, 0}, {0, 0, 1}};
     double taper = 0;
+    kernel::Outline outline{kernel::Circle{{0, 0}, *diameter / 2}};
     if (cut.shape == "cone") {
         const auto bottom = length(cut.diameter2);
-        if (!bottom || *bottom < 0 || *bottom >= *diameter)
+        if (!bottom || *bottom < 0 || *bottom + widened >= *diameter)
             return Refusal{"A cone of the footprint does not narrow downwards."};
-        taper = std::atan((*diameter - *bottom) / 2 / *depth) * 180 / std::numbers::pi;
+        taper = std::atan((*diameter - *bottom - widened) / 2 / *depth) * 180 / std::numbers::pi;
+    } else if (cut.shape == "slot") {
+        const auto along = length(cut.length);
+        if (!along || *along <= 0)
+            return Refusal{"A slot of the footprint has no length that can be worked out."};
+        const double w = *diameter / 2, l = *along / 2 + (cut.fit == "press" ? 0 : gap);
+        outline = {kernel::Line{{-w, -l}, {w, -l}}, kernel::Line{{w, -l}, {w, l}}, kernel::Line{{w, l}, {-w, l}},
+                   kernel::Line{{-w, l}, {-w, -l}}};
+        if (cut.fit != "press")
+            *depth += gap;
     }
-    const auto made = kernel::extrude_traced(circle, {0, 0, -1}, *depth, taper);
+    const auto made = kernel::extrude_traced(kernel::Profile{std::move(outline), {}, plane}, {0, 0, -1}, *depth, taper);
     if (!made)
         return Refusal{"A cut of the footprint cannot be made: " + made.failure().reason};
-    return made->shape;
+    return PlacedCut{.shape = made->shape, .at = {*x, *y, *top}, .diameter = *diameter, .fit = cut.fit};
 }
 
 /** Why the first step of a body that failed failed, after a colon; nothing when it does not say. */
@@ -83,7 +104,7 @@ std::string reason_of(const eval::BodyReport &body) {
 
 } // namespace
 
-std::variant<core::Model, Refusal> model_of(const Part &part, std::string_view size) {
+std::variant<core::Model, Refusal> model_of(const Part &part, std::string_view size, const Settings &settings) {
     auto read = core::from_json(document_of(part));
     if (auto *refusal = std::get_if<Refusal>(&read))
         return std::move(*refusal);
@@ -91,13 +112,18 @@ std::variant<core::Model, Refusal> model_of(const Part &part, std::string_view s
     const Size *row = size.empty() ? nullptr : find_size(part, size);
     if (!size.empty() && !row)
         return Refusal{part.name + " has no size \"" + std::string(size) + "\"."};
-    if (row)
-        for (auto &parameter : model.parameters)
-            if (const auto value = row->values.find(parameter->name); value != row->values.end()) {
-                auto changed = *parameter;
-                changed.formula = value->second;
-                parameter = std::make_shared<const core::Parameter>(std::move(changed));
-            }
+    for (const auto &[name, formula] : settings)
+        if (std::none_of(model.parameters.begin(), model.parameters.end(), [&](const auto &one) { return one->name == name; }))
+            return Refusal{part.name + " has no setting \"" + name + "\"."};
+    for (auto &parameter : model.parameters) {
+        const auto given = settings.find(parameter->name);
+        const auto value = row ? row->values.find(parameter->name) : std::map<std::string, std::string, std::less<>>::const_iterator{};
+        if (given == settings.end() && (!row || value == row->values.end()))
+            continue;
+        auto changed = *parameter;
+        changed.formula = given != settings.end() ? given->second : value->second;
+        parameter = std::make_shared<const core::Parameter>(std::move(changed));
+    }
     core::params::settle_all(model);
     for (const auto &parameter : model.parameters)
         if (const auto *problem = std::get_if<core::params::Problem>(&parameter->value))
@@ -116,8 +142,8 @@ std::variant<std::map<std::string, double, std::less<>>, Refusal> values_of(cons
     return values;
 }
 
-std::variant<kernel::Shape, Refusal> build(const Part &part, std::string_view size) {
-    auto model = model_of(part, size);
+std::variant<kernel::Shape, Refusal> build(const Part &part, std::string_view size, const Settings &settings) {
+    auto model = model_of(part, size, settings);
     if (auto *refusal = std::get_if<Refusal>(&model))
         return std::move(*refusal);
     const auto what = part.name + (size.empty() ? "" : " " + std::string(size));
@@ -148,12 +174,37 @@ std::variant<kernel::Shape, Refusal> footprint(const Part &part, std::string_vie
         auto solid = cut_of(cut, std::get<core::Model>(model));
         if (auto *refusal = std::get_if<Refusal>(&solid))
             return std::move(*refusal);
-        if (auto refusal = join(shape, std::get<kernel::Shape>(solid), "The footprint cannot be made"))
+        if (auto refusal = join(shape, std::get<PlacedCut>(solid).shape, "The footprint cannot be made"))
             return std::move(*refusal);
     }
     if (!shape)
         return Refusal{part.name + " cuts nothing into what it is placed on."};
     return *shape;
+}
+
+std::variant<std::vector<PlacedCut>, Refusal> cuts_of(const Part &part, std::string_view size, const Settings &settings, const Gaps &gaps) {
+    auto model = model_of(part, size, settings);
+    if (auto *refusal = std::get_if<Refusal>(&model))
+        return std::move(*refusal);
+    std::vector<PlacedCut> result;
+    for (const auto &cut : part.footprint) {
+        const auto gap = gaps.find(cut.fit);
+        auto made = cut_of(cut, std::get<core::Model>(model), gap == gaps.end() ? 0 : gap->second);
+        if (auto *refusal = std::get_if<Refusal>(&made))
+            return std::move(*refusal);
+        result.push_back(std::get<PlacedCut>(std::move(made)));
+    }
+    return result;
+}
+
+std::string preset_mode(const Part &part) {
+    if (!part.mode.empty())
+        return part.mode;
+    return part.footprint.empty() ? "part" : "footprint";
+}
+
+bool is_locked(const Part &part, std::string_view setting) {
+    return !part.exposed.empty() && std::find(part.exposed.begin(), part.exposed.end(), setting) == part.exposed.end();
 }
 
 void keep(core::Model &model, const Part &part) {

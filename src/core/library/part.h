@@ -5,7 +5,7 @@
  * A file has `format` 1, `id`, `version`, `name`, `shelf` (an ID of the catalogue, such as `hardware`), `exposed` (the names
  * of its open settings), `parameters` and `part` as document.json has them, `sizes` (rows with a `name` and `values`: formulas
  * by setting), `connectors` (`name`, `kind` axis or seat, `at` and `direction` in the part's frame), `footprint` (what it cuts
- * into its host) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`). The part's
+ * into its host) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `mode`). The part's
  * frame: the seat on z = 0, the axis along z, what goes into the host below it.
  */
 #pragma once
@@ -55,11 +55,15 @@ struct Connector {
 
 /**
  * A solid of a footprint, in the part's frame (M-LIB-1 F8): a cylinder of `diameter`, or a cone from `diameter` at `top` to
- * `diameter2` at the bottom, `depth` down from `top`. Each a formula of the part's settings.
+ * `diameter2` at the bottom, or a straight `slot` `diameter` wide and `length` long along y; `depth` down from `top`, its axis at
+ * (`x`, `y`). Each a formula of the part's settings. With a `fit` (clearance, running, slip or press), the host's printer or
+ * machine widens or narrows it by its gap for that fit (R-LIB-006 C4).
  */
 struct Cut {
-    std::string shape; ///< `cylinder` or `cone`.
+    std::string shape; ///< `cylinder`, `cone` or `slot`.
     std::string diameter, diameter2, top, depth;
+    std::string x = "0 mm", y = "0 mm", length = {};
+    std::string fit = {}; ///< Empty: cut as drawn.
 };
 
 /** Where a part comes from (M-LIB-1 F4). */
@@ -77,6 +81,7 @@ struct Part {
     std::string source, standard, bom, supplier, owner, licence;
     std::vector<std::string> tags;
     bool bought = false;              ///< A part one buys: its details remind people to check the maker's datasheet.
+    std::string mode;                 ///< How it is inserted unless people choose: `reference`, `part`, `footprint`; empty for none.
     json::Value parameters, features; ///< As in document.json: a list of settings, and the part with its steps.
     std::string file;                 ///< Its name without the folder; empty for the copy of a project.
     std::string text;                 ///< The file as it was read: what a project keeps (R-LIB-001 C6).

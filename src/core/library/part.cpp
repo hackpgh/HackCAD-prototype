@@ -39,9 +39,9 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
                                                 "parameters", "part", "sizes", "connectors", "footprint", "metadata"};
-const std::set<std::string, std::less<>> METADATA = {"source", "standard", "tags", "bom", "supplier", "owner", "licence", "bought"};
+const std::set<std::string, std::less<>> METADATA = {"source", "standard", "tags", "bom", "supplier", "owner", "licence", "bought", "mode"};
 const std::set<std::string, std::less<>> CONNECTOR = {"name", "kind", "at", "direction"};
-const std::set<std::string, std::less<>> CUT = {"shape", "diameter", "diameter2", "top", "depth"};
+const std::set<std::string, std::less<>> CUT = {"shape", "diameter", "diameter2", "top", "depth", "x", "y", "length", "fit"};
 
 std::string lower(std::string_view text) {
     std::string result(text);
@@ -204,12 +204,24 @@ std::optional<Refusal> read_footprint(const json::Array *list, Part &part) {
                 return Refusal{"A piece of the footprint is not an object."};
             if (auto unknown = unknown_entry(item, CUT, "the footprint"))
                 return unknown;
-            Cut cut{text(item, "shape"), text(item, "diameter"), text(item, "diameter2"), text(item, "top"), text(item, "depth")};
-            if (cut.top.empty())
-                cut.top = "0 mm";
-            if ((cut.shape != "cylinder" && cut.shape != "cone") || cut.diameter.empty() || cut.depth.empty() ||
-                (cut.shape == "cone") != !cut.diameter2.empty())
-                return Refusal{"A piece of the footprint needs a \"shape\" cylinder or cone, a \"diameter\" and a \"depth\"; a cone also \"diameter2\"."};
+            Cut cut{.shape = text(item, "shape"),
+                    .diameter = text(item, "diameter"),
+                    .diameter2 = text(item, "diameter2"),
+                    .top = text(item, "top"),
+                    .depth = text(item, "depth"),
+                    .x = text(item, "x"),
+                    .y = text(item, "y"),
+                    .length = text(item, "length"),
+                    .fit = text(item, "fit")};
+            for (auto *formula : {&cut.top, &cut.x, &cut.y})
+                if (formula->empty())
+                    *formula = "0 mm";
+            if ((cut.shape != "cylinder" && cut.shape != "cone" && cut.shape != "slot") || cut.diameter.empty() || cut.depth.empty() ||
+                (cut.shape == "cone") != !cut.diameter2.empty() || (cut.shape == "slot") != !cut.length.empty())
+                return Refusal{"A piece of the footprint needs a \"shape\" cylinder, cone or slot, a \"diameter\" and a \"depth\"; a cone also "
+                               "\"diameter2\", a slot also \"length\"."};
+            if (!cut.fit.empty() && cut.fit != "clearance" && cut.fit != "running" && cut.fit != "slip" && cut.fit != "press")
+                return Refusal{"The \"fit\" of a piece of the footprint is clearance, running, slip or press."};
             part.footprint.push_back(std::move(cut));
         }
     return std::nullopt;
@@ -227,6 +239,7 @@ void read_metadata(const json::Value *metadata, Part &part) {
     part.tags = texts(metadata->member("tags"));
     const auto *bought = metadata->member("bought");
     part.bought = bought && bought->as<bool>() && *bought->as<bool>();
+    part.mode = text(*metadata, "mode");
 }
 
 /** All that read_part() checks, in the order in which it is cheapest. */
@@ -281,6 +294,8 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
         if (auto unknown = unknown_entry(*metadata, METADATA, "the metadata"))
             return unknown;
     read_metadata(metadata, part);
+    if (!part.mode.empty() && part.mode != "reference" && part.mode != "part" && part.mode != "footprint")
+        return Refusal{"The \"mode\" of the metadata is reference, part or footprint."};
     part.parameters = file.member("parameters") ? *file.member("parameters") : json::Value{json::Array{}};
     part.features = *body;
     // The settings and steps as a project would have them: what this HackCAD cannot use is refused here, not when it is placed.
