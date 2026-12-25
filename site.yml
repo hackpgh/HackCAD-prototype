@@ -118,6 +118,7 @@ nav:
       - Orient, supports and packing: implementation/architecture/print-preparation.md
       - Library parts and the Library rail: implementation/architecture/library.md
       - Inserting library parts: implementation/architecture/inserting-parts.md
+      - The shape of a library part: implementation/architecture/part-shapes.md
       - The space library and approval: implementation/architecture/space-library.md
       - Recent projects, templates and samples: implementation/architecture/start-screen.md
       - Export: implementation/architecture/export.md

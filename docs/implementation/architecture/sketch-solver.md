@@ -57,6 +57,7 @@ flowchart TD
 - `solve_quick()` tries the sparse Newton step alone, without DogLeg. The search for a clash solves many variants with it, since DogLeg is slow to give up on rules that cannot hold.
 - A solution in which a line has shrunk to a point counts as none. PlaneGCS likes to shrink a line where it would have to turn it, so the search tries once more from a start that is turned a little.
 - `unmet()` names the rules that the geometry does not meet where it is. `analyse()` looks at first derivatives only, so it does not see that a line of fixed length cannot reach between two [projected edges](projected-edges.md#following-the-source) that moved apart. The views add the two together.
+- `independent()` goes through the driving rules in their order and gives those that say something the ones before them do not, by the derivatives of the freedom count; it stops when a given number of freedoms is left. The [shape of a library part](part-shapes.md) gets its rules this way.
 - `analyse()` measures at the current positions. Reference geometry is held fixed; construction geometry counts like any
   other (R-SKT-002 C5). The free directions of an entity come from the null space of the constraint Jacobian,
   restricted to that entity's numbers.
@@ -151,6 +152,7 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
 
 ## Known limits
 
+- `Model::linearise()`, which a drag step and `solve_patiently()` use, counts the derivative twice when one rule names the same number twice, such as a line tangent to an arc at the arc's own end. Steps are smaller there than they need be. With the plain derivative six of the drag fixtures turned shapes over, so it stays, and `independent()` uses `Model::slopes()` instead (#339).
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
 - A clash in a large, almost fully defined sketch can still take more than 0.5 s, and the window waits meanwhile: 21 of 261 clashes of `clash_wishes.h`, the worst 4.7 s, which is the whole `solve()` of the frame. #177 stays open for it.
 - In the iPadOS and WebAssembly [smoke builds](smoke-builds.md) PlaneGCS is a static library. The tests of the solver pass under Node.

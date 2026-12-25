@@ -10,4 +10,4 @@ Framework: GoogleTest.
 
 **When** its shape is made from the three sides.
 
-**Then** each side gives a shape whose extent equals that of the body from there within 0.01 mm and which has three degrees of freedom, or a reason; a shape held together as one says so.
+**Then** each side gives a shape whose extent equals that of the body from there within 0.01 mm and which has three degrees of freedom, or two when it is only circles about one centre, or a reason; a shape held together as one says so.

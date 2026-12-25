@@ -51,7 +51,7 @@ flowchart LR
 
 | File | What it does |
 |---|---|
-| `src/core/kernel/hidden_lines.cpp` | `hidden_lines()`: visible and hidden edges of shapes seen along a direction, circles as circles, outlines of round faces, smooth edges only when asked; Open CASCADE's `HLRBRep_Algo` (`TKHLR`) |
+| `src/core/kernel/hidden_lines.cpp` | `hidden_lines()`: visible and hidden edges of shapes seen along a direction, circles as circles, outlines of round faces, smooth edges only when asked, for which a copy of each shape gets its smooth edges marked first, since a joined cone or turned face comes without the mark on its seam and showed a line there (#339); Open CASCADE's `HLRBRep_Algo` (`TKHLR`) |
 | `src/core/drawing/lines.cpp` | The look of each standard view (front, top, right, bottom, isometric), the axes of round faces, `tidied()` (pieces merged, hidden lines under visible ones left out), and the kept lines by the keys of the bodies and the view's settings (C7) |
 | `src/core/drawing/layout.cpp` | Paper sizes (Letter, Tabloid, A4, A3, landscape or portrait), the frame and title block, the scales of each kind of units, first or third angle, the flat-part arrangement (top, bottom, isometric), and the largest scale at which the views fit; the next larger sheet when none does |
 | `src/core/drawing/title_block.cpp` | The cells: part, material, scale, sheet size, date, units, projection; filled from the model unless typed |
@@ -250,7 +250,7 @@ drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 | `HoleTable.*` in `tests/core/hole_table_test.cpp` | R-DRW-008 TC-1, TC-2, C1, C3, C4, C7: the plate with six holes before and after edits, which holes face a view, a picked 0,0, every copy of a pattern, moved and removed |
 | `HoleCallout.*`, `SimplifiedThread.*` in the same file | R-DRW-009 TC-1 to TC-3: the five texts, a pattern of four M5 that becomes six M6, a thread from above and cut open |
 | `title_block.*` in `tests/core/title_block_test.cpp` | R-DRW-003 TC-1 on `title_block.cpp` alone: each cell from the model, a typed cell kept until cleared, an empty material cell, units and tolerance, the sheet number |
-| `hidden_lines.*` in `tests/core/hidden_lines_test.cpp` | The adapter: a block with a blind hole seen from above and the front |
+| `hidden_lines.*` in `tests/core/hidden_lines_test.cpp` | The adapter: a block with a blind hole seen from above and the front; no line at the seam of a joined cone |
 | `drawing_sheets_test` | R-DRW-001 TC-4 (the type chooses the sheet), TC-5 (the four templates in New sheet, the sheet keeps the one chosen), R-DRW-002 TC-4 (a dragged view stays in line), R-DRW-003 TC-3 (a sheet keeps its lines when reopened) |
 | `sheet_dimensions_test` | R-DRW-004 TC-1 and TC-4 in the window; two corners, Esc, dragging, removing, Tab, another edge for a lost one; an import is one step of undo, and a double click opens the size in Model |
 | `sheet_sections_test` | Sections and details in the window: three clicks, a point on a hole, twice the scale, what is refused, Esc, changing tools; R-DRW-007 TC-2, the hint and its two buttons |

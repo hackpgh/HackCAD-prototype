@@ -39,6 +39,9 @@ Three things let a part follow a length that people set (#66):
   space that is left is shared by both ends (R-LIB-014 C6);
 - a piece of the footprint may be cut `count` times, each `stepX` and `stepY` after the last.
 
+`top` with the value `below` says that the part's working side points down in its own frame, as the shaft of a motor does; its
+[shape from the top](part-shapes.md) is then seen from below. Any other value is refused (#339).
+
 `process` is `cut` for a part that is sawn to length (R-LIB-014 C4) or `print`; a part without one is bought when `bought` says so.
 
 `library::read_part()` checks a file before anything is worked out (R-LIB-001 C2 to C4):
@@ -202,3 +205,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 4 | 2026-12-23 | Publishing a part as a template and suggestions; the files in the code (#59) |
 | 5 | 2026-12-25 | Cards are dragged into the view; the shelf Machines (#65) |
 | 6 | 2026-12-25 | The shelves Motion and Profiles with their sources; connectors that move with a length, counts, repeated cuts, the process (#66) |
+| 7 | 2026-12-25 | `top`: a part that is seen from below for its shape from the top (#339) |
