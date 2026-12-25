@@ -11,7 +11,8 @@
  * works out whole numbers from lengths, such as the holes of a rail: setting name, then `along` and `every`, formulas. A machine
  * (R-LIB-012) also has `machine`: its `travel`, the space in which it moves, `from` and `to` three numbers in mm each, and its
  * `feet`, each `at` two numbers with a `size` along x and y. The part's frame: the seat on z = 0, the axis along z, what goes into
- * the host below it.
+ * the host below it. `top` with the text `below` says that people see the top of the part from below, as of a motor whose shaft goes
+ * down into its host (R-LIB-018 C1); without it, from above.
  */
 #pragma once
 
@@ -118,6 +119,7 @@ struct Part {
     /** Of a template (R-LIB-009): labels and limits by setting. When there are any, `exposed` names exactly the open settings. */
     std::map<std::string, SettingInfo, std::less<>> settings;
     std::map<std::string, Count, std::less<>> counts; ///< The settings that are worked out as whole numbers, by name.
+    bool seen_from_below = false;     ///< Its top is the side that points into the host, such as the shaft side of a motor (R-LIB-018 C1).
     std::optional<Machine> machine;   ///< Of a machine, which is only ever a reference (R-LIB-012 C1).
     json::Value parameters, features; ///< As in document.json: a list of settings, and the part with its steps.
     std::string file;                 ///< Its name without the folder; empty for the copy of a project.

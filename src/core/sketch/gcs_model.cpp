@@ -313,7 +313,7 @@ std::vector<std::string> Model::contradicting() {
 }
 
 
-Eigen::ColPivHouseholderQR<Eigen::MatrixXd> Model::gradients() const {
+Eigen::MatrixXd Model::slopes() const {
     const auto columns = static_cast<Eigen::Index>(unknowns_.size());
     std::unordered_map<const double *, Eigen::Index> column;
     for (Eigen::Index j = 0; j < columns; ++j)
@@ -331,6 +331,14 @@ Eigen::ColPivHouseholderQR<Eigen::MatrixXd> Model::gradients() const {
             if (found != column.end())
                 transposed(found->second, static_cast<Eigen::Index>(r)) = rows[r]->grad(param);
         }
+    return transposed;
+}
+
+
+Eigen::ColPivHouseholderQR<Eigen::MatrixXd> Model::gradients() const {
+    const auto transposed = slopes();
+    if (transposed.cols() == 0)
+        return {};
     Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(transposed);
     qr.setThreshold(1e-9);
     return qr;
@@ -344,6 +352,45 @@ Eigen::MatrixXd Model::motions() {
         return Eigen::MatrixXd::Identity(columns, columns);
     const Eigen::MatrixXd q = qr.householderQ();
     return q.rightCols(columns - qr.rank());
+}
+
+
+std::vector<std::string> Model::independent(int leave) const {
+    constexpr double own = 1e-4; // the share of a rule's direction that must be new; geometry from a body is only near where the rules have it
+    const auto rows = slopes();
+    std::vector<int> tags;
+    for (auto *rule : rules_)
+        if (const int tag = rule->getTag(); tag >= 0)
+            tags.push_back(tag);
+    const auto unknowns = static_cast<Eigen::Index>(unknowns_.size());
+    Eigen::MatrixXd basis(unknowns, unknowns);
+    Eigen::Index rank = 0;
+    GCS::VEC_I chosen;
+    for (Eigen::Index row = 0; row < rows.cols() && unknowns - rank > leave;) {
+        const int tag = tags[static_cast<std::size_t>(row)];
+        const auto before = rank;
+        bool adds = true;
+        for (; row < rows.cols() && tags[static_cast<std::size_t>(row)] == tag; ++row) {
+            Eigen::VectorXd way = rows.col(row);
+            const double size = way.norm();
+            adds = adds && size > 0 && rank < unknowns;
+            if (!adds)
+                continue;
+            way /= size;
+            const auto known = basis.leftCols(rank);
+            for (int again = 0; again < 2; ++again) // the second time takes away what rounding left
+                way -= known * (known.transpose() * way).eval();
+            const double left = way.norm();
+            adds = left > own;
+            if (adds)
+                basis.col(rank++) = way / left;
+        }
+        if (!adds)
+            rank = before;
+        else if (tag != arc_rules)
+            chosen.push_back(tag);
+    }
+    return ids_of(std::move(chosen));
 }
 
 

@@ -4,6 +4,7 @@
 #include "core/kernel/shadows.h"
 
 #include <BRepAdaptor_Surface.hxx>
+#include <BRepBuilderAPI_Copy.hxx>
 #include <BRepLib.hxx>
 #include <BRepTools.hxx>
 #include <BRep_Tool.hxx>
@@ -100,6 +101,17 @@ void add_axes(const TopoDS_Shape &shape, const kernel::Look &look, const Frame &
     }
 }
 
+/**
+ * A copy of a shape in which the edges where faces go on smoothly are marked so, also those where a round face closes on itself: the
+ * kernel tells edges apart by the marks, and some of its ways to make a cone or a revolved face leave them out. A copy, as other
+ * threads may read the shape.
+ */
+TopoDS_Shape with_smooth_edges_marked(const TopoDS_Shape &shape) {
+    const TopoDS_Shape copy = BRepBuilderAPI_Copy(shape, false).Shape();
+    BRepLib::EncodeRegularity(copy, ALIGNED);
+    return copy;
+}
+
 } // namespace
 
 kernel::Result<kernel::SeenShapes> kernel::hidden_lines(const std::vector<Shape> &shapes, const Look &look, bool smooth) {
@@ -113,7 +125,7 @@ kernel::Result<kernel::SeenShapes> kernel::hidden_lines(const std::vector<Shape>
         const Frame frame(look);
         Handle(HLRBRep_Algo) algo = new HLRBRep_Algo();
         for (const auto &shape : shapes) {
-            algo->Add(shape.content().shape);
+            algo->Add(with_smooth_edges_marked(shape.content().shape));
             add_axes(shape.content().shape, look, frame, seen.axes);
         }
         algo->Projector(HLRAlgo_Projector(gp_Ax2(gp::Origin(), along.Reversed(), right)));

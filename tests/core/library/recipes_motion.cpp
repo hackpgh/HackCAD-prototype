@@ -419,6 +419,7 @@ File motor(const Motor &motor) {
                 .footprint = {fitted(cut(mm(motor.pilot), "depth"), "slip")}};
     screw_holes(drawing, facts, corners(motor.spacing, motor.spacing), mm(motor.hole), mm(motor.hole_depth), motor.through);
     facts.connectors.push_back(connector("shaft end", "axis", {Value{0.0}, Value{0.0}, Value{-motor.shaft_length}}, {0, 0, -1}));
+    facts.top = "below"; // people draw a motor's mount looking at its shaft
     return file(facts, drawing);
 }
 

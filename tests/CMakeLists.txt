@@ -19,7 +19,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp core/sketch_overlay_test.cpp core/sketch_origin_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
-    core/sketch_commands_test.cpp core/sketch_copy_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_block_test.cpp core/title_test.cpp
+    core/sketch_commands_test.cpp core/sketch_copy_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_shape_rules_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_block_test.cpp core/title_test.cpp
     core/units_test.cpp core/zip_test.cpp)
 add_dependencies(core_tests crash_child)
 target_compile_definitions(core_tests PRIVATE
@@ -37,7 +37,7 @@ add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp cor
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
 add_executable(library_tests core/library/api_test.cpp core/library/copies_test.cpp core/library/insert_test.cpp core/library/insert_work.h core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/motion_test.cpp core/library/package_test.cpp
-    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/space_test.cpp
+    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp
     core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")

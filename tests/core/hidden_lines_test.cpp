@@ -1,5 +1,6 @@
 // Hidden lines of the kernel adapter (R-DRW-002 C1): which edges a view sees and which lie behind faces, with circles as circles.
 #include "core/kernel/hidden_lines.h"
+#include "core/kernel/history.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/project.h"
 
@@ -60,6 +61,22 @@ TEST(hidden_lines, a_block_with_a_blind_hole_from_above_and_the_front) {
     ASSERT_EQ(front->axes.size(), 1u);
     EXPECT_FALSE(front->axes.front().end_on);
     EXPECT_NEAR(front->axes.front().from.x, 20, 1e-6);
+}
+
+// The head of a button head screw is a cone joined to its shank. It closes on itself in a line from its rim to its top, which is no edge
+// of the part, so no view shows it as one.
+TEST(hidden_lines, a_cone_joined_to_a_shank_has_no_edge_where_it_closes) {
+    const kernel::Plane ground{{0, 0, 0}, {1, 0, 0}, {0, 0, 1}};
+    const auto head = kernel::extrude_traced(kernel::Profile{{kernel::Circle{{0, 0}, 10}}, {}, ground}, {0, 0, 1}, 5, 30);
+    const auto shank = kernel::extrude(kernel::Profile{{kernel::Circle{{0, 0}, 5}}, {}, ground}, {0, 0, -1}, 20);
+    ASSERT_TRUE(head);
+    ASSERT_TRUE(shank);
+    const auto screw = kernel::combine(kernel::Boolean::join, head->shape, *shank);
+    ASSERT_TRUE(screw);
+    const auto top = kernel::hidden_lines({*screw}, {.direction = {0, 0, -1}, .right = {1, 0, 0}}, false);
+    ASSERT_TRUE(top);
+    EXPECT_EQ(count(*top, Form::line, false), 0u) << listed(*top);
+    EXPECT_GE(top->edges.size(), 2u) << listed(*top);
 }
 
 TEST(hidden_lines, refuses_a_right_that_is_not_across_the_look) {

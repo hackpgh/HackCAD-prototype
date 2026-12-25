@@ -127,6 +127,9 @@ class Model {
     /** The column count of motions() alone, which is quicker: the freedoms left. It needs no start(). */
     int freedoms() const;
 
+    /** The constraints that are left when each that says something again is left out, until `leave` freedoms are left (independent() in solver.h). */
+    std::vector<std::string> independent(int leave) const;
+
     /** The rows of `motions` that belong to the numbers of entity i; none for reference geometry. */
     std::optional<Eigen::MatrixXd> motions_of(std::size_t i, const Eigen::MatrixXd &all) const;
 
@@ -171,6 +174,8 @@ class Model {
 
   private:
     std::size_t index_of(const std::string &id) const;
+    /** The transposed Jacobian of the constraints with tags of 0 and above: one row an unknown, one column an equation. */
+    Eigen::MatrixXd slopes() const;
     /** The QR decomposition of the transposed Jacobian of the constraints (tags of 0 and above), for motions() and freedoms(). */
     Eigen::ColPivHouseholderQR<Eigen::MatrixXd> gradients() const;
     void add_entity(const Entity &e);

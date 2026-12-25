@@ -97,6 +97,13 @@ int freedoms(const Sketch &sketch);
  */
 std::vector<std::string> unmet(const Sketch &sketch);
 
+/**
+ * Chooses rules that say nothing twice: the IDs of the driving constraints, in the order of the sketch, that each take freedoms away
+ * from what those before them left, with all that they say. It stops as soon as only `leave` freedoms are left. The geometry must
+ * meet the constraints where it is. For a sketch that problem() finds fault with, none.
+ */
+std::vector<std::string> independent(const Sketch &sketch, int leave = 0);
+
 /** What a member would fix to define a shape, in the order in which the sentence names it (R-SKT-021 C1). */
 enum class Quantity { width, height, length, diameter, radius, angle, position, horizontal_position, vertical_position };
 

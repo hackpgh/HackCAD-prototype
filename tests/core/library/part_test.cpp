@@ -80,6 +80,8 @@ TEST(library_part, faulty_files_are_refused_with_their_reasons) {
         {changed(screw, [](json::Value &file) { at(file, "thumbnail") = {std::string("x")}; }),
          "Unknown entry \"thumbnail\" in the file. This HackCAD reads only the entries that it knows."},
         {changed(screw, [](json::Value &file) { at(file, "format") = {2.0}; }), "The part was made for a newer HackCAD (format 2)."},
+        {changed(screw, [](json::Value &file) { at(file, "top") = {std::string("left")}; }),
+         "The \"top\" of a part is \"below\", or it is left out."},
         {"{\"format\": 1,", "The file is not JSON."},
     };
     for (const auto &[text, reason] : cases)

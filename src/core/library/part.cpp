@@ -39,7 +39,7 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
                                                 "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine",
-                                                "counts"};
+                                                "counts", "top"};
 const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
 const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
 const std::set<std::string, std::less<>> FOOT = {"at", "size"};
@@ -428,6 +428,11 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
         return Refusal{"The \"mode\" of the metadata is reference, part or footprint."};
     if (auto refusal = read_machine(file.member("machine"), part))
         return refusal;
+    if (const auto *top = file.member("top")) {
+        if (!top->as<std::string>() || *top->as<std::string>() != "below")
+            return Refusal{"The \"top\" of a part is \"below\", or it is left out."};
+        part.seen_from_below = true;
+    }
     part.parameters = file.member("parameters") ? *file.member("parameters") : json::Value{json::Array{}};
     part.features = *body;
     // The settings and steps as a project would have them: what this HackCAD cannot use is refused here, not when it is placed.

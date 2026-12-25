@@ -195,6 +195,7 @@ struct Facts {
     std::string process = {}; ///< `cut` for a part that is sawn to length; empty: bought.
     Object settings = {};     ///< Labels and limits of the open settings.
     Object counts = {};       ///< The settings that count what fits on a length.
+    std::string top = {};     ///< `below`: its top is seen from below; empty: from above.
 };
 
 /** A cut of the footprint: a cylinder, or a cone from `diameter` at `top` to `diameter2` at the bottom. */
@@ -261,6 +262,8 @@ inline File file(const Facts &facts, const Drawing &drawing) {
         whole["settings"] = Value{facts.settings};
     if (!facts.counts.empty())
         whole["counts"] = Value{facts.counts};
+    if (!facts.top.empty())
+        whole["top"] = text(facts.top);
     return {facts.id + ".json", json::write(Value{whole}) + "\n"};
 }
 
