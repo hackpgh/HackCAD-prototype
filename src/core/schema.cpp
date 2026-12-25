@@ -77,6 +77,8 @@ Problem check_number(double value, const std::string &keyword, const json::Value
         return quoted(field) + " must be more than " + json::write(wanted) + ".";
     if (keyword == "maximum" && value > limit)
         return quoted(field) + " must be at most " + json::write(wanted) + ".";
+    if (keyword == "exclusiveMaximum" && value >= limit)
+        return quoted(field) + " must be less than " + json::write(wanted) + ".";
     return {};
 }
 
@@ -88,7 +90,7 @@ template <std::size_t N> bool one_of(const std::string &keyword, const std::arra
 constexpr std::array<std::string_view, 4> FOR_READERS{"$schema", "title", "description", "$defs"};
 constexpr std::array<std::string_view, 4> FOR_OBJECTS{"required", "properties", "additionalProperties",
                                                       "minProperties"};
-constexpr std::array<std::string_view, 3> FOR_NUMBERS{"minimum", "exclusiveMinimum", "maximum"};
+constexpr std::array<std::string_view, 4> FOR_NUMBERS{"minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum"};
 
 /** One keyword of a rule. */
 Problem check_keyword(const json::Value &value, const std::string &keyword, const json::Value &wanted,

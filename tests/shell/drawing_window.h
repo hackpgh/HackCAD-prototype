@@ -4,12 +4,15 @@
 #include "app_window.h"
 #include "drawing_mode.h"
 #include "drawing_page.h"
+#include "hole_tool.h"
 #include "model.h"
 #include "section_tool.h"
 #include "sheet_paper.h"
 #include "waiting.h"
 #include "workspace_frame.h"
 
+#include <QAction>
+#include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMouseEvent>
@@ -63,11 +66,13 @@ struct Drawing : AppWindow {
     SheetPaper &paper() { return page().paper(); }
     DimensionTool &tool() { return *drawingOf(*this).dimensionTool(); }
     SectionTool &sections() { return *drawingOf(*this).sectionTool(); }
+    HoleTool &holes() { return *drawingOf(*this).holeTool(); }
     QString hint() { return drawingOf(*this).hint().value_or(QString()); }
 
     // Waits until the sheet is read, and the tool knows its edges and what is picked.
     bool isSettled() {
-        return QTest::qWaitFor([this] { return !page().isReading() && (!tool().isOn() || tool().isReady()) && (!sections().isOn() || sections().isReady()); }, 20000);
+        return QTest::qWaitFor([this] { return !page().isReading() && (!tool().isOn() || tool().isReady()) && (!sections().isOn() || sections().isReady()) &&
+                                      (!holes().isOn() || holes().isReady()); }, 20000);
     }
     bool startTool() {
         QTest::keyClick(&paper(), Qt::Key_D);
@@ -87,3 +92,24 @@ struct Drawing : AppWindow {
     }
     bool isMade = false;
 };
+
+// Presses a button of the bar, and waits.
+inline bool press(Drawing &app, const QString &tool) {
+    auto *found = app.find<QAction>(tool);
+    if (!found || !found->isEnabled())
+        return false;
+    found->trigger();
+    return app.isSettled();
+}
+
+// How many pixels of the paper differ from white within a box in mm.
+inline int inkIn(SheetPaper &paper, const QRectF &box) {
+    const auto picture = paper.grab().toImage();
+    const double k = picture.devicePixelRatio();
+    const QRectF place(paper.screenAt({box.left(), box.bottom()}) * k, paper.screenAt({box.right(), box.top()}) * k);
+    int ink = 0;
+    for (int y = static_cast<int>(place.top()); y < place.bottom(); ++y)
+        for (int x = static_cast<int>(place.left()); x < place.right(); ++x)
+            ink += qGray(picture.pixel(x, y)) < 200 ? 1 : 0;
+    return ink;
+}

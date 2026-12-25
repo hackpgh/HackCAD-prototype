@@ -2,6 +2,7 @@
 
 #include "core/attach/corner.h"
 #include "core/drawing/dimension_layout.h"
+#include "core/drawing/hole_tables.h"
 #include "core/drawing/ring.h"
 #include "core/drawing/sections.h"
 #include "core/drawing/sizes.h"
@@ -533,6 +534,16 @@ void settle(const Model &before, Model &after) {
             const auto *from = view_of(*sheet, taken->of);
             if (const auto outlook = from ? outlook_of(*sheet, *from, bodies.get()) : std::nullopt)
                 renew().views[i].taken = now_of(*bodies, *sheet, *taken, outlook->look);
+        }
+        if (!sheet->hole_tables.empty() && (before.parts != after.parts || before.parameters != after.parameters)) { // R-DRW-008 C6
+            if (!ready())
+                return;
+            for (std::size_t i = 0; i < sheet->hole_tables.size(); ++i) {
+                auto table = sheet->hole_tables[i];
+                note(table, *bodies, *sheet);
+                if (table.tags != sheet->hole_tables[i].tags || table.origin != sheet->hole_tables[i].origin || table.origin_at != sheet->hole_tables[i].origin_at)
+                    renew().hole_tables[i] = std::move(table);
+            }
         }
         if (renewed)
             sheet = std::move(renewed);

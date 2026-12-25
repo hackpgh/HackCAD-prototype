@@ -2,7 +2,7 @@
  * @file
  * The commands for the dimensions of a sheet (R-DRW-004, R-DRW-005): `add_dimension` for what was picked, `add_dimensions` for
  * those that the view `import_plan` placed, in one step of undo, `move_dimension`, `repair_dimension` and `remove_dimension`;
- * and `remove_view`, which takes the dimensions of the view with it, and the sections and details taken from it with theirs.
+ * and `remove_view`, which takes the dimensions and the hole table of the view with it, and the sections and details taken from it with theirs.
  */
 #include "core/drawing/change_sheet.h"
 #include "core/drawing/dimension_layout.h"
@@ -32,13 +32,6 @@ std::vector<Anchor> anchors_in(const json::Value &args) {
     return anchors;
 }
 
-std::optional<kernel::Point2> at_in(const json::Value &args) {
-    const auto *at = args.member("at");
-    if (!at)
-        return std::nullopt;
-    return kernel::Point2{number_in(*at, "x").value_or(0), number_in(*at, "y").value_or(0)};
-}
-
 /** Puts the label of a dimension at a place on paper. */
 void put_at(SheetDimension &dimension, const Measured &measured, const kernel::Point2 &at, const Evaluated &bodies, const Sheet &sheet) {
     const auto place = place_in(bodies, sheet, dimension.view);
@@ -48,8 +41,6 @@ void put_at(SheetDimension &dimension, const Measured &measured, const kernel::P
     dimension.label = put.label;
     dimension.turn = put.turn;
 }
-
-Refusal no_view(const std::string &kind) { return Refusal{"`args.view` names no view of this sheet: " + kind}; }
 
 Outcome add_dimension(const Model &before, const json::Value &args) {
     return with_sheet(before, args, [&](Sheet &sheet, Applied &result) -> std::optional<Refusal> {
@@ -63,7 +54,7 @@ Outcome add_dimension(const Model &before, const json::Value &args) {
             return Refusal{found.message};
         dimension.of = found.of;
         dimension.last = found.measured;
-        put_at(dimension, found.measured, at_in(args).value_or(kernel::Point2{}), *bodies, sheet);
+        put_at(dimension, found.measured, point_in(args, "at").value_or(kernel::Point2{}), *bodies, sheet);
         dimension.id = "dimension-" + project_commands::next_number(result.model, "dimension");
         sheet.dimensions.push_back(std::move(dimension));
         return std::nullopt;
@@ -108,7 +99,7 @@ Outcome move_dimension(const Model &before, const json::Value &args) {
     return with_dimension(before, args, [&](Sheet &sheet, Spot place) -> std::optional<Refusal> {
         const auto bodies = Evaluated::of(before, {});
         const auto found = find(*bodies, sheet, *place);
-        put_at(*place, found.state == State::ok ? found.measured : place->last, *at_in(args), *bodies, sheet);
+        put_at(*place, found.state == State::ok ? found.measured : place->last, *point_in(args, "at"), *bodies, sheet);
         return std::nullopt;
     });
 }
@@ -154,6 +145,7 @@ Outcome remove_view(const Model &before, const json::Value &args) {
         const auto goes = [&](const std::string &one) { return std::find(gone.begin(), gone.end(), one) != gone.end(); };
         std::erase_if(sheet.views, [&](const auto &view) { return goes(view.kind); });
         std::erase_if(sheet.dimensions, [&](const auto &dimension) { return goes(dimension.view); });
+        std::erase_if(sheet.hole_tables, [&](const auto &table) { return goes(table.view); });
         if (sheet.views.empty())
             return Refusal{"A sheet keeps at least one view · Delete the sheet instead"};
         return std::nullopt;

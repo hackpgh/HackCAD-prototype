@@ -37,9 +37,10 @@ struct Source {
 
 /** One more thing that the callout of a hole says after its diameter. */
 struct Extra {
-    std::string kind;  ///< `through`, `depth`, `counterbore` or `countersink`.
+    std::string kind;  ///< `thread`, which stands in place of the diameter, `through`, `depth`, `counterbore` or `countersink`.
     double value = 0;  ///< In mm: the depth or the diameter.
     double angle = 0;  ///< Of a countersink, in degrees.
+    std::string text = {}; ///< Of a thread: `M5×0.8`.
 
     bool operator==(const Extra &) const = default;
 };

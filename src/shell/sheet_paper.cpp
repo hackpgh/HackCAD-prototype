@@ -54,10 +54,17 @@ void SheetPaper::setSheet(const QJsonObject &sheet) {
         if (const auto drawn = viewLines(view); !drawn.lines.isEmpty() || view[u"state"].toString() == u"ok"_s)
             m_kept[view[u"kind"].toString()] = drawn;
     }
-    if ((!m_selected.isEmpty() && !kinds().contains(m_selected)) || (!m_dimension.isEmpty() && dimensionOf(m_dimension).isEmpty()))
-        choose({}, {});
+    const auto &[view, dimension, table] = m_chosen;
+    if ((!view.isEmpty() && !kinds().contains(view)) || (!dimension.isEmpty() && dimensionOf(dimension).isEmpty()) ||
+        (!table.table.isEmpty() && tableOf(table.table).isEmpty()))
+        choose({});
+    else if (!table.hole.isEmpty() && rowOf(tableOf(table.table), table.hole).isEmpty())
+        selectTable(QString(table.table)); // the hole is gone, its table is not
+    m_hover = {};
     m_drag = {};
     m_label = {};
+    m_tableDrag = {};
+    trackPointer();
     update();
 }
 
@@ -65,9 +72,12 @@ void SheetPaper::clear() {
     endEdit(false);
     m_sheet = {};
     m_kept.clear();
+    m_hover = {};
     m_drag = {};
     m_label = {};
-    choose({}, {});
+    m_tableDrag = {};
+    choose({});
+    trackPointer();
     update();
 }
 
@@ -102,19 +112,24 @@ int SheetPaper::linesOf(const QString &kind) const { return static_cast<int>(m_k
 
 QString SheetPaper::messageOf(const QString &kind) const { return viewOf(kind)[u"message"].toString(); }
 
-void SheetPaper::select(const QString &kind) { choose(kind, {}); }
+void SheetPaper::select(const QString &kind) { choose({.view = kind}); }
 
-void SheetPaper::selectDimension(const QString &id) { choose({}, id); }
+void SheetPaper::selectDimension(const QString &id) { choose({.dimension = id}); }
 
-void SheetPaper::choose(const QString &view, const QString &dimension) {
-    if (view == m_selected && dimension == m_dimension)
+void SheetPaper::selectTable(const QString &id) { choose({.table = {.table = id}}); }
+
+void SheetPaper::choose(const Stop &stop) {
+    if (stop == m_chosen)
         return;
-    m_selected = view;
-    m_dimension = dimension;
-    if (!dimension.isEmpty())
+    m_chosen = stop;
+    if (!stop.dimension.isEmpty())
         say(spokenDimension(chosenDimension(), m_inches));
-    else if (!view.isEmpty())
-        say(viewTitle(view));
+    else if (!stop.table.hole.isEmpty())
+        say(spokenRow(rowOf(chosenTable(), stop.table.hole), m_inches));
+    else if (!stop.table.table.isEmpty())
+        say(spokenTable(chosenTable()));
+    else if (!stop.view.isEmpty())
+        say(viewTitle(stop.view));
     update();
     emit selectedChanged();
 }
@@ -132,6 +147,34 @@ QJsonObject SheetPaper::dimensionOf(const QString &id) const {
     return {};
 }
 
+QJsonObject SheetPaper::tableOf(const QString &id) const {
+    for (const auto &one : holeTables())
+        if (one.toObject()[u"id"].toString() == id)
+            return one.toObject();
+    return {};
+}
+
+/** The hole table at a point of the paper, with the row there. */
+TableHole SheetPaper::tableUnder(const QPointF &paper) const {
+    for (const auto &one : holeTables())
+        if (const auto found = tableAt(one.toObject(), paper))
+            return *found;
+    return {};
+}
+
+/** The row in a table, or whose hole on a view, is at a point of the paper (I7). */
+TableHole SheetPaper::holeUnder(const QPointF &paper) const {
+    if (auto found = tableUnder(paper); !found.table.isEmpty())
+        return found;
+    for (const auto &one : holeTables())
+        if (const auto found = holeAt(one.toObject(), paper, scaled(4.0) / factor()))
+            return *found;
+    return {};
+}
+
+/** The pointer is followed for a tool, and for the rows of a hole table with their holes. */
+void SheetPaper::trackPointer() { setMouseTracking(m_tool || !holeTables().isEmpty()); }
+
 QString SheetPaper::dimensionAt(const QPointF &paper) const {
     const auto all = dimensions();
     const double reach = scaled(4.0) / factor();
@@ -143,9 +186,10 @@ QString SheetPaper::dimensionAt(const QPointF &paper) const {
 
 void SheetPaper::setTool(SheetTool *tool) {
     m_tool = tool;
-    setMouseTracking(tool != nullptr);
+    m_hover = {};
+    trackPointer();
     if (tool) {
-        choose({}, {});
+        choose({});
         setCursor(Qt::CrossCursor);
     } else {
         unsetCursor();
@@ -153,19 +197,26 @@ void SheetPaper::setTool(SheetTool *tool) {
     update();
 }
 
-/** The views in the order of the sheet, each with its dimensions after it. */
+/** The views in the order of the sheet, each with its dimensions and its hole table, row by row, after it. */
 QList<SheetPaper::Stop> SheetPaper::stops() const {
     QList<Stop> stops;
     for (const auto &kind : kinds()) {
-        stops << Stop{kind, {}};
+        stops << Stop{.view = kind};
         for (const auto &one : dimensions())
             if (one.toObject()[u"view"].toString() == kind)
-                stops << Stop{{}, one.toObject()[u"id"].toString()};
+                stops << Stop{.dimension = one.toObject()[u"id"].toString()};
+        for (const auto &one : holeTables()) {
+            const auto table = one.toObject();
+            if (table[u"view"].toString() != kind)
+                continue;
+            const auto id = table[u"id"].toString();
+            stops << Stop{.table = {.table = id}};
+            for (const auto &row : table[u"rows"].toArray())
+                stops << Stop{.table = {.table = id, .hole = row.toObject()[u"hole"].toString()}};
+        }
     }
     return stops;
 }
-
-void SheetPaper::goTo(const Stop &stop) { choose(stop.view, stop.dimension); }
 
 void SheetPaper::focusInEvent(QFocusEvent *event) {
     QWidget::focusInEvent(event);
@@ -173,24 +224,24 @@ void SheetPaper::focusInEvent(QFocusEvent *event) {
     if (m_tool || all.isEmpty())
         return;
     if (event->reason() == Qt::TabFocusReason)
-        goTo(all.first());
+        choose(all.first());
     else if (event->reason() == Qt::BacktabFocusReason)
-        goTo(all.last());
+        choose(all.last());
 }
 
-/** Tab goes through the views and the dimensions before it leaves the paper (SCR-DRAW-01 A1). */
+/** Tab goes through the views, the dimensions and the rows of the hole tables before it leaves the paper (SCR-DRAW-01 A1). */
 bool SheetPaper::focusNextPrevChild(bool next) {
     const auto all = stops();
     if (!hasFocus() || m_tool || all.isEmpty()) // also for the field of a title cell, which asks its parent
         return QWidget::focusNextPrevChild(next);
     qsizetype now = next ? -1 : all.size();
     for (qsizetype i = 0; i < all.size(); ++i)
-        if (all[i].view == m_selected && all[i].dimension == m_dimension)
+        if (all[i] == m_chosen)
             now = i;
     const auto then = next ? now + 1 : now - 1;
     if (then < 0 || then >= all.size())
         return QWidget::focusNextPrevChild(next);
-    goTo(all[then]);
+    choose(all[then]);
     return true;
 }
 
@@ -253,11 +304,17 @@ void SheetPaper::mousePressEvent(QMouseEvent *event) {
         return editCell(cell);
     m_drag = {};
     m_label = {};
+    m_tableDrag = {};
     if (m_tool)
         return m_tool->press(at);
     if (const auto dimension = dimensionAt(at); !dimension.isEmpty()) {
         selectDimension(dimension);
         m_label = {.dimension = dimension, .from = at, .middle = paperRect(chosenDimension()[u"rect"]).center(), .drawn = {}};
+        return;
+    }
+    if (const auto table = tableUnder(at); !table.table.isEmpty()) {
+        choose({.table = table});
+        m_tableDrag = {.table = table.table, .from = at};
         return;
     }
     const auto kind = viewAt(at);
@@ -279,6 +336,10 @@ void SheetPaper::leaveEvent(QEvent *event) {
     QWidget::leaveEvent(event);
     if (m_tool)
         m_tool->leave();
+    if (m_hover != TableHole()) {
+        m_hover = {};
+        update();
+    }
 }
 
 void SheetPaper::mouseMoveEvent(QMouseEvent *event) {
@@ -292,6 +353,22 @@ void SheetPaper::mouseMoveEvent(QMouseEvent *event) {
             !drawn.isEmpty()) // otherwise the core is busy, and it stays until the next move
             m_label.drawn = drawn;
         update();
+        return;
+    }
+    if (!m_tableDrag.table.isEmpty() && event->buttons() & Qt::LeftButton) {
+        if (!m_tableDrag.started && (screenAt(m_tableDrag.from) - event->position()).manhattanLength() < QApplication::startDragDistance())
+            return;
+        const auto by = paperAt(event->position()) - m_tableDrag.from;
+        m_tableDrag.started = true;
+        m_tableDrag.moved = {half(by.x()), half(by.y())};
+        update();
+        return;
+    }
+    if (!event->buttons()) {
+        if (const auto under = holeUnder(paperAt(event->position())); under != m_hover) {
+            m_hover = under;
+            update();
+        }
         return;
     }
     if (m_drag.kind.isEmpty() || !(event->buttons() & Qt::LeftButton))
@@ -316,6 +393,14 @@ void SheetPaper::mouseReleaseEvent(QMouseEvent *event) {
         emit labelMoved(label.dimension, to.x(), to.y());
         return;
     }
+    if (event->button() == Qt::LeftButton && m_tableDrag.started) {
+        m_tableDrag.started = false; // it stays where it was dropped until the sheet is read again
+        const auto drag = m_tableDrag;
+        const auto rect = paperRect(tableOf(drag.table)[u"rect"]);
+        if (!drag.moved.isNull())
+            emit tableMoved(drag.table, rect.left() + drag.moved.x(), rect.bottom() + drag.moved.y()); // y goes up on paper
+        return;
+    }
     if (event->button() != Qt::LeftButton || !m_drag.started)
         return QWidget::mouseReleaseEvent(event);
     const auto drag = m_drag;
@@ -330,19 +415,20 @@ void SheetPaper::mouseReleaseEvent(QMouseEvent *event) {
 }
 
 void SheetPaper::keyPressEvent(QKeyEvent *event) {
-    if (event->key() == Qt::Key_Escape && (m_drag.started || !m_selected.isEmpty() || !m_dimension.isEmpty())) {
+    if (event->key() == Qt::Key_Escape && (m_drag.started || m_tableDrag.started || m_chosen != Stop())) {
         m_drag = {};
         m_label = {};
-        choose({}, {});
+        m_tableDrag = {};
+        choose({});
         return;
     }
     const bool removes = event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace;
-    if (removes && !m_tool && (!m_selected.isEmpty() || !m_dimension.isEmpty())) {
-        emit removeWanted(m_dimension, m_selected);
+    if (removes && !m_tool && m_chosen != Stop()) {
+        emit removeWanted(m_chosen.dimension, m_chosen.view, m_chosen.table.table);
         return;
     }
-    if ((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) && !m_tool && !m_dimension.isEmpty()) {
-        emit openWanted(m_dimension); // as a double-click does
+    if ((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) && !m_tool && !m_chosen.dimension.isEmpty()) {
+        emit openWanted(m_chosen.dimension); // as a double-click does
         return;
     }
     QWidget::keyPressEvent(event);
@@ -402,6 +488,7 @@ void SheetPaper::paintEvent(QPaintEvent *) {
     for (const auto &view : m_sheet[u"views"].toArray())
         drawView(painter, view.toObject());
     drawDimensions(painter); // over the lines of every view
+    drawTables(painter);
     if (m_tool)
         m_tool->paint(painter, *this);
     if (m_updating)
@@ -429,10 +516,10 @@ void SheetPaper::drawDimensions(QPainter &painter) const {
         const auto &drawn = id == m_label.dimension && !m_label.drawn.isEmpty() ? m_label.drawn : one;
         drawDimension(painter, drawn, [&](const QPointF &paper) { return screenAt(paper + shift); }, factor(),
                       !found                ? AMBER
-                      : id == m_dimension ? CHOSEN
+                      : id == m_chosen.dimension ? CHOSEN
                                           : INK,
                       !found);
-        if (id != m_dimension)
+        if (id != m_chosen.dimension)
             continue;
         const auto label = rectOnScreen(paperRect(drawn[u"rect"]).translated(shift), [this](const QPointF &paper) { return screenAt(paper); });
         painter.setPen(QPen(CHOSEN, std::max(1.0, scaled(1.5)), Qt::DashLine));
@@ -441,12 +528,24 @@ void SheetPaper::drawDimensions(QPainter &painter) const {
     }
 }
 
+void SheetPaper::drawTables(QPainter &painter) const {
+    for (const auto &value : holeTables()) {
+        const auto table = value.toObject();
+        const auto id = table[u"id"].toString();
+        const auto dragged = id == m_tableDrag.table ? m_tableDrag.moved : QPointF();
+        const auto shift = shiftOf(viewOf(table[u"view"].toString()));
+        const TableLook look{.colour = INK, .marks = CHOSEN, .hole = lit().table == id ? lit().hole : QString(), .isChosen = id == m_chosen.table.table};
+        drawHoleTable(painter, table, [&](const QPointF &paper) { return screenAt(paper + dragged); }, factor(), look);
+        drawHoleTags(painter, table, [&](const QPointF &paper) { return screenAt(paper + shift); }, factor(), look);
+    }
+}
+
 void SheetPaper::drawView(QPainter &painter, const QJsonObject &view) const {
     const auto kind = view[u"kind"].toString();
     const auto at = [this, shift = shiftOf(view)](const QPointF &paper) { return screenAt(paper + shift); };
     const double k = factor();
     drawSheetView(painter, m_sheet, view, m_kept.value(kind), at, k);
-    if (kind != m_selected)
+    if (kind != m_chosen.view)
         return;
     painter.setPen(QPen(CHOSEN, std::max(1.0, scaled(1.5)), Qt::DashLine));
     painter.setBrush(Qt::NoBrush);

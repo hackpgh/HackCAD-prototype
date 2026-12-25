@@ -1,5 +1,6 @@
 #include "core/drawing/sizes.h"
 
+#include "core/drawing/holes.h"
 #include "core/attach/attachment.h"
 #include "core/drawing/lines.h"
 #include "core/eval/model_steps.h"
@@ -35,8 +36,7 @@ constexpr double PI = std::numbers::pi;
 constexpr double SAME = 1e-4, STRAIGHT = 1e-6;
 
 constexpr const char *NOT_DRAWN = "A drawing cannot show this size yet";
-constexpr const char *IN_TABLE = "Where a hole stands comes with the hole table, which is not built yet";
-constexpr const char *THREADS = "The callout of a thread is not built yet";
+constexpr const char *IN_TABLE = "The hole table says where holes stand";
 constexpr const char *SLOTS = "The callout of a slotted hole is not built yet";
 constexpr const char *NOT_SEEN = "No edge of it is left on the part";
 
@@ -266,21 +266,9 @@ std::optional<InSpace> extruded(const Model &model, const eval::Step &step, cons
 
 /** The callout of a hole, and where its positions are typed (C4). */
 void add_hole(std::vector<ModelSize> &sizes, const attach::Body *body, const std::string &id, const eval::Step &step, const Feature &feature) {
-    ModelSize callout{.source = {feature.id, "hole"}, .name = feature.name, .plain = {.form = Form::diameter}, .shape = {}};
-    callout.plain.value = value(step, "diameter");
-    const auto kind = choice(step, "kind");
-    if (choice(step, "through") == "yes")
-        callout.plain.more.push_back({.kind = "through"});
-    else
-        callout.plain.more.push_back({.kind = "depth", .value = value(step, "depth")});
-    if (kind == "counterbore") {
-        callout.plain.more.push_back({.kind = "counterbore", .value = value(step, "head")});
-        callout.plain.more.push_back({.kind = "depth", .value = value(step, "headDepth")});
-    } else if (kind == "countersink") {
-        callout.plain.more.push_back({.kind = "countersink", .value = value(step, "head"), .angle = value(step, "sinkAngle")});
-    }
-    if (kind == "tapped" || kind == "slot") {
-        callout.reason = kind == "tapped" ? THREADS : SLOTS;
+    ModelSize callout{.source = {feature.id, "hole"}, .name = feature.name, .plain = callout_of(step), .shape = {}};
+    if (choice(step, "kind") == "slot") {
+        callout.reason = SLOTS;
         sizes.push_back(std::move(callout));
     } else {
         sizes.push_back(round_size(std::move(callout), body ? round_edges(*body, id, feature.id, value(step, "diameter") / 2)

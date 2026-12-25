@@ -7,6 +7,7 @@
 #include "dimension_tool.h"
 #include "drawing_bar.h"
 #include "drawing_page.h"
+#include "hole_tool.h"
 #include "section_tool.h"
 #include "sheet_import.h"
 #include "workspace_mode.h"
@@ -26,8 +27,8 @@ class WorkspaceSwitch;
 
 /**
  * While Drawing is shown, its page lies over the 3D view (DrawingPage) and the properties show the view or the dimension that is
- * chosen on the sheet (E7). Its bar has the tools that are built (E4): Section and Detail (SectionTool), Dimension (DimensionTool)
- * and Import model dims (SheetImport).
+ * chosen on the sheet (E7). Its bar has the tools that are built (E4): Section and Detail (SectionTool), Dimension (DimensionTool),
+ * Import model dims (SheetImport) and Hole table (HoleTool).
  * A dimension whose edge is gone asks for another edge in the hint bar (S3), and a sheet that does not show how deep a pocket is
  * offers a section there (E5). New sheet opens DLG-DRAW-01 with the parts selected in
  * Model chosen already.
@@ -60,6 +61,8 @@ public:
     DimensionTool *dimensionTool() const { return m_tool; }
     /** The tools Section and Detail of the page. */
     SectionTool *sectionTool() const { return m_sections; }
+    /** The tool Hole table of the page. */
+    HoleTool *holeTool() const { return m_holes; }
     /** The import of the page. */
     SheetImport *sheetImport() const { return m_import; }
     /** Opens New sheet over the window; the sheet it adds is opened. */
@@ -73,10 +76,12 @@ private:
     void showTools();
     void useTool(DrawingBar::Tool tool);
     DrawingBar::Tool toolOn() const;
+    bool toolIsOn() const;
     void stopTools();
     bool isAsking() const;
     QJsonObject depthToShow() const;
-    void remove(const QString &dimension, const QString &view);
+    void remove(const QString &dimension, const QString &view, const QString &table);
+    void chooseForTable(int choice);
     void openSource(const QString &dimension);
     void setView(const QString &setting, const QJsonValue &value);
     QStringList chosenParts() const;
@@ -88,6 +93,7 @@ private:
     QPointer<DrawingPage> m_page; ///< The view deletes it.
     QPointer<DimensionTool> m_tool;  ///< The page's.
     QPointer<SectionTool> m_sections; ///< The page's.
+    QPointer<HoleTool> m_holes;      ///< The page's.
     QPointer<SheetImport> m_import;  ///< The page's.
     DrawingBar *m_bar = nullptr;
     QString m_problem; ///< Why the project refused what was last done on the sheet; until something else is chosen.

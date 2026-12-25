@@ -1,7 +1,7 @@
 #include "core/drawing/import.h"
 
-#include "core/drawing/dimension_room.h"
-#include "core/drawing/sections.h"
+#include "core/drawing/hole_tables.h"
+#include "core/drawing/page.h"
 #include "core/drawing/sizes.h"
 
 #include <algorithm>
@@ -9,7 +9,6 @@
 #include <cstddef>
 #include <functional>
 #include <map>
-#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -24,17 +23,6 @@ using kernel::Point2;
 constexpr double SAME = 1e-4;
 constexpr const char *NOWHERE = "No view of this sheet shows it at its true length";
 constexpr const char *NO_ROOM = "No room beside this view · Move the views apart or choose a smaller scale";
-
-/** A flat view that dimensions can go into. */
-struct Flat {
-    std::string kind;
-    bool taken = false; ///< A section or a detail.
-    kernel::Look look;
-    OnPaper paper;
-    std::shared_ptr<const ViewLines> lines;
-    std::size_t place = 0;   ///< In Room::views.
-    std::size_t holding = 0; ///< How many dimensions it has.
-};
 
 /** A size in a view. */
 struct Sight {
@@ -83,50 +71,11 @@ bool same_size(const Measured &a, const Measured &b) {
     return (same_points(a.first, b.first) && same_points(a.second, b.second)) || (same_points(a.first, b.second) && same_points(a.second, b.first));
 }
 
-/** What the sheet shows so far. */
-struct Page {
-    Room room;
-    std::vector<Flat> views;
-    std::vector<std::pair<std::string, Measured>> shown; ///< With the kinds of their views.
-};
-
-std::optional<Page> page_of(const Evaluated &evaluated, const Sheet &sheet, const std::function<bool()> &stop) {
-    const auto paper = paper_of(sheet.size, sheet.portrait).value_or(Point2{});
-    Page page;
-    page.room.border = border_of(paper);
-    page.room.labels.push_back(title_block_of(paper));
-    for (const auto &view : sheet.views) {
-        if (stop && stop())
-            return std::nullopt;
-        const auto place = place_in(evaluated, sheet, view.kind);
-        const auto lines = place ? lines_of(*place, view) : kernel::Result<std::shared_ptr<const ViewLines>>(std::shared_ptr<const ViewLines>());
-        if (!place || !lines)
-            continue;
-        const auto &on_paper = place->paper;
-        const auto low = on_paper.at(place->box.first), high = on_paper.at(place->box.second);
-        const auto edges = visible_edges(**lines, on_paper);
-        page.room.edges.insert(page.room.edges.end(), edges.begin(), edges.end());
-        if (place->outlook.flat())
-            page.views.push_back({.kind = view.kind, .taken = view.taken.has_value(), .look = place->outlook.look, .paper = on_paper, .lines = *lines, .place = page.room.views.size()});
-        page.room.views.push_back({.x = low.x, .y = low.y, .width = high.x - low.x, .height = high.y - low.y});
-    }
-    for (const auto &dimension : sheet.dimensions) {
-        const auto view = std::find_if(page.views.begin(), page.views.end(), [&](const Flat &one) { return one.kind == dimension.view; });
-        if (view == page.views.end())
-            continue;
-        const auto measured = shown(dimension, find(evaluated, sheet, dimension));
-        take(page.room, drawn(measured, dimension.label, view->paper, label_text(measured, display_of(evaluated.model))));
-        ++view->holding;
-        page.shown.emplace_back(dimension.view, measured);
-    }
-    return page;
-}
-
 /** Where a size is seen at its true length. */
 std::vector<Sight> sights_of(const ModelSize &size, const Page &page) {
     std::vector<Sight> sights;
     for (std::size_t i = 0; i < page.views.size(); ++i)
-        if (auto measured = seen_in(size, page.views[i].look)) {
+        if (auto measured = seen_in(size, page.views[i].place.outlook.look)) {
             const auto on = seen_on(*measured, *page.views[i].lines);
             if (page.views[i].taken && on == On::nothing)
                 continue; // cut away, or outside the circle of a detail
@@ -166,6 +115,7 @@ std::optional<Import> import_of(const Evaluated &evaluated, const Sheet &sheet, 
     auto page = page_of(evaluated, sheet, stop);
     if (!page)
         return std::nullopt;
+    lay_out(evaluated, sheet, *page);
     const auto display = display_of(evaluated.model);
     Import result;
     std::vector<Group> groups;
@@ -206,7 +156,7 @@ std::optional<Import> import_of(const Evaluated &evaluated, const Sheet &sheet, 
     }
     const auto wish_of = [&](const Group &group, const Sight &sight) {
         const auto &view = page->views[sight.view];
-        return Wish{.measured = sight.measured, .text = group.text, .view = view.place, .paper = view.paper, .machined = group.machined};
+        return Wish{.measured = sight.measured, .text = group.text, .view = view.in_room, .paper = view.place.paper, .machined = group.machined};
     };
     std::stable_sort(groups.begin(), groups.end(), [&](const Group &a, const Group &b) {
         return goes_before(wish_of(a, a.sights.front()), wish_of(b, b.sights.front()));

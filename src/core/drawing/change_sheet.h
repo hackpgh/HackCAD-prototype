@@ -37,6 +37,14 @@ inline std::optional<double> number_in(const json::Value &args, std::string_view
 
 inline std::optional<bool> flag_in(const json::Value &args, std::string_view name) { return field_in<bool>(args, name); }
 
+/** A place on paper. */
+inline std::optional<kernel::Point2> point_in(const json::Value &args, std::string_view name) {
+    const auto *point = args.member(name);
+    return point ? std::optional(kernel::Point2{number_in(*point, "x").value_or(0), number_in(*point, "y").value_or(0)}) : std::nullopt;
+}
+
+inline Refusal no_view(const std::string &kind) { return Refusal{"`args.view` names no view of this sheet: " + kind}; }
+
 /** Changes the sheet that `args.sheet` names, and sets its date to `args.date` when there is one. */
 template <typename Change> Outcome with_sheet(const Model &before, const json::Value &args, Change change) {
     const auto id = text_in(args, "sheet");
@@ -58,5 +66,8 @@ std::vector<Command> dimension_commands();
 
 /** The commands for sections, details and the hint about hidden depths (section_commands.cpp). */
 std::vector<Command> section_commands();
+
+/** The commands for hole tables (hole_table_commands.cpp). */
+std::vector<Command> hole_table_commands();
 
 } // namespace core::drawing

@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/drawing/dimension.h"
+#include "core/drawing/hole_table.h"
 #include "core/json.h"
 
 #include <functional>
@@ -62,6 +63,7 @@ struct Sheet {
     double scale = 1;       ///< Paper per model, as the title block gives it.
     std::vector<SheetView> views;
     std::vector<SheetDimension> dimensions; ///< Each in one of the views.
+    std::vector<HoleTable> hole_tables;
     std::map<std::string, std::string, std::less<>> cells; ///< Title-block cells the member typed, by cell (R-DRW-003 C3).
     std::string drawn_by;   ///< The member who made it.
     std::string changed;    ///< The day it was last changed, as YYYY-MM-DD.
@@ -77,8 +79,9 @@ json::Value to_json(const Sheet &sheet);
 /** Reads what to_json() gave, which the schema has checked already. */
 Sheet sheet_of(const json::Value &value);
 
-/** `{x, y}`, as `paper_point` in the schema. */
+/** `{x, y}`, as `paper_point` in the schema, and a field that is one; 0, 0 when it is missing. */
 json::Value point_json(const kernel::Point2 &point);
+kernel::Point2 point_of(const json::Value &value, std::string_view name);
 
 /** The view of a kind on a sheet; null when it has none. */
 const SheetView *view_of(const Sheet &sheet, std::string_view kind);

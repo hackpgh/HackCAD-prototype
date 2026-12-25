@@ -1,6 +1,7 @@
 // The Drawing workspace (SCR-DRAW-01): a sheet of a block in third angle with its front view chosen, a project without sheets,
 // a sheet whose part was deleted, which keeps its lines, the sizes of the model on the sheet, one of them whose hole is gone, a pocket
-// whose depth the sheet does not show yet, and a section and a detail of it.
+// whose depth the sheet does not show yet, a section and a detail of it, and a hole table with a row
+// under the pointer.
 #include "screen_states.h"
 
 #include "drawing_mode.h"
@@ -24,7 +25,7 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 
 const QString NO_SHEETS = u"no sheets"_s, DELETED = u"part deleted"_s, SIZES = u"dimensions"_s, LOST = u"lost dimension"_s,
-              DEPTH = u"hidden depth"_s, CUT = u"section and detail"_s;
+              DEPTH = u"hidden depth"_s, CUT = u"section and detail"_s, HOLES = u"hole table"_s;
 
 void openDrawing(Opened &opened, const QString &state) {
     auto &project = *opened.project;
@@ -33,8 +34,8 @@ void openDrawing(Opened &opened, const QString &state) {
     if (!runCommand(project, "create_part", R"({"name":"Bracket"})") ||
         !runCommand(project, "add_extrude", R"({"part":"part-1","width":60,"depth":30,"distance":20})") || !project.waitForRebuild())
         return;
-    const bool withSizes = state == SIZES || state == LOST;
-    if (withSizes && !runCommand(project, "add_hole",
+    const bool withHole = state == SIZES || state == LOST, withSizes = withHole || state == HOLES;
+    if (withHole && !runCommand(project, "add_hole",
                                  R"({"part":"part-1","kind":"simple","size":"custom","diameter":8,"through":true,"face":{"feature":"extrude-1",)"
                                  R"("path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"positions":[{"x":20,"y":15}]})"))
         return;
@@ -42,6 +43,12 @@ void openDrawing(Opened &opened, const QString &state) {
     if (withPocket && !runCommand(project, "add_hole",
                                   R"({"part":"part-1","kind":"simple","size":"custom","diameter":16,"depth":12,"face":{"feature":"extrude-1",)"
                                   R"("path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"positions":[{"x":20,"y":15}]})"))
+        return;
+    const QByteArray top = R"("face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"positions":)";
+    if (state == HOLES &&
+        (!runCommand(project, "add_hole", R"({"part":"part-1","kind":"tapped","size":"M5","depth":10,)" + top + R"([{"x":8,"y":8},{"x":52,"y":22}]})") ||
+         !runCommand(project, "add_hole", R"({"part":"part-1","kind":"counterbore","size":"custom","diameter":6.6,"head":11,"headDepth":6,"through":true,)" + top +
+                                              R"([{"x":30,"y":15}]})")))
         return;
     if (state != NO_SHEETS &&
         !runCommand(project, "add_sheet",
@@ -51,6 +58,8 @@ void openDrawing(Opened &opened, const QString &state) {
         return;
     if (state == CUT && (!runCommand(project, "add_section", R"({"sheet":"sheet-1","view":"top","from":{"x":50,"y":150},"to":{"x":130,"y":150},"at":{"x":90,"y":42}})") ||
                          !runCommand(project, "add_detail", R"({"sheet":"sheet-1","view":"front","centre":{"x":80,"y":98},"radius":9,"at":{"x":170,"y":150}})")))
+        return;
+    if (state == HOLES && !runCommand(project, "add_hole_table", R"({"sheet":"sheet-1","view":"top"})"))
         return;
     if (state == DELETED && !runCommand(project, "delete_part", R"({"part":"part-1"})"))
         return;
@@ -78,6 +87,12 @@ void openDrawing(Opened &opened, const QString &state) {
             if (one.toObject()[u"state"].toString() == u"lost"_s)
                 page->paper().selectDimension(one.toObject()[u"id"].toString());
     }
+    if (state == HOLES) {
+        const auto table = page->paper().holeTables().first().toObject();
+        page->paper().selectTable(table[u"id"].toString());
+        const auto row = table[u"rows"].toArray().first().toObject()[u"row"].toObject();
+        QTest::mouseMove(&page->paper(), page->paper().screenAt({row[u"x"].toDouble() + 3, row[u"y"].toDouble() + 2}).toPoint());
+    }
     if (state.isEmpty())
         page->paper().select(u"front"_s);
     QApplication::processEvents();
@@ -89,7 +104,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-DRAW-01"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{NO_SHEETS, DELETED, SIZES, LOST, DEPTH, CUT};
+    screen.states = QStringList{NO_SHEETS, DELETED, SIZES, LOST, DEPTH, CUT, HOLES};
     screen.pictureStates = screen.states;
     screen.open = openDrawing;
     return screen;

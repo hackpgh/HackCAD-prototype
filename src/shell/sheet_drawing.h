@@ -1,7 +1,7 @@
 /**
  * @file
  * How a drawing sheet is drawn, the same on the paper of the window, in the preview of a PDF and in the PDF (SCR-DRAW-01 E1,
- * R-XCH-009): its border, title block, views and dimensions, with widths, dashes and heights of words in mm.
+ * R-XCH-009): its border, title block, views, dimensions and hole tables, with widths, dashes and heights of words in mm.
  */
 #pragma once
 
@@ -21,7 +21,7 @@ inline constexpr QColor INK(0x1a, 0x1a, 0x1a), GONE(0x9a, 0x9a, 0x9a), AMBER(0xb
 
 /** What a view draws, as the core's view `sheet` gives it. */
 struct ViewLines {
-    QJsonArray lines, centres, cuts, cuttings;
+    QJsonArray lines, centres, cuts, cuttings, threads;
 };
 ViewLines viewLines(const QJsonObject &view);
 

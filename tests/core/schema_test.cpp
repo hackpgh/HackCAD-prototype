@@ -292,6 +292,7 @@ TEST(schema, checks_every_keyword) {
         {R"({"minLength":2})", R"("ab")", "\"\xC3\xA4\""},
         {R"({"minimum":1})", "1", "0.9"},
         {R"({"exclusiveMinimum":1})", "1.1", "1"},
+        {R"({"exclusiveMaximum":1})", "0.9", "1"},
         {R"({"maximum":1})", "1", "1.1"},
         {R"({"minProperties":1})", R"({"a":1})", "{}"},
         {R"({"required":["a"]})", R"({"a":1})", R"({"b":1})"},

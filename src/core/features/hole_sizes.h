@@ -37,4 +37,7 @@ const HoleSize *hole_size(std::string_view id);
 /** The insert for a screw (`insert-M3` for `M3`) when `insert`, else the screw of an insert or the screw itself; null when the library has none. */
 const HoleSize *matching_size(std::string_view id, bool insert);
 
+/** The thread as a drawing calls it (R-DRW-009 C3): `M5×0.8`, `1/4-20 UNC`; `UNF` for a finer one than the coarse series has. */
+std::string thread_name(const HoleSize &size);
+
 } // namespace features

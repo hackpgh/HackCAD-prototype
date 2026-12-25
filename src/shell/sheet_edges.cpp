@@ -98,6 +98,21 @@ std::optional<SheetEdge> SheetEdges::at(const QPointF &paper) const {
     return found ? std::optional(*found) : std::nullopt;
 }
 
+std::optional<SheetEdge> SheetEdges::pointNear(const QPointF &paper, const QString &view) const {
+    double least = scaled(8.0) / m_page.paper().factor();
+    const SheetEdge *found = nullptr;
+    for (const auto &item : m_items) {
+        if (item.form == u"line"_s || item.numbers.size() < 2 || (!view.isEmpty() && item.view != view))
+            continue;
+        const double away = QLineF(paper, {item.numbers[0], item.numbers[1]}).length();
+        if (away < least) {
+            least = away;
+            found = &item;
+        }
+    }
+    return found ? std::optional(*found) : std::nullopt;
+}
+
 void paintSheetEdge(QPainter &painter, const SheetPaper &paper, const SheetEdge &item, double width) {
     const auto &n = item.numbers;
     const double k = paper.factor();

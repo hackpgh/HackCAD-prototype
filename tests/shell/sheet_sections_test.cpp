@@ -40,26 +40,6 @@ QJsonObject viewIn(Drawing &app, const QString &kind) {
     return {};
 }
 
-bool press(Drawing &app, const QString &tool) {
-    auto *found = app.find<QAction>(tool);
-    if (!found || !found->isEnabled())
-        return false;
-    found->trigger();
-    return app.isSettled();
-}
-
-// How many pixels of the paper differ from white within a box in mm.
-int inkIn(SheetPaper &paper, const QRectF &box) {
-    const auto picture = paper.grab().toImage();
-    const double k = picture.devicePixelRatio();
-    const QRectF place(paper.screenAt({box.left(), box.bottom()}) * k, paper.screenAt({box.right(), box.top()}) * k);
-    int ink = 0;
-    for (int y = static_cast<int>(place.top()); y < place.bottom(); ++y)
-        for (int x = static_cast<int>(place.left()); x < place.right(); ++x)
-            ink += qGray(picture.pixel(x, y)) < 200 ? 1 : 0;
-    return ink;
-}
-
 } // namespace
 
 // R-DRW-006 C1, C2, C3; SCR-DRAW-01 I5, S5

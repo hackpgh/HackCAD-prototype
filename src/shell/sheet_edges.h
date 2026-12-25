@@ -52,6 +52,8 @@ public:
     const QList<SheetEdge> &items() const { return m_items; }
     /** The one to pick at a point of the paper; empty when none is near. */
     std::optional<SheetEdge> at(const QPointF &paper) const;
+    /** The corner, or the round edge by its middle, that is near a point of the paper; its place is the first two numbers. @param view only of this view, when given */
+    std::optional<SheetEdge> pointNear(const QPointF &paper, const QString &view) const;
 
 private:
     void take(const QJsonObject &answer);

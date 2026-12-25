@@ -4,6 +4,7 @@
 #include "drawing_bar.h"
 #include "drawing_page.h"
 #include "export_mode.h"
+#include "hole_tool.h"
 #include "interface_scale.h"
 #include "new_sheet_dialog.h"
 #include "project.h"
@@ -11,6 +12,7 @@
 #include "section_tool.h"
 #include "selection.h"
 #include "sheet_dimensions.h"
+#include "sheet_holes.h"
 #include "sheet_import.h"
 #include "sheet_paper.h"
 #include "sketch_canvas.h"
@@ -36,6 +38,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     m_page = new DrawingPage(host.project, host.viewport, host.viewport.drawsIntoWindow());
     m_tool = new DimensionTool(host.project, *m_page);
     m_sections = new SectionTool(host.project, *m_page);
+    m_holes = new HoleTool(host.project, *m_page);
     m_import = new SheetImport(host.project, *m_page);
     m_bar = new DrawingBar;
     host.addBar(m_bar);
@@ -69,6 +72,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     };
     connect(m_tool, &DimensionTool::changed, this, show);
     connect(m_sections, &SectionTool::changed, this, show);
+    connect(m_holes, &HoleTool::changed, this, show);
     connect(m_import, &SheetImport::changed, this, show);
     connect(m_page, &DrawingPage::shownChanged, this, show);
     connect(&m_page->paper(), &SheetPaper::selectedChanged, this, [this, show] {
@@ -153,22 +157,31 @@ DrawingBar::Tool DrawingMode::toolOn() const {
         return DrawingBar::Tool::Dimension;
     if (m_sections->isOn())
         return m_sections->kind() == SectionTool::Section ? DrawingBar::Tool::Section : DrawingBar::Tool::Detail;
+    if (m_holes->isOn() && !m_holes->isForOrigin())
+        return DrawingBar::Tool::HoleTable;
     return DrawingBar::Tool::None;
 }
+
+/** Whether a tool has the clicks on the paper, one without a button included. */
+bool DrawingMode::toolIsOn() const { return toolOn() != DrawingBar::Tool::None || m_holes->isOn(); }
 
 void DrawingMode::stopTools() {
     m_tool->stop();
     m_sections->stop();
+    m_holes->stop();
 }
 
 void DrawingMode::useTool(DrawingBar::Tool tool) {
     m_problem.clear();
     m_import->forgetMessage();
     const auto was = toolOn();
+    const auto view = m_page->paper().selected(); // which a tool that starts lets go
     stopTools();
     if (tool != was) {
         if (tool == DrawingBar::Tool::Dimension)
             m_tool->start();
+        else if (tool == DrawingBar::Tool::HoleTable)
+            m_holes->start(view);
         else
             m_sections->start(tool == DrawingBar::Tool::Section ? SectionTool::Section : SectionTool::Detail);
     }
@@ -184,6 +197,8 @@ std::optional<QString> DrawingMode::hint() const {
         return m_tool->hint();
     if (m_sections->isOn())
         return m_sections->hint();
+    if (m_holes->isOn())
+        return m_holes->hint();
     if (!m_problem.isEmpty())
         return m_problem;
     if (m_import->isRunning())
@@ -197,6 +212,10 @@ std::optional<QString> DrawingMode::hint() const {
                    ? tr("Drag the label to move it · Delete removes the dimension")
                    : tr("Drag the label to move it · Double-click it to change the size in the model · Delete removes the dimension");
     }
+    if (const auto table = m_page->paper().chosenTable(); !table.isEmpty()) {
+        const auto message = tableMessage(table);
+        return message.isEmpty() ? tr("Drag the table to move it · Point at a row to see its hole · Delete removes the table") : message;
+    }
     if (!m_page->paper().selected().isEmpty())
         return tr("Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely");
     if (!depthToShow().isEmpty())
@@ -205,18 +224,19 @@ std::optional<QString> DrawingMode::hint() const {
 }
 
 bool DrawingMode::hintIsNeeded() const {
-    return isOpen() && m_page && (toolOn() != DrawingBar::Tool::None || !m_problem.isEmpty() || !m_import->message().isEmpty() || !choices().isEmpty());
+    return isOpen() && m_page && (toolIsOn() || !m_problem.isEmpty() || !m_import->message().isEmpty() || !choices().isEmpty());
 }
 
 /** Whether nothing else is going on or being said on the sheet, so that the hint bar may offer something. */
 bool DrawingMode::isAsking() const {
-    return isOpen() && m_page && toolOn() == DrawingBar::Tool::None && m_problem.isEmpty() && m_import->message().isEmpty() && !m_import->isRunning();
+    return isOpen() && m_page && !toolIsOn() && m_problem.isEmpty() && m_import->message().isEmpty() && !m_import->isRunning();
 }
 
 /** The line of a section through a pocket whose depth the sheet does not show, while nothing is chosen (E5, R-DRW-007). */
 QJsonObject DrawingMode::depthToShow() const {
     const auto &paper = m_page->paper();
-    return isAsking() && paper.selected().isEmpty() && paper.selectedDimension().isEmpty() ? paper.sheet()[u"hiddenDepth"].toObject() : QJsonObject();
+    return isAsking() && paper.selected().isEmpty() && paper.selectedDimension().isEmpty() && paper.selectedTable().table.isEmpty()
+               ? paper.sheet()[u"hiddenDepth"].toObject() : QJsonObject();
 }
 
 /**
@@ -228,6 +248,9 @@ QStringList DrawingMode::choices() const {
         return {};
     if (!depthToShow().isEmpty())
         return {tr("Add a section"), tr("Not on this sheet")};
+    if (const auto table = m_page->paper().chosenTable(); table[u"state"].toString() == u"ok"_s)
+        return table[u"picked"].toBool() ? QStringList{tr("Measure from another point"), tr("Measure from the lower left corner")}
+                                         : QStringList{tr("Measure from another point")};
     const auto state = m_page->paper().chosenDimension()[u"state"].toString();
     if (state == u"lost"_s)
         return {tr("Pick another edge"), tr("Remove")};
@@ -248,6 +271,8 @@ void DrawingMode::choose(int choice) {
         }
         return;
     }
+    if (!m_page->paper().selectedTable().table.isEmpty())
+        return chooseForTable(choice);
     const auto dimension = m_page->paper().chosenDimension();
     if (dimension.isEmpty())
         return;
@@ -255,16 +280,28 @@ void DrawingMode::choose(int choice) {
     if (choice == 0) {
         m_tool->startRepair(dimension);
     } else if (choice == 1) {
-        remove(id, {});
+        remove(id, {}, {});
     } else if (!m_page->send(u"repair_dimension"_s, {{u"dimension"_s, id}})) {
         m_problem = m_project.problem();
         announce();
     }
 }
 
-void DrawingMode::remove(const QString &dimension, const QString &view) {
-    const bool removed = dimension.isEmpty() ? m_page->send(u"remove_view"_s, {{u"view"_s, view}})
-                                             : m_page->send(u"remove_dimension"_s, {{u"dimension"_s, dimension}});
+/** Takes the point 0,0 of the chosen table from a click, or gives it back the lower left corner of the view (R-DRW-008 C3). */
+void DrawingMode::chooseForTable(int choice) {
+    const auto table = m_page->paper().selectedTable().table;
+    if (choice == 0) {
+        m_holes->startOrigin(table);
+    } else if (!m_page->send(u"set_hole_origin"_s, {{u"table"_s, table}})) {
+        m_problem = m_project.problem();
+        announce();
+    }
+}
+
+void DrawingMode::remove(const QString &dimension, const QString &view, const QString &table) {
+    const bool removed = !table.isEmpty()       ? m_page->send(u"remove_hole_table"_s, {{u"table"_s, table}})
+                         : dimension.isEmpty() ? m_page->send(u"remove_view"_s, {{u"view"_s, view}})
+                                               : m_page->send(u"remove_dimension"_s, {{u"dimension"_s, dimension}});
     if (!removed) {
         m_problem = m_project.problem();
         announce();
@@ -286,11 +323,13 @@ void DrawingMode::openSource(const QString &) {
         edit->edit(feature);
 }
 
-bool DrawingMode::wantsEscape() const { return isOpen() && m_page && toolOn() != DrawingBar::Tool::None; }
+bool DrawingMode::wantsEscape() const { return isOpen() && m_page && toolIsOn(); }
 
 void DrawingMode::escape() {
     if (m_tool->isOn())
         m_tool->stepBack();
+    else if (m_holes->isOn())
+        m_holes->stop();
     else
         m_sections->stepBack();
 }
@@ -304,6 +343,8 @@ std::optional<QString> DrawingMode::name() const {
         return {};
     if (const auto dimension = m_page->paper().chosenDimension(); !dimension.isEmpty())
         return tr("Dimension · %1").arg(dimension[u"text"].toString());
+    if (const auto table = m_page->paper().chosenTable(); !table.isEmpty())
+        return tr("Hole table · %1").arg(viewTitle(table[u"view"].toString()));
     if (const auto kind = m_page->paper().selected(); !kind.isEmpty())
         return viewTitle(kind);
     const auto sheet = m_page->paper().sheet();
@@ -318,6 +359,13 @@ std::optional<QString> DrawingMode::properties() const {
         if (!dimension[u"sources"].toArray().isEmpty())
             text += u"\n\n"_s + tr("A size of the model: change it there, and the drawing follows.");
         if (const auto message = dimensionMessage(dimension); !message.isEmpty())
+            text += u"\n\n"_s + message;
+        return text;
+    }
+    if (const auto table = m_page->paper().chosenTable(); !table.isEmpty()) {
+        const auto row = rowOf(table, m_page->paper().selectedTable().hole);
+        auto text = row.isEmpty() ? spokenTable(table) : spokenRow(row, m_project.units().id != u"mm"_s);
+        if (const auto message = tableMessage(table); !message.isEmpty())
             text += u"\n\n"_s + message;
         return text;
     }

@@ -20,11 +20,6 @@ using json_fields::others;
 using json_fields::text_of;
 using json_fields::yes;
 
-kernel::Point2 point_of(const json::Value &value, std::string_view name) {
-    const auto *point = value.member(name);
-    return point ? kernel::Point2{number_of(*point, "x", 0), number_of(*point, "y", 0)} : kernel::Point2{};
-}
-
 json::Value taken_json(const Taken &taken) {
     json::Object known{{"of", {taken.of}}, {"from", point_json(taken.from)}};
     if (taken.radius > 0)
@@ -75,6 +70,11 @@ json::Value view_json(const SheetView &view) {
 
 json::Value point_json(const kernel::Point2 &point) { return {json::Object{{"x", {point.x}}, {"y", {point.y}}}}; }
 
+kernel::Point2 point_of(const json::Value &value, std::string_view name) {
+    const auto *point = value.member(name);
+    return point ? kernel::Point2{number_of(*point, "x", 0), number_of(*point, "y", 0)} : kernel::Point2{};
+}
+
 json::Value to_json(const Sheet &sheet) {
     json::Array parts, views;
     for (const auto &part : sheet.parts)
@@ -99,6 +99,12 @@ json::Value to_json(const Sheet &sheet) {
         for (const auto &dimension : sheet.dimensions)
             dimensions.push_back(to_json(dimension));
         known.emplace("dimensions", json::Value{std::move(dimensions)});
+    }
+    if (!sheet.hole_tables.empty()) {
+        json::Array tables;
+        for (const auto &table : sheet.hole_tables)
+            tables.push_back(to_json(table));
+        known.emplace("holeTables", json::Value{std::move(tables)});
     }
     if (!sheet.cells.empty()) {
         json::Object cells;
@@ -140,12 +146,15 @@ Sheet sheet_of(const json::Value &value) {
     if (const auto *dimensions = value.member("dimensions"); dimensions && dimensions->as<json::Array>())
         for (const auto &one : *dimensions->as<json::Array>())
             sheet.dimensions.push_back(dimension_of(one));
+    if (const auto *tables = value.member("holeTables"); tables && tables->as<json::Array>())
+        for (const auto &one : *tables->as<json::Array>())
+            sheet.hole_tables.push_back(hole_table_of(one));
     if (const auto *cells = value.member("cells"); cells && cells->as<json::Object>())
         for (const auto &[cell, typed] : *cells->as<json::Object>())
             if (const auto *text = typed.as<std::string>())
                 sheet.cells.emplace(cell, *text);
     sheet.unknown = others(value, {"id", "name", "size", "portrait", "projection", "layout", "parts", "scale", "views", "drawnBy",
-                                   "changed", "cells", "dimensions", "depthHintOff"});
+                                   "changed", "cells", "dimensions", "holeTables", "depthHintOff"});
     return sheet;
 }
 
@@ -162,10 +171,8 @@ std::string letter_of(const SheetView &view) {
 }
 
 std::string next_letter(const Sheet &sheet) {
-    constexpr std::string_view LETTERS = "ABCDEFGHJKLMNPRSTUVWXYZ";
     for (std::size_t i = 0;; ++i) {
-        const auto first = i / LETTERS.size();
-        const auto letter = (first ? std::string(1, LETTERS[(first - 1) % LETTERS.size()]) : std::string()) + LETTERS[i % LETTERS.size()];
+        const auto letter = letter_at(i);
         if (std::none_of(sheet.views.begin(), sheet.views.end(), [&](const auto &view) { return letter_of(view) == letter; }))
             return letter;
     }

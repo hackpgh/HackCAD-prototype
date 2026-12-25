@@ -15,7 +15,7 @@ using Qt::StringLiterals::operator""_s;
 DrawingBar::DrawingBar(QWidget *parent)
     : QWidget(parent), m_section(new QAction(tr("Section"), this)), m_detail(new QAction(tr("Detail"), this)),
       m_dimension(new QAction(tr("Dimension"), this)), m_import(new QAction(tr("Import model dims"), this)),
-      m_export(new QAction(tr("Export PDF"), this)) {
+      m_holes(new QAction(tr("Hole table"), this)), m_export(new QAction(tr("Export PDF"), this)) {
     nameScreenPart(*this, QLatin1StringView("SCR-DRAW-01.E4"), tr("Drawing toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
     auto *strip = new ToolStrip;
@@ -33,6 +33,8 @@ DrawingBar::DrawingBar(QWidget *parent)
                                                      "between them, then click where the label goes.")));
     m_import->setObjectName(u"drawing-import"_s);
     m_import->setToolTip(tr("%1\n%2").arg(m_import->text(), tr("Places the sizes that make the part, each one once. Undo takes them all away again.")));
+    m_holes->setObjectName(u"drawing-hole-table"_s);
+    m_holes->setToolTip(tr("%1\n%2").arg(m_holes->text(), tr("Lists the holes that face a view: where each one is, its size and its depth, with a tag beside it.")));
     m_export->setObjectName(u"drawing-export"_s);
     m_export->setToolTip(tr("%1 (%2)\n%3").arg(m_export->text(), QKeySequence(Qt::CTRL | Qt::Key_E).toString(QKeySequence::NativeText),
                                                tr("Saves the sheets as a PDF, to print at their scale."))); // the key is that of File ▸ Export…
@@ -41,7 +43,8 @@ DrawingBar::DrawingBar(QWidget *parent)
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 6, 0, 6, 0);
     layout->addWidget(strip, 1);
-    for (const auto &[action, tool] : {std::pair{m_section, Tool::Section}, std::pair{m_detail, Tool::Detail}, std::pair{m_dimension, Tool::Dimension}}) {
+    for (const auto &[action, tool] : {std::pair{m_section, Tool::Section}, std::pair{m_detail, Tool::Detail}, std::pair{m_dimension, Tool::Dimension},
+                                        std::pair{m_holes, Tool::HoleTable}}) {
         action->setCheckable(true);
         connect(action, &QAction::triggered, this, [this, tool] { emit toolWanted(tool); });
     }
@@ -51,11 +54,12 @@ DrawingBar::DrawingBar(QWidget *parent)
 }
 
 void DrawingBar::showTools(bool hasSheet, Tool on, bool isImporting) {
-    for (auto *action : {m_section, m_detail, m_dimension})
+    for (auto *action : {m_section, m_detail, m_dimension, m_holes})
         action->setEnabled(hasSheet);
     m_section->setChecked(on == Tool::Section);
     m_detail->setChecked(on == Tool::Detail);
     m_dimension->setChecked(on == Tool::Dimension);
+    m_holes->setChecked(on == Tool::HoleTable);
     m_import->setEnabled(hasSheet && !isImporting);
 }
 

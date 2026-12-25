@@ -236,8 +236,17 @@ int turn_at(const Measured &measured, const Point2 &at, const OnPaper &paper) {
 } // namespace
 
 Rect label_around(const Point2 &middle, const std::string &text) {
-    const auto characters = std::count_if(text.begin(), text.end(), [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; });
-    const double width = static_cast<double>(characters) * CHARACTER + 2 * ASIDE, height = TEXT_HEIGHT + 2 * ABOVE;
+    long longest = 0, characters = 0;
+    int lines = 1;
+    for (const char c : text) {
+        if (c == '\n') {
+            ++lines;
+            characters = 0;
+        } else if ((static_cast<unsigned char>(c) & 0xC0) != 0x80) {
+            longest = std::max(longest, ++characters);
+        }
+    }
+    const double width = static_cast<double>(longest) * CHARACTER + 2 * ASIDE, height = lines * (TEXT_HEIGHT + 2 * ABOVE);
     return {.x = middle.x - width / 2, .y = middle.y - height / 2, .width = width, .height = height};
 }
 
@@ -279,7 +288,12 @@ std::string label_text(const Measured &measured, const Display &display) {
         text += shown(measured.value);
         break;
     case Form::diameter:
-        text += "\u00D8" + shown(measured.value);
+        if (measured.more.empty())
+            text += "\u00D8" + shown(measured.value);
+        else if (measured.more.front().kind == "thread")
+            text += measured.more.front().text;
+        else
+            text += "\u2300" + shown(measured.value); // the callout of a hole, in the symbols of its standard
         break;
     case Form::radius:
         text += "R" + shown(measured.value);
@@ -294,9 +308,9 @@ std::string label_text(const Measured &measured, const Display &display) {
         else if (extra.kind == "depth")
             text += " \u21A7" + shown(extra.value);
         else if (extra.kind == "counterbore")
-            text += " \u2334 \u00D8" + shown(extra.value);
+            text += "\n\u2334\u2300" + shown(extra.value);
         else if (extra.kind == "countersink")
-            text += " \u2335 \u00D8" + shown(extra.value) + " \u00D7 " + sketch::degrees(extra.angle * PI / 180);
+            text += "\n\u2335\u2300" + shown(extra.value) + " \u00D7 " + sketch::degrees(extra.angle * PI / 180);
     }
     return text;
 }

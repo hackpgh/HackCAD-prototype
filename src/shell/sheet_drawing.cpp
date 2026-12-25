@@ -1,6 +1,7 @@
 #include "sheet_drawing.h"
 
 #include "sheet_cuts.h"
+#include "sheet_holes.h"
 #include "sheet_paper.h"
 
 #include <QFontMetrics>
@@ -42,7 +43,7 @@ QPen penOf(const QJsonObject &styles, const QString &style, double k, const QCol
 } // namespace
 
 ViewLines viewLines(const QJsonObject &view) {
-    return {view[u"lines"].toArray(), view[u"centres"].toArray(), view[u"cuts"].toArray(), view[u"cuttings"].toArray()};
+    return {view[u"lines"].toArray(), view[u"centres"].toArray(), view[u"cuts"].toArray(), view[u"cuttings"].toArray(), view[u"threads"].toArray()};
 }
 
 QRectF viewBox(const QJsonObject &view) {
@@ -88,8 +89,7 @@ void drawSheetView(QPainter &painter, const QJsonObject &sheet, const QJsonObjec
     const auto colour = state == u"deleted"_s ? GONE : INK;
     const auto styles = sheet[u"styles"].toObject();
     drawHatching(painter, drawn.cuts, toScreen, penOf(styles, u"hatch"_s, k, colour)); // under the lines
-    for (const auto &value : drawn.lines) {
-        const auto line = value.toObject();
+    const auto drawLine = [&](const QJsonObject &line) {
         const auto n = numbersIn(line[u"numbers"]);
         painter.setPen(penOf(styles, line[u"style"].toString(), k, colour));
         const auto form = line[u"form"].toString();
@@ -121,7 +121,10 @@ void drawSheetView(QPainter &painter, const QJsonObject &sheet, const QJsonObjec
                 points << at(n[i], n[i + 1]);
             painter.drawPolyline(points);
         }
-    }
+    };
+    for (const auto &lines : {drawn.lines, drawn.threads}) // the simplified threads over the lines of their holes (R-DRW-009 C4)
+        for (const auto &line : lines)
+            drawLine(line.toObject());
     painter.setPen(penOf(styles, u"centre"_s, k, colour));
     for (const auto &value : drawn.centres) {
         const auto n = numbersIn(value.toObject()[u"numbers"]);
@@ -164,4 +167,8 @@ void drawSheet(QPainter &painter, const QJsonObject &sheet, double perMm) {
         drawSheetView(painter, sheet, value.toObject(), viewLines(value.toObject()), at, perMm);
     for (const auto &value : sheet[u"dimensions"].toArray())
         drawDimension(painter, value.toObject(), at, perMm, INK);
+    for (const auto &value : sheet[u"holeTables"].toArray()) {
+        drawHoleTable(painter, value.toObject(), at, perMm, {.colour = INK});
+        drawHoleTags(painter, value.toObject(), at, perMm, {.colour = INK});
+    }
 }

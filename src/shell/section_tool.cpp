@@ -122,19 +122,9 @@ void SectionTool::say(const QString &problem) {
 
 /** The point a click puts at a place: on a corner or the middle of a round edge that is near, else in line with the first point when it nearly is. */
 SectionTool::Point SectionTool::pointAt(const QPointF &paper) const {
-    double least = scaled(8.0) / m_page.paper().factor();
-    const SheetEdge *found = nullptr;
-    for (const auto &item : m_edges.items()) {
-        if (item.form == u"line"_s || item.numbers.size() < 2 || (!m_points.isEmpty() && (m_kind == Detail || item.view != m_view)))
-            continue;
-        const double away = QLineF(paper, {item.numbers[0], item.numbers[1]}).length();
-        if (away < least) {
-            least = away;
-            found = &item;
-        }
-    }
-    if (found)
-        return {{found->numbers[0], found->numbers[1]}, found->of};
+    if (m_points.isEmpty() || m_kind == Section)
+        if (const auto found = m_edges.pointNear(paper, m_points.isEmpty() ? QString() : m_view))
+            return {{found->numbers[0], found->numbers[1]}, found->of};
     if (m_kind == Section && !m_points.isEmpty()) {
         const auto first = m_points.first().at, by = paper - first;
         if (std::abs(by.y()) < std::abs(by.x()) * LEVEL)

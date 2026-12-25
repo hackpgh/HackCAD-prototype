@@ -975,6 +975,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Hole table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cuts the part along a line and shows it from inside: click two points across a view, then click where the section goes.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -984,6 +988,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Places the sizes that make the part, each one once. Undo takes them all away again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lists the holes that face a view: where each one is, its size and its depth, with a tag beside it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1042,6 +1050,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Drag the table to move it · Point at a row to see its hole · Delete removes the table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1062,6 +1074,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Measure from another point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure from the lower left corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Pick another edge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1075,6 +1095,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Dimension · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole table · %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2682,6 +2706,29 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 holes, one step</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HoleTool</name>
+    <message>
+        <source>Click a corner or a round edge of the view: the table is measured from there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the view whose holes to list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click on a view of the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a corner or the rim of a round edge in the %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for the corners of the view…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8108,6 +8155,49 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SheetHoles</name>
+    <message>
+        <source>No holes face this view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part of this view could not be rebuilt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The corner at 0,0 is gone · The table is measured from where it was</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 inches deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 millimetres deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1, x %2, y %3, %4, %5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>through</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

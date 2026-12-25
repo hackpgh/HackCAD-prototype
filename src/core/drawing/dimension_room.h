@@ -38,6 +38,9 @@ struct Wish {
     bool machined = false; ///< Goes first when space is short (C5).
 };
 
+/** Whether a line crosses a rectangle or lies within it. */
+bool crosses(const Stroke &line, const Rect &rect);
+
 /** The visible lines of a view as straight pieces on paper. */
 std::vector<Stroke> visible_edges(const ViewLines &lines, const OnPaper &paper);
 

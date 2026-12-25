@@ -154,7 +154,7 @@ std::vector<Command> commands() {
                              {"set_view", &set_view},
                              {"set_title_cell", &set_title_cell},
                              {"delete_sheet", &delete_sheet}};
-    for (const auto &more : {dimension_commands(), section_commands()})
+    for (const auto &more : {dimension_commands(), section_commands(), hole_table_commands()})
         all.insert(all.end(), more.begin(), more.end());
     return all;
 }

@@ -26,11 +26,6 @@ using kernel::Point2;
 /** The shortest line and the smallest circle that people draw on purpose, on paper (mm). */
 constexpr double SHORTEST = 0.5;
 
-std::optional<Point2> point_in(const json::Value &args, std::string_view name) {
-    const auto *point = args.member(name);
-    return point ? std::optional(Point2{number_in(*point, "x").value_or(0), number_in(*point, "y").value_or(0)}) : std::nullopt;
-}
-
 /** The view that a section or a detail is taken from, with its bodies. */
 struct Origin {
     std::shared_ptr<const Evaluated> bodies;

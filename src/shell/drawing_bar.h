@@ -20,7 +20,7 @@ public:
     explicit DrawingBar(QWidget *parent = nullptr);
 
     /** The tool whose button is down. */
-    enum class Tool { None, Section, Detail, Dimension };
+    enum class Tool { None, Section, Detail, Dimension, HoleTable };
 
     /** Shows whether a sheet is open, which tool is on, and whether the sizes of the model are being placed. */
     void showTools(bool hasSheet, Tool on, bool isImporting);
@@ -40,7 +40,7 @@ signals:
 
 private:
     /** Those that need a sheet; Export PDF is found with ExportMode. */
-    QList<QAction *> sheetTools() const { return {m_section, m_detail, m_dimension, m_import}; }
+    QList<QAction *> sheetTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes}; }
 
-    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_export;
+    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_holes, *m_export;
 };

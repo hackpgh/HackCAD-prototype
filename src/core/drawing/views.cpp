@@ -9,11 +9,13 @@
 #include "core/drawing/dimension_views.h"
 #include "core/drawing/dimensions.h"
 #include "core/drawing/hidden_depth.h"
+#include "core/drawing/hole_tables.h"
 #include "core/drawing/layout.h"
 #include "core/drawing/lines.h"
 #include "core/drawing/section_views.h"
 #include "core/drawing/sections.h"
 #include "core/drawing/shown.h"
+#include "core/drawing/threads.h"
 #include "core/drawing/title_block.h"
 #include "core/eval/evaluator.h"
 #include "core/profiles.h"
@@ -151,7 +153,8 @@ json::Value view_json(const Evaluated &bodies, const Sheet &sheet, const SheetVi
     json::Object result{{"kind", text(view.kind)},     {"x", number(view.x)},          {"y", number(view.y)},
                         {"scale", number(scale)},      {"hidden", {view.hidden}},      {"smooth", {view.smooth}},
                         {"refs", {view.refs}},         {"free", {view.free}},          {"state", text("ok")},
-                        {"message", text("")},         {"lines", {json::Array{}}},     {"centres", {json::Array{}}}};
+                        {"message", text("")},         {"lines", {json::Array{}}},     {"centres", {json::Array{}}},
+                        {"threads", {json::Array{}}}};
     if (const auto parent = parent_of(sheet, view.kind)) // which way a drag keeps it in line (R-DRW-002 C6)
         result["parent"] = json::Value{json::Object{{"kind", text(parent->kind)}, {"sharesX", {parent->shares_x}}}};
     if (view.scale > 0 && std::abs(view.scale - sheet.scale) > 1e-12)
@@ -191,6 +194,7 @@ json::Value view_json(const Evaluated &bodies, const Sheet &sheet, const SheetVi
                                       {"numbers", {numbers_json(numbers_on_paper(mark.shape, paper))}}}});
     result["lines"] = json::Value{std::move(marks)};
     result["centres"] = json::Value{centres_json(**lines, paper, view.taken && view.taken->radius > 0 ? 0 : CENTRE_PAST)};
+    result["threads"] = json::Value{threads_json(bodies, *place, view)};
     if (auto cuts = cuts_json(*place, **lines); !cuts.empty())
         result["cuts"] = json::Value{std::move(cuts)};
     if (auto cuttings = cuttings_json(bodies, sheet, view.kind, *place); !cuttings.empty())
@@ -204,6 +208,7 @@ json::Value styles_json() {
         {"visible", {json::Object{{"width", number(0.5)}}}},
         {"hidden", {json::Object{{"width", number(0.25)}, {"dash", number(3)}, {"gap", number(1.5)}}}},
         {"centre", {json::Object{{"width", number(0.25)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}},
+        {"thread", {json::Object{{"width", number(0.25)}}}},
         {"hatch", {json::Object{{"width", number(0.18)}}}},
         {"cutting", {json::Object{{"width", number(0.5)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}}}};
 }
@@ -320,6 +325,13 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
             return {json::Object{{"stopped", {true}}}};
         views.push_back(view_json(*bodies, *sheet, view));
     }
+    json::Array tables;
+    if (!sheet->hole_tables.empty()) {
+        auto page = page_of(*bodies, *sheet, stop);
+        if (!page)
+            return {json::Object{{"stopped", {true}}}};
+        tables = to_json(lay_out(*bodies, *sheet, *page));
+    }
     json::Array scales; // those a view may take (R-DRW-002 C3)
     for (const double scale : scales_for(model.units))
         scales.push_back({json::Object{{"scale", number(scale)}, {"text", text(scale_text(scale))}}});
@@ -336,6 +348,7 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
                          {"titleBlock", title_json(model, *sheet, paper)},
                          {"views", {std::move(views)}},
                          {"dimensions", {std::move(dimensions->drawn)}},
+                         {"holeTables", {std::move(tables)}},
                          {"scales", {std::move(scales)}},
                          {"nextLetter", text(next_letter(*sheet))},
                          {"styles", styles_json()}};

@@ -130,6 +130,10 @@
         { "$ref": "#/$defs/command:add_section" },
         { "$ref": "#/$defs/command:add_detail" },
         { "$ref": "#/$defs/command:hide_depth_hint" },
+        { "$ref": "#/$defs/command:add_hole_table" },
+        { "$ref": "#/$defs/command:move_hole_table" },
+        { "$ref": "#/$defs/command:set_hole_origin" },
+        { "$ref": "#/$defs/command:remove_hole_table" },
         { "$ref": "#/$defs/command:add_layout" },
         { "$ref": "#/$defs/command:add_electronic_part" },
         { "$ref": "#/$defs/command:delete_electronic_part" },
@@ -2793,6 +2797,72 @@
         }
       }
     },
+    "command:add_hole_table": {
+      "description": "Lists the holes that face a flat view in a table on the sheet (R-DRW-008), where it has room, and gives each a tag: a letter for its size and type and a number. Refused for an isometric view, a section and a detail, when no hole faces the view (C7) and when the view has a table already.",
+      "properties": {
+        "type": { "const": "add_hole_table" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "view"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:move_hole_table": {
+      "description": "Moves a hole table: `at` is its upper left corner.",
+      "properties": {
+        "type": { "const": "move_hole_table" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "table", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "table": { "$ref": "#/$defs/id" },
+            "at": { "$ref": "#/$defs/paper_point" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:set_hole_origin": {
+      "description": "Sets the point that the positions of a hole table are measured from (R-DRW-008 C3): a corner, or the centre of a round edge. Without `of` it is the lower left corner of the part in that view again.",
+      "properties": {
+        "type": { "const": "set_hole_origin" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "table"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "table": { "$ref": "#/$defs/id" },
+            "of": { "$ref": "#/$defs/dimension_anchor" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:remove_hole_table": {
+      "description": "Removes a hole table with its tags from a sheet.",
+      "properties": {
+        "type": { "const": "remove_hole_table" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "table"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "table": { "$ref": "#/$defs/id" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
     "command:delete_sheet": {
       "description": "Deletes a drawing sheet.",
       "properties": {
@@ -3053,7 +3123,7 @@
         "start": { "type": "number" },
         "sweep": { "type": "number" },
         "count": { "type": "number", "minimum": 1 },
-        "more": { "type": "array", "items": { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "enum": ["through", "depth", "counterbore", "countersink"] }, "value": { "type": "number" }, "angle": { "type": "number" } } } }
+        "more": { "type": "array", "items": { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "enum": ["through", "depth", "counterbore", "countersink", "thread"] }, "text": { "description": "Of a thread: its name, as `M5\u00d70.8` (R-DRW-009 C3).", "type": "string" }, "value": { "type": "number" }, "angle": { "type": "number" } } } }
       }
     },
     "planned_dimension": {
@@ -3067,6 +3137,34 @@
         "turn": { "description": "Between two points: 0 along them, 1 level, 2 upright. Of an angle: which of its edges are taken the other way round.", "enum": [0, 1, 2, 3] },
         "label": { "$ref": "#/$defs/label_place" },
         "last": { "$ref": "#/$defs/measured" }
+      }
+    },
+    "hole_table": {
+      "description": "A hole table on a sheet (R-DRW-008): the view, its upper left corner, the tags that holes got, also those of holes that are gone, and the picked point 0,0 with the place it had last. Its rows are worked out from the bodies. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "view", "x", "y", "tags"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "view": { "$ref": "#/$defs/sheet_view_name" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["hole", "kind", "at", "letter", "number"],
+            "properties": {
+              "hole": { "type": "string" },
+              "kind": { "type": "string" },
+              "at": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+              "letter": { "type": "string", "minLength": 1 },
+              "number": { "type": "number", "minimum": 1 },
+              "gone": { "type": "boolean" }
+            }
+          }
+        },
+        "origin": { "$ref": "#/$defs/dimension_anchor" },
+        "originAt": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
       }
     },
     "sheet_dimension": {
@@ -3143,6 +3241,7 @@
         },
         "depthHintOff": { "description": "Whether the suggestion to add a section was dismissed (R-DRW-007 C3).", "type": "boolean" },
         "dimensions": { "type": "array", "items": { "$ref": "#/$defs/sheet_dimension" } },
+        "holeTables": { "type": "array", "items": { "$ref": "#/$defs/hole_table" } },
         "cells": { "type": "object", "additionalProperties": { "type": "string" } },
         "drawnBy": { "type": "string" },
         "changed": { "type": "string" }
@@ -4952,6 +5051,48 @@
             }
           }
         },
+        "holeTables": {
+          "description": "The hole tables (R-DRW-008): the point 0,0, a heading for each block of rows, and per row what its cells say, the place of the row, that of the tag beside the hole, the circle of the hole (x, y, radius) and, when the tag is away from it, the line to it. Without rows `message` says why; while the part cannot be rebuilt the state is `failed`.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "view", "state", "message", "rect", "height", "columns", "heads", "rows", "origin", "picked", "originGone"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "view": { "$ref": "#/$defs/sheet_view_name" },
+              "state": { "enum": ["ok", "failed"] },
+              "message": { "type": "string" },
+              "rect": { "$ref": "#/$defs/paper_rect" },
+              "height": { "type": "number" },
+              "columns": { "type": "array", "items": { "type": "object", "required": ["name", "width"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "width": { "type": "number" } } } },
+              "heads": { "type": "array", "items": { "$ref": "#/$defs/paper_rect" } },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["hole", "tag", "x", "y", "size", "depth", "row", "rect", "circle"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "hole": { "type": "string" },
+                    "tag": { "type": "string" },
+                    "x": { "type": "string" },
+                    "y": { "type": "string" },
+                    "size": { "type": "string" },
+                    "depth": { "type": "string" },
+                    "row": { "$ref": "#/$defs/paper_rect" },
+                    "rect": { "$ref": "#/$defs/paper_rect" },
+                    "circle": { "$ref": "#/$defs/coordinates" },
+                    "leader": { "$ref": "#/$defs/coordinates" }
+                  }
+                }
+              },
+              "origin": { "$ref": "#/$defs/paper_point" },
+              "picked": { "type": "boolean" },
+              "originGone": { "description": "Whether the picked corner is no longer there; the table then measures from where it was last.", "type": "boolean" }
+            }
+          }
+        },
         "scales": { "description": "The scales a view may take, largest first.", "type": "array", "items": { "type": "object", "required": ["scale", "text"], "additionalProperties": false, "properties": { "scale": { "type": "number", "exclusiveMinimum": 0 }, "text": { "type": "string" } } } },
         "titleBlock": {
           "type": "object",
@@ -5000,6 +5141,7 @@
               "of": { "description": "The view that a section or a detail was taken from.", "type": "string" },
               "lines": { "type": "array", "items": { "$ref": "#/$defs/sheet_line" } },
               "centres": { "type": "array", "items": { "$ref": "#/$defs/sheet_line" } },
+              "threads": { "description": "Threaded holes (R-DRW-009 C4): three quarters of a circle from above, two lines from the side; `hidden` where the thread is not seen.", "type": "array", "items": { "$ref": "#/$defs/sheet_line" } },
               "cuts": {
                 "description": "The hatching of the cut faces by body, 3 mm apart on paper (C2): lines (x1, y1, x2, y2) at `angle` in degrees.",
                 "type": "array",
@@ -5029,7 +5171,7 @@
       "required": ["form", "numbers"],
       "additionalProperties": false,
       "properties": {
-        "style": { "enum": ["visible", "hidden"] },
+        "style": { "enum": ["visible", "hidden", "thread"] },
         "form": { "enum": ["line", "circle", "arc", "ellipse", "curve", "point", "mark"] },
         "numbers": { "type": "array", "items": { "type": "number" } }
       }

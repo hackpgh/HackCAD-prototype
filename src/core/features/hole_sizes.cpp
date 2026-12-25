@@ -6,6 +6,7 @@
 #include "core/features/hole_sizes.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -76,6 +77,20 @@ const HoleSize *hole_size(std::string_view id) {
 const HoleSize *matching_size(std::string_view id, bool insert) {
     const std::string_view screw = id.starts_with("insert-") ? id.substr(7) : id;
     return hole_size(insert ? "insert-" + std::string(screw) : std::string(screw));
+}
+
+std::string thread_name(const HoleSize &size) {
+    if (!size.inch) {
+        auto pitch = std::to_string(size.pitch);
+        pitch.erase(pitch.find_last_not_of('0') + 1);
+        if (pitch.back() == '.')
+            pitch.pop_back();
+        return "M" + size.id.substr(size.id.find('M') + 1) + "\u00D7" + pitch;
+    }
+    const long per_inch = std::lround(25.4 / size.pitch);
+    // The library names a fine thread by its number of threads too, such as `1/4-28`.
+    const auto dash = size.id.find('-');
+    return size.id.substr(0, dash) + "-" + std::to_string(per_inch) + (dash == std::string::npos ? " UNC" : " UNF");
 }
 
 } // namespace features

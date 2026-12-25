@@ -111,12 +111,12 @@ private:
     // The letters of a font, "/F11" of object 11, by their number in the file.
     QHash<QString, QString> lettersOf(const QString &font) const {
         QHash<QString, QString> letters;
-        static const QRegularExpression range(R"(<([0-9A-Fa-f]{4})>\s*<[0-9A-Fa-f]{4}>\s*\[([^\]]*)\])"), code("<([0-9A-Fa-f]+)>");
+        static const QRegularExpression range(R"(<([0-9A-Fa-f]{4})>\s*<[0-9A-Fa-f]{4}>\s*(?:\[([^\]]*)\]|(<[0-9A-Fa-f]{4}>)))"), code("<([0-9A-Fa-f]+)>");
         const auto map = QString::fromLatin1(stream(referred(object(font.mid(2).toInt()), "ToUnicode")));
         for (auto found = range.globalMatch(map); found.hasNext();) {
             const auto one = found.next();
             int glyph = one.captured(1).toInt(nullptr, 16);
-            for (auto each = code.globalMatch(one.captured(2)); each.hasNext(); ++glyph)
+            for (auto each = code.globalMatch(one.captured(2) + one.captured(3)); each.hasNext(); ++glyph)
                 letters.insert(QStringLiteral("%1").arg(glyph, 4, 16, QLatin1Char('0')), QString(QChar(each.next().captured(1).toInt(nullptr, 16))));
         }
         return letters;

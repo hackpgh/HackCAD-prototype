@@ -42,7 +42,7 @@ std::vector<kernel::Point2> points_of(const json::Value &value, std::string_view
     return points;
 }
 
-kernel::Point2 point_of(const json::Value &value, std::string_view name) {
+kernel::Point2 pair_of(const json::Value &value, std::string_view name) {
     const auto points = points_of(value, name);
     return points.empty() ? kernel::Point2{} : points.front();
 }
@@ -121,7 +121,7 @@ json::Value to_json(const Measured &measured) {
     if (!measured.more.empty()) {
         json::Array more;
         for (const auto &extra : measured.more)
-            more.push_back({json::Object{{"kind", {extra.kind}}, {"value", {extra.value}}, {"angle", {extra.angle}}}});
+            more.push_back({json::Object{{"kind", {extra.kind}}, {"value", {extra.value}}, {"angle", {extra.angle}}, {"text", {extra.text}}}});
         object.emplace("more", json::Value{std::move(more)});
     }
     return {std::move(object)};
@@ -135,16 +135,16 @@ Measured measured_of(const json::Value &value) {
             measured.form = static_cast<Measured::Form>(i);
     measured.first = points_of(value, "first");
     measured.second = points_of(value, "second");
-    measured.way = point_of(value, "way");
+    measured.way = pair_of(value, "way");
     measured.points = yes(value, "points", false);
-    measured.centre = point_of(value, "centre");
+    measured.centre = pair_of(value, "centre");
     measured.radius = number_of(value, "radius", 0);
     measured.start = number_of(value, "start", 0);
     measured.sweep = number_of(value, "sweep", 0);
     measured.value = number_of(value, "value", 0);
     measured.count = static_cast<int>(number_of(value, "count", 1));
     measured.more = list_of(value, "more", [](const json::Value &one) {
-        return Extra{.kind = text_of(one, "kind"), .value = number_of(one, "value", 0), .angle = number_of(one, "angle", 0)};
+        return Extra{.kind = text_of(one, "kind"), .value = number_of(one, "value", 0), .angle = number_of(one, "angle", 0), .text = text_of(one, "text")};
     });
     return measured;
 }

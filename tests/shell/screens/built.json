@@ -560,7 +560,11 @@
       }
     },
     "E8": {
-      "state": "a polygon"
+      "state": "a polygon",
+      "except": {
+        "Angle": "not built yet: the angle of a polygon comes with #338",
+        "Turn": "not built yet: the button comes with #338"
+      }
     },
     "E9": {
       "state": "a reference",
@@ -1126,12 +1130,24 @@
     "E4": {
       "except": {
         "Add view": "not built yet",
-        "Hole table": "not built yet",
         "Fit": "not built yet",
         "Tolerance": "not built yet",
         "Finish symbol": "not built yet",
         "Note": "not built yet",
         "Cut list": "not built yet"
+      }
+    },
+    "E6": {
+      "state": "hole table",
+      "in": "E1",
+      "except": {
+        "Hole": "drawn on the sheet, not a label; sheet_holes_test reads the heads in the PDF",
+        "X": "drawn on the sheet",
+        "Y": "drawn on the sheet",
+        "Size": "drawn on the sheet",
+        "Depth": "drawn on the sheet",
+        "0,0": "drawn on the sheet, at the point the holes are measured from",
+        "No holes face this view": "drawn in the table when its part has lost its holes; the hint bar says it for the tool, which sheet_holes_test checks"
       }
     },
     "E7": {}

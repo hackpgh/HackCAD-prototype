@@ -27,21 +27,6 @@ constexpr double BESIDE = 9;
 
 double dot(const Point2 &a, const Point2 &b) { return a.x * b.x + a.y * b.y; }
 
-/** Whether a line crosses a rectangle or lies within it. */
-bool crosses(const Stroke &line, const Rect &rect) {
-    double enter = 0, leave = 1;
-    const auto clip = [&](double from, double step, double low, double high) {
-        if (std::abs(step) < 1e-12)
-            return from > low && from < high;
-        const double a = (low - from) / step, b = (high - from) / step;
-        enter = std::max(enter, std::min(a, b));
-        leave = std::min(leave, std::max(a, b));
-        return true;
-    };
-    return clip(line.from.x, line.to.x - line.from.x, rect.x, rect.x + rect.width) &&
-           clip(line.from.y, line.to.y - line.from.y, rect.y, rect.y + rect.height) && enter < leave;
-}
-
 double distance(const Point2 &point, const Stroke &line) {
     const Point2 way{line.to.x - line.from.x, line.to.y - line.from.y};
     const double size = dot(way, way);
@@ -163,6 +148,20 @@ std::vector<Label> places_for(const Wish &wish, const Rect &outline) {
 }
 
 } // namespace
+
+bool crosses(const Stroke &line, const Rect &rect) {
+    double enter = 0, leave = 1;
+    const auto clip = [&](double from, double step, double low, double high) {
+        if (std::abs(step) < 1e-12)
+            return from > low && from < high;
+        const double a = (low - from) / step, b = (high - from) / step;
+        enter = std::max(enter, std::min(a, b));
+        leave = std::min(leave, std::max(a, b));
+        return true;
+    };
+    return clip(line.from.x, line.to.x - line.from.x, rect.x, rect.x + rect.width) &&
+           clip(line.from.y, line.to.y - line.from.y, rect.y, rect.y + rect.height) && enter < leave;
+}
 
 std::vector<Stroke> visible_edges(const ViewLines &lines, const OnPaper &paper) {
     std::vector<Stroke> edges;

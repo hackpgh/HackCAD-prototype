@@ -279,7 +279,8 @@
     "title": "Add or reference chooser",
     "clauses": {
       "E1": "Add to this sketch | \"Copy the lines here to edit\" with a preview in the sketch's own line style | adds ordinary lines",
-      "E2": "Show as reference | \"Line up with it, never part of this sketch\" with a preview in violet dashes | adds a reference overlay"
+      "E2": "Show as reference | \"Line up with it, never part of this sketch\" with a preview in violet dashes | adds a reference overlay",
+      "E3": "Seen from | Top, Front, Side, with a picture of the outline each, and the tick \"With inner edges\" | above the two choices, only for a library part (S3)"
     },
     "not_in_mockup": []
   },
@@ -301,8 +302,8 @@
       "E3": "Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it",
       "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Fit\", \"Tolerance\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export PDF\"",
       "E5": "Suggestion line | hint bar | \"This part has hidden depths\" with the buttons \"Add a section\", which starts Section with a line through the largest of them, and \"Not on this sheet\", after which the sheet does not say it again",
-      "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\"; can be dragged like a view",
-      "E7": "Properties panel | the selected view, dimension or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance",
+      "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\", with the tag of each row beside its hole and \"0,0\" at the point they are measured from; can be dragged like a view; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says \"No holes face this view\"",
+      "E7": "Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance",
       "E8": "Tolerance panel | — | a picture button per characteristic with its name (\"Flatness\", \"Position\"), value, datums"
     },
     "not_in_mockup": []
@@ -329,7 +330,8 @@
       "E5": "Check note | under the source | \"Check against the maker's datasheet before you cut.\"",
       "E6": "Owner line | on shared parts | \"Shared by Ana\", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner.",
       "E7": "Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.",
-      "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1)."
+      "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1).",
+      "E9": "Shape for the sketch | in E4 in place of the insert choice, only while a sketch is open | \"Seen from\" with three pictures of the part's outline at the chosen size: Top, Front, Side; the tick \"With inner edges\", off at first; then the buttons Add to this sketch and Show as reference, and the line \"Only its shape comes in, the part is not added to the project\"."
     },
     "not_in_mockup": []
   },
@@ -754,9 +756,12 @@
       "E16": "Typing hint | how to use E4 | one line in the small font, the last line of E4 under its fields and the reason line: \"Type a value · Tab for the next · Enter to place\"; shown whenever E4 shows, until the member has placed three shapes with a typed value, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always",
       "E17": "Rulers | the coordinate of the grid lines | small labels, along the bottom edge of the canvas for the vertical grid lines and along the left edge for the horizontal ones, in the project's units and measured from the sketch's origin (E18), each at its line with a short tick; the sketch's axes are named at the ends, such as X at the right end of the bottom ruler and Y at the top of the left ruler, or X and Z on the Front plane and Y and Z on the Right plane; the names are bold, a capital only where the axis is the project's own line; no unit is written, each text lies on a plate of the canvas colour, and the label of the origin moves in from the end of an edge so that zero is always found; they follow zoom and pan, are drawn over the grid and under the shapes, never take a click, and are away while the view does not look straight at the sketch",
       "E18": "Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O, bold, at its lower right, clear of the rule badge that a rectangle's corner has at its lower left; right-click it for I21 and I22; with Dimension on, a click takes it as the second point, or as the first (a point of a shape at the same place comes first)",
-      "E19": "Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open"
+      "E19": "Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open",
+      "E20": "Sketch face tint | the face the open sketch lies on | the whole face filled in the plane colour at 12 % with a 1 px border along its edges, as a selected sketch's plane is drawn outside the sketch; under the grid, the axes, the regions and the shapes; it never lights up under the pointer and takes no click; none on an origin plane or a datum plane, and none while the bodies are hidden (S10) or the face is lost (S7)"
     },
-    "not_in_mockup": []
+    "not_in_mockup": [
+      "E20"
+    ]
   },
   "SCR-SKETCH-02": {
     "title": "Constraints list",
@@ -768,7 +773,7 @@
       "E5": "Bin button | per row | removes the rule; the freed geometry turns blue",
       "E6": "Reference row | a measured value in grey brackets, such as \"Rear height (4.96)\" | listed last in its group",
       "E7": "Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled \"Name\"; renames the sketch as SCR-MODEL-01.I6 does (I3)",
-      "E8": "Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading \"Polygon\", then \"Sides\" (3 to 64, with − and + buttons) and \"Width\" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4)",
+      "E8": "Polygon section | the selected polygon's number of sides, width and angle | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading \"Polygon\", then \"Sides\" (3 to 64, with − and + buttons) \"Width\" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) and \"Angle\" (of its first corner, from the sketch's x axis, anticlockwise, taken in the same way), with the button \"Turn\" after it (I4, I7)",
       "E9": "References section | the heading \"References\" and a row for each sketch shown as a reference in the open one: its name, a Hide or Show button and a \"⋯\" button | above E1, below E8; only while the open sketch shows a reference; \"⋯\" opens the menu of I5"
     },
     "not_in_mockup": []

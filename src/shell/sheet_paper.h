@@ -5,6 +5,7 @@
 #pragma once
 
 #include "sheet_drawing.h"
+#include "sheet_holes.h"
 
 #include <QHash>
 #include <QJsonArray>
@@ -47,7 +48,8 @@ public:
  * it had (R-DRW-003 C6, SCR-DRAW-01 S4), grey when the part is gone. Dragging a view moves it in line with the view it was projected
  * from, or freely with Alt (SCR-DRAW-01 I3); clicking a cell of the title block edits it (E3). Dimensions are drawn over their views,
  * amber with an exclamation circle when what they measured is gone (S3); one is chosen with a click, dragged by its label and removed
- * with Delete, and Tab goes through the views and the dimensions (A1).
+ * with Delete, and Tab goes through the views, the dimensions, and the hole tables with their rows (A1). A hole table is dragged like
+ * a view (E6); the row under the pointer lights up with its hole on the view, and the other way round (I7).
  */
 class SheetPaper : public QWidget {
     Q_OBJECT
@@ -77,7 +79,7 @@ public:
     /** What a view says about itself, such as "The part was deleted"; empty when it is fine. */
     QString messageOf(const QString &kind) const;
     /** The view that was clicked last; empty when none. */
-    const QString &selected() const { return m_selected; }
+    const QString &selected() const { return m_chosen.view; }
     /** Chooses a view, or none. */
     void select(const QString &kind);
 
@@ -88,11 +90,21 @@ public:
     /** The dimensions of the sheet, as it was read. */
     QJsonArray dimensions() const { return m_sheet[u"dimensions"].toArray(); }
     /** The dimension that is chosen, by ID; empty when none is. Never at once with selected(). */
-    const QString &selectedDimension() const { return m_dimension; }
+    const QString &selectedDimension() const { return m_chosen.dimension; }
     /** That dimension as it was read; empty when none is chosen. */
-    QJsonObject chosenDimension() const { return dimensionOf(m_dimension); }
+    QJsonObject chosenDimension() const { return dimensionOf(m_chosen.dimension); }
     /** Chooses a dimension, or none. */
     void selectDimension(const QString &id);
+    /** The hole tables of the sheet, as it was read. */
+    QJsonArray holeTables() const { return m_sheet[u"holeTables"].toArray(); }
+    /** The hole table that is chosen, with a row of it when that was clicked or reached with Tab. Never at once with selected(). */
+    const TableHole &selectedTable() const { return m_chosen.table; }
+    /** That table as it was read; empty when none is chosen. */
+    QJsonObject chosenTable() const { return tableOf(m_chosen.table.table); }
+    /** Chooses a hole table, or none. */
+    void selectTable(const QString &id);
+    /** The row that is lit up with its hole: the one under the pointer, else the chosen one. */
+    const TableHole &lit() const { return m_hover.table.isEmpty() ? m_chosen.table : m_hover; }
     /** Gives a tool the clicks on the paper, which its owner takes back with null. */
     void setTool(SheetTool *tool);
     /** How a dimension is drawn with its label at another place, as the core's view `dimension_at` gives it: for dragging a label. */
@@ -111,8 +123,10 @@ signals:
     void selectedChanged();
     /** The label of a dimension was dragged: its new middle in mm. */
     void labelMoved(const QString &dimension, double x, double y);
-    /** Delete was pressed with this dimension, or this view, chosen; the other one is empty. */
-    void removeWanted(const QString &dimension, const QString &view);
+    /** A hole table was dragged: its new upper left corner in mm. */
+    void tableMoved(const QString &table, double x, double y);
+    /** Delete was pressed with this dimension, this view or this hole table chosen; the others are empty. */
+    void removeWanted(const QString &dimension, const QString &view, const QString &table);
     /** A dimension was double-clicked. */
     void openWanted(const QString &dimension);
 
@@ -136,9 +150,17 @@ private:
         QPointF moved;  ///< By how much it is moved now, in mm.
         bool started = false;
     };
-    /** A view or a dimension, for Tab. */
+    /** A view, a dimension, or a hole table or a row of it: what can be chosen, and where Tab stops. */
     struct Stop {
-        QString view, dimension;
+        QString view{}, dimension{};
+        TableHole table{};
+        bool operator==(const Stop &) const = default;
+    };
+    /** A hole table that is dragged. */
+    struct TableDrag {
+        QString table{};
+        QPointF from{}, moved{}; ///< Where the mouse was pressed, and by how much the table is moved now, in mm.
+        bool started = false;
     };
     /** A label that is dragged. */
     struct LabelDrag {
@@ -147,15 +169,19 @@ private:
         QJsonObject drawn;    ///< As it would be now; empty until it moves.
     };
 
-    void choose(const QString &view, const QString &dimension);
+    void choose(const Stop &stop);
+    void trackPointer();
     void say(const QString &words);
     QList<Stop> stops() const;
-    void goTo(const Stop &stop);
     QJsonObject viewOf(const QString &kind) const;
     QJsonObject dimensionOf(const QString &id) const;
+    QJsonObject tableOf(const QString &id) const;
     QString dimensionAt(const QPointF &paper) const;
+    TableHole tableUnder(const QPointF &paper) const;
+    TableHole holeUnder(const QPointF &paper) const;
     QPointF shiftOf(const QJsonObject &view) const;
     void drawDimensions(QPainter &painter) const;
+    void drawTables(QPainter &painter) const;
     QJsonObject cellAt(const QPointF &paper) const;
     QPointF moved(const QString &kind, const QPointF &by, bool free) const;
     void editCell(const QJsonObject &cell);
@@ -165,9 +191,10 @@ private:
 
     QJsonObject m_sheet;
     QHash<QString, ViewLines> m_kept; ///< The lines of each view, by kind, as they were last drawn.
-    QString m_selected;
-    QString m_dimension; ///< The chosen one.
+    Stop m_chosen;
+    TableHole m_hover; ///< The row, or the hole, under the pointer.
     Drag m_drag;
+    TableDrag m_tableDrag;
     LabelDrag m_label;
     SheetTool *m_tool = nullptr;
     std::function<QJsonObject(const QJsonObject &, const QPointF &)> m_preview;
