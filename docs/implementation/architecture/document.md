@@ -80,6 +80,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `repair` | `feature` (a sketch) | What the sketch [is missing](naming.md), in words, with the candidates for each reference |
 | `named_features` | `sketch`, and `part` or `body` | The parts of the project, the one listed, and its [named features](projected-edges.md#by-name-project-from-part) with whether the sketch has them; or `problem` |
 | `feature_edges` | `feature` | The edges that feature made, per body, by their numbers from 1, to light them up |
+| `sketch_faces` | `sketch`; optional `before` (a step) | The faces of the shown model that are left of the face the sketch lies on, per body, by their numbers from 1, [to tint them](sketches.md#the-model-behind-an-open-sketch); with `before`, in the model as it was before that step |
 | `face_name` | `body`, `face` (its number in the mesh, from 1) | The name of the clicked face as `add_extrude` and `add_push_pull` take it, and whether it is `flat`; or a `problem` |
 | `matching_regions` | `sketch`, `region` | The names of the other regions of the sketch that have the shape of that one, largest first (R-FEAT-004 C1) |
 | `history` | `{}` | The steps of each part in their order, where the rollback bar stands, and what each step needs ([The history of a part](history.md)) |

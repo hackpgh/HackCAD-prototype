@@ -287,8 +287,8 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | `SketchEdits` | Changing shapes, and above it [the card of a clash](sketch-rules.md#when-a-rule-clashes) | The left button while one of its tools is on or T is held; T, and the keys of a typed size. While the card is open, it takes every press that is not for the camera |
 | `SketchTools` | Drawing shapes, and the [Dimension tool](dimensions.md) | The left button while such a tool is on, with Dimension the right one too; the keys of a typed size |
 | `SketchMarks` | [Marks of rules](sketch-rules.md#marks), the [labels of sizes](dimensions.md), the [arrows](sketch-rules.md#arrows), which take nothing, and the picker of rules | The left button on a mark, the right button on a shape, Space, Tab, F2, Alt with an arrow, the menu key and Delete, while no tool is on |
-| `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; Delete for points of splines |
-| `Sketch` | `SketchMode`: the open sketch | Nothing; it draws the shapes and the grid |
+| `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; a box drawn on an empty place; Delete for points of splines |
+| `Sketch` | `SketchMode`: the open sketch | Nothing; it draws the shapes, the grid and the tint of the face, and [covers the model](sketches.md#the-model-behind-an-open-sketch) |
 | `SketchPlacement` | [Where a sketch lies](sketches.md#choosing-a-place) | A click that says where a sketch lies, while one is asked for; it lights the face or plane under the pointer below the shapes |
 | `BottomView` | [The view from below](#the-view-from-below) | Nothing; a sketch is drawn over its ghosts |
 | `SketchInPlace` | [A selected sketch](#a-selected-sketch), while no sketch is open | A click or a double-click on the drawing of a selected sketch |
@@ -305,6 +305,7 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | Another button meanwhile | The view |
 | Movement without such a press | Each layer from the top, which may keep it; otherwise the view moves the camera, or tells `hover()` to every layer shown |
 | A click that came through, as with Alt | `click()` of each layer shown from the top, then the model |
+| A box that was drawn over the view | `box()` of each layer shown from the top, until one takes it; then the model, unless a layer covers it |
 | Key down, key up, and whether a key is a shortcut | Each layer from the top, until one takes it |
 | The keys go elsewhere (`FocusOut`, `WindowDeactivate`) | All layers |
 | Wheel, two fingers, pinch, tooltip | Always the view |
@@ -312,6 +313,7 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 - **Taken** means that `press()`, `move()`, `release()`, `key()` or `click()` returned true. Nobody below hears of it then, and the view does nothing.
 - **Pan, Orbit, the corner and Alt.** A layer does not take a press while `modes().isOn()`, on `isOnCorner()`, or with Alt. The exception is Alt on an end of a line or arc, which is for drawing on.
 - **Drawing** goes from the bottom to the top. The box for selecting and the corner lie above all layers.
+- **`coversModel()`.** While one layer returns true, the view finds nothing of the model under the pointer: nothing lights up, and a click or a box selects nothing there. A layer that needs the model all the same asks `Scene::pick()` itself.
 - **`setShown(false)`** stops drawing, `hover()` and `click()`. Presses and keys still arrive, so that T is heard; a layer refuses them itself.
 - **Going away.** A deleted layer is off the view at once, also in the middle of an event. The rest of its press is then for the view. A view that is deleted first lets go of its layers.
 - **Who may keep a reference to the view.** Only what is given to `Viewport::keep()`, or is a member of what is given there. The view deletes it before anything of its own. For the sketch that is [`SketchHelpers`](sketches.md#who-deletes-what).

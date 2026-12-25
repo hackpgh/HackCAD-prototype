@@ -5,7 +5,7 @@ title: Sketches on planes and faces
 # Sketches on planes and faces
 
 How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
-R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051, R-SKT-054, R-SKT-055 and R-SKT-056, and builds DLG-SKETCH-01, DLG-SKETCH-06 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
+R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051, R-SKT-054, R-SKT-055, R-SKT-056 and R-SKT-057, and builds DLG-SKETCH-01, DLG-SKETCH-06 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a sketch
 
@@ -41,6 +41,8 @@ flowchart TD
 | `src/shell/sketch_rulers.h` | `SketchRulers`: [the rulers](#the-rulers) along two edges of the view |
 | `src/shell/sketch_origin.h` | `SketchOrigin`: [the ways to set the origin](#the-origin), with DLG-SKETCH-06 |
 | `src/shell/sketch_origin_mark.h` | `SketchOriginMark`: the mark, its letter and the cross that stays at the plane's 0,0 |
+| `src/shell/sketch_face_tint.h` | `SketchFaceTint`: [the tint of the face](#the-model-behind-an-open-sketch) that the open sketch lies on |
+| `src/core/attach/sketch_faces.h` | `faces_of_sketch()` and the view `sketch_faces`: which faces of the shown model those are |
 | `src/shell/sketch_bar.h` | The toolbar of the sketch with Finish sketch, and the banner of a lost face |
 | `src/shell/sketch_offer.h` | The pop-over with the offers |
 
@@ -164,6 +166,30 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
   has neither, also under the pointer.
 
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
+
+### The model behind an open sketch
+
+While a sketch is open the model is a background (R-SKT-057, SCR-SKETCH-01.I23). `SketchMode::coversModel()` is true for an open sketch, except while a place is picked.
+Then `Viewport::hoverAt()` looks for nothing in the model, so nothing lights up and a click finds nothing to select, and a box goes to `SketchPicks::box()` and never to the bodies.
+Before, only a tool of the sketch cleared what was lit, and with no tool on a click went through to the model and selected the face behind the sketch.
+
+- **A box** selects shapes of the sketch: drawn to the right those that lie in it as a whole, drawn to the left also those that it crosses. With none in it the selection is emptied. While a tool is on it selects nothing.
+- **Tools that take from the model** (Project, From part, Pick a new source) and Measure look into the model themselves with `Scene::pick()` and light what they would take in their own `draw()`, which runs after that of `SketchMode`. Nothing has to be switched back when they end.
+
+**The tint.** `SketchFaceTint`, a member of `SketchHelpers`, fills the face that the sketch lies on in `ViewColours::plane` at 12 %, with a border of 1 px in `planeEdge` (SCR-SKETCH-01.E20).
+`SketchMode::draw()` adds it first, so everything of the sketch lies over it.
+
+```mermaid
+flowchart LR
+  change["The bodies, the sketch or the shown step changed"] --> ask["The next picture asks sketch_faces"]
+  ask -->|"the core is busy"| keep["The last tint stays; the picture after asks again"]
+  ask -->|"numbers of faces per body"| make["Drawing::face() copies them<br/><small>from the meshes in the view, cut as the section view</small>"]
+  make --> layer["One layer under the sketch"]
+```
+
+`faces_of_sketch()` finds the face as it was before the sketch, as [the place](#when-the-face-moves-or-disappears) is found, and then every flat face of the shown model that is left of it: a later step may have divided it, also between bodies.
+With `before` it answers for the model as it was before a step, which `FinalResult::showStep()` passes on when the view shows At this step. The answer is empty on a plane, on a tangent plane and for a lost face; while the bodies are hidden nothing is drawn.
+The lines of the grid in high contrast are #707070, because the tinted face has nearly the grey they had before (#4a4a4a).
 
 ### The axes
 
@@ -298,6 +324,8 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | `viewport_sketch_axes_test` | R-SKT-054 TC-1 to TC-3: the axes on the three planes and a face, their colour, width, order and ends, at 100 and 200 %, bodies shown and hidden, Project and From part, no planes; `axesOf()` alone; turned, near and far views; the picture in every theme. Again at 200 % of the screen as `shell.viewport_sketch_axes_test_at_200_percent`. Needs a graphics device, no display |
 | `sketch_origin.*` in `tests/core/sketch_origin_test.cpp` | R-SKT-056 TC-1, TC-3 and TC-4: the default on three planes and a face, set and reset, shapes and rules unchanged, distances and locks from it, rebuild, saving, undo |
 | `viewport_sketch_origin_test`, partly also at 200 % | R-SKT-056 TC-2, TC-3 and TC-5: the menu, the dialog with refusals, formulas and a new name, the mark, what counts from it and what does not, a dimension to it, wide letters |
+| `sketch_faces.*` in `tests/core/attach_test.cpp` | R-SKT-057 C6 and C7: which faces the view names, also divided ones, before a step, on planes and when lost |
+| `viewport_sketch_cover_test` | R-SKT-057 TC-1 to TC-3: hover, clicks, boxes and Delete beside the sketch, Project and Pick a new source, the tint and the colours over it in three looks. Needs a graphics device, no display |
 | `viewport_sketch_test` | Picking, the pop-over, the banner, a tilted view, held tools, the lists, undo, all in the window. Needs a graphics device, no display |
 | `closing_test` | The view, the sketch mode and the window deleted in either order, in the middle of something; no helper left over, with a key and a mouse event to each; a call that still waits in the queue. Best run with the address sanitizer |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 empty, with shapes and with a lost face, DLG-SKETCH-01 flat and curved, at every [scale](window.md#interface-scale) and in every theme |
