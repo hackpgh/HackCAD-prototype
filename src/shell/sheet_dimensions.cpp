@@ -58,6 +58,8 @@ QRectF paperRect(const QJsonValue &value) {
 void setPaperFont(QPainter &painter, double height, double perMm) {
     auto font = painter.font();
     font.setPixelSize(std::max(8, static_cast<int>(std::lround(height * perMm))));
+    for (const char *change : {"calt", "clig", "liga"}) // a sign for two letters, or another colon between figures, has no name in a PDF
+        font.setFeature(QFont::Tag::fromString(QLatin1StringView(change)).value(), 0);
     painter.setFont(font);
 }
 

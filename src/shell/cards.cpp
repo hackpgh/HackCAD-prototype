@@ -57,6 +57,12 @@ QColor separatorColour(const QPalette &palette) {
     return QColor::fromRgbF(mixed(text.redF(), below.redF()), mixed(text.greenF(), below.greenF()), mixed(text.blueF(), below.blueF()));
 }
 
+void colourWords(QLabel &label, const QColor &colour) {
+    auto colours = label.palette();
+    colours.setColor(QPalette::WindowText, colour);
+    label.setPalette(colours);
+}
+
 QLabel *quietLabel(const QString &text, bool smaller) {
     auto *label = new QLabel(text);
     label->setTextFormat(Qt::PlainText);

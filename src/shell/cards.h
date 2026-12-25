@@ -78,6 +78,9 @@ void makeQuiet(QLabel &label, bool smaller);
 /** Makes the text of a label bold, larger than usual by some points. */
 void makeBold(QLabel &label, int larger);
 
+/** The colour of a label's words. */
+void colourWords(QLabel &label, const QColor &colour);
+
 /** A label in the grey of things that are less important. */
 QLabel *quietLabel(const QString &text, bool smaller = false);
 

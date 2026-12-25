@@ -17,11 +17,17 @@
 
 namespace core::drawing {
 
+/** The dimensions of a sheet as the view `sheet` gives them. */
+struct SheetDimensions {
+    json::Array drawn;
+    json::Array left_out; ///< The IDs of those that an export leaves out until somebody looks at them (R-DRW-004 C4, C8).
+};
+
 /**
  * The dimensions of a sheet on paper with their state (R-DRW-004). With `args.exported` those that are not found are left out
  * (C4). Nothing when it was stopped.
  */
-std::optional<json::Array> dimensions_json(const Evaluated &bodies, const Sheet &sheet, const json::Value &args, const std::function<bool()> &stop);
+std::optional<SheetDimensions> dimensions_json(const Evaluated &bodies, const Sheet &sheet, const json::Value &args, const std::function<bool()> &stop);
 
 /**
  * `sheet_edges`, what can be picked in the flat views of a sheet; `dimension_of`, what picked edges measure; `dimension_at`, how

@@ -12,7 +12,8 @@
 
 class QAction;
 
-/** The tools of a drawing sheet that are built: Section, Detail, Dimension and Import model dims. They work while a sheet is open. */
+/** The tools of a drawing sheet that are built: Section, Detail, Dimension and Import model dims, which work while a sheet is
+ *  open, and Export PDF. */
 class DrawingBar : public QWidget {
     Q_OBJECT
 public:
@@ -34,9 +35,12 @@ signals:
     void toolWanted(Tool tool);
     /** Import model dims was chosen. */
     void importWanted();
+    /** Export PDF was chosen. */
+    void exportWanted();
 
 private:
-    QList<QAction *> actions() const { return {m_section, m_detail, m_dimension, m_import}; }
+    /** Those that need a sheet; Export PDF is found with ExportMode. */
+    QList<QAction *> sheetTools() const { return {m_section, m_detail, m_dimension, m_import}; }
 
-    QAction *m_section, *m_detail, *m_dimension, *m_import;
+    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_export;
 };

@@ -98,6 +98,9 @@ TEST(sheet_dimension, values_follow_and_a_lost_hole_is_kept_in_amber) {
     const auto exported = work.dimensions(R"(,"exported":true)");
     ASSERT_EQ(exported.size(), 1U);
     EXPECT_EQ(text(exported[0], "text"), "75");
+    const auto left_out = array(drawings::read(work.model(), "sheet", R"({"sheet":"sheet-1","exported":true})"), "leftOut");
+    ASSERT_EQ(left_out.size(), 1U);
+    EXPECT_EQ(*left_out[0].as<std::string>(), "dimension-2");
 
     work.good(make("suppress_steps", R"({"features":["hole-1"],"suppressed":false})"));
     all = work.dimensions();

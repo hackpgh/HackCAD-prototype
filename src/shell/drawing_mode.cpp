@@ -3,6 +3,7 @@
 #include "dimension_tool.h"
 #include "drawing_bar.h"
 #include "drawing_page.h"
+#include "export_mode.h"
 #include "interface_scale.h"
 #include "new_sheet_dialog.h"
 #include "project.h"
@@ -53,6 +54,11 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
         m_problem.clear();
         stopTools();
         m_import->start();
+    });
+    connect(m_bar, &DrawingBar::exportWanted, this, [this] {
+        stopTools();
+        if (auto *exporting = m_host.modes.find<ExportMode>())
+            exporting->openPdf();
     });
     connect(&m_page->paper(), &SheetPaper::removeWanted, this, &DrawingMode::remove);
     connect(&m_page->paper(), &SheetPaper::openWanted, this, &DrawingMode::openSource);
@@ -351,9 +357,23 @@ QStringList DrawingMode::chosenParts() const {
     return chosen;
 }
 
+void DrawingMode::showDimension(const QString &sheet, const QString &dimension) {
+    if (!m_page)
+        return;
+    m_workspaces.go(WorkspaceSwitch::Drawing);
+    m_page->openSheet(sheet);
+    const auto choose = [this, dimension] { m_page->paper().selectDimension(dimension); };
+    if (m_page->isReading() || m_page->paper().sheet()[u"id"].toString() != sheet)
+        connect(m_page, &DrawingPage::sheetRead, this, choose, Qt::SingleShotConnection);
+    else
+        choose();
+}
+
 void DrawingMode::newSheet() {
     if (!m_page)
         return;
+    if (!isOpen())
+        m_workspaces.go(WorkspaceSwitch::Drawing); // where the sheet will be, also when a PDF was wanted in Model
     auto *dialog = new NewSheetDialog(m_project, chosenParts(), m_page->window());
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {

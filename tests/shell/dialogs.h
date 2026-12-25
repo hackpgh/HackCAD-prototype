@@ -12,6 +12,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTimer>
+#include <QWidget>
 #include <QtTest>
 
 #include <functional>
@@ -60,6 +61,14 @@ bool dialogCame(const std::function<void()> &open, const std::type_identity_t<st
     open();
     QCoreApplication::processEvents();
     return came;
+}
+
+// A part of a dialog that a test cannot do without, by its name.
+template <typename Widget = QWidget> Widget &in(const QWidget &dialog, const QString &name) {
+    auto *found = dialog.findChild<Widget *>(name);
+    if (!found)
+        qFatal("There is no %s", qPrintable(name));
+    return *found;
 }
 
 // Presses a button of the open dialog, which must be in front of everything else.

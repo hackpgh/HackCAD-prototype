@@ -162,7 +162,9 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/library_parts.cpp src/shell/library_parts.h src/shell/library_details.cpp src/shell/library_details.h src/shell/library_space.cpp src/shell/library_space.h src/shell/flow_layout.cpp src/shell/flow_layout.h src/shell/library_review.cpp src/shell/library_review.h src/shell/library_suggestions.cpp src/shell/library_suggestions.h src/shell/publish_dialog.cpp src/shell/publish_dialog.h
         src/shell/apart_reader.cpp src/shell/apart_reader.h src/shell/dimension_tool.cpp src/shell/dimension_tool.h src/shell/drawing_bar.cpp src/shell/drawing_bar.h
         src/shell/section_tool.cpp src/shell/section_tool.h src/shell/sheet_cuts.cpp src/shell/sheet_cuts.h
-        src/shell/sheet_dimensions.cpp src/shell/sheet_dimensions.h src/shell/sheet_edges.cpp src/shell/sheet_edges.h src/shell/sheet_import.cpp src/shell/sheet_import.h
+        src/shell/sheet_dimensions.cpp src/shell/sheet_dimensions.h src/shell/sheet_drawing.cpp src/shell/sheet_drawing.h
+        src/shell/sheet_edges.cpp src/shell/sheet_edges.h src/shell/sheet_import.cpp src/shell/sheet_import.h
+        src/shell/sheet_pdf.cpp src/shell/sheet_pdf.h src/shell/pdf_dialog.cpp src/shell/pdf_dialog.h
         src/shell/drawing_mode.cpp src/shell/drawing_mode.h src/shell/drawing_page.cpp src/shell/drawing_page.h
         src/shell/new_sheet_dialog.cpp src/shell/new_sheet_dialog.h src/shell/sheet_paper.cpp src/shell/sheet_paper.h
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h

@@ -335,11 +335,13 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
                          {"scaleText", text(scale_text(sheet->scale))},
                          {"titleBlock", title_json(model, *sheet, paper)},
                          {"views", {std::move(views)}},
-                         {"dimensions", {std::move(*dimensions)}},
+                         {"dimensions", {std::move(dimensions->drawn)}},
                          {"scales", {std::move(scales)}},
                          {"nextLetter", text(next_letter(*sheet))},
                          {"styles", styles_json()}};
-    if (!sheet->depth_hint_off && !flag_in(args, "exported").value_or(false)) // R-DRW-007
+    if (flag_in(args, "exported").value_or(false))
+        result.emplace("leftOut", json::Value{std::move(dimensions->left_out)}); // for "1 dimension needs a look" (DLG-EXPORT-03 S2)
+    else if (!sheet->depth_hint_off) // R-DRW-007
         if (const auto depth = hidden_depth(*bodies, *sheet, stop)) {
             json::Object line{{"view", text(depth->view)}, {"from", point_json(depth->from)}, {"to", point_json(depth->to)}};
             if (depth->on)

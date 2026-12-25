@@ -58,10 +58,11 @@ public:
 signals:
     /** Something else is chosen. */
     void changed();
-    /** DXF or SVG was clicked: `dxf` or `svg`. */
-    void cuttingWanted(const QString &format);
+    /** A format with options of its own was clicked: `dxf`, `svg` or `pdf`. */
+    void ownOptionsWanted(const QString &format);
 
 private:
+    ChoiceButton *addOther(QHBoxLayout &row, const QString &text, const QString &format, bool can, const QString &tip);
     ChoiceButton *addChoice(QHBoxLayout &row, const QString &text, const QString &name);
     void addFormats(QHBoxLayout &row, const QString &last);
     void addQualities(QHBoxLayout &row, const QString &last);

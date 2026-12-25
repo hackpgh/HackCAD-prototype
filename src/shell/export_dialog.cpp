@@ -219,8 +219,8 @@ QWidget *ExportDialog::makeForm() {
     const auto last = m_settings.lastExport(m_project.path());
     m_wanted = new ExportChoices(*form, m_project, last, this);
     connect(m_wanted, &ExportChoices::changed, this, &ExportDialog::choicesChanged);
-    connect(m_wanted, &ExportChoices::cuttingWanted, this, [this](const QString &format) {
-        m_cuttingFormat = format;
+    connect(m_wanted, &ExportChoices::ownOptionsWanted, this, [this](const QString &format) {
+        m_otherFormat = format;
         reject();
     });
 

@@ -61,7 +61,6 @@
     },
     "E2": {
       "except": {
-        "PDF": "not built yet: a drawing sheet comes with its own issue",
         "AP242": "with STEP; export_dialog_test checks it",
         "AP214": "the same"
       }
@@ -103,6 +102,12 @@
     "E6": {},
     "E7": {},
     "E8": {}
+  },
+  "DLG-EXPORT-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {}
   },
   "DLG-EXPORT-04": {
     "E1": {
@@ -1126,8 +1131,7 @@
         "Tolerance": "not built yet",
         "Finish symbol": "not built yet",
         "Note": "not built yet",
-        "Cut list": "not built yet",
-        "Export": "not built yet"
+        "Cut list": "not built yet"
       }
     },
     "E7": {}

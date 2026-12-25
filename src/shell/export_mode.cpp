@@ -1,6 +1,8 @@
 #include "export_mode.h"
 
 #include "batch_export_dialog.h"
+#include "drawing_mode.h"
+#include "drawing_page.h"
 #include "interface_scale.h"
 #include "model_tree.h"
 #include "project.h"
@@ -10,6 +12,7 @@
 #include "tool_register.h"
 #include "viewport.h"
 #include "warning_sign.h"
+#include "workspace_tabs.h"
 
 #include "drawing.h"
 #include "renderer.h"
@@ -34,7 +37,7 @@
 namespace {
 
 const QString SPLIT = QStringLiteral("split");
-const QString EXPORT_ENTRY = QStringLiteral("export"), BATCH_ENTRY = QStringLiteral("batchExport");
+const QString EXPORT_ENTRY = QStringLiteral("export"), BATCH_ENTRY = QStringLiteral("batchExport"), PDF_ENTRY = QStringLiteral("exportPdf");
 constexpr double EDGE_WIDTH = 4;
 /** The view shows so much more than the open edges, for one to see which part of the body it is, and never less than so many mm. */
 constexpr double AROUND = 3, LEAST_AROUND = 10;
@@ -56,14 +59,19 @@ std::shared_ptr<const render::Image> signPicture(double ratio) {
 
 ExportMode::ExportMode(const ModeHost &host)
     : m_project(host.project), m_settings(host.settings), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
-      m_showModel(host.showModel), m_action(new QAction(tr("&Export…"), this)),
+      m_modes(host.modes), m_workspaces(host.workspaces), m_showModel(host.showModel), m_action(new QAction(tr("&Export…"), this)),
       m_batch(new QAction(tr("&Batch export…"), this)) {
     setParent(&host.owner);
     m_action->setObjectName(QStringLiteral("fileExport"));
     m_action->setShortcut(Qt::CTRL | Qt::Key_E); // Qt turns Ctrl into Cmd on macOS
     m_action->setMenuRole(QAction::NoRole);
     m_action->setEnabled(!m_project.isClosed());
-    connect(m_action, &QAction::triggered, this, [this] { open(); });
+    connect(m_action, &QAction::triggered, this, [this] {
+        if (m_workspaces.workspace() == WorkspaceSwitch::Drawing)
+            openPdf();
+        else
+            open();
+    });
     m_batch->setObjectName(QStringLiteral("fileBatchExport"));
     m_batch->setMenuRole(QAction::NoRole);
     m_batch->setEnabled(!m_project.isClosed());
@@ -107,6 +115,14 @@ QList<SearchEntry> ExportMode::searchEntries() const {
                         .key = {},
                         .place = tr("File"),
                         .picture = {},
+                        .reason = {}},
+            SearchEntry{.id = PDF_ENTRY,
+                        .name = tr("Export PDF"),
+                        .line = tr("Save the drawing sheets as a PDF, to print at their scale"),
+                        .otherNames = {tr("PDF"), tr("Print a drawing"), tr("Save as PDF")},
+                        .key = {},
+                        .place = tr("Drawing"),
+                        .picture = {},
                         .reason = {}}};
 }
 
@@ -115,7 +131,9 @@ bool ExportMode::useEntry(const QString &id) {
         openBatch();
     else if (id == EXPORT_ENTRY)
         open();
-    return id == BATCH_ENTRY || id == EXPORT_ENTRY;
+    else if (id == PDF_ENTRY)
+        openPdf();
+    return id == BATCH_ENTRY || id == EXPORT_ENTRY || id == PDF_ENTRY;
 }
 
 QList<ModeMenuItem> ExportMode::menuItems() const { return {{QStringLiteral("fileMenu"), m_action}, {QStringLiteral("fileMenu"), m_batch}}; }
@@ -156,14 +174,29 @@ void ExportMode::open(const QString &format, const QStringList &bodies) {
     if (!format.isEmpty())
         dialog.chooseFormat(format);
     dialog.exec();
-    if (face && !dialog.cuttingFormat().isEmpty())
+    if (dialog.otherFormat() == QStringLiteral("pdf"))
+        openPdf();
+    else if (face && !dialog.otherFormat().isEmpty())
         openCutting(QJsonDocument(QJsonObject{{QStringLiteral("body"), QString::fromStdString(face->body)}, {QStringLiteral("face"), double(face->number)}})
                         .toJson(QJsonDocument::Compact),
-                    dialog.cuttingFormat());
+                    dialog.otherFormat());
     else if (dialog.openBody())
         showOpenEdges(*dialog.openBody());
     else if (!dialog.splitBody().isEmpty())
         split(dialog.splitBody());
+}
+
+void ExportMode::openPdf() {
+    if (m_project.isClosed())
+        return;
+    hideOpenEdges();
+    auto *drawing = m_modes.find<DrawingMode>();
+    PdfDialog dialog(m_project, m_settings, drawing && drawing->page() ? drawing->page()->sheet() : QString(), m_pdfWork, m_viewport.window());
+    dialog.exec();
+    if (drawing && dialog.wantsNewSheet())
+        drawing->newSheet();
+    else if (drawing && !dialog.toShow().id.isEmpty())
+        drawing->showDimension(dialog.toShow().sheet, dialog.toShow().id);
 }
 
 void ExportMode::openCutting(const QByteArray &request, const QString &format) {

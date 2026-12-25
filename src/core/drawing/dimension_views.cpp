@@ -142,8 +142,8 @@ json::Value now(const Session &session, const json::Value &args) {
 
 } // namespace
 
-std::optional<json::Array> dimensions_json(const Evaluated &bodies, const Sheet &sheet, const json::Value &args, const Stop &stop) {
-    json::Array list;
+std::optional<SheetDimensions> dimensions_json(const Evaluated &bodies, const Sheet &sheet, const json::Value &args, const Stop &stop) {
+    SheetDimensions list;
     const bool exported = flag_in(args, "exported").value_or(false);
     for (const auto &dimension : sheet.dimensions) {
         if (stop && stop())
@@ -152,8 +152,10 @@ std::optional<json::Array> dimensions_json(const Evaluated &bodies, const Sheet 
         if (!place)
             continue; // the view says that its part is gone
         const auto found = find(bodies, sheet, dimension);
-        if (exported && found.state != State::ok)
+        if (exported && found.state != State::ok) {
+            list.left_out.push_back(text(dimension.id));
             continue;
+        }
         const auto measured = shown(dimension, found);
         auto one = to_json(drawn(measured, dimension.label, place->paper, label_text(measured, display_of(bodies.model))));
         one.emplace("id", text(dimension.id));
@@ -176,7 +178,7 @@ std::optional<json::Array> dimensions_json(const Evaluated &bodies, const Sheet 
         }
         one.emplace("of", json::Value{std::move(of)});
         one.emplace("gone", json::Value{std::move(gone)});
-        list.push_back({std::move(one)});
+        list.drawn.push_back({std::move(one)});
     }
     return list;
 }

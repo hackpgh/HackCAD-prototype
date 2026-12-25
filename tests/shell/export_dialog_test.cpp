@@ -95,12 +95,6 @@ template <typename Widget = QWidget> Widget *find(const QWidget &dialog, const Q
     const auto seen = std::find_if(all.cbegin(), all.cend(), [&](const Widget *one) { return one->isVisibleTo(&dialog); });
     return seen != all.cend() ? *seen : all.value(0);
 }
-template <typename Widget = QWidget> Widget &in(const QWidget &dialog, const QString &name) {
-    auto *found = find<Widget>(dialog, name);
-    if (!found)
-        qFatal("There is no %s", qPrintable(name));
-    return *found;
-}
 QAbstractButton &button(const QWidget &dialog, const QString &name) { return in<QAbstractButton>(dialog, name); }
 QString textOf(const QWidget &dialog, const QString &label) {
     const auto *found = find<QLabel>(dialog, label);

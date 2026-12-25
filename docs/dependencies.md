@@ -111,6 +111,8 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   the rest of the app. Since issue 11 also Qt Network, for the one request the app makes on its own behalf: a tester's
   problem report to GitHub (R-APP-013). HTTPS with certificate checks on three systems is genuinely hard to get right;
   Qt Network hands it to each system's own TLS, so no TLS code of ours and none of a further library.
+  Since issue 70 also the PDF writer in Qt Gui, for drawing sheets (R-XCH-009): it embeds the fonts, which is the hard part of a
+  PDF, and needs no further library.
 - **Stability:** Developed by The Qt Company and the Qt Project, with a new minor version about every six
   months. 6.12 is a long-term version, released on 30 September 2026
   ([announcement](https://www.qt.io/blog/qt-6.12-released)); 6.12.1 followed on 23 November

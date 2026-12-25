@@ -1,38 +1,33 @@
 #include "sheet_paper.h"
 
 #include "interface_scale.h"
-#include "sheet_cuts.h"
 #include "sheet_dimensions.h"
+#include "sheet_drawing.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
 #include <QAction>
 #include <QApplication>
 #include <QFocusEvent>
-#include <QFont>
 #include <QJsonValue>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPen>
-#include <QPolygonF>
 #include <QResizeEvent>
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 #include <utility>
 
 using Qt::StringLiterals::operator""_s;
 
 namespace {
 
-const QColor INK(0x1a, 0x1a, 0x1a), GONE(0x9a, 0x9a, 0x9a), AMBER(0xb2, 0x6a, 0x00), CHOSEN(0x1e, 0x6f, 0xd9), PAPER(Qt::white);
-constexpr double PICK = 3;    ///< How far beside the box of a view a click still takes it, in mm.
-constexpr double LABEL = 2.2; ///< The height of the words of a title cell's label, in mm.
-constexpr double TEXT = 3.5;  ///< That of its text.
+using sheet_colours::AMBER, sheet_colours::GONE, sheet_colours::INK;
+const QColor CHOSEN(0x1e, 0x6f, 0xd9), PAPER(Qt::white);
+constexpr double PICK = 3; ///< How far beside the box of a view a click still takes it, in mm.
 
 double half(double value) { return std::round(value * 2) / 2; }
 
@@ -56,9 +51,8 @@ void SheetPaper::setSheet(const QJsonObject &sheet) {
     m_sheet = sheet;
     for (const auto &value : sheet[u"views"].toArray()) {
         const auto view = value.toObject();
-        const auto lines = view[u"lines"].toArray();
-        if (!lines.isEmpty() || view[u"state"].toString() == u"ok"_s)
-            m_kept[view[u"kind"].toString()] = {lines, view[u"centres"].toArray(), view[u"cuts"].toArray(), view[u"cuttings"].toArray()};
+        if (const auto drawn = viewLines(view); !drawn.lines.isEmpty() || view[u"state"].toString() == u"ok"_s)
+            m_kept[view[u"kind"].toString()] = drawn;
     }
     if ((!m_selected.isEmpty() && !kinds().contains(m_selected)) || (!m_dimension.isEmpty() && dimensionOf(m_dimension).isEmpty()))
         choose({}, {});
@@ -102,12 +96,7 @@ QJsonObject SheetPaper::viewOf(const QString &kind) const {
     return {};
 }
 
-QRectF SheetPaper::boxOf(const QString &kind) const {
-    const auto view = viewOf(kind);
-    if (view.contains(u"box"))
-        return paperRect(view[u"box"]);
-    return {view[u"x"].toDouble() - 10, view[u"y"].toDouble() - 10, 20, 20};
-}
+QRectF SheetPaper::boxOf(const QString &kind) const { return viewBox(viewOf(kind)); }
 
 int SheetPaper::linesOf(const QString &kind) const { return static_cast<int>(m_kept.value(kind).lines.size()); }
 
@@ -365,8 +354,7 @@ void SheetPaper::resizeEvent(QResizeEvent *event) {
 }
 
 void SheetPaper::editCell(const QJsonObject &cell) {
-    const auto rect = paperRect(cell[u"rect"]);
-    const QRectF place(screenAt(rect.topLeft() + QPointF(0, rect.height())), screenAt(rect.topLeft() + QPointF(rect.width(), 0)));
+    const auto place = rectOnScreen(paperRect(cell[u"rect"]), [this](const QPointF &point) { return screenAt(point); });
     m_cell = cell[u"cell"].toString();
     m_edit = new QLineEdit(this);
     m_edit->setObjectName(u"titleCellEdit"_s);
@@ -406,15 +394,11 @@ void SheetPaper::paintEvent(QPaintEvent *) {
     painter.setRenderHint(QPainter::Antialiasing);
     if (m_sheet.isEmpty())
         return;
-    const auto paper = m_sheet[u"paper"].toObject();
-    const QRectF sheet(screenAt({0, paper[u"height"].toDouble()}), screenAt({paper[u"width"].toDouble(), 0}));
+    const auto at = [this](const QPointF &paper) { return screenAt(paper); };
+    const auto sheet = rectOnScreen(QRectF(QPointF(), paperSize(m_sheet)), at);
     painter.fillRect(sheet.translated(2, 2), QColor(0, 0, 0, 40));
     painter.fillRect(sheet, PAPER); // white also in dark mode (SCR-DRAW-01 E1)
-    const double k = factor();
-    const auto border = paperRect(m_sheet[u"border"]);
-    painter.setPen(QPen(INK, std::max(1.0, 0.7 * k)));
-    painter.drawRect(QRectF(screenAt(border.topLeft() + QPointF(0, border.height())), screenAt(border.topLeft() + QPointF(border.width(), 0))));
-    drawTitle(painter);
+    drawSheetFrame(painter, m_sheet, at, factor());
     for (const auto &view : m_sheet[u"views"].toArray())
         drawView(painter, view.toObject());
     drawDimensions(painter); // over the lines of every view
@@ -422,21 +406,6 @@ void SheetPaper::paintEvent(QPaintEvent *) {
         m_tool->paint(painter, *this);
     if (m_updating)
         drawSpinner(painter);
-}
-
-/** The pen of a style of the sheet at the size the paper is shown, with its dashes in mm. */
-static QPen penOf(const QJsonObject &styles, const QString &style, double k, const QColor &colour) {
-    const auto look = styles[style].toObject();
-    const double width = std::max(0.6, look[u"width"].toDouble(0.5) * k);
-    QPen pen(colour, width, Qt::SolidLine, Qt::FlatCap, Qt::RoundJoin);
-    if (look.contains(u"dash")) {
-        const double dash = look[u"dash"].toDouble() * k / width, gap = look[u"gap"].toDouble() * k / width;
-        QList<qreal> pattern{dash, gap};
-        if (look.contains(u"dot"))
-            pattern << look[u"dot"].toDouble() * k / width << gap;
-        pen.setDashPattern(pattern);
-    }
-    return pen;
 }
 
 /** By how much a view is drawn beside its place while it, or the view it is in line with, is dragged; in mm. */
@@ -465,8 +434,7 @@ void SheetPaper::drawDimensions(QPainter &painter) const {
                       !found);
         if (id != m_dimension)
             continue;
-        const auto rect = paperRect(drawn[u"rect"]).translated(shift);
-        const QRectF label(screenAt(rect.topLeft() + QPointF(0, rect.height())), screenAt(rect.topLeft() + QPointF(rect.width(), 0)));
+        const auto label = rectOnScreen(paperRect(drawn[u"rect"]).translated(shift), [this](const QPointF &paper) { return screenAt(paper); });
         painter.setPen(QPen(CHOSEN, std::max(1.0, scaled(1.5)), Qt::DashLine));
         painter.setBrush(Qt::NoBrush);
         painter.drawRect(label.adjusted(-scaled(3.0), -scaled(2.0), scaled(3.0), scaled(2.0)));
@@ -475,108 +443,14 @@ void SheetPaper::drawDimensions(QPainter &painter) const {
 
 void SheetPaper::drawView(QPainter &painter, const QJsonObject &view) const {
     const auto kind = view[u"kind"].toString();
+    const auto at = [this, shift = shiftOf(view)](const QPointF &paper) { return screenAt(paper + shift); };
     const double k = factor();
-    const auto shift = shiftOf(view);
-    const auto at = [&](double x, double y) { return screenAt(QPointF(x, y) + shift); };
-    const auto state = view[u"state"].toString();
-    const auto colour = state == u"deleted"_s ? GONE : INK;
-    const auto styles = m_sheet[u"styles"].toObject();
-    const auto kept = m_kept.value(kind);
-    const auto toScreen = [&](const QPointF &point) { return at(point.x(), point.y()); };
-    drawHatching(painter, kept.cuts, toScreen, penOf(styles, u"hatch"_s, k, colour)); // under the lines
-    for (const auto &value : kept.lines) {
-        const auto line = value.toObject();
-        const auto n = numbersIn(line[u"numbers"]);
-        painter.setPen(penOf(styles, line[u"style"].toString(), k, colour));
-        const auto form = line[u"form"].toString();
-        if (form == u"line"_s && n.size() >= 4) {
-            painter.drawLine(at(n[0], n[1]), at(n[2], n[3]));
-        } else if (form == u"circle"_s && n.size() >= 3) {
-            painter.drawEllipse(at(n[0], n[1]), n[2] * k, n[2] * k);
-        } else if (form == u"arc"_s && n.size() >= 5) {
-            const auto middle = at(n[0], n[1]);
-            const double r = n[2] * k;
-            double sweep = n[4] - n[3];
-            while (sweep <= 0)
-                sweep += 2 * std::numbers::pi;
-            QPainterPath path;
-            const QRectF round(middle.x() - r, middle.y() - r, 2 * r, 2 * r);
-            path.arcMoveTo(round, n[3] * 180 / std::numbers::pi);
-            path.arcTo(round, n[3] * 180 / std::numbers::pi, sweep * 180 / std::numbers::pi);
-            painter.drawPath(path);
-        } else if (form == u"ellipse"_s && n.size() >= 5) {
-            const double c = std::hypot(n[2] - n[0], n[3] - n[1]), b = n[4], a = std::hypot(b, c);
-            painter.save();
-            painter.translate(at(n[0], n[1]));
-            painter.rotate(-std::atan2(n[3] - n[1], n[2] - n[0]) * 180 / std::numbers::pi);
-            painter.drawEllipse(QPointF(), a * k, b * k);
-            painter.restore();
-        } else if (n.size() >= 4) { // a curve through points
-            QPolygonF points;
-            for (qsizetype i = 0; i + 1 < n.size(); i += 2)
-                points << at(n[i], n[i + 1]);
-            painter.drawPolyline(points);
-        }
-    }
-    painter.setPen(penOf(styles, u"centre"_s, k, colour));
-    for (const auto &value : kept.centres) {
-        const auto n = numbersIn(value.toObject()[u"numbers"]);
-        if (value.toObject()[u"form"].toString() == u"mark"_s && n.size() >= 3) {
-            painter.drawLine(at(n[0] - n[2], n[1]), at(n[0] + n[2], n[1]));
-            painter.drawLine(at(n[0], n[1] - n[2]), at(n[0], n[1] + n[2]));
-        } else if (n.size() >= 4) {
-            painter.drawLine(at(n[0], n[1]), at(n[2], n[3]));
-        }
-    }
-    for (const auto &cutting : kept.cuttings)
-        drawCutting(painter, cutting.toObject(), toScreen, k, penOf(styles, u"cutting"_s, k, colour));
-    const auto box = boxOf(kind).translated(shift);
-    const QRectF onScreen(screenAt(box.topLeft() + QPointF(0, box.height())), screenAt(box.topLeft() + QPointF(box.width(), 0)));
-    setPaperFont(painter, TEXT, k);
-    QStringList under;
-    if (kind.startsWith(u"section-"))
-        under << viewName(kind);
-    if (kind.startsWith(u"detail-")) {
-        painter.setPen(penOf(styles, u"hatch"_s, k, colour)); // thin: where it was cut out of its view
-        painter.drawEllipse(onScreen);
-        under << view[u"title"].toString(); // with its scale
-    }
-    else if (view.contains(u"scaleText"))
-        under << tr("Scale %1").arg(view[u"scaleText"].toString());
-    if (!view[u"message"].toString().isEmpty())
-        under << view[u"message"].toString();
-    if (!under.isEmpty()) {
-        painter.setPen(state == u"ok"_s ? INK : state == u"deleted"_s ? GONE : AMBER);
-        const QRectF words(onScreen.left() - 40 * k, onScreen.bottom() + 1.5 * k, onScreen.width() + 80 * k, 12 * k);
-        painter.drawText(words, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, under.join(u'\n'));
-    }
-    if (kind == m_selected) {
-        QPen pen(CHOSEN, std::max(1.0, scaled(1.5)), Qt::DashLine);
-        painter.setPen(pen);
-        painter.setBrush(Qt::NoBrush);
-        painter.drawRect(onScreen.adjusted(-2 * k, -2 * k, 2 * k, 2 * k));
-    }
-}
-
-void SheetPaper::drawTitle(QPainter &painter) const {
-    const double k = factor();
-    const auto block = m_sheet[u"titleBlock"].toObject();
+    drawSheetView(painter, m_sheet, view, m_kept.value(kind), at, k);
+    if (kind != m_selected)
+        return;
+    painter.setPen(QPen(CHOSEN, std::max(1.0, scaled(1.5)), Qt::DashLine));
     painter.setBrush(Qt::NoBrush);
-    for (const auto &value : block[u"cells"].toArray()) {
-        const auto cell = value.toObject();
-        const auto rect = paperRect(cell[u"rect"]);
-        const QRectF place(screenAt(rect.topLeft() + QPointF(0, rect.height())), screenAt(rect.topLeft() + QPointF(rect.width(), 0)));
-        painter.setPen(QPen(INK, std::max(1.0, 0.35 * k)));
-        painter.drawRect(place);
-        const auto inside = place.adjusted(1.2 * k, 0.8 * k, -1.2 * k, -0.8 * k);
-        setPaperFont(painter, LABEL, k);
-        painter.setPen(GONE);
-        painter.drawText(inside, Qt::AlignLeft | Qt::AlignTop, cell[u"label"].toString());
-        setPaperFont(painter, TEXT, k);
-        painter.setPen(INK);
-        painter.drawText(inside, Qt::AlignLeft | Qt::AlignBottom, painter.fontMetrics().elidedText(cell[u"text"].toString(), Qt::ElideRight,
-                                                                                                    static_cast<int>(inside.width())));
-    }
+    painter.drawRect(rectOnScreen(viewBox(view), at).adjusted(-2 * k, -2 * k, 2 * k, 2 * k));
 }
 
 void SheetPaper::drawSpinner(QPainter &painter) const {

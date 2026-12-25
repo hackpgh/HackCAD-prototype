@@ -84,8 +84,8 @@ public:
     void offerCutting();
     /** Chooses a format, such as `3mf` from the Print tab. */
     void chooseFormat(const QString &format);
-    /** `dxf` or `svg` when the member chose one of them, which continue in DLG-EXPORT-02; else empty. */
-    const QString &cuttingFormat() const { return m_cuttingFormat; }
+    /** `dxf` or `svg`, which continue in DLG-EXPORT-02, or `pdf`, in DLG-EXPORT-03, when the member chose one of them; else empty. */
+    const QString &otherFormat() const { return m_otherFormat; }
 
 public slots:
     /** Esc and Cancel: stops an export that runs and stays, else closes. */
@@ -151,7 +151,7 @@ private:
     Settings &m_settings;
     const Work m_work;
     QList<Choice> m_choices;
-    QString m_cuttingFormat;
+    QString m_otherFormat;
     bool m_isEverything;
     QHash<QString, ExportReport> m_reports; ///< Of the bodies and qualities that were seen, by both.
     QString m_shown;                        ///< The key of the report on the screen; empty when none is.

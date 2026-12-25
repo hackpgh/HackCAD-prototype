@@ -15,7 +15,7 @@
     "title": "Export sheet",
     "clauses": {
       "E1": "\"What to export\" line, such as \"3 bodies · Front, Back, Lid\" | the selection | with nothing selected, \"Every visible body\"; the \"Change\" button at the right folds out a list of the visible and selected bodies with check boxes under the line; a long line of names is shortened, with all of them in its tooltip",
-      "E2": "\"Format\" choice: \"STL\", \"3MF\", \"STEP\", \"DXF\", \"SVG\", \"PDF\" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; PDF is not shown until a sheet can be exported; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with \"STEP\" a second choice stands beside it, \"AP242\" at first or \"AP214\"",
+      "E2": "\"Format\" choice: \"STL\", \"3MF\", \"STEP\", \"DXF\", \"SVG\", \"PDF\" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03, which is always enabled and offers a new drawing when there is none; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with \"STEP\" a second choice stands beside it, \"AP242\" at first or \"AP214\"",
       "E3": "\"Quality\" choice \"Draft\", \"Normal\", \"Fine\" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres; with STEP it is disabled and reads \"exact\"",
       "E4": "\"One file per body\" check box | — | STL and STEP; on at first for STL and off for STEP, whose one file has every part once and each body at its place; off merges everything into one file; remembered for each format; with 3MF it is off and disabled, its tip saying \"A 3MF file has every body once, on its plate; PrusaSlicer gets one file per plate\"",
       "E5": "\"Units\" choice \"Millimetres\" / \"Inches\" | — | STL only; millimetres at first; with STEP and 3MF it reads millimetres and is disabled, since those files are always in millimetres and say so",
@@ -37,6 +37,16 @@
       "E6": "\"Kerf\" field, in mm from 0 to 5, with a sample of the dashed kerf line | the profile | the cut's width; 0 means no offset",
       "E7": "Contour check, such as \"6 closed · 0 open\" | the outline | in green with a green check mark before it when all are closed; left-out contours are not counted",
       "E8": "\"Export\" and \"Open with…\" buttons, beside Cancel | — | \"Export\" asks where to save, writes the file and closes the dialog; it is disabled, with the reason as its tip, while a contour is too narrow or open lines are not ticked; \"Open with…\" is disabled, its tip saying it comes in a later version"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-EXPORT-03": {
+    "title": "PDF options",
+    "clauses": {
+      "E1": "\"Sheets\" choice \"This sheet\" / \"All sheets\" | the drawing | all at first; one PDF with a page per sheet; \"This sheet\" is the one open in Drawing, named in its tooltip",
+      "E2": "Page preview with the scale, such as \"1:4 on Letter\" | the sheets | arrows move through pages, from the first; the page is drawn as the file will have it",
+      "E3": "Line \"Print at Actual size to keep the scale\" | — | always shown",
+      "E4": "\"Export PDF\" button | — | the default button; asks where to save, writes the file and closes the dialog; disabled, with the reason as its tooltip, until every page is drawn"
     },
     "not_in_mockup": []
   },
@@ -289,7 +299,7 @@
       "E1": "Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours",
       "E2": "Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; \"New sheet\" at the end; a sheet's menu has \"Delete sheet\"",
       "E3": "Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it",
-      "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Fit\", \"Tolerance\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export\"",
+      "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Fit\", \"Tolerance\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export PDF\"",
       "E5": "Suggestion line | hint bar | \"This part has hidden depths\" with the buttons \"Add a section\", which starts Section with a line through the largest of them, and \"Not on this sheet\", after which the sheet does not say it again",
       "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\"; can be dragged like a view",
       "E7": "Properties panel | the selected view, dimension or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance",

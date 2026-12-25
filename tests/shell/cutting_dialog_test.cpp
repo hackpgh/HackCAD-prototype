@@ -123,12 +123,6 @@ struct Panel {
     }
 };
 
-template <typename Widget = QWidget> Widget &in(const QWidget &dialog, const QString &name) {
-    auto *found = dialog.findChild<Widget *>(name);
-    if (!found)
-        qFatal("There is no %s", qPrintable(name));
-    return *found;
-}
 QString textOf(const QWidget &dialog, const QString &label) {
     const auto &found = in<QLabel>(dialog, label);
     return found.isVisibleTo(&dialog) ? found.text() : QString();

@@ -64,6 +64,8 @@ public:
     SheetImport *sheetImport() const { return m_import; }
     /** Opens New sheet over the window; the sheet it adds is opened. */
     void newSheet();
+    /** Goes to a sheet and chooses a dimension on it, as soon as the sheet is read. */
+    void showDimension(const QString &sheet, const QString &dimension);
 
 private:
     QWidget *makeProperties();

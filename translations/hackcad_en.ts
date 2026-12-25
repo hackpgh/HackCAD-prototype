@@ -971,6 +971,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Export PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cuts the part along a line and shows it from inside: click two points across a view, then click where the section goes.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -980,6 +984,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Places the sizes that make the part, each one once. Undo takes them all away again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves the sheets as a PDF, to print at their scale.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1534,6 +1542,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The drawing sheets, to print; continues in the next window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Lines of the selected face for a laser or a cutter; continues in the next window</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1901,6 +1917,30 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the drawing sheets as a PDF, to print at their scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print a drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5212,6 +5252,113 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>: the original goes too</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PdfDialog</name>
+    <message>
+        <source>A sheet could not be drawn. Look at it in Drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print at Actual size to keep the scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit to page in the print dialog makes the drawing smaller than its scale says</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There&apos;s no drawing yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One PDF with a page for each sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A dimension that lost its edge is not in the PDF until it measures an edge again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 on %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sheets are still being drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 dimension needs a look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 dimensions need a look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close %1 in the other program, or save under another name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing can be saved in %1. Choose another folder</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

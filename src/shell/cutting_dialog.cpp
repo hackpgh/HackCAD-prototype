@@ -18,7 +18,6 @@
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
-#include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -56,13 +55,6 @@ QList<std::pair<QString, QString>> operationWords() {
 QString millimetres(double value) { return QLocale().toString(value, 'g', 3); }
 
 QString laterText() { return CuttingDialog::tr("Comes in a later version"); }
-
-/** The colour of a label's words. */
-void colourWords(QLabel &label, const QColor &colour) {
-    auto colours = label.palette();
-    colours.setColor(QPalette::WindowText, colour);
-    label.setPalette(colours);
-}
 
 } // namespace
 
@@ -499,12 +491,8 @@ void CuttingDialog::join() {
 }
 
 QString CuttingDialog::suggestedPath() const {
-    const auto last = m_settings.lastCutting(m_project.path())[u"folder"].toString();
-    const auto folder = QFileInfo(last).isDir() ? last : ProjectFiles::folderOf(m_project, m_settings);
-    auto name = m_project.name() + u" - "_s + m_source.name;
-    for (const auto bad : {u'/', u'\\', u':', u'*', u'?', u'"', u'<', u'>', u'|'})
-        name.replace(bad, u'-');
-    return QDir(folder).filePath(name + u'.' + options().format);
+    return ProjectFiles::suggestedPath(m_project, m_settings, m_settings.lastCutting(m_project.path())[u"folder"].toString(), m_source.name,
+                                       options().format);
 }
 
 /** E8: asks where, writes the file and remembers what was chosen. */
@@ -512,11 +500,9 @@ void CuttingDialog::exportFile() {
     if (!m_taken || !m_export->isEnabled())
         return;
     auto wanted = options();
-    auto path = m_work.askFile(*this, suggestedPath(), wanted.format);
+    const auto path = ProjectFiles::withEnding(m_work.askFile(*this, suggestedPath(), wanted.format), wanted.format);
     if (path.isEmpty())
         return;
-    if (QFileInfo(path).suffix().isEmpty())
-        path += u'.' + wanted.format;
     wanted.path = path;
     if (const auto failed = writeCutting(*m_taken, wanted); !failed.isEmpty()) {
         m_note->setText(failed);

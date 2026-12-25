@@ -96,12 +96,6 @@ struct Batch {
     }
 };
 
-template <typename Widget = QWidget> Widget &in(const QWidget &dialog, const QString &name) {
-    auto *found = dialog.findChild<Widget *>(name);
-    if (!found)
-        qFatal("There is no %s", qPrintable(name));
-    return *found;
-}
 QStringList listed(const QWidget &dialog) {
     QStringList names;
     const auto &list = in<QListWidget>(dialog, u"DLG-PARAM-04.E5"_s);

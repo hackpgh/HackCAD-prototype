@@ -48,6 +48,15 @@ public slots:
 public:
     /** Where files that belong to a project go unless the member says otherwise: beside it, else where the last project was. */
     static QString folderOf(const Project &project, const Settings &settings);
+    /**
+     * The file to propose for something of a project, such as `Shelf - Side.dxf`, without what a file name cannot have.
+     * @param last the folder that was used last, taken if it is still there
+     * @param part what of the project it is; empty for all of it
+     * @param ending of the file, without its point
+     */
+    static QString suggestedPath(const Project &project, const Settings &settings, const QString &last, const QString &part, const QString &ending);
+    /** The path that was chosen, with this ending when it has none; empty stays empty. */
+    static QString withEnding(const QString &path, const QString &ending);
     /** Makes a new project, from a template or a built-in sample when `starter` names one (R-APP-015 C4). */
     bool create(const Project::Start &start, const QString &starter = {});
     /** Opens a file. */

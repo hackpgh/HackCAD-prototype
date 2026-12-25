@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "sheet_drawing.h"
+
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -127,10 +129,6 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
 
 private:
-    /** What is kept of a view between reads. */
-    struct Kept {
-        QJsonArray lines, centres, cuts, cuttings;
-    };
     struct Drag {
         QString kind;
         QPointF from;   ///< Where the mouse was pressed, in mm.
@@ -163,11 +161,10 @@ private:
     void editCell(const QJsonObject &cell);
     void endEdit(bool keep);
     void drawView(QPainter &painter, const QJsonObject &view) const;
-    void drawTitle(QPainter &painter) const;
     void drawSpinner(QPainter &painter) const;
 
     QJsonObject m_sheet;
-    QHash<QString, Kept> m_kept; ///< The lines of each view, by kind, as they were last drawn.
+    QHash<QString, ViewLines> m_kept; ///< The lines of each view, by kind, as they were last drawn.
     QString m_selected;
     QString m_dimension; ///< The chosen one.
     Drag m_drag;

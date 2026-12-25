@@ -14,7 +14,8 @@ using Qt::StringLiterals::operator""_s;
 
 DrawingBar::DrawingBar(QWidget *parent)
     : QWidget(parent), m_section(new QAction(tr("Section"), this)), m_detail(new QAction(tr("Detail"), this)),
-      m_dimension(new QAction(tr("Dimension"), this)), m_import(new QAction(tr("Import model dims"), this)) {
+      m_dimension(new QAction(tr("Dimension"), this)), m_import(new QAction(tr("Import model dims"), this)),
+      m_export(new QAction(tr("Export PDF"), this)) {
     nameScreenPart(*this, QLatin1StringView("SCR-DRAW-01.E4"), tr("Drawing toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
     auto *strip = new ToolStrip;
@@ -32,8 +33,11 @@ DrawingBar::DrawingBar(QWidget *parent)
                                                      "between them, then click where the label goes.")));
     m_import->setObjectName(u"drawing-import"_s);
     m_import->setToolTip(tr("%1\n%2").arg(m_import->text(), tr("Places the sizes that make the part, each one once. Undo takes them all away again.")));
+    m_export->setObjectName(u"drawing-export"_s);
+    m_export->setToolTip(tr("%1 (%2)\n%3").arg(m_export->text(), QKeySequence(Qt::CTRL | Qt::Key_E).toString(QKeySequence::NativeText),
+                                               tr("Saves the sheets as a PDF, to print at their scale."))); // the key is that of File ▸ Export…
     addAction(m_dimension); // so that the key works while the button is behind "More"
-    strip->setTools({{.title = {}, .actions = actions()}}, nullptr);
+    strip->setTools({{.title = {}, .actions = sheetTools()}, {.title = {}, .actions = {m_export}}}, nullptr);
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 6, 0, 6, 0);
     layout->addWidget(strip, 1);
@@ -42,6 +46,7 @@ DrawingBar::DrawingBar(QWidget *parent)
         connect(action, &QAction::triggered, this, [this, tool] { emit toolWanted(tool); });
     }
     connect(m_import, &QAction::triggered, this, &DrawingBar::importWanted);
+    connect(m_export, &QAction::triggered, this, &DrawingBar::exportWanted);
     showTools(false, Tool::None, false);
 }
 
@@ -56,7 +61,7 @@ void DrawingBar::showTools(bool hasSheet, Tool on, bool isImporting) {
 
 QList<SearchEntry> DrawingBar::searchEntries(bool isOpen) const {
     QList<SearchEntry> entries;
-    for (const auto *action : actions()) {
+    for (const auto *action : sheetTools()) {
         SearchEntry entry;
         entry.id = action->objectName();
         entry.name = isOpen ? action->text() : tr("%1 on a drawing").arg(action->text());
@@ -73,7 +78,7 @@ QList<SearchEntry> DrawingBar::searchEntries(bool isOpen) const {
 }
 
 bool DrawingBar::use(const QString &entry) {
-    for (auto *action : actions())
+    for (auto *action : sheetTools())
         if (action->objectName() == entry) {
             action->trigger();
             return true;

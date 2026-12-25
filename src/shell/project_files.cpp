@@ -45,6 +45,17 @@ QString ProjectFiles::folderOf(const Project &project, const Settings &settings)
     return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
 }
 
+QString ProjectFiles::suggestedPath(const Project &project, const Settings &settings, const QString &last, const QString &part, const QString &ending) {
+    auto name = part.isEmpty() ? project.name() : project.name() + QStringLiteral(" - ") + part;
+    for (const auto bad : {u'/', u'\\', u':', u'*', u'?', u'"', u'<', u'>', u'|'})
+        name.replace(bad, u'-');
+    return QDir(QFileInfo(last).isDir() ? last : folderOf(project, settings)).filePath(name + u'.' + ending);
+}
+
+QString ProjectFiles::withEnding(const QString &path, const QString &ending) {
+    return path.isEmpty() || !QFileInfo(path).suffix().isEmpty() ? path : path + u'.' + ending;
+}
+
 /** Asks with one or two buttons and Cancel, which Esc presses. Project names may look like HTML, so all is plain text. */
 ProjectFiles::Answer ProjectFiles::ask(const char *name, const QString &text, const QString &more, const QString &first,
                                        const QString &second) {

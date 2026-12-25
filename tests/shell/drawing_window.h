@@ -38,14 +38,18 @@ inline void drag(SheetPaper &paper, QPointF from, QPointF to, Qt::KeyboardModifi
 // Waits until the open sheet was read; false when it was not in time.
 inline bool hasRead(DrawingPage &page) { return QTest::qWaitFor([&page] { return !page.isReading(); }, 20000); }
 
+// Does a command written as the tests of the core write them.
+inline bool runWritten(Project &project, const std::string &command) {
+    const auto one = QJsonDocument::fromJson(QByteArray::fromStdString(command)).object();
+    return runCommand(project, one[u"type"].toString().toLatin1().constData(), QJsonDocument(one[u"args"].toObject()).toJson());
+}
+
 // The window with a part and its sheet: top and front views, and an isometric one, at a scale; the middle of the top view is at 100, 150.
 struct Drawing : AppWindow {
     explicit Drawing(const std::vector<std::string> &commands, double scale = 0.5, const QString &type = u"print3d"_s) : AppWindow({}, type) {
         isMade = true;
-        for (const auto &command : commands) {
-            const auto one = QJsonDocument::fromJson(QByteArray::fromStdString(command)).object();
-            isMade = isMade && runCommand(project, one[u"type"].toString().toLatin1().constData(), QJsonDocument(one[u"args"].toObject()).toJson());
-        }
+        for (const auto &command : commands)
+            isMade = isMade && runWritten(project, command);
         isMade = isMade && rebuilt(project) &&
                  runCommand(project, "add_sheet",
                             R"({"parts":["part-1"],"size":"A4","projection":"third","layout":"plain","scale":)" + QByteArray::number(scale) +

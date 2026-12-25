@@ -88,6 +88,16 @@ ChoiceButton *ExportChoices::addChoice(QHBoxLayout &row, const QString &text, co
     return button;
 }
 
+/** A format that goes on in a dialog of its own. */
+ChoiceButton *ExportChoices::addOther(QHBoxLayout &row, const QString &text, const QString &format, bool can, const QString &tip) {
+    auto *button = addChoice(row, text, QStringLiteral("format-") + format);
+    button->setCheckable(false);
+    button->setEnabled(can);
+    button->setToolTip(tip);
+    connect(button, &QAbstractButton::clicked, this, [this, format] { emit ownOptionsWanted(format); });
+    return button;
+}
+
 void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
     m_stl = addChoice(row, tr("STL"), QStringLiteral("format-stl"));
     m_stl->setToolTip(tr("Triangles, for a slicer"));
@@ -102,15 +112,9 @@ void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
     m_form->addItem(tr("AP214"), AP214);
     m_form->setToolTip(tr("AP242 is the newer form. Choose AP214 for a program that cannot read it"));
     row.addWidget(m_form);
-    for (const auto &[id, text] : {std::pair{QStringLiteral("dxf"), tr("DXF")}, {QStringLiteral("svg"), tr("SVG")}}) {
-        auto *button = addChoice(row, text, QStringLiteral("format-") + id);
-        button->setCheckable(false);
-        button->setEnabled(false);
-        button->setToolTip(tr("Lines for a laser or a cutter: select a flat face first, or right-click a face or a sketch ▸ Export for "
-                              "cutting"));
-        connect(button, &QAbstractButton::clicked, this, [this, id] { emit cuttingWanted(id); });
-        m_cutting << button;
-    }
+    const auto cutting = tr("Lines for a laser or a cutter: select a flat face first, or right-click a face or a sketch ▸ Export for cutting");
+    m_cutting = {addOther(row, tr("DXF"), QStringLiteral("dxf"), false, cutting), addOther(row, tr("SVG"), QStringLiteral("svg"), false, cutting)};
+    addOther(row, tr("PDF"), QStringLiteral("pdf"), true, tr("The drawing sheets, to print; continues in the next window"));
     row.addStretch();
     (last == AP242 || last == AP214 ? m_step : last == THREE_MF ? m_3mf : m_stl)->setChecked(true);
     m_form->setCurrentIndex(last == AP214 ? 1 : 0);
