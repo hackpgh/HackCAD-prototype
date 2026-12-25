@@ -323,7 +323,7 @@ VStack(alignment: .leading, spacing: 14) {
   }
   HStack(alignment: .top, spacing: 20) {
     FormLayout {
-      FormRow("Format:") { Choice(items: ["STL", "3MF", "STEP"], now: "STL").id("E2"); Callout(2) }
+      FormRow("Format:") { Choice(items: ["STL", "3MF", "STEP", "DXF", "SVG", "PDF"], now: "STL").id("E2"); Callout(2) }
       FormRow("Quality:") { HStack(spacing: 8) { Choice(items: ["Draft", "Normal", "Fine"], now: "Normal"); Text("0.1 mm").foregroundStyle(.secondary) }.id("E3"); Callout(3) }
       FormRow("") { CheckBox("One file per body", checked: true).id("E4"); Callout(4) }
       FormRow("Units:") { HStack(spacing: 12) { RadioButton("Millimetres", checked: true); RadioButton("Inches") }.id("E5"); Callout(5) }
@@ -383,7 +383,7 @@ VStack(alignment: .leading, spacing: 14) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | "What to export" line, such as "3 bodies · Front, Back, Lid" | the selection | with nothing selected, "Every visible body"; the "Change" button at the right folds out a list of the visible and selected bodies with check boxes under the line; a long line of names is shortened, with all of them in its tooltip |
-| "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; PDF is not shown until a sheet can be exported; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with "STEP" a second choice stands beside it, "AP242" at first or "AP214" |
+| "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03, which is always enabled and offers a new drawing when there is none; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with "STEP" a second choice stands beside it, "AP242" at first or "AP214" |
 | "Quality" choice "Draft", "Normal", "Fine" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres; with STEP it is disabled and reads "exact" |
 | "One file per body" check box | — | STL and STEP; on at first for STL and off for STEP, whose one file has every part once and each body at its place; off merges everything into one file; remembered for each format; with 3MF it is off and disabled, its tip saying "A 3MF file has every body once, on its plate; PrusaSlicer gets one file per plate" |
 | "Units" choice "Millimetres" / "Inches" | — | STL only; millimetres at first; with STEP and 3MF it reads millimetres and is disabled, since those files are always in millimetres and say so |
@@ -396,7 +396,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 **Entry and exit.**
 
-- entry: Ctrl/Cmd+E, File ▸ Export, "Export" in command search, or "Export" on any toolbar as the toolbars that have it are built; "Export 3MF" on the Print tab opens it with 3MF and the bodies marked for printing
+- entry: Ctrl/Cmd+E, File ▸ Export (both open DLG-EXPORT-03 instead while Drawing is open), "Export" in command search, or "Export" on any toolbar as the toolbars that have it are built; "Export 3MF" on the Print tab opens it with 3MF and the bodies marked for printing
 - the arrow beside "Export" lists other outputs, such as "Batch…", "By process…" and "Bill of materials…"; each opens its own dialog; the arrow is left out until the first of them is built; Batch export is reached from the File menu, the search and the Variants tab instead
 - the last format, quality and folder are remembered for the project on this computer; the folder only while it exists
 - "Show me" closes the sheet and frames the open edges in red with a warning triangle; they stay over everything, with a hint line, until Esc or a change of the bodies
@@ -534,9 +534,9 @@ VStack(alignment: .leading, spacing: 12) {
 
 **States.**
 
-- state no sheets: → "There's no drawing yet" with "New drawing"
-- state dimension to review: a dimension lost its edge → amber "1 dimension needs a look" with "Show me"; exporting is still possible
-- state cannot write: the PDF is open in another program → "Close ‹file› in the other program, or save under another name"
+- state no sheets: → "There's no drawing yet" with "New drawing", which opens DLG-DRAW-01; E1 and E2 are not there
+- state dimension to review: a dimension lost its edge → amber "1 dimension needs a look", or "3 dimensions need a look", with "Show me", which closes the dialog and selects the first of them on its sheet; exporting is still possible, without them; one whose edge only looks alike counts too
+- state cannot write: the PDF is open in another program → "Close ‹file› in the other program, or save under another name"; when the folder takes no files, "Nothing can be saved in ‹folder›. Choose another folder"; the dialog stays open
 
 **Elements.**
 
@@ -544,16 +544,16 @@ VStack(alignment: .leading, spacing: 12) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| "Sheets" choice "This sheet" / "All sheets" | the drawing | all at first; one PDF with a page per sheet |
-| Page preview with the scale, such as "1:4 on Letter" | the sheets | arrows move through pages |
+| "Sheets" choice "This sheet" / "All sheets" | the drawing | all at first; one PDF with a page per sheet; "This sheet" is the one open in Drawing, named in its tooltip |
+| Page preview with the scale, such as "1:4 on Letter" | the sheets | arrows move through pages, from the first; the page is drawn as the file will have it |
 | Line "Print at Actual size to keep the scale" | — | always shown |
-| "Export PDF" button | — | — |
+| "Export PDF" button | — | the default button; asks where to save, writes the file and closes the dialog; disabled, with the reason as its tooltip, until every page is drawn |
 
 </div>
 
 **Entry and exit.**
 
-- entry: PDF in DLG-EXPORT-01, or "Export PDF" in the Drawing workspace
+- entry: PDF in DLG-EXPORT-01, "Export PDF" in the Drawing workspace, Ctrl/Cmd+E or File ▸ Export while Drawing is open, or "Export PDF" in command search
 
 ### DLG-EXPORT-04 Import { #dlg-export-04 }
 

@@ -2,16 +2,17 @@
 id: R-XCH-009
 title: Drawing sheets to PDF
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.XCH
 slot: reqs
 order: 9
 source: [F-XCH-4.AC1, F-XCH-4.AC2, F-XCH-4.AC5, F-XCH-4.C6, SRC-15#p52, SRC-15#p59, SRC-16#p18]
 constrained_by: [A-XCH-1, A-DRW-1]
 design: [DLG-EXPORT-03, UC-EXPORT-04]
-hash: efe1de47823c
+hash: a32372b49efd
 pins: [specification@0.20.9]
+refs: [A-XCH-1]
 ---
 
 C1: A-XCH-1 MUST write a PDF from a sheet's vector drawing, with no page content turned into an image other than pictures.

@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (170)
+## Not started (169)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -260,9 +260,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-017 | Board feet and lumber order | — | 0.2.0 |  |  |
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
-| R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (153)
+## Implemented (154)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -417,5 +416,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
 | R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |
+| R-XCH-009 | Drawing sheets to PDF | 0.2.0 | 0.2.0 | 2026-12-25 | #70 |
 | R-XCH-011 | Write SVG files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-012 | Check outlines and allow for the cut | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |

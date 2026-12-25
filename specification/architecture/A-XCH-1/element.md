@@ -2,14 +2,14 @@
 id: A-XCH-1
 title: Importers and exporters
 status: active
-version: 0.20.6
-rev: 2
+version: pending
+rev: 3
 page: ARCH.1
 slot: elements
 order: 11
 level: component
 realizes: [F-XCH-1, F-XCH-2, F-XCH-3, F-XCH-4, F-FEAT-11]
-hash: bc955c8da8fb
+hash: 4aa4a257dbc7
 refs: [A-DRW-1, A-KERN-1, A-PRT-1]
 ---
 

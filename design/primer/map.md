@@ -18,9 +18,9 @@ DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
 DLG-ELEC-06 | screens | active | 0.4.0 r1 | - | Mounting plate
 DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
-DLG-EXPORT-01 | screens | active | pending r7 | - | Export sheet
+DLG-EXPORT-01 | screens | active | pending r8 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.16.12 r2 | - | Cutting file options
-DLG-EXPORT-03 | screens | active | 0.4.0 r1 | - | PDF options
+DLG-EXPORT-03 | screens | active | pending r2 | - | PDF options
 DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
 DLG-EXPORT-05 | screens | active | 0.16.5 r0 | - | Move a reference
 DLG-HELP-01 | screens | active | 0.4.9 r2 | - | Report a problem
@@ -148,7 +148,7 @@ SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
-SCR-DRAW-01 | screens | active | pending r4 | - | Drawing workspace
+SCR-DRAW-01 | screens | active | pending r5 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.4.0 r1 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view

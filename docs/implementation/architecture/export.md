@@ -177,7 +177,7 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 
 ## Known limits
 
-- **PDF is not shown.** DXF and SVG are disabled until a flat face is selected, and then continue in the cutting dialog of [Files for the laser cutter](cutting.md).
+- **PDF** continues in the PDF options, described in [Drawing sheets](drawings.md#the-pdf); in the Drawing workspace Ctrl/Cmd+E opens them directly. DXF and SVG are disabled until a flat face is selected, and then continue in the cutting dialog of [Files for the laser cutter](cutting.md).
 - **STEP files have not been opened in another program** as part of the tests (R-XCH-007 TC-M1 asks for that by hand). HackCAD reads its own files back.
 - **3MF files have not been opened in a slicer** as part of the tests. They are read back by HackCAD's own reader and were checked with
   `unzip -t` and `xmllint`; loading them into Bambu Studio and PrusaSlicer is a check by hand (R-XCH-004 TC-M1).
@@ -194,3 +194,4 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 | 2 | 2026-12-21 | STEP with exact faces, in AP242 or AP214, and references left out (#53) |
 | 3 | 2026-12-22 | DXF and SVG lead to the cutting dialog when a flat face is selected (#71) |
 | 4 | 2026-12-23 | 3MF with plates and colours for Bambu Studio and PrusaSlicer, and Save and open (#52) |
+| 5 | 2026-12-25 | PDF leads to the options for drawing sheets (#70) |

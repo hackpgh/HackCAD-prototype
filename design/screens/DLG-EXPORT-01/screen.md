@@ -3,20 +3,20 @@ id: DLG-EXPORT-01
 title: Export sheet
 status: active
 version: pending
-rev: 7
+rev: 8
 maturity: draft
 area: EXPORT
 serves: [F-XCH-1, F-XCH-2 (E8 E9 S6 I5), F-XCH-3 (E2 S9)]
 satisfies: [F-XCH-1.AC2, F-XCH-1.AC4, F-XCH-2.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p3, SRC-16#p18, SRC-15#p38, SRC-15#p52, SRC-19#p24, SRC-24#p24]
-hash: ad45dcd48720
+hash: 41acac4fba2a
 pins: [definition@0.11.2]
 refs: [DLG-EXPORT-02, DLG-EXPORT-03]
 ---
 
 E1: "What to export" line, such as "3 bodies · Front, Back, Lid" | the selection | with nothing selected, "Every visible body"; the "Change" button at the right folds out a list of the visible and selected bodies with check boxes under the line; a long line of names is shortened, with all of them in its tooltip
-E2: "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; PDF is not shown until a sheet can be exported; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with "STEP" a second choice stands beside it, "AP242" at first or "AP214"
+E2: "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03, which is always enabled and offers a new drawing when there is none; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with "STEP" a second choice stands beside it, "AP242" at first or "AP214"
 E3: "Quality" choice "Draft", "Normal", "Fine" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres; with STEP it is disabled and reads "exact"
 E4: "One file per body" check box | — | STL and STEP; on at first for STL and off for STEP, whose one file has every part once and each body at its place; off merges everything into one file; remembered for each format; with 3MF it is off and disabled, its tip saying "A 3MF file has every body once, on its plate; PrusaSlicer gets one file per plate"
 E5: "Units" choice "Millimetres" / "Inches" | — | STL only; millimetres at first; with STEP and 3MF it reads millimetres and is disabled, since those files are always in millimetres and say so
@@ -34,7 +34,7 @@ S7: state cannot write: → "Can't save to ‹folder›: ‹reason›" with "Cho
 S8: state done: → "3 files saved", or "‹name› saved" for one, with "Show in folder"; the dialog stays open and "Cancel" becomes "Close"
 S9: state plain threads: STEP, and a body has threads that are only shown → "2 threads are plain holes in the file"
 S10: state 3MF notes: 3MF, and the file differs from what the Print tab shows → one line each, such as "Front has no slot of its own, so it is printed from slot 1." when other bodies have slots of their own, "Pin is on no plate, so it is left out. Pack the plates again on the Print tab.", "The plates are out of date, so the 4 bodies lie side by side. Pack them again on the Print tab to use them." and "Shell uses slot 20, but slicers know 16 slots: its faces in slots over 16 keep the body's slot."; a note that names several bodies counts them first, such as "These 2 bodies are on no plate, so they are left out: Pin and Wing. Pack the plates again on the Print tab."
-I1: entry: Ctrl/Cmd+E, File ▸ Export, "Export" in command search, or "Export" on any toolbar as the toolbars that have it are built; "Export 3MF" on the Print tab opens it with 3MF and the bodies marked for printing
+I1: entry: Ctrl/Cmd+E, File ▸ Export (both open DLG-EXPORT-03 instead while Drawing is open), "Export" in command search, or "Export" on any toolbar as the toolbars that have it are built; "Export 3MF" on the Print tab opens it with 3MF and the bodies marked for printing
 I2: the arrow beside "Export" lists other outputs, such as "Batch…", "By process…" and "Bill of materials…"; each opens its own dialog; the arrow is left out until the first of them is built; Batch export is reached from the File menu, the search and the Variants tab instead
 I3: the last format, quality and folder are remembered for the project on this computer; the folder only while it exists
 I4: "Show me" closes the sheet and frames the open edges in red with a warning triangle; they stay over everything, with a hint line, until Esc or a change of the bodies

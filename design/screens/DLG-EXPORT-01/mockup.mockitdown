@@ -9,7 +9,7 @@ VStack(alignment: .leading, spacing: 14) {
   }
   HStack(alignment: .top, spacing: 20) {
     FormLayout {
-      FormRow("Format:") { Choice(items: ["STL", "3MF", "STEP"], now: "STL").id("E2"); Callout(2) }
+      FormRow("Format:") { Choice(items: ["STL", "3MF", "STEP", "DXF", "SVG", "PDF"], now: "STL").id("E2"); Callout(2) }
       FormRow("Quality:") { HStack(spacing: 8) { Choice(items: ["Draft", "Normal", "Fine"], now: "Normal"); Text("0.1 mm").foregroundStyle(.secondary) }.id("E3"); Callout(3) }
       FormRow("") { CheckBox("One file per body", checked: true).id("E4"); Callout(4) }
       FormRow("Units:") { HStack(spacing: 12) { RadioButton("Millimetres", checked: true); RadioButton("Inches") }.id("E5"); Callout(5) }

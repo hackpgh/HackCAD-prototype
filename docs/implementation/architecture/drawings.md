@@ -4,10 +4,10 @@ title: Drawing sheets
 
 # Drawing sheets
 
-How a part becomes a sheet of paper with projected views, dimensions and a title block, as the code on `main` is built (#67, #68, #69). It
+How a part becomes a sheet of paper with projected views, dimensions and a title block, as the code on `main` is built (#67, #68, #69, #70). It
 implements R-DRW-001 (a new sheet with standard views), R-DRW-002 (hidden-line views), R-DRW-003 (the title block and a sheet that
-follows the model), R-DRW-004 (dimensions), most of R-DRW-005 (Import model dims), R-DRW-006 (sections and details) and R-DRW-007 (hidden depths) for A-DRW-1 and M-DRW-1, on DLG-DRAW-01 (New
-sheet) and SCR-DRAW-01 (the Drawing workspace).
+follows the model), R-DRW-004 (dimensions), most of R-DRW-005 (Import model dims), R-DRW-006 (sections and details), R-DRW-007 (hidden depths) and R-XCH-009 (PDF) for A-DRW-1, A-XCH-1 and M-DRW-1, on DLG-DRAW-01 (New
+sheet), SCR-DRAW-01 (the Drawing workspace) and DLG-EXPORT-03 (PDF options).
 
 ## What the document keeps
 
@@ -37,6 +37,7 @@ flowchart LR
   bodies --> plan["import_plan<br/><small>sizes, views, room</small>"]
   plan --> cmd
   read --> page["DrawingPage, SheetPaper"]
+  read -->|"exported"| pdf["PdfDialog, sheetsToPdf()"]
 ```
 
 ## The core
@@ -131,8 +132,8 @@ there.
   and the views in line with it; Alt (Option on a Mac) moves a projected view out of line, which frees it. The properties (E7) show the chosen view: scale from the scales of the document's units, hidden
   lines, tangent edges and reference bodies; a change is one undo step. For a chosen dimension they say what it measures.
 - **The toolbar (E4).** `DrawingBar` takes the place of the toolbar, always as high as the hidden toolbar would be (with pictures, or names only in a low
-  window: `WorkspaceFrame::giveToolbarPlace()`), and has the tools that are built: Section, Detail, Dimension (D) and Import model
-  dims. All are in the command search as well.
+  window: `WorkspaceFrame::giveToolbarPlace()`), and has the tools that are built: Section, Detail, Dimension (D), Import model
+  dims and Export PDF. All are in the command search as well.
 - **Dimension (I2, S3, S7).** `DimensionTool` lights up the edge or corner under the pointer, asks the core what the picks measure, and
   shows the dimension at the pointer until a click places it. Esc takes back the last pick, then ends the tool. A dimension can be
   dragged, and removed with Delete. One that lost its edge offers Pick another edge and Remove beside the hint bar, a likely one also
@@ -156,10 +157,45 @@ there.
 - **Responsiveness.** Both the page and the dialog read on a background job (`Job`, as the viewport's rebuild does); the window keeps
   answering while a large part is projected, and a newer change cancels the older reading.
 
-Not built yet: the other tools of E4 (Add view and Note have no issue yet; Hole table is #72, Fit, Tolerance and
-Finish symbol #85 and #87, Cut list #81, Export with Ctrl/Cmd+E #70), E6 and E8 of SCR-DRAW-01, the label and tolerance of a view, its
+## The PDF
+
+One function draws a sheet, `drawSheet()` in `src/shell/sheet_drawing.cpp`: on the paper of the window, in the preview and in the file.
+So what is seen is what is printed. All widths, dashes and heights of words are in mm of paper and do not depend on the scale.
+
+| File in `src/shell` | What it does |
+|---|---|
+| `sheet_drawing.h`, `.cpp` | The frame, the title block, the views and the dimensions of a sheet, on any painter |
+| `sheet_pdf.h`, `.cpp` | `sheetsToPdf()`: sheets to the bytes of a file, one page each, as large as the paper |
+| `pdf_dialog.h`, `.cpp` | `PdfDialog`, DLG-EXPORT-03: which sheets, the pages, the notes, writing the file |
+| `export_mode.cpp` | The ways in: Export PDF on the toolbar and in the command search, PDF in the Export dialog, and Ctrl/Cmd+E while Drawing is open |
+
+The file comes from Qt's PDF writer, which embeds the part of each font that is used and writes lines as lines. Four things are done
+around it:
+
+- **Actual size (C6).** Qt cannot ask a print dialog not to fit the page. The wish `/PrintScaling /None` is put into the catalogue of the
+  finished file, and the table of places at its end is corrected. A viewer may ignore the wish, so the dialog says it too.
+- **The same bytes (A-XCH-1 K2).** The time of writing is taken out, the ID of the file is made from its contents, and Qt's hashes get a
+  fixed order while the file is drawn: otherwise several fonts would come in another order in each run of the app. Another computer
+  may have other fonts, and then another file.
+- **Words that can be found (C4).** The variants of letters that a font puts in by itself (a raised colon between digits, joined letters)
+  are off on sheets, as they have no text in the PDF: "1:2" could not be searched. Spaces are named as spaces.
+- **Dimensions that need a look (R-DRW-004 C4, C8).** The view `sheet` with `exported` leaves them out and lists them as `leftOut`. The
+  dialog counts them, and Show me selects the first one on its sheet.
+
+The sheets are read one after the other beside the window, and Export PDF waits for all of them. The file is written whole or not at
+all. The folder is the one of the last export of the project. A view whose part fails or was deleted shows its message in the PDF.
+
+Known limits: there are no notes on a sheet yet, so TC-2 looks for "Ø22 H7" in the title block. A symbol from a colour font, such as a
+snowman, is drawn but cannot be searched. A printed page has not been measured with a ruler yet (R-XCH-009 TC-M1, by hand).
+
+## Not built yet
+
+The other tools of E4 (Add view and Note have no issue yet; Hole table is #72, Fit, Tolerance and
+Finish symbol #85 and #87, Cut list #81), E6 and E8 of SCR-DRAW-01, the label and tolerance of a view, its
 state S6, the interaction I7, table rows in A1, thumbnails in the sheet list and in New sheet, casting views (they are
 drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
+
+## Tests
 
 | Test | What it checks |
 |---|---|
@@ -173,4 +209,5 @@ drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 | `drawing_sheets_test` | R-DRW-001 TC-4 (the type chooses the sheet), TC-5 (the four templates in New sheet, the sheet keeps the one chosen), R-DRW-002 TC-4 (a dragged view stays in line), R-DRW-003 TC-3 (a sheet keeps its lines when reopened) |
 | `sheet_dimensions_test` | R-DRW-004 TC-1 and TC-4 in the window; two corners, Esc, dragging, removing, Tab, another edge for a lost one; an import is one step of undo, and a double click opens the size in Model |
 | `sheet_sections_test` | Sections and details in the window: three clicks, a point on a hole, twice the scale, what is refused, Esc, changing tools; R-DRW-007 TC-2, the hint and its two buttons |
-| `screens_test`, `appearance_test`, `idle_test` | SCR-DRAW-01 (with sheets, none, a deleted part, with dimensions, a lost dimension) and DLG-DRAW-01 (a part, nothing to draw, too large) |
+| `sheet_pdf_test` | R-XCH-009 TC-1 (sizes of pages and lines), TC-2 (fonts, words, style, dashes, widths at two scales), read back by a reader of its own (`tests/shell/pdf_reader.h`); equal bytes; sections and details; DLG-EXPORT-03 with its states and the ways to it |
+| `screens_test`, `appearance_test`, `idle_test` | DLG-EXPORT-03 (four sheets, none, a dimension to review, a file that cannot be written), SCR-DRAW-01 (with sheets, none, a deleted part, with dimensions, a lost dimension) and DLG-DRAW-01 (a part, nothing to draw, too large) |

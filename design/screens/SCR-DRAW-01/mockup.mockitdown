@@ -30,7 +30,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
   HBoxLayout(spacing: 4) {
     ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
     ToolButton("Tolerance", checked: true)
-    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Export")
+    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Export PDF")
   }
   .id("E4")
   Callout(4)

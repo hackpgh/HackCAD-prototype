@@ -346,7 +346,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
   HBoxLayout(spacing: 4) {
     ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
     ToolButton("Tolerance", checked: true)
-    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Export")
+    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Export PDF")
   }
   .id("E4")
   Callout(4)
@@ -425,7 +425,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours |
 | Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; "New sheet" at the end; a sheet's menu has "Delete sheet" |
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
-| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export" |
+| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export PDF" |
 | Suggestion line | hint bar | "This part has hidden depths" with the buttons "Add a section", which starts Section with a line through the largest of them, and "Not on this sheet", after which the sheet does not say it again |
 | Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth"; can be dragged like a view |
 | Properties panel | the selected view, dimension or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |
@@ -442,7 +442,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 - Section: click two points across a view, then click where the section goes; that place decides the looking direction; a point snaps to a corner or to the middle of a round edge and stays with it when the part changes; a line that is almost level or upright becomes so; Esc takes back the last point, then ends the tool; the new view is chosen
 - Import model dims → places them; Undo takes them all away again; the hint bar says how many were placed and how many have no place, and the properties list those with the reason
 - hover a row of the hole table → its hole is highlighted, and the reverse
-- D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension or view, but not the last view of a sheet; the sections and details taken from a view go with it; Ctrl/Cmd+E exports
+- D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension or view, but not the last view of a sheet; the sections and details taken from a view go with it; Ctrl/Cmd+E opens the PDF options (DLG-EXPORT-03)
 - Detail: click the middle of what to show larger, click how far around it to show, then click where the detail goes; the properties change its scale
 
 ## UX requirements
