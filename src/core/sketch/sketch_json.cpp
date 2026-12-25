@@ -3,6 +3,7 @@
 #include "core/sketch/sketch.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdlib>
 #include <initializer_list>
@@ -81,6 +82,14 @@ json::Object to_json(const Entity &e) {
         if (!e.source->named.empty())
             source["named"] = {e.source->named};
         o["source"] = {std::move(source)};
+    }
+    if (e.overlay) {
+        json::Object overlay{{"of", {e.overlay->overlay}}, {"entity", {e.overlay->entity}}};
+        if (e.overlay->construction)
+            overlay["construction"] = {true};
+        if (e.overlay->lost)
+            overlay["lost"] = {true};
+        o["overlay"] = {std::move(overlay)};
     }
     return o;
 }
@@ -227,6 +236,17 @@ std::variant<Entity, std::string> entity_from(const json::Object &o, const std::
         }
         e.source = std::move(source);
     }
+    if (const auto *overlay = r.error.empty() ? r.get("overlay") : nullptr) {
+        const auto *from = overlay->as<json::Object>();
+        if (!from)
+            return "`" + where + ".overlay` must be an object";
+        Reader read{*from, where + ".overlay", {}};
+        Overlaid shown;
+        if (!read.text("of", shown.overlay) || !read.text("entity", shown.entity) || !read.flag("construction", shown.construction) ||
+            !read.flag("lost", shown.lost))
+            return read.error;
+        e.overlay = std::move(shown);
+    }
     if (!r.error.empty())
         return r.error;
     return e;
@@ -368,6 +388,65 @@ std::vector<Polygon> polygons_from(const json::Value *value) {
     return all;
 }
 
+json::Value overlays_json(const std::vector<Overlay> &all) {
+    json::Array out;
+    for (const auto &overlay : all) {
+        json::Object o{{"id", {overlay.id}}, {"sketch", {overlay.sketch}}};
+        if (overlay.turns)
+            o["rotation"] = {static_cast<double>(overlay.turns)};
+        if (overlay.shift != std::array<double, 2>{0, 0})
+            o["shift"] = number_list({overlay.shift[0], overlay.shift[1]});
+        for (const auto &[name, is] : {std::pair{"mirrored", overlay.mirrored}, {"hidden", overlay.hidden}, {"lost", overlay.lost}, {"flipped", overlay.flipped}})
+            if (is)
+                o[name] = {true};
+        if (!overlay.taken.empty())
+            o["taken"] = list_of(overlay.taken);
+        if (overlay.lost && !overlay.name.empty())
+            o["name"] = {overlay.name};
+        out.push_back({std::move(o)});
+    }
+    return {std::move(out)};
+}
+
+/** The overlays as the file has them; nothing with `error` filled when one cannot be read. */
+std::vector<Overlay> overlays_from(const json::Value *value, std::string &error) {
+    std::vector<Overlay> all;
+    const auto *list = value ? value->as<json::Array>() : nullptr;
+    for (std::size_t i = 0; list && i < list->size(); ++i) {
+        const auto *o = (*list)[i].as<json::Object>();
+        const auto where = "overlays[" + std::to_string(i) + "]";
+        if (!o) {
+            error = "`" + where + "` must be an object";
+            return {};
+        }
+        Reader r{*o, where, {}};
+        Overlay overlay;
+        std::vector<double> turns{0}, shift{0, 0};
+        if (r.get("rotation")) {
+            turns.clear();
+            r.number("rotation", turns);
+        }
+        if (r.get("shift")) {
+            shift.clear();
+            r.pair("shift", shift);
+        }
+        if (!r.error.empty() || !r.text("id", overlay.id) || !r.text("sketch", overlay.sketch) || !r.flag("mirrored", overlay.mirrored) ||
+            !r.flag("hidden", overlay.hidden) || !r.flag("lost", overlay.lost) || !r.flag("flipped", overlay.flipped) ||
+            (r.get("taken") && !r.texts("taken", overlay.taken)) || (r.get("name") && !r.text("name", overlay.name))) {
+            error = r.error;
+            return {};
+        }
+        if (turns[0] != 0 && turns[0] != 1 && turns[0] != 2 && turns[0] != 3) {
+            error = "`" + where + ".rotation` must be 0, 1, 2 or 3";
+            return {};
+        }
+        overlay.turns = static_cast<int>(turns[0]);
+        overlay.shift = {shift[0], shift[1]};
+        all.push_back(std::move(overlay));
+    }
+    return all;
+}
+
 /** The corners as the file has them; what cannot be read is left out, and the panel finds that shape again. */
 std::vector<Corners> corners_from(const json::Value *value) {
     std::vector<Corners> all;
@@ -421,6 +500,9 @@ json::Object to_json(const Sketch &sketch) {
     };
     keep("lastEntity", sketch.last_entity, sketch.entities);
     keep("lastConstraint", sketch.last_rule, sketch.constraints);
+    keep("lastOverlay", sketch.last_overlay, sketch.overlays);
+    if (!sketch.overlays.empty())
+        out.emplace("overlays", overlays_json(sketch.overlays));
     if (!sketch.corners.empty())
         out.emplace("corners", corners_json(sketch.corners));
     if (!sketch.polygons.empty())
@@ -476,6 +558,18 @@ std::variant<Sketch, std::string> from_json(const json::Object &params) {
         if (!r.pair("origin", at))
             return r.error;
         sketch.origin = {at[0], at[1]};
+    }
+    const auto overlays = params.find("overlays");
+    std::string error;
+    sketch.overlays = overlays_from(overlays == params.end() ? nullptr : &overlays->second, error);
+    if (!error.empty())
+        return error;
+    sketch.last_overlay = last("lastOverlay", sketch.overlays);
+    for (auto &entity : sketch.entities) { // one without its overlay is only fixed; one with it is so whatever the file says
+        if (entity.overlay && std::none_of(sketch.overlays.begin(), sketch.overlays.end(), [&](const Overlay &one) { return one.id == entity.overlay->overlay; }))
+            entity.overlay.reset();
+        if (entity.overlay)
+            entity.reference = entity.construction = true;
     }
     return sketch;
 }

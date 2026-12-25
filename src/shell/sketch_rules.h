@@ -31,11 +31,14 @@ enum class ShapeState {
     Defined,  ///< Nothing of it can.
     Conflict, ///< Its rules can't all be kept.
     Projected, ///< It follows an edge of the model.
-    Lost      ///< It did, and that edge is gone (R-SKT-027).
+    Lost,     ///< It did, and that edge is gone (R-SKT-027).
+    Reference ///< It shows another sketch (R-SKT-041), or did.
 };
 
 /** Whether it follows an edge of the model, or did: then nothing in the sketch moves it. */
 inline bool isLinked(ShapeState state) { return state == ShapeState::Projected || state == ShapeState::Lost; }
+/** Whether nothing in the sketch moves it, as it follows an edge of the model or another sketch. */
+inline bool isHeld(ShapeState state) { return isLinked(state) || state == ShapeState::Reference; }
 
 /** A shape of a sketch, or one of its points. */
 struct SketchItem {

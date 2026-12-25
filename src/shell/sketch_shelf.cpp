@@ -6,12 +6,18 @@
 #include "sketch_canvas.h"
 #include "sketch_geometry.h"
 
+#include <QApplication>
 #include <QBoxLayout>
 #include <QComboBox>
+#include <QCoreApplication>
+#include <QDrag>
+#include <QEvent>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QMimeData>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
@@ -34,6 +40,9 @@ constexpr int PART = Qt::UserRole + 2;     ///< Its part, likewise.
 constexpr int PART_NAME = Qt::UserRole + 3; ///< The name of its part.
 constexpr int USES = Qt::UserRole + 4;     ///< How often it is used.
 constexpr int KEY = Qt::UserRole + 5;      ///< Different whenever its picture would be.
+
+/** What a dragged card carries: the program that it is from, and the sketch. */
+constexpr auto DRAGGED = QLatin1StringView("application/x-hackcad-sketch");
 
 /** "Used 3 times", "Used once" or "Not used" (E3). */
 QString usesText(int uses) {
@@ -197,6 +206,20 @@ SketchShelf::SketchShelf(const Project &project, QTreeWidget &list, QLabel &empt
     noMatch->setForegroundRole(QPalette::PlaceholderText);
     m_noMatch = row({noMatch, clear}, false);
     m_noMatch->layout()->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    m_add = shelfButton(tr("Add to this sketch"));
+    m_add->setObjectName(QStringLiteral("useAdd"));
+    m_add->setToolTip(tr("Copy the lines here to edit"));
+    m_reference = shelfButton(tr("Show as reference"));
+    m_reference->setObjectName(QStringLiteral("useReference"));
+    m_useChoices = row({m_add, m_reference}, false);
+    nameScreenPart(*m_useChoices, QLatin1StringView("SCR-SKETCH-06.E4"), tr("Use in the open sketch"));
+    for (const auto &[button, use] : {std::pair(m_add, OverlayUse::add), std::pair(m_reference, OverlayUse::reference)}) {
+        button->installEventFilter(this); // for the preview in the view
+        connect(button, &QPushButton::clicked, this, [this, use = use] {
+            if (const auto sketch = selectedSketch(); !sketch.isEmpty())
+                emit useWanted(sketch, use);
+        });
+    }
     m_copy = shelfButton(tr("Use here ▸ Copy"));
     m_copy->setObjectName(QStringLiteral("useCopy"));
     m_copy->setToolTip(tr("Place a copy of this sketch on a face: it has its own lines and sizes"));
@@ -214,7 +237,9 @@ SketchShelf::SketchShelf(const Project &project, QTreeWidget &list, QLabel &empt
     layout->addWidget(&m_list, 1);
     layout->addWidget(m_noMatch, 1);
     layout->addWidget(&m_empty, 1);
+    layout->addWidget(m_useChoices);
     layout->addWidget(m_copyChoices);
+    m_list.viewport()->installEventFilter(this);
     m_empty.setText(tr("No sketches yet · Click a face and press S to draw one")); // S1
     m_empty.setObjectName(QStringLiteral("noSketches"));
     connect(m_part, &QComboBox::currentIndexChanged, this, &SketchShelf::apply);
@@ -339,10 +364,79 @@ QString SketchShelf::selectedSketch() const {
     return selected.first()->data(0, FEATURE).toString();
 }
 
-void SketchShelf::setSketchOpen(bool open) {
+void SketchShelf::setSketchOpen(const QString &open) {
     m_open = open;
     showChoices();
 }
 
-/** Use here for the selected card while no sketch is open (E5). */
-void SketchShelf::showChoices() { m_copyChoices->setVisible(!m_open && !selectedSketch().isEmpty()); }
+/** Add and Show as reference for the selected card while another sketch is open (E4), Use here while none is (E5). */
+void SketchShelf::showChoices() {
+    const auto sketch = selectedSketch();
+    const bool canUse = !m_open.isEmpty() && !sketch.isEmpty() && sketch != m_open;
+    m_useChoices->setVisible(canUse);
+    m_copyChoices->setVisible(m_open.isEmpty() && !sketch.isEmpty());
+    if (!canUse) {
+        emit useLeft();
+        return;
+    }
+    const QJsonObject args{{QStringLiteral("feature"), m_open}, {QStringLiteral("sketch"), sketch}};
+    const auto answer = QJsonDocument::fromJson(m_project.query(QStringLiteral("sketch_overlay"), QJsonDocument(args).toJson()).value_or(QByteArray())).object();
+    const auto problem = answer[QLatin1String("problem")].toString(), refused = answer[QLatin1String("refused")].toString();
+    m_add->setEnabled(problem.isEmpty());
+    m_add->setToolTip(problem.isEmpty() ? tr("Copy the lines here to edit") : problem);
+    m_reference->setEnabled(problem.isEmpty() && refused.isEmpty());
+    m_reference->setToolTip(!problem.isEmpty() ? problem : !refused.isEmpty() ? refused : tr("Line up with it, never part of this sketch"));
+}
+
+QMimeData *SketchShelf::dragData(const QString &sketch) {
+    auto *data = new QMimeData;
+    data->setData(DRAGGED, QByteArray::number(QCoreApplication::applicationPid()) + ' ' + sketch.toUtf8());
+    return data;
+}
+
+QString SketchShelf::sketchIn(const QMimeData &data) {
+    const auto carried = data.data(DRAGGED);
+    const auto from = QByteArray::number(QCoreApplication::applicationPid()) + ' ';
+    return carried.startsWith(from) ? QString::fromUtf8(carried.mid(from.size())) : QString();
+}
+
+void SketchShelf::dragCard(const QString &sketch) {
+    auto *drag = new QDrag(this);
+    drag->setMimeData(dragData(sketch));
+    for (int i = 0; i < m_list.topLevelItemCount(); ++i)
+        if (const auto *card = m_list.topLevelItem(i); card->data(0, FEATURE).toString() == sketch)
+            drag->setPixmap(m_thumbnails.picture(sketch, card->data(0, KEY).toByteArray(), devicePixelRatioF()));
+    drag->exec(Qt::CopyAction);
+}
+
+/** Drags a card onto the open sketch (R-SKT-040 C2), and tells which of the two choices the pointer or the focus is on (C3). */
+bool SketchShelf::eventFilter(QObject *watched, QEvent *event) {
+    const auto type = event->type();
+    if (watched == m_add || watched == m_reference) {
+        if (type == QEvent::Enter || type == QEvent::FocusIn) {
+            if (const auto sketch = selectedSketch(); !sketch.isEmpty() && static_cast<QWidget *>(watched)->isEnabled())
+                emit useHovered(sketch, watched == m_add ? OverlayUse::add : OverlayUse::reference);
+        } else if (type == QEvent::Leave || type == QEvent::FocusOut || type == QEvent::Hide) {
+            emit useLeft();
+        }
+    } else if (watched == m_list.viewport()) {
+        if (type == QEvent::MouseButtonPress) {
+            const auto &press = *static_cast<QMouseEvent *>(event);
+            const auto *card = m_list.itemAt(press.position().toPoint());
+            m_pressed.reset();
+            if (press.button() == Qt::LeftButton && press.modifiers() == Qt::NoModifier && card && !m_open.isEmpty() && card->data(0, FEATURE).toString() != m_open)
+                m_pressed = press.position().toPoint();
+        } else if (type == QEvent::MouseMove && m_pressed) {
+            const auto from = *m_pressed;
+            if ((static_cast<QMouseEvent *>(event)->position().toPoint() - from).manhattanLength() >= QApplication::startDragDistance()) {
+                m_pressed.reset();
+                if (const auto *card = m_list.itemAt(from))
+                    dragCard(card->data(0, FEATURE).toString());
+            }
+            return true; // it does not select the cards that it goes over
+        } else if (type == QEvent::MouseButtonRelease) {
+            m_pressed.reset();
+        }
+    }
+    return QWidget::eventFilter(watched, event);
+}

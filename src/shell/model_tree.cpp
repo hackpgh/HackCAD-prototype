@@ -300,7 +300,7 @@ void ModelTree::showOpen(const QString &sketch) {
     if (sketch == m_open)
         return;
     m_open = sketch;
-    m_shelf->setSketchOpen(!sketch.isEmpty());
+    m_shelf->setSketchOpen(sketch);
     showSketches();
 }
 

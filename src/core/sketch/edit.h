@@ -56,6 +56,9 @@ struct Refused {
 
 using Edit = std::variant<Edited, Refused>;
 
+/** Why the lines of a reference overlay are not edited where they are shown (R-SKT-041 C3). */
+inline constexpr const char *REFERENCE_STAYS = "This line belongs to a reference. Use Copy into sketch to change it here";
+
 /** Changes a sketch. */
 Edit edit(const Sketch &sketch, const Ask &ask);
 

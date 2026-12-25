@@ -26,7 +26,7 @@ class Outlines {
             if (rule.type == "coincident" && rule.driving && rule.refs.size() == 2)
                 places.join(key_of(rule.refs[0]), key_of(rule.refs[1]));
         for (const auto &entity : sketch.entities)
-            if (entity.kind == Kind::line || entity.kind == Kind::arc)
+            if (!entity.overlay && (entity.kind == Kind::line || entity.kind == Kind::arc))
                 for (const bool at_end : {false, true}) {
                     auto &place = at_[{&entity, at_end}] = places.root(key_of({entity.id, at_end ? Spot::end : Spot::start}));
                     ends_[place].push_back({&entity, at_end});
@@ -113,7 +113,7 @@ std::vector<Rectangle> rectangles(const Sketch &sketch) {
     std::vector<Rectangle> all;
     std::set<const Entity *> taken;
     for (const auto &line : sketch.entities) {
-        if (line.kind != Kind::line || taken.count(&line))
+        if (line.kind != Kind::line || line.overlay || taken.count(&line))
             continue;
         auto outline = outlines.from(line);
         if (outline.empty())

@@ -169,6 +169,8 @@ void SketchCopyMode::fillAnchors() {
     int circles = 0, others = 0;
     for (const auto &value : m_source->entities) {
         const auto entity = value.toObject();
+        if (!overlayOf(entity).isEmpty())
+            continue; // a copy leaves the references behind
         const auto id = entity[QLatin1String("id")].toString(), kind = entity[QLatin1String("kind")].toString();
         if (kind == QLatin1String("point")) {
             const auto at = readPoint(entity[QLatin1String("position")]);

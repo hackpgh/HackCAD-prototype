@@ -16,6 +16,7 @@
 #include <QMenu>
 #include <QMouseEvent>
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
@@ -120,12 +121,16 @@ bool SketchConstrain::release(const QMouseEvent &event) {
     constrain->setEnabled(!m_picks.items().isEmpty());
     const auto construction = QStringLiteral("construction");
     auto *helper = menu->addAction(ruleKind(construction).name, this, &SketchConstrain::constructionWanted);
-    helper->setEnabled(kinds.contains(construction));
+    const auto &items = m_picks.items();
+    const bool hasReference = m_sketch && std::any_of(items.begin(), items.end(), [this](const SketchItem &item) {
+        return !overlayOf(entityOf(m_sketch->entities, item.entity)).isEmpty(); // it is a helper already, and nothing here moves it
+    });
+    helper->setEnabled(kinds.contains(construction) && !hasReference);
     auto *lock = menu->addAction(tr("Lock position"), this, [this] { m_rules.lockPosition(m_picks.items()); });
     lock->setObjectName(QStringLiteral("lockPosition"));
     const auto place = placeOfSelection(m_rules, m_picks.items());
-    lock->setEnabled(place == SelectionPlace::loose);
-    if (place == SelectionPlace::placed)
+    lock->setEnabled(place == SelectionPlace::loose && !hasReference);
+    if (place == SelectionPlace::placed && !hasReference)
         lock->setText(tr("Lock position · Already in place"));
     QStringList selected;
     for (const auto &item : m_picks.items())

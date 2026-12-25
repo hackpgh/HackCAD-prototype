@@ -38,6 +38,12 @@
         { "$ref": "#/$defs/command:add_sweep" },
         { "$ref": "#/$defs/command:arrange_parameters" },
         { "$ref": "#/$defs/command:attach_sketch" },
+        { "$ref": "#/$defs/command:add_from_sketch" },
+        { "$ref": "#/$defs/command:copy_overlay" },
+        { "$ref": "#/$defs/command:hide_overlay" },
+        { "$ref": "#/$defs/command:place_overlay" },
+        { "$ref": "#/$defs/command:remove_overlay" },
+        { "$ref": "#/$defs/command:show_overlay" },
         { "$ref": "#/$defs/command:copy_sketch" },
         { "$ref": "#/$defs/command:place_copy" },
         { "$ref": "#/$defs/command:tag_sketch" },
@@ -1627,6 +1633,84 @@
             "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
             "mirrored": { "type": "boolean" }
           }
+        }
+      }
+    },
+    "command:add_from_sketch": {
+      "description": "Copies the geometry, constraints and dimensions of another sketch into the sketch `feature` as ordinary geometry (R-SKT-040 C5), where they lie when the two planes are parallel, else with the same numbers. Projected edges become locked geometry, what the other sketch shows as a reference is left out. Refused for the sketch itself and for an empty one.",
+      "properties": {
+        "type": { "const": "add_from_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "from"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" }, "from": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:show_overlay": {
+      "description": "Shows another sketch as a reference in the sketch `feature` (R-SKT-041): its shapes are fixed, part of no region and of no export, follow their sketch, and can be snapped and constrained to. Its ID is overlay-1, overlay-2 and so on. Refused when the other sketch is built from this one, however indirectly.",
+      "properties": {
+        "type": { "const": "show_overlay" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "sketch"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" }, "sketch": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:place_overlay": {
+      "description": "Places a reference away from where its sketch lies (R-SKT-041 C6), each value kept as it was when missing: mirrored left to right, then turned about the middle of its outline, then moved by `shift`. What is drawn on it follows; refused when its rules do not allow that, and when the sketch it shows is gone.",
+      "properties": {
+        "type": { "const": "place_overlay" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "overlay"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "overlay": { "$ref": "#/$defs/id" },
+            "shift": { "$ref": "#/$defs/coordinates" },
+            "rotation": { "description": "Quarter turns anticlockwise.", "type": "integer", "minimum": 0, "maximum": 3 },
+            "mirrored": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:hide_overlay": {
+      "description": "Hides a reference or shows it again; the constraints on it stay in force (R-SKT-041 C8).",
+      "properties": {
+        "type": { "const": "hide_overlay" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "overlay", "hidden"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" }, "overlay": { "$ref": "#/$defs/id" }, "hidden": { "type": "boolean" } }
+        }
+      }
+    },
+    "command:remove_overlay": {
+      "description": "Takes a reference away with the constraints on it; what is drawn stays where it is (R-SKT-041 C8).",
+      "properties": {
+        "type": { "const": "remove_overlay" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "overlay"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" }, "overlay": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:copy_overlay": {
+      "description": "Makes the lines of a reference, or only those in `entities`, ordinary geometry locked where it is, with the constraints on them (R-SKT-041 C7). The reference shows them no longer, and goes with the last one.",
+      "properties": {
+        "type": { "const": "copy_overlay" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "overlay"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" }, "overlay": { "$ref": "#/$defs/id" }, "entities": { "$ref": "#/$defs/ids" } }
         }
       }
     },
@@ -3572,6 +3656,28 @@
             "polygons": { "$ref": "#/$defs/sketch_polygons" },
             "origin": { "description": "The point that the member set as the origin of the sketch, x and y in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" },
             "tags": { "description": "What the Sketches panel filters by (R-SKT-038 C4).", "type": "array", "items": { "type": "string" } },
+            "lastOverlay": { "description": "The highest number in the ID of a reference that was ever there.", "type": "number", "minimum": 1 },
+            "overlays": {
+              "description": "The other sketches shown here as references (R-SKT-041). Their shapes are in `entities`, each with `overlay`. `flipped`: seen from the other side; `taken`: what was copied into the sketch, by its ID in the other one; `name`: what a sketch that is gone was called.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "sketch"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "sketch": { "$ref": "#/$defs/id" },
+                  "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
+                  "shift": { "$ref": "#/$defs/coordinates" },
+                  "mirrored": { "type": "boolean" },
+                  "hidden": { "type": "boolean" },
+                  "lost": { "type": "boolean" },
+                  "flipped": { "type": "boolean" },
+                  "taken": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                  "name": { "type": "string" }
+                }
+              }
+            },
             "placement": {
               "description": "Of a copy (R-SKT-039 C5): the face or plane it was placed on, the anchor with where it was in the source (`at`), where it went, the quarter turns anticlockwise and whether it was mirrored first.",
               "type": "object",
@@ -3718,6 +3824,18 @@
               "lost": { "type": "boolean" },
               "part": { "type": "string" },
               "named": { "$ref": "#/$defs/id" }
+            }
+          },
+          "overlay": {
+            "description": "Of a shape of a reference (R-SKT-041), which is `reference` and `construction` too: the reference (`of`) and the shape in the other sketch (`entity`), whether it is construction there, and `lost` when it is there no more and only a constraint keeps it.",
+            "type": "object",
+            "required": ["of", "entity"],
+            "additionalProperties": false,
+            "properties": {
+              "of": { "$ref": "#/$defs/id" },
+              "entity": { "$ref": "#/$defs/id" },
+              "construction": { "type": "boolean" },
+              "lost": { "type": "boolean" }
             }
           }
         }
@@ -5280,7 +5398,7 @@
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "description": "Such as `Line 2`, or `top edge` of a rectangle.", "type": "string" },
-              "state": { "description": "`projected` is geometry from elsewhere; `source lost` is projected from an edge that cannot be found any longer (R-SKT-027); `conflict` is tied by rules that disagree.", "enum": ["free", "defined", "conflict", "projected", "source lost"] },
+              "state": { "description": "`projected` is geometry from elsewhere; `reference` belongs to another sketch that is shown here (R-SKT-041); `source lost` is projected from an edge that cannot be found any longer (R-SKT-027); `conflict` is tied by rules that disagree.", "enum": ["free", "defined", "conflict", "projected", "reference", "source lost"] },
               "directions": { "description": "Only of what is free.", "$ref": "#/$defs/sketch_directions" }
             }
           }
@@ -5574,6 +5692,25 @@
         "origin": { "description": "The point that the member set as the origin, in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" },
         "entities": { "$ref": "#/$defs/sketch_entities" },
         "constraints": { "$ref": "#/$defs/sketch_constraints" },
+        "overlays": {
+          "description": "The other sketches shown here as references, by name; missing when there are none (R-SKT-041).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "sketch", "name", "rotation", "mirrored", "shift", "hidden", "lost"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "sketch": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "mirrored": { "type": "boolean" },
+              "shift": { "$ref": "#/$defs/coordinates" },
+              "hidden": { "type": "boolean" },
+              "lost": { "description": "Its sketch is gone; its lines stay where they were.", "type": "boolean" }
+            }
+          }
+        },
         "regions": {
           "description": "The closed areas between the lines and curves that are not construction, projected ones too (R-SKT-011, R-SKT-026). The name of one stays while the same entities go around it. `entities` go around it and its holes; `outlines` are corners to draw it with, the outline first and then the holes.",
           "type": "array",
@@ -5659,6 +5796,25 @@
         "problem": { "type": "string" },
         "edges": { "$ref": "#/$defs/edge_names" },
         "entities": { "$ref": "#/$defs/sketch_entities" }
+      }
+    },
+    "query:sketch_overlay": {
+      "description": "The arguments of the view `sketch_overlay` of hc_query(): the open sketch and the one that is dropped on it.",
+      "type": "object",
+      "required": ["feature", "sketch"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" }, "sketch": { "$ref": "#/$defs/id" } }
+    },
+    "view:sketch_overlay": {
+      "description": "What hc_query() gives for `sketch_overlay`: what add_from_sketch would add (`add`) and show_overlay would show (`reference`), or `refused`, why it cannot be shown; or only `problem`, why it can be used in neither way (R-SKT-040 C3).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "name": { "$ref": "#/$defs/name" },
+        "add": { "$ref": "#/$defs/sketch_entities" },
+        "reference": { "$ref": "#/$defs/sketch_entities" },
+        "refused": { "type": "string" }
       }
     },
     "query:sketches": { "description": "The arguments of the view `sketches` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },

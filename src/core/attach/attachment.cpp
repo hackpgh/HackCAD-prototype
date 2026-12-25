@@ -1,5 +1,6 @@
 #include "core/attach/attachment.h"
 
+#include "core/attach/overlays.h"
 #include "core/attach/projection.h"
 #include "core/bodies.h"
 
@@ -291,6 +292,7 @@ void mark_lost(Model &model) {
             held = std::move(part);
     }
     mark_lost_sources(model);
+    mark_lost_overlays(model);
 }
 
 void settle(const Model &before, Model &after) {
@@ -301,7 +303,7 @@ void settle(const Model &before, Model &after) {
                 changed->features[i] = std::move(sketch);
                 after.parts[p] = std::move(changed);
             }
-    follow_sources(before, after);
+    follow_all(before, after);
 }
 
 } // namespace core::attach

@@ -118,6 +118,40 @@ inline Walk attach() {
             }
         return std::nullopt;
     });
+    // After step 360 the second sketch of a part shows the first one, moved and turned, hidden, copied into it, shown again, removed, and
+    // added at last (R-SKT-040, R-SKT-041), in the same way.
+    const auto shown = std::make_shared<int>(0);
+    walk.waiting.emplace_back([shown](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        if (*shown == 7 || step.number <= 360 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
+            return std::nullopt;
+        std::vector<std::string> sketches;
+        std::string overlay;
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features)
+                if (feature->type == "sketch" && !feature->params.at("entities").as<json::Array>()->empty()) {
+                    sketches.push_back(feature->id);
+                    if (const auto found = feature->params.find("overlays"); found != feature->params.end() && sketches.size() == 2)
+                        overlay = *found->second.as<json::Array>()->front().member("id")->as<std::string>();
+                }
+        if (sketches.size() < 2 || overlay.empty() != (*shown == 0 || *shown == 4 || *shown == 6))
+            return std::nullopt;
+        const auto on = R"({"feature":")" + sketches[1] + "\"", its = on + R"(,"overlay":")" + overlay + "\"";
+        switch (++*shown) {
+        case 1:
+        case 5:
+            return commands::make("show_overlay", on + R"(,"sketch":")" + sketches[0] + "\"}");
+        case 2:
+            return commands::make("place_overlay", its + R"(,"shift":[2,1],"rotation":1,"mirrored":true})");
+        case 3:
+            return commands::make("hide_overlay", its + R"(,"hidden":true})");
+        case 4:
+            return commands::make("copy_overlay", its + "}");
+        case 6:
+            return commands::make("remove_overlay", its + "}");
+        default:
+            return commands::make("add_from_sketch", on + R"(,"from":")" + sketches[0] + "\"}");
+        }
+    });
     return walk;
 }
 

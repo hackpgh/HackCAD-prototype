@@ -50,6 +50,11 @@ render::Plane readPlane(const QJsonObject &plane) {
             readVector(plane[QLatin1String("normal")].toArray())};
 }
 
+const SketchState::Overlay *SketchState::overlay(const QString &wanted) const {
+    const auto found = std::find_if(overlays.begin(), overlays.end(), [&](const Overlay &one) { return one.id == wanted; });
+    return found == overlays.end() ? nullptr : &*found;
+}
+
 std::optional<SketchState> readSketch(const Project &project, const QString &id) {
     const auto text = project.query(QStringLiteral("sketch"), QJsonDocument(QJsonObject{{QStringLiteral("sketch"), id}}).toJson());
     const auto json = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
@@ -65,7 +70,16 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
         sketch.origin = readPoint(json[QLatin1String("origin")]);
     sketch.width = json[QLatin1String("width")].toDouble();
     sketch.height = json[QLatin1String("height")].toDouble();
-    sketch.entities = json[QLatin1String("entities")].toArray();
+    for (const auto &value : json[QLatin1String("overlays")].toArray())
+        sketch.overlays.push_back({.id = value[QLatin1String("id")].toString(), .sketch = value[QLatin1String("sketch")].toString(),
+                                   .name = value[QLatin1String("name")].toString(), .hidden = value[QLatin1String("hidden")].toBool(),
+                                   .lost = value[QLatin1String("lost")].toBool(), .mirrored = value[QLatin1String("mirrored")].toBool(),
+                                   .rotation = value[QLatin1String("rotation")].toInt(), .shift = readPoint(value[QLatin1String("shift")])});
+    for (const auto &value : json[QLatin1String("entities")].toArray()) {
+        const auto *overlay = sketch.overlay(overlayOf(value.toObject()));
+        if (!overlay || !overlay->hidden)
+            sketch.entities.append(value);
+    }
     sketch.constraints = json[QLatin1String("constraints")].toArray();
     sketch.crossings = json[QLatin1String("crossings")].toArray();
     sketch.dimensions = json[QLatin1String("dimensions")].toArray();
@@ -287,7 +301,7 @@ render::Vec2 SketchCanvas::crossingNear(const render::Vec2 &point) const {
 
 /** Adds the shapes by how they are held, R-SKT-016, and the handles over them. */
 void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, double pixel, bool dimmed) {
-    constexpr ShapeState STATES[] = {ShapeState::Lost, ShapeState::Projected, ShapeState::Free, ShapeState::Defined, ShapeState::Conflict};
+    constexpr ShapeState STATES[] = {ShapeState::Reference, ShapeState::Lost, ShapeState::Projected, ShapeState::Free, ShapeState::Defined, ShapeState::Conflict};
     if (m_shapes.empty() || pixel != m_shapesPixel) { // dashes are as long at every zoom
         m_shapesPixel = pixel;
         m_shapes.clear();
@@ -300,8 +314,10 @@ void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, do
                 render::Drawing drawing(m_sketch->place);
                 for (const auto &value : std::as_const(m_sketch->entities)) {
                     const auto entity = value.toObject();
-                    if (entity[QLatin1String("construction")].toBool() == isThin && m_stateOf(entity[QLatin1String("id")].toString()) == state)
-                        add(drawing, entity, isThin ? DASH * pixel : isLinked(state) ? 2 * DASH * pixel : 0);
+                    const bool isReference = !overlayOf(entity).isEmpty(); // violet, even when the other sketch is gone (R-SKT-041 C1)
+                    const bool isOfState = isReference ? state == ShapeState::Reference : m_stateOf(entity[QLatin1String("id")].toString()) == state;
+                    if (isOfState && (entity[QLatin1String("construction")].toBool() && !isReference) == isThin)
+                        add(drawing, entity, isThin || isReference ? DASH * pixel : isLinked(state) ? 2 * DASH * pixel : 0);
                 }
                 keep(state, isThin, false, drawing);
             }
@@ -318,14 +334,15 @@ void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, do
         auto line = colour(shapes.state == ShapeState::Defined    ? colours.sketchDefined
                            : shapes.state == ShapeState::Conflict ? colours.sketchConflict
                            : shapes.state == ShapeState::Lost     ? colours.planeEdge
-                                                                  : colours.sketchFree);
+                           : shapes.state == ShapeState::Reference ? colours.overlay
+                                                                   : colours.sketchFree);
         if (dimmed && shapes.state != ShapeState::Conflict)
             line.alpha *= DIMMED;
         const auto layer = [&](const render::Colour &of, double width) {
             view.layers.push_back({.body = shapes.body, .fill = {}, .line = of, .width = width, .over = true});
         };
         layer(line, shapes.isHandles ? HANDLE : shapes.isThin ? 1.25 : 2);
-        if (shapes.isHandles && (shapes.state == ShapeState::Free || isLinked(shapes.state)))
+        if (shapes.isHandles && (shapes.state == ShapeState::Free || isHeld(shapes.state)))
             layer(colour(colours.background), HANDLE - 3); // which makes it a ring
     }
 }

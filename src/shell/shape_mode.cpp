@@ -170,8 +170,15 @@ void ShapeMode::readSketches() {
     for (const auto &part : m_project.parts())
         for (const auto &feature : part.features)
             if (feature.type == QLatin1String("sketch"))
-                if (auto sketch = readSketch(m_project, feature.id); sketch && !sketch->entities.isEmpty())
-                    m_sketches.push_back(std::move(*sketch));
+                if (auto sketch = readSketch(m_project, feature.id); sketch) {
+                    QJsonArray own; // a reference in a sketch is no axis and no path
+                    for (const auto &entity : std::as_const(sketch->entities))
+                        if (overlayOf(entity.toObject()).isEmpty())
+                            own.append(entity);
+                    sketch->entities = own;
+                    if (!sketch->entities.isEmpty())
+                        m_sketches.push_back(std::move(*sketch));
+                }
     if (!m_sketch.isEmpty() && !sketchOf(m_sketch)) {
         m_regions.clear(); // the sketch is gone, with what was picked in it
         m_axis.clear();

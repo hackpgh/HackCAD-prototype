@@ -31,7 +31,7 @@ Vec end(const Entity &line) { return {line.numbers[2], line.numbers[3]}; }
 Vec centre(const Entity &circle) { return {circle.numbers[0], circle.numbers[1]}; }
 
 bool is_side(const Entity *entity) { return entity && entity->kind == Kind::line && !entity->construction; }
-bool is_circle(const Entity *entity) { return entity && entity->kind == Kind::circle && entity->construction; }
+bool is_circle(const Entity *entity) { return entity && entity->kind == Kind::circle && entity->construction && !entity->overlay; }
 
 /** Whether an ID was given before another one: `line-9` before `line-10`. */
 bool earlier(const std::string &a, const std::string &b) { return a.size() != b.size() ? a.size() < b.size() : a < b; }

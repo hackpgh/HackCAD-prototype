@@ -271,14 +271,14 @@ json::Value read_rules(const Session &session, const json::Value &args) {
     }
     std::set<std::string> lost;
     for (const auto &entity : sketch.entities)
-        if (entity.source && entity.source->lost) {
+        if ((entity.source && entity.source->lost) || (entity.overlay && entity.overlay->lost)) {
             lost.insert(entity.id);
             lost.insert(entity.through.begin(), entity.through.end());
         }
     for (std::size_t i = 0; i < sketch.entities.size(); ++i) {
         const auto &entity = sketch.entities[i];
         const bool free = i < state.entities.size() && state.entities[i].free;
-        const char *is = lost.count(entity.id) ? "source lost" : entity.reference ? "projected" : torn.count(entity.id) ? "conflict" : free ? "free" : "defined";
+        const char *is = lost.count(entity.id) ? "source lost" : entity.overlay ? "reference" : entity.reference ? "projected" : torn.count(entity.id) ? "conflict" : free ? "free" : "defined";
         json::Object one{{"id", {entity.id}}, {"name", {names.of(entity.id)}}, {"state", {std::string(is)}}};
         if (i < state.entities.size() && !state.entities[i].directions.empty())
             one.emplace("directions", directions(state.entities[i].directions));

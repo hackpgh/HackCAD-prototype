@@ -110,10 +110,11 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
         return known;
     auto font = QGuiApplication::font();
     const bool isSize = sign.rule.isEmpty(), isGroup = sign.rule == QLatin1String("group");
+    const bool isReference = sign.rule == QLatin1String("reference"); // only its text, R-SKT-041 C1
     font.setPixelSize(isSize ? 12 : 11);
     const bool isGhost = sign.tone == SketchSign::Tone::ghost;
     font.setBold(!isSize || isGhost);
-    const double before = isGroup ? 0 : sign.drafted ? 3 : isSize ? 7 : SIZE - 2;
+    const double before = isGroup ? 0 : isReference ? 5 : sign.drafted ? 3 : isSize ? 7 : SIZE - 2;
     const double units = sign.text.isEmpty() || isGroup ? SIZE : std::ceil(before + QFontMetricsF(font).horizontalAdvance(sign.text) + (isSize ? before : 5));
     const int width = int(std::ceil(side * units / SIZE));
     QImage box(width, side, QImage::Format_RGBA8888_Premultiplied);
@@ -142,6 +143,7 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
                            : sign.tone == SketchSign::Tone::quiet ? QColor(0x5f6670)
                            : sign.named                         ? QColor(0x7a2a9c)
                            : sign.measured                      ? QColor(0x5f6670)
+                           : isReference                        ? QColor(0x7d3cb5)
                            : isSize                             ? QColor(0x26292d)
                                                                 : QColor(0x1a5fb4);
         painter.setPen(QPen(isLit ? QColor(Qt::white) : isSize && sign.tone == SketchSign::Tone::plain && !sign.named ? QColor(0x8a929a) : ink, 1));
@@ -157,7 +159,7 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
             painter.drawRoundedRect(QRectF(0.5, 0.5, units - 1, SIZE - 1), isSize ? 8.5 : 3.5, isSize ? 8.5 : 3.5);
         painter.setBrush(Qt::NoBrush);
         painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-        if (!sign.rule.isEmpty() && !isGroup)
+        if (!sign.rule.isEmpty() && !isGroup && !isReference)
             drawRule(painter, sign.rule);
         painter.setFont(font);
         if (isGroup)

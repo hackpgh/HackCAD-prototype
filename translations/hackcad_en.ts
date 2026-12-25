@@ -4184,6 +4184,72 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>OverlayCard</name>
+    <message>
+        <source>How do you want to use this sketch?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the lines here to edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show as reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line up with it, never part of this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>OverlayPanel</name>
+    <message>
+        <source>References</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · source lost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch that this reference shows is gone. Copy its lines into the sketch, or remove it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show reference %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide reference %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The rules on a hidden reference stay in force</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More for reference %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy into sketch, move, turn, mirror or remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Pager</name>
     <message>
         <source>%1 of %2</source>
@@ -6036,6 +6102,25 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>RecentLooks</name>
+    <message>
+        <source>%1, File not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locate…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove from list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>RepairCard</name>
     <message>
         <source>Previous missing part</source>
@@ -6656,6 +6741,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No rules on this reference · It follows the sketch that it shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Nothing holds this yet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6684,6 +6773,212 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>SampleGallery</name>
+    <message>
+        <source>Sample gallery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter by type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space samples are offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No samples yet · Publish a project from Project ▸ Publish as sample project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sample details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start from this</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why it goes back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Return</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, by %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>By %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the parts and their settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>print plates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the pin map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>copies of linked files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Includes %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for the admin&apos;s approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returned: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SamplePublishDialog</name>
+    <message>
+        <source>Publish as sample project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the project first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save and continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title and description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gallery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space gallery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 gallery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My samples</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space library isn&apos;t connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print plates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The plates and what is on them, ready to slice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The connections of the circuit and its board layouts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The parts and their settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linked files: %1 · A copy is included</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture: the view as it is now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Publish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Publishing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sample is published all the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the sample a title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t publish: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7981,6 +8276,13 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>SketchMarks</name>
+    <message>
+        <source>REF</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SketchMode</name>
     <message>
         <source>Space repeats the last tool. Pick one first, or select shapes to see which rules fit</source>
@@ -8004,6 +8306,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Delete removes this rule · The eye in the list hides its mark · Esc selects nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch %1 that this reference shows is gone · Right-click to copy or remove it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference to %1 · It follows that sketch · Right-click for Move, Turn, Mirror, Hide and Copy into sketch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8040,6 +8350,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Construction needs a line or a curve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A reference is only there to line up with. Right-click it to copy it into the sketch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8122,6 +8436,49 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>SketchOverlays</name>
+    <message>
+        <source>Choose how to use this sketch · Esc adds nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the reference goes · R turns it, M mirrors it · Esc leaves it where it was</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy into sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the selected lines into sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn reference 90°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SketchPart</name>
     <message>
         <source>Click to select what is free</source>
@@ -8132,6 +8489,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     <name>SketchPicks</name>
     <message>
         <source>Hold T and click what you want to remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A reference stays with the sketch that it shows. Right-click it to move the whole reference, or to copy it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8430,6 +8791,22 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Add to this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the lines here to edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show as reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use in the open sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Use here ▸ Copy</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8463,6 +8840,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>All tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line up with it, never part of this sketch</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8930,10 +9311,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
 <context>
     <name>StartScreen</name>
     <message>
-        <source>%1 come in a later version</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Today %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8983,10 +9360,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Samples</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The space library isn&apos;t connected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9069,6 +9442,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Open &amp;recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Save</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9097,7 +9474,19 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Publish as &amp;sample project…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Guided mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 — %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File not found</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

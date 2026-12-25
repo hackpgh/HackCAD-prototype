@@ -14,6 +14,7 @@ class CornersPanel;
 class LostFaceBanner;
 class HiddenMarks;
 class MarkToggle;
+class OverlayPanel;
 class PlaneButtons;
 class PolygonPanel;
 class StyleToggle;
@@ -68,6 +69,7 @@ private:
     QPointer<RuleList> m_rules;
     QPointer<CornersPanel> m_corners;
     QPointer<PolygonPanel> m_polygon; ///< SCR-SKETCH-02.E8
+    QPointer<OverlayPanel> m_overlays; ///< SCR-SKETCH-02.E9
     ToolRegister &m_tools;
     ModelTree &m_tree;
     Timeline &m_timeline;

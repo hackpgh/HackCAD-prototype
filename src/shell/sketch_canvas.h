@@ -45,9 +45,24 @@ struct SketchState {
         std::vector<std::vector<render::Vec2>> outlines; ///< The outer one first, then those of its holes.
     };
     std::vector<Region> regions;
+    /** Another sketch that is shown in this one, R-SKT-041. */
+    struct Overlay {
+        QString id, sketch, name;
+        bool hidden = false, lost = false, mirrored = false;
+        int rotation = 0;   ///< Quarter turns to the left, after the mirror.
+        render::Vec2 shift;  ///< From where the other sketch lies, in the axes of this one.
+
+        bool operator==(const Overlay &) const = default;
+    };
+    std::vector<Overlay> overlays; ///< The shapes of those that are hidden are not among `entities`.
+    /** A reference by its ID; null for none. */
+    const Overlay *overlay(const QString &wanted) const;
     QJsonObject attachment; ///< Empty for the Top plane.
     QString faceWords;      ///< The face of the attachment as people call it, such as "Side 2"; empty on a plane.
 };
+
+/** The reference that a shape of a sketch belongs to, by its ID; empty for a shape of the sketch itself. */
+inline QString overlayOf(const QJsonObject &entity) { return entity[QLatin1String("overlay")][QLatin1String("of")].toString(); }
 
 /** Reads a sketch; nothing when there is none with this ID. */
 std::optional<SketchState> readSketch(const Project &project, const QString &id);

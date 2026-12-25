@@ -75,7 +75,7 @@ std::optional<Target> target(const Sketch &sketch, Vec point, double reach) {
         }
     };
     for (const auto &entity : sketch.entities)
-        for (const auto &ref : points_of(entity))
+        for (const auto &ref : is_hidden(sketch, entity) ? std::vector<Ref>{} : points_of(entity))
             take("coincident", ref, vec(*position(sketch, ref)));
     if (best)
         return best;
@@ -83,12 +83,12 @@ std::optional<Target> target(const Sketch &sketch, Vec point, double reach) {
     if (best)
         return best;
     for (const auto &entity : sketch.entities)
-        if (entity.kind == Kind::line)
+        if (entity.kind == Kind::line && !is_hidden(sketch, entity))
             take("midpoint", {entity.id, Spot::whole}, curve_of(entity).at(0.5));
     if (best)
         return best;
     for (const auto &entity : sketch.entities)
-        if (entity.kind != Kind::point && entity.kind != Kind::spline) { // nothing is kept on a spline yet
+        if (entity.kind != Kind::point && entity.kind != Kind::spline && !is_hidden(sketch, entity)) { // nothing is kept on a spline yet
             const auto curve = curve_of(entity);
             take("on", {entity.id, Spot::whole}, curve.at(curve.nearest(point)));
         }

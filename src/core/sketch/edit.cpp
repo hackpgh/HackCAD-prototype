@@ -11,6 +11,7 @@
 #include <sstream>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace sketch {
@@ -27,7 +28,14 @@ Edit edit(const Sketch &sketch, const Ask &ask) {
     for (const auto &id : ask.entities)
         if (!sketch.find(id))
             return Refused{"There is no " + id + " in this sketch"};
-    return tool->second(sketch, ask);
+    auto made = tool->second(sketch, ask);
+    if (const auto *edited = std::get_if<Edited>(&made))
+        for (const auto &entity : sketch.entities) { // the lines of a reference are used, and never changed
+            const auto *is = entity.overlay ? edited->sketch.find(entity.id) : &entity;
+            if (!is || is->numbers != entity.numbers || is->through != entity.through)
+                return Refused{REFERENCE_STAYS};
+        }
+    return made;
 }
 
 namespace {

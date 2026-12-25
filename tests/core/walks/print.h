@@ -1,5 +1,5 @@
-// The changes of the module print in the random walk: after step 440, the filament of slot 2 chosen, a block put on that slot,
-// printed twice, set to print, laid on its bottom, a printer chosen, the block packed and moved on its plate, each once in the
+// The changes of the module print in the random walk: after step 440, the filament of slot 2 chosen, a block set to print, put
+// on that slot, printed twice, laid on its bottom, a printer chosen, the block packed and moved on its plate, each once in the
 // place of a change of a type the walk has made already.
 #pragma once
 
@@ -42,12 +42,12 @@ inline Walk print() {
             return std::nullopt;
         *done += 1;
         switch (*done) {
-        case 2:
-            return commands::make("set_slot", R"({"body":")" + body + R"(","slot":2})");
-        case 3:
-            return commands::make("set_quantity", R"({"body":")" + body + R"(","quantity":2})");
-        case 4:
+        case 2: // first, as the walk may have set the body to be cut, which has no slot
             return commands::make("set_process", R"({"bodies":[")" + body + R"("],"process":"print"})");
+        case 3:
+            return commands::make("set_slot", R"({"body":")" + body + R"(","slot":2})");
+        case 4:
+            return commands::make("set_quantity", R"({"body":")" + body + R"(","quantity":2})");
         case 5:
             return commands::make("set_orientation", R"({"body":")" + body + R"(","down":[0,0,-1]})");
         case 6: // move_on_plate needs a bed

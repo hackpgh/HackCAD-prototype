@@ -65,6 +65,12 @@ void openRules(Opened &opened, const QString &state, bool picking) {
         runCommand(project, "draw_shape", R"({"feature":"sketch-1","shape":"polygon","points":[[25,5],[35,5]],"sides":6})");
         mode.corners().selectShape({u"line-6"_s});
     }
+    if (state == u"a reference") { // the openings of the case, shown in the pod (E9)
+        runCommand(project, "add_sketch", R"({"part":"part-1","entities":[{"id":"circle-1","kind":"circle","center":[30,10],"radius":8}],"constraints":[]})");
+        runCommand(project, "rename_feature", R"({"feature":"sketch-2","name":"Case openings"})");
+        runCommand(project, "show_overlay", R"({"feature":"sketch-1","sketch":"sketch-2"})");
+        QApplication::processEvents(); // the row of the panel is shown with the next events
+    }
     if (!picking && state.isEmpty()) // as in the mockup: one mark is hidden
         runCommand(project, "hide_rules", R"({"feature":"sketch-1","rules":["v-4"],"hidden":true})");
     if (picking && state != u"the menu") {
@@ -95,7 +101,7 @@ const ScreenRegistration list([] {
     ScreenSetup screen;
     screen.id = u"SCR-SKETCH-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon"_s};
+    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon"_s, u"a reference"_s};
     screen.pictureStates = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s};
     screen.open = [](Opened &opened, const QString &state) { openRules(opened, state, false); };
     return screen;

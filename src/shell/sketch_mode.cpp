@@ -129,6 +129,10 @@ QString SketchMode::shapesHint() const {
         return tr("Delete removes this rule · The eye in the list hides its mark · Esc selects nothing");
     if (const auto link = linkHint(); !link.isEmpty())
         return link;
+    if (const auto &items = m_helpers->picks.items(); !items.isEmpty())
+        if (const auto *overlay = m_sketch->overlay(overlayOf(entityOf(m_sketch->entities, items.last().entity))))
+            return overlay->lost ? tr("The sketch %1 that this reference shows is gone · Right-click to copy or remove it").arg(overlay->name)
+                                 : tr("Reference to %1 · It follows that sketch · Right-click for Move, Turn, Mirror, Hide and Copy into sketch").arg(overlay->name);
     if (const auto freedom = sayFreedom(*m_rules, m_helpers->picks.items()); !freedom.isEmpty())
         return tr("%1 · Space shows the rules that fit").arg(freedom);
     if (!m_helpers->picks.items().isEmpty())
@@ -206,6 +210,8 @@ void SketchMode::switchConstruction() {
     const auto whole = m_helpers->picks.selected();
     if (whole.isEmpty())
         return say(tr("Construction needs a line or a curve"));
+    if (std::any_of(whole.begin(), whole.end(), [this](const QString &id) { return !overlayOf(entityOf(m_sketch->entities, id)).isEmpty(); }))
+        return say(tr("A reference is only there to line up with. Right-click it to copy it into the sketch"));
     QJsonArray ids;
     bool all = true;
     for (const auto &value : std::as_const(m_sketch->entities))
@@ -347,7 +353,7 @@ void SketchMode::finish() {
     if (!m_sketch)
         return;
     const auto before = std::exchange(m_before, {});
-    const auto unused = m_sketch->entities.isEmpty() ? m_sketch->id : QString();
+    const auto unused = m_sketch->entities.isEmpty() && m_sketch->overlays.empty() ? m_sketch->id : QString();
     const auto left = m_sketch->id;
     leave();
     if (!unused.isEmpty())

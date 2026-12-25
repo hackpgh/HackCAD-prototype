@@ -1,10 +1,12 @@
 #include "core/attach/copies.h"
 
 #include "core/attach/commands.h"
+#include "core/attach/overlays.h"
 #include "core/attach/projection.h"
 #include "core/command_support.h"
 #include "core/project_commands.h"
 #include "core/sketch/commands.h"
+#include "core/sketch/overlay.h"
 #include "core/sketch/placed.h"
 #include "core/sketch/sizes.h"
 #include "core/sketch/sketch.h"
@@ -92,7 +94,7 @@ Outcome copy_sketch(const Model &before, const json::Value &args) {
     auto read = sketch_commands::read(before, from);
     if (auto *refused = std::get_if<Refusal>(&read))
         return std::move(*refused);
-    auto source = std::get<sketch::Sketch>(std::move(read));
+    auto source = sketch::without_overlays(std::get<sketch::Sketch>(read)); // a reference stays with the sketch it helps in
     std::vector<std::string> projected; // they become ordinary locked shapes (C8)
     for (const auto &entity : source.entities)
         if (entity.reference && entity.source)
@@ -151,10 +153,15 @@ Outcome place_copy(const Model &before, const json::Value &args) {
     auto read = sketch_commands::read(before, id);
     if (auto *refused = std::get_if<Refusal>(&read))
         return std::move(*refused);
-    auto moved = sketch::moved(std::get<sketch::Sketch>(read), sketch::then(sketch::inverse(sketch::rigid_of(old)), sketch::rigid_of(wanted)));
+    const auto move = sketch::then(sketch::inverse(sketch::rigid_of(old)), sketch::rigid_of(wanted));
+    auto moved = sketch::moved(std::get<sketch::Sketch>(read), move);
     if (const auto *why = std::get_if<std::string>(&moved))
         return Refusal{*why};
-    const auto &copy = std::get<sketch::Moved>(moved);
+    auto &copy = std::get<sketch::Moved>(moved);
+    auto held = with_overlays_held(std::get<sketch::Sketch>(read), copy.sketch, move.mirrors());
+    if (const auto *why = std::get_if<std::string>(&held))
+        return Refusal{*why};
+    copy.sketch = std::get<sketch::Sketch>(std::move(held));
     return with_feature(before, id, [&](Applied &, auto &features, std::size_t i) {
         replace(features[i], [&](Feature &changed) {
             changed = sketch_commands::with_drawing(changed, copy.sketch);

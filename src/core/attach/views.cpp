@@ -3,6 +3,8 @@
 #include "core/attach/copies.h"
 #include "core/attach/named_features.h"
 #include "core/attach/offers.h"
+#include "core/attach/overlay_commands.h"
+#include "core/attach/overlays.h"
 #include "core/attach/repair.h"
 #include "core/bodies.h"
 #include "core/naming/words.h"
@@ -20,6 +22,21 @@ namespace {
 
 using sketch_args::problem;
 using sketch_args::text;
+
+/** The references of a sketch in their order, with the names of the sketches they show (R-SKT-041). */
+json::Value overlays_of(const sketch::Sketch &sketch) {
+    json::Array all;
+    for (const auto &one : sketch.overlays)
+        all.push_back({json::Object{{"id", {one.id}},
+                                    {"sketch", {one.sketch}},
+                                    {"name", {one.name}},
+                                    {"rotation", {static_cast<double>(one.turns)}},
+                                    {"mirrored", {one.mirrored}},
+                                    {"shift", {json::Array{{one.shift[0]}, {one.shift[1]}}}},
+                                    {"hidden", {one.hidden}},
+                                    {"lost", {one.lost}}}});
+    return {std::move(all)};
+}
 
 } // namespace
 
@@ -45,8 +62,12 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
         if (const auto *face = found->second.member("face"))
             if (const auto *path = face->member("path"); path && path->as<std::string>())
                 result.emplace("face_words", json::Value{naming::words(kernel::Part::face, *path->as<std::string>())});
-    if (const auto read = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(read)) {
-        const auto &sketch = std::get<sketch::Sketch>(read);
+    if (auto read = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(read)) {
+        auto &sketch = std::get<sketch::Sketch>(read);
+        if (!sketch.overlays.empty()) {
+            name_overlays(*model, sketch);
+            result.emplace("overlays", overlays_of(sketch));
+        }
         result.insert_or_assign("entities", sketch_views::drawn(sketch, nullptr));
         result.merge(sketch_views::facts_of(*model, sketch));
     }
@@ -84,6 +105,7 @@ std::vector<NamedView> views() {
             {"repair", &read_repair, true},
             {"named_features", &read_named_features},
             {"sketches", &read_sketches},
+            {"sketch_overlay", &read_overlay, true},
             {"feature_edges", &read_feature_edges, true}};
 }
 

@@ -1,10 +1,12 @@
 #include "core/sketch/commands.h"
 
+#include "core/attach/overlays.h"
 #include "core/attach/projection.h"
 #include "core/sketch/args.h"
 #include "core/sketch/corner_commands.h"
 #include "core/sketch/dimension_commands.h"
 #include "core/sketch/dimensions.h"
+#include "core/sketch/edit.h"
 #include "core/sketch/lock_position.h"
 #include "core/sketch/measure.h"
 #include "core/sketch/polygons.h"
@@ -121,6 +123,8 @@ Outcome set_construction(const Model &before, const json::Value &args) {
                                              [&](const sketch::Entity &one) { return one.id == id; });
             if (entity == changed.entities.end())
                 return Refusal{"`args.entities` names no entity of this sketch: " + id};
+            if (entity->overlay)
+                return Refusal{sketch::REFERENCE_STAYS};
             entity->construction = *args.member("construction")->as<bool>();
         }
         return changed;
@@ -198,7 +202,7 @@ Outcome hide_rules(const Model &before, const json::Value &args) {
 
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
     auto changed = feature;
-    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons", "origin"})
+    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons", "origin", "overlays", "lastOverlay"})
         changed.params.erase(only_sometimes);
     for (auto &[name, value] : sketch::to_json(drawing))
         changed.params.insert_or_assign(name, std::move(value));
@@ -309,6 +313,7 @@ std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string
             if (const auto *why = std::get_if<std::string>(&sketch))
                 return Refusal{"The sketch " + id + " cannot be read: " + *why};
             attach::name_parts(model, std::get<sketch::Sketch>(sketch));
+            attach::name_overlays(model, std::get<sketch::Sketch>(sketch));
             return std::get<sketch::Sketch>(std::move(sketch));
         }
     return Refusal{"`args.feature` names no feature in this document: " + id};

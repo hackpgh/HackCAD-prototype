@@ -265,6 +265,14 @@
     },
     "not_in_mockup": []
   },
+  "DLG-SKETCH-05": {
+    "title": "Add or reference chooser",
+    "clauses": {
+      "E1": "Add to this sketch | \"Copy the lines here to edit\" with a preview in the sketch's own line style | adds ordinary lines",
+      "E2": "Show as reference | \"Line up with it, never part of this sketch\" with a preview in violet dashes | adds a reference overlay"
+    },
+    "not_in_mockup": []
+  },
   "DLG-SKETCH-06": {
     "title": "Sketch origin",
     "clauses": {
@@ -727,7 +735,8 @@
       "E5": "Bin button | per row | removes the rule; the freed geometry turns blue",
       "E6": "Reference row | a measured value in grey brackets, such as \"Rear height (4.96)\" | listed last in its group",
       "E7": "Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled \"Name\"; renames the sketch as SCR-MODEL-01.I6 does (I3)",
-      "E8": "Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading \"Polygon\", then \"Sides\" (3 to 64, with − and + buttons) and \"Width\" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4)"
+      "E8": "Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading \"Polygon\", then \"Sides\" (3 to 64, with − and + buttons) and \"Width\" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4)",
+      "E9": "References section | the heading \"References\" and a row for each sketch shown as a reference in the open one: its name, a Hide or Show button and a \"⋯\" button | above E1, below E8; only while the open sketch shows a reference; \"⋯\" opens the menu of I5"
     },
     "not_in_mockup": []
   },
@@ -763,7 +772,7 @@
       "E1": "Sketches tab | beside the Model tree tab | shows every sketch in the project",
       "E2": "Filter row | part, tag, and Used / Not used | filters combine",
       "E3": "Sketch card | a thumbnail (the sketch seen straight on, drawn at 160 × 110 and shown at half that size), the name, the part and \"Used 3 times\", \"Used once\" or \"Not used\" | a row of a list; a click selects it",
-      "E4": "Choices with a sketch open | Add to this sketch, Show as reference | on the selected card",
+      "E4": "Choices with a sketch open | Add to this sketch, Show as reference | under the list, for the selected card, while a sketch is open; not for the open sketch itself; hovering one shows in the canvas what it would do; a choice that cannot be made is grey with the reason as its hover text (S5)",
       "E5": "Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; Linked is grey with the hover text \"Linked copies are not built yet\"; Copy asks for a face in the hint row, then places the copy as E6 says",
       "E6": "Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin"
     },

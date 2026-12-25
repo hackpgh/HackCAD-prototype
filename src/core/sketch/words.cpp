@@ -183,6 +183,7 @@ const Words &english() {
         {"ellipse", "Ellipse {n}"},
         {"spline", "Spline {n}"},
         {"spline.point", "point {n} of {a}"},
+        {"overlaid", "{a} of {b}"},
         {"projected", "projected edge of {a}"},
         {"projected.many", "projected edge {n} of {a}"},
         {"projected.point", "projected point of {a}"},
@@ -317,14 +318,15 @@ const Words &english() {
 Names::Names(const Sketch &sketch, const Words &words) : words_(words) {
     find_rectangles(sketch);
     name_projected(sketch);
+    name_overlaid(sketch);
     std::map<Kind, int> numbers;
     for (const auto &entity : sketch.entities)
         if (entity.kind == Kind::spline) {
             auto &name = names_[entity.id];
-            if (!entity.source)
+            if (!entity.source && !entity.overlay)
                 name = fill(words_, "spline", {{"n", std::to_string(++numbers[Kind::spline])}});
             for (std::size_t i = 0; i < entity.through.size(); ++i)
-                if (splines_.emplace(entity.through[i], entity.id).second)
+                if (splines_.emplace(entity.through[i], entity.id).second && !entity.overlay)
                     names_[entity.through[i]] = fill(words_, "spline.point", {{"n", std::to_string(i + 1)}, {"a", name}});
         }
     for (const auto &entity : sketch.entities)
@@ -349,6 +351,19 @@ void Names::name_projected(const Sketch &sketch) {
         const std::pair kind(key_of(entity), part_of(entity));
         const bool counted = entity.kind != Kind::circle && all[kind] > 1;
         names_[entity.id] = fill(words_, kind.first + (counted ? ".many" : ""), {{"a", kind.second}, {"n", std::to_string(++numbers[kind])}});
+    }
+}
+
+void Names::name_overlaid(const Sketch &sketch) {
+    std::map<std::pair<std::string, Kind>, int> numbers;
+    for (const auto &entity : sketch.entities) {
+        if (!entity.overlay)
+            continue;
+        const auto &id = entity.overlay->overlay;
+        const auto shown = std::find_if(sketch.overlays.begin(), sketch.overlays.end(), [&](const Overlay &one) { return one.id == id; });
+        const auto from = shown == sketch.overlays.end() || shown->name.empty() ? fill(words_, "elsewhere", {}) : shown->name;
+        const auto name = fill(words_, name_of(entity.kind), {{"n", std::to_string(++numbers[{id, entity.kind}])}});
+        names_[entity.id] = fill(words_, "overlaid", {{"a", name}, {"b", from}});
     }
 }
 

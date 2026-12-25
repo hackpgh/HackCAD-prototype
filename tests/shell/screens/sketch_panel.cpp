@@ -1,11 +1,12 @@
 // The Sketches panel (SCR-SKETCH-06) of a pocket arcade: four sketches in two parts, "Button grid 2×2" selected with Use here
-// under the list; the copy of the grid being placed on the case (E6); a new project (S1) and filters that hide everything (S2).
+// under the list; the same with a sketch open (E4); the copy of the grid being placed on the case (E6); a new project (S1) and filters that hide everything (S2).
 #include "screen_states.h"
 
 #include "camera.h"
 #include "left_behind.h"
 #include "project.h"
 #include "sketch_copy_mode.h"
+#include "sketch_mode.h"
 #include "start_window.h"
 #include "viewport.h"
 #include "workspace_frame.h"
@@ -26,7 +27,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-const QString PLACING = u"placing"_s, EMPTY = u"empty"_s, NO_MATCH = u"no match"_s;
+const QString PLACING = u"placing"_s, EMPTY = u"empty"_s, NO_MATCH = u"no match"_s, SKETCH_OPEN = u"a sketch open"_s;
 
 QByteArray outline(double width, double depth) {
     QByteArray lines;
@@ -76,6 +77,11 @@ void openPanel(Opened &opened, const QString &state) {
     const auto above = render::direction(render::StandardView::top);
     window->viewport().setCamera({{0, 0, 0}, above.azimuth, above.elevation, 160, false});
     auto *cards = window->findChild<QTreeWidget *>(u"sketches"_s);
+    if (state == SKETCH_OPEN) { // E4: the board's outline is edited while the grid is selected
+        window->frame().sketchMode().open(u"sketch-4"_s);
+        if (!QTest::qWaitFor([&] { return !window->viewport().isMoving(); }))
+            return;
+    }
     for (int i = 0; state != EMPTY && i < cards->topLevelItemCount(); ++i)
         if (cards->topLevelItem(i)->data(0, Qt::UserRole).toString() == u"sketch-3"_s)
             cards->setCurrentItem(cards->topLevelItem(i));
@@ -105,7 +111,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-SKETCH-06"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{PLACING, EMPTY, NO_MATCH};
+    screen.states = QStringList{PLACING, EMPTY, NO_MATCH, SKETCH_OPEN};
     screen.pictureStates = QStringList{EMPTY, NO_MATCH};
     screen.open = openPanel;
     return screen;

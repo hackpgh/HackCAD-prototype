@@ -4,6 +4,7 @@
 #include "core/attach/body.h"
 #include "core/attach/copies.h"
 #include "core/attach/named_features.h"
+#include "core/attach/overlay_commands.h"
 #include "core/attach/projection_commands.h"
 #include "core/command_support.h"
 #include "core/project_commands.h"
@@ -106,6 +107,8 @@ std::vector<Command> commands() {
     for (const auto &command : named_feature_commands())
         all.push_back(command);
     for (const auto &command : copy_commands())
+        all.push_back(command);
+    for (const auto &command : overlay_commands())
         all.push_back(command);
     return all;
 }

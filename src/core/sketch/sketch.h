@@ -56,6 +56,14 @@ struct Source {
     bool same(const Source &other) const;
 };
 
+/** Which shape of another sketch a line of a reference overlay shows (R-SKT-041). */
+struct Overlaid {
+    std::string overlay;       ///< The ID of the Overlay in this sketch that it belongs to.
+    std::string entity;        ///< The ID of the shape in the other sketch; `arc-3.1` for a point that only the view of it needs.
+    bool construction = false; ///< Whether it only helps to draw there; a copy of it does too.
+    bool lost = false;         ///< The other sketch has no such shape any more; it stays for the rules on it.
+};
+
 /** One piece of geometry. */
 struct Entity {
     std::string id; ///< Given once and never changed, such as `line-3`.
@@ -67,6 +75,8 @@ struct Entity {
     std::vector<std::string> through = {};
     /** Of reference geometry, what it follows. The points of a projected spline have none: the spline has it. */
     std::optional<Source> source = {};
+    /** Of a line of a reference overlay, what it shows. It is reference and construction geometry too: fixed, and in no region. */
+    std::optional<Overlaid> overlay = {};
 };
 
 /** Which part of an entity a constraint or a drag means. */
@@ -161,6 +171,24 @@ struct Polygon {
     std::vector<std::string> sides;
 };
 
+/**
+ * Another sketch shown in this one, to line up with (R-SKT-041). It lies where that sketch lies in the project, seen square to the
+ * plane of this one; from there it is mirrored left to right and turned about the centre of its outline, and then moved.
+ */
+struct Overlay {
+    std::string id;
+    std::string sketch;                   ///< The ID of the other sketch.
+    int turns = 0;                        ///< Quarter turns anticlockwise, 0 to 3.
+    bool mirrored = false;                ///< Left to right, before it is turned.
+    std::array<double, 2> shift = {0, 0}; ///< In mm.
+    bool hidden = false;                  ///< Not drawn and not snapped to; the rules on it hold all the same.
+    bool lost = false;                    ///< The other sketch is gone; the lines stay where they were.
+    bool flipped = false;                 ///< Whether it is seen the other way round, so that its arcs run from their end to their start.
+    std::vector<std::string> taken = {};  ///< The shapes that were copied into this sketch one by one, which it shows no more.
+    /** What the other sketch is called. Files have it only when it is gone; otherwise who reads a sketch of a model fills it in. */
+    std::string name = {};
+};
+
 /** Entities and constraints. */
 struct Sketch {
     std::vector<Entity> entities;
@@ -173,10 +201,17 @@ struct Sketch {
     std::vector<Polygon> polygons = {};
     /** The point that the member set as the origin, in mm in the plane's axes; without one it is the plane's 0,0 (R-SKT-056). */
     std::optional<std::array<double, 2>> origin = {};
+    /** The other sketches that are shown in it. */
+    std::vector<Overlay> overlays = {};
+    /** The highest number that was given to an overlay, also to one that is gone since. */
+    long last_overlay = 0;
 
     /** The entity with an ID; null when there is none. */
     const Entity *find(std::string_view id) const;
 };
+
+/** Whether an entity belongs to a reference overlay that is hidden, so that nothing may snap to it (R-SKT-041 C8). */
+bool is_hidden(const Sketch &sketch, const Entity &entity);
 
 /** The names of all constraint types. */
 std::vector<std::string_view> rule_types();

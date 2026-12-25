@@ -150,7 +150,7 @@ std::optional<json::Value> axis_json(Step &step, const core::Feature &drawing, c
     } else {
         int found = 0;
         for (const auto &entity : drawn.entities)
-            if (entity.kind == sketch::Kind::line && entity.construction && ++found == 1)
+            if (entity.kind == sketch::Kind::line && entity.construction && !entity.overlay && ++found == 1)
                 line = &entity;
         if (found != 1) {
             refuse(step, kernel::Error::bad_input, "It has no axis: name a line of the sketch, x or y, or an axis of the origin.");

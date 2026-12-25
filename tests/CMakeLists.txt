@@ -17,7 +17,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/examples/exchange.h core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/print.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
-    core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp core/sketch_origin_test.cpp
+    core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp core/sketch_overlay_test.cpp core/sketch_origin_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
     core/sketch_commands_test.cpp core/sketch_copy_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_block_test.cpp core/title_test.cpp
     core/units_test.cpp core/zip_test.cpp)
@@ -389,6 +389,9 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_drawing_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_drawing_test.cpp)
     target_link_libraries(viewport_drawing_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_drawing_test)
+    add_executable(viewport_overlay_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_overlay_test.cpp)
+    target_link_libraries(viewport_overlay_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_overlay_test)
     add_executable(viewport_typing_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dialogs.h shell/viewport_typing_test.cpp)
     target_link_libraries(viewport_typing_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_typing_test)

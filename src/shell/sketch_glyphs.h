@@ -34,7 +34,8 @@ struct SketchSign {
         ghost, ///< The size that a click would place.
         quiet  ///< One that it would place somewhere else.
     };
-    QString rule; ///< Or `warning` for a triangle, `link` for what is taken over from elsewhere, or `group` for the letter of an equal group.
+    QString rule; ///< Or `warning` for a triangle, `link` for what is taken over from elsewhere, `reference` for another sketch that
+                  ///< is shown, or `group` for the letter of an equal group.
     QPointF at;   ///< What it stands beside.
     QString text = {};      ///< After the sign: the letter of an equal set. Alone, without a sign, it is the size of a dimension.
     Tone tone = Tone::plain;

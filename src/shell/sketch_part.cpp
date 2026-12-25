@@ -4,6 +4,7 @@
 #include "corners_panel.h"
 #include "mark_toggle.h"
 #include "model_tree.h"
+#include "overlay_panel.h"
 #include "plane_buttons.h"
 #include "polygon_panel.h"
 #include "timeline.h"
@@ -14,6 +15,7 @@
 #include "sketch_bar.h"
 #include "sketch_in_place.h"
 #include "sketch_mode.h"
+#include "sketch_shelf.h"
 #include "tool_register.h"
 #include "viewport.h"
 
@@ -21,6 +23,7 @@
 #include <QStringList>
 
 #include <optional>
+#include <vector>
 
 SketchPart::SketchPart(const ModeHost &host)
     : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
@@ -49,6 +52,12 @@ SketchPart::SketchPart(const ModeHost &host)
     host.properties.insertWidget(host.properties.indexOf(m_rules), m_corners); // above the rules, SCR-SKETCH-03
     m_polygon = new PolygonPanel(host.project, m_mode->rules(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_corners), m_polygon); // below the Name field, SCR-SKETCH-02.E8
+    m_overlays = new OverlayPanel(m_mode->overlays(), host.properties.parentWidget());
+    host.properties.insertWidget(host.properties.indexOf(m_rules), m_overlays); // SCR-SKETCH-02.E9
+    auto &overlays = m_mode->overlays();
+    connect(&host.tree.shelf(), &SketchShelf::useWanted, &overlays, &SketchOverlays::take);
+    connect(&host.tree.shelf(), &SketchShelf::useHovered, &overlays, &SketchOverlays::preview);
+    connect(&host.tree.shelf(), &SketchShelf::useLeft, &overlays, &SketchOverlays::forget);
 
     const auto open = [this, show = host.showModel](const QString &sketch) {
         show();
@@ -113,6 +122,7 @@ SketchPart::~SketchPart() {
     delete m_rules.data();
     delete m_corners.data();
     delete m_polygon.data();
+    delete m_overlays.data();
 }
 
 /** Shows the controls of the open sketch, or of none, and says so to the window. */
@@ -132,6 +142,7 @@ void SketchPart::refresh() {
     showBodies();
     m_rules->setVisible(sketch.has_value());
     m_corners->setOpen(sketch.has_value());
+    m_overlays->show(sketch ? sketch->overlays : std::vector<SketchState::Overlay>());
     QStringList shapes;
     for (const auto &item : m_mode->picks().items())
         if (!shapes.contains(item.entity))

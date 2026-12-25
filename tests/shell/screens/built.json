@@ -540,6 +540,14 @@
     },
     "E8": {
       "state": "a polygon"
+    },
+    "E9": {
+      "state": "a reference",
+      "words": [
+        "References",
+        "Hide",
+        "⋯"
+      ]
     }
   },
   "SCR-SKETCH-03": {
@@ -593,6 +601,10 @@
     "E2": {},
     "E3": {},
     "E4": {}
+  },
+  "DLG-SKETCH-05": {
+    "E1": {},
+    "E2": {}
   },
   "DLG-SKETCH-06": {
     "E1": {},
@@ -1030,6 +1042,13 @@
         "Used 3 times": "an example; sketch_shelf_test checks how often each sketch is used",
         "Used once": "the words for one use; sketch_shelf_test checks how often each sketch is used"
       }
+    },
+    "E4": {
+      "state": "a sketch open",
+      "words": [
+        "Add to this sketch",
+        "Show as reference"
+      ]
     },
     "E5": {
       "except": {

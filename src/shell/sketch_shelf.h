@@ -4,17 +4,23 @@
  */
 #pragma once
 
+#include "overlay_card.h"
+
 #include <QByteArray>
 #include <QHash>
 #include <QPixmap>
+#include <QPoint>
 #include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
 
+#include <optional>
+
 class Project;
 class QComboBox;
 class QLabel;
+class QMimeData;
 class QPushButton;
 class QTreeWidget;
 class QTreeWidgetItem;
@@ -65,8 +71,12 @@ public:
 
     /** Reads the parts, tags and uses of the rows after ModelTree listed them again, and filters them. */
     void refresh();
-    /** Whether a sketch is open, which changes the choices of the selected card (E4, E5). */
-    void setSketchOpen(bool open);
+    /** The sketch that is open, or none, which changes the choices of the selected card (E4, E5). */
+    void setSketchOpen(const QString &open);
+    /** What a card carries while it is dragged. */
+    static QMimeData *dragData(const QString &sketch);
+    /** The sketch of a card that is dragged from this HackCAD; empty for anything else. */
+    static QString sketchIn(const QMimeData &data);
     /** The tags of a sketch, as the core keeps them. */
     QStringList tagsOf(const QString &sketch) const { return m_tags.value(sketch); }
 
@@ -80,12 +90,21 @@ public:
 signals:
     /** Use here ▸ Copy on the selected card (R-SKT-039 C1). */
     void copyWanted(const QString &sketch);
+    /** Add to this sketch or Show as reference on the selected card (R-SKT-040 C1). */
+    void useWanted(const QString &sketch, OverlayUse use);
+    /** The pointer or the focus is on one of the two. */
+    void useHovered(const QString &sketch, OverlayUse use);
+    void useLeft();
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     void apply();
     void fillChoices(QComboBox &box, const QString &all, const QStringList &items);
     QString selectedSketch() const;
     void showChoices();
+    void dragCard(const QString &sketch);
 
     const Project &m_project;
     QTreeWidget &m_list;
@@ -94,9 +113,12 @@ private:
     QPushButton *m_used, *m_notUsed;
     QWidget *m_filters;
     QWidget *m_noMatch;
+    QWidget *m_useChoices;
+    QPushButton *m_add, *m_reference;
     QWidget *m_copyChoices;
     QPushButton *m_copy;
     SketchThumbnails m_thumbnails;
     QHash<QString, QStringList> m_tags; ///< By sketch.
-    bool m_open = false;
+    QString m_open;                     ///< The open sketch; empty while there is none.
+    std::optional<QPoint> m_pressed;    ///< Where a card was pressed that may be dragged.
 };

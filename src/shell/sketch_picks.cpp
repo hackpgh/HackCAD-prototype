@@ -232,7 +232,7 @@ bool SketchPicks::hasSpline() const {
     const auto whole = selected();
     return m_sketch && std::any_of(m_sketch->entities.begin(), m_sketch->entities.end(), [&](const QJsonValue &value) {
         const auto points = value[QLatin1String("points")].toArray();
-        return !points.isEmpty() && (whole.contains(value[QLatin1String("id")].toString()) ||
+        return !points.isEmpty() && overlayOf(value.toObject()).isEmpty() && (whole.contains(value[QLatin1String("id")].toString()) ||
                                      std::any_of(points.begin(), points.end(), [&](const QJsonValue &id) { return whole.contains(id.toString()); }));
     });
 }
@@ -293,6 +293,8 @@ void SketchPicks::drag(const QPointF &at) {
     if (m_drag->group.isEmpty()) {
         if (QLineF(m_drag->pressed, at).length() < QApplication::startDragDistance())
             return;
+        if (!overlayOf(entityOf(m_sketch->entities, m_drag->pick.entity)).isEmpty())
+            return emit said(tr("A reference stays with the sketch that it shows. Right-click it to move the whole reference, or to copy it"));
         if (entityOf(m_sketch->entities, m_drag->pick.entity).contains(QLatin1String("source")))
             return emit said(tr("A projected shape follows its part and cannot be dragged. Right-click it to break the link"));
         m_drag->group = newId();

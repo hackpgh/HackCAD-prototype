@@ -62,6 +62,8 @@ public:
     SketchConstrain &constrain() const { return m_helpers->constrain; }
     /** The corners of the selected shape, SCR-SKETCH-03. */
     SketchCorners &corners() const { return m_helpers->corners; }
+    /** The other sketches in this one, DLG-SKETCH-05. */
+    SketchOverlays &overlays() const { return m_helpers->overlays; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
     QString whereItLies() const;
     /** The part that gets the next sketch; nothing happens for an unknown one. */

@@ -24,6 +24,7 @@ ShapeState stateNamed(const QString &name) {
            : name == QLatin1String("conflict")    ? ShapeState::Conflict
            : name == QLatin1String("projected")   ? ShapeState::Projected
            : name == QLatin1String("source lost") ? ShapeState::Lost
+           : name == QLatin1String("reference")   ? ShapeState::Reference
                                                   : ShapeState::Free;
 }
 

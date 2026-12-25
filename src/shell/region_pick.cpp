@@ -150,8 +150,8 @@ std::optional<CurveHit> curveAt(const Viewport &viewport, const std::vector<Sket
             continue;
         for (const auto &value : sketch.entities) {
             const auto entity = value.toObject();
-            if (entity[QLatin1String("kind")].toString() == QLatin1String("point"))
-                continue;
+            if (entity[QLatin1String("kind")].toString() == QLatin1String("point") || !overlayOf(entity).isEmpty())
+                continue; // a reference is no curve of this sketch (R-SKT-041 C5)
             std::vector<render::Vec2> onScreen; // the curve as the view shows it
             bool isSeen = true;
             for (const auto &point : outlineOf(entity)) {
@@ -176,7 +176,7 @@ QStringList constructionLines(const SketchState &sketch) {
     QStringList lines;
     for (const auto &value : sketch.entities) {
         const auto entity = value.toObject();
-        if (entity[QLatin1String("construction")].toBool() && entity[QLatin1String("kind")].toString() == QLatin1String("line"))
+        if (overlayOf(entity).isEmpty() && entity[QLatin1String("construction")].toBool() && entity[QLatin1String("kind")].toString() == QLatin1String("line"))
             lines << entity[QLatin1String("id")].toString();
     }
     return lines;

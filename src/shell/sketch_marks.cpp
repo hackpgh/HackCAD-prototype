@@ -300,10 +300,20 @@ void SketchMarks::layOut(render::View &view) {
             show(row);
     if (question) // the new rule, or the dimension with its new size
         show(question->added);
+    QStringList labelled;
     for (const auto &value : std::as_const(m_sketch->entities)) {
         const auto entity = value.toObject();
         const auto state = m_rules.stateOf(entity[QLatin1String("id")].toString());
-        if (state == ShapeState::Conflict)
+        if (const auto overlay = overlayOf(entity); !overlay.isEmpty()) { // one label for each sketch that is shown
+            if (!labelled.contains(overlay)) {
+                labelled << overlay;
+                m_marks.push_back({.rule = {},
+                                   .sign = {.rule = QStringLiteral("reference"), .at = sight.seen(middleOf(entity)), .text = tr("REF")},
+                                   .box = {},
+                                   .isSize = false,
+                                   .shape = entity[QLatin1String("id")].toString()});
+            }
+        } else if (state == ShapeState::Conflict)
             warn(middleOf(entity), {});
         else if (isLinked(state))
             m_marks.push_back({.rule = {},
