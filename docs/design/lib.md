@@ -745,13 +745,15 @@ VStack(alignment: .leading, spacing: 14) {
 
 ### SCR-LIB-01 Library rail { #scr-lib-01 }
 
-**Kind:** — · **Use cases:** [UC-LIB-01](#uc-lib-01), [UC-LIB-02](#uc-lib-02), [UC-LIB-04](#uc-lib-04), [UC-LIB-05](#uc-lib-05) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-SKETCH-11](sketch.md#uc-sketch-11), [UC-LIB-01](#uc-lib-01), [UC-LIB-02](#uc-lib-02), [UC-LIB-04](#uc-lib-04), [UC-LIB-05](#uc-lib-05) · **Status:** draft
 
 **Purpose.**
 
 The rail on the left holds every ready-made part. What is shown first depends on the project type, and nothing is out of reach: the search always covers all shelves.
 
 The details of a part open inside the rail, in place of the cards, so the viewport stays clear; "Back to the parts" returns to the same list. The source of the dimensions is plain text, never a link: a library file that holds a link is not read at all.
+
+**While a sketch is open (SRC-44).** A part cannot be inserted into a sketch, but its shape is often just what the sketch needs: the hexagon of a nut, or the slot for one that stands on edge. The details therefore offer the shape in place of the insert choice, with a picture for each side, because which side is meant is easier to see than to say.
 
 **Mockup.**
 
@@ -801,6 +803,14 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
         HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 6) { Text("With a sketch open, in place of Insert as:").font(.caption).foregroundStyle(.secondary); Callout(9) }
+          HStack(spacing: 8) { Label("Seen from:").frame(width: 70); SegmentedControl(items: ["Top", "Front", "Side"], selection: "Top").frame(width: 220) }
+          CheckBox("With inner edges")
+          HStack(spacing: 6) { PushButton("Add to this sketch"); PushButton("Show as reference") }
+          Text("Only its shape comes in, the part is not added to the project").font(.caption)
+        }
+        .padding(5).border(.separator).cornerRadius(3).id("E9")
         Text("Dimensions from the maker's datasheet")
         HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
         Divider()
@@ -825,6 +835,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 - search shows parts of other shelves: each result names its shelf.
 - space library not reachable: a grey line under the chips "Space library offline · parts already used in projects still work" and Retry; the shelves show the parts as last read.
 - sent to the space: a line under the chips for each of the member's own parts, "<name>: Waiting for approval", or "<name>: returned · <reason>"; other members do not see them.
+- shape not available: a side from which the part has no outline that can be used is grey, with the reason as its hover text; a shape with curves that cannot have rules comes in held together as one, and a line says so.
 
 **Elements.**
 
@@ -840,6 +851,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 | Owner line | on shared parts | "Shared by Ana", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner. |
 | Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03. |
 | My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1). |
+| Shape for the sketch | in E4 in place of the insert choice, only while a sketch is open | "Seen from" with three pictures of the part's outline at the chosen size: Top, Front, Side; the tick "With inner edges", off at first; then the buttons Add to this sketch and Show as reference, and the line "Only its shape comes in, the part is not added to the project". |
 
 </div>
 
@@ -849,6 +861,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 - typing filters after each key; Enter opens the first result.
 - drag a card into the viewport or onto a face → SCR-LIB-02.
 - double-click a card → the part is placed at the origin, or on the selected face.
+- while a sketch is open: Add to this sketch or Show as reference in E9 puts the shape on the pointer, held at the part's centre; it snaps to points of the sketch and to its origin; R turns it by 90°, M mirrors it, a click or Enter places it and Esc leaves it out; a card dragged onto the canvas asks first (DLG-SKETCH-05); double-click a card opens its details; the picked size and side are kept for the next time in the same sketch.
 
 ### SCR-LIB-02 Insert and join panel { #scr-lib-02 }
 

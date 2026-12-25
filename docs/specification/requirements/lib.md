@@ -226,6 +226,38 @@ As built (#65), a machine is a part of the library with the machine data of M-LI
 
 **Verification.** A table of measured boards, and one check with real boards.
 
+---
+
+### R-LIB-018 — The shape of a library part, seen from a side
+
+**Requires:** R-LIB-001, R-SKT-026, R-SKT-052
+
+**Requirement.** For any library part, at any of its sizes, the core gives the outline seen from the top, the front or the side, on request with the edges seen inside it. It comes with rules and sizes, so that it can be moved and turned but not pulled out of shape. Where a sketch of the part itself has the outline, its own rules are used, so a nut gives a real polygon.
+
+**Rationale.** The library already holds the dimensions a maker needs for a pocket or an opening (SRC-44). A bare set of lines would fall apart at the first drag; with its rules in place, the member only says where it goes. Seen from the side, the same part gives the opening for one that stands on edge.
+
+**Verification.** Shapes are compared with the published sizes and with the bodies.
+
+- TC-1 (GoogleTest): A hex nut from the top and the side.
+- TC-2 (GoogleTest): A motor with its inner edges.
+- TC-3 (GoogleTest): Every built-in part from three sides.
+
+---
+
+### R-LIB-019 — Bring a library part's shape into the open sketch
+
+**Requires:** R-LIB-018, R-LIB-002, R-SKT-039, R-SKT-040, R-SKT-041
+
+**Requirement.** With a sketch open, the details of a library part offer its shape, seen from three sides, in place of inserting it. The member adds it to the sketch as lines that can be edited, or shows it as a reference, and places it with the pointer. Dropping a card on the canvas asks the same two questions. The part itself does not come into the project.
+
+**Rationale.** A pocket for a nut or an opening for a module needs the shape of the part, not the part (SRC-44). The question of copy or reference is the one that sketches already ask, so there is one thing to learn. A copy does not follow the library, because a cutout that changed by itself after a library update would be a surprise.
+
+**Verification.** Both routes are walked in the window.
+
+- TC-1 (Qt Test): A nut pocket from the library rail.
+- TC-2 (Qt Test): A card dropped on the sketch, as a reference.
+- TC-3 (Qt Test): Turning, mirroring and Esc.
+
 ## Revision history
 
 | Version | Date | Change |

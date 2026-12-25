@@ -24,6 +24,8 @@ While drawing, the solid model can be hidden with one click and shown again with
 
 While a sketch is open the axes stay in the view: the red X, green Y and blue Z lines of the origin where they lie in the sketch's plane, and the sketch's own two axes through its origin. Only the grey reference planes are left out, so the picture is not crowded but you can always see where zero is.
 
+**Only the sketch can be picked (SRC-44).** While a sketch was open, a click beside its shapes could select a face of the part behind it, which means nothing there. Now the model is only a background while drawing: it can be seen, and it can be referred to with the tools made for that, but a click does not select it. The face the sketch lies on is tinted, so it is plain where one is drawing.
+
 **F-SKT-1.UC-1 — Draw on a face of the model**
 
 **Actor.** A member with a part, or a bought part, already in the project.
@@ -55,6 +57,8 @@ While a sketch is open the axes stay in the view: the red X, green Y and blue Z 
 Closed shapes shade, which shows that they can be pushed or pulled into a solid. A helper (construction) line guides other geometry without making a face.
 
 **Shapes keep what they were drawn with (SRC-41).** Testers found the number of sides of a polygon hard to set: that the fields beside the pointer take typing was not obvious, and a wrong count could only be fixed by drawing again. A polygon now keeps its number of sides and its width as properties, shown when it is selected and changeable at any time. The fields while drawing look like fields, say that they take typing, and the number of sides can be stepped with the arrow keys or small − and + buttons.
+
+**Turning a polygon (SRC-44).** Which way a polygon points could only be chosen while drawing it. Its angle is now a property like its number of sides and its width, so a hexagon for a nut can be set flat side up or corner up afterwards.
 
 **F-SKT-2.UC-1 — Draw a closed outline at exact sizes**
 
@@ -329,6 +333,24 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 **Goal.** Read and place things from the point where the plan puts zero, without doing sums.
 
 **Outcome.** The edges of the view read the coordinates of the grid lines, the member has set the corner of the plan as the origin, the labels now count from it, and dimensions to the origin read from it. The shapes did not move, and the origin is still there when the project is opened again.
+
+### F-SKT-13 — Library part shapes in a sketch
+
+**Requires:** F-SKT-1, F-SKT-3, F-SKT-10, F-LIB-1
+
+**Problem.** A pocket for a nut or an opening for a motor has to match a part whose dimensions the library already knows. Yet to draw it, a maker has to look the dimensions up again and type them into the sketch, or keep a list of them.
+
+**Change.** With a sketch open, choose a part and its size in the library, choose the side it is seen from, and put its shape into the sketch. As a copy it comes with its rules and sizes, so a hexagon for a nut is a proper hexagon that only has to be put in its place. As a reference it only shows where the part would be. Seen from the side, the same nut gives the slot for one that stands on edge. The part itself is not added to the project.
+
+**F-SKT-13.UC-1 — Make a pocket for a nut**
+
+**Actor.** A member designing a printed part that holds a bought one.
+
+**Precondition.** A sketch is open, and the library has the part.
+
+**Goal.** Get the outline of the part, at its size and from the right side, into the sketch without knowing its dimensions.
+
+**Outcome.** The sketch holds the outline at its true size, in the place and at the angle the member wants, ready to be cut. The project has no additional part.
 
 ## Revision history
 

@@ -158,8 +158,8 @@ R-DRW-004 | requirements | active | pending r1 | REQ.DRW | Dimensions by clickin
 R-DRW-005 | requirements | active | 0.2.0 r0 | REQ.DRW | Import model dimensions
 R-DRW-006 | requirements | active | pending r1 | REQ.DRW | Section and detail views on sheets
 R-DRW-007 | requirements | active | pending r1 | REQ.DRW | Suggest a section for hidden depths
-R-DRW-008 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole table
-R-DRW-009 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole and thread callouts
+R-DRW-008 | requirements | active | pending r1 | REQ.DRW | Hole table
+R-DRW-009 | requirements | active | pending r1 | REQ.DRW | Hole and thread callouts
 R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
 R-DRW-011 | requirements | active | 0.2.0 r0 | REQ.DRW | Datums and basic geometric tolerances
 R-ELEC-001 | requirements | active | 0.20.18 r2 | REQ.ELEC | Project netlist
@@ -282,6 +282,8 @@ R-LIB-014 | requirements | active | pending r1 | REQ.LIB | Fill the Motion and P
 R-LIB-015 | requirements | active | 0.2.0 r0 | REQ.LIB | Repeat an inserted part together with its holes
 R-LIB-016 | requirements | active | 0.2.0 r0 | REQ.LIB | Router bases by model, or measured by the member
 R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports
+R-LIB-018 | requirements | draft | pending r0 | REQ.LIB | The shape of a library part, seen from a side
+R-LIB-019 | requirements | draft | pending r0 | REQ.LIB | Bring a library part's shape into the open sketch
 R-MACH-001 | requirements | active | 0.2.0 r0 | REQ.MACH | Metal stock library
 R-MACH-002 | requirements | active | 0.2.0 r0 | REQ.MACH | Tolerances on dimensions
 R-MACH-003 | requirements | active | 0.2.0 r0 | REQ.MACH | ISO 286 fits
@@ -384,11 +386,13 @@ R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden w
 R-SKT-049 | requirements | active | 0.14.7 r1 | REQ.SKT | The Dimension tool never places a size twice
 R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands out from the rest of the sketch
 R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
-R-SKT-052 | requirements | active | 0.19.3 r1 | REQ.SKT | A polygon keeps its number of sides and width
+R-SKT-052 | requirements | active | pending r2 | REQ.SKT | A polygon keeps its number of sides and width
 R-SKT-053 | requirements | active | 0.18.0 r0 | REQ.SKT | The value fields show that they take typing
 R-SKT-054 | requirements | active | 0.20.2 r1 | REQ.SKT | Axes stay visible while a sketch is open
 R-SKT-055 | requirements | active | 0.20.3 r1 | REQ.SKT | Rulers along the edges of the sketch view
 R-SKT-056 | requirements | active | 0.20.4 r1 | REQ.SKT | A sketch has an origin that the member can set
+R-SKT-057 | requirements | draft | pending r0 | REQ.SKT | Only the sketch can be picked while it is open
+R-SKT-058 | requirements | draft | pending r0 | REQ.SKT | A polygon can be turned after it is drawn
 R-TYPE-001 | requirements | active | 0.19.12 r3 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen

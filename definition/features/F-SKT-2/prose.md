@@ -5,3 +5,5 @@
 Closed shapes shade, which shows that they can be pushed or pulled into a solid. A helper (construction) line guides other geometry without making a face.
 
 **Shapes keep what they were drawn with (SRC-41).** Testers found the number of sides of a polygon hard to set: that the fields beside the pointer take typing was not obvious, and a wrong count could only be fixed by drawing again. A polygon now keeps its number of sides and its width as properties, shown when it is selected and changeable at any time. The fields while drawing look like fields, say that they take typing, and the number of sides can be stepped with the arrow keys or small − and + buttons.
+
+**Turning a polygon (SRC-44).** Which way a polygon points could only be chosen while drawing it. Its angle is now a property like its number of sides and its width, so a hexagon for a nut can be set flat side up or corner up afterwards.

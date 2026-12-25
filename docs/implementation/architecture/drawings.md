@@ -4,9 +4,10 @@ title: Drawing sheets
 
 # Drawing sheets
 
-How a part becomes a sheet of paper with projected views, dimensions and a title block, as the code on `main` is built (#67, #68, #69, #70). It
+How a part becomes a sheet of paper with projected views, dimensions and a title block, as the code on `main` is built (#67, #68, #69, #70, #72). It
 implements R-DRW-001 (a new sheet with standard views), R-DRW-002 (hidden-line views), R-DRW-003 (the title block and a sheet that
-follows the model), R-DRW-004 (dimensions), most of R-DRW-005 (Import model dims), R-DRW-006 (sections and details), R-DRW-007 (hidden depths) and R-XCH-009 (PDF) for A-DRW-1, A-XCH-1 and M-DRW-1, on DLG-DRAW-01 (New
+follows the model), R-DRW-004 (dimensions), most of R-DRW-005 (Import model dims), R-DRW-006 (sections and details), R-DRW-007 (hidden depths), R-DRW-008 (hole tables),
+R-DRW-009 (callouts of holes and threads) and R-XCH-009 (PDF) for A-DRW-1, A-XCH-1 and M-DRW-1, on DLG-DRAW-01 (New
 sheet), SCR-DRAW-01 (the Drawing workspace) and DLG-EXPORT-03 (PDF options).
 
 ## What the document keeps
@@ -23,9 +24,12 @@ A section or a detail is a view that also keeps where it was taken: the view, it
 edge that an end is on, and which way it looks. Its name holds its letter, `section-A` or `detail-B`. A sheet also keeps that
 the hint about hidden depths was dismissed.
 
+A hole table keeps its view, its place, the point it is measured from when one was picked, and which hole has which tag, also the tags of
+holes that are gone. Its rows are never kept: they are read off the bodies.
+
 ```mermaid
 flowchart LR
-  cmd["add_sheet, move_view, set_view,<br/>remove_view, set_title_cell, delete_sheet,<br/>add_dimension(s), move_, repair_,<br/>remove_dimension,<br/>add_section, add_detail,<br/>hide_depth_hint"] --> doc["Document: sheets"]
+  cmd["add_sheet, move_view, set_view,<br/>remove_view, set_title_cell, delete_sheet,<br/>add_dimension(s), move_, repair_,<br/>remove_dimension,<br/>add_section, add_detail,<br/>hide_depth_hint,<br/>add_, move_, remove_hole_table,<br/>set_hole_origin"] --> doc["Document: sheets"]
   doc --> read["view sheet"]
   bodies["Bodies of the part"] --> cut["kernel::behind<br/><small>only for a section</small>"]
   cut --> hlr["kernel::hidden_lines<br/><small>Open CASCADE HLR</small>"]
@@ -36,6 +40,9 @@ flowchart LR
   found --> read
   bodies --> plan["import_plan<br/><small>sizes, views, room</small>"]
   plan --> cmd
+  bodies --> bores["kernel::bores<br/><small>round walls</small>"]
+  bores --> holes["drawing::holes_of<br/><small>tables, threads</small>"]
+  holes --> read
   read --> page["DrawingPage, SheetPaper"]
   read -->|"exported"| pdf["PdfDialog, sheetsToPdf()"]
 ```
@@ -62,6 +69,12 @@ flowchart LR
 | `src/core/drawing/dimension.cpp`, `dimension_layout.cpp` | The dimension as the document writes it, its label in the units of the document, and its strokes on paper in the Standard style |
 | `src/core/drawing/sizes.cpp` | The sizes that drive a part, from the rules of its sketches and the settings of its steps, with the places in space they measure |
 | `src/core/drawing/import.cpp`, `dimension_room.cpp` | Import model dims: the view for each size, and room for its label |
+| `src/core/drawing/page.cpp` | What takes room on a sheet so far, which an import and the tags of a hole table look at |
+| `src/core/kernel/bores.cpp` | `bores()`: the hollow round walls of a body, cylinders and cones, with their axes and ends |
+| `src/core/drawing/holes.cpp` | The holes of a view, read off those walls and the hole steps; which of them face the viewer; the callout of a hole step |
+| `src/core/drawing/hole_table.cpp`, `hole_tables.cpp` | The table as the document writes it with its tags, and its rows, its place and the places of its tags on paper |
+| `src/core/drawing/hole_table_commands.cpp` | `add_hole_table`, `move_hole_table`, `set_hole_origin` and `remove_hole_table` |
+| `src/core/drawing/threads.cpp` | The simplified lines of threads |
 | `src/core/drawing/dimension_commands.cpp` | `add_dimension`, `add_dimensions` (an import, one step of undo), `move_dimension`, `repair_dimension`, `remove_dimension` and `remove_view`, which takes the dimensions of the view with it; the last view of a sheet stays |
 | `src/core/drawing/dimension_views.cpp` | The dimensions in `sheet`, and the views `sheet_edges` (what can be picked), `dimension_of` (what a pick would measure), `dimension_at` (where its label would go) and `import_plan` |
 
@@ -112,6 +125,31 @@ Sections and details take dimensions like other flat views.
 hidden when no view shows it as a solid edge from the side and no section goes through it. A detail does not count as a view, and parts from the library
 are left out. `sheet` gives the largest as `hiddenDepth`, with a line that `add_section` takes, unless the hint was dismissed.
 
+### Hole tables
+
+`add_hole_table` lists the holes that open towards who looks at a flat view, square to it. `holes_of()` finds them on the bodies, not in the
+steps: so every copy of a pattern counts, and a circle that was cut out is a hole as well. What the size is called, such as "M5×0.8", comes from
+the hole step when there is one.
+
+- **Tags.** A letter for each size and type, from small to large, and a number, from left to right and from bottom to top. The table remembers
+  which hole has which tag. A hole that moves keeps its tag; one that gets another size gets a new letter; the tag of a hole that is gone is not
+  given again. So a note made in the shop stays true.
+- **0,0** is the lower left corner of the view's outline, or a corner or the middle of a round edge that was picked. When that is gone, the table is
+  measured from where it was last and says so (`originGone`).
+- **Room.** The table goes where the sheet has room, on the right and high up if it can. A table that is higher than the frame goes on beside itself.
+  A tag stands near its hole, covers no other text and no visible edge, and gets a line to its hole when it stands farther off. On a very full
+  sheet it may cover an edge.
+- **Refused** are a view that no hole faces, a second table for a view, and a section, a detail or an isometric view.
+- A slotted hole is listed as "5.5 × 20 SLOT".
+
+### Callouts and threads
+
+The callout of a hole is written from its hole step (`callout_of()`), and equal holes share one with a count: "4X M5×0.8 ↧10", or "⌀6.6 THRU"
+with "⌴⌀11 ↧6" below. Import model dims places them, and a click on a hole measures its diameter as before.
+
+A thread that is not modelled is drawn in the simplified way: three quarters of a thin circle at its major diameter from above, two thin lines from
+the side, dashed where the thread is hidden (`threads` of a view in `sheet`).
+
 ### Import model dims
 
 `import_plan` collects the sizes that drive the part, leaves out reference dimensions and those already on the sheet, and joins equal
@@ -120,8 +158,8 @@ visible, then the one with the fewest dimensions. A section or a detail takes on
 neither overlap nor cover a visible edge. Sizes of machined faces go first: the placement does that, but a face cannot be marked as
 machined before #87.
 
-What finds no place is listed with the reason. Always listed for now: where holes stand, which comes with the hole table (#72), and the
-callouts of threads (#72) and slotted holes. A depth that none of the views shows is listed too; with a section through it, the next import places it
+What finds no place is listed with the reason. Always listed are where holes stand, which the hole table says, and for now the
+callouts of slotted holes, which no issue covers yet. A depth that none of the views shows is listed too; with a section through it, the next import places it
 there.
 
 ## The window
@@ -133,7 +171,7 @@ there.
   lines, tangent edges and reference bodies; a change is one undo step. For a chosen dimension they say what it measures.
 - **The toolbar (E4).** `DrawingBar` takes the place of the toolbar, always as high as the hidden toolbar would be (with pictures, or names only in a low
   window: `WorkspaceFrame::giveToolbarPlace()`), and has the tools that are built: Section, Detail, Dimension (D), Import model
-  dims and Export PDF. All are in the command search as well.
+  dims, Hole table and Export PDF. All are in the command search as well.
 - **Dimension (I2, S3, S7).** `DimensionTool` lights up the edge or corner under the pointer, asks the core what the picks measure, and
   shows the dimension at the pointer until a click places it. Esc takes back the last pick, then ends the tool. A dimension can be
   dragged, and removed with Delete. One that lost its edge offers Pick another edge and Remove beside the hint bar, a likely one also
@@ -144,10 +182,13 @@ there.
   ends the tool. `SheetEdges` reads what can be picked for this tool and for Dimension; `sheet_cuts.cpp` draws the hatching and the cutting lines.
 - **The hint (E5).** "This part has hidden depths" has two buttons: Add a section starts the tool with the line drawn, so that one click places the
   section; Not on this sheet dismisses it for good.
+- **Hole table (E6, I7, I10, I11).** With a view chosen, `HoleTool` gives it its table at once; otherwise a click on a view does. A table can be dragged,
+  and removed with Delete. The row under the pointer and its hole light up together. Measure from another point takes a corner or a round edge,
+  and Measure from the lower left corner goes back. `sheet_holes.cpp` draws the tables, tags, 0,0 and the threads.
 - **Import (I4, I6).** `SheetImport` reads the plan beside the window and gives it to the core as one command. The hint bar says how many
   were placed; the properties list the others with the reason. A double click on an imported dimension opens its sketch or step in Model.
-- **Keyboard and screen readers (A1).** Tab goes through the views and dimensions of the sheet, which are announced, for example
-  "Dimension, 60 millimetres, width, front view".
+- **Keyboard and screen readers (A1).** Tab goes through the views, the dimensions, the hole tables and their rows, which are announced, for example
+  "Dimension, 60 millimetres, width, front view" or "Hole A1, x 10, y 10, M5×0.8, through".
 - **New sheet (DLG-DRAW-01).** `NewSheetDialog` lists the parts with solid bodies, the sheet sizes and the orientation, chosen from the
   project type (Letter and third angle in inches, A4 and first angle in mm, the flat-part views for woodworking), and a preview from
   `sheet_plan` that is read again on each change. Nothing to draw and a part too big for the sheet are its two other states; Use
@@ -164,7 +205,7 @@ So what is seen is what is printed. All widths, dashes and heights of words are 
 
 | File in `src/shell` | What it does |
 |---|---|
-| `sheet_drawing.h`, `.cpp` | The frame, the title block, the views and the dimensions of a sheet, on any painter |
+| `sheet_drawing.h`, `.cpp` | The frame, the title block, the views, the dimensions and the hole tables of a sheet, on any painter |
 | `sheet_pdf.h`, `.cpp` | `sheetsToPdf()`: sheets to the bytes of a file, one page each, as large as the paper |
 | `pdf_dialog.h`, `.cpp` | `PdfDialog`, DLG-EXPORT-03: which sheets, the pages, the notes, writing the file |
 | `export_mode.cpp` | The ways in: Export PDF on the toolbar and in the command search, PDF in the Export dialog, and Ctrl/Cmd+E while Drawing is open |
@@ -185,14 +226,16 @@ around it:
 The sheets are read one after the other beside the window, and Export PDF waits for all of them. The file is written whole or not at
 all. The folder is the one of the last export of the project. A view whose part fails or was deleted shows its message in the PDF.
 
+The symbols ⌀ ↧ ⌴ ⌵ are not in every font. Qt takes them from another font of the computer, and the file embeds that one too, so they print anywhere.
+
 Known limits: there are no notes on a sheet yet, so TC-2 looks for "Ø22 H7" in the title block. A symbol from a colour font, such as a
 snowman, is drawn but cannot be searched. A printed page has not been measured with a ruler yet (R-XCH-009 TC-M1, by hand).
 
 ## Not built yet
 
-The other tools of E4 (Add view and Note have no issue yet; Hole table is #72, Fit, Tolerance and
-Finish symbol #85 and #87, Cut list #81), E6 and E8 of SCR-DRAW-01, the label and tolerance of a view, its
-state S6, the interaction I7, table rows in A1, thumbnails in the sheet list and in New sheet, casting views (they are
+The other tools of E4 (Add view and Note have no issue yet; Fit, Tolerance and
+Finish symbol #85 and #87, Cut list #81), E8 of SCR-DRAW-01, the label and tolerance of a view, its
+state S6, the callout of a slotted hole, thumbnails in the sheet list and in New sheet, casting views (they are
 drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 
 ## Tests
@@ -204,10 +247,13 @@ drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 | `dimension_import.*` in `tests/core/dimension_import_test.cpp` | R-DRW-005 TC-1 (the router table top with a section through its opening has every size once; without it the depths are listed), TC-2 (machined first, on the placement alone), TC-3 |
 | `section.*` in `tests/core/section_test.cpp` | R-DRW-006 TC-1 to TC-5: the router table top cut through its opening, letters and details, a cut that stays on a hole, a bolt between two plates, which way it looks in third and first angle, what is refused, sections that go with their view, and a saved and reopened project |
 | `hidden_depth.*` in `tests/core/section_test.cpp` | R-DRW-007 TC-1: a blind pocket, a plain plate, and the largest of several; dismissed also after a change of the part (C3; after reopening in `section.a_reopened_project_keeps_its_sections`) |
+| `HoleTable.*` in `tests/core/hole_table_test.cpp` | R-DRW-008 TC-1, TC-2, C1, C3, C4, C7: the plate with six holes before and after edits, which holes face a view, a picked 0,0, every copy of a pattern, moved and removed |
+| `HoleCallout.*`, `SimplifiedThread.*` in the same file | R-DRW-009 TC-1 to TC-3: the five texts, a pattern of four M5 that becomes six M6, a thread from above and cut open |
 | `title_block.*` in `tests/core/title_block_test.cpp` | R-DRW-003 TC-1 on `title_block.cpp` alone: each cell from the model, a typed cell kept until cleared, an empty material cell, units and tolerance, the sheet number |
 | `hidden_lines.*` in `tests/core/hidden_lines_test.cpp` | The adapter: a block with a blind hole seen from above and the front |
 | `drawing_sheets_test` | R-DRW-001 TC-4 (the type chooses the sheet), TC-5 (the four templates in New sheet, the sheet keeps the one chosen), R-DRW-002 TC-4 (a dragged view stays in line), R-DRW-003 TC-3 (a sheet keeps its lines when reopened) |
 | `sheet_dimensions_test` | R-DRW-004 TC-1 and TC-4 in the window; two corners, Esc, dragging, removing, Tab, another edge for a lost one; an import is one step of undo, and a double click opens the size in Model |
 | `sheet_sections_test` | Sections and details in the window: three clicks, a point on a hole, twice the scale, what is refused, Esc, changing tools; R-DRW-007 TC-2, the hint and its two buttons |
+| `sheet_holes_test` | R-DRW-008 TC-3; hole tables in the window: a click on a view, a chosen view, rows and holes that light up, Tab, dragging, Delete, another 0,0; the table, its tags and the symbols of callouts in the PDF, read back |
 | `sheet_pdf_test` | R-XCH-009 TC-1 (sizes of pages and lines), TC-2 (fonts, words, style, dashes, widths at two scales), read back by a reader of its own (`tests/shell/pdf_reader.h`); equal bytes; sections and details; DLG-EXPORT-03 with its states and the ways to it |
-| `screens_test`, `appearance_test`, `idle_test` | DLG-EXPORT-03 (four sheets, none, a dimension to review, a file that cannot be written), SCR-DRAW-01 (with sheets, none, a deleted part, with dimensions, a lost dimension) and DLG-DRAW-01 (a part, nothing to draw, too large) |
+| `screens_test`, `appearance_test`, `idle_test` | DLG-EXPORT-03 (four sheets, none, a dimension to review, a file that cannot be written), SCR-DRAW-01 (with sheets, none, a deleted part, with dimensions, a lost dimension, a hole table) and DLG-DRAW-01 (a part, nothing to draw, too large) |

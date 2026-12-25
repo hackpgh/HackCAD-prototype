@@ -48,7 +48,7 @@ DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.16.7 r6 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.10.9 r2 | - | Project from part
-DLG-SKETCH-05 | screens | active | pending r2 | - | Add or reference chooser
+DLG-SKETCH-05 | screens | active | pending r3 | - | Add or reference chooser
 DLG-SKETCH-06 | screens | active | 0.16.3 r1 | - | Sketch origin
 DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers
 DLG-WOOD-02 | screens | active | 0.4.0 r1 | - | Turning template
@@ -148,7 +148,7 @@ SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
-SCR-DRAW-01 | screens | active | pending r5 | - | Drawing workspace
+SCR-DRAW-01 | screens | active | pending r6 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.4.0 r1 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view
@@ -162,7 +162,7 @@ SCR-HELP-01 | screens | active | 0.16.10 r2 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | pending r4 | - | Library rail
+SCR-LIB-01 | screens | active | pending r5 | - | Library rail
 SCR-LIB-02 | screens | active | pending r4 | - | Insert and join panel
 SCR-LIB-03 | screens | active | pending r4 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
@@ -203,8 +203,8 @@ SCR-SHELL-07 | screens | active | pending r3 | - | Section view panel
 SCR-SHELL-08 | screens | active | pending r2 | - | Status block
 SCR-SHELL-09 | screens | active | 0.16.7 r2 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.16.3 r21 | - | Sketch mode
-SCR-SKETCH-02 | screens | active | pending r6 | - | Constraints list
+SCR-SKETCH-01 | screens | active | pending r22 | - | Sketch mode
+SCR-SKETCH-02 | screens | active | pending r7 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
@@ -306,6 +306,7 @@ UC-SKETCH-07 | usecases | active | 0.16.7 r1 | - | Put words on a panel
 UC-SKETCH-08 | usecases | active | 0.1.0 r0 | - | Reuse a sketch, as a copy or as a reference
 UC-SKETCH-09 | usecases | active | 0.1.0 r0 | - | Share a shape between parts
 UC-SKETCH-10 | usecases | active | 0.16.7 r2 | - | Measure a sketch from a point of my own
+UC-SKETCH-11 | usecases | draft | pending r0 | - | Use a library part's shape for a cutout
 UC-WOOD-01 | usecases | active | 0.8.11 r1 | - | From stock to a tested bookshelf
 UC-WOOD-02 | usecases | active | 0.16.7 r2 | - | Cabinet with drawers, and a wide top
 UC-WOOD-03 | usecases | active | 0.16.7 r2 | - | Design a turned leg and print its template

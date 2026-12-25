@@ -24,6 +24,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
     HStack(spacing: 6) { Text("Polygon").bold(); Callout(8) }
     HStack(spacing: 6) { Label("Sides").frame(width: 50); PushButton("−"); LineEdit("6").frame(width: 50); PushButton("+") }
     HStack(spacing: 6) { Label("Width").frame(width: 50); LineEdit("40") }
+    HStack(spacing: 6) { Label("Angle").frame(width: 50); LineEdit("30°").frame(width: 80); PushButton("Turn") }
   }
   .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
   VStack(alignment: .leading, spacing: 5) {

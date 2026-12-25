@@ -372,6 +372,45 @@
 
 **UX requirements.** _To link._ · **Sources.** _To cite._
 
+### UC-SKETCH-11 Use a library part's shape for a cutout { #uc-sketch-11 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [SCR-LIB-01](lib.md#scr-lib-01), [DLG-SKETCH-05](#dlg-sketch-05), [SCR-SKETCH-02](#scr-sketch-02) | — |
+
+**Serves.** [F-SKT-13](../definition/features/skt.md#f-skt-13-library-part-shapes-in-a-sketch) · **Satisfies.** F-SKT-13.AC1, F-SKT-13.AC2, F-SKT-13.AC3, F-SKT-13.AC5, F-SKT-13.AC6, F-SKT-13.AC7
+
+**Goal.** Cut a pocket that fits a library part without looking up its dimensions.
+
+**Preconditions.**
+
+1. A sketch is open on the face that gets the pocket.
+
+**Trigger.** The member needs the outline of a nut and opens the library rail.
+
+**Main success scenario.**
+
+1. Search "hex nut", open its details and choose M3 (SCR-LIB-01).
+2. Under Seen from, pick Top for a nut that lies flat, or Side for one that stands on edge.
+3. Click Add to this sketch. The hexagon follows the pointer; click where its centre goes.
+4. Dimension its centre from an edge. In the Polygon section, press Turn to have a flat side on top (SCR-SKETCH-02).
+5. Finish the sketch and cut the shaded region.
+
+**Alternatives and exceptions.**
+
+- **1a** the card is dragged onto the canvas → DLG-SKETCH-05 asks for the side and for copy or reference.
+- **3a** the shape is only wanted to line up with → Show as reference; it comes in violet dashes with REF.
+- **2a** the holes of a motor are needed too → tick With inner edges.
+- **3b** Esc while the shape follows the pointer → nothing is added.
+
+**Postconditions and record.** The sketch holds the outline at the part's true size, defined but for its place and angle until the member sets them. The project has no additional part.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
 ## Flows
 
 ### FL-SKETCH-01 Which plane a new sketch gets { #fl-sketch-01 }
@@ -1034,7 +1073,7 @@ SketchWindow(type: "Machining", tabs: ["Model", "Assembly", "Drawing", "CAM"]) t
 
 ### DLG-SKETCH-05 Add or reference chooser { #dlg-sketch-05 }
 
-**Kind:** — · **Use cases:** [UC-SKETCH-08](#uc-sketch-08) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-11](#uc-sketch-11) · **Status:** draft
 
 **Purpose.**
 
@@ -1072,6 +1111,7 @@ SketchWindow() tools: {
   CanvasStage(picture: "DLG-SKETCH-05/canvas.svg") {
     Popup(width: 408) {
       Text("How do you want to use this sketch?").bold()
+      HStack(spacing: 8) { Label("Library part, seen from:"); SegmentedControl(items: ["Top", "Front", "Side"], selection: "Top").frame(width: 160); CheckBox("With inner edges"); Callout(3) }.id("E3")
       HStack(alignment: .top, spacing: 10) {
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 6) { Image("DLG-SKETCH-05/add.svg").resizable().frame(width: 140, height: 78); Callout(1) }
@@ -1106,6 +1146,7 @@ SketchWindow() tools: {
 
 - state open: a sketch card was dropped on the canvas of an open sketch → both choices at the drop point, neither preselected; the buttons of SCR-SKETCH-06.E4 are the same two choices and do not open this dialog
 - state reference refused: the dropped sketch cannot be shown as a reference (SCR-SKETCH-06.S5) → E2 is grey and its line says why, such as "Case openings is built from this sketch"; E1 stays
+- state library part: a card of the library rail (SCR-LIB-01) was dropped on the canvas of an open sketch → the question reads "How do you want to use the shape of Hex nut (metric) M3?", E3 is shown with the side chosen last, and E1 and E2 are the same two choices
 
 **Elements.**
 
@@ -1115,6 +1156,7 @@ SketchWindow() tools: {
 |---|---|---|
 | Add to this sketch | "Copy the lines here to edit" with a preview in the sketch's own line style | adds ordinary lines |
 | Show as reference | "Line up with it, never part of this sketch" with a preview in violet dashes | adds a reference overlay |
+| Seen from | Top, Front, Side, with a picture of the outline each, and the tick "With inner edges" | above the two choices, only for a library part (S3) |
 
 </div>
 
@@ -1122,6 +1164,7 @@ SketchWindow() tools: {
 
 - hovering a choice shows it in place
 - Esc or a click elsewhere closes it and adds nothing, and that click does nothing else in the canvas; it also closes when the open sketch changes, by undo for example
+- changing E3 changes both previews at once; choosing E1 or E2 for a library part puts the shape on the pointer to be placed (SCR-LIB-01.I5), starting at the drop point
 
 ### DLG-SKETCH-06 Sketch origin { #dlg-sketch-06 }
 
@@ -1206,7 +1249,7 @@ SketchWindow() tools: {
 
 ### SCR-SKETCH-01 Sketch mode { #scr-sketch-01 }
 
-**Kind:** — · **Use cases:** [UC-SKETCH-01](#uc-sketch-01), [UC-SKETCH-02](#uc-sketch-02), [UC-SKETCH-03](#uc-sketch-03), [UC-SKETCH-04](#uc-sketch-04), [UC-SKETCH-06](#uc-sketch-06), [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-10](#uc-sketch-10) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-SKETCH-01](#uc-sketch-01), [UC-SKETCH-02](#uc-sketch-02), [UC-SKETCH-03](#uc-sketch-03), [UC-SKETCH-04](#uc-sketch-04), [UC-SKETCH-06](#uc-sketch-06), [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-10](#uc-sketch-10), [UC-SKETCH-11](#uc-sketch-11) · **Status:** draft
 
 **Purpose.**
 
@@ -1233,6 +1276,8 @@ A hovered rule must be seen at a glance (S11, SRC-38). The thin highlight that w
 **Fields that look like fields (SRC-41).** That the sizes beside the pointer take typing was not obvious to testers. The fields now have frames and labels, a short line under them says what to do until the member has used them a few times, and a polygon's number of sides can be stepped with Up and Down or small − and + buttons. A double-click on a sketch's name in the lists now renames it, so the lists open a sketch with Enter or Edit sketch instead.
 
 **Axes and rulers (SRC-43).** While a sketch is open the axes stay in the view: the sketch's own x and y, and the red, green and blue lines of the origin where they lie in its plane. Only the grey reference planes are left out. Small labels along the bottom and left edges give the coordinate of the grid lines, in the project's units and the sketch's own axes, so a size or a place can be read without dimensioning it. A sketch has an origin point, at first the plane's own 0,0; a right-click on the origin mark, a point or an empty place sets a local one, and the labels count from it. Nothing in the sketch moves when it is set, and Reset origin brings back the plane's 0,0.
+
+**The model is a background (SRC-44).** A click beside a shape used to select the face behind it, although nothing in a sketch works on a selected face. Now the model cannot be picked while a sketch is open, unless a tool asks for one of its edges or faces. The face the sketch lies on has a light tint (E20) in the colour that planes have everywhere, which none of the sketch's own marks use, so it reads as the paper and not as a region.
 
 **Mockup.**
 
@@ -1335,6 +1380,7 @@ SketchWindow() tools: {
 | Rulers | the coordinate of the grid lines | small labels, along the bottom edge of the canvas for the vertical grid lines and along the left edge for the horizontal ones, in the project's units and measured from the sketch's origin (E18), each at its line with a short tick; the sketch's axes are named at the ends, such as X at the right end of the bottom ruler and Y at the top of the left ruler, or X and Z on the Front plane and Y and Z on the Right plane; the names are bold, a capital only where the axis is the project's own line; no unit is written, each text lies on a plate of the canvas colour, and the label of the origin moves in from the end of an edge so that zero is always found; they follow zoom and pan, are drawn over the grid and under the shapes, never take a click, and are away while the view does not look straight at the sketch |
 | Origin mark | the sketch's origin | a small circle with a cross on the origin, drawn in the same way for the plane's own 0,0 and for a local origin, which also carries the letter O, bold, at its lower right, clear of the rule badge that a rectangle's corner has at its lower left; right-click it for I21 and I22; with Dimension on, a click takes it as the second point, or as the first (a point of a shape at the same place comes first) |
 | Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open |
+| Sketch face tint | the face the open sketch lies on | the whole face filled in the plane colour at 12 % with a 1 px border along its edges, as a selected sketch's plane is drawn outside the sketch; under the grid, the axes, the regions and the shapes; it never lights up under the pointer and takes no click; none on an origin plane or a datum plane, and none while the bodies are hidden (S10) or the face is lost (S7) |
 
 </div>
 
@@ -1362,10 +1408,11 @@ SketchWindow() tools: {
 - Polygon: click the centre, then a corner; while the corner follows the pointer, Up and Down, or the − and + buttons of E4, change the number of sides by one within 3 to 64 without moving the pointer, and the tool keeps the last count for the next polygon of the same open sketch; after drawing, the number of sides and the width stay changeable in the Polygon section of the panel (SCR-SKETCH-02.E8)
 - right-click the origin mark, a point of the sketch or an empty place ▸ Set origin here (the point, or the nearest grid crossing for an empty place), or ▸ Set origin… which opens DLG-SKETCH-06; the origin changes at once as one undo step, and no shape moves; Set origin here is disabled with its reason where the origin is already ("It is here already") and while the plane is seen from the side ("Turn the view to the sketch first"); a line or a curve has neither, as it is no point
 - right-click the origin mark when it is local ▸ Reset origin, or the Reset button of DLG-SKETCH-06: the origin goes back to the plane's own 0,0 as one undo step
+- only the sketch can be picked: with no tool on, the faces, edges, corners and bodies of the model neither light up nor are selected; a click, a double-click or a box drag on them does what it does on an empty place of the canvas; while Project, From part, Pick a new source or the picking of a new face is on, what the tool can take lights up and is picked, and this ends with the tool
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
 
-**Kind:** — · **Use cases:** [UC-MODEL-13](model.md#uc-model-13), [UC-SKETCH-02](#uc-sketch-02) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-MODEL-13](model.md#uc-model-13), [UC-SKETCH-02](#uc-sketch-02), [UC-SKETCH-11](#uc-sketch-11) · **Status:** draft
 
 **Purpose.**
 
@@ -1374,6 +1421,8 @@ The list in the right panel that says, in sentences, which rules hold the sketch
 **Name and shape sections (SRC-41).** Testers looked for the sketch's name in its properties, beside its rules, so the panel now starts with a Name field. A polygon also keeps its number of sides and width there: selecting it shows a small Polygon section, so a count typed wrong while drawing is fixed without drawing again.
 
 **References.** A sketch shown as a reference is not one of the open sketch's own shapes, so it has no group among the rules. It is listed above them by name, because a hidden reference has nothing left in the canvas to click, and a reference whose source was deleted has to say so somewhere.
+
+**The angle of a polygon (SRC-44).** Which way a polygon points could be chosen only with the click that drew it. The Polygon section now has the angle too, and a button for the change that is wanted most: from a corner on top to a flat side on top. Where a rule already holds the direction, the section says which one, instead of making two rules that fight.
 
 **Mockup.**
 
@@ -1404,6 +1453,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
     HStack(spacing: 6) { Text("Polygon").bold(); Callout(8) }
     HStack(spacing: 6) { Label("Sides").frame(width: 50); PushButton("−"); LineEdit("6").frame(width: 50); PushButton("+") }
     HStack(spacing: 6) { Label("Width").frame(width: 50); LineEdit("40") }
+    HStack(spacing: 6) { Label("Angle").frame(width: 50); LineEdit("30°").frame(width: 80); PushButton("Turn") }
   }
   .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
   VStack(alignment: .leading, spacing: 5) {
@@ -1453,6 +1503,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 - state sides refused: a number of sides outside 3 to 64, or not whole → "A polygon has 3 to 64 sides" under the field; the polygon does not change
 - state rules dropped: a smaller number of sides took away sides that had rules → a line under the fields says "2 rules on the removed sides were removed" until the next selection
 - state source lost: the sketch that a reference shows was deleted → its row in E9 reads "Case openings · source lost", its lines stay as they were last seen, still violet and dashed, and of its menu Move, Turn and Mirror are grey
+- state angle held: a rule such as "Bottom edge is horizontal" already sets which way the polygon points → Angle shows the angle in grey and takes no typing, Turn is grey, and a line under them names the rule: "Held by: Bottom edge is horizontal"; removing that rule makes both available
 
 **Elements.**
 
@@ -1467,7 +1518,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 | Bin button | per row | removes the rule; the freed geometry turns blue |
 | Reference row | a measured value in grey brackets, such as "Rear height (4.96)" | listed last in its group |
 | Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled "Name"; renames the sketch as SCR-MODEL-01.I6 does (I3) |
-| Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading "Polygon", then "Sides" (3 to 64, with − and + buttons) and "Width" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4) |
+| Polygon section | the selected polygon's number of sides, width and angle | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading "Polygon", then "Sides" (3 to 64, with − and + buttons) "Width" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) and "Angle" (of its first corner, from the sketch's x axis, anticlockwise, taken in the same way), with the button "Turn" after it (I4, I7) |
 | References section | the heading "References" and a row for each sketch shown as a reference in the open one: its name, a Hide or Show button and a "⋯" button | above E1, below E8; only while the open sketch shows a reference; "⋯" opens the menu of I5 |
 
 </div>
@@ -1480,6 +1531,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 - in E8, Enter, leaving the field or a − or + click redraws the polygon at once with the new number of sides or width, around the same centre and with its first corner at the same angle, as one undo step; rules on the sides that remain stay (S6)
 - "⋯" in E9, or a right-click on a line of the reference in the canvas, opens Copy into sketch, Move reference, Turn reference 90°, Mirror reference, Hide reference (or Show reference) and Remove reference; with some of its lines selected in the canvas also Copy the selected lines into sketch; each is one undo step
 - Move reference lets the pointer carry the reference by its point nearest to the click; it snaps to points of the sketch's own shapes and to the origin; R turns it by 90°, M mirrors it, a click or Enter places it and Esc leaves it where it was; the hint row reads "Click where the reference goes · R turns it, M mirrors it · Esc leaves it where it was"
+- in E8, Enter or leaving Angle turns the polygon at once about its centre to the angle typed, keeping its centre, width and sides, as one undo step, and the angle is then a size that holds it, listed among its rules; Turn turns it by half the angle between two corners, 30° for a hexagon, which changes a corner at the top into a flat side; Turn polygon… in the right-click menu of a polygon's side selects the polygon and puts the cursor in Angle
 
 ### SCR-SKETCH-03 Corners panel { #scr-sketch-03 }
 

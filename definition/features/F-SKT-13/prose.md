@@ -1,0 +1,3 @@
+**Problem.** A pocket for a nut or an opening for a motor has to match a part whose dimensions the library already knows. Yet to draw it, a maker has to look the dimensions up again and type them into the sketch, or keep a list of them.
+
+**Change.** With a sketch open, choose a part and its size in the library, choose the side it is seen from, and put its shape into the sketch. As a copy it comes with its rules and sizes, so a hexagon for a nut is a proper hexagon that only has to be put in its place. As a reference it only shows where the part would be. Seen from the side, the same nut gives the slot for one that stands on edge. The part itself is not added to the project.

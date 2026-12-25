@@ -1236,6 +1236,38 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 - TC-4 (Qt Test): Rebuild, save, open and undo.
 - TC-5 (Qt Test): Measuring from the origin.
 
+---
+
+### R-SKT-057 — Only the sketch can be picked while it is open
+
+**Requires:** R-SKT-015, R-SKT-026, R-SKT-047
+
+**Requirement.** While a sketch is open, the model behind it cannot be picked: its faces, edges and bodies do not light up and are not selected, and a click on them is a click on the empty canvas. The tools that take edges or faces of the model as references are the exception, for as long as they are on. The face the sketch lies on is tinted in the colour that planes have.
+
+**Rationale.** With no tool on, a click beside the sketch's shapes went through to the model and selected the face behind it, although no sketch command works on a face; what happened next was undefined (SRC-44). The tint uses the plane colour at the strength it has for a selected sketch's plane, because no shape, region, reference or conflict of a sketch uses that colour.
+
+**Verification.** Clicks, hover and layers are read from the view.
+
+- TC-1 (Qt Test): Clicks on the model select nothing.
+- TC-2 (Qt Test): The reference tools still pick.
+- TC-3 (Qt Test): The tint of the sketch's face.
+
+---
+
+### R-SKT-058 — A polygon can be turned after it is drawn
+
+**Requires:** R-SKT-052
+
+**Requirement.** A selected polygon shows its angle beside its number of sides and its width. Typing another one turns it about its centre, and the angle then holds like any size. A button turns it by half a corner, from a corner on top to a flat side on top. Where another rule already sets the direction, the field is grey and says which rule it is.
+
+**Rationale.** The direction of a polygon was set by the second click that drew it, and testers found no way to change it afterwards (SRC-44). For a nut pocket the direction matters: it decides whether the nut goes in with a flat side or with a corner first.
+
+**Verification.** The corners are read after each change.
+
+- TC-1 (Qt Test): A hexagon is turned by typing and by the button.
+- TC-2 (Qt Test): A direction held by another rule.
+- TC-3 (GoogleTest): A held angle stays through other changes.
+
 ## Revision history
 
 | Version | Date | Change |

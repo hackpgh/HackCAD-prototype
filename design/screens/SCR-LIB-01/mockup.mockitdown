@@ -43,6 +43,14 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
         HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 6) { Text("With a sketch open, in place of Insert as:").font(.caption).foregroundStyle(.secondary); Callout(9) }
+          HStack(spacing: 8) { Label("Seen from:").frame(width: 70); SegmentedControl(items: ["Top", "Front", "Side"], selection: "Top").frame(width: 220) }
+          CheckBox("With inner edges")
+          HStack(spacing: 6) { PushButton("Add to this sketch"); PushButton("Show as reference") }
+          Text("Only its shape comes in, the part is not added to the project").font(.caption)
+        }
+        .padding(5).border(.separator).cornerRadius(3).id("E9")
         Text("Dimensions from the maker's datasheet")
         HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
         Divider()

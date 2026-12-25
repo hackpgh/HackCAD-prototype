@@ -25,6 +25,7 @@ SketchWindow() tools: {
   CanvasStage(picture: "DLG-SKETCH-05/canvas.svg") {
     Popup(width: 408) {
       Text("How do you want to use this sketch?").bold()
+      HStack(spacing: 8) { Label("Library part, seen from:"); SegmentedControl(items: ["Top", "Front", "Side"], selection: "Top").frame(width: 160); CheckBox("With inner edges"); Callout(3) }.id("E3")
       HStack(alignment: .top, spacing: 10) {
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 6) { Image("DLG-SKETCH-05/add.svg").resizable().frame(width: 140, height: 78); Callout(1) }

@@ -427,8 +427,8 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
 | Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export PDF" |
 | Suggestion line | hint bar | "This part has hidden depths" with the buttons "Add a section", which starts Section with a line through the largest of them, and "Not on this sheet", after which the sheet does not say it again |
-| Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth"; can be dragged like a view |
-| Properties panel | the selected view, dimension or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |
+| Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth", with the tag of each row beside its hole and "0,0" at the point they are measured from; can be dragged like a view; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says "No holes face this view" |
+| Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |
 | Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums |
 
 </div>
@@ -441,9 +441,11 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 - double-click a dimension that came from the model → opens that feature's value in Model
 - Section: click two points across a view, then click where the section goes; that place decides the looking direction; a point snaps to a corner or to the middle of a round edge and stays with it when the part changes; a line that is almost level or upright becomes so; Esc takes back the last point, then ends the tool; the new view is chosen
 - Import model dims → places them; Undo takes them all away again; the hint bar says how many were placed and how many have no place, and the properties list those with the reason
-- hover a row of the hole table → its hole is highlighted, and the reverse
-- D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension or view, but not the last view of a sheet; the sections and details taken from a view go with it; Ctrl/Cmd+E opens the PDF options (DLG-EXPORT-03)
+- hover a row of the hole table → its hole and its tag are highlighted, and the reverse; the hint bar of a chosen table says so
+- D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension, hole table or view, but not the last view of a sheet; the sections and details taken from a view go with it, and its hole table; Ctrl/Cmd+E opens the PDF options (DLG-EXPORT-03)
 - Detail: click the middle of what to show larger, click how far around it to show, then click where the detail goes; the properties change its scale
+- Hole table: a chosen view gets its table at once, otherwise click the view; it is placed where there is room and chosen; "No holes face this view", "This view has a hole table already" and that a section, a detail or an isometric view has none are said in the hint bar, and another view can be clicked; Esc ends the tool
+- a chosen hole table has the choices "Measure from another point", after which a click on a corner or a round edge of its view becomes 0,0, and then also "Measure from the lower left corner"; when the picked corner is gone, the hint bar says "The corner at 0,0 is gone · The table is measured from where it was"
 
 ## UX requirements
 
