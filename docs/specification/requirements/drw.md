@@ -117,6 +117,7 @@ page_id: REQ.DRW
 | 1/4-20 through | `1/4-20 UNC THRU` |
 | ⌀6.6 with a ⌀11 counterbore 6 deep | `⌀6.6 THRU` then `⌴⌀11 ↧6` |
 | ⌀0.190 in with an 82° countersink for a #10 flat head | `⌀0.190 THRU` then `⌵⌀0.385 × 82°` |
+| Two slots 5 wide and 20 long over all, through | `2X 5 × 20 SLOT THRU` |
 
 Equal holes share one callout with a count. Threads are drawn the simplified way: a thin three-quarter circle from above and thin lines from the side. The symbols ⌀ ↧ ⌴ ⌵ travel inside the exported file, so they print anywhere.
 
@@ -147,6 +148,42 @@ Equal holes share one callout with a count. Threads are drawn the simplified way
 **Rationale.** MC-4 asks for "basic GD&T symbols" and is a Should; the set of six is assumed. Symbols and frames follow ASME Y14.5 (ISO 1101 uses the same ones).
 
 **Verification.** GoogleTest for the rules; Qt Test for the panel.
+
+---
+
+### R-DRW-012 — Add a view to a sheet
+
+**Requires:** R-DRW-002, R-DRW-003
+
+**Requirement.** "Add view" on the toolbar of Drawing lists the six sides and the isometric view. The outline follows the pointer and lines itself up with the view it belongs beside: in third angle a left view goes to the left of the front view, in first angle to its right. Alt places it anywhere. The new view has the sheet's scale, follows the part like the others, takes dimensions, and one undo removes it. A view that was deleted comes back this way.
+
+**Rationale.** A new sheet starts with four views. A part with something on its back or underside needs more, and until now a deleted view could only be brought back with undo (SRC-45).
+
+**Verification.** GoogleTest for lines and places; Qt Test for the menu and the click.
+
+---
+
+### R-DRW-013 — Notes on a sheet
+
+**Requires:** R-DRW-004, R-XCH-009
+
+**Requirement.** "Note" puts text on the sheet: click the paper and type, or click an edge first to have an arrow point at it. A note can have several lines. It is as large as the text of the dimensions, whatever the scale. The arrow stays on its edge when the part changes; if the edge is gone, the note turns amber like a dimension that lost its edge. Notes are printed and exported, except amber ones, which are counted in the export dialog. Double-click changes a note, a drag moves it.
+
+**Rationale.** "Break sharp edges" or "Glue this side" is on nearly every shop drawing, and no dimension says it (SRC-45). The limit of 1,000 characters is assumed.
+
+**Verification.** GoogleTest for storage and the PDF; Qt Test for typing and dragging.
+
+---
+
+### R-DRW-014 — Pictures of the sheets in the sheet list
+
+**Requires:** R-DRW-003
+
+**Requirement.** The list on the left of the Drawing workspace shows a small picture of every sheet with its name and paper size. After a change it is redrawn within two seconds, in the background. A sheet that did not change is not drawn again.
+
+**Rationale.** With several sheets a name alone does not say which is which (SRC-45). The times are assumed.
+
+**Verification.** Qt Test.
 
 ## Revision history
 

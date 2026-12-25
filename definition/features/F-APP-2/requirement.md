@@ -2,14 +2,14 @@
 id: F-APP-2
 title: Undo, autosave and crash recovery
 status: active
-version: 0.4.6
-rev: 1
+version: pending
+rev: 2
 page: FEAT.APP
 slot: features
 order: 2
-source: [SRC-15#p18, SRC-15#p45, SRC-15#p57, SRC-16#p1, SRC-16#p6]
+source: [SRC-45, SRC-15#p18, SRC-15#p45, SRC-15#p57, SRC-16#p1, SRC-16#p6]
 requires: [F-APP-1]
-hash: e6e6991905fc
+hash: ac4e731a6bc0
 refs: [UC-1, UC-2]
 ---
 
@@ -23,4 +23,5 @@ AC1: After 500 mixed sketch and model changes, undoing all of them returns the s
 AC2: With the app killed at any moment, reopening it restores every change that was finished before the kill (UC-2).
 AC3: A member who declines the recovered work gets the project exactly as last saved (UC-2).
 AC4: Autosave never interrupts a drag or a typed value: while a recovery copy is being written, a change is held up by no more than 5 ms in an optimised build (UC-2).
+AC5: A project file that is damaged, for which work saved automatically is still there, can be opened from that work; the damaged file stays as it is (UC-2). (SRC-45)
 N1: The sources set a target of 99.5 % crash-free sessions (SRC-15#p3).

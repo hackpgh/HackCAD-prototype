@@ -3,13 +3,13 @@ id: SCR-DRAW-01
 title: Drawing workspace
 status: active
 version: pending
-rev: 6
+rev: 7
 maturity: draft
 area: DRAW
 serves: [F-DRW-1, F-DRW-2 (E4 E5 S5 I5 I6), F-DRW-3 (E6 I7), F-DRW-4 (E7 E8 S6)]
-satisfies: [F-DRW-1.AC1, F-DRW-1.AC3, F-DRW-1.AC4, F-DRW-1.AC5, F-DRW-1.AC6, F-DRW-2.AC1, F-DRW-2.AC2, F-DRW-2.AC4, F-DRW-3.AC1, F-DRW-3.AC3, F-DRW-4.AC1, F-DRW-4.AC2, F-DRW-4.AC4]
-source: [SRC-15#p38, SRC-16#p17, SRC-16#p18, SRC-18#p31, SRC-20#p16, SRC-20#p17]
-hash: 8e04c07b47d0
+satisfies: [F-DRW-1.AC1, F-DRW-1.AC3, F-DRW-1.AC4, F-DRW-1.AC5, F-DRW-1.AC6, F-DRW-1.AC8, F-DRW-1.AC9, F-DRW-1.AC10, F-DRW-2.AC1, F-DRW-2.AC2, F-DRW-2.AC4, F-DRW-3.AC1, F-DRW-3.AC3, F-DRW-4.AC1, F-DRW-4.AC2, F-DRW-4.AC4]
+source: [SRC-45, SRC-15#p38, SRC-16#p17, SRC-16#p18, SRC-18#p31, SRC-20#p16, SRC-20#p17]
+hash: 1e6da718522c
 pins: [definition@0.11.2]
 refs: [DLG-EXPORT-03]
 ---
@@ -40,5 +40,8 @@ I8: D starts Dimension, and Esc takes back the last pick, then ends it; Delete r
 I9: Detail: click the middle of what to show larger, click how far around it to show, then click where the detail goes; the properties change its scale
 I10: Hole table: a chosen view gets its table at once, otherwise click the view; it is placed where there is room and chosen; "No holes face this view", "This view has a hole table already" and that a section, a detail or an isometric view has none are said in the hint bar, and another view can be clicked; Esc ends the tool
 I11: a chosen hole table has the choices "Measure from another point", after which a click on a corner or a round edge of its view becomes 0,0, and then also "Measure from the lower left corner"; when the picked corner is gone, the hint bar says "The corner at 0,0 is gone · The table is measured from where it was"
+I12: Add view: opens a menu with "Front", "Back", "Left", "Right", "Top", "Bottom" and "Isometric"; the outline of the chosen view follows the pointer, snaps into line with a view it belongs beside, and a click places it at the sheet's scale and chooses it; Alt places it freely; Esc ends the tool
+I13: Note: a click on empty paper starts a text there; a click on an edge first makes an arrow to it, and the next click places the text; type in place, Enter for a new line, a click beside it or Ctrl/Cmd+Enter to finish, Esc to take it back; an empty note is not kept; double-click edits a note, a drag moves it, Delete removes it; a note whose edge is gone is amber as in S3
+I14: a sheet's picture is brought up to date shortly after the sheet changed, without holding up the work; until the first one is ready it shows an empty sheet of the right shape
 A1: views, dimensions and table rows can be reached with Tab and are announced, for example "Dimension, 3 1/2 inches, width, top view"
 A2: dashed and solid lines differ in pattern and not only in weight

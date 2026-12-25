@@ -2,15 +2,16 @@
 id: FL-LIB-02
 title: Publish and approve
 status: active
-version: 0.1.0
-rev: 0
+version: pending
+rev: 1
 area: LIB
 maturity: draft
 serves: [F-LIB-3]
 realizes: [UC-LIB-01]
 source: [SRC-16#p15, SRC-25#p17]
-hash: 08a00109bccd
-pins: [definition@0.2.0]
+hash: b0e4e3fb41f1
+pins: [definition@0.11.2]
+refs: [DLG-LIB-01, DLG-LIB-04]
 ---
 
 N1: start "Publish as template" [DLG-LIB-01] → N2

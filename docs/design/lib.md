@@ -267,7 +267,7 @@ flowchart TD
 
 **Sequence.** _To draw, if the task crosses the app boundary._
 
-**Notes.** Approval is on by default and is a setting of the space library.
+**Notes.** Approval is off by default and is a setting of the space library, which its admin turns on in Settings (DLG-SHELL-03). Without it a part goes from "Publish" straight to the shelf.
 
 ### FL-LIB-03 Publish and use a sample project { #fl-lib-03 }
 
@@ -698,7 +698,7 @@ VStack(alignment: .leading, spacing: 14) {
       }
     }
     Divider()
-    HStack(spacing: 8) { HStack(spacing: 8) { CheckBox("Ask for approval", checked: true); Spacer(); Label("Reason:"); LineEdit("").frame(width: 300); PushButton("Return with reason").disabled(); PushButton("Approve", default: true) }.id("E4"); Callout(4) }
+    HStack(spacing: 8) { HStack(spacing: 8) { Spacer(); Label("Reason:"); LineEdit("").frame(width: 300); PushButton("Return with reason").disabled(); PushButton("Approve", default: true) }.id("E4"); Callout(4) }
   }
   Text("The owner of a part: a suggestion").foregroundStyle(.secondary)
   DialogWindow(title: "Review a request or a suggestion", width: 860) {
@@ -734,14 +734,14 @@ VStack(alignment: .leading, spacing: 14) {
 | Request list | parts waiting for approval (admin only), and below them the suggestions on one's own parts (owner) | name, author, date; an owner who is not the admin sees only the suggestions. |
 | Preview | the part's picture in the chosen size, a size chooser and the settings of that size | each size is built when it is chosen; the settings are shown, not changed. |
 | What changed | for a new version | changed settings, sizes and values, old and new. |
-| Ask for approval, Reason, Return with reason, Approve | for the admin | the reason is required when returning; Ask for approval switches the space's setting. |
+| Reason, Return with reason, Approve | for the admin | the reason is required when returning; whether the space asks for approval is set in DLG-SHELL-03. |
 | Suggestion text, Take over, Reply, Close with reply | for the owner of a suggestion | Take over saves the attached copy as a project in the member's suggestions folder, opens it (asking to save the open project first) and marks the suggestion taken; it is off when no copy is attached; Close needs a reply. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: the badge on the Space chip in SCR-LIB-01, for the admin and for an owner with open suggestions.
+- entry: the badge on the Space chip in SCR-LIB-01, there only while a part waits for the admin or a suggestion for its owner.
 
 ### SCR-LIB-01 Library rail { #scr-lib-01 }
 
@@ -850,7 +850,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 | Check note | under the source | "Check against the maker's datasheet before you cut." |
 | Owner line | on shared parts | "Shared by Ana", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner. |
 | Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03. |
-| My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1). |
+| My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge, which is left out when nothing waits (DLG-LIB-04 I1). |
 | Shape for the sketch | in E4 in place of the insert choice, only while a sketch is open | "Seen from" with three pictures of the part's outline at the chosen size: Top, Front, Side; the tick "With inner edges", off at first; then the buttons Add to this sketch and Show as reference, and the line "Only its shape comes in, the part is not added to the project". |
 
 </div>

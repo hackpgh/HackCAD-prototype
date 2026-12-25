@@ -106,9 +106,9 @@ T-track is part of the library from this stage: its footprint is a slot as wide 
 
 **Requires:** R-LIB-007
 
-**Requirement.** A part sent to the space library first waits in a folder for requests. Only its owner and the admin see it. The admin opens it, tries its settings, compares it with the earlier version, and approves it or returns it with a reason. Approved parts appear on the shelf for everyone. A part that does not build on the admin's computer cannot be approved. Who is an admin is decided by the network drive: whoever may write to the folder of approved parts. A space can switch approval off; parts then appear at once. A replaced version is kept.
+**Requirement.** A part published to the space library is on the shelf for everyone at once, unless the space asks for approval. Then it first waits in a folder for requests. Only its owner and the admin see it. The admin opens it, tries its settings, compares it with the earlier version, and approves it or returns it with a reason. Approved parts appear on the shelf for everyone. A part that does not build on the admin's computer cannot be approved. Who is an admin is decided by the network drive: whoever may write to the folder of approved parts. Approval is off until an admin turns it on in Settings, for the whole space; a choice that a space already stored stays. Parts that wait when it is switched off again stay requests. A replaced version is kept.
 
-**Rationale.** The sources differ here: the tutorial shows the part on the shelf at once (SRC-25#p17), the UX design has the admin approve it (SRC-16#p15). Approval protects a shelf that everyone relies on, and the switch serves small spaces. Using folder permissions avoids accounts and passwords in HackCAD (assumed).
+**Rationale.** The sources differ here: the tutorial shows the part on the shelf at once (SRC-25#p17), the UX design has the admin approve it (SRC-16#p15). The space library is expected to be an open network share, and a makerspace has nobody to approve parts, so the shelf at once is the default (SRC-45). Approval serves those who need the control, for example a business. Using folder permissions avoids accounts and passwords in HackCAD (assumed).
 
 **Verification.** Two accounts with different folder rights.
 
@@ -194,13 +194,15 @@ As built (#65), a machine is a part of the library with the machine data of M-LI
 
 ### R-LIB-015 — Repeat an inserted part together with its holes
 
-**Requires:** R-LIB-006, R-FEAT-018
+**Requires:** R-LIB-006, R-FEAT-018, R-FEAT-019
 
 **Requirement.** Repeating or mirroring an inserted part repeats its holes: four wheels give four bolt holes, eight magnets eight pockets. Each copy cuts the body it touches. Changing the count or the spacing changes parts and holes together, and a copy that is switched off has no hole. Every copy counts in the parts list.
 
 **Rationale.** Otherwise the member would have to repeat the part and then its holes, and keep both equal (SRC-27#p11, SRC-25#p12).
 
 **Verification.** The carriage and the bin.
+
+**An unlinked copy (SRC-45).** Switching Keep linked off makes a mirrored part independent of its original. It is still the same bought part in the same place, so its holes and its line in the parts list stay (C5).
 
 ---
 

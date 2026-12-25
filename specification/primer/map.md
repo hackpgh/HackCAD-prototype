@@ -84,6 +84,7 @@ R-APP-026 | requirements | active | 0.12.5 r3 | REQ.APP | Scale, themes, contras
 R-APP-027 | requirements | active | pending r1 | REQ.APP | All wording can be translated
 R-APP-028 | requirements | active | 0.19.2 r2 | REQ.APP | Rename a part, a sketch or a step in place
 R-APP-029 | requirements | active | 0.19.2 r1 | REQ.APP | A Name field in Properties
+R-APP-030 | requirements | draft | pending r0 | REQ.APP | Open the last autosave of a damaged file
 R-APP-901 | requirements | active | 0.3.1 r1 | REQ.APP | One build description with pinned libraries
 R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with GoogleTest
 R-APP-903 | requirements | active | 0.3.1 r1 | REQ.APP | Libraries are evaluated, recorded and licence-checked
@@ -159,9 +160,12 @@ R-DRW-005 | requirements | active | 0.2.0 r0 | REQ.DRW | Import model dimensions
 R-DRW-006 | requirements | active | pending r1 | REQ.DRW | Section and detail views on sheets
 R-DRW-007 | requirements | active | pending r1 | REQ.DRW | Suggest a section for hidden depths
 R-DRW-008 | requirements | active | pending r1 | REQ.DRW | Hole table
-R-DRW-009 | requirements | active | pending r1 | REQ.DRW | Hole and thread callouts
+R-DRW-009 | requirements | active | pending r2 | REQ.DRW | Hole and thread callouts
 R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
 R-DRW-011 | requirements | active | 0.2.0 r0 | REQ.DRW | Datums and basic geometric tolerances
+R-DRW-012 | requirements | draft | pending r0 | REQ.DRW | Add a view to a sheet
+R-DRW-013 | requirements | draft | pending r0 | REQ.DRW | Notes on a sheet
+R-DRW-014 | requirements | draft | pending r0 | REQ.DRW | Pictures of the sheets in the sheet list
 R-ELEC-001 | requirements | active | 0.20.18 r2 | REQ.ELEC | Project netlist
 R-ELEC-002 | requirements | active | 0.20.18 r1 | REQ.ELEC | Circuit export for HackBench
 R-ELEC-003 | requirements | active | 0.2.0 r0 | REQ.ELEC | Proto board types and their joined holes
@@ -272,14 +276,14 @@ R-LIB-004 | requirements | active | 0.2.0 r0 | REQ.LIB | Insert a part as Refere
 R-LIB-005 | requirements | active | 0.2.0 r0 | REQ.LIB | Snap a dragged part into place and propose how it joins
 R-LIB-006 | requirements | active | 0.2.0 r0 | REQ.LIB | Cut a part's footprint into its host
 R-LIB-007 | requirements | active | pending r1 | REQ.LIB | Keep built-in, space and own libraries side by side
-R-LIB-008 | requirements | active | pending r1 | REQ.LIB | Approve parts for the space library
+R-LIB-008 | requirements | active | pending r2 | REQ.LIB | Approve parts for the space library
 R-LIB-009 | requirements | active | 0.2.0 r0 | REQ.LIB | Publish a part with open and locked settings
 R-LIB-010 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the owner, take suggestions, and ship the Gridfinity sizes
 R-LIB-011 | requirements | active | pending r1 | REQ.LIB | Publish a project as a sample and start from it
 R-LIB-012 | requirements | active | pending r1 | REQ.LIB | Insert the space's machines with their travel
 R-LIB-013 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the cut while dragging and the mode in the tree
 R-LIB-014 | requirements | active | pending r1 | REQ.LIB | Fill the Motion and Profiles shelves
-R-LIB-015 | requirements | active | 0.2.0 r0 | REQ.LIB | Repeat an inserted part together with its holes
+R-LIB-015 | requirements | active | pending r1 | REQ.LIB | Repeat an inserted part together with its holes
 R-LIB-016 | requirements | active | 0.2.0 r0 | REQ.LIB | Router bases by model, or measured by the member
 R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports
 R-LIB-018 | requirements | draft | pending r0 | REQ.LIB | The shape of a library part, seen from a side
@@ -412,7 +416,7 @@ R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.19.12 r4 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
-R-VIEW-003 | requirements | active | 0.18.0 r2 | REQ.VIEW | Highlight and select
+R-VIEW-003 | requirements | active | pending r3 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | pending r1 | REQ.VIEW | Status block
 R-VIEW-006 | requirements | active | pending r1 | REQ.VIEW | Section view in the viewport

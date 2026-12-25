@@ -56,7 +56,7 @@ VStack(alignment: .leading, spacing: 14) {
       }
     }
     Divider()
-    HStack(spacing: 8) { HStack(spacing: 8) { CheckBox("Ask for approval", checked: true); Spacer(); Label("Reason:"); LineEdit("").frame(width: 300); PushButton("Return with reason").disabled(); PushButton("Approve", default: true) }.id("E4"); Callout(4) }
+    HStack(spacing: 8) { HStack(spacing: 8) { Spacer(); Label("Reason:"); LineEdit("").frame(width: 300); PushButton("Return with reason").disabled(); PushButton("Approve", default: true) }.id("E4"); Callout(4) }
   }
   Text("The owner of a part: a suggestion").foregroundStyle(.secondary)
   DialogWindow(title: "Review a request or a suggestion", width: 860) {

@@ -3,3 +3,5 @@
 **Rationale.** Otherwise the member would have to repeat the part and then its holes, and keep both equal (SRC-27#p11, SRC-25#p12).
 
 **Verification.** The carriage and the bin.
+
+**An unlinked copy (SRC-45).** Switching Keep linked off makes a mirrored part independent of its original. It is still the same bought part in the same place, so its holes and its line in the parts list stay (C5).

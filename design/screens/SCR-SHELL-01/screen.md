@@ -3,13 +3,13 @@ id: SCR-SHELL-01
 title: Start screen
 status: active
 version: pending
-rev: 5
+rev: 6
 maturity: draft
 area: SHELL
-serves: [F-TYPE-1, F-APP-1 (E2 E3 E6 E7 E8), F-TYPE-3 (E4), F-LIB-3 (E9), F-APP-4 (E10)]
+serves: [F-TYPE-1, F-APP-1 (E2 E3 E6 E7 E8), F-TYPE-3 (E4), F-LIB-3 (E9), F-APP-4 (E10), F-APP-2 (S5)]
 satisfies: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.AC5, F-APP-1.AC6]
-source: [SRC-15#p5, SRC-15#p38, SRC-16#p2, SRC-24#p2, SRC-25#p2, SRC-27#p2]
-hash: 8c575dd37d69
+source: [SRC-45, SRC-15#p5, SRC-15#p38, SRC-16#p2, SRC-24#p2, SRC-25#p2, SRC-27#p2]
+hash: da314ed2f58c
 pins: [definition@0.11.2]
 refs: [SCR-HELP-04, SCR-LIB-03, SCR-SHELL-02]
 ---
@@ -28,7 +28,7 @@ S1: state first run: no recent projects → "Recent" shows "No projects yet · C
 S2: state nothing chosen: no card selected → "Create" is disabled and its tooltip says "Choose what you're making first"
 S3: state invalid name: the name contains \ / : * ? " < > or | → red outline and a message naming the character, such as "A name can't contain :"; "Create" is disabled
 S4: state missing project: a recent file is not found → its row is grey with a warning triangle and "File not found"; its actions are "Locate…" and "Remove from list"
-S5: state cannot open: the chosen file is damaged → a message above the list says "‹name› can't be opened: ‹reason›"; "Open last autosave" is offered when there is one
+S5: state cannot open: the chosen file is damaged → a message above the list says "‹name› can't be opened: ‹reason›"; "Open last autosave" is offered when there is one, with its date and time in the tip; it opens as a project without a file name, and the hint bar says "Opened from the autosave of ‹date and time› · Save it under a new name"
 S6: state newer file: the file was saved by a newer HackCAD → "Made with HackCAD ‹version›. You can open it; parts this version doesn't know are kept but not shown" with "Open" and "Cancel"
 S7: state samples unavailable: the space library cannot be reached → "Samples" shows HackCAD's own samples, the member's own and "Space samples are offline"; the rest of the screen works
 I1: entry: app launch, or File ▸ Close project

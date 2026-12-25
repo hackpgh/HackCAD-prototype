@@ -33,4 +33,10 @@ VStack(alignment: .leading, spacing: 10) {
     Text("When you choose a step, the view moves to it without zooming in. Shift+F does it any time.").font(.caption).foregroundStyle(.secondary)
   }
   .padding(8).background(.surface).border(.separator)
+  VStack(alignment: .leading, spacing: 6) {
+    Text("Page Files, under Space folder").font(.caption).foregroundStyle(.secondary)
+    HStack(spacing: 6) { CheckBox("Ask for approval").id("E8"); Callout(8) }
+    Text("New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder.").font(.caption).foregroundStyle(.secondary)
+  }
+  .padding(8).background(.surface).border(.separator)
 }

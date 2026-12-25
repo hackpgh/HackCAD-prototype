@@ -28,7 +28,7 @@ DLG-HELP-02 | screens | active | 0.4.9 r2 | - | Tester reports settings
 DLG-LIB-01 | screens | active | pending r2 | - | Publish as template
 DLG-LIB-02 | screens | active | pending r3 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
-DLG-LIB-04 | screens | active | pending r3 | - | Review a request or a suggestion
+DLG-LIB-04 | screens | active | pending r4 | - | Review a request or a suggestion
 DLG-MODEL-01 | screens | active | 0.10.9 r7 | - | Error coach for a step
 DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
@@ -43,7 +43,7 @@ DLG-PARAM-04 | screens | active | pending r2 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.16.1 r2 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
-DLG-SHELL-03 | screens | active | pending r8 | - | Settings
+DLG-SHELL-03 | screens | active | pending r9 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.16.7 r6 | - | Conflict card
@@ -84,7 +84,7 @@ FL-HELP-02 | flows | active | 0.1.0 r0 | - | Tutorial step
 FL-HELP-03 | flows | active | 0.1.0 r0 | - | From failure to fix
 FL-HELP-04 | flows | active | 0.1.0 r0 | - | Sending a report
 FL-LIB-01 | flows | active | 0.1.0 r0 | - | Insert, snap and join
-FL-LIB-02 | flows | active | 0.1.0 r0 | - | Publish and approve
+FL-LIB-02 | flows | active | pending r1 | - | Publish and approve
 FL-LIB-03 | flows | active | pending r1 | - | Publish and use a sample project
 FL-LIB-04 | flows | active | 0.16.7 r0 | - | Suggest a change to a shared part
 FL-LIB-05 | flows | active | 0.16.7 r0 | - | Use a router base or measure a plate
@@ -148,7 +148,7 @@ SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
-SCR-DRAW-01 | screens | active | pending r6 | - | Drawing workspace
+SCR-DRAW-01 | screens | active | pending r7 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.4.0 r1 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view
@@ -162,7 +162,7 @@ SCR-HELP-01 | screens | active | 0.16.10 r2 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | pending r5 | - | Library rail
+SCR-LIB-01 | screens | active | pending r6 | - | Library rail
 SCR-LIB-02 | screens | active | pending r4 | - | Insert and join panel
 SCR-LIB-03 | screens | active | pending r4 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
@@ -193,7 +193,7 @@ SCR-PARAM-03 | screens | active | pending r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
 SCR-PRINT-01 | screens | active | pending r2 | - | Print tab
 SCR-PRINT-02 | screens | active | pending r2 | - | Compare orientations
-SCR-SHELL-01 | screens | active | pending r5 | - | Start screen
+SCR-SHELL-01 | screens | active | pending r6 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar

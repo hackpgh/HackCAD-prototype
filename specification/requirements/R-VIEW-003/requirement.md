@@ -2,16 +2,16 @@
 id: R-VIEW-003
 title: Highlight and select
 status: active
-version: 0.18.0
-rev: 2
+version: pending
+rev: 3
 page: REQ.VIEW
 slot: reqs
 order: 3
-source: [SRC-41, F-VIEW-1.AC16, F-VIEW-1.AC2, F-VIEW-1.C3, SRC-16#p5, SRC-16#p6, SRC-16#p8]
+source: [SRC-45, SRC-41, F-VIEW-1.AC16, F-VIEW-1.AC2, F-VIEW-1.C3, SRC-16#p5, SRC-16#p6, SRC-16#p8]
 constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-06.I5, UXR-SHELL-002.C1, UXR-SHELL-002.C2]
 requires: [R-VIEW-001]
-hash: f51b5158d55a
+hash: bac470f672f0
 refs: [A-REND-1, A-UI-1]
 pins: [specification@0.20.9]
 ---
@@ -24,4 +24,5 @@ C5: A-UI-1 MUST select with a double-click the chain of tangent edges of an edge
 C6: A-UI-1 MUST draw a selection box with a left drag while Shift is held, and select, replacing the selection, with a box drawn from left to right the bodies entirely inside it, and with one drawn from right to left also those it crosses.
 C7: A-UI-1 MUST keep one selection for the document that tree, viewport, timeline and all workspaces share.
 C8: A-UI-1 MUST take an item out of the selection when its body is removed or another project is opened.
+C9: A-REND-1 MUST find the face also when the pointer is exactly on a line or a corner where triangles of its mesh meet, with and without perspective.
 V1: What is highlighted before a click is what is selected after it.

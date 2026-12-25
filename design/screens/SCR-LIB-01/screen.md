@@ -3,13 +3,13 @@ id: SCR-LIB-01
 title: Library rail
 status: active
 version: pending
-rev: 5
+rev: 6
 area: LIB
 maturity: draft
 serves: [F-LIB-1, F-LIB-3 (E6 E8 S4 S5), F-SKT-13 (E9 S6 I5)]
 satisfies: [F-LIB-1.AC1, F-LIB-1.AC4, F-LIB-1.AC7, F-LIB-3.AC1, F-SKT-13.AC1, F-SKT-13.AC2, F-SKT-13.AC4]
 source: [SRC-44, SRC-15#p18, SRC-15#p51, SRC-16#p5, SRC-16#p14, SRC-18#p34, SRC-18#p40]
-hash: 22372232f3dc
+hash: f6311a84cbab
 pins: [definition@0.11.2]
 refs: [DLG-LIB-03, DLG-LIB-04, DLG-SKETCH-05, SCR-LIB-02]
 ---
@@ -21,7 +21,7 @@ E4: Details | a page of the rail in place of the cards: name, picture, size list
 E5: Check note | under the source | "Check against the maker's datasheet before you cut."
 E6: Owner line | on shared parts | "Shared by Ana", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner.
 E7: Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.
-E8: My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1).
+E8: My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge, which is left out when nothing waits (DLG-LIB-04 I1).
 E9: Shape for the sketch | in E4 in place of the insert choice, only while a sketch is open | "Seen from" with three pictures of the part's outline at the chosen size: Top, Front, Side; the tick "With inner edges", off at first; then the buttons Add to this sketch and Show as reference, and the line "Only its shape comes in, the part is not added to the project".
 S1: no results: "No match for 'nema 99' · Show all shelves · Import STEP · Reference box".
 S2: shelf empty: "Nothing here yet · Publish a part to this shelf".

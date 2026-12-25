@@ -9,4 +9,4 @@ title: Publish a part for the space
 
 **Goal:** let others use the part at their own sizes without breaking it.
 
-**Outcome:** after approval the part is on a shared shelf with its open settings, its picture and its owner.
+**Outcome:** the part, after approval if the space asks for it, is on a shared shelf with its open settings, its picture and its owner.

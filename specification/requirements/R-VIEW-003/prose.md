@@ -5,3 +5,5 @@
 **Verification.** Qt Test with simulated pointer moves.
 
 **The box moves to Shift + drag (SRC-41).** A plain left drag now orbits (R-VIEW-002.C16), so the selection box is drawn with Shift held. It replaces the selection, as the plain box did, rather than adding to it; a selected sketch is kept by a box that holds no part (R-SKT-047.C8). The developer chose to try this gesture and decide further with testers' feedback.
+
+**No gaps in a face (SRC-45).** A face is drawn as triangles. Looking straight at a face without perspective, a click exactly on the line between two of them used to select nothing. The line belongs to the face like every other point of it (C9).

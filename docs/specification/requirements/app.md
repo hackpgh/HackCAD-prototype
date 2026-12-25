@@ -410,6 +410,20 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 
 ---
 
+### R-APP-030 — Open the last autosave of a damaged file
+
+**Requires:** R-APP-007, R-APP-008
+
+**Requirement.** When a project file is damaged, HackCAD says so and why. If it still has an automatic copy of that project, it offers "Open last autosave" with the copy's date and time. The copy opens as a project without a file name, so saving asks for a place and never writes over the damaged file by itself. The automatic copy is kept until then.
+
+HackCAD deletes the automatic copy after a normal save or close (R-APP-007 C4). So the offer is there when HackCAD or the computer stopped in the middle of work, and not for a file that was damaged long after it was closed.
+
+**Rationale.** The start screen was designed with this choice, but no requirement had it (SRC-45). A disk or network drive that fails while saving is just the moment at which the copy is still there.
+
+**Verification.** Qt Test with prepared files.
+
+---
+
 ### R-APP-901 — One build description with pinned libraries
 
 **Requirement.** One set of CMake files builds HackCAD on macOS, Linux and Windows. Libraries come from a vcpkg manifest with one pinned baseline. Three presets exist from the start: `mac-arm64`, `linux-x64` and `win-x64`; each uses the Ninja generator and a vcpkg triplet that builds shared libraries (`arm64-osx-dynamic`, `x64-linux-dynamic`, `x64-windows`). The build makes a core library, `hackcad_core`, that knows nothing of Qt, and the app `HackCAD` that links it. Anything that needs Qt sits behind the option `HACKCAD_BUILD_SHELL` (on by default), so the core can be built on its own. The project template's plain commands keep working: if `VCPKG_ROOT` is set, the build uses vcpkg by itself; if not, it uses the libraries installed on the machine; and if one is missing or too old, it stops and says which, and which preset to use instead.

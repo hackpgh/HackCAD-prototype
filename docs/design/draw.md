@@ -446,6 +446,9 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 - Detail: click the middle of what to show larger, click how far around it to show, then click where the detail goes; the properties change its scale
 - Hole table: a chosen view gets its table at once, otherwise click the view; it is placed where there is room and chosen; "No holes face this view", "This view has a hole table already" and that a section, a detail or an isometric view has none are said in the hint bar, and another view can be clicked; Esc ends the tool
 - a chosen hole table has the choices "Measure from another point", after which a click on a corner or a round edge of its view becomes 0,0, and then also "Measure from the lower left corner"; when the picked corner is gone, the hint bar says "The corner at 0,0 is gone · The table is measured from where it was"
+- Add view: opens a menu with "Front", "Back", "Left", "Right", "Top", "Bottom" and "Isometric"; the outline of the chosen view follows the pointer, snaps into line with a view it belongs beside, and a click places it at the sheet's scale and chooses it; Alt places it freely; Esc ends the tool
+- Note: a click on empty paper starts a text there; a click on an edge first makes an arrow to it, and the next click places the text; type in place, Enter for a new line, a click beside it or Ctrl/Cmd+Enter to finish, Esc to take it back; an empty note is not kept; double-click edits a note, a drag moves it, Delete removes it; a note whose edge is gone is amber as in S3
+- a sheet's picture is brought up to date shortly after the sheet changed, without holding up the work; until the first one is ready it shows an empty sheet of the right shape
 
 ## UX requirements
 
