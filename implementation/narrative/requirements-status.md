@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (74)
+## Partly implemented (76)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -47,6 +47,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-005 | Snap a dragged part into place and propose how it joins | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
 | R-LIB-006 | Cut a part's footprint into its host | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
 | R-LIB-011 | Publish a project as a sample and start from it | 0.2.0 | 0.2.0 | 2026-12-24 | #60 |
+| R-LIB-012 | Insert the space's machines with their travel | 0.2.0 | 0.2.0 | 2026-12-25 | #65 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -74,6 +75,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
+| R-VIEW-005 | Status block | 0.2.0 | 0.2.0 | 2026-12-25 | #63 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
@@ -83,7 +85,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (180)
+## Not started (177)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -203,8 +205,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
-| R-LIB-012 | Insert the space's machines with their travel | — | 0.2.0 |  |  |
-| R-LIB-013 | Show the cut while dragging and the mode in the tree | — | 0.2.0 |  |  |
 | R-LIB-014 | Fill the Motion and Profiles shelves | — | 0.2.0 |  |  |
 | R-LIB-015 | Repeat an inserted part together with its holes | — | 0.2.0 |  |  |
 | R-LIB-016 | Router bases by model, or measured by the member | — | 0.2.0 |  |  |
@@ -241,7 +241,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
-| R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
 | R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
@@ -268,7 +267,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (147)
+## Implemented (148)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -338,6 +337,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-008 | Approve parts for the space library | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-009 | Publish a part with open and locked settings | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-010 | Show the owner, take suggestions, and ship the Gridfinity sizes | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
+| R-LIB-013 | Show the cut while dragging and the mode in the tree | 0.2.0 | 0.2.0 | 2026-12-25 | #65 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

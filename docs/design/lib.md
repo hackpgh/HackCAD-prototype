@@ -859,9 +859,13 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 The panel appears while a library part is being placed and again when an inserted part is selected. The mode chip keeps the choice visible in the tree.
 
 As built (#56), the panel is the details page of the Library rail (SCR-LIB-01 E4): the size list, the open settings with the
-locked ones under a padlock, Insert as with its line, and Insert. A part is not dragged into the view yet, and choosing an
+locked ones under a padlock, Insert as with its line, and Insert. Choosing an
 inserted part does not bring the panel back: its mode is changed on its row in the tree (E8). The mockup shows the panel as
-designed, beside the view, with what is still to come (E4 to E7, E9).
+designed, beside the view.
+
+As built (#65), a part is dragged from the rail into the view, with the ghost cut (E5), and is added with Enter; the travel
+envelope (E9) is switched in the machine's menu in the tree, for as long as the project is open, rather than on the panel. The snap
+marks, the matched colours, the join proposal with Tab, the list of hosts and typed places (E4, E6, E7, S2, A1) are still to come.
 
 **Mockup.**
 
@@ -936,7 +940,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **States.**
 
-- dragging over nothing: the part follows the pointer on the ground plane.
+- dragging over nothing: the part follows the pointer on the ground plane, or across the view where the ground is not in sight.
 - matched: part and target light up in the same colour, with a line between them.
 - nothing to cut: "Two holes miss the part"; amber, and Enter still works.
 - reference: the part is grey and see-through with a lock icon.
@@ -952,18 +956,18 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Settings | the part's open settings | "Length = rail_len"; locked ones are shown with a lock. |
 | Insert as | Reference, Part, Footprint, and Insert | one line explains the choice and says whether the part is in the parts list and in exports: "Footprint: cuts its holes into the part it sits on · in the parts list, not exported"; Insert puts the part at the origin as a part of its own, one step of undo. |
 | Snap marks | in the viewport | small frames on the part's connectors, and highlights on matching holes, axes and faces. |
-| Ghost cut | Footprint only | red-tinted ghost of the material that will be removed, follows the drag. |
+| Ghost cut | Footprint only | red-tinted ghost of the material that will be removed, seen through the host; it follows the drag, and stays after the drop until Enter or Esc. |
 | Join proposal | chip beside the part after the drop | "Fixed: flange on this face, shaft in this hole · Enter · Tab for next". |
 | Holes in | list of hosts | Footprint only; the touched body is ticked. |
-| Mode chip | on the part's row in the tree, after its name | "NEMA 17 stepper · Footprint"; Insert as in the row's menu changes it. |
-| Travel envelope | switch on machine references | shows the space in which the machine moves. |
+| Mode chip | on the part's row in the tree, at the right of its name | "Footprint", with "· free" when the part is not joined; a click on the chip, or Insert as in the row's menu, changes it, and each entry says whether the part is in the parts list and exported: "Reference · not in the parts list, not exported". |
+| Travel envelope | switch in the chip's and the row's menu of a machine, on by default | shows the space in which the machine moves as a see-through box with dashed edges; amber, with "In the travel box: …" and the names, when bodies reach into it. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: dragging a card from SCR-LIB-01.
-- Enter accepts, Tab shows the next option, Shift+Tab the one before, Esc leaves the part where it is, and a second Esc removes it.
+- entry: dragging a card, or the picture of the details, from SCR-LIB-01 onto a face of the model, or beside it.
+- after the drop a click moves the part, Enter accepts, Tab shows the next option, Shift+Tab the one before, Esc leaves the part where it is, and a second Esc removes it.
 - changing the mode later adds or removes the cut and the parts-list entry.
 - moving the part moves its cut.
 

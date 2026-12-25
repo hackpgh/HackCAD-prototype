@@ -2,14 +2,14 @@
 id: M-LIB-1
 title: Library component
 status: active
-version: 0.20.11
-rev: 1
+version: pending
+rev: 2
 page: ARCH.2
 slot: entities
 order: 8
 level: entity
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3]
-hash: bff4c943d3e0
+hash: 1c7d84214c8a
 refs: [M-PART-1]
 ---
 
@@ -25,6 +25,7 @@ F9: metadata: map — dimension source, standard, tags, BOM name, supplier part,
 F10: electrical: map · optional — pins with their roles, and ratings
 F11: format: integer — the file format, 1; a newer one is refused
 F12: name: string — what the rail shows
+F13: machine: map · optional — of a machine, which is inserted as a Reference only: its travel box from the smallest to the largest position of each axis, and its feet, in the part's frame
 R1: part: → M-PART-1 (1) — the parametric part itself
 I1: A template MUST hold data only
 I2: Metadata MUST name where the dimensions come from

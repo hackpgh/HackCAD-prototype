@@ -55,7 +55,8 @@ fails when a file is not what the recipes make, so a file is never changed by ha
 
 The 16 parts (R-LIB-003): socket, button and flat head cap screws, metric (M2 to M8) and inch (#4 to 1/4 in), each with its lengths;
 hex nuts, nyloc nuts and flat washers for the same sizes; hex standoffs for M2.5 and M3; heat-set inserts for M2 to M5 and 1/4-20; a
-6 × 2 mm disc magnet (Hardware); the 608 ball bearing (Motion). Each names its standard as its source.
+6 × 2 mm disc magnet (Hardware); the 608 ball bearing (Motion). Each names its standard as its source. The shelf Machines holds
+the Shapeoko 3 XL, a [machine](inserting-parts.md) drawn from its maker's published sizes (#65).
 
 ## Search
 
@@ -144,7 +145,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
   reached only by its tests, and the app does not call `recover_packages()` at the start. The signature check on Windows and
   Linux is built and run only by CI.
 
-- **Dragging a card** (SCR-LIB-01 I3) and double-clicking one (I4) do nothing yet: a part is placed with Insert on its details
+- **Double-clicking a card** (SCR-LIB-01 I4) does nothing of its own. A card can be dragged into the view
   ([Inserting library parts](inserting-parts.md)).
 - **Not built:** Measure from my plate (E7) and stock items (P6). The owner line and Suggest change (E6), the chips (E8), the
   offline space library (S4), waiting for approval (S5) and publishing (A-LIB-1 P5) are described in
@@ -162,3 +163,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 2 | 2026-12-22 | Signed library packages: the format, the keys, the checks, all or nothing (#138) |
 | 3 | 2026-12-23 | The details insert the part; `keep()` is called by `insert_part` (#56) |
 | 4 | 2026-12-23 | Publishing a part as a template and suggestions; the files in the code (#59) |
+| 5 | 2026-12-25 | Cards are dragged into the view; the shelf Machines (#65) |

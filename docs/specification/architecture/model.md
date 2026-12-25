@@ -152,6 +152,7 @@ erDiagram
     map electrical
     integer format
     string name
+    map machine
   }
   Motionlinkandstudy {
     string id PK
@@ -465,6 +466,7 @@ A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 boa
 | F10 | electrical: map · optional — pins with their roles, and ratings |
 | F11 | format: integer — the file format, 1; a newer one is refused |
 | F12 | name: string — what the rail shows |
+| F13 | machine: map · optional — of a machine, which is inserted as a Reference only: its travel box from the smallest to the largest position of each axis, and its feet, in the part's frame |
 | R1 | part: → M-PART-1 (1) — the parametric part itself |
 | I1 | A template MUST hold data only |
 | I2 | Metadata MUST name where the dimensions come from |
