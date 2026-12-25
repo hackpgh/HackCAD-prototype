@@ -135,6 +135,7 @@ nav:
       - Library parts and the Library rail: implementation/architecture/library.md
       - Inserting library parts: implementation/architecture/inserting-parts.md
       - The space library and approval: implementation/architecture/space-library.md
+      - Recent projects, templates and samples: implementation/architecture/start-screen.md
       - Export: implementation/architecture/export.md
       - Import and references: implementation/architecture/import.md
       - Edge profile: implementation/architecture/edge-profiles.md

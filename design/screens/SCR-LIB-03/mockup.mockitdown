@@ -59,12 +59,12 @@ MainWindow {
         HStack(alignment: .top, spacing: 6) {
           VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-              SampleCard(picture: "shared/part-toaster.svg", name: "Flying toaster", owner: "Ana", type: "3D print", moving: true, selected: true)
-              SampleCard(picture: "shared/part-slider.svg", name: "Camera slider", owner: "HackCAD", type: "3D print", moving: true)
+              SampleCard(picture: "shared/part-toaster.svg", name: "Flying toaster", owner: "Ana", type: "3D print", selected: true)
+              SampleCard(picture: "shared/part-slider.svg", name: "Camera slider", owner: "HackCAD", type: "3D print")
               SampleCard(picture: "shared/part-bin.svg", name: "Gridfinity bins", owner: "HackCAD", type: "3D print")
             }
             HStack(spacing: 10) {
-              SampleCard(picture: "SCR-LIB-03/table.svg", name: "Coffee table", owner: "HackCAD", type: "Woodworking", moving: true)
+              SampleCard(picture: "SCR-LIB-03/table.svg", name: "Coffee table", owner: "HackCAD", type: "Woodworking")
               SampleCard(picture: "SCR-LIB-03/nightlight.svg", name: "Night light board", owner: "HackCAD", type: "Electronics")
               SampleCard(picture: "SCR-LIB-03/sideplate.svg", name: "Cast side plate", owner: "HackCAD", type: "Machining")
             }
@@ -72,6 +72,17 @@ MainWindow {
           .id("E1")
           Callout(1)
         }
+        HStack(alignment: .top, spacing: 10) {
+          Image("shared/part-toaster.svg").resizable().frame(width: 106, height: 66)
+          VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) { Text("Flying toaster").bold(); Spacer(); Callout(3) }
+            Text("A toaster with wings that flap as it flies")
+            Text("Ana").foregroundStyle(.secondary)
+            Text("Print plates, pin map").foregroundStyle(.secondary)
+            PushButton("Start from this", default: true)
+          }
+        }
+        .padding(8).frame(width: 510).background(.surface).border(.blue).cornerRadius(4).id("E3")
       }
       .frame(width: 510)
       VStack(alignment: .leading, spacing: 8) {
@@ -83,14 +94,6 @@ MainWindow {
           PushButton("Start")
         }
         .padding(10).frame(width: 218).background(.surface).border(.separator).cornerRadius(4)
-        VStack(alignment: .leading, spacing: 6) {
-          HStack(spacing: 8) { Text("Flying toaster").bold(); Spacer(); Callout(3) }
-          Text("Motion study, print plates, pin map")
-          Text("120 × 80 × 95 mm").foregroundStyle(.secondary)
-          Text("Ana").foregroundStyle(.secondary)
-          PushButton("Start from this", default: true)
-        }
-        .padding(10).frame(width: 270).background(.surface).border(.blue).cornerRadius(4).id("E3")
       }
     }
     Spacer()

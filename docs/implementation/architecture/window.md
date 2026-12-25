@@ -34,7 +34,7 @@ flowchart TD
 | File in `src/shell/` | What it does |
 |---|---|
 | `start_window.h` | `StartWindow`: puts the others together. An issue should rarely need to change it |
-| `start_screen.h`, `cards.h`, `pictures.h` | The start screen, its cards, and the pictures on them, drawn by code in the colours of the theme |
+| `start_screen.h`, `cards.h`, `pictures.h` | The start screen, its cards, and the pictures on them, drawn by code in the colours of the theme; its recent list, templates and samples: [Recent projects, templates and samples](start-screen.md) |
 | `project_files.h` | `ProjectFiles`: everything that replaces or closes the open project, with its questions; `folderOf()`, the folder suggested for its files |
 | `export_mode.h`, `export_dialog.h` | "Export…" in the File menu and its dialog: [Export](export.md) |
 | `import_mode.h`, `import_dialog.h`, `move_reference_dialog.h`, `imported_bodies.h` | "Import…" in the File menu, its dialog, and what references look like: [Import and references](import.md) |
@@ -504,8 +504,8 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 
 ## Known limits
 
-- **Start screen:** templates, samples and the tutorial are shown but cannot be used. The list of the last projects has one picture for all, and
-  does not mark missing files. Dropping a file on the window does nothing. "Open last autosave" is not offered for a damaged file.
+- **Start screen:** the tutorial is shown but cannot be used; for the recent list, templates and samples see [their limits](start-screen.md#known-limits).
+  "Open last autosave" is not offered for a damaged file.
 - **Regions with little in them:** the command search has no help topics and no library items, the [library](library.md) shows and finds parts but cannot place them yet,
   the properties name only what is selected and what a sketch lies on, with a Name field for one part, sketch or step, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
   and no dragging. The timeline has no step pictures and no tool icons ([The history of a part](history.md#known-limits)).

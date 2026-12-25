@@ -330,7 +330,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 ![Step 24: Publish to the space gallery](img/flying-toaster/step-24.jpg)
 
-1. Click Library ▸ Publish as sample project.
+1. Click Project ▸ Publish as sample project.
 2. Choose the HackPGH gallery, Tick Include motion study and Include pin map.
 
 **Why:** a sample project is a whole project that others can start from, unlike a template part. Including the study and the pin map lets the next maker change the linkage and keep the code in step.

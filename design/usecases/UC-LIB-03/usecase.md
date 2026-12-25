@@ -2,8 +2,8 @@
 id: UC-LIB-03
 title: Publish and use a sample project
 status: active
-version: 0.16.7
-rev: 1
+version: pending
+rev: 2
 area: LIB
 maturity: draft
 persona: all
@@ -13,14 +13,14 @@ satisfies: [F-LIB-3.AC4]
 screens: [DLG-LIB-02, SCR-LIB-03]
 flow: FL-LIB-03
 source: [SRC-15#p18, SRC-24#p25]
-hash: e660f9db7991
-pins: [definition@0.11.1, design@0.16.6]
+hash: 2d6a780233cc
+pins: [definition@0.11.2]
 refs: [DLG-LIB-02, SCR-LIB-03]
 ---
 
 G1: Give others a whole project to start from, or start from one.
 P1: The project is saved.
-T1: The member clicks Library ▸ Publish as sample project, or opens the start screen.
+T1: The member clicks Project ▸ Publish as sample project, or opens the start screen.
 S1: The member picks the gallery and ticks what goes along, such as the motion study and the pin map (DLG-LIB-02).
 S2: The member clicks Publish; the card appears in the gallery.
 S3: Another member clicks the card on the start screen (SCR-LIB-03) and then "Start from this".

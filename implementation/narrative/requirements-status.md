@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (73)
+## Partly implemented (74)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -46,6 +46,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.10.38 | 0.10.38 | 2026-12-21 | #307 |
 | R-LIB-005 | Snap a dragged part into place and propose how it joins | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
 | R-LIB-006 | Cut a part's footprint into its host | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
+| R-LIB-011 | Publish a project as a sample and start from it | 0.2.0 | 0.2.0 | 2026-12-24 | #60 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -82,11 +83,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (184)
+## Not started (182)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-015 | Recent projects and starter templates | — | 0.2.0 |  |  |
 | R-APP-021 | Tutorial engine | — | 0.2.0 |  |  |
 | R-APP-022 | A 10-minute tutorial for each project type | — | 0.2.0 |  |  |
 | R-APP-023 | Hints for eccentric spacers and belt tension | — | 0.2.0 |  |  |
@@ -203,7 +203,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
-| R-LIB-011 | Publish a project as a sample and start from it | — | 0.2.0 |  |  |
 | R-LIB-012 | Insert the space's machines with their travel | — | 0.2.0 |  |  |
 | R-LIB-013 | Show the cut while dragging and the mode in the tree | — | 0.2.0 |  |  |
 | R-LIB-014 | Fill the Motion and Profiles shelves | — | 0.2.0 |  |  |
@@ -271,7 +270,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (144)
+## Implemented (145)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -287,6 +286,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
 | R-APP-013 | Send the report to GitHub | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
+| R-APP-015 | Recent projects and starter templates | 0.2.0 | 0.2.0 | 2026-12-23 | #60 |
 | R-APP-016 | Hint bar and first actions | 0.20.18 | 0.20.18 | 2026-12-22 | #64 |
 | R-APP-020 | Works offline and sends nothing unasked | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |

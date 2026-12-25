@@ -1060,7 +1060,7 @@ MainWindow {
 - state missing project: a recent file is not found → its row is grey with a warning triangle and "File not found"; its actions are "Locate…" and "Remove from list"
 - state cannot open: the chosen file is damaged → a message above the list says "‹name› can't be opened: ‹reason›"; "Open last autosave" is offered when there is one
 - state newer file: the file was saved by a newer HackCAD → "Made with HackCAD ‹version›. You can open it; parts this version doesn't know are kept but not shown" with "Open" and "Cancel"
-- state samples unavailable: the space library cannot be reached → "Samples" shows "The space library isn't connected"; the rest of the screen works
+- state samples unavailable: the space library cannot be reached → "Samples" shows HackCAD's own samples, the member's own and "Space samples are offline"; the rest of the screen works
 
 **Elements.**
 
@@ -1076,7 +1076,7 @@ MainWindow {
 | "Recent" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a folder too long for its row loses its middle ("…"), and hovering the row shows the whole path; one file is listed once, however its path is written; a click opens the project |
 | "Open…" button | — | opens the system file dialog for `.hackcad` files |
 | "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above |
-| "Samples" gallery | the space library | a card per published sample project; its content belongs to the library design |
+| "Samples" gallery | the samples of HackCAD, of the space library and the member's own | a card per published sample project; its content belongs to the library design (SCR-LIB-03) |
 | "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line |
 
 </div>
@@ -1086,7 +1086,7 @@ MainWindow {
 - entry: app launch, or File ▸ Close project
 - click a type card → E3 and E8 change to that type and the name field takes focus
 - Enter in the name field, or "Create" → the project opens in SCR-SHELL-02 in the Model workspace
-- drop a `.hackcad` file on the window → opens it, as E7 does
+- drop a `.hackcad` file on the window → opens it, as E7 does; File ▸ Open recent lists the same projects as E6
 - double-click a type card → creates the project with the values shown
 
 ### SCR-SHELL-02 Main window { #scr-shell-02 }

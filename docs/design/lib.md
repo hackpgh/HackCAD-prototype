@@ -96,7 +96,7 @@
 
 1. The project is saved.
 
-**Trigger.** The member clicks Library ▸ Publish as sample project, or opens the start screen.
+**Trigger.** The member clicks Project ▸ Publish as sample project, or opens the start screen.
 
 **Main success scenario.**
 
@@ -277,7 +277,7 @@ Use case [UC-LIB-03](#uc-lib-03) · screens [DLG-LIB-02](#dlg-lib-02), [SCR-LIB-
 
 ```mermaid
 flowchart TD
-  N1(["The member clicks Library ▸ Publish as sample project, or opens the start…"])
+  N1(["The member clicks Project ▸ Publish as sample project, or opens the start…"])
   N2["The member picks the gallery and ticks what goes along, such as the motion…"]
   N3["The member clicks Publish; the card appears in the gallery"]
   N4{"the network drive cannot be reached?"}
@@ -554,16 +554,16 @@ VBoxLayout(alignment: .leading, spacing: 14) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Title and description | fields | filled from the project. |
-| Gallery | the space's gallery or My samples | — |
+| Gallery | the space's gallery or My samples | the space's only when its folder was reached; a space sample waits for approval as R-LIB-008 has it. |
 | Include | Motion study, Print plates, Pin map | only what the project has; ticked by default. |
 | Picture | from the current view, or moving if the motion study is included | — |
-| Publish | button | — |
+| Publish | button | "Publishing…" while the sample is written; the dialog can be closed meanwhile, and a refusal says why. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Library ▸ Publish as sample project.
+- entry: Project ▸ Publish as sample project.
 
 ### DLG-LIB-03 Measure from my plate { #dlg-lib-03 }
 
@@ -1037,12 +1037,12 @@ MainWindow {
         HStack(alignment: .top, spacing: 6) {
           VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-              SampleCard(picture: "shared/part-toaster.svg", name: "Flying toaster", owner: "Ana", type: "3D print", moving: true, selected: true)
-              SampleCard(picture: "shared/part-slider.svg", name: "Camera slider", owner: "HackCAD", type: "3D print", moving: true)
+              SampleCard(picture: "shared/part-toaster.svg", name: "Flying toaster", owner: "Ana", type: "3D print", selected: true)
+              SampleCard(picture: "shared/part-slider.svg", name: "Camera slider", owner: "HackCAD", type: "3D print")
               SampleCard(picture: "shared/part-bin.svg", name: "Gridfinity bins", owner: "HackCAD", type: "3D print")
             }
             HStack(spacing: 10) {
-              SampleCard(picture: "SCR-LIB-03/table.svg", name: "Coffee table", owner: "HackCAD", type: "Woodworking", moving: true)
+              SampleCard(picture: "SCR-LIB-03/table.svg", name: "Coffee table", owner: "HackCAD", type: "Woodworking")
               SampleCard(picture: "SCR-LIB-03/nightlight.svg", name: "Night light board", owner: "HackCAD", type: "Electronics")
               SampleCard(picture: "SCR-LIB-03/sideplate.svg", name: "Cast side plate", owner: "HackCAD", type: "Machining")
             }
@@ -1050,6 +1050,17 @@ MainWindow {
           .id("E1")
           Callout(1)
         }
+        HStack(alignment: .top, spacing: 10) {
+          Image("shared/part-toaster.svg").resizable().frame(width: 106, height: 66)
+          VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) { Text("Flying toaster").bold(); Spacer(); Callout(3) }
+            Text("A toaster with wings that flap as it flies")
+            Text("Ana").foregroundStyle(.secondary)
+            Text("Print plates, pin map").foregroundStyle(.secondary)
+            PushButton("Start from this", default: true)
+          }
+        }
+        .padding(8).frame(width: 510).background(.surface).border(.blue).cornerRadius(4).id("E3")
       }
       .frame(width: 510)
       VStack(alignment: .leading, spacing: 8) {
@@ -1061,14 +1072,6 @@ MainWindow {
           PushButton("Start")
         }
         .padding(10).frame(width: 218).background(.surface).border(.separator).cornerRadius(4)
-        VStack(alignment: .leading, spacing: 6) {
-          HStack(spacing: 8) { Text("Flying toaster").bold(); Spacer(); Callout(3) }
-          Text("Motion study, print plates, pin map")
-          Text("120 × 80 × 95 mm").foregroundStyle(.secondary)
-          Text("Ana").foregroundStyle(.secondary)
-          PushButton("Start from this", default: true)
-        }
-        .padding(10).frame(width: 270).background(.surface).border(.blue).cornerRadius(4).id("E3")
       }
     }
     Spacer()
@@ -1079,8 +1082,8 @@ MainWindow {
 
 **States.**
 
-- no samples: "No samples yet · Publish a project from Library ▸ Publish as sample project".
-- space library offline: only the built-in samples, with "Space samples are offline".
+- no samples: "No samples yet · Publish a project from Project ▸ Publish as sample project".
+- space library offline: the built-in samples and the member's own, with "Space samples are offline".
 
 **Elements.**
 
@@ -1088,9 +1091,9 @@ MainWindow {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Sample cards | samples of the space and of HackCAD | picture (moving for a project with a motion study), title, owner, project type. |
-| Type filter | All, Woodworking, 3D print, Electronics, Machining | All by default. |
-| Sample details | after a click on a card | what is included, size, owner, and "Start from this". |
+| Sample cards | samples of HackCAD, of the space and the member's own | picture (moving for a project with a motion study), title, owner, project type; for the space's admin, samples that wait for approval show "Waiting for approval". |
+| Type filter | All, Woodworking, 3D print, Electronics, Machining | All by default; a row of buttons under the "Samples" heading. |
+| Sample details | after a click on a card, under the cards | picture, title, description, owner, what is included, and "Start from this"; for the space's admin on a sample that waits, a reason, "Return" and "Approve". |
 
 </div>
 

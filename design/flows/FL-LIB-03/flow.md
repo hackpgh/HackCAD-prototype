@@ -2,17 +2,18 @@
 id: FL-LIB-03
 title: Publish and use a sample project
 status: active
-version: 0.16.7
-rev: 0
+version: pending
+rev: 1
 maturity: draft
 area: LIB
 serves: [F-LIB-3]
 realizes: [UC-LIB-03]
-hash: 3473084d8280
-pins: [definition@0.11.1]
+hash: e20b4e55af69
+pins: [definition@0.11.2]
+refs: [DLG-LIB-02, SCR-LIB-03]
 ---
 
-N1: start "The member clicks Library ▸ Publish as sample project, or opens the start…" [DLG-LIB-02] → N2
+N1: start "The member clicks Project ▸ Publish as sample project, or opens the start…" [DLG-LIB-02] → N2
 N2: action "The member picks the gallery and ticks what goes along, such as the motion…" [DLG-LIB-02] → N3
 N3: action "The member clicks Publish; the card appears in the gallery" → N4
 N4: decision "the network drive cannot be reached?" → N9 "yes" | N5 "no"

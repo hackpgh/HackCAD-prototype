@@ -275,7 +275,7 @@ R-LIB-007 | requirements | active | pending r1 | REQ.LIB | Keep built-in, space 
 R-LIB-008 | requirements | active | pending r1 | REQ.LIB | Approve parts for the space library
 R-LIB-009 | requirements | active | 0.2.0 r0 | REQ.LIB | Publish a part with open and locked settings
 R-LIB-010 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the owner, take suggestions, and ship the Gridfinity sizes
-R-LIB-011 | requirements | active | 0.2.0 r0 | REQ.LIB | Publish a project as a sample and start from it
+R-LIB-011 | requirements | active | pending r1 | REQ.LIB | Publish a project as a sample and start from it
 R-LIB-012 | requirements | active | 0.2.0 r0 | REQ.LIB | Insert the space's machines with their travel
 R-LIB-013 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the cut while dragging and the mode in the tree
 R-LIB-014 | requirements | active | 0.2.0 r0 | REQ.LIB | Fill the Motion and Profiles shelves

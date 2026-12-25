@@ -26,7 +26,7 @@ DLG-EXPORT-05 | screens | active | 0.16.5 r0 | - | Move a reference
 DLG-HELP-01 | screens | active | 0.4.9 r2 | - | Report a problem
 DLG-HELP-02 | screens | active | 0.4.9 r2 | - | Tester reports settings
 DLG-LIB-01 | screens | active | pending r2 | - | Publish as template
-DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
+DLG-LIB-02 | screens | active | pending r3 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
 DLG-LIB-04 | screens | active | pending r3 | - | Review a request or a suggestion
 DLG-MODEL-01 | screens | active | 0.10.9 r7 | - | Error coach for a step
@@ -85,7 +85,7 @@ FL-HELP-03 | flows | active | 0.1.0 r0 | - | From failure to fix
 FL-HELP-04 | flows | active | 0.1.0 r0 | - | Sending a report
 FL-LIB-01 | flows | active | 0.1.0 r0 | - | Insert, snap and join
 FL-LIB-02 | flows | active | 0.1.0 r0 | - | Publish and approve
-FL-LIB-03 | flows | active | 0.16.7 r0 | - | Publish and use a sample project
+FL-LIB-03 | flows | active | pending r1 | - | Publish and use a sample project
 FL-LIB-04 | flows | active | 0.16.7 r0 | - | Suggest a change to a shared part
 FL-LIB-05 | flows | active | 0.16.7 r0 | - | Use a router base or measure a plate
 FL-MACH-01 | flows | active | 0.1.0 r0 | - | Pattern steps
@@ -164,7 +164,7 @@ SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
 SCR-LIB-01 | screens | active | pending r4 | - | Library rail
 SCR-LIB-02 | screens | active | pending r3 | - | Insert and join panel
-SCR-LIB-03 | screens | active | 0.4.0 r1 | - | Sample gallery on the start screen
+SCR-LIB-03 | screens | active | pending r4 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
 SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
@@ -193,7 +193,7 @@ SCR-PARAM-03 | screens | active | pending r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
 SCR-PRINT-01 | screens | active | pending r2 | - | Print tab
 SCR-PRINT-02 | screens | active | pending r2 | - | Compare orientations
-SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen
+SCR-SHELL-01 | screens | active | pending r5 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
@@ -254,7 +254,7 @@ UC-HELP-03 | usecases | active | 0.1.0 r0 | - | Repair a failed step
 UC-HELP-04 | usecases | active | 0.1.0 r0 | - | Report a problem as a tester
 UC-LIB-01 | usecases | active | 0.1.0 r0 | - | Publish a part as a template
 UC-LIB-02 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
-UC-LIB-03 | usecases | active | 0.16.7 r1 | - | Publish and use a sample project
+UC-LIB-03 | usecases | active | pending r2 | - | Publish and use a sample project
 UC-LIB-04 | usecases | active | 0.16.7 r1 | - | Suggest a change to a shared part
 UC-LIB-05 | usecases | active | 0.16.7 r1 | - | Use a router base or measure a plate
 UC-MACH-01 | usecases | active | 0.16.7 r2 | - | A plate with toleranced holes
