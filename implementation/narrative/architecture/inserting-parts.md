@@ -4,8 +4,8 @@ title: Inserting library parts
 
 # Inserting library parts
 
-How a part of the [library](library.md) comes into a project, as the code on `main` is built (#56, #65): as a Reference, a Part or a
-Footprint (R-LIB-004), joined to the holes of a face (R-LIB-005) and cutting what it needs into its host (R-LIB-006). The screen is
+How a part of the [library](library.md) comes into a project, as the code on `main` is built (#56, #65, #66): as a Reference, a Part or a
+Footprint (R-LIB-004), joined to the holes of a face (R-LIB-005) and cutting what it needs into its host (R-LIB-006), also at every copy (R-LIB-015). The screen is
 SCR-LIB-02: the details page of the Library rail (SCR-LIB-01 E4), the drag into the view and the chip in the tree. Machines come
 with the box in which they move (R-LIB-012), and the holes of a Footprint are shown before they are cut (R-LIB-013). The rule UXR-LIB-002 keeps the mode in sight.
 The work is that of A-LIB-1, A-DOC-1 and A-EVAL-1.
@@ -20,7 +20,7 @@ flowchart TD
   command --> step["feature library_part<br/><small>part, size, as, at, move, joint, set.&lt;setting&gt;</small>"]
   command --> foot["feature footprint in each host<br/><small>as Footprint, when joined</small>"]
   step --> eval["eval::model_library::library_part()"]
-  foot --> cut["eval::model_library::footprint()"]
+  foot --> cut["eval::model_footprints::footprint()"]
   rail["LibraryDrag<br/><small>a card or the picture of the details</small>"] -->|"dropped on the view"| placing["LibraryPlacing<br/><small>src/shell/library_placing.cpp</small>"]
   placing -->|"while it moves: preview of insert_part"| ghost["PreviewGhost<br/><small>red: what is cut away</small>"]
   placing -->|"Enter: insert_part with at and joint"| command
@@ -52,7 +52,7 @@ Deleting a `library_part` step deletes its footprints with it (`project_commands
 
 A body is left out of exports and of print checks through `eval::model_imports::is_left_out()`, which now knows library parts as well
 as imported references; `exchange::left_out()` names them. The view `parts_list` counts the inserted parts in Part and Footprint mode
-by part and size; `inserted_parts` lists every inserted part with its mode, size, settings, place, joint and footprints.
+with every copy (R-LIB-015 C3), by part, size, settings and process, so that two lengths are two lines; a part cut to length says its length; `inserted_parts` lists every inserted part with its mode, size, settings, place, joint and footprints.
 
 ## Joints (R-LIB-005)
 
@@ -68,7 +68,7 @@ follows its hole when the host changes; `move` adds a typed offset to that place
 ## Footprints (R-LIB-006)
 
 A part in Footprint mode that is joined gets one step `footprint` in each body it cuts into, named "Footprint · &lt;part&gt;" (C1);
-without `bodies`, that is the body it sits on only (C6). `eval::model_library::footprint()` makes each piece with
+without `bodies`, that is the body it sits on only (C6). `eval::model_footprints::footprint()` makes each piece with
 `library::cuts_of()`, widened or narrowed by the gap of its fit for the host's printer or machine (`clearance`, `running`, `slip`,
 `press`: C4), and:
 
@@ -78,6 +78,22 @@ without `bodies`, that is the body it sits on only (C6). `eval::model_library::f
 
 The T-track of the built-in library (`t-track`, R-LIB-006 C5) has the length `L` open and the rest locked; its footprint is a slot
 of the track's width and depth, with the slot's centre line as its connector, and the pilot holes of its screws.
+
+### Copies (R-LIB-015)
+
+A pattern or a mirror of an inserted part repeats its holes. The body of a library part keeps where each of its copies stands
+(`Copy` in `src/core/eval/cache.h`), also through a pattern of a pattern and a mirror. For each pattern or mirror of a part with
+a footprint, the plan adds a step `footprint_copies` to the bodies of the same part of the project; it has no row in the history.
+
+- The host that people chose is cut at every copy (C1); any other body is cut by the copies that touch it (C2).
+- Nothing is stored for a copy: another count or spacing moves, adds and removes the cuts with the copies, and a copy that is switched
+  off (`skip`) has no hole and is not counted (C4).
+- The holes are named by the pattern's step and the copy, as the faces of a pattern are ([Naming](naming.md)).
+
+### How a part is made (R-LIB-014 C4)
+
+An inserted part starts with the process of its file (`cut` or bought) rather than the project's; `set_process` changes it for a body
+([Preparing a print](print-preparation.md)), and the parts list follows.
 
 ## Dragging a part into the view (R-LIB-013)
 
@@ -135,7 +151,8 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | `src/core/library/insert_commands.h`, `.cpp` | The module `library`: `insert_part`, `edit_part`, the views `inserted_parts`, `parts_list`, `part_matches` |
 | `src/core/library/matches.cpp` | `read_part_matches()`: the joints, best first |
 | `src/core/library/build.h`, `.cpp` | `model_of()`, `cuts_of()`, `preset_mode()`, `is_locked()`, `keep()` |
-| `src/core/eval/model_library.h`, `.cpp` | The steps `library_part` and `footprint` |
+| `src/core/eval/model_library.h`, `.cpp` | The step `library_part`: its settings, its place |
+| `src/core/eval/model_footprints.h`, `.cpp` | The steps `footprint` and `footprint_copies`, the count of copies |
 | `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: settings with padlocks, Insert as and its line, Insert |
 | `src/shell/library_insert.h`, `.cpp` | `LibraryInsert`: Insert and the tree's Insert as as commands, the modes shown in the tree |
 | `src/shell/model_tree.h`, `.cpp` | `showInserted()`, the Insert as menu |
@@ -150,11 +167,13 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | Test | What it holds |
 |---|---|
 | `tests/core/library/insert_test.cpp` | Each mode in the list and the files (R-LIB-004 TC-1), the mode changed and undone (TC-2), settings by a parameter and a locked one refused (TC-3), the ranking (R-LIB-005 TC-1), a joined part follows its hole (TC-3), holes not cut twice (R-LIB-006 TC-1), the T-track let in with the slip fit (TC-2), a magnet pocket with the press fit (TC-3) |
+| `tests/core/library/copies_test.cpp` | Magnets under two feet by a pattern of a pattern (R-LIB-015 TC-2), mirrors, a footprint added after the pattern, another count and spacing, a copy switched off |
+| `tests/core/library/motion_test.cpp` | The wheels of a carriage and their number (R-LIB-015 TC-1) |
 | `tests/shell/library_insert_test.cpp` | The preset mode and its line, settings with padlocks, Insert as one step with the chosen settings, the tree's mode and its menu |
 | `tests/core/library/machines_test.cpp` | The Shapeoko as a Reference only and its travel box (R-LIB-012 TC-1), a post that is too high (TC-2) |
 | `tests/shell/library_placing_test.cpp` | The ghost cut over 20 movements and Esc twice (R-LIB-013 TC-1), the three chips and the way back to Reference (TC-2), the dashed box on and off (R-LIB-012 TC-1), Enter, Esc, the ground plane, what ends a drag |
 | `tests/core/examples/library.h`, `tests/core/walks/library.h` | The commands there and back, and in the random walk |
-| `tests/naming/names_test.cpp`, `tests/naming/gaps.txt` | A library part and its footprint name every face (R-HIST-004 TC-5); both step types are listed as not yet in the naming corpus |
+| `tests/naming/names_test.cpp`, `tests/naming/gaps.txt` | A library part and its footprint name every face (R-HIST-004 TC-5); these step types and `footprint_copies` are listed as not yet in the naming corpus |
 | `tests/shell/screens/lib_rail.cpp` | SCR-LIB-02 for the screens check: the details of a socket head cap screw, preset to Footprint, with its line (E3) |
 
 ## Known limits
@@ -169,6 +188,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 - **A mesh around the whole travel box**, with no triangle in it, is not reported as reaching in.
 - **Travel envelope on or off** is not kept with the project: it is on again when the project is opened.
 - **The first size shown** is the middle one, not the most used in the space (E1).
+- **An unlinked mirror** of an inserted part (Keep linked off) is a plain shape: its holes in the host go, and it is no longer counted as a copy.
 
 ## Revision history
 
@@ -176,3 +196,4 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 |---|---|---|
 | 1 | 2026-12-23 | The page: the commands, the modes, joints, footprints and the window (#56) |
 | 2 | 2026-12-25 | Dragging into the view with the ghost cut, the chip with its menu, machines with their travel box, the Shapeoko 3 XL (#65) |
+| 3 | 2026-12-25 | The holes of copies, the parts list by settings and process with copies, the process from the part (#66) |

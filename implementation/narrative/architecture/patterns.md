@@ -49,6 +49,9 @@ Mirror is on the print3d, machining and woodworking toolbars after Pattern (`dat
 | `eval/model_mirrors.cpp` | `mirror()`: about a plane of the project at an offset, a flat face, or the middle of a body across an axis, found from its box each time it is built (R-FEAT-019 C2). A mirror of a body is a body of its own (`mirror-N`); one of steps goes onto their body. `idler_end()` fills the bore and the screw holes of the copy and cuts one slot centred on the shaft along the belt, M5 and 10 mm by default (R-FEAT-020). `combine()` joins, cuts or intersects; the first body keeps its ID, the others become part of it unless they are kept; refusals `bodies_do_not_touch`, `touches_on_edge_only`, `nothing_left` (R-FEAT-035) |
 | `kernel/motion.h` | Rigid motions and mirrors (`shifted`, `turned`, `mirrored`, `then`), moving a shape with what its faces were, the holes of a body by their axes, and a shape kept as text for an unlinked mirror, read back by the [checked reader](kernel.md#shapes-kept-as-text). Open CASCADE stays inside `kernel/` |
 
+When what is repeated or mirrored is an inserted library part, its holes in the bodies it touches are repeated too
+([Inserting library parts](inserting-parts.md#copies-r-lib-015)).
+
 The faces of the copies are named by the step and the copy, `pattern-1/2,1/…` by the place in the grid, so names do not change when
 a pattern grows; a mirror has the one copy `1` ([Naming](naming.md)).
 
@@ -77,3 +80,4 @@ a pattern grows; a mirror has the one copy `1` ([Naming](naming.md)).
 |---|---|---|
 | 1 | 2026-12-18 | The page: Pattern, Mirror, Combine and the idler end (#43) |
 | 2 | 2026-12-21 | The kept shape of an unlinked mirror is checked when it is read (#306) |
+| 3 | 2026-12-25 | The holes of a repeated library part are repeated with it (#66) |

@@ -323,7 +323,7 @@ UXR-ELEC-004 | requirements | active | 0.1.0 r0 | - | The underside is always ma
 UXR-GEN-001 | requirements | active | 0.4.0 r1 | - | Every screen matches its mockup
 UXR-HELP-001 | requirements | active | 0.1.0 r0 | - | What fades and what stays
 UXR-HELP-002 | requirements | active | 0.1.0 r0 | - | How messages are worded
-UXR-LIB-001 | requirements | active | 0.1.0 r0 | - | Sizes always name their source
+UXR-LIB-001 | requirements | active | pending r1 | - | Sizes always name their source
 UXR-LIB-002 | requirements | active | pending r1 | - | The insert mode is always visible
 UXR-MACH-001 | requirements | active | 0.1.0 r0 | - | Standards are shown by name
 UXR-MODEL-001 | requirements | active | 0.1.0 r0 | - | Every tool works the same way

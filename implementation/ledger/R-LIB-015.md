@@ -1,0 +1,16 @@
+---
+requirement: R-LIB-015
+title: Repeat an inserted part together with its holes
+status: implemented
+version: 0.2.0
+date: 2026-12-25
+issue: 66
+---
+
+# R-LIB-015 — Repeat an inserted part together with its holes
+
+<!-- written by `vio-docs ledger record`; never edit -->
+
+| Version | Date | Status | Issue | Change in the code | Pages |
+|---|---|---|---|---|---|
+| 0.2.0 | 2026-12-25 | implemented | #66 | A pattern or mirror of an inserted part repeats its holes in its host and in every body a copy touches, follows count and spacing, leaves out copies that are switched off, and every copy counts in the parts list | [Inserting library parts](../narrative/architecture/inserting-parts.md), [Patterns, mirror and combine](../narrative/architecture/patterns.md) |

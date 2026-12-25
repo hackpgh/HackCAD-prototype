@@ -47,7 +47,7 @@ M-DRW-1 | model | active | 0.2.0 r0 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.2.0 r0 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.2.0 r0 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | 0.19.16 r2 | ARCH.2 | Feature
-M-LIB-1 | model | active | pending r2 | ARCH.2 | Library component
+M-LIB-1 | model | active | pending r3 | ARCH.2 | Library component
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
@@ -278,7 +278,7 @@ R-LIB-010 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the owner, take su
 R-LIB-011 | requirements | active | pending r1 | REQ.LIB | Publish a project as a sample and start from it
 R-LIB-012 | requirements | active | pending r1 | REQ.LIB | Insert the space's machines with their travel
 R-LIB-013 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the cut while dragging and the mode in the tree
-R-LIB-014 | requirements | active | 0.2.0 r0 | REQ.LIB | Fill the Motion and Profiles shelves
+R-LIB-014 | requirements | active | pending r1 | REQ.LIB | Fill the Motion and Profiles shelves
 R-LIB-015 | requirements | active | 0.2.0 r0 | REQ.LIB | Repeat an inserted part together with its holes
 R-LIB-016 | requirements | active | 0.2.0 r0 | REQ.LIB | Router bases by model, or measured by the member
 R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports

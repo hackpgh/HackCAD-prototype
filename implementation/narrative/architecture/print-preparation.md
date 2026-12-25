@@ -34,7 +34,7 @@ cancels the older one and the window keeps moving; each search checks its `stop`
 ## The tab and the process (R-TYPE-010)
 
 `set_process {bodies, process}` gives bodies one of the processes of R-FAB-001 C1 (`print`, `cut`, `laser`, `cnc`, `cast`, `bought`,
-`ref`); the document keeps it only where it differs from the project type's default (`print` in a 3D print project). The view
+`ref`); the document keeps it only where it differs from the default: that of the library part it is (`cut` or `bought`, #66), else the project type's (`print` in a 3D print project). The view
 `print_processes` lists the bodies with their process and says `printTab`: true in a 3D print project, or when a body is printed.
 The model tree's right-click menu has **Process** for a body. `WorkspaceSwitch` shows the Print tab by that rule; when the last
 printed body goes while Print is open, Model opens. The plates stay in the document and come back with the tab. This is the slice
@@ -153,3 +153,4 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 |---|---|---|
 | 1 | 2026-12-23 | The page: the Print tab by process, orient, supports, packing (#50) |
 | 2 | 2026-12-23 | Export 3MF opens the export dialog (#52) |
+| 3 | 2026-12-25 | The process of a library part comes from its file (#66) |

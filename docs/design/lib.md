@@ -1115,7 +1115,7 @@ A wrong hole pattern is noticed only after cutting. Naming the source is cheaper
 | | Statement |
 |---|---|
 | C1 | Every library part MUST show where its dimensions come from before it is inserted. |
-| C2 | The reminder to check the maker's datasheet MUST be visible on the details of every bought part. |
+| C2 | The reminder to check the maker's datasheet MUST be visible on the details of every part that is bought or cut to length. |
 | C3 | A part without a stated source MUST say "Source not stated" and MUST NOT look like a checked one. |
 | V1 | A script opens the details of every built-in part and finds a source and the reminder. |
 

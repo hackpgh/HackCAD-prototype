@@ -5,14 +5,15 @@ title: Library parts and the Library rail
 # Library parts and the Library rail
 
 How ready-made parts are stored, read, searched and shown, as the code on `main` is built (#55). It implements R-LIB-001 (parts
-as data only), R-LIB-002 (finding parts in the rail) and R-LIB-003 (the starter set for 3D printing), on the screen SCR-LIB-01 and
+as data only), R-LIB-002 (finding parts in the rail), R-LIB-003 (the starter set for 3D printing) and R-LIB-014 (the shelves Motion
+and Profiles), on the screen SCR-LIB-01 and
 the rule UXR-LIB-001. The library is the work of A-LIB-1; a part's file is M-LIB-1.
 
 ## From the files to the rail
 
 ```mermaid
 flowchart TD
-  recipes["tests/core/library/recipes.cpp<br/><small>each part drawn with the model's commands</small>"] -->|"library_maker"| shipped["data/library/*.json<br/><small>16 parts, built into the program</small>"]
+  recipes["tests/core/library/recipes*.cpp<br/><small>each part drawn with the model's commands</small>"] -->|"library_maker"| shipped["data/library/*.json<br/><small>40 parts, built into the program</small>"]
   shipped --> load["library::load_library()<br/><small>part.cpp</small>"]
   space["space folder/library/*.json"] --> load
   member["member's folder/library/*.json"] --> load
@@ -27,8 +28,18 @@ flowchart TD
 One JSON file per part (`src/core/library/part.h` lists its fields): `format` 1, `id`, `version`, `name`, `shelf` (an ID of the
 catalogue's shelves, such as `hardware` or `motion`), `exposed` (the open settings), `parameters` and `part` as `document.json` has
 them, `sizes` (rows of formulas by setting), `connectors` (`axis` or `seat`, a point and a direction), `footprint` (cylinders and cones
-in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`). The part's
-frame: the seat on z = 0, the axis along z, what goes into the host below.
+in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `process`).
+The part's frame: the seat on z = 0, the axis along z, what goes into the host below.
+
+Three things let a part follow a length that people set (#66):
+
+- a connector's point may be formulas of the settings, such as the far end of a profile at `length`; the seat is always numbers.
+  `library::place_of()` works a connector out for a size and its settings;
+- `counts` works out whole numbers: how many fit `every` so far `along` a length, at least one. A rail gets its holes this way, and the
+  space that is left is shared by both ends (R-LIB-014 C6);
+- a piece of the footprint may be cut `count` times, each `stepX` and `stepY` after the last.
+
+`process` is `cut` for a part that is sawn to length (R-LIB-014 C4) or `print`; a part without one is bought when `bought` says so.
 
 `library::read_part()` checks a file before anything is worked out (R-LIB-001 C2 to C4):
 
@@ -48,15 +59,38 @@ by the same rebuild as a member's part. `footprint()` makes what it cuts into it
 
 ## The built-in library
 
-`data/library/*.json` is made by `library_maker` from the recipes in `tests/core/library/recipes.cpp`, which draw each part with the
-model's own commands and take its sizes from the tables of its standard; `library_part.the_built_in_files_are_those_of_the_recipes`
+`data/library/*.json` is made by `library_maker` from the recipes in `tests/core/library/recipes.cpp` and, for Motion and
+Profiles, `recipes_motion.cpp` (both draw with the helpers of `drawing.h`), which draw each part with the model's own commands and take its sizes from the tables of its standard; `library_part.the_built_in_files_are_those_of_the_recipes`
 fails when a file is not what the recipes make, so a file is never changed by hand. The files are embedded in the program
 (`cmake/HackCADData.cmake`), so the library is complete without a network (R-LIB-002 C7) and read-only (A-LIB-1 K3).
 
-The 16 parts (R-LIB-003): socket, button and flat head cap screws, metric (M2 to M8) and inch (#4 to 1/4 in), each with its lengths;
+The starter set (R-LIB-003): socket, button and flat head cap screws, metric (M2 to M8) and inch (#4 to 1/4 in), each with its lengths;
 hex nuts, nyloc nuts and flat washers for the same sizes; hex standoffs for M2.5 and M3; heat-set inserts for M2 to M5 and 1/4-20; a
-6 × 2 mm disc magnet (Hardware); the 608 ball bearing (Motion). Each names its standard as its source. The shelf Machines holds
+6 × 2 mm disc magnet (Hardware); the ball bearings 625, 608 and 688 (Motion). Each names its standard as its source. The shelf Machines holds
 the Shapeoko 3 XL, a [machine](inserting-parts.md) drawn from its maker's published sizes (#65).
+
+### Motion and Profiles (R-LIB-014)
+
+22 parts came with #66. Every source below was checked on 2026-12-25; the part's own `source` says the same in short, and is shown in
+the details.
+
+| Parts | Process | Where the sizes come from |
+|---|---|---|
+| V-slot 2020 and 2040, C-beam 40 × 80 | cut | The drawing [bd-vslot](https://github.com/keeeal/bd-vslot) of the OpenBuilds profiles (commit 607d49e852), compared with [openscad-openbuilds](https://github.com/mazerte/openscad-openbuilds) (commit 3b8cc7898a). Drawn with sharp corners |
+| NEMA 14, 17 and 23 stepper motors | bought | The maker's drawings: Changzhou Songyang SY35ST28-0504A, SY42STH47-1206A and SY57STH56-2006A. The body of the NEMA 23 is simplified |
+| V-wheel kit, with plain and with eccentric spacer | bought | The maker's pages (OpenBuilds, archived 2024-06-24 and 2015-01-22); the wheel's flat from bd-vslot, the eccentric's boss and offset from openscad-openbuilds; the plain spacer of 6 mm as in the maker's plates |
+| Anti-backlash nut block TR8 | bought | Hole spacing from the maker's page (OpenBuilds); outline from openscad-openbuilds. **Estimate:** the blocks for 2 and 4 mm lead are taken to be the same as for 8 mm |
+| Ball bearings 625, 608, 688 | bought | ISO 15 |
+| Lead screw TR8 with 2, 4 and 8 mm lead, smooth rod 8 mm | cut | Nominal sizes |
+| Linear bearing LM8UU | bought | 8 × 15 × 24 mm from the RepRap wiki, the grooves from NopSCADlib. **No maker's document** |
+| Rails MGN9 and MGN12 | cut | The usual sizes, compared with NopSCADlib. **No maker's document** |
+| Carriages MGN9C, MGN9H, MGN12C and MGN12H | bought | As the rails. **No maker's document** |
+| Lead screw nut TR8, flanged | bought | The usual brass nut, compared with NopSCADlib. **No maker's document**; other makers drill other holes |
+| GT2 pulleys and idlers with 16, 20 and 60 teeth | bought | The outside from the belt's pitch and cord; flanges, hubs and widths typical. **No maker's document**; the flanges with 60 teeth are an estimate |
+| GT2 belt, 6 mm wide | cut | Typical, compared with NopSCADlib. **No maker's document** |
+
+[NopSCADlib](https://github.com/nophead/NopSCADlib) (commit 7db2734fb6) is a GPL library: single sizes were compared with it, no code
+was taken. Threads, teeth and ball grooves are not drawn.
 
 ## Search
 
@@ -79,7 +113,7 @@ name, then names beginning with the text, then the rest; in each, parts on the s
 - **Details** (E4, E5): a second page of the rail. `LibraryDetails` shows the picture, the size list, the open settings of the chosen
   size, the open settings of the chosen size and the locked ones with a padlock, Insert as with its line and Insert
   ([Inserting library parts](inserting-parts.md)), "Dimensions from …" with the source as plain text, or "Source not stated"
-  (UXR-LIB-001 C3), "Check against the maker's datasheet before you cut." and Back to the parts.
+  (UXR-LIB-001 C3), "Check against the maker's datasheet before you cut." for a part that is bought or cut to length (UXR-LIB-001 C2), and Back to the parts.
 
 The library is read off the window's thread when the rail is made and when the space folder changes; until then the rail says
 "Reading the library…".
@@ -115,7 +149,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | File | What it does |
 |---|---|
 | `src/core/library/part.h`, `.cpp` | `read_part()`, `load_library()`, `builtin_library()`, `find_part()`, `find_size()`, `source_of()`, the limits |
-| `src/core/library/build.h`, `.cpp` | `build()`, `footprint()`, `values_of()`, `keep()`, `kept()` |
+| `src/core/library/build.h`, `.cpp` | `build()`, `footprint()`, `values_of()`, `place_of()`, `keep()`, `kept()` |
 | `src/core/library/search.h`, `.cpp` | `folded()`, `Search` |
 | `src/core/library/view.h`, `.cpp` | `to_json()` (`library` in hc_schema.json, with each part's mode), `shown_size()`, `details_of()` (`library_details`: open and locked settings, the part's file) |
 | `src/core/library/package.h`, `.cpp` | `package_keys()`, `install_package()`, `recover_packages()`, `installed_version()` (R-APP-019) |
@@ -132,10 +166,11 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 |---|---|
 | `tests/core/library/part_test.cpp` | A sound screw and one without a source (R-LIB-001 TC-1), faulty and hostile files (TC-2), the limits and a 25 MB file (C4), space and member folders, the built-in files are those of the recipes |
 | `tests/core/library/shapes_test.cpp` | Every size of every built-in part builds with a source (R-LIB-001 TC-4), nominal dimensions (R-LIB-003 TC-1), connectors and footprints in a 20 mm block (TC-2) |
+| `tests/core/library/motion_test.cpp` | Motion and Profiles: every size against a table, holes in a plate (R-LIB-014 TC-2), lengths, connectors and process (TC-1), the holes of a rail (TC-3), the wheels of a carriage (R-LIB-015 TC-1) |
 | `tests/core/library/search_test.cpp` | Folding and every word (R-LIB-002 C2), the order (C3), 5,000 parts (TC-3) |
 | `tests/core/library/kept_test.cpp` | A project without its library folder (R-APP-004 TC-2), the version it used (R-LIB-001 TC-3), a damaged copy |
 | `tests/core/library/api_test.cpp` | The C interface |
-| `tests/shell/library_rail_test.cpp` | NEMA 17 from a member folder in a Woodworking project (R-LIB-002 TC-1), no match (TC-2), shelves of the type and tool sets, an empty shelf, details, refused files named, pictures |
+| `tests/shell/library_rail_test.cpp` | The built-in NEMA 17 in a Woodworking project (R-LIB-002 TC-1), no match (TC-2), shelves of the type and tool sets, an empty shelf, details, refused files named, pictures |
 | `tests/shell/library_parts_test.cpp` | `library_parts.cpp` without the rail: built-in and member parts, a refused file as a problem, the search over shelves not shown, the settings of a size, the picture |
 | `tests/shell/screens/lib_rail.cpp` | SCR-LIB-01 in `screens_test`, `appearance_test` and `idle_test`: search, details, no match, empty shelf |
 
@@ -151,7 +186,9 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
   offline space library (S4), waiting for approval (S5) and publishing (A-LIB-1 P5) are described in
   [The space library and approval](space-library.md).
 - **The card shows the middle size**, not the most used one: nothing counts uses yet.
-- **No NEMA 17 in the built-in library**: the test puts one in a member folder; motors come with their own issue.
+- **Motion sizes without a maker's document** (R-LIB-014 V1): MGN rails and carriages, the TR8 brass nut, GT2 pulleys, idlers and belt, and
+  LM8UU, as the table above says. They are to be compared with a maker's datasheet; until then, measure the part you have.
+- **Threads, teeth and ball grooves are not drawn**, and a V-wheel kit is one body without its screw.
 - **Dimension tables** of M2 and M2.5 button and flat heads, nyloc nuts and inserts are from common maker tables; they are to be
   checked against the standards (R-LIB-003 V1).
 
@@ -164,3 +201,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 3 | 2026-12-23 | The details insert the part; `keep()` is called by `insert_part` (#56) |
 | 4 | 2026-12-23 | Publishing a part as a template and suggestions; the files in the code (#59) |
 | 5 | 2026-12-25 | Cards are dragged into the view; the shelf Machines (#65) |
+| 6 | 2026-12-25 | The shelves Motion and Profiles with their sources; connectors that move with a length, counts, repeated cuts, the process (#66) |
