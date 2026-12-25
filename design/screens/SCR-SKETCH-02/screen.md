@@ -3,13 +3,13 @@ id: SCR-SKETCH-02
 title: Constraints list
 status: active
 version: pending
-rev: 7
+rev: 8
 area: SKETCH
-serves: [F-SKT-3, F-APP-6 (E7 I3), F-SKT-2 (E8 S5 S6 I4), F-SKT-10 (E9 S7 I5 I6)]
+serves: [F-SKT-3, F-APP-6 (E7 I3), F-SKT-2 (E8 S5 S6 S8 S9 I4 I7), F-SKT-10 (E9 S7 I5 I6)]
 satisfies: [F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC6, F-SKT-3.AC8, F-APP-6.AC3, F-SKT-2.AC8, F-SKT-2.AC10, F-SKT-10.AC4, F-SKT-10.AC5]
 source: [SRC-44, SRC-41, SRC-38, SRC-15#p40, SRC-18#p7]
 maturity: draft
-hash: ffe830a60b67
+hash: a8f224f1e365
 pins: [definition@0.11.2]
 refs: [DLG-SKETCH-02, DLG-SKETCH-03, SCR-MODEL-01, SCR-PARAM-02, SCR-SKETCH-01]
 ---
@@ -30,12 +30,13 @@ S4: state derived: an automatic or corner rule → the row names its source, suc
 S5: state sides refused: a number of sides outside 3 to 64, or not whole → "A polygon has 3 to 64 sides" under the field; the polygon does not change
 S6: state rules dropped: a smaller number of sides took away sides that had rules → a line under the fields says "2 rules on the removed sides were removed" until the next selection
 S7: state source lost: the sketch that a reference shows was deleted → its row in E9 reads "Case openings · source lost", its lines stay as they were last seen, still violet and dashed, and of its menu Move, Turn and Mirror are grey
-S8: state angle held: a rule such as "Bottom edge is horizontal" already sets which way the polygon points → Angle shows the angle in grey and takes no typing, Turn is grey, and a line under them names the rule: "Held by: Bottom edge is horizontal"; removing that rule makes both available
+S8: state angle held: a rule such as "Line 1 is horizontal" already sets which way the polygon points → Angle shows the angle in grey and takes no typing, Turn is grey, and a line under them names the rule in the words of its row in E3: "Held by: Line 1 is horizontal"; removing that rule makes both available; a corner that only lies on a locked point leaves both available, and an angle that would take it off the point is refused (S9)
+S9: state angle refused: an angle outside 0° to less than 360°, or one the other rules do not allow → the reason under Angle, such as "The polygon can't turn to 20° around its centre", with the rule in the way; the polygon does not change
 I1: selecting geometry in the canvas filters the list; clicking a row selects in the canvas
 I2: Delete removes the selected rule; undo brings it back
 I3: in E7, Enter or leaving the field keeps a valid name as one undo step, Esc puts the old name back; an empty or taken name shows its reason under the field (SCR-MODEL-01.S6)
 I4: in E8, Enter, leaving the field or a − or + click redraws the polygon at once with the new number of sides or width, around the same centre and with its first corner at the same angle, as one undo step; rules on the sides that remain stay (S6)
 I5: "⋯" in E9, or a right-click on a line of the reference in the canvas, opens Copy into sketch, Move reference, Turn reference 90°, Mirror reference, Hide reference (or Show reference) and Remove reference; with some of its lines selected in the canvas also Copy the selected lines into sketch; each is one undo step
 I6: Move reference lets the pointer carry the reference by its point nearest to the click; it snaps to points of the sketch's own shapes and to the origin; R turns it by 90°, M mirrors it, a click or Enter places it and Esc leaves it where it was; the hint row reads "Click where the reference goes · R turns it, M mirrors it · Esc leaves it where it was"
-I7: in E8, Enter or leaving Angle turns the polygon at once about its centre to the angle typed, keeping its centre, width and sides, as one undo step, and the angle is then a size that holds it, listed among its rules; Turn turns it by half the angle between two corners, 30° for a hexagon, which changes a corner at the top into a flat side; Turn polygon… in the right-click menu of a polygon's side selects the polygon and puts the cursor in Angle
+I7: in E8, Enter or leaving Angle turns the polygon at once about its centre to the angle typed, keeping its centre, width and sides, as one undo step, and the angle is then a size that holds it, listed among its rules; Enter on the angle shown holds it there, leaving the field unchanged does not; Turn turns it by half the angle between two corners, 30° for a hexagon, which changes a corner at the top into a flat side; Turn polygon… in the right-click menu of a polygon's side selects the polygon and puts the cursor in Angle
 A1: rows are a list with the sentence as the accessible name, and "fights another rule" after it in a conflict; the eye reads "Hide mark" or "Show mark" and the bin "Remove rule"; the arrow keys move through the list, Enter chooses a row and Delete removes its rule; in E9 the buttons read "Hide reference Case openings", "Show reference Case openings" and "More for reference Case openings"

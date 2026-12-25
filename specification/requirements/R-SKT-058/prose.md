@@ -7,3 +7,4 @@
 - TC-1 (Qt Test): A hexagon is turned by typing and by the button.
 - TC-2 (Qt Test): A direction held by another rule.
 - TC-3 (GoogleTest): A held angle stays through other changes.
+- TC-4 (Qt Test): Enter holds the angle that is shown.

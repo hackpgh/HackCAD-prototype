@@ -396,7 +396,7 @@ R-SKT-054 | requirements | active | 0.20.2 r1 | REQ.SKT | Axes stay visible whil
 R-SKT-055 | requirements | active | 0.20.3 r1 | REQ.SKT | Rulers along the edges of the sketch view
 R-SKT-056 | requirements | active | 0.20.4 r1 | REQ.SKT | A sketch has an origin that the member can set
 R-SKT-057 | requirements | draft | pending r1 | REQ.SKT | Only the sketch can be picked while it is open
-R-SKT-058 | requirements | draft | pending r0 | REQ.SKT | A polygon can be turned after it is drawn
+R-SKT-058 | requirements | draft | pending r1 | REQ.SKT | A polygon can be turned after it is drawn
 R-TYPE-001 | requirements | active | 0.19.12 r3 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
