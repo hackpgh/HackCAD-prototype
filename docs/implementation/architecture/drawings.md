@@ -4,24 +4,33 @@ title: Drawing sheets
 
 # Drawing sheets
 
-How a part becomes a sheet of paper with projected views and a title block, as the code on `main` is built (#67). It implements
-R-DRW-001 (a new sheet with standard views), R-DRW-002 (hidden-line views) and R-DRW-003 (the title block and a sheet that follows the
-model) for A-DRW-1 and M-DRW-1, on DLG-DRAW-01 (New sheet) and SCR-DRAW-01 (the Drawing workspace).
+How a part becomes a sheet of paper with projected views, dimensions and a title block, as the code on `main` is built (#67, #68). It
+implements R-DRW-001 (a new sheet with standard views), R-DRW-002 (hidden-line views), R-DRW-003 (the title block and a sheet that
+follows the model), R-DRW-004 (dimensions) and most of R-DRW-005 (Import model dims) for A-DRW-1 and M-DRW-1, on DLG-DRAW-01 (New
+sheet) and SCR-DRAW-01 (the Drawing workspace).
 
 ## What the document keeps
 
 A sheet in the document (`sheet` in the schema) keeps its paper, its views (kind, part, scale, middle on paper, hidden lines, tangent
-edges, reference bodies, whether it is freed from its parent) and the title-block cells the member typed. It never keeps lines: those
-are computed from the bodies each time the sheet is read, so a sheet follows every change of its part (R-DRW-003 C4).
+edges, reference bodies, whether it is freed from its parent), its dimensions and the title-block cells the member typed. It never keeps
+lines: those are computed from the bodies each time the sheet is read, so a sheet follows every change of its part (R-DRW-003 C4).
+
+A dimension keeps its view, the edges or corners it measures by their [names](naming.md), or the sizes of the model it shows, where its
+label is relative to what is measured, and what it measured when that was found last. The value is never stored as something to type
+over: it is measured in the model each time (M-DRW-1 I1).
 
 ```mermaid
 flowchart LR
-  cmd["add_sheet, move_view, set_view,<br/>set_title_cell, delete_sheet"] --> doc["Document: sheets"]
+  cmd["add_sheet, move_view, set_view,<br/>remove_view, set_title_cell, delete_sheet,<br/>add_dimension(s), move_, repair_,<br/>remove_dimension"] --> doc["Document: sheets"]
   doc --> read["view sheet"]
   bodies["Bodies of the part"] --> hlr["kernel::hidden_lines<br/><small>Open CASCADE HLR</small>"]
   hlr --> tidy["drawing::tidied<br/><small>one line per edge</small>"]
   tidy --> kept["Kept by body keys<br/><small>512 views</small>"]
   kept --> read
+  bodies --> found["drawing::find<br/><small>edges by name</small>"]
+  found --> read
+  bodies --> plan["import_plan<br/><small>sizes, views, room</small>"]
+  plan --> cmd
   read --> page["DrawingPage, SheetPaper"]
 ```
 
@@ -36,18 +45,65 @@ flowchart LR
 | `src/core/drawing/sheet.cpp` | The sheet as the document writes it; the parent a projected view stays in line with (R-DRW-002 C6) |
 | `src/core/drawing/commands.cpp` | The commands; moving a parent moves the views in line with it |
 | `src/core/drawing/views.cpp` | The views `sheet_plan` (what New sheet would make, with the scales to choose from and the reason when nothing fits), `sheet` (the lines of every view on paper) and `sheets` |
+| `src/core/attach/corner.cpp` | A corner of a body found again, as the end that two named edges share |
+| `src/core/drawing/dimensions.cpp` | What can be picked in a view, what a pick measures, and what the dimensions measure now: ok, likely or lost |
+| `src/core/drawing/dimension.cpp`, `dimension_layout.cpp` | The dimension as the document writes it, its label in the units of the document, and its strokes on paper in the Standard style |
+| `src/core/drawing/sizes.cpp` | The sizes that drive a part, from the rules of its sketches and the settings of its steps, with the places in space they measure |
+| `src/core/drawing/import.cpp`, `dimension_room.cpp` | Import model dims: the view for each size, and room for its label |
+| `src/core/drawing/dimension_commands.cpp` | `add_dimension`, `add_dimensions` (an import, one step of undo), `move_dimension`, `repair_dimension`, `remove_dimension` and `remove_view`, which takes the dimensions of the view with it; the last view of a sheet stays |
+| `src/core/drawing/dimension_views.cpp` | The dimensions in `sheet`, and the views `sheet_edges` (what can be picked), `dimension_of` (what a pick would measure), `dimension_at` (where its label would go) and `import_plan` |
 
-`sheet_plan` and `sheet` are read apart from the model (`apart_views`), so that a window reads them on a thread of its own and a newer
+`sheet_plan`, `sheet`, `sheet_edges`, `dimension_of` and `import_plan` are read apart from the model (`apart_views`), so that a window reads them on a thread of its own and a newer
 question cancels an older one. A view of a part that fails or was deleted keeps its place, gets no new lines and says why (C6).
+
+### Dimensions
+
+A straight edge gives its length, a circle its diameter, an arc its radius, two parallel edges or two corners a distance, and two other
+edges an angle. The value is that of the model at any scale of the view. An edge that is not seen at its true length is refused with
+that reason, and an isometric view with "Dimension a flat view instead". Labels are fractions to 1/32 in for woodworking, have three
+decimals for machining, and up to two decimals in mm otherwise.
+
+What a dimension measures is looked for by name each time the sheet is read:
+
+| State | On the sheet | In the view `sheet` with `exported` |
+|---|---|---|
+| `ok` | The value measured now | Included |
+| `likely`: only an edge like the one it measured was found | The last value, amber, marked; the member can keep it, pick another edge or remove it | Left out |
+| `lost` | The last value, amber, marked; the member can pick another edge or remove it | Left out |
+
+`repair_dimension` with edges measures those instead; without them it accepts the guess. A step that is suppressed and brought back
+brings its dimensions back too.
+
+### Import model dims
+
+`import_plan` collects the sizes that drive the part, leaves out reference dimensions and those already on the sheet, and joins equal
+holes and radii into one with a count, such as "4X Ø6". Each size goes to a view that shows it at its true length: first one where it is
+visible, then the one with the fewest dimensions. Lengths stack outside the outline, 10 mm from it and 8 mm apart on paper; labels
+neither overlap nor cover a visible edge. Sizes of machined faces go first: the placement does that, but a face cannot be marked as
+machined before #87.
+
+What finds no place is listed with the reason. Always listed for now: where holes stand, which comes with the hole table (#72), and the
+callouts of threads (#72) and slotted holes. A depth that none of the views shows is listed too, since there are no section views yet
+(#69).
 
 ## The window
 
 - **Drawing workspace (SCR-DRAW-01).** `DrawingMode` puts `DrawingPage` over the 3D view while Drawing is shown. On its left the sheet
   list (E2) with New sheet at its end (with no sheet, "No drawings yet · Click New sheet to draw a part" above it) and Delete sheet in a sheet's menu; the rest is `SheetPaper` (E1), which draws the paper, the
   frame, the views with their hidden lines dashed and axes dash-dotted, and the title block. A click chooses a view, a drag moves it
-  and the views in line with it; Alt (Option on a Mac) moves a projected view out of line, which frees it. None of the drawing tools of E4 is built, so the context toolbar
-  says "Drawing · no tools here yet", as other workspaces without tools do. The properties (E7) show the chosen view: scale from the scales of the document's units, hidden
-  lines, tangent edges and reference bodies; a change is one undo step.
+  and the views in line with it; Alt (Option on a Mac) moves a projected view out of line, which frees it. The properties (E7) show the chosen view: scale from the scales of the document's units, hidden
+  lines, tangent edges and reference bodies; a change is one undo step. For a chosen dimension they say what it measures.
+- **The toolbar (E4).** `DrawingBar` takes the place of the toolbar, always as high as the hidden toolbar would be (with pictures, or names only in a low
+  window: `WorkspaceFrame::giveToolbarPlace()`), and has the two tools that are built, Dimension (D) and Import model
+  dims. Both are in the command search as well.
+- **Dimension (I2, S3, S7).** `DimensionTool` lights up the edge or corner under the pointer, asks the core what the picks measure, and
+  shows the dimension at the pointer until a click places it. Esc takes back the last pick, then ends the tool. A dimension can be
+  dragged, and removed with Delete. One that lost its edge offers Pick another edge and Remove beside the hint bar, a likely one also
+  Keep it.
+- **Import (I4, I6).** `SheetImport` reads the plan beside the window and gives it to the core as one command. The hint bar says how many
+  were placed; the properties list the others with the reason. A double click on an imported dimension opens its sketch or step in Model.
+- **Keyboard and screen readers (A1).** Tab goes through the views and dimensions of the sheet, which are announced, for example
+  "Dimension, 60 millimetres, width, front view".
 - **New sheet (DLG-DRAW-01).** `NewSheetDialog` lists the parts with solid bodies, the sheet sizes and the orientation, chosen from the
   project type (Letter and third angle in inches, A4 and first angle in mm, the flat-part views for woodworking), and a preview from
   `sheet_plan` that is read again on each change. Nothing to draw and a part too big for the sheet are its two other states; Use
@@ -57,14 +113,18 @@ question cancels an older one. A view of a part that fails or was deleted keeps 
 - **Responsiveness.** Both the page and the dialog read on a background job (`Job`, as the viewport's rebuild does); the window keeps
   answering while a large part is projected, and a newer change cancels the older reading.
 
-Not built yet: the drawing tools of E4 (dimensions, notes, section and detail views), E5, E6 and E8 of SCR-DRAW-01, the label and
-tolerance of a view, its states S3, S5 and S6, the interactions I2 and I4 to I8, the announcement A1, thumbnails in the sheet list and
-in New sheet, casting views (they are drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
+Not built yet: the other tools of E4 (Add view, Detail and Note have no issue yet; Section is #69, Hole table #72, Fit, Tolerance and
+Finish symbol #85 and #87, Cut list #81, Export with Ctrl/Cmd+E #70), E5, E6 and E8 of SCR-DRAW-01, the label and tolerance of a view, its
+states S5 and S6, the interactions I5 and I7, table rows in A1, thumbnails in the sheet list and in New sheet, casting views (they are
+drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 
 | Test | What it checks |
 |---|---|
 | `drawing.*` in `tests/core/drawing_test.cpp` | R-DRW-001 TC-1 to TC-3, C1, C4, C7, C8; R-DRW-002 TC-1 to TC-3, C6; R-DRW-003 TC-1, TC-2 (a sheet of a part with 50 features follows a change within 1 s), C6 |
+| `sheet_dimension.*` in `tests/core/dimension_test.cpp` | R-DRW-004 C1 to C8, TC-2, TC-3 and TC-5: each kind of pick at 1:2, following the model, lost, repaired, accepted and removed, units |
+| `dimension_import.*` in `tests/core/dimension_import_test.cpp` | R-DRW-005 TC-1 (the router table top without its section view, so its depths are listed or go to a side view), TC-2 (machined first, on the placement alone), TC-3 |
 | `title_block.*` in `tests/core/title_block_test.cpp` | R-DRW-003 TC-1 on `title_block.cpp` alone: each cell from the model, a typed cell kept until cleared, an empty material cell, units and tolerance, the sheet number |
 | `hidden_lines.*` in `tests/core/hidden_lines_test.cpp` | The adapter: a block with a blind hole seen from above and the front |
 | `drawing_sheets_test` | R-DRW-001 TC-4 (the type chooses the sheet), TC-5 (the four templates in New sheet, the sheet keeps the one chosen), R-DRW-002 TC-4 (a dragged view stays in line), R-DRW-003 TC-3 (a sheet keeps its lines when reopened) |
-| `screens_test`, `appearance_test`, `idle_test` | SCR-DRAW-01 (with sheets, none, a deleted part) and DLG-DRAW-01 (a part, nothing to draw, too large) |
+| `sheet_dimensions_test` | R-DRW-004 TC-1 and TC-4 in the window; two corners, Esc, dragging, removing, Tab, another edge for a lost one; an import is one step of undo, and a double click opens the size in Model |
+| `screens_test`, `appearance_test`, `idle_test` | SCR-DRAW-01 (with sheets, none, a deleted part, with dimensions, a lost dimension) and DLG-DRAW-01 (a part, nothing to draw, too large) |

@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (77)
+## Partly implemented (78)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -22,6 +22,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-001 | Sheets, projection and scale | 0.20.18 | 0.20.18 | 2026-12-22 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.20.18 | 0.20.18 | 2026-12-22 | #67 |
+| R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #68 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -86,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (175)
+## Not started (173)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -146,8 +147,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-037 | Height map for shallow cuts | — | 0.3.0 |  |  |
 | R-CAM-038 | Mill this board | — | 0.3.0 |  |  |
 | R-CAM-039 | Touching nets block posting | — | 0.2.0 |  |  |
-| R-DRW-004 | Dimensions by clicking edges | — | 0.2.0 |  |  |
-| R-DRW-005 | Import model dimensions | — | 0.2.0 |  |  |
 | R-DRW-006 | Section and detail views on sheets | — | 0.2.0 |  |  |
 | R-DRW-007 | Suggest a section for hidden depths | — | 0.2.0 |  |  |
 | R-DRW-008 | Hole table | — | 0.2.0 |  |  |
@@ -266,7 +265,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (149)
+## Implemented (150)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -299,6 +298,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-912 | Smooth view with large models | 0.2.0 | 0.2.0 | 2026-12-22 | #141 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
+| R-DRW-004 | Dimensions by clicking edges | 0.2.0 | 0.2.0 | 2026-12-25 | #68 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |

@@ -2,15 +2,15 @@
 id: SCR-DRAW-01
 title: Drawing workspace
 status: active
-version: 0.16.11
-rev: 2
+version: pending
+rev: 3
 maturity: draft
 area: DRAW
 serves: [F-DRW-1, F-DRW-2 (E4 E5 S5 I5 I6), F-DRW-3 (E6 I7), F-DRW-4 (E7 E8 S6)]
 satisfies: [F-DRW-1.AC1, F-DRW-1.AC3, F-DRW-1.AC4, F-DRW-1.AC5, F-DRW-1.AC6, F-DRW-2.AC1, F-DRW-2.AC2, F-DRW-2.AC4, F-DRW-3.AC1, F-DRW-3.AC3, F-DRW-4.AC1, F-DRW-4.AC2, F-DRW-4.AC4]
 source: [SRC-15#p38, SRC-16#p17, SRC-16#p18, SRC-18#p31, SRC-20#p16, SRC-20#p17]
-hash: fdf54e9b3498
-pins: [definition@0.11.2, design@0.16.15]
+hash: eff18dcd62b7
+pins: [definition@0.11.2]
 ---
 
 E1: Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours
@@ -23,17 +23,18 @@ E7: Properties panel | the selected view, dimension or symbol | scale from the s
 E8: Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums
 S1: state no sheets: → "No drawings yet · Click New sheet to draw a part"
 S2: state updating: the model changed → views show their last lines with a small spinner; the sheet stays usable
-S3: state for review: a dimension or frame lost its edge → amber with an exclamation circle and "The edge this measured is gone · Pick another edge or Remove"
+S3: state for review: a dimension or frame lost its edge → amber with an exclamation circle; chosen, the hint bar says "The edge this measured is gone", or "The size this showed is gone" for one that came from the model, with the choices "Pick another edge" and "Remove"
 S4: state source missing: the drawn part was deleted → the sheet keeps its last views in grey with "The part was deleted"
 S5: state section drawing: after Section → the line across the view follows the mouse with arrows showing the looking direction
 S6: state unknown datum: a frame refers to a removed datum → amber, as S3
+S7: state to check: only an edge like the one that was measured was found → amber with its last value, as S3; chosen, the hint bar asks "The edge this measured has changed · Is this still the one?" with the choices "Pick another edge", "Remove" and "Keep it"
 I1: entry: the Drawing tab
 I2: click one edge → its length, or its diameter when round; click two edges or points → the distance or the angle; click to place
 I3: drag a view → it snaps into line with the view it was projected from; Alt drags it freely; the hint bar says so while a view is chosen
 I4: double-click a dimension that came from the model → opens that feature's value in Model
 I5: Section: click two points across a view, then click where the section goes
-I6: Import model dims → places them; Undo takes them all away again
+I6: Import model dims → places them; Undo takes them all away again; the hint bar says how many were placed and how many have no place, and the properties list those with the reason
 I7: hover a row of the hole table → its hole is highlighted, and the reverse
-I8: D starts Dimension; Delete removes the selected dimension or view; Ctrl/Cmd+E exports
+I8: D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension or view, but not the last view of a sheet; Ctrl/Cmd+E exports
 A1: views, dimensions and table rows can be reached with Tab and are announced, for example "Dimension, 3 1/2 inches, width, top view"
 A2: dashed and solid lines differ in pattern and not only in weight

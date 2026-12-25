@@ -410,10 +410,11 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 
 - state no sheets: → "No drawings yet · Click New sheet to draw a part"
 - state updating: the model changed → views show their last lines with a small spinner; the sheet stays usable
-- state for review: a dimension or frame lost its edge → amber with an exclamation circle and "The edge this measured is gone · Pick another edge or Remove"
+- state for review: a dimension or frame lost its edge → amber with an exclamation circle; chosen, the hint bar says "The edge this measured is gone", or "The size this showed is gone" for one that came from the model, with the choices "Pick another edge" and "Remove"
 - state source missing: the drawn part was deleted → the sheet keeps its last views in grey with "The part was deleted"
 - state section drawing: after Section → the line across the view follows the mouse with arrows showing the looking direction
 - state unknown datum: a frame refers to a removed datum → amber, as S3
+- state to check: only an edge like the one that was measured was found → amber with its last value, as S3; chosen, the hint bar asks "The edge this measured has changed · Is this still the one?" with the choices "Pick another edge", "Remove" and "Keep it"
 
 **Elements.**
 
@@ -439,9 +440,9 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 - drag a view → it snaps into line with the view it was projected from; Alt drags it freely; the hint bar says so while a view is chosen
 - double-click a dimension that came from the model → opens that feature's value in Model
 - Section: click two points across a view, then click where the section goes
-- Import model dims → places them; Undo takes them all away again
+- Import model dims → places them; Undo takes them all away again; the hint bar says how many were placed and how many have no place, and the properties list those with the reason
 - hover a row of the hole table → its hole is highlighted, and the reverse
-- D starts Dimension; Delete removes the selected dimension or view; Ctrl/Cmd+E exports
+- D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension or view, but not the last view of a sheet; Ctrl/Cmd+E exports
 
 ## UX requirements
 

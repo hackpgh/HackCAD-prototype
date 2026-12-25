@@ -154,7 +154,7 @@ R-CAM-039 | requirements | active | 0.2.0 r0 | REQ.CAM | Touching nets block pos
 R-DRW-001 | requirements | active | pending r3 | REQ.DRW | Sheets, projection and scale
 R-DRW-002 | requirements | active | 0.2.0 r0 | REQ.DRW | Projected views with hidden lines
 R-DRW-003 | requirements | active | pending r2 | REQ.DRW | Title block and sheets that follow the model
-R-DRW-004 | requirements | active | 0.2.0 r0 | REQ.DRW | Dimensions by clicking edges
+R-DRW-004 | requirements | active | pending r1 | REQ.DRW | Dimensions by clicking edges
 R-DRW-005 | requirements | active | 0.2.0 r0 | REQ.DRW | Import model dimensions
 R-DRW-006 | requirements | active | 0.2.0 r0 | REQ.DRW | Section and detail views on sheets
 R-DRW-007 | requirements | active | 0.2.0 r0 | REQ.DRW | Suggest a section for hidden depths
