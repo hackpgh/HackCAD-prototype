@@ -23,7 +23,7 @@ namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
     ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
-    BODIES("sketchBodies"), GRID("groundGrid"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"),
+    BODIES("sketchBodies"), GRID("groundGrid"), STATUS_BLOCK("statusBlock"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"),
     LANGUAGE("language"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
@@ -276,6 +276,13 @@ bool Settings::showsGrid() const { return m_profile.value(GRID, true).toBool(); 
 void Settings::setShowsGrid(bool shows) {
     if (shows != showsGrid())
         m_profile.set(GRID, shows);
+}
+
+bool Settings::opensStatusBlock() const { return m_profile.value(STATUS_BLOCK, false).toBool(); }
+
+void Settings::setOpensStatusBlock(bool opens) {
+    if (opens != opensStatusBlock())
+        m_profile.set(STATUS_BLOCK, opens);
 }
 
 bool Settings::bringsStepIntoView() const { return m_profile.value(INTO_VIEW, true).toBool(); }

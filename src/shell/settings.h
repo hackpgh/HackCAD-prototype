@@ -143,6 +143,10 @@ public:
     bool showsGrid() const;
     /** Shows or hides the grid on the ground; the member's, not the project's (C8). */
     void setShowsGrid(bool shows);
+    /** Whether a project opens with the list of the status block, SCR-SHELL-08; as the member last left it, false before that (R-VIEW-005 C6). */
+    bool opensStatusBlock() const;
+    /** Keeps whether the member opened or closed the list; the member's, not the project's. */
+    void setOpensStatusBlock(bool opens);
     /** Whether a chosen step comes to the middle of the 3D view, DLG-SHELL-03.E7; true until the member turns it off (R-VIEW-018 C3). */
     bool bringsStepIntoView() const;
     /** Turns that move on or off; the member's, not the project's (C5). */

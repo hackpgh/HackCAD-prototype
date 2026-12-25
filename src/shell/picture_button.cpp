@@ -4,6 +4,8 @@
 
 #include <QEvent>
 #include <QPainter>
+#include <QPainterPath>
+#include <QPen>
 #include <QStyleOptionButton>
 
 #include <algorithm>
@@ -43,4 +45,20 @@ void PictureButton::fitIcon() {
     const int side = std::max(scaled(16), fontMetrics().height());
     setIconSize({side, side});
     setIcon(picture(palette(), side)); // for its room; initStyleOption() gives it the colour of the letters
+}
+
+void drawEye(QPainter &painter, const QPalette &palette, bool isOpen) {
+    painter.setPen(QPen(palette.color(QPalette::ButtonText), 1.5, Qt::SolidLine, Qt::RoundCap));
+    QPainterPath lid(QPointF(2, 10));
+    if (isOpen) {
+        lid.quadTo(10, 1.5, 18, 10);
+        lid.quadTo(10, 18.5, 2, 10);
+        painter.drawEllipse(QPointF(10, 10), 2.6, 2.6);
+    } else {
+        lid.quadTo(10, 17, 18, 10);
+        painter.drawLine(QLineF(10, 13.5, 10, 16.8));
+        painter.drawLine(QLineF(5.4, 12.6, 3.8, 15.2));
+        painter.drawLine(QLineF(14.6, 12.6, 16.2, 15.2));
+    }
+    painter.drawPath(lid);
 }

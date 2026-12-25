@@ -441,6 +441,22 @@
       }
     }
   },
+  "SCR-SHELL-08": {
+    "E1": {
+      "except": {
+        "2 REF · 2 free": "not built yet: free parts come with assemblies; viewport_status_block_test checks it with a count of its own"
+      }
+    },
+    "E2": {
+      "except": {
+        "linked": "stands after the name of the part; viewport_status_block_test checks it",
+        "Source lost": "only when the source is gone; viewport_status_block_test checks it"
+      }
+    },
+    "E3": {
+      "in": "E2"
+    }
+  },
   "DLG-HELP-01": {
     "E1": {},
     "E2": {},

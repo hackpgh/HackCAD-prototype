@@ -6121,6 +6121,73 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>ReferenceStatus</name>
+    <message>
+        <source>References</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 REF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 references</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source lost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · linked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show reference %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide reference %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show it in the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide it. The rules on it stay in force</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy into sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy reference %1 into the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its lines become lines of this sketch, and the reference goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove reference %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo brings it back</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>RepairCard</name>
     <message>
         <source>Previous missing part</source>
@@ -9662,6 +9729,33 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>· recovery copy %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StatusBlock</name>
+    <message>
+        <source>View status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What in the view is not part of the model, such as the references of the open sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View status: %1, expanded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View status: %1, collapsed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the list (B)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the list (B)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

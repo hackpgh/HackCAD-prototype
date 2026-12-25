@@ -72,6 +72,10 @@ public:
     void carry(const QString &overlay, const std::optional<QPointF> &at);
     /** Hides a reference or shows it again; its rules stay in force. */
     void setHidden(const QString &overlay, bool hidden);
+    /** Makes the lines of a reference lines of the sketch, and removes the reference. */
+    void copy(const QString &overlay);
+    /** Removes a reference. */
+    void remove(const QString &overlay);
 
     void draw(render::View &view, const ViewColours &colours) override;
     void hover(const std::optional<QPointF> &at) override;

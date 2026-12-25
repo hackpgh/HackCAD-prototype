@@ -17,6 +17,7 @@
 #include "print_colours.h"
 #include "print_prep.h"
 #include "print_feature_mode.h"
+#include "reference_status.h"
 #include "split_mode.h"
 #include "history_mode.h"
 #include "import_mode.h"
@@ -30,6 +31,7 @@
 #include "sketch_copy_mode.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
+#include "status_block.h"
 #include "step_edit.h"
 #include "step_views.h"
 #include "workspace_frame.h"
@@ -63,6 +65,7 @@ void buildModes(const ModeHost &host) {
     new PrintPrep(host); // after BedLine, whose Orient it opens, and ExportMode, whose dialog its Export 3MF opens
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
+    new ReferenceStatus(host, *new StatusBlock(host, sketch->mode()), sketch->mode()); // before StepViews, whose preview stands over it
     new StepViews(host);
     new DrawingMode(host); // the Drawing workspace: its page over the view, its bar and the chosen view's properties
     new ModelSelectionMode(host); // stays last, whatever joins later

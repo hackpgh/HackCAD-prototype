@@ -15,7 +15,6 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPushButton>
 #include <QScopedValueRollback>
 #include <QScrollBar>
@@ -29,23 +28,6 @@ namespace {
 
 constexpr int PAGE = 60; ///< Lines that get their widgets at once.
 constexpr int GLYPH = 18;
-
-/** An eye, or one that is closed, in the square of a PictureButton. */
-void drawEye(QPainter &painter, const QPalette &palette, bool isOpen) {
-    painter.setPen(QPen(palette.color(QPalette::ButtonText), 1.5, Qt::SolidLine, Qt::RoundCap));
-    QPainterPath lid(QPointF(2, 10));
-    if (isOpen) {
-        lid.quadTo(10, 1.5, 18, 10);
-        lid.quadTo(10, 18.5, 2, 10);
-        painter.drawEllipse(QPointF(10, 10), 2.6, 2.6);
-    } else {
-        lid.quadTo(10, 17, 18, 10);
-        painter.drawLine(QLineF(10, 13.5, 10, 16.8));
-        painter.drawLine(QLineF(5.4, 12.6, 3.8, 15.2));
-        painter.drawLine(QLineF(14.6, 12.6, 16.2, 15.2));
-    }
-    painter.drawPath(lid);
-}
 
 void drawBin(QPainter &painter, const QPalette &palette) {
     painter.setPen(QPen(palette.color(QPalette::ButtonText), 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));

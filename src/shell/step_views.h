@@ -19,6 +19,7 @@ class FloatingCard;
 class QAction;
 class QLabel;
 class QToolButton;
+class StatusBlock;
 
 /**
  * Gives the timeline its pictures while the setting says so (R-HIST-011 C8), shows the enlarged picture of a step that is hovered for
@@ -74,6 +75,7 @@ private:
     StepFraming m_framing;
     FinalResult m_result; ///< After the pictures, which it uses.
     QAction *m_splitAction;
+    QPointer<const StatusBlock> m_block; ///< Which the preview stands over.
     QPointer<FloatingCard> m_card;
     QLabel *m_picture = nullptr, *m_place = nullptr, *m_value = nullptr;
     QToolButton *m_splitButton = nullptr;

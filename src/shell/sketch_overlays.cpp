@@ -176,6 +176,10 @@ bool SketchOverlays::execute(const QString &command, const QString &overlay, QJs
     return false;
 }
 
+void SketchOverlays::copy(const QString &overlay) { execute(QStringLiteral("copy_overlay"), overlay); }
+
+void SketchOverlays::remove(const QString &overlay) { execute(QStringLiteral("remove_overlay"), overlay); }
+
 void SketchOverlays::setHidden(const QString &overlay, bool hidden) {
     execute(QStringLiteral("hide_overlay"), overlay, {{QStringLiteral("hidden"), hidden}});
 }
@@ -219,7 +223,7 @@ void SketchOverlays::addTo(QMenu &menu, const QString &overlay, const QStringLis
         action->setEnabled(isPossible);
     };
     const bool isShown = !one->hidden, canMove = isShown && !one->lost;
-    add(tr("Copy into sketch"), "copyOverlay", true, [this, overlay] { execute(QStringLiteral("copy_overlay"), overlay); });
+    add(tr("Copy into sketch"), "copyOverlay", true, [this, overlay] { copy(overlay); });
     if (!lines.isEmpty())
         add(tr("Copy the selected lines into sketch"), "copyOverlayLines", true, [this, overlay, lines] {
             execute(QStringLiteral("copy_overlay"), overlay, {{QStringLiteral("entities"), QJsonArray::fromStringList(lines)}});
@@ -228,7 +232,7 @@ void SketchOverlays::addTo(QMenu &menu, const QString &overlay, const QStringLis
     add(tr("Turn reference 90°"), "turnOverlay", canMove, [this, overlay] { turn(overlay); });
     add(tr("Mirror reference"), "mirrorOverlay", canMove, [this, overlay] { mirror(overlay); });
     add(isShown ? tr("Hide reference") : tr("Show reference"), "hideOverlay", true, [this, overlay, isShown] { setHidden(overlay, isShown); });
-    add(tr("Remove reference"), "removeOverlay", true, [this, overlay] { execute(QStringLiteral("remove_overlay"), overlay); });
+    add(tr("Remove reference"), "removeOverlay", true, [this, overlay] { remove(overlay); });
 }
 
 void SketchOverlays::carry(const QString &overlay, const std::optional<QPointF> &at) {

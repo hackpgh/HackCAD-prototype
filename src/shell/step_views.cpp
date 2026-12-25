@@ -5,6 +5,7 @@
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "settings.h"
+#include "status_block.h"
 #include "timeline.h"
 #include "viewport.h"
 
@@ -18,10 +19,13 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 StepViews::StepViews(const ModeHost &host)
     : m_settings(host.settings), m_timeline(host.timeline), m_viewport(host.viewport), m_pictures(host.project),
       m_split(host, m_pictures), m_framing(host.project, host.viewport, m_pictures, host.settings, host.selection),
-      m_result(host, m_pictures), m_splitAction(new QAction(tr("Split view"), this)) {
+      m_result(host, m_pictures), m_splitAction(new QAction(tr("Split view"), this)),
+      m_block(host.modes.find<StatusBlock>()) {
     setParent(&host.owner);
     m_result.setParent(this); // found by tests
     m_splitAction->setObjectName(QStringLiteral("viewSplit"));
@@ -49,6 +53,8 @@ StepViews::StepViews(const ModeHost &host)
         hidePreview();
         announce();
     });
+    if (m_block)
+        connect(m_block, &StatusBlock::moved, this, &StepViews::placePreview);
     m_pictures.showPart(m_timeline.part());
     followSetting();
     join(host.modes);
@@ -169,12 +175,13 @@ void StepViews::hidePreview() {
         m_card->hide();
 }
 
-/** In the lower right corner of the view (E6). */
+/** In the lower right corner of the view (E6), over the status block when there is one (UXR-SHELL-007). */
 void StepViews::placePreview() {
     if (!m_card)
         return;
     const int margin = scaled(12);
-    m_card->move(m_viewport.width() - m_card->width() - margin, m_viewport.height() - m_card->height() - margin);
+    const int bottom = m_block ? m_block->top() : m_viewport.height() - margin;
+    m_card->move(m_viewport.width() - m_card->width() - margin, std::max(0, bottom - m_card->height()));
 }
 
 bool StepViews::eventFilter(QObject *watched, QEvent *event) {

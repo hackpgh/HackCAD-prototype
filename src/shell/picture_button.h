@@ -30,3 +30,6 @@ private:
 
     Draw m_draw;
 };
+
+/** For a PictureButton that shows and hides something: an eye, or one that is closed. */
+void drawEye(QPainter &painter, const QPalette &palette, bool isOpen);
