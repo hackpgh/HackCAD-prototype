@@ -17,9 +17,26 @@
 
 namespace core::drawing {
 
+/**
+ * Where a section or a detail is taken (R-DRW-006), in mm of the model in the coordinates of the view it is taken from. Of a section
+ * two points of its line, of a detail the middle of its circle in `from`. An end that was put on a corner or on the centre of a
+ * round edge follows it (C5); the points are where it was found last.
+ */
+struct Taken {
+    std::string of;         ///< The kind of the view it is taken from.
+    kernel::Point2 from = {}, to = {};
+    double radius = 0;      ///< Of the circle of a detail; 0 for a section.
+    bool back = false;      ///< A section looks to the right of its line, going from `from` to `to`; otherwise to the left.
+    std::optional<Anchor> from_on = {}, to_on = {};
+
+    bool operator==(const Taken &) const = default;
+};
+
 /** One view on a sheet. */
 struct SheetView {
-    std::string kind;    ///< `front`, `top`, `right`, `bottom` or `iso`; one of each on a sheet, so it is also its name.
+    /** `front`, `top`, `right`, `bottom` or `iso`; one of each on a sheet, so it is also its name. That of a section is `section-A`
+     * and that of a detail `detail-B`, with its letter. */
+    std::string kind;
     double x = 0;        ///< Of its middle on the paper, in mm from the left edge.
     double y = 0;        ///< Likewise, from the bottom edge.
     double scale = 0;    ///< Paper per model, such as 0.25 for 1:4; 0 for that of the sheet.
@@ -27,6 +44,7 @@ struct SheetView {
     bool smooth = false; ///< Edges between tangent faces drawn (R-DRW-002 C3).
     bool refs = false;   ///< Bodies of the process ref drawn too (R-DRW-002 C5).
     bool free = false;   ///< Dragged out of line with the view it was projected from (R-DRW-002 C6).
+    std::optional<Taken> taken = {}; ///< Of a section or a detail.
     json::Object unknown = {}; ///< Fields that this HackCAD does not know, as they were read.
 
     bool operator==(const SheetView &) const = default;
@@ -47,6 +65,7 @@ struct Sheet {
     std::map<std::string, std::string, std::less<>> cells; ///< Title-block cells the member typed, by cell (R-DRW-003 C3).
     std::string drawn_by;   ///< The member who made it.
     std::string changed;    ///< The day it was last changed, as YYYY-MM-DD.
+    bool depth_hint_off = false; ///< The hint about hidden depths was closed on this sheet (R-DRW-007 C3).
     json::Object unknown = {}; ///< As in SheetView.
 
     bool operator==(const Sheet &) const = default;
@@ -58,8 +77,17 @@ json::Value to_json(const Sheet &sheet);
 /** Reads what to_json() gave, which the schema has checked already. */
 Sheet sheet_of(const json::Value &value);
 
+/** `{x, y}`, as `paper_point` in the schema. */
+json::Value point_json(const kernel::Point2 &point);
+
 /** The view of a kind on a sheet; null when it has none. */
 const SheetView *view_of(const Sheet &sheet, std::string_view kind);
+
+/** The letter of a section or a detail: `A` of `section-A`; empty for another view. */
+std::string letter_of(const SheetView &view);
+
+/** The first letter that no section or detail of a sheet has (R-DRW-006 C3): A, B and so on without I, O and Q; AA after Z. */
+std::string next_letter(const Sheet &sheet);
 
 /** The view a projected view stays in line with, and whether they share x (above or below it) rather than y (beside it). */
 struct Parent {
@@ -67,7 +95,10 @@ struct Parent {
     bool shares_x = true;
 };
 
-/** That of a view of a kind on a sheet (R-DRW-002 C6); none for the front and isometric views, which stand alone. */
+/**
+ * That of a view of a kind on a sheet (R-DRW-002 C6); none for the front and isometric views, which stand alone, for a detail, and
+ * for a section that runs aslant or whose way up is not that of the view it is taken from.
+ */
 std::optional<Parent> parent_of(const Sheet &sheet, std::string_view kind);
 
 } // namespace core::drawing

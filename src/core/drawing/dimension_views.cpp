@@ -4,6 +4,7 @@
 #include "core/drawing/dimension_layout.h"
 #include "core/drawing/dimensions.h"
 #include "core/drawing/import.h"
+#include "core/drawing/sections.h"
 #include "core/session.h"
 
 #include <cstddef>
@@ -36,25 +37,6 @@ OnPaper place_of(const json::Value &value) {
     return {.x = at("x"), .y = at("y"), .scale = at("scale"), .middle = {at("middleX"), at("middleY")}};
 }
 
-/** A view of a sheet, as long as it shows bodies. */
-struct Place {
-    Gathered gathered;
-    kernel::Look look;
-    OnPaper paper;
-};
-
-std::optional<Place> place_in(const Model &model, const eval::Results &results, const Sheet &sheet, const std::string &kind) {
-    const auto *view = view_of(sheet, kind);
-    const auto look = look_of(kind);
-    if (!view || !look)
-        return std::nullopt;
-    Place place{.gathered = gather(model, results, sheet.parts, view->refs), .look = *look, .paper = {}};
-    if (place.gathered.shapes.empty())
-        return std::nullopt;
-    place.paper = paper_of(sheet, *view, *look, place.gathered);
-    return place;
-}
-
 const char *form_text(const Measured &measured) {
     switch (measured.form) {
     case Measured::Form::diameter:
@@ -84,15 +66,14 @@ json::Value read_sheet_edges(const Model &model, const json::Value &args, const 
         for (const auto &view : sheet.views) {
             if (stop && stop())
                 return stopped();
-            const auto place = view.kind == "iso" ? std::nullopt : place_in(model, bodies.results, sheet, view.kind);
-            if (!place || !place->gathered.failed.empty())
+            const auto place = place_in(bodies, sheet, view.kind);
+            if (!place || !place->outlook.flat() || !place->gathered.failed.empty())
                 continue;
-            const auto lines = lines_of(place->gathered.shapes,
-                                        {.bodies = place->gathered.keys, .kind = view.kind, .hidden = view.hidden, .smooth = view.smooth});
+            const auto lines = lines_of(*place, view);
             if (!lines)
                 continue;
             json::Array items;
-            for (const auto &one : pickable(bodies, place->gathered, view.kind, **lines))
+            for (const auto &one : pickable(bodies, *place, **lines))
                 if (const auto anchor = drawing::anchor_of(bodies, one))
                     items.push_back({json::Object{{"form", text(form_name(one.shape.form))},
                                                   {"numbers", {numbers_json(numbers_on_paper(one.shape, place->paper))}},
@@ -110,7 +91,7 @@ json::Value read_dimension_of(const Model &model, const json::Value &args, const
             of.push_back(anchor_of(one));
         const auto kind = text_in(args, "view");
         const auto found = measure(bodies, sheet, kind, of);
-        const auto place = place_in(model, bodies.results, sheet, kind);
+        const auto place = place_in(bodies, sheet, kind);
         if (found.state == State::lost || !place)
             return problem(found.message);
         return {json::Object{{"measured", to_json(found.measured)},
@@ -161,25 +142,20 @@ json::Value now(const Session &session, const json::Value &args) {
 
 } // namespace
 
-std::optional<json::Array> dimensions_json(const Model &model, const Sheet &sheet, const json::Value &args, const Stop &stop) {
+std::optional<json::Array> dimensions_json(const Evaluated &bodies, const Sheet &sheet, const json::Value &args, const Stop &stop) {
     json::Array list;
-    if (sheet.dimensions.empty())
-        return list;
-    const auto bodies = Evaluated::of(model, stop);
-    if (!bodies)
-        return std::nullopt;
     const bool exported = flag_in(args, "exported").value_or(false);
     for (const auto &dimension : sheet.dimensions) {
         if (stop && stop())
             return std::nullopt;
-        const auto place = place_in(model, bodies->results, sheet, dimension.view);
+        const auto place = place_in(bodies, sheet, dimension.view);
         if (!place)
             continue; // the view says that its part is gone
-        const auto found = find(*bodies, sheet, dimension);
+        const auto found = find(bodies, sheet, dimension);
         if (exported && found.state != State::ok)
             continue;
         const auto measured = shown(dimension, found);
-        auto one = to_json(drawn(measured, dimension.label, place->paper, label_text(measured, display_of(model))));
+        auto one = to_json(drawn(measured, dimension.label, place->paper, label_text(measured, display_of(bodies.model))));
         one.emplace("id", text(dimension.id));
         one.emplace("view", text(dimension.view));
         one.emplace("form", text(form_text(measured)));
@@ -195,7 +171,7 @@ std::optional<json::Array> dimensions_json(const Model &model, const Sheet &shee
         json::Array of, gone;
         for (std::size_t i = 0; i < dimension.of.size(); ++i) {
             of.push_back(to_json(dimension.of[i]));
-            if (found.state != State::ok && !stands(*bodies, sheet, dimension.view, dimension.of[i]))
+            if (found.state != State::ok && !stands(bodies, sheet, dimension.view, dimension.of[i]))
                 gone.push_back({static_cast<double>(i)});
         }
         one.emplace("of", json::Value{std::move(of)});

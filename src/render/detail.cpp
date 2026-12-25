@@ -394,6 +394,7 @@ Lightened lighten(const Scene &scene, const Camera &camera, const Size &size, st
         ++out.lighter;
         out.worst = std::max(out.worst, one.pixel > 0 ? one.level->error / one.pixel : std::numeric_limits<double>::infinity());
     }
+    out.scene.share_slice(scene); // the cut faces of the full meshes
     return out;
 }
 

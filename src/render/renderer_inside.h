@@ -161,6 +161,9 @@ struct Renderer::Inside::Pen {
     void mark_faces(const std::string &id, std::size_t hovered, std::size_t selected) const;
     void mark_edges(const std::string &id, std::size_t hovered, std::size_t selected) const;
 
+    void cut_faces(const std::string &id, std::size_t paint) const;
+    void cut_edges(const std::string &id) const;
+
     void faces() const;
     void edges() const;
     void clear_bodies() const;

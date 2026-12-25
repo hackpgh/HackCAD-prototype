@@ -786,6 +786,22 @@
     "E7": {},
     "E9": {}
   },
+  "SCR-SHELL-07": {
+    "E1": {
+      "except": {
+        "Click a flat face of the model": "after Pick a face; viewport_section_test checks it"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {},
+    "E6": {
+      "except": {
+        "Close section": "in the panel that the chip opens; viewport_section_test checks it"
+      },
+      "state": "done"
+    }
+  },
   "SCR-SHELL-10": {
     "E1": {
       "except": {
@@ -1105,8 +1121,6 @@
     "E4": {
       "except": {
         "Add view": "not built yet",
-        "Section": "not built yet",
-        "Detail": "not built yet",
         "Hole table": "not built yet",
         "Fit": "not built yet",
         "Tolerance": "not built yet",

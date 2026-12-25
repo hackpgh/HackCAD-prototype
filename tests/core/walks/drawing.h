@@ -1,6 +1,6 @@
 // The changes of the module drawing in the random walk: after step 300 a sheet of a part, a view of it moved and set, a cell of its
-// title block typed over, dimensions added, moved, given an edge again and removed, a view removed, and later a second sheet
-// deleted, each in the place of a change of a type the walk has made already.
+// title block typed over, dimensions added, moved, given an edge again and removed, a section and a detail taken from its front, the
+// suggestion of a section put away, a view removed, and later a second sheet deleted, each in the place of a change of a type the walk has made already.
 #pragma once
 
 #include "core/drawing/dimension.h"
@@ -63,9 +63,9 @@ inline Walk drawing() {
     Walk walk{.module = "drawing", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     const auto done = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([done](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        if (*done == 12 || step.number <= 300 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
+        if (*done == 15 || step.number <= 300 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
             return std::nullopt;
-        if (*done == 0 || *done == 10) {
+        if (*done == 0 || *done == 13) {
             const auto part = part_to_draw(step.model);
             if (!part)
                 return std::nullopt;
@@ -103,6 +103,12 @@ inline Walk drawing() {
         if (*done == 9)
             return of_dimension("remove_dimension", "");
         if (*done == 10)
+            return commands::make("add_section", R"({"sheet":")" + sheet + R"(","view":"front","from":{"x":100,"y":100},"to":{"x":160,"y":100},"at":{"x":130,"y":40}})");
+        if (*done == 11)
+            return commands::make("add_detail", R"({"sheet":")" + sheet + R"(","view":"front","centre":{"x":130,"y":100},"radius":300,"at":{"x":300,"y":200}})");
+        if (*done == 12)
+            return commands::make("hide_depth_hint", R"({"sheet":")" + sheet + R"("})");
+        if (*done == 13)
             return commands::make("remove_view", R"({"sheet":")" + sheet + R"(","view":"right"})");
         return commands::make("delete_sheet", R"({"sheet":")" + step.model.sheets.back()->id + R"("})");
     });

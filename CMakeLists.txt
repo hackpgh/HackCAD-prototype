@@ -50,7 +50,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/cutting/contours.cpp src/core/cutting/dxf.cpp src/core/cutting/kerf.cpp src/core/cutting/layout.cpp
     src/core/cutting/pieces.cpp src/core/cutting/profile.cpp src/core/cutting/sources.cpp src/core/cutting/svg.cpp
     src/core/document.cpp src/core/drawing/commands.cpp src/core/drawing/dimension.cpp src/core/drawing/dimension_commands.cpp src/core/drawing/dimension_layout.cpp
-    src/core/drawing/dimension_room.cpp src/core/drawing/dimension_views.cpp src/core/drawing/dimensions.cpp src/core/drawing/import.cpp src/core/drawing/layout.cpp src/core/drawing/lines.cpp src/core/drawing/sheet.cpp src/core/drawing/shown.cpp src/core/drawing/sizes.cpp
+    src/core/drawing/dimension_room.cpp src/core/drawing/dimension_views.cpp src/core/drawing/dimensions.cpp src/core/drawing/hatching.cpp src/core/drawing/hidden_depth.cpp src/core/drawing/import.cpp src/core/drawing/layout.cpp src/core/drawing/lines.cpp src/core/drawing/ring.cpp src/core/drawing/section_commands.cpp src/core/drawing/section_views.cpp src/core/drawing/sections.cpp src/core/drawing/sheet.cpp src/core/drawing/shown.cpp src/core/drawing/sizes.cpp
     src/core/drawing/title_block.cpp src/core/drawing/views.cpp src/core/electronics/circuit_export.cpp src/core/electronics/commands.cpp
     src/core/electronics/layout.cpp src/core/electronics/netlist.cpp src/core/electronics/views.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
     src/core/eval/model_edge_profiles.cpp src/core/eval/model_fits.cpp src/core/eval/model_holes.cpp src/core/eval/kept_mesh.cpp src/core/eval/model_imports.cpp src/core/eval/model_footprints.cpp src/core/eval/model_library.cpp src/core/eval/model_mirrors.cpp src/core/eval/model_openings.cpp src/core/eval/model_patterns.cpp src/core/eval/model_reads.cpp src/core/eval/model_rounds.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_lips.cpp src/core/eval/model_snaps.cpp src/core/eval/model_flexures.cpp src/core/eval/model_flex.cpp src/core/eval/model_shells.cpp src/core/eval/model_splits.cpp src/core/eval/model_steps.cpp src/core/eval/split_layout.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/edge_profile_commands.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/features/fit_commands.cpp src/core/features/fits.cpp src/core/features/flex_commands.cpp src/core/features/hole.cpp src/core/features/hole_commands.cpp src/core/features/hole_sizes.cpp src/core/features/pattern_commands.cpp src/core/features/round_commands.cpp src/core/features/shell_commands.cpp src/core/features/split_commands.cpp
@@ -90,7 +90,7 @@ else()
 endif()
 
 # The part of the 3D view that needs no graphics device: the camera, and what is under the pointer. No Qt either.
-add_library(hackcad_scene STATIC src/render/camera.cpp src/render/detail.cpp src/render/drawing.cpp src/render/ghosts.cpp src/render/scene.cpp src/render/section.cpp)
+add_library(hackcad_scene STATIC src/render/camera.cpp src/render/cut.cpp src/render/detail.cpp src/render/drawing.cpp src/render/ghosts.cpp src/render/scene.cpp src/render/section.cpp)
 target_include_directories(hackcad_scene PUBLIC include src/render) # of the core, only the C interface
 target_link_libraries(hackcad_scene PRIVATE hackcad_warnings)
 
@@ -126,6 +126,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/report_dialog.cpp src/shell/report_dialog.h src/shell/tester_reports.cpp src/shell/tester_reports.h
         src/shell/tester_reports_page.cpp src/shell/tester_reports_page.h
         src/shell/measure_mode.cpp src/shell/measure_mode.h src/shell/measure_panel.cpp src/shell/measure_panel.h
+        src/shell/section_mode.cpp src/shell/section_mode.h src/shell/section_panel.cpp src/shell/section_panel.h src/shell/view_pill.cpp src/shell/view_pill.h
         src/shell/project.cpp src/shell/project.h src/shell/project_files.cpp src/shell/project_files.h src/shell/project_name.cpp
         src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/rebuild_mode.cpp src/shell/rebuild_mode.h
         src/shell/rebuild_state.cpp src/shell/rebuild_state.h src/shell/render_image.cpp src/shell/render_image.h src/shell/repair_card.cpp src/shell/repair_card.h
@@ -160,7 +161,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/library_drag.cpp src/shell/library_drag.h src/shell/library_placing.cpp src/shell/library_placing.h src/shell/travel_envelope.cpp src/shell/travel_envelope.h
         src/shell/library_parts.cpp src/shell/library_parts.h src/shell/library_details.cpp src/shell/library_details.h src/shell/library_space.cpp src/shell/library_space.h src/shell/flow_layout.cpp src/shell/flow_layout.h src/shell/library_review.cpp src/shell/library_review.h src/shell/library_suggestions.cpp src/shell/library_suggestions.h src/shell/publish_dialog.cpp src/shell/publish_dialog.h
         src/shell/apart_reader.cpp src/shell/apart_reader.h src/shell/dimension_tool.cpp src/shell/dimension_tool.h src/shell/drawing_bar.cpp src/shell/drawing_bar.h
-        src/shell/sheet_dimensions.cpp src/shell/sheet_dimensions.h src/shell/sheet_import.cpp src/shell/sheet_import.h
+        src/shell/section_tool.cpp src/shell/section_tool.h src/shell/sheet_cuts.cpp src/shell/sheet_cuts.h
+        src/shell/sheet_dimensions.cpp src/shell/sheet_dimensions.h src/shell/sheet_edges.cpp src/shell/sheet_edges.h src/shell/sheet_import.cpp src/shell/sheet_import.h
         src/shell/drawing_mode.cpp src/shell/drawing_mode.h src/shell/drawing_page.cpp src/shell/drawing_page.h
         src/shell/new_sheet_dialog.cpp src/shell/new_sheet_dialog.h src/shell/sheet_paper.cpp src/shell/sheet_paper.h
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h

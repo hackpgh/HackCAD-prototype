@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "core/drawing/dimensions.h"
 #include "core/drawing/sheet.h"
 #include "core/json.h"
 #include "core/model.h"
@@ -20,7 +21,7 @@ namespace core::drawing {
  * The dimensions of a sheet on paper with their state (R-DRW-004). With `args.exported` those that are not found are left out
  * (C4). Nothing when it was stopped.
  */
-std::optional<json::Array> dimensions_json(const Model &model, const Sheet &sheet, const json::Value &args, const std::function<bool()> &stop);
+std::optional<json::Array> dimensions_json(const Evaluated &bodies, const Sheet &sheet, const json::Value &args, const std::function<bool()> &stop);
 
 /**
  * `sheet_edges`, what can be picked in the flat views of a sheet; `dimension_of`, what picked edges measure; `dimension_at`, how

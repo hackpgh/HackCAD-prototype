@@ -1,5 +1,6 @@
 // The module drawing (src/core/drawing/commands.cpp): a sheet of a block, a view moved and set, a cell of its title block typed
-// over, dimensions added, moved, given another edge and removed, a view removed, and the sheet deleted.
+// over, dimensions added, moved, given another edge and removed, a section and a detail taken from a view, the suggestion of a
+// section put away, a view removed, and the sheet deleted.
 #pragma once
 
 #include "example.h"
@@ -25,6 +26,9 @@ inline Set drawing() {
                                         {"move_dimension", R"({"sheet":"sheet-1","dimension":"dimension-1","at":{"x":112,"y":136}})"},
                                         {"repair_dimension", R"({"sheet":"sheet-1","dimension":"dimension-1","of":[)" + edge("line-3") + "]}"},
                                         {"remove_dimension", R"({"sheet":"sheet-1","dimension":"dimension-2"})"},
+                                        {"add_section", R"({"sheet":"sheet-1","view":"front","from":{"x":80,"y":160},"to":{"x":140,"y":160},"at":{"x":110,"y":30}})"},
+                                        {"add_detail", R"({"sheet":"sheet-1","view":"front","centre":{"x":110,"y":160},"radius":6,"at":{"x":180,"y":60}})"},
+                                        {"hide_depth_hint", R"({"sheet":"sheet-1"})"},
                                         {"remove_view", R"({"sheet":"sheet-1","view":"iso"})"},
                                         {"delete_sheet", R"({"sheet":"sheet-1"})"}})};
 }

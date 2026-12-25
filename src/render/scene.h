@@ -5,6 +5,7 @@
 #pragma once
 
 #include "camera.h"
+#include "cut.h"
 
 #include "hackcad/hc_api.h"
 
@@ -106,11 +107,20 @@ public:
     static constexpr double REACH = 6;
 
     /** Adds a body, or replaces the one with the same ID. */
-    void set(const std::string &id, std::shared_ptr<const Body> body) { bodies_.insert_or_assign(id, std::move(body)); }
+    void set(const std::string &id, std::shared_ptr<const Body> body) {
+        bodies_.insert_or_assign(id, std::move(body));
+        slice_.reset();
+    }
     /** Takes a body away. */
-    void remove(const std::string &id) { bodies_.erase(id); }
+    void remove(const std::string &id) {
+        bodies_.erase(id);
+        slice_.reset();
+    }
     /** Takes all bodies away. */
-    void clear() { bodies_.clear(); }
+    void clear() {
+        bodies_.clear();
+        slice_.reset();
+    }
     /** All bodies by ID. */
     const std::map<std::string, std::shared_ptr<const Body>> &bodies() const { return bodies_; }
     /** The body with an ID, or null. */
@@ -121,9 +131,21 @@ public:
     /** The box around all bodies; nothing when there are none. */
     std::optional<Bounds> bounds() const;
 
+    /** Hides one side of a plane, or nothing again. What is hidden is not found by any of the searches below. */
+    void set_cut(const std::optional<Cut> &cut);
+    /** The plane that was set. */
+    const std::optional<Cut> &cut() const { return cut_; }
+    /**
+     * What the plane hides and the cut faces it makes; null without a plane, and with one that has the whole model on one side, which
+     * then stays whole. Made when first asked for after a change, so a scene that several threads use is asked once before.
+     */
+    const Slice *slice() const;
+    /** Takes over the plane and the cut faces of a scene of which this one shows the same bodies with lighter meshes. */
+    void share_slice(const Scene &full);
+
     /**
      * What is under a pixel: a vertex, else an edge, at most `reach` pixels away, else the face. Only what the camera
-     * sees counts.
+     * sees counts. A cut face is in the way of what is behind it and is nothing to point at itself.
      */
     std::optional<Hit> pick(const Camera &camera, const Size &size, const Vec2 &at, double reach = REACH) const;
     /** The point of a face under a pixel. */
@@ -141,7 +163,12 @@ public:
     std::vector<Item> chain(const Item &edge) const;
 
 private:
+    struct Found;
+    Found nearest(const Ray &ray, double limit) const;
+
     std::map<std::string, std::shared_ptr<const Body>> bodies_;
+    std::optional<Cut> cut_;
+    mutable std::optional<std::shared_ptr<const Slice>> slice_; // nothing until it is asked for
 };
 
 } // namespace render

@@ -2,14 +2,15 @@
  * @file
  * The commands for the dimensions of a sheet (R-DRW-004, R-DRW-005): `add_dimension` for what was picked, `add_dimensions` for
  * those that the view `import_plan` placed, in one step of undo, `move_dimension`, `repair_dimension` and `remove_dimension`;
- * and `remove_view`, which takes the dimensions of the view with it.
+ * and `remove_view`, which takes the dimensions of the view with it, and the sections and details taken from it with theirs.
  */
 #include "core/drawing/change_sheet.h"
 #include "core/drawing/dimension_layout.h"
 #include "core/drawing/dimensions.h"
-#include "core/drawing/shown.h"
+#include "core/drawing/sections.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -31,7 +32,7 @@ std::vector<Anchor> anchors_in(const json::Value &args) {
     return anchors;
 }
 
-std::optional<kernel::Point2> place_in(const json::Value &args) {
+std::optional<kernel::Point2> at_in(const json::Value &args) {
     const auto *at = args.member("at");
     if (!at)
         return std::nullopt;
@@ -40,12 +41,10 @@ std::optional<kernel::Point2> place_in(const json::Value &args) {
 
 /** Puts the label of a dimension at a place on paper. */
 void put_at(SheetDimension &dimension, const Measured &measured, const kernel::Point2 &at, const Evaluated &bodies, const Sheet &sheet) {
-    const auto *view = view_of(sheet, dimension.view);
-    const auto look = look_of(dimension.view);
-    if (!view || !look)
+    const auto place = place_in(bodies, sheet, dimension.view);
+    if (!place)
         return;
-    const auto paper = paper_of(sheet, *view, *look, gather(bodies.model, bodies.results, sheet.parts, view->refs));
-    const auto put = drawing::put(measured, at, paper, display_of(bodies.model));
+    const auto put = drawing::put(measured, at, place->paper, display_of(bodies.model));
     dimension.label = put.label;
     dimension.turn = put.turn;
 }
@@ -64,7 +63,7 @@ Outcome add_dimension(const Model &before, const json::Value &args) {
             return Refusal{found.message};
         dimension.of = found.of;
         dimension.last = found.measured;
-        put_at(dimension, found.measured, place_in(args).value_or(kernel::Point2{}), *bodies, sheet);
+        put_at(dimension, found.measured, at_in(args).value_or(kernel::Point2{}), *bodies, sheet);
         dimension.id = "dimension-" + project_commands::next_number(result.model, "dimension");
         sheet.dimensions.push_back(std::move(dimension));
         return std::nullopt;
@@ -103,20 +102,20 @@ template <typename Change> Outcome with_dimension(const Model &before, const jso
     });
 }
 
-using Place = std::vector<SheetDimension>::iterator;
+using Spot = std::vector<SheetDimension>::iterator;
 
 Outcome move_dimension(const Model &before, const json::Value &args) {
-    return with_dimension(before, args, [&](Sheet &sheet, Place place) -> std::optional<Refusal> {
+    return with_dimension(before, args, [&](Sheet &sheet, Spot place) -> std::optional<Refusal> {
         const auto bodies = Evaluated::of(before, {});
         const auto found = find(*bodies, sheet, *place);
-        put_at(*place, found.state == State::ok ? found.measured : place->last, *place_in(args), *bodies, sheet);
+        put_at(*place, found.state == State::ok ? found.measured : place->last, *at_in(args), *bodies, sheet);
         return std::nullopt;
     });
 }
 
 /** Gives a dimension other edges, or without `args.of` those that are like its own, which are then its own. */
 Outcome repair_dimension(const Model &before, const json::Value &args) {
-    return with_dimension(before, args, [&](Sheet &sheet, Place place) -> std::optional<Refusal> {
+    return with_dimension(before, args, [&](Sheet &sheet, Spot place) -> std::optional<Refusal> {
         const auto of = anchors_in(args);
         const auto bodies = Evaluated::of(before, {});
         const auto found = of.empty() ? find(*bodies, sheet, *place) : measure(*bodies, sheet, place->view, of);
@@ -136,7 +135,7 @@ Outcome repair_dimension(const Model &before, const json::Value &args) {
 }
 
 Outcome remove_dimension(const Model &before, const json::Value &args) {
-    return with_dimension(before, args, [&](Sheet &sheet, Place place) -> std::optional<Refusal> {
+    return with_dimension(before, args, [&](Sheet &sheet, Spot place) -> std::optional<Refusal> {
         sheet.dimensions.erase(place);
         return std::nullopt;
     });
@@ -147,10 +146,16 @@ Outcome remove_view(const Model &before, const json::Value &args) {
         const auto kind = text_in(args, "view");
         if (!view_of(sheet, kind))
             return no_view(kind);
-        if (sheet.views.size() == 1)
+        std::vector<std::string> gone{kind}; // with the sections and details taken from it, and from those
+        for (std::size_t i = 0; i < gone.size(); ++i)
+            for (const auto &view : sheet.views)
+                if (view.taken && view.taken->of == gone[i] && std::find(gone.begin(), gone.end(), view.kind) == gone.end())
+                    gone.push_back(view.kind);
+        const auto goes = [&](const std::string &one) { return std::find(gone.begin(), gone.end(), one) != gone.end(); };
+        std::erase_if(sheet.views, [&](const auto &view) { return goes(view.kind); });
+        std::erase_if(sheet.dimensions, [&](const auto &dimension) { return goes(dimension.view); });
+        if (sheet.views.empty())
             return Refusal{"A sheet keeps at least one view · Delete the sheet instead"};
-        std::erase_if(sheet.views, [&](const auto &view) { return view.kind == kind; });
-        std::erase_if(sheet.dimensions, [&](const auto &dimension) { return dimension.view == kind; });
         return std::nullopt;
     });
 }

@@ -56,6 +56,7 @@ Outcome add_sheet(const Model &before, const json::Value &args) {
                        .smooth = false,
                        .refs = false,
                        .free = false,
+                       .taken = {},
                        .unknown = {}};
         if (view_of(sheet, view.kind))
             return Refusal{"`args.views` has the view " + view.kind + " twice"};
@@ -70,6 +71,19 @@ Outcome add_sheet(const Model &before, const json::Value &args) {
     return result;
 }
 
+/** Moves the views that are in line with one that moved along with it, and those in line with them. */
+void carry(Sheet &sheet, const std::string &kind, double dx, double dy) {
+    for (auto &other : sheet.views) {
+        const auto parent = parent_of(sheet, other.kind);
+        if (other.free || !parent || parent->kind != kind)
+            continue;
+        const double x = parent->shares_x ? dx : 0, y = parent->shares_x ? 0 : dy;
+        other.x += x;
+        other.y += y;
+        carry(sheet, other.kind, x, y);
+    }
+}
+
 /**
  * Moves a view of a sheet (R-DRW-002 C6). A projected view stays in line with its parent unless it is moved freely; the views in
  * line with one that moves go with it.
@@ -80,22 +94,14 @@ Outcome move_view(const Model &before, const json::Value &args) {
         auto *view = view_in(sheet, kind);
         if (!view)
             return Refusal{"`args.view` names no view of this sheet: " + kind};
-        const double dx = *number_in(args, "x") - view->x, dy = *number_in(args, "y") - view->y;
+        const kernel::Point2 was{view->x, view->y};
         if (const auto free = flag_in(args, "free"))
             view->free = *free;
         const auto parent = parent_of(sheet, kind);
         const auto *in_line_with = parent && !view->free ? view_of(sheet, parent->kind) : nullptr;
         view->x = in_line_with && parent->shares_x ? in_line_with->x : *number_in(args, "x");
         view->y = in_line_with && !parent->shares_x ? in_line_with->y : *number_in(args, "y");
-        for (auto &other : sheet.views) {
-            const auto other_parent = parent_of(sheet, other.kind);
-            if (other.free || !other_parent || other_parent->kind != kind)
-                continue;
-            if (other_parent->shares_x)
-                other.x += dx;
-            else
-                other.y += dy;
-        }
+        carry(sheet, kind, view->x - was.x, view->y - was.y);
         return std::nullopt;
     });
 }
@@ -148,8 +154,8 @@ std::vector<Command> commands() {
                              {"set_view", &set_view},
                              {"set_title_cell", &set_title_cell},
                              {"delete_sheet", &delete_sheet}};
-    for (const auto &command : dimension_commands())
-        all.push_back(command);
+    for (const auto &more : {dimension_commands(), section_commands()})
+        all.insert(all.end(), more.begin(), more.end());
     return all;
 }
 

@@ -8,6 +8,7 @@
 
 #include "core/kernel/kernel.h"
 
+#include <optional>
 #include <vector>
 
 namespace kernel {
@@ -21,6 +22,9 @@ struct Loop {
 
 /** The loops where a plane cuts a shape, those of each piece outer first; none when it misses the shape. */
 Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane);
+
+/** What a plane leaves of a shape on the side away from its normal (R-DRW-006 C1); nothing when the shape lies wholly on the other side. */
+Result<std::optional<Shape>> behind(const Shape &shape, const Plane &plane);
 
 /**
  * The plane where flat faces of two shapes lie against each other, its normal from `a` towards `b` (R-FEAT-034 C1); of

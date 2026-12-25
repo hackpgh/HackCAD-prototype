@@ -1,6 +1,7 @@
 #include "core/drawing/import.h"
 
 #include "core/drawing/dimension_room.h"
+#include "core/drawing/sections.h"
 #include "core/drawing/sizes.h"
 
 #include <algorithm>
@@ -27,6 +28,7 @@ constexpr const char *NO_ROOM = "No room beside this view · Move the views apar
 /** A flat view that dimensions can go into. */
 struct Flat {
     std::string kind;
+    bool taken = false; ///< A section or a detail.
     kernel::Look look;
     OnPaper paper;
     std::shared_ptr<const ViewLines> lines;
@@ -96,20 +98,16 @@ std::optional<Page> page_of(const Evaluated &evaluated, const Sheet &sheet, cons
     for (const auto &view : sheet.views) {
         if (stop && stop())
             return std::nullopt;
-        const auto look = look_of(view.kind);
-        const auto gathered = gather(evaluated.model, evaluated.results, sheet.parts, view.refs);
-        if (!look || gathered.shapes.empty())
+        const auto place = place_in(evaluated, sheet, view.kind);
+        const auto lines = place ? lines_of(*place, view) : kernel::Result<std::shared_ptr<const ViewLines>>(std::shared_ptr<const ViewLines>());
+        if (!place || !lines)
             continue;
-        const auto lines = lines_of(gathered.shapes, {.bodies = gathered.keys, .kind = view.kind, .hidden = view.hidden, .smooth = view.smooth});
-        if (!lines)
-            continue;
-        const auto on_paper = drawing::paper_of(sheet, view, *look, gathered);
-        const auto box = seen_box(*look, gathered.low, gathered.high);
-        const auto low = on_paper.at(box.first), high = on_paper.at(box.second);
+        const auto &on_paper = place->paper;
+        const auto low = on_paper.at(place->box.first), high = on_paper.at(place->box.second);
         const auto edges = visible_edges(**lines, on_paper);
         page.room.edges.insert(page.room.edges.end(), edges.begin(), edges.end());
-        if (view.kind != "iso")
-            page.views.push_back({.kind = view.kind, .look = *look, .paper = on_paper, .lines = *lines, .place = page.room.views.size()});
+        if (place->outlook.flat())
+            page.views.push_back({.kind = view.kind, .taken = view.taken.has_value(), .look = place->outlook.look, .paper = on_paper, .lines = *lines, .place = page.room.views.size()});
         page.room.views.push_back({.x = low.x, .y = low.y, .width = high.x - low.x, .height = high.y - low.y});
     }
     for (const auto &dimension : sheet.dimensions) {
@@ -130,8 +128,14 @@ std::vector<Sight> sights_of(const ModelSize &size, const Page &page) {
     for (std::size_t i = 0; i < page.views.size(); ++i)
         if (auto measured = seen_in(size, page.views[i].look)) {
             const auto on = seen_on(*measured, *page.views[i].lines);
+            if (page.views[i].taken && on == On::nothing)
+                continue; // cut away, or outside the circle of a detail
             sights.push_back({.view = i, .measured = turned(std::move(*measured), 0), .on = on});
         }
+    // A round size goes into a section only when no other view shows it, so that equal ones stay together (C4).
+    const auto taken = [&](const Sight &sight) { return page.views[sight.view].taken; };
+    if (size.plain.form != Form::straight && !std::all_of(sights.begin(), sights.end(), taken))
+        std::erase_if(sights, taken);
     return sights;
 }
 
@@ -149,7 +153,10 @@ bool on_sheet(const Sheet &sheet, const Page &page, const ModelSize &size, const
 /** The order in which the views of a group are tried (C2). */
 void rank(std::vector<Sight> &sights, const Page &page) {
     std::stable_sort(sights.begin(), sights.end(), [&](const Sight &a, const Sight &b) {
-        return a.on != b.on ? a.on > b.on : page.views[a.view].holding < page.views[b.view].holding;
+        const auto &one = page.views[a.view], &other = page.views[b.view];
+        if (a.on != b.on || one.taken != other.taken)
+            return a.on != b.on ? a.on > b.on : other.taken; // a section takes only what the other views do not show as well
+        return one.holding < other.holding;
     });
 }
 

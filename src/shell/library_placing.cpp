@@ -60,25 +60,6 @@ render::Vec3 seatOf(const QString &file) {
     return seat;
 }
 
-/** Which way a face looks where a point of it is, when the face is flat. */
-std::optional<render::Vec3> normalOf(const render::Scene &scene, const render::Item &item) {
-    const auto found = scene.bodies().find(item.body);
-    if (found == scene.bodies().end() || item.number == 0 || item.number >= found->second->faces.size())
-        return {};
-    const auto &body = *found->second;
-    const auto range = body.faces[item.number];
-    std::optional<render::Vec3> first;
-    for (std::uint32_t i = range.first; i < range.first + range.count; ++i) {
-        const auto &n = body.vertices[body.triangles[i]].normal;
-        const auto normal = render::normalized({n[0], n[1], n[2]});
-        if (!first)
-            first = normal;
-        else if (render::dot(*first, normal) < 1 - 1e-5)
-            return {};
-    }
-    return first;
-}
-
 } // namespace
 
 LibraryPlacing::LibraryPlacing(const ModeHost &host)
@@ -165,7 +146,7 @@ void LibraryPlacing::moveTo(const QPointF &at) {
     m_body.clear();
     m_face.clear();
     if (const auto hit = faceAt(m_viewport, at)) {
-        const auto up = normalOf(m_viewport.scene(), hit->item);
+        const auto up = flatNormal(m_viewport.scene(), hit->item);
         if (const auto name = up ? faceName(hit->item) : QString(); !name.isEmpty()) {
             m_body = QString::fromStdString(hit->item.body);
             m_face = name;

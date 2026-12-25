@@ -5,6 +5,7 @@
 #pragma once
 
 #include "apart_reader.h"
+#include "sheet_edges.h"
 #include "sheet_paper.h"
 
 #include <QJsonArray>
@@ -45,7 +46,7 @@ public:
     /** Whether hint() is about something that went wrong. */
     bool hasProblem() const { return !m_problem.isEmpty(); }
     /** Whether the edges can be picked, and nothing is being measured. */
-    bool isReady() const { return m_hasEdges && !m_edges.isRunning() && !m_measuring.isRunning(); }
+    bool isReady() const { return m_edges.areKnown() && !m_edges.isRunning() && !m_measuring.isRunning(); }
 
     void hover(const QPointF &paper) override;
     void leave() override;
@@ -57,37 +58,23 @@ signals:
     void changed();
 
 private:
-    /** An edge or a corner that can be picked. */
-    struct Item {
-        QString view, form;
-        QList<double> numbers; ///< In mm on paper.
-        QJsonObject of;        ///< How the core takes it.
-    };
-
     void turnOn();
-    void readEdges();
-    void takeEdges(const QJsonObject &answer);
+    void takeEdges();
     void measure();
     void takeMeasured(const QJsonObject &answer);
     void place(const QPointF &paper);
-    void pickOther(const Item &item);
+    void pickOther(const SheetEdge &item);
     void follow();
     void say(const QString &problem);
     void drop();
-    std::optional<Item> itemAt(const QPointF &paper) const;
-    double distance(const Item &item, const QPointF &paper) const;
-    void paintItem(QPainter &painter, const SheetPaper &paper, const Item &item, double width) const;
 
     Project &m_project;
     DrawingPage &m_page;
     bool m_on = false;
-    bool m_hasEdges = false; ///< m_items are those of the open sheet; they may be read again.
-    QString m_sheet;         ///< The sheet they are of.
-    QList<Item> m_items;
-    QList<Item> m_picks;     ///< One or two, in one view.
+    QList<SheetEdge> m_picks; ///< One or two, in one view.
     QJsonObject m_measured;  ///< What they measure: `dimension_of`; empty until it is known.
     QJsonObject m_drawn;     ///< The dimension at the pointer: `dimension_at`.
-    std::optional<Item> m_lit;            ///< Under the pointer.
+    std::optional<SheetEdge> m_lit;       ///< Under the pointer.
     std::optional<QPointF> m_pointer;
     std::optional<QPointF> m_early;       ///< A click before the edges were read.
     std::optional<QPointF> m_label;       ///< Where the label goes as soon as it is known what is measured.
@@ -96,5 +83,6 @@ private:
     QJsonArray m_newOf;      ///< Its picks, of which those in m_wanted are still to come.
     QList<int> m_wanted;
     QString m_problem;
-    ApartReader m_edges, m_measuring; ///< Last, so that their threads end before the rest goes.
+    SheetEdges m_edges;
+    ApartReader m_measuring; ///< These last, so that their threads end before the rest goes.
 };

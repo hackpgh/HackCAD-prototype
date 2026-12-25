@@ -24,28 +24,6 @@ namespace {
 using commands::make;
 using namespace drawings;
 
-/** A rule of a sketch with a size. */
-std::string size_rule(const std::string &id, const std::string &type, const std::string &refs, double value, bool driving = true) {
-    return R"({"id":")" + id + R"(","type":")" + type + R"(","refs":[)" + refs + R"(],"value":)" + std::to_string(value) +
-           (driving ? "}" : R"(,"driving":false})");
-}
-
-std::string ref(const std::string &entity) { return R"({"entity":")" + entity + "\"}"; }
-std::string ref(const std::string &entity, const std::string &at) { return R"({"entity":")" + entity + R"(","at":")" + at + "\"}"; }
-
-std::string circle(const std::string &id, double x, double y, double radius, bool construction = false) {
-    return R"({"id":")" + id + R"(","kind":"circle","center":)" + at(x, y) + R"(,"radius":)" + std::to_string(radius) +
-           (construction ? R"(,"construction":true})" : "}");
-}
-
-std::string add_sheet_of(const std::string &size, double scale, const std::string &views) {
-    return make("add_sheet", R"({"parts":["part-1"],"size":")" + size + R"(","projection":"third","layout":"plain","scale":)" +
-                                 std::to_string(scale) + R"(,"views":[)" + views + "]}");
-}
-std::string view_at(const std::string &kind, double x, double y) {
-    return R"({"kind":")" + kind + R"(","x":)" + std::to_string(x) + R"(,"y":)" + std::to_string(y) + "}";
-}
-
 /** The sources of a list of dimensions, each as `sketch-1/size-1`, as often as it is there. */
 std::multiset<std::string> sources_of(const json::Array &dimensions) {
     std::multiset<std::string> all;
@@ -91,59 +69,17 @@ void expect_clear(const core::Model &model) {
     }
 }
 
-/** The router table top of scenario S3 after its step 12: a plate of 20 x 14 x 3/4 in with two slots, an opening, a recess below
- * and four countersunk #10 holes. */
-Import router_table() {
+/** The router table top of scenario S3. */
+Import s3() {
     Import work;
-    work.good(make("set_type", R"({"type":"woodworking","basedOn":"woodworking","toolSets":[]})"));
-    work.good(make("set_units", R"({"units":"in_fractions"})"));
-    work.good(commands::part("Top"));
-    const auto x = [](double inches) { return (inches - 10) * INCH; };
-    const auto y = [](double inches) { return (inches - 7) * INCH; };
-    work.good(outline({{x(0), y(0)}, {x(20), y(0)}, {x(20), y(14)}, {x(0), y(14)}},
-                      size_rule("width", "length", ref("line-1"), 20 * INCH) + "," + size_rule("depth", "length", ref("line-2"), 14 * INCH)));
-    work.good(make("add_extrude", R"({"part":"part-1","sketch":"sketch-1","regions":["line-1+line-2+line-3+line-4"],"distance":"3/4 in"})"));
-    const auto cut = [&](const std::string &plane, double offset, const std::string &entities, const std::string &rules, const std::string &number,
-                         const std::string &regions, const std::string &distance, bool reverse) {
-        work.good(make("add_sketch", R"({"part":"part-1","attachment":{"plane":")" + plane + R"(","offset":)" + std::to_string(offset) +
-                                         R"(},"entities":[)" + entities + R"(],"constraints":[)" + rules + "]}"));
-        work.good(make("add_extrude", R"({"part":"part-1","sketch":"sketch-)" + number + R"(","regions":[)" + regions + R"(],"distance":")" +
-                                          distance + R"(","operation":"cut","body":"extrude-1")" + (reverse ? R"(,"reverse":true})" : "}")));
-    };
-    // The slots run from front to back, their near sides 2 1/2 in from the left and right edges.
-    std::string lines;
-    int n = 0;
-    for (const double left : {2.5, 16.75}) {
-        const std::vector<std::pair<double, double>> c{{x(left), y(0)}, {x(left + 0.75), y(0)}, {x(left + 0.75), y(14)}, {x(left), y(14)}};
-        for (std::size_t i = 0; i < 4; ++i) {
-            const std::string comma = n ? "," : "";
-            lines += comma + R"({"id":"line-)" + std::to_string(++n) + R"(","kind":"line","start":)" + at(c[i].first, c[i].second) +
-                     R"(,"end":)" + at(c[(i + 1) % 4].first, c[(i + 1) % 4].second) + "}";
-        }
-    }
-    lines += R"(,{"id":"point-1","kind":"point","position":)" + at(x(0), y(0)) + R"(},{"id":"point-2","kind":"point","position":)" + at(x(20), y(0)) + "}";
-    cut("top", 0.75 * INCH, lines,
-        size_rule("slot", "length", ref("line-1"), 0.75 * INCH) + "," + size_rule("slot2", "length", ref("line-5"), 0.75 * INCH) + "," +
-            size_rule("left", "horizontal_distance", ref("point-1") + "," + ref("line-1", "start"), 2.5 * INCH) + "," +
-            size_rule("right", "horizontal_distance", ref("line-5", "end") + "," + ref("point-2"), 2.5 * INCH),
-        "2", R"("line-1+line-2+line-3+line-4","line-5+line-6+line-7+line-8")", "3/8 in", true);
-    cut("top", 0.75 * INCH, circle("circle-1", 0, 0, 0.75 * INCH), size_rule("opening", "diameter", ref("circle-1"), 1.5 * INCH), "3",
-        R"("circle-1")", "3/4 in", true);
-    cut("top", 0, circle("circle-1", 0, 0, 3.5 * INCH), size_rule("recess", "diameter", ref("circle-1"), 7 * INCH), "4", R"("circle-1")", "3/8 in", false);
-    // The face of the holes has its own axes, from the corner of the block: ask for places from the middle of the opening.
-    std::string positions;
-    for (int i = 0; i < 4; ++i) {
-        const double turn = (45 + 90 * i) * std::numbers::pi / 180, reach = 2.75 * INCH;
-        positions += std::string(i ? "," : "") + R"({"x":)" + std::to_string(reach * std::cos(turn)) + R"(,"y":)" + std::to_string(reach * std::sin(turn)) + "}";
-    }
-    work.good(make("add_hole", R"({"part":"part-1","kind":"countersink","size":"#10","through":true,"face":)"
-                               R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"positions":[)" + positions + "]}"));
+    for (const auto &command : router_table())
+        work.good(command);
     return work;
 }
 
-// R-DRW-005 TC-1 without its section, which comes with #69: what only a section shows is listed.
-TEST(dimension_import, the_router_table_gets_each_size_once) {
-    auto work = router_table();
+// Without a section the depths that no view shows are listed.
+TEST(dimension_import, the_router_table_without_a_section) {
+    auto work = s3();
     work.good(add_sheet_of("Tabloid", 0.25, view_at("top", 105, 190) + "," + view_at("bottom", 105, 70) + "," + view_at("iso", 330, 200)));
     const auto plan = work.import();
     const auto placed = sources_of(work.dimensions()), rest = listed(plan);
@@ -164,9 +100,22 @@ TEST(dimension_import, the_router_table_gets_each_size_once) {
     expect_clear(work.model());
 }
 
+// R-DRW-005 TC-1: with a section through the opening every size of the part is on the sheet once.
+TEST(dimension_import, the_router_table_gets_each_size_once) {
+    auto work = s3();
+    work.good(add_sheet_of("Tabloid", 0.25, view_at("top", 105, 190) + "," + view_at("bottom", 105, 70) + "," + view_at("iso", 330, 200)));
+    work.good(commands::make("add_section", R"({"sheet":"sheet-1","view":"top","from":{"x":30,"y":190},"to":{"x":180,"y":190},"at":{"x":105,"y":125}})"));
+    const auto plan = work.import();
+    const auto placed = sources_of(work.dimensions());
+    for (const auto *one : {"sketch-1/width", "sketch-1/depth", "sketch-2/slot", "sketch-2/slot2", "sketch-2/left", "sketch-2/right", "sketch-3/opening",
+                            "sketch-4/recess", "hole-1/hole", "extrude-1/distance", "extrude-2/distance", "extrude-4/distance"})
+        EXPECT_EQ(placed.count(one), 1U) << one << " in " << json::write(plan);
+    expect_clear(work.model());
+}
+
 // C1: the same with a view from the front, which shows the depths.
 TEST(dimension_import, a_view_from_the_side_takes_the_depths) {
-    auto work = router_table();
+    auto work = s3();
     work.good(add_sheet_of("Tabloid", 0.25, view_at("top", 120, 180) + "," + view_at("front", 120, 60)));
     const auto plan = work.import();
     const auto placed = sources_of(work.dimensions());

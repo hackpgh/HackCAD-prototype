@@ -35,6 +35,9 @@ double distanceToLine(const QPointF &from, const QPointF &to, const QPointF &poi
  */
 void drawDimension(QPainter &painter, const QJsonObject &drawn, const PaperToScreen &at, double perMm, const QColor &colour, bool marked = false);
 
+/** Draws the head of an arrow, 3 mm long, with the brush of the painter. @param way its direction, of length 1 */
+void drawArrowHead(QPainter &painter, const QPointF &tip, const QPointF &way, const PaperToScreen &at);
+
 /** Sets the font of a text on a sheet that is this high, in mm. */
 void setPaperFont(QPainter &painter, double height, double perMm);
 

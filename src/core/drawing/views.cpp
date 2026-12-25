@@ -5,9 +5,14 @@
  */
 #include "core/drawing/views.h"
 
+#include "core/drawing/change_sheet.h"
 #include "core/drawing/dimension_views.h"
+#include "core/drawing/dimensions.h"
+#include "core/drawing/hidden_depth.h"
 #include "core/drawing/layout.h"
 #include "core/drawing/lines.h"
+#include "core/drawing/section_views.h"
+#include "core/drawing/sections.h"
 #include "core/drawing/shown.h"
 #include "core/drawing/title_block.h"
 #include "core/eval/evaluator.h"
@@ -119,8 +124,8 @@ json::Value plan_json(const SheetWish &wish, const std::string &layout, const Sh
                          {"next", text(plan.next)}}};
 }
 
-/** The centre marks and centre lines of a view (R-DRW-002 C4). */
-json::Array centres_json(const ViewLines &lines, const OnPaper &paper) {
+/** The centre marks and centre lines of a view (R-DRW-002 C4), the lines this far past what they go through, in mm on paper. */
+json::Array centres_json(const ViewLines &lines, const OnPaper &paper, double past) {
     json::Array centres;
     for (const auto &axis : lines.axes) {
         if (axis.end_on) {
@@ -133,7 +138,7 @@ json::Array centres_json(const ViewLines &lines, const OnPaper &paper) {
         const double length = std::hypot(to.x - from.x, to.y - from.y);
         if (length <= 0)
             continue;
-        const double dx = (to.x - from.x) / length * CENTRE_PAST, dy = (to.y - from.y) / length * CENTRE_PAST;
+        const double dx = (to.x - from.x) / length * past, dy = (to.y - from.y) / length * past;
         centres.push_back({json::Object{
             {"form", text("line")}, {"numbers", {numbers_json({from.x - dx, from.y - dy, to.x + dx, to.y + dy})}}}});
     }
@@ -141,7 +146,7 @@ json::Array centres_json(const ViewLines &lines, const OnPaper &paper) {
 }
 
 /** A view of a sheet with its lines on paper. */
-json::Value view_json(const Model &model, const eval::Results &results, const Sheet &sheet, const SheetView &view) {
+json::Value view_json(const Evaluated &bodies, const Sheet &sheet, const SheetView &view) {
     const double scale = view.scale > 0 ? view.scale : sheet.scale;
     json::Object result{{"kind", text(view.kind)},     {"x", number(view.x)},          {"y", number(view.y)},
                         {"scale", number(scale)},      {"hidden", {view.hidden}},      {"smooth", {view.smooth}},
@@ -151,8 +156,12 @@ json::Value view_json(const Model &model, const eval::Results &results, const Sh
         result["parent"] = json::Value{json::Object{{"kind", text(parent->kind)}, {"sharesX", {parent->shares_x}}}};
     if (view.scale > 0 && std::abs(view.scale - sheet.scale) > 1e-12)
         result["scaleText"] = text(scale_text(view.scale)); // beside a view whose scale differs (R-DRW-001 C5)
-    const auto gathered = gather(model, results, sheet.parts, view.refs);
-    const auto look = look_of(view.kind);
+    if (view.taken) {
+        result["title"] = text(title_of(sheet, view));
+        result["of"] = text(view.taken->of);
+    }
+    const auto place = place_in(bodies, sheet, view.kind);
+    const auto gathered = place ? place->gathered : gather(bodies.model, bodies.results, sheet.parts, view.refs);
     if (gathered.deleted || (gathered.shapes.empty() && gathered.failed.empty())) {
         result["state"] = text("deleted");
         result["message"] = text(DELETED);
@@ -162,15 +171,14 @@ json::Value view_json(const Model &model, const eval::Results &results, const Sh
         result["state"] = text("failed");
         result["message"] = text("The part could not be rebuilt at " + gathered.failed + " · Showing its last lines");
     }
-    if (gathered.shapes.empty() || !look)
+    if (!place)
         return {std::move(result)};
-    const auto box = seen_box(*look, gathered.low, gathered.high);
-    const OnPaper paper = paper_of(sheet, view, *look, gathered);
-    const auto low = paper.at(box.first.x, box.first.y), high = paper.at(box.second.x, box.second.y);
+    const auto &paper = place->paper;
+    const auto low = paper.at(place->box.first), high = paper.at(place->box.second);
     result["box"] = rect_json({.x = low.x, .y = low.y, .width = high.x - low.x, .height = high.y - low.y});
     if (!gathered.failed.empty())
         return {std::move(result)}; // the window keeps the lines it had (R-DRW-003 C6)
-    const auto lines = lines_of(gathered.shapes, {.bodies = gathered.keys, .kind = view.kind, .hidden = view.hidden, .smooth = view.smooth});
+    const auto lines = lines_of(*place, view);
     if (!lines) {
         result["state"] = text("failed");
         result["message"] = text("The lines of this view could not be computed: " + lines.failure().reason);
@@ -182,7 +190,11 @@ json::Value view_json(const Model &model, const eval::Results &results, const Sh
                                       {"form", text(form_name(mark.shape.form))},
                                       {"numbers", {numbers_json(numbers_on_paper(mark.shape, paper))}}}});
     result["lines"] = json::Value{std::move(marks)};
-    result["centres"] = json::Value{centres_json(**lines, paper)};
+    result["centres"] = json::Value{centres_json(**lines, paper, view.taken && view.taken->radius > 0 ? 0 : CENTRE_PAST)};
+    if (auto cuts = cuts_json(*place, **lines); !cuts.empty())
+        result["cuts"] = json::Value{std::move(cuts)};
+    if (auto cuttings = cuttings_json(bodies, sheet, view.kind, *place); !cuttings.empty())
+        result["cuttings"] = json::Value{std::move(cuttings)};
     return {std::move(result)};
 }
 
@@ -191,7 +203,9 @@ json::Value styles_json() {
     return {json::Object{
         {"visible", {json::Object{{"width", number(0.5)}}}},
         {"hidden", {json::Object{{"width", number(0.25)}, {"dash", number(3)}, {"gap", number(1.5)}}}},
-        {"centre", {json::Object{{"width", number(0.25)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}}}};
+        {"centre", {json::Object{{"width", number(0.25)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}},
+        {"hatch", {json::Object{{"width", number(0.18)}}}},
+        {"cutting", {json::Object{{"width", number(0.5)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}}}};
 }
 
 json::Value title_json(const Model &model, const Sheet &sheet, const kernel::Point2 &paper) {
@@ -293,23 +307,23 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
     const auto *sheet = id ? sheet_named(model, *id) : nullptr;
     if (!sheet)
         return {json::Object{{"message", text("There is no such sheet")}}};
-    const auto results = evaluated(model, stop);
-    if (!results)
+    const auto bodies = Evaluated::of(model, stop);
+    if (!bodies)
         return {json::Object{{"stopped", {true}}}};
     const auto paper = paper_of(sheet->size, sheet->portrait).value_or(kernel::Point2{});
     json::Array views;
-    auto dimensions = dimensions_json(model, *sheet, args, stop);
+    auto dimensions = dimensions_json(*bodies, *sheet, args, stop);
     if (!dimensions)
         return {json::Object{{"stopped", {true}}}};
     for (const auto &view : sheet->views) {
         if (stop && stop())
             return {json::Object{{"stopped", {true}}}};
-        views.push_back(view_json(model, *results, *sheet, view));
+        views.push_back(view_json(*bodies, *sheet, view));
     }
     json::Array scales; // those a view may take (R-DRW-002 C3)
     for (const double scale : scales_for(model.units))
         scales.push_back({json::Object{{"scale", number(scale)}, {"text", text(scale_text(scale))}}});
-    return {json::Object{{"id", text(sheet->id)},
+    json::Object result{{"id", text(sheet->id)},
                          {"name", text(sheet->name)},
                          {"size", text(sheet->size)},
                          {"portrait", {sheet->portrait}},
@@ -323,7 +337,16 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
                          {"views", {std::move(views)}},
                          {"dimensions", {std::move(*dimensions)}},
                          {"scales", {std::move(scales)}},
-                         {"styles", styles_json()}}};
+                         {"nextLetter", text(next_letter(*sheet))},
+                         {"styles", styles_json()}};
+    if (!sheet->depth_hint_off && !flag_in(args, "exported").value_or(false)) // R-DRW-007
+        if (const auto depth = hidden_depth(*bodies, *sheet, stop)) {
+            json::Object line{{"view", text(depth->view)}, {"from", point_json(depth->from)}, {"to", point_json(depth->to)}};
+            if (depth->on)
+                line.emplace("fromOn", to_json(*depth->on));
+            result.emplace("hiddenDepth", json::Value{std::move(line)});
+        }
+    return {std::move(result)};
 }
 
 std::vector<NamedView> views() {

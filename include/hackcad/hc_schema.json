@@ -127,6 +127,9 @@
         { "$ref": "#/$defs/command:repair_dimension" },
         { "$ref": "#/$defs/command:remove_dimension" },
         { "$ref": "#/$defs/command:remove_view" },
+        { "$ref": "#/$defs/command:add_section" },
+        { "$ref": "#/$defs/command:add_detail" },
+        { "$ref": "#/$defs/command:hide_depth_hint" },
         { "$ref": "#/$defs/command:add_layout" },
         { "$ref": "#/$defs/command:add_electronic_part" },
         { "$ref": "#/$defs/command:delete_electronic_part" },
@@ -2590,7 +2593,7 @@
           "additionalProperties": false,
           "properties": {
             "sheet": { "$ref": "#/$defs/id" },
-            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
             "x": { "$ref": "#/$defs/paper_mm" },
             "y": { "$ref": "#/$defs/paper_mm" },
             "free": { "type": "boolean" },
@@ -2609,7 +2612,7 @@
           "additionalProperties": false,
           "properties": {
             "sheet": { "$ref": "#/$defs/id" },
-            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
             "hidden": { "type": "boolean" },
             "smooth": { "type": "boolean" },
             "refs": { "type": "boolean" },
@@ -2646,7 +2649,7 @@
           "additionalProperties": false,
           "properties": {
             "sheet": { "$ref": "#/$defs/id" },
-            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
             "of": { "type": "array", "items": { "$ref": "#/$defs/dimension_anchor" } },
             "at": { "$ref": "#/$defs/paper_point" },
             "date": { "$ref": "#/$defs/sheet_date" }
@@ -2721,7 +2724,7 @@
       }
     },
     "command:remove_view": {
-      "description": "Removes a view from a sheet, with its dimensions. The last one stays.",
+      "description": "Removes a view from a sheet, with its dimensions and with the sections and details that were taken from it. The last one stays.",
       "properties": {
         "type": { "const": "remove_view" },
         "args": {
@@ -2730,9 +2733,63 @@
           "additionalProperties": false,
           "properties": {
             "sheet": { "$ref": "#/$defs/id" },
-            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
             "date": { "$ref": "#/$defs/sheet_date" }
           }
+        }
+      }
+    },
+    "command:add_section": {
+      "description": "Adds a section to a sheet (R-DRW-006): the part cut along the line through `from` and `to` on a flat view, by a plane square to that view, with the next free letter (C3). `at` is where the section goes, in line with the view; the side of the line it is on says which way the section looks. An end that is on a corner or a round edge names it in `fromOn` or `toOn` and stays on it (C5). Refused when the line does not cross the part (C6).",
+      "properties": {
+        "type": { "const": "add_section" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "view", "from", "to", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
+            "from": { "$ref": "#/$defs/paper_point" },
+            "to": { "$ref": "#/$defs/paper_point" },
+            "at": { "$ref": "#/$defs/paper_point" },
+            "fromOn": { "$ref": "#/$defs/dimension_anchor" },
+            "toOn": { "$ref": "#/$defs/dimension_anchor" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:add_detail": {
+      "description": "Adds a detail to a sheet (R-DRW-006 C4): what is inside a circle on a flat view, with its middle at `at`, at `scale` or else twice the scale of that view. `radius` is in mm on paper. A middle that is on a corner or a round edge names it in `on` and stays on it.",
+      "properties": {
+        "type": { "const": "add_detail" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "view", "centre", "radius", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
+            "centre": { "$ref": "#/$defs/paper_point" },
+            "radius": { "$ref": "#/$defs/paper_mm" },
+            "at": { "$ref": "#/$defs/paper_point" },
+            "on": { "$ref": "#/$defs/dimension_anchor" },
+            "scale": { "$ref": "#/$defs/sheet_scale" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:hide_depth_hint": {
+      "description": "Hides on a sheet the suggestion to add a section for depths that no view shows, for good (R-DRW-007 C3).",
+      "properties": {
+        "type": { "const": "hide_depth_hint" },
+        "args": {
+          "type": "object",
+          "required": ["sheet"],
+          "additionalProperties": false,
+          "properties": { "sheet": { "$ref": "#/$defs/id" }, "date": { "$ref": "#/$defs/sheet_date" } }
         }
       }
     },
@@ -2931,6 +2988,7 @@
     "sheet_layout": { "description": "How the template of the project type draws: `woodworking` draws a flat part from top and bottom (R-DRW-001 C3).", "enum": ["plain", "shop", "woodworking", "casting"] },
     "sheet_scale": { "description": "How many mm on paper one mm of the part takes, such as 0.25 for 1:4.", "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
     "sheet_view_kind": { "enum": ["front", "top", "right", "bottom", "iso"] },
+    "sheet_view_name": { "description": "A view of a sheet: a `sheet_view_kind`, or `section-A` and `detail-B` for a section and a detail with their letters (R-DRW-006 C3).", "type": "string", "minLength": 1 },
     "sheet_date": { "description": "The date the sheet was changed, as the title block shows it, such as 2026-12-22.", "type": "string" },
     "paper_mm": { "description": "mm on paper from the lower left corner, x to the right and y up.", "type": "number", "minimum": -10000, "maximum": 10000 },
     "paper_point": {
@@ -3004,7 +3062,7 @@
       "required": ["view", "sources", "label", "last"],
       "additionalProperties": false,
       "properties": {
-        "view": { "$ref": "#/$defs/sheet_view_kind" },
+        "view": { "$ref": "#/$defs/sheet_view_name" },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/dimension_source" } },
         "turn": { "description": "Between two points: 0 along them, 1 level, 2 upright. Of an angle: which of its edges are taken the other way round.", "enum": [0, 1, 2, 3] },
         "label": { "$ref": "#/$defs/label_place" },
@@ -3065,10 +3123,25 @@
               "hidden": { "type": "boolean" },
               "smooth": { "type": "boolean" },
               "refs": { "type": "boolean" },
-              "free": { "type": "boolean" }
+              "free": { "type": "boolean" },
+              "taken": {
+                "description": "Of a section the line `from`, `to` and of a detail the circle `from`, `radius` in the view `of`, in mm of the model as that view sees it. `back`: the section looks to the right of its line instead of to the left. `fromOn` and `toOn` are what the ends stay on (R-DRW-006 C5).",
+                "type": "object",
+                "required": ["of", "from"],
+                "properties": {
+                  "of": { "type": "string" },
+                  "from": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                  "to": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                  "radius": { "type": "number", "exclusiveMinimum": 0 },
+                  "back": { "type": "boolean" },
+                  "fromOn": { "$ref": "#/$defs/dimension_anchor" },
+                  "toOn": { "$ref": "#/$defs/dimension_anchor" }
+                }
+              }
             }
           }
         },
+        "depthHintOff": { "description": "Whether the suggestion to add a section was dismissed (R-DRW-007 C3).", "type": "boolean" },
         "dimensions": { "type": "array", "items": { "$ref": "#/$defs/sheet_dimension" } },
         "cells": { "type": "object", "additionalProperties": { "type": "string" } },
         "drawnBy": { "type": "string" },
@@ -4753,7 +4826,7 @@
       "properties": {
         "stopped": { "type": "boolean" },
         "message": { "type": "string" },
-        "views": { "type": "array", "items": { "type": "object", "required": ["view", "items"], "additionalProperties": false, "properties": { "view": { "$ref": "#/$defs/sheet_view_kind" }, "items": { "type": "array", "items": { "type": "object", "required": ["form", "numbers", "of"], "additionalProperties": false, "properties": { "form": { "enum": ["line", "circle", "arc", "point"] }, "numbers": { "$ref": "#/$defs/coordinates" }, "of": { "$ref": "#/$defs/dimension_anchor" } } } } } } }
+        "views": { "type": "array", "items": { "type": "object", "required": ["view", "items"], "additionalProperties": false, "properties": { "view": { "$ref": "#/$defs/sheet_view_name" }, "items": { "type": "array", "items": { "type": "object", "required": ["form", "numbers", "of"], "additionalProperties": false, "properties": { "form": { "enum": ["line", "circle", "arc", "point"] }, "numbers": { "$ref": "#/$defs/coordinates" }, "of": { "$ref": "#/$defs/dimension_anchor" } } } } } } }
       }
     },
     "query:dimension_of": {
@@ -4763,7 +4836,7 @@
       "additionalProperties": false,
       "properties": {
         "sheet": { "$ref": "#/$defs/id" },
-        "view": { "$ref": "#/$defs/sheet_view_kind" },
+        "view": { "$ref": "#/$defs/sheet_view_name" },
         "of": { "type": "array", "items": { "$ref": "#/$defs/dimension_anchor" } }
       }
     },
@@ -4918,16 +4991,36 @@
                 "type": "object",
                 "required": ["kind", "sharesX"],
                 "additionalProperties": false,
-                "properties": { "kind": { "$ref": "#/$defs/sheet_view_kind" }, "sharesX": { "type": "boolean" } }
+                "properties": { "kind": { "$ref": "#/$defs/sheet_view_name" }, "sharesX": { "type": "boolean" } }
               },
               "state": { "enum": ["ok", "failed", "deleted"] },
               "message": { "type": "string" },
               "box": { "$ref": "#/$defs/paper_rect" },
+              "title": { "description": "The label of a section, such as `A-A`, or of a detail, such as `Detail B, 1:2` (R-DRW-006 C3, C4).", "type": "string" },
+              "of": { "description": "The view that a section or a detail was taken from.", "type": "string" },
               "lines": { "type": "array", "items": { "$ref": "#/$defs/sheet_line" } },
-              "centres": { "type": "array", "items": { "$ref": "#/$defs/sheet_line" } }
+              "centres": { "type": "array", "items": { "$ref": "#/$defs/sheet_line" } },
+              "cuts": {
+                "description": "The hatching of the cut faces by body, 3 mm apart on paper (C2): lines (x1, y1, x2, y2) at `angle` in degrees.",
+                "type": "array",
+                "items": { "type": "object", "required": ["body", "angle", "strokes"], "additionalProperties": false, "properties": { "body": { "$ref": "#/$defs/id" }, "angle": { "type": "number" }, "strokes": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } } }
+              },
+              "cuttings": {
+                "description": "Where the sections and details taken from this view are (C3): the cutting line (x1, y1, x2, y2) with arrows that point the way the section looks, or the circle (x, y, radius), and where the letter goes.",
+                "type": "array",
+                "items": { "type": "object", "required": ["view", "letter", "form", "numbers", "arrows", "letters"], "additionalProperties": false, "properties": { "view": { "$ref": "#/$defs/sheet_view_name" }, "letter": { "type": "string" }, "form": { "enum": ["line", "circle"] }, "numbers": { "$ref": "#/$defs/coordinates" }, "arrows": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }, "letters": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } } }
+              }
             }
           }
         },
+        "hiddenDepth": {
+          "description": "The line of a section, for `add_section`, through the largest pocket or blind hole whose depth no view shows (R-DRW-007); none when every depth is shown, and after `hide_depth_hint`.",
+          "type": "object",
+          "required": ["view", "from", "to"],
+          "additionalProperties": false,
+          "properties": { "view": { "$ref": "#/$defs/sheet_view_name" }, "from": { "$ref": "#/$defs/paper_point" }, "to": { "$ref": "#/$defs/paper_point" }, "fromOn": { "$ref": "#/$defs/dimension_anchor" } }
+        },
+        "nextLetter": { "description": "The letter that the next section or detail of the sheet gets.", "type": "string" },
         "styles": { "type": "object" }
       }
     },

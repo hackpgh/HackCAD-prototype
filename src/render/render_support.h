@@ -18,7 +18,7 @@ namespace render {
 /** The View of the shaders. */
 struct ViewData {
     std::array<float, 16> matrix;
-    float size[4], right[4], up[4], back[4], eye[4], pixel[4];
+    float size[4], right[4], up[4], back[4], eye[4], pixel[4], cut[4];
 };
 
 /** The Paint of the shaders; a device wants each at a multiple of 256 bytes. */
@@ -28,11 +28,11 @@ struct alignas(256) PaintData {
 
 /** Which Paint is for what. */
 enum Paint : std::uint32_t {
-    FACE, HOVER_FACE, SELECTED_FACE, EDGE, HOVER_EDGE, SELECTED_EDGE, HOVER_DOT, SELECTED_DOT, PLANE, PLANE_EDGE, PAINTS
+    FACE, HOVER_FACE, SELECTED_FACE, EDGE, HOVER_EDGE, SELECTED_EDGE, HOVER_DOT, SELECTED_DOT, PLANE, PLANE_EDGE, CAP, PAINTS
 };
 
-/** The Paints of a body with a colour of its own (View::colours): as it is, hovered and selected; of its edges the same if it is see-through. */
-enum BodyPaint : std::uint32_t { OWN_FACE, OWN_HOVER_FACE, OWN_SELECTED_FACE, OWN_EDGE, OWN_HOVER_EDGE, OWN_SELECTED_EDGE, BODY_PAINTS };
+/** The Paints of a body with a colour of its own (View::colours): as it is, hovered and selected; of its edges the same if it is see-through; and of its cut face. */
+enum BodyPaint : std::uint32_t { OWN_FACE, OWN_HOVER_FACE, OWN_SELECTED_FACE, OWN_EDGE, OWN_HOVER_EDGE, OWN_SELECTED_EDGE, OWN_CAP, BODY_PAINTS };
 
 /** One rectangle over the model. */
 struct FlatData {

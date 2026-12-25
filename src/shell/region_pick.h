@@ -42,6 +42,8 @@ void addOutlines(render::Drawing &drawing, const SketchState::Region &region);
 std::optional<RegionHit> regionAt(const Viewport &viewport, const std::vector<SketchState> &sketches, const QPointF &at);
 /** The face of the model under a point of the view. */
 std::optional<render::Hit> faceAt(const Viewport &viewport, const QPointF &at);
+/** Which way a face of the model looks, away from its body, when it is flat; nothing for a curved one and one that is not there. */
+std::optional<render::Vec3> flatNormal(const render::Scene &scene, const render::Item &face);
 /** Whether a face of the model lies in front of a point of a sketch `along` mm from the eye, under a point of the view. */
 bool isHiddenAt(const Viewport &viewport, const QPointF &at, double along);
 /** The region under the pointer, when no face of the model lies in front of it. */

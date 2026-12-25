@@ -1,5 +1,7 @@
 #include "render_support.h"
 
+#include "cut.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -65,15 +67,24 @@ ViewData view_data(const Scene &scene, const View &view) {
     put(data.back, camera.back());
     put(data.eye, camera.perspective ? camera.eye() : Vec3{}, camera.perspective ? 1 : 0);
     put(data.pixel, {(camera.perspective ? 2 * HALF_VIEW : camera.height) / view.size.height, 0, 0});
+    const Slice *const slice = scene.slice();
+    if (slice)
+        put(data.cut, slice->cut.normal, slice->cut.distance);
+    else
+        put(data.cut, {}, 1); // in front of which nothing is
     return data;
 }
 
 std::vector<PaintData> paint_table(const View &view) {
     std::vector<PaintData> paint(LOOKS + BODY_PAINTS * view.colours.size() + view.face_colours.size());
-    const auto mix = [&](std::size_t which, const Colour &c, double line_width, double towards_eye, bool lit) {
+    enum class Under : std::uint8_t { nothing, the_cut, hatching }; // what the shaders do with it: shape.w
+    const auto mix = [&](std::size_t which, const Colour &c, double line_width, double towards_eye, bool lit, Under under = Under::the_cut) {
         paint[which] = {{c.red, c.green, c.blue, c.alpha},
-                        {static_cast<float>(line_width * view.scale), static_cast<float>(towards_eye * view.scale), lit ? 1.0F : 0.0F, 0}};
+                        {static_cast<float>(line_width * view.scale), static_cast<float>(towards_eye * view.scale), lit ? 1.0F : 0.0F,
+                         static_cast<float>(under)}};
     };
+    constexpr double HATCH_APART = 8, HATCH_WIDTH = 1.3; // across its lines, in pixels at 100 %
+    const auto hatched = [&](std::size_t which, const Colour &c) { mix(which, c, HATCH_APART, HATCH_WIDTH, true, Under::hatching); };
     const Style &style = view.style;
     mix(FACE, style.face, 0, 0, true);
     mix(HOVER_FACE, style.hover_face, 0, 0, true);
@@ -90,12 +101,13 @@ std::vector<PaintData> paint_table(const View &view) {
     edges(EDGE, HOVER_EDGE, SELECTED_EDGE, 1);
     mix(HOVER_DOT, style.hover_edge, 7, 3, false);
     mix(SELECTED_DOT, style.selected_edge, 9, 3, false);
-    mix(PLANE, style.plane, 0, 0, false);
-    mix(PLANE_EDGE, style.plane_edge, 1.3, 0, false);
+    mix(PLANE, style.plane, 0, 0, false, Under::nothing);
+    mix(PLANE_EDGE, style.plane_edge, 1.3, 0, false, Under::nothing);
+    hatched(CAP, style.face);
     for (std::size_t i = 0; i < std::min(view.layers.size(), LAYERS); ++i) {
         const Layer &layer = view.layers[i];
-        mix(PAINTS + 2 * i, layer.fill, 0, 0, false);
-        mix(PAINTS + 2 * i + 1, layer.line, layer.width, 1.5, false); // over a face that they lie in
+        mix(PAINTS + 2 * i, layer.fill, 0, 0, false, Under::nothing);
+        mix(PAINTS + 2 * i + 1, layer.line, layer.width, 1.5, false, Under::nothing); // over a face that they lie in
     }
     std::size_t own = LOOKS;
     for (const auto &[body, colour] : view.colours) {
@@ -107,6 +119,7 @@ std::vector<PaintData> paint_table(const View &view) {
         mix(own + OWN_HOVER_FACE, as_clear(style.hover_face), 0, 0, true);
         mix(own + OWN_SELECTED_FACE, as_clear(style.selected_face), 0, 0, true);
         edges(own + OWN_EDGE, own + OWN_HOVER_EDGE, own + OWN_SELECTED_EDGE, colour.alpha);
+        hatched(own + OWN_CAP, colour);
         own += BODY_PAINTS;
     }
     for (const FaceColour &face : view.face_colours)

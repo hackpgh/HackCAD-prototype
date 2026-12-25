@@ -1,7 +1,8 @@
 /**
  * @file
  * The step of a library part placed in a project (R-LIB-004, R-LIB-005), and what plan_of() takes from its feature; what it cuts
- * into its host is in model_footprints.h. Only steps.cpp, which lists them in registry(), and the tests use this.
+ * into its host is in model_footprints.h. Used by steps.cpp, which lists them in registry(), by
+ * drawing/sections.cpp, which leaves bolts and shafts uncut, and by the tests.
  *
  * A `library_part` feature has `part` (the ID of a part that the project keeps in Model::library), `size`, `as` (`reference`,
  * `part` or `footprint`), `at` (nine numbers of a turn by rows and three of a shift, in mm), `move` (three numbers in mm added to a

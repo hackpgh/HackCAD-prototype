@@ -8,16 +8,24 @@
 #include <QHBoxLayout>
 #include <QKeySequence>
 
+#include <utility>
+
 using Qt::StringLiterals::operator""_s;
 
 DrawingBar::DrawingBar(QWidget *parent)
-    : QWidget(parent), m_dimension(new QAction(tr("Dimension"), this)), m_import(new QAction(tr("Import model dims"), this)) {
+    : QWidget(parent), m_section(new QAction(tr("Section"), this)), m_detail(new QAction(tr("Detail"), this)),
+      m_dimension(new QAction(tr("Dimension"), this)), m_import(new QAction(tr("Import model dims"), this)) {
     nameScreenPart(*this, QLatin1StringView("SCR-DRAW-01.E4"), tr("Drawing toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
     auto *strip = new ToolStrip;
+    m_section->setObjectName(u"drawing-section"_s);
+    m_section->setToolTip(tr("%1\n%2").arg(m_section->text(), tr("Cuts the part along a line and shows it from inside: click two points across a view, then click "
+                                                                "where the section goes.")));
+    m_detail->setObjectName(u"drawing-detail"_s);
+    m_detail->setToolTip(tr("%1\n%2").arg(m_detail->text(), tr("Shows a small place larger: click its middle on a view, click how far around it, then click where "
+                                                              "the detail goes.")));
     const QKeySequence key(Qt::Key_D);
     m_dimension->setObjectName(u"drawing-dimension"_s);
-    m_dimension->setCheckable(true);
     m_dimension->setShortcut(key);
     m_dimension->setToolTip(tr("%1 (%2)\n%3").arg(m_dimension->text(), key.toString(QKeySequence::NativeText),
                                                   tr("Measures the part: click an edge for its length or diameter, or two for the distance or angle "
@@ -25,24 +33,30 @@ DrawingBar::DrawingBar(QWidget *parent)
     m_import->setObjectName(u"drawing-import"_s);
     m_import->setToolTip(tr("%1\n%2").arg(m_import->text(), tr("Places the sizes that make the part, each one once. Undo takes them all away again.")));
     addAction(m_dimension); // so that the key works while the button is behind "More"
-    strip->setTools({{.title = {}, .actions = {m_dimension, m_import}}}, nullptr);
+    strip->setTools({{.title = {}, .actions = actions()}}, nullptr);
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 6, 0, 6, 0);
     layout->addWidget(strip, 1);
-    connect(m_dimension, &QAction::triggered, this, &DrawingBar::dimensionWanted);
+    for (const auto &[action, tool] : {std::pair{m_section, Tool::Section}, std::pair{m_detail, Tool::Detail}, std::pair{m_dimension, Tool::Dimension}}) {
+        action->setCheckable(true);
+        connect(action, &QAction::triggered, this, [this, tool] { emit toolWanted(tool); });
+    }
     connect(m_import, &QAction::triggered, this, &DrawingBar::importWanted);
-    showTools(false, false, false);
+    showTools(false, Tool::None, false);
 }
 
-void DrawingBar::showTools(bool hasSheet, bool isDimensioning, bool isImporting) {
-    m_dimension->setEnabled(hasSheet);
-    m_dimension->setChecked(isDimensioning);
+void DrawingBar::showTools(bool hasSheet, Tool on, bool isImporting) {
+    for (auto *action : {m_section, m_detail, m_dimension})
+        action->setEnabled(hasSheet);
+    m_section->setChecked(on == Tool::Section);
+    m_detail->setChecked(on == Tool::Detail);
+    m_dimension->setChecked(on == Tool::Dimension);
     m_import->setEnabled(hasSheet && !isImporting);
 }
 
 QList<SearchEntry> DrawingBar::searchEntries(bool isOpen) const {
     QList<SearchEntry> entries;
-    for (const auto *action : {m_dimension, m_import}) {
+    for (const auto *action : actions()) {
         SearchEntry entry;
         entry.id = action->objectName();
         entry.name = isOpen ? action->text() : tr("%1 on a drawing").arg(action->text());
@@ -59,7 +73,7 @@ QList<SearchEntry> DrawingBar::searchEntries(bool isOpen) const {
 }
 
 bool DrawingBar::use(const QString &entry) {
-    for (auto *action : {m_dimension, m_import})
+    for (auto *action : actions())
         if (action->objectName() == entry) {
             action->trigger();
             return true;

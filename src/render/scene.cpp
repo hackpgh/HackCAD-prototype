@@ -1,5 +1,7 @@
 #include "scene.h"
 
+#include "cut.h"
+
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -155,9 +157,9 @@ struct Body::Tree {
 
 namespace {
 
-/** How far along a ray a box begins, or infinity when the ray misses it or reaches it after `limit`. */
-double enter(const float *low, const float *high, const Vec3 &from, const Vec3 &inverse, double limit) {
-    double begin = 0, end = limit;
+/** How far along a ray, from `begin` on, a box begins, or infinity when the ray misses it or reaches it after `limit`. */
+double enter(const float *low, const float *high, const Vec3 &from, const Vec3 &inverse, double begin, double limit) {
+    double end = limit;
     for (int axis = 0; axis < 3; ++axis) {
         const double a = (low[axis] - part(from, axis)) * part(inverse, axis);
         const double b = (high[axis] - part(from, axis)) * part(inverse, axis);
@@ -282,11 +284,15 @@ std::optional<Vec3> Scene::nearest_point(std::string_view id, const Camera &came
     const Body *body = find(id);
     if (!body)
         return std::nullopt;
+    const Slice *const slice = this->slice();
+    const auto hides = [slice](const Vec3 &point) { return slice && slice->cut.hides(point); };
     constexpr double SAME = 1e-6; // of a pixel, squared
     std::optional<Vec3> found;
     double nearest = reach * reach, depth = 0;
     for (const auto &vertex : body->vertices) {
         const Vec3 point = vec(vertex.position);
+        if (hides(point))
+            continue;
         const auto seen = camera.project(point, size);
         if (camera.perspective && seen.depth <= 0)
             continue; // behind the eye
@@ -333,14 +339,67 @@ std::optional<Bounds> Scene::bounds() const {
     return all;
 }
 
-namespace {
+void Scene::set_cut(const std::optional<Cut> &cut) {
+    if (cut == cut_)
+        return;
+    cut_ = cut;
+    slice_.reset();
+}
+
+const Slice *Scene::slice() const {
+    if (slice_)
+        return slice_->get();
+    slice_.emplace();
+    if (!cut_)
+        return nullptr;
+    // Which sides of the plane the corners of the box around a body are on: the first one behind it, the second one in front.
+    const auto sides = [&](const Body &body) {
+        std::pair on{false, false};
+        for (int i = 0; i < 8; ++i) {
+            const Bounds &b = body.bounds;
+            const Vec3 corner{(i & 1) ? b.high.x : b.low.x, (i & 2) ? b.high.y : b.low.y, (i & 4) ? b.high.z : b.low.z};
+            (cut_->hides(corner) ? on.second : on.first) = true;
+        }
+        return on;
+    };
+    // A body that ends in the plane is not cut: Cut::through() has its face a thousandth of a millimetre in front.
+    constexpr double IN_PLANE = 2e-3;
+    bool behind = false, ahead = false;
+    for (const auto &[id, body] : bodies_) {
+        for (const auto &vertex : body->vertices) {
+            const double at = cut_->ahead(vec(vertex.position));
+            behind = behind || at < -IN_PLANE;
+            ahead = ahead || at > IN_PLANE;
+            if (behind && ahead)
+                break;
+        }
+    }
+    if (!behind || !ahead)
+        return nullptr;
+    auto made = std::make_shared<Slice>(Slice{*cut_, {}});
+    for (const auto &[id, body] : bodies_)
+        if (sides(*body) == std::pair(true, true))
+            if (auto face = cap(*body, *cut_))
+                made->caps.emplace(id, std::move(face));
+    slice_ = std::move(made);
+    return slice_->get();
+}
+
+void Scene::share_slice(const Scene &full) {
+    full.slice();
+    cut_ = full.cut_;
+    slice_ = full.slice_;
+}
 
 /** The nearest face along a ray. */
-struct Found {
+struct Scene::Found {
     const std::string *body = nullptr;
     std::uint32_t face = 0;
     double distance = ENDLESS;
+    bool is_cut = false; ///< It is the cut face of the body.
 };
+
+namespace {
 
 /** How far along a ray a triangle is; infinity when the ray misses it. */
 double meet(const Ray &ray, const Vec3 &a, const Vec3 &b, const Vec3 &c) {
@@ -360,55 +419,75 @@ double meet(const Ray &ray, const Vec3 &a, const Vec3 &b, const Vec3 &c) {
 } // namespace
 
 /** Looks for the nearest face along a ray that is nearer than `limit`. */
-static Found nearest(const std::map<std::string, std::shared_ptr<const Body>> &bodies, const Ray &ray, double limit,
-                     const auto &tree_of) {
+Scene::Found Scene::nearest(const Ray &ray, double limit) const {
     Found found;
     found.distance = limit;
     const Vec3 inverse{1 / ray.direction.x, 1 / ray.direction.y, 1 / ray.direction.z};
     std::vector<std::uint32_t> open;
-    for (const auto &[id, body] : bodies) {
-        const auto &tree = tree_of(*body);
+    const auto look_in = [&](const std::string &id, const Body &body, double begin, bool is_cut) {
+        const auto &tree = body.tree();
         if (tree.nodes.empty())
-            continue;
+            return;
         open.assign(1, 0);
         while (!open.empty()) {
             const std::uint32_t at = open.back();
             open.pop_back();
             const auto &node = tree.nodes[at];
-            if (enter(node.low, node.high, ray.from, inverse, found.distance) == ENDLESS)
+            if (enter(node.low, node.high, ray.from, inverse, begin, found.distance) == ENDLESS)
                 continue;
             if (node.count == 0) {
                 const std::uint32_t first = at + 1, second = node.first;
                 const auto &a = tree.nodes[first], &b = tree.nodes[second];
-                const bool second_nearer = enter(b.low, b.high, ray.from, inverse, found.distance) <
-                                           enter(a.low, a.high, ray.from, inverse, found.distance);
+                const bool second_nearer = enter(b.low, b.high, ray.from, inverse, begin, found.distance) <
+                                           enter(a.low, a.high, ray.from, inverse, begin, found.distance);
                 open.push_back(second_nearer ? first : second); // the nearer one comes first, from the end of the list
                 open.push_back(second_nearer ? second : first);
                 continue;
             }
             for (std::uint32_t i = node.first; i < node.first + node.count; ++i) {
                 const std::uint32_t triangle = tree.order[i] * 3;
-                const auto corner = [&](std::uint32_t k) { return vec(body->vertices[body->triangles[triangle + k]].position); };
+                const auto corner = [&](std::uint32_t k) { return vec(body.vertices[body.triangles[triangle + k]].position); };
                 const double distance = meet(ray, corner(0), corner(1), corner(2));
-                if (distance >= found.distance)
+                if (distance >= found.distance || distance < begin)
                     continue;
-                const auto face = std::upper_bound(body->faces.begin(), body->faces.end(), triangle,
+                const auto face = std::upper_bound(body.faces.begin(), body.faces.end(), triangle,
                                                    [](std::uint32_t t, const Range &r) { return t < r.first + r.count; });
-                found = {&id, static_cast<std::uint32_t>(face - body->faces.begin()), distance};
+                found = {&id, static_cast<std::uint32_t>(face - body.faces.begin()), distance, is_cut};
             }
         }
+    };
+    const Slice *const slice = this->slice();
+    // Only the part of the ray behind the plane of the cut meets the bodies.
+    double begin = 0, end = limit;
+    if (slice) {
+        const double ahead = slice->cut.ahead(ray.from), along = dot(slice->cut.normal, ray.direction);
+        if (along < 0)
+            begin = std::max(begin, -ahead / along);
+        else if (along > 0)
+            end = std::min(end, -ahead / along);
+        else if (ahead > 0)
+            return found;
     }
+    found.distance = end;
+    if (begin < end)
+        for (const auto &[id, body] : bodies_)
+            look_in(id, *body, begin, false);
+    if (!found.body)
+        found.distance = limit;
+    if (slice)
+        for (const auto &[id, face] : slice->caps)
+            look_in(id, *face, 0, true);
     return found;
 }
 
 std::optional<double> Scene::first_along(const Ray &ray, double limit) const {
-    const Found found = nearest(bodies_, ray, limit, [](const Body &b) -> const auto & { return b.tree(); });
+    const Found found = nearest(ray, limit);
     return found.body ? std::optional(found.distance) : std::nullopt;
 }
 
 std::optional<Vec3> Scene::surface(const Camera &camera, const Size &size, const Vec2 &at) const {
     const Ray ray = camera.ray(at, size);
-    const Found found = nearest(bodies_, ray, ENDLESS, [](const Body &b) -> const auto & { return b.tree(); });
+    const Found found = nearest(ray, ENDLESS);
     if (!found.body)
         return std::nullopt;
     return ray.from + ray.direction * found.distance;
@@ -425,12 +504,13 @@ std::optional<Hit> Scene::pick(const Camera &camera, const Size &size, const Vec
             return std::abs(distance - other.distance) > 0.01 ? distance < other.distance : depth < other.depth;
         }
     };
-    const auto tree_of = [](const Body &b) -> const auto & { return b.tree(); };
+    const Slice *const slice = this->slice();
+    const auto hides = [slice](const Vec3 &point) { return slice && slice->cut.hides(point); };
     // Whether nothing is in front of a point, but for what is within a pixel and a half of it.
     const auto seen = [&](const Candidate &c) {
         const Ray ray = camera.ray(camera.project(c.point, size).at, size);
         const double distance = dot(c.point - ray.from, ray.direction) - 1.5 * camera.pixel(c.point, size);
-        return !nearest(bodies_, ray, distance, tree_of).body;
+        return !nearest(ray, distance).body;
     };
     const auto first_seen = [&](std::vector<Candidate> &candidates) -> const Candidate * {
         std::sort(candidates.begin(), candidates.end(), [](const Candidate &a, const Candidate &b) {
@@ -449,6 +529,8 @@ std::optional<Hit> Scene::pick(const Camera &camera, const Size &size, const Vec
     std::vector<Candidate> candidates;
     for (const auto &[id, body] : bodies_) {
         for (std::uint32_t i = 0; i < body->corners.size(); ++i) {
+            if (hides(body->corners[i]))
+                continue;
             const Projected p = camera.project(body->corners[i], size);
             if (camera.perspective && p.depth <= 0)
                 continue;
@@ -465,6 +547,12 @@ std::optional<Hit> Scene::pick(const Camera &camera, const Size &size, const Vec
             Candidate nearest_piece{ENDLESS, 0, &id, edge, {}};
             for (std::uint32_t i = body->edges[edge].first; i < body->edges[edge].first + body->edges[edge].count; ++i) {
                 Vec3 a = vec(body->segments[i].from), b = vec(body->segments[i].to);
+                if (hides(a) && hides(b))
+                    continue;
+                if (hides(a) || hides(b)) { // only the part behind the cut
+                    const double before = slice->cut.ahead(a), after = slice->cut.ahead(b);
+                    (before > 0 ? a : b) = a + (b - a) * (before / (before - after));
+                }
                 Projected from = camera.project(a, size), to = camera.project(b, size);
                 if (camera.perspective) { // only the part in front of the eye
                     const double closest = camera.height * 1e-6;
@@ -494,28 +582,65 @@ std::optional<Hit> Scene::pick(const Camera &camera, const Size &size, const Vec
         return Hit{{*best->body, Kind::edge, best->number}, best->point};
 
     const Ray ray = camera.ray(at, size);
-    const Found face = nearest(bodies_, ray, ENDLESS, tree_of);
-    if (!face.body)
+    const Found face = nearest(ray, ENDLESS);
+    if (!face.body || face.is_cut)
         return std::nullopt;
     return Hit{{*face.body, Kind::face, face.face}, ray.from + ray.direction * face.distance};
 }
 
+namespace {
+
+/** What a rectangle on the screen holds of a mesh, or of what a cut leaves of it. */
+struct Held {
+    bool any = false;        ///< A part of it is in the rectangle; looked for only with `crossed`.
+    bool all = true;         ///< No part of it is outside.
+    bool has_points = false; ///< The cut leaves something.
+};
+
+void hold(Held &held, const Body &body, const Camera &camera, const Size &size, const Rectangle &area, const Cut *cut, bool crossed) {
+    std::vector<std::optional<Vec2>> points; // nothing for those behind the eye
+    const auto on_screen = [&](const Vec3 &at) {
+        const Projected p = camera.project(at, size);
+        return camera.perspective && p.depth <= 0 ? std::nullopt : std::optional(p.at);
+    };
+    for (const auto &vertex : body.vertices) {
+        const Vec3 at = vec(vertex.position);
+        const auto p = points.emplace_back(on_screen(at));
+        if (cut && cut->hides(at))
+            continue;
+        held.has_points = true;
+        held.all = held.all && p && p->x >= area.from.x && p->x <= area.to.x && p->y >= area.from.y && p->y <= area.to.y;
+    }
+    for (std::size_t i = 0; crossed && !held.any && i < body.triangles.size(); i += 3) {
+        const std::array corner{vec(body.vertices[body.triangles[i]].position), vec(body.vertices[body.triangles[i + 1]].position),
+                                vec(body.vertices[body.triangles[i + 2]].position)};
+        std::vector<std::optional<Vec2>> left; // of the triangle: up to four corners
+        for (std::size_t k = 0; k < 3; ++k) {
+            const std::size_t next = (k + 1) % 3;
+            if (!cut || !cut->hides(corner[k]))
+                left.push_back(points[body.triangles[i + k]]);
+            if (cut && cut->hides(corner[k]) != cut->hides(corner[next])) {
+                const double before = cut->ahead(corner[k]), after = cut->ahead(corner[next]);
+                left.push_back(on_screen(corner[k] + (corner[next] - corner[k]) * (before / (before - after))));
+            }
+        }
+        for (std::size_t k = 1; k + 1 < left.size(); ++k)
+            held.any = held.any || (left[0] && left[k] && left[k + 1] && overlap({*left[0], *left[k], *left[k + 1]}, area));
+    }
+}
+
+} // namespace
+
 std::vector<Item> Scene::inside(const Camera &camera, const Size &size, const Rectangle &area, bool crossed) const {
     std::vector<Item> found;
+    const Slice *const slice = this->slice();
     for (const auto &[id, body] : bodies_) {
-        std::vector<std::optional<Vec2>> points; // nothing for those behind the eye
-        bool all = !body->vertices.empty();
-        for (const auto &vertex : body->vertices) {
-            const Projected p = camera.project(vec(vertex.position), size);
-            points.push_back(camera.perspective && p.depth <= 0 ? std::nullopt : std::optional(p.at));
-            all = all && points.back() && p.at.x >= area.from.x && p.at.x <= area.to.x && p.at.y >= area.from.y && p.at.y <= area.to.y;
-        }
-        bool any = all;
-        for (std::size_t i = 0; crossed && !any && i < body->triangles.size(); i += 3) {
-            const auto &a = points[body->triangles[i]], &b = points[body->triangles[i + 1]], &c = points[body->triangles[i + 2]];
-            any = a && b && c && overlap({*a, *b, *c}, area);
-        }
-        if (any)
+        Held held;
+        hold(held, *body, camera, size, area, slice ? &slice->cut : nullptr, crossed);
+        if (slice)
+            if (const auto face = slice->caps.find(id); face != slice->caps.end())
+                hold(held, *face->second, camera, size, area, nullptr, crossed);
+        if (held.has_points && (held.all || held.any))
             found.push_back({id, Kind::body, 0});
     }
     return found;

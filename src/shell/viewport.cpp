@@ -225,6 +225,7 @@ void Viewport::setBody(const QString &id, const hc_mesh *mesh) {
 void Viewport::setBodies(const render::Scene &scene) {
     const bool wasEmpty = m_scene.bodies().empty();
     m_scene = scene;
+    m_scene.set_cut(m_cut);
     bodiesChanged(wasEmpty);
 }
 
@@ -279,6 +280,8 @@ void Viewport::setShowsBodies(bool shows) {
 
 void Viewport::setStandIn(std::optional<render::Scene> scene) {
     m_standIn = std::move(scene);
+    if (m_standIn)
+        m_standIn->set_cut(m_cut);
     filter();
     forgetPicks();
     update();
@@ -291,6 +294,25 @@ void Viewport::setHidden(std::set<std::string> bodies) {
     filter();
     forgetPicks();
     update();
+}
+
+void Viewport::setCut(const std::optional<render::Cut> &cut) {
+    if (cut == m_cut)
+        return;
+    m_cut = cut;
+    applyCut();
+    forgetPicks();
+    if (std::exchange(m_hovered, std::nullopt)) // it may be on the hidden side now; the next move of the pointer says
+        emit hoverChanged();
+    update();
+}
+
+/** Gives every scene the plane. */
+void Viewport::applyCut() {
+    m_scene.set_cut(m_cut);
+    if (m_standIn)
+        m_standIn->set_cut(m_cut);
+    filter();
 }
 
 /** Makes the scene without what is hidden again. */
@@ -583,4 +605,13 @@ QImage Viewport::capture() {
 QImage Viewport::offScreen() {
     const auto image = m_renderer.picture(scene(), view());
     return image ? qtImage(*image) : QImage();
+}
+
+QImage Viewport::wholePicture() {
+    const auto cut = std::exchange(m_cut, std::nullopt);
+    applyCut();
+    auto picture = offScreen();
+    m_cut = cut;
+    applyCut();
+    return picture;
 }

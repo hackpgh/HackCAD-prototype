@@ -2,6 +2,8 @@
 
 #include "core/attach/corner.h"
 #include "core/drawing/dimension_layout.h"
+#include "core/drawing/ring.h"
+#include "core/drawing/sections.h"
 #include "core/drawing/sizes.h"
 #include "core/kernel/anatomy.h"
 #include "core/kernel/measure.h"
@@ -256,6 +258,28 @@ std::vector<Point2> samples(const kernel::Shadow &shape) {
     return points;
 }
 
+/** How a view of a sheet looks when dimensions can go into it: not an isometric one. */
+std::optional<kernel::Look> flat_look(const Evaluated &evaluated, const Sheet &sheet, const std::string &kind) {
+    const auto *view = view_of(sheet, kind);
+    const auto outlook = view ? outlook_of(sheet, *view, &evaluated) : std::nullopt;
+    return outlook && outlook->flat() ? std::optional(outlook->look) : std::nullopt;
+}
+
+/** Cuts a straight edge off where it leaves the circle of a detail; false when nothing of the edge is inside. */
+bool clip(kernel::Shadow &shape, const std::optional<Ring> &ring) {
+    if (!ring)
+        return true;
+    auto &n = shape.numbers;
+    if (shape.form == kernel::Shadow::Form::point)
+        return std::hypot(n[0] - ring->centre.x, n[1] - ring->centre.y) <= ring->radius;
+    if (shape.form != kernel::Shadow::Form::line)
+        return true;
+    const auto piece = within(Point2{n[0], n[1]}, Point2{n[2], n[3]}, *ring);
+    if (piece)
+        n = {piece->first.x, piece->first.y, piece->second.x, piece->second.y};
+    return piece.has_value();
+}
+
 /** Whether two shapes of a view are the same. */
 bool same(const kernel::Shadow &a, const kernel::Shadow &b) {
     if (a.form != b.form || a.numbers.size() != b.numbers.size())
@@ -282,8 +306,8 @@ std::shared_ptr<const Evaluated> Evaluated::of(const Model &model, const std::fu
 std::string name(Found::State state) { return state == State::ok ? "ok" : state == State::likely ? "likely" : "lost"; }
 
 Found measure(const Evaluated &evaluated, const Sheet &sheet, const std::string &view, const std::vector<Anchor> &of) {
-    const auto look = look_of(view);
-    if (!look || view == "iso")
+    const auto look = flat_look(evaluated, sheet, view);
+    if (!look)
         return {.measured = {}, .of = {}, .message = FLAT_VIEW};
     std::vector<Again> parts;
     for (const auto &anchor : of) {
@@ -309,16 +333,24 @@ Found measure(const Evaluated &evaluated, const Sheet &sheet, const std::string 
 }
 
 bool stands(const Evaluated &evaluated, const Sheet &sheet, const std::string &view, const Anchor &anchor) {
-    const auto look = look_of(view);
+    const auto look = flat_look(evaluated, sheet, view);
     const auto one = look ? again(evaluated, sheet, *look, anchor) : std::variant<Again, Found>(Found{.measured = {}, .of = {}});
     const auto *found = std::get_if<Again>(&one);
     return found && !found->guessed;
 }
 
+std::optional<Held> held(const Evaluated &evaluated, const Sheet &sheet, const kernel::Look &look, const Anchor &anchor) {
+    auto one = again(evaluated, sheet, look, anchor);
+    auto *found = std::get_if<Again>(&one);
+    if (!found || found->seen.kind == Seen::Kind::line)
+        return std::nullopt;
+    return Held{.at = found->seen.a, .anchor = std::move(found->anchor), .guessed = found->guessed};
+}
+
 Found find(const Evaluated &evaluated, const Sheet &sheet, const SheetDimension &dimension) {
     if (dimension.sources.empty())
         return measure(evaluated, sheet, dimension.view, dimension.of);
-    const auto look = look_of(dimension.view);
+    const auto look = flat_look(evaluated, sheet, dimension.view);
     return look ? find_sources(evaluated, sheet, dimension, *look) : Found{.measured = {}, .of = {}, .message = SIZE_GONE};
 }
 
@@ -365,14 +397,16 @@ On line_at(const ViewLines &lines, const Point2 &point) {
     return on;
 }
 
-std::vector<Pickable> pickable(const Evaluated &evaluated, const Gathered &gathered, const std::string &kind, const ViewLines &lines) {
-    const auto look = look_of(kind);
+std::vector<Pickable> pickable(const Evaluated &evaluated, const Place &place, const ViewLines &lines) {
+    const auto &[gathered, outlook, paper, box, whole] = place;
+    const auto &look = outlook.look;
     std::vector<Pickable> found;
-    if (!look || kind == "iso")
+    if (!outlook.flat())
         return found;
     const auto depth_of = [&](const kernel::Vec3 &at) {
-        return at.x * look->direction.x + at.y * look->direction.y + at.z * look->direction.z;
+        return at.x * look.direction.x + at.y * look.direction.y + at.z * look.direction.z;
     };
+    const double plane = outlook.cut ? depth_of(outlook.cut->origin) - SAME : 0;
     for (std::size_t b = 0; b < gathered.ids.size(); ++b) {
         const auto body = evaluated.bodies(gathered.ids[b]);
         const auto anatomy = body ? kernel::anatomy(body->shape()) : kernel::Result<kernel::Anatomy>(kernel::Anatomy{});
@@ -384,22 +418,26 @@ std::vector<Pickable> pickable(const Evaluated &evaluated, const Gathered &gathe
                 edges.push_back(static_cast<std::uint32_t>(i + 1));
         for (std::size_t i = 0; i < anatomy->corners.size(); ++i)
             corners.push_back(static_cast<std::uint32_t>(i + 1));
-        const auto shadows = kernel::project(body->shape(), edges, plane_of(*look));
+        const auto shadows = kernel::project(body->shape(), edges, plane_of(look));
         const auto looks = kernel::looks(body->shape(), kernel::Part::edge, edges);
         const auto places = kernel::looks(body->shape(), kernel::Part::corner, corners);
         if (!shadows || !looks || !places)
             continue;
+        // What a section took away is not there to be measured, though its lines may lie on others.
+        const auto gone = [&](double depth) { return outlook.cut && !whole[b] && depth < plane; };
         std::vector<bool> ends(corners.size(), false);
         for (std::size_t i = 0; i < edges.size(); ++i) {
-            const auto &shadow = (*shadows)[i];
+            auto shadow = (*shadows)[i];
             const auto form = (*looks)[i].form;
             const bool line = shadow.form == kernel::Shadow::Form::line && form == kernel::Form::line &&
                               std::abs(std::hypot(shadow.numbers[2] - shadow.numbers[0], shadow.numbers[3] - shadow.numbers[1]) - (*looks)[i].size) <= SAME;
             const bool round = (shadow.form == kernel::Shadow::Form::circle || shadow.form == kernel::Shadow::Form::arc) && form == kernel::Form::circle;
-            if (!line && !round)
+            if ((!line && !round) || gone(depth_of((*looks)[i].centre)) || !clip(shadow, outlook.ring))
                 continue;
-            const auto points = samples(shadow);
-            if (std::any_of(points.begin(), points.end(), [&](const Point2 &point) { return line_at(lines, point) == On::nothing; }))
+            auto points = samples(shadow);
+            if (const auto &ring = outlook.ring) // of a round edge only what the detail shows
+                std::erase_if(points, [&](const Point2 &point) { return std::hypot(point.x - ring->centre.x, point.y - ring->centre.y) > ring->radius + SAME; });
+            if (points.empty() || std::any_of(points.begin(), points.end(), [&](const Point2 &point) { return line_at(lines, point) == On::nothing; }))
                 continue;
             found.push_back({.body = gathered.ids[b], .corner = false, .number = edges[i], .shape = shadow, .depth = depth_of((*looks)[i].centre)});
             const auto &edge = anatomy->edges[edges[i] - 1];
@@ -407,14 +445,12 @@ std::vector<Pickable> pickable(const Evaluated &evaluated, const Gathered &gathe
                 ends[edge.from - 1] = ends[edge.to - 1] = true;
         }
         for (std::size_t i = 0; i < corners.size(); ++i)
-            if (ends[i]) {
+            if (ends[i] && !gone(depth_of((*places)[i].centre))) {
                 const auto &at = (*places)[i].centre;
-                const auto seen = seen_at(*look, at);
-                found.push_back({.body = gathered.ids[b],
-                                 .corner = true,
-                                 .number = corners[i],
-                                 .shape = {.form = kernel::Shadow::Form::point, .numbers = {seen.x, seen.y}},
-                                 .depth = depth_of(at)});
+                const auto seen = seen_at(look, at);
+                kernel::Shadow point{.form = kernel::Shadow::Form::point, .numbers = {seen.x, seen.y}};
+                if (clip(point, outlook.ring))
+                    found.push_back({.body = gathered.ids[b], .corner = true, .number = corners[i], .shape = std::move(point), .depth = depth_of(at)});
             }
     }
     std::stable_sort(found.begin(), found.end(), [](const Pickable &a, const Pickable &b) { return a.depth < b.depth; });
@@ -461,26 +497,42 @@ void settle(const Model &before, Model &after) {
         return was && (was != is || before.parameters != after.parameters);
     };
     std::shared_ptr<const Evaluated> bodies;
+    const auto ready = [&] {
+        if (!bodies) {
+            const auto until = std::chrono::steady_clock::now() + PATIENCE;
+            bodies = Evaluated::of(before, [until] { return std::chrono::steady_clock::now() > until; });
+        }
+        return bodies != nullptr;
+    };
     for (auto &sheet : after.sheets) {
         std::shared_ptr<Sheet> renewed;
+        const auto renew = [&]() -> Sheet & {
+            if (!renewed)
+                renewed = std::make_shared<Sheet>(*sheet);
+            return *renewed;
+        };
         for (std::size_t i = 0; i < sheet->dimensions.size(); ++i) {
             const auto &dimension = sheet->dimensions[i];
             if (std::none_of(dimension.of.begin(), dimension.of.end(), [&](const Anchor &one) { return changed(one.feature); }) &&
                 std::none_of(dimension.sources.begin(), dimension.sources.end(), [&](const Source &one) { return changed(one.feature); }))
                 continue;
-            if (!bodies) {
-                const auto until = std::chrono::steady_clock::now() + PATIENCE;
-                bodies = Evaluated::of(before, [until] { return std::chrono::steady_clock::now() > until; });
-                if (!bodies)
-                    return;
-            }
+            if (!ready())
+                return;
             const auto found = find(*bodies, *sheet, dimension);
             if (found.state != State::ok || (found.measured == dimension.last && found.of == dimension.of))
                 continue;
-            if (!renewed)
-                renewed = std::make_shared<Sheet>(*sheet);
-            renewed->dimensions[i].last = found.measured;
-            renewed->dimensions[i].of = found.of;
+            renew().dimensions[i].last = found.measured;
+            renew().dimensions[i].of = found.of;
+        }
+        for (std::size_t i = 0; i < sheet->views.size(); ++i) {
+            const auto &taken = sheet->views[i].taken;
+            if (!taken || !((taken->from_on && changed(taken->from_on->feature)) || (taken->to_on && changed(taken->to_on->feature))))
+                continue;
+            if (!ready())
+                return;
+            const auto *from = view_of(*sheet, taken->of);
+            if (const auto outlook = from ? outlook_of(*sheet, *from, bodies.get()) : std::nullopt)
+                renew().views[i].taken = now_of(*bodies, *sheet, *taken, outlook->look);
         }
         if (renewed)
             sheet = std::move(renewed);

@@ -13,11 +13,11 @@
 #include <gtest/gtest.h>
 
 #include "commands.h"
+#include "drawing_parts.h"
 
 namespace drawings {
 
 inline constexpr double CLOSE = 0.001;
-inline constexpr double INCH = 25.4;
 
 inline json::Value args(const std::string &text) { return *json::parse(text); }
 

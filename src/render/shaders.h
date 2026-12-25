@@ -16,10 +16,12 @@ struct View {
     back: vec4f,
     eye: vec4f,     // w: 1 in perspective, 0 when orthographic
     pixel: vec4f,   // x: millimetres per pixel, in perspective for each millimetre of depth
+    cut: vec4f,     // all in front of this plane is hidden: its normal, and w: its distance from the origin
 };
 struct Paint {
     colour: vec4f,
-    shape: vec4f,   // x: width of a line, y: how far it stands out towards the eye, z: 1 for a lit surface
+    shape: vec4f,   // x: width of a line, y: how far it stands out towards the eye, z: 1 for a lit surface,
+                    // w: 1 for what the plane cuts, 2 for a cut face, whose hatching has x: its step, y: the width of its lines
 };
 @group(0) @binding(0) var<uniform> view: View;
 @group(0) @binding(1) var<uniform> paint: Paint;
@@ -27,6 +29,9 @@ struct Paint {
 fn to_eye(place: vec3f) -> vec3f {
     return select(view.back.xyz, normalize(view.eye.xyz - place), view.eye.w > 0.5);
 }
+
+// How far a place is in front of the plane of the section.
+fn ahead(place: vec3f) -> f32 { return dot(view.cut.xyz, place) - view.cut.w; }
 
 struct Surface {
     @invariant @builtin(position) at: vec4f,
@@ -40,12 +45,18 @@ struct Surface {
 
 // A lamp that moves with the camera, up and to the left of it, so that the faces of a box differ in every view.
 @fragment fn surface_colour(in: Surface) -> @location(0) vec4f {
+    if (paint.shape.w == 1 && ahead(in.place) > 0) { discard; }
     var light = 1.0;
     if (paint.shape.z > 0.5) {
         var normal = normalize(in.normal);
         if (dot(normal, to_eye(in.place)) < 0) { normal = -normal; }
         let lamp = normalize(-0.35 * view.right.xyz + 0.55 * view.up.xyz + 0.75 * view.back.xyz);
         light = 0.72 + 0.28 * max(dot(normal, lamp), 0.0);
+    }
+    if (paint.shape.w == 2) { // lines from the lower left to the upper right, on the screen
+        let across = fract((in.at.x + in.at.y) * 0.70711 / paint.shape.x) * paint.shape.x;
+        let away = abs(across - 0.5 * paint.shape.x);
+        light *= 1 - 0.55 * clamp(0.5 * paint.shape.y - away + 0.5, 0.0, 1.0);
     }
     return vec4f(paint.colour.rgb * light * paint.colour.a, paint.colour.a);
 }
@@ -62,8 +73,17 @@ fn nearer(place: vec3f) -> vec4f {
 }
 
 @vertex fn line_points(@builtin(vertex_index) index: u32, @location(0) start: vec3f, @location(1) end: vec3f) -> Line {
-    var a = nearer(start);
-    var b = nearer(end);
+    var from_place = start;
+    var to_place = end;
+    if (paint.shape.w == 1) { // only the part behind the plane of the section
+        let ahead_a = ahead(start);
+        let ahead_b = ahead(end);
+        if (ahead_a > 0 && ahead_b > 0) { return Line(vec4f(0, 0, 2, 1), vec2f(0), 0); }
+        if (ahead_a > 0) { from_place = mix(start, end, ahead_a / (ahead_a - ahead_b)); }
+        if (ahead_b > 0) { to_place = mix(end, start, ahead_b / (ahead_b - ahead_a)); }
+    }
+    var a = nearer(from_place);
+    var b = nearer(to_place);
     // Nothing in front of the near plane, where z = w; behind the eye the place on the screen would be wrong.
     let over_a = a.z - a.w;
     let over_b = b.z - b.w;

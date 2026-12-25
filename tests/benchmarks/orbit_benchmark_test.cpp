@@ -1,7 +1,8 @@
 // What the view does on the processor for each frame while the camera moves round a large model (R-APP-024 TC-1, R-APP-912
 // C2): choosing the lighter meshes of 2 million triangles for 120 frames, and making the levels when the camera first moves. A
 // program of its own, so that nothing else runs beside it. The frame itself needs a graphics device and is measured by
-// `HackCAD --measure-orbit` (R-APP-912 TC-M1); these cases have no budget and are only compared with the version before.
+// `HackCAD --measure-orbit` (R-APP-912 TC-M1). Also the steps of a section that is dragged (R-VIEW-006 TC-3). These
+// cases have no budget and are only compared with the version before.
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
@@ -13,6 +14,7 @@
 #include "../core/timing.h"
 #include "record.h"
 #include "render/ball_mesh.h"
+#include "render/cut.h"
 #include "render/detail.h"
 
 namespace {
@@ -77,4 +79,28 @@ TEST(orbit_benchmark, levels_of_2m) {
         EXPECT_GT(frame.lighter, 0u);
     }
     report("orbit_levels_2m", ms);
+}
+
+// R-VIEW-006 TC-3: the plane of a section goes from end to end through 500 000 triangles in 150 steps, as 5 s at 30 frames per second.
+// Each step makes the cut faces and chooses the meshes; together they have to leave time for the frame.
+TEST(orbit_benchmark, section_of_500k) {
+    constexpr int steps = timing::SLOW_BUILD.empty() ? 150 : 5;
+    auto scene = grid(500000);
+    const auto camera = overall(500000);
+    render::lighten(scene, camera, FULL_HD); // makes the levels
+    const auto bounds = *scene.bounds();
+    std::vector<double> ms;
+    std::size_t most = 0;
+    for (int i = 0; i < steps; ++i) {
+        const double at = bounds.low.y + (bounds.high.y - bounds.low.y) * (i + 0.5) / steps;
+        const auto began = std::chrono::steady_clock::now();
+        scene.set_cut(render::Cut::through({0, at, 0}, {0, -1, 0}));
+        const auto *slice = scene.slice();
+        render::lighten(scene, camera, FULL_HD);
+        ms.push_back(since(began));
+        ASSERT_TRUE(slice);
+        most = std::max(most, slice->caps.size());
+    }
+    EXPECT_GT(most, 0u);
+    report("section_drag_500k", ms);
 }

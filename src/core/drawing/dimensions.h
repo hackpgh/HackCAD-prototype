@@ -61,6 +61,14 @@ Found measure(const Evaluated &evaluated, const Sheet &sheet, const std::string 
 /** Whether an edge or a corner is still there and can be measured in that view; one that is only like it is not. */
 bool stands(const Evaluated &evaluated, const Sheet &sheet, const std::string &view, const Anchor &anchor);
 
+/** Where a corner, or the centre of a round edge, is in a view that looks so. */
+struct Held {
+    kernel::Point2 at;    ///< In mm of the model, in the coordinates of the view.
+    Anchor anchor;        ///< As it is named and looks now.
+    bool guessed = false; ///< Only something like it was found.
+};
+std::optional<Held> held(const Evaluated &evaluated, const Sheet &sheet, const kernel::Look &look, const Anchor &anchor);
+
 /** What a dimension measures now: that of its picks or of its sources. */
 Found find(const Evaluated &evaluated, const Sheet &sheet, const SheetDimension &dimension);
 
@@ -76,8 +84,10 @@ struct Pickable {
     double depth = 0;     ///< How far from the viewer it is; only for comparing.
 };
 
-/** Those that lie on the lines drawn, the nearest to the viewer where several lie on one another. */
-std::vector<Pickable> pickable(const Evaluated &evaluated, const Gathered &gathered, const std::string &kind, const ViewLines &lines);
+struct Place;
+
+/** Those that lie on the lines drawn, the nearest to the viewer where several lie on one another; none in an isometric view. */
+std::vector<Pickable> pickable(const Evaluated &evaluated, const Place &place, const ViewLines &lines);
 
 /** Its name, with what it looks like. */
 std::optional<Anchor> anchor_of(const Evaluated &evaluated, const Pickable &pickable);
@@ -88,7 +98,8 @@ On line_at(const ViewLines &lines, const kernel::Point2 &point);
 
 /**
  * Before a command changes a part, the dimensions that measure it keep what they measure now and what their edges look like, so
- * that this is what they show when the command takes the edges away (C4). Nothing is noted when the bodies are not at hand.
+ * that this is what they show when the command takes the edges away (C4), and the sections and details keep where they are taken
+ * (R-DRW-006 C5). Nothing is noted when the bodies are not at hand.
  */
 void settle(const Model &before, Model &after);
 

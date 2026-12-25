@@ -34,10 +34,31 @@ struct Mark {
     kernel::Shadow shape; ///< In mm of the model, as kernel::hidden_lines() gives it: line, circle, arc, ellipse or curve.
 };
 
+/** Where the plane of a section cuts a body: the closed loops around what is solid there and around holes in it. */
+struct CutFace {
+    std::size_t body = 0; ///< Its place among the shapes.
+    std::vector<std::vector<kernel::Point2>> loops; ///< In mm of the model, in the coordinates of the view.
+};
+
 /** What a view draws of bodies, in mm of the model. */
 struct ViewLines {
     std::vector<Mark> marks;
     std::vector<kernel::RoundAxis> axes;
+    std::vector<CutFace> cuts = {}; ///< Of a section (R-DRW-006); a body that stays whole has none.
+};
+
+/** The circle that a detail shows the inside of, in mm of the model in the coordinates of its view (R-DRW-006 C4). */
+struct Ring {
+    kernel::Point2 centre;
+    double radius = 0;
+};
+
+/** How a view that is none of the standard ones sees the bodies (R-DRW-006). */
+struct Special {
+    std::optional<kernel::Look> look = {}; ///< Without one it looks as the kind of the key does.
+    std::optional<kernel::Plane> cut = {}; ///< What is on the side of its normal is taken away; its x axis is the look's right.
+    std::vector<bool> whole = {};          ///< By shape: stays uncut (C7).
+    std::optional<Ring> ring = {};
 };
 
 /**
@@ -52,6 +73,7 @@ struct LinesKey {
     std::string kind;
     bool hidden = true;
     bool smooth = false;
+    Special special = {};
 };
 
 /**

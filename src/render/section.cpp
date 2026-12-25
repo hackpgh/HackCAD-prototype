@@ -45,8 +45,10 @@ Section section(const Body &body, const Plane &plane, const std::vector<std::uin
             const std::size_t next = (k + 1) % 3;
             if ((side[k] >= 0) == (side[next] >= 0))
                 continue;
-            const double share = side[k] / (side[k] - side[next]);
-            cuts.push_back(along(corner[k] + (corner[next] - corner[k]) * share));
+            // From the corner in front to the one behind, so that the triangle on the other side of this edge gets the very same point.
+            const std::size_t front = side[k] >= 0 ? k : next, behind = front == k ? next : k;
+            const double share = side[front] / (side[front] - side[behind]);
+            cuts.push_back(along(corner[front] + (corner[behind] - corner[front]) * share));
         }
         if (cuts.size() != 2)
             continue;

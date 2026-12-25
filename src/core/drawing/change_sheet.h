@@ -56,4 +56,7 @@ template <typename Change> Outcome with_sheet(const Model &before, const json::V
 /** The commands for the dimensions of sheets, and `remove_view` (dimension_commands.cpp). */
 std::vector<Command> dimension_commands();
 
+/** The commands for sections, details and the hint about hidden depths (section_commands.cpp). */
+std::vector<Command> section_commands();
+
 } // namespace core::drawing

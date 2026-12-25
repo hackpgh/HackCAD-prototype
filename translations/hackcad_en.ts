@@ -898,7 +898,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
 <context>
     <name>DimensionTool</name>
     <message>
-        <source>Click the edge to measure instead, in the %1 view · Esc keeps the dimension as it is</source>
+        <source>Click the edge to measure instead, in the %1 · Esc keeps the dimension as it is</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -926,7 +926,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pick an edge in the %1 view, where the dimension is</source>
+        <source>Pick an edge in the %1, where the dimension is</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -960,6 +960,22 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     <message>
         <source>%1
 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts the part along a line and shows it from inside: click two points across a view, then click where the section goes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows a small place larger: click its middle on a view, click how far around it, then click where the detail goes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1022,7 +1038,19 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This part has hidden depths</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click a view to set it, drag it to move it · Click a cell of the title block to type in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not on this sheet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1042,15 +1070,11 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 view</source>
+        <source>The %1, in the %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Drawing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The %1, in the %2 view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7216,6 +7240,187 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>SectionMode</name>
+    <message>
+        <source>Section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the view open along a plane, to look inside. The model stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part of the model is hidden. Click to move or close the section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face of the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The plane doesn&apos;t touch the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face to cut along · Esc closes the section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the arrow, or type an offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the view open along a plane, to look inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cross section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no body to cut yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SectionPanel</name>
+    <message>
+        <source>Plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut along a plane that faces the front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut along a level plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut along a plane that faces the right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut along a flat face of the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the other half</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the whole model again · Esc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the section and close this panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close section and Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SectionTool</name>
+    <message>
+        <source>Click where the cut begins, beside or on a view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a second point across the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the section goes · The arrows show which way it looks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the middle of what to show larger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click how far around it to show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the detail goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click on a view of the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take a section from a flat view instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take a detail from a flat view instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SectionView</name>
     <message>
         <source>Section through the middle</source>
@@ -7758,10 +7963,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <source>Dimension</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>%1 view</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>SheetImport</name>
@@ -7819,6 +8020,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Isometric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section %1-%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detail %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

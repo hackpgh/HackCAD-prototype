@@ -61,6 +61,11 @@ void setPaperFont(QPainter &painter, double height, double perMm) {
     painter.setFont(font);
 }
 
+void drawArrowHead(QPainter &painter, const QPointF &tip, const QPointF &way, const PaperToScreen &at) {
+    const QPointF side(-way.y() * ARROW_WIDTH / 2, way.x() * ARROW_WIDTH / 2);
+    painter.drawPolygon(QPolygonF{at(tip), at(tip - way * ARROW + side), at(tip - way * ARROW - side)});
+}
+
 void drawDimension(QPainter &painter, const QJsonObject &drawn, const PaperToScreen &at, double perMm, const QColor &colour, bool marked) {
     const QPen pen(colour, std::max(0.6, THIN * perMm), Qt::SolidLine, Qt::FlatCap);
     painter.setPen(pen);
@@ -83,8 +88,7 @@ void drawDimension(QPainter &painter, const QJsonObject &drawn, const PaperToScr
     painter.setBrush(colour);
     for (const auto &arrow : drawn[u"arrows"].toArray())
         if (const auto n = numbersIn(arrow); n.size() >= 4) {
-            const QPointF tip(n[0], n[1]), way(n[2], n[3]), side(-way.y() * ARROW_WIDTH / 2, way.x() * ARROW_WIDTH / 2);
-            painter.drawPolygon(QPolygonF{at(tip), at(tip - way * ARROW + side), at(tip - way * ARROW - side)});
+            drawArrowHead(painter, {n[0], n[1]}, {n[2], n[3]}, at);
         }
     painter.setPen(pen);
     painter.setBrush(Qt::NoBrush);
@@ -158,7 +162,7 @@ QString spokenDimension(const QJsonObject &dimension, bool inches) {
     else
         value = said(QT_TRANSLATE_NOOP("SheetDimensions", "%1 millimetres")).arg(value);
     QStringList words{said(QT_TRANSLATE_NOOP("SheetDimensions", "Dimension")), value, dimensionKind(dimension),
-                      said(QT_TRANSLATE_NOOP("SheetDimensions", "%1 view")).arg(viewName(dimension[u"view"].toString()).toLower())};
+                      viewInWords(dimension[u"view"].toString())};
     if (const auto message = dimensionMessage(dimension); !message.isEmpty())
         words << message;
     return words.join(u", "_s);

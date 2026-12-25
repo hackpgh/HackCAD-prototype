@@ -6,6 +6,7 @@
 
 #include "camera_keys.h"
 #include "camera_turn.h"
+#include "cut.h"
 #include "project.h"
 #include "renderer.h"
 #include "scene.h"
@@ -154,6 +155,13 @@ public:
     void setHidden(std::set<std::string> bodies);
     /** The bodies that setHidden() leaves out. */
     const std::set<std::string> &hidden() const { return m_hidden; }
+    /**
+     * Hides one side of a plane of all that is shown, with cut faces where it goes through a body, or shows everything again. Only the
+     * picture and what can be picked in it change (R-VIEW-006 C5, C6).
+     */
+    void setCut(const std::optional<render::Cut> &cut);
+    /** The plane of setCut(). */
+    const std::optional<render::Cut> &cut() const { return m_cut; }
     /** The meshes whose points a sketch snaps to (R-XCH-008 C6). */
     void setSnapBodies(std::set<std::string> meshes) { m_snapBodies = std::move(meshes); }
     const std::set<std::string> &snapBodies() const { return m_snapBodies; }
@@ -172,6 +180,8 @@ public:
     QImage capture();
     /** Draws the same scene off-screen, at the size of the view. */
     QImage offScreen();
+    /** The same without the plane of setCut(): the project as it is, for its picture in a list. */
+    QImage wholePicture();
 
     QPaintEngine *paintEngine() const override;
     QSize sizeHint() const override { return {904, 682}; }
@@ -225,6 +235,7 @@ private:
     /** What there is to show, before anything of it is hidden. */
     const render::Scene &unfiltered() const { return m_standIn ? *m_standIn : m_scene; }
     void filter();
+    void applyCut();
     void forgetPicks();
     render::Size viewSize() const { return {double(width()), double(height())}; }
     render::Vec3 modelCentre() const;
@@ -253,6 +264,7 @@ private:
     std::optional<render::Scene> m_standIn; ///< What is shown instead of it, when anything is.
     std::set<std::string> m_hidden, m_snapBodies;
     render::Scene m_shown; ///< unfiltered() without m_hidden; empty while nothing is hidden.
+    std::optional<render::Cut> m_cut; ///< Of all these scenes.
     bool m_showsBodies = true;
 
     render::Camera m_camera;

@@ -3,12 +3,10 @@
 #include "../core/drawing_parts.h"
 #include "dimension_tool.h"
 #include "drawing_window.h"
-#include "model.h"
 #include "sheet_import.h"
 #include "waiting.h"
 
-#include <QAbstractButton>
-#include <QJsonDocument>
+#include <QAction>
 #include <QJsonObject>
 #include <QLabel>
 
@@ -24,55 +22,6 @@ private slots:
     void importIsOneStep();
     void aSizeOpensInTheModel();
 };
-
-namespace {
-
-// The window with a part and its sheet: top and front views, and an isometric one, at a scale; the middle of the top view is at 100, 150.
-struct Drawing : AppWindow {
-    explicit Drawing(const std::vector<std::string> &commands, double scale = 0.5, const QString &type = u"print3d"_s) : AppWindow({}, type) {
-        isMade = true;
-        for (const auto &command : commands) {
-            const auto one = QJsonDocument::fromJson(QByteArray::fromStdString(command)).object();
-            isMade = isMade && runCommand(project, one[u"type"].toString().toLatin1().constData(), QJsonDocument(one[u"args"].toObject()).toJson());
-        }
-        isMade = isMade && rebuilt(project) &&
-                 runCommand(project, "add_sheet",
-                            R"({"parts":["part-1"],"size":"A4","projection":"third","layout":"plain","scale":)" + QByteArray::number(scale) +
-                                R"(,"views":[{"kind":"front","x":100,"y":80},{"kind":"top","x":100,"y":150},{"kind":"iso","x":220,"y":150}],)"
-                                R"("date":"2026-12-24"})");
-        window.frame().setWorkspace(WorkspaceFrame::Drawing);
-        isMade = isMade && hasRead(page());
-    }
-
-    DrawingPage &page() { return pageOf(*this); }
-    SheetPaper &paper() { return page().paper(); }
-    DimensionTool &tool() { return *drawingOf(*this).dimensionTool(); }
-    QString hint() { return drawingOf(*this).hint().value_or(QString()); }
-
-    // Waits until the sheet is read, and the tool knows its edges and what is picked.
-    bool isSettled() {
-        return QTest::qWaitFor([this] { return !page().isReading() && (!tool().isOn() || tool().isReady()); }, 20000);
-    }
-    bool startTool() {
-        QTest::keyClick(&paper(), Qt::Key_D);
-        return tool().isOn() && isSettled();
-    }
-    // Clicks a point of the paper, and waits.
-    bool click(QPointF at) {
-        QTest::mouseMove(&paper(), paper().screenAt(at).toPoint());
-        QTest::mouseClick(&paper(), Qt::LeftButton, {}, paper().screenAt(at).toPoint());
-        return isSettled();
-    }
-    QJsonObject last() { return paper().dimensions().isEmpty() ? QJsonObject() : paper().dimensions().last().toObject(); }
-    QString label() { return last()[u"text"].toString(); }
-    QPointF labelMiddle() {
-        const auto rect = last()[u"rect"].toObject();
-        return {rect[u"x"].toDouble() + rect[u"width"].toDouble() / 2, rect[u"y"].toDouble() + rect[u"height"].toDouble() / 2};
-    }
-    bool isMade = false;
-};
-
-} // namespace
 
 // R-DRW-004 TC-1
 void SheetDimensionsTest::picksMeasureTheModel() {
@@ -109,7 +58,7 @@ void SheetDimensionsTest::anIsometricViewTakesNone() {
 void SheetDimensionsTest::twoCornersAndEscape() {
     Drawing app(drawings::plate_with_hole());
     QVERIFY(app.isMade);
-    auto *button = app.find<QAbstractButton>(u"drawing-dimension"_s);
+    auto *button = app.find<QAction>(u"drawing-dimension"_s);
     QVERIFY(app.startTool());
     QVERIFY(app.click({85, 140}));
     QVERIFY(app.click({60, 180})); // one corner alone is placed nowhere
@@ -125,7 +74,7 @@ void SheetDimensionsTest::twoCornersAndEscape() {
     QVERIFY(app.tool().isOn());
     mode.escape(); // the tool
     QVERIFY(!app.tool().isOn());
-    QVERIFY(!button || !button->isChecked());
+    QVERIFY(button && !button->isChecked());
     app.project.undo();
     QTRY_VERIFY_WITH_TIMEOUT(!app.page().isReading() && app.paper().dimensions().isEmpty(), 20000);
 }

@@ -71,7 +71,7 @@ StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
                     m_files.openSample(file, title); // a new project without a file: the sample is never written (R-LIB-011 C5)
             });
     connect(&m_files, &ProjectFiles::saved, this, [this](const QString &path) { // the picture of its row in the list (R-APP-015 C1)
-        keepThumbnail(m_settings.thumbnailFolder(), QFileInfo(path).canonicalFilePath(), viewport().offScreen());
+        keepThumbnail(m_settings.thumbnailFolder(), QFileInfo(path).canonicalFilePath(), viewport().wholePicture());
     });
     connect(&m_files, &ProjectFiles::openingFailed, this, &StartWindow::showOpeningProblem);
 
@@ -227,7 +227,7 @@ void StartWindow::publishSample() {
     }
     delete m_publishSample;
     m_publishSample = new SamplePublishDialog(m_project, m_files, m_settings, m_start->gallery().spaceReached(),
-                                              [this] { return viewport().offScreen(); }, this);
+                                              [this] { return viewport().wholePicture(); }, this);
     connect(m_publishSample, &SamplePublishDialog::published, &m_start->gallery(), &SampleGallery::read);
     m_publishSample->open();
 }

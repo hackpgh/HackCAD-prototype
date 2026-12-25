@@ -7,6 +7,7 @@
 #include "new_sheet_dialog.h"
 #include "project.h"
 #include "screen_part.h"
+#include "section_tool.h"
 #include "selection.h"
 #include "sheet_dimensions.h"
 #include "sheet_import.h"
@@ -33,6 +34,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     setParent(&host.owner);
     m_page = new DrawingPage(host.project, host.viewport, host.viewport.drawsIntoWindow());
     m_tool = new DimensionTool(host.project, *m_page);
+    m_sections = new SectionTool(host.project, *m_page);
     m_import = new SheetImport(host.project, *m_page);
     m_bar = new DrawingBar;
     host.addBar(m_bar);
@@ -46,10 +48,10 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
         announce();
     });
     connect(m_page, &DrawingPage::newSheetWanted, this, &DrawingMode::newSheet);
-    connect(m_bar, &DrawingBar::dimensionWanted, this, &DrawingMode::useDimension);
+    connect(m_bar, &DrawingBar::toolWanted, this, &DrawingMode::useTool);
     connect(m_bar, &DrawingBar::importWanted, m_import, [this] {
         m_problem.clear();
-        m_tool->stop();
+        stopTools();
         m_import->start();
     });
     connect(&m_page->paper(), &SheetPaper::removeWanted, this, &DrawingMode::remove);
@@ -60,6 +62,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
         announce();
     };
     connect(m_tool, &DimensionTool::changed, this, show);
+    connect(m_sections, &SectionTool::changed, this, show);
     connect(m_import, &SheetImport::changed, this, show);
     connect(m_page, &DrawingPage::shownChanged, this, show);
     connect(&m_page->paper(), &SheetPaper::selectedChanged, this, [this, show] {
@@ -119,6 +122,10 @@ void DrawingMode::showProperties() {
         if (std::abs(one[u"scale"].toDouble() - view[u"scale"].toDouble()) < 1e-9)
             m_scale->setCurrentIndex(m_scale->count() - 1);
     }
+    if (std::abs(m_scale->currentData().toDouble() - view[u"scale"].toDouble()) > 1e-9) { // a detail at twice a scale that is not in the list
+        m_scale->addItem(view[u"scaleText"].toString(), view[u"scale"].toDouble());
+        m_scale->setCurrentIndex(m_scale->count() - 1);
+    }
     m_hidden->setChecked(view[u"hidden"].toBool());
     m_smooth->setChecked(view[u"smooth"].toBool());
     m_refs->setChecked(view[u"refs"].toBool());
@@ -132,16 +139,33 @@ QWidget *DrawingMode::bar() const { return m_bar; }
 
 void DrawingMode::showTools() {
     if (m_page)
-        m_bar->showTools(!m_page->sheet().isEmpty(), m_tool->isOn(), m_import->isRunning());
+        m_bar->showTools(!m_page->sheet().isEmpty(), toolOn(), m_import->isRunning());
 }
 
-void DrawingMode::useDimension() {
+DrawingBar::Tool DrawingMode::toolOn() const {
+    if (m_tool->isOn())
+        return DrawingBar::Tool::Dimension;
+    if (m_sections->isOn())
+        return m_sections->kind() == SectionTool::Section ? DrawingBar::Tool::Section : DrawingBar::Tool::Detail;
+    return DrawingBar::Tool::None;
+}
+
+void DrawingMode::stopTools() {
+    m_tool->stop();
+    m_sections->stop();
+}
+
+void DrawingMode::useTool(DrawingBar::Tool tool) {
     m_problem.clear();
     m_import->forgetMessage();
-    if (m_tool->isOn())
-        m_tool->stop();
-    else
-        m_tool->start();
+    const auto was = toolOn();
+    stopTools();
+    if (tool != was) {
+        if (tool == DrawingBar::Tool::Dimension)
+            m_tool->start();
+        else
+            m_sections->start(tool == DrawingBar::Tool::Section ? SectionTool::Section : SectionTool::Detail);
+    }
     showTools(); // the button, also when nothing began
 }
 
@@ -152,6 +176,8 @@ std::optional<QString> DrawingMode::hint() const {
         return tr("No drawings yet · Click New sheet to draw a part");
     if (m_tool->isOn())
         return m_tool->hint();
+    if (m_sections->isOn())
+        return m_sections->hint();
     if (!m_problem.isEmpty())
         return m_problem;
     if (m_import->isRunning())
@@ -167,17 +193,35 @@ std::optional<QString> DrawingMode::hint() const {
     }
     if (!m_page->paper().selected().isEmpty())
         return tr("Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely");
+    if (!depthToShow().isEmpty())
+        return tr("This part has hidden depths");
     return tr("Click a view to set it, drag it to move it · Click a cell of the title block to type in it");
 }
 
 bool DrawingMode::hintIsNeeded() const {
-    return isOpen() && m_page && (m_tool->isOn() || !m_problem.isEmpty() || !m_import->message().isEmpty() || !choices().isEmpty());
+    return isOpen() && m_page && (toolOn() != DrawingBar::Tool::None || !m_problem.isEmpty() || !m_import->message().isEmpty() || !choices().isEmpty());
 }
 
-/** For a dimension that lost its edge, or may have (S3): another edge, away with it, or it is still the one. */
+/** Whether nothing else is going on or being said on the sheet, so that the hint bar may offer something. */
+bool DrawingMode::isAsking() const {
+    return isOpen() && m_page && toolOn() == DrawingBar::Tool::None && m_problem.isEmpty() && m_import->message().isEmpty() && !m_import->isRunning();
+}
+
+/** The line of a section through a pocket whose depth the sheet does not show, while nothing is chosen (E5, R-DRW-007). */
+QJsonObject DrawingMode::depthToShow() const {
+    const auto &paper = m_page->paper();
+    return isAsking() && paper.selected().isEmpty() && paper.selectedDimension().isEmpty() ? paper.sheet()[u"hiddenDepth"].toObject() : QJsonObject();
+}
+
+/**
+ * For a dimension that lost its edge, or may have (S3): another edge, away with it, or it is still the one. For a sheet that does not
+ * show a depth (E5): a section there, or not on this sheet.
+ */
 QStringList DrawingMode::choices() const {
-    if (!isOpen() || !m_page || m_tool->isOn() || !m_problem.isEmpty() || !m_import->message().isEmpty() || m_import->isRunning())
+    if (!isAsking())
         return {};
+    if (!depthToShow().isEmpty())
+        return {tr("Add a section"), tr("Not on this sheet")};
     const auto state = m_page->paper().chosenDimension()[u"state"].toString();
     if (state == u"lost"_s)
         return {tr("Pick another edge"), tr("Remove")};
@@ -187,7 +231,18 @@ QStringList DrawingMode::choices() const {
 }
 
 void DrawingMode::choose(int choice) {
-    const auto dimension = m_page ? m_page->paper().chosenDimension() : QJsonObject();
+    if (!m_page)
+        return;
+    if (const auto depth = depthToShow(); !depth.isEmpty()) {
+        if (choice == 0) {
+            m_sections->startThrough(depth);
+        } else if (!m_page->send(u"hide_depth_hint"_s, {})) {
+            m_problem = m_project.problem();
+            announce();
+        }
+        return;
+    }
+    const auto dimension = m_page->paper().chosenDimension();
     if (dimension.isEmpty())
         return;
     const auto id = dimension[u"id"].toString();
@@ -225,9 +280,14 @@ void DrawingMode::openSource(const QString &) {
         edit->edit(feature);
 }
 
-bool DrawingMode::wantsEscape() const { return isOpen() && m_tool && m_tool->isOn(); }
+bool DrawingMode::wantsEscape() const { return isOpen() && m_page && toolOn() != DrawingBar::Tool::None; }
 
-void DrawingMode::escape() { m_tool->stepBack(); }
+void DrawingMode::escape() {
+    if (m_tool->isOn())
+        m_tool->stepBack();
+    else
+        m_sections->stepBack();
+}
 
 QList<SearchEntry> DrawingMode::searchEntries() const { return m_bar->searchEntries(isOpen() && m_page && !m_page->sheet().isEmpty()); }
 
@@ -239,7 +299,7 @@ std::optional<QString> DrawingMode::name() const {
     if (const auto dimension = m_page->paper().chosenDimension(); !dimension.isEmpty())
         return tr("Dimension · %1").arg(dimension[u"text"].toString());
     if (const auto kind = m_page->paper().selected(); !kind.isEmpty())
-        return tr("%1 view").arg(viewName(kind));
+        return viewTitle(kind);
     const auto sheet = m_page->paper().sheet();
     return sheet.isEmpty() ? tr("Drawing") : sheet[u"name"].toString();
 }
@@ -248,7 +308,7 @@ std::optional<QString> DrawingMode::properties() const {
     if (!isOpen() || !m_page)
         return {};
     if (const auto dimension = m_page->paper().chosenDimension(); !dimension.isEmpty()) {
-        auto text = tr("The %1, in the %2 view").arg(dimensionKind(dimension), viewName(dimension[u"view"].toString()).toLower());
+        auto text = tr("The %1, in the %2").arg(dimensionKind(dimension), viewInWords(dimension[u"view"].toString()));
         if (!dimension[u"sources"].toArray().isEmpty())
             text += u"\n\n"_s + tr("A size of the model: change it there, and the drawing follows.");
         if (const auto message = dimensionMessage(dimension); !message.isEmpty())
@@ -265,7 +325,7 @@ std::optional<QString> DrawingMode::properties() const {
 void DrawingMode::projectStarted() {
     m_problem.clear();
     if (m_page) {
-        m_tool->stop();
+        stopTools();
         m_import->clear();
         m_page->paper().clear();
     }
@@ -275,7 +335,7 @@ void DrawingMode::projectStarted() {
 void DrawingMode::workspaceLeft() {
     m_problem.clear();
     if (m_page) {
-        m_tool->stop();
+        stopTools();
         m_import->forgetMessage();
     }
 }

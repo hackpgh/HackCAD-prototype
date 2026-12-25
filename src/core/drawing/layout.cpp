@@ -138,9 +138,15 @@ std::vector<double> scales_for(Units units) {
 }
 
 std::string scale_text(double scale) {
-    if (scale >= 1)
-        return std::to_string(static_cast<long>(std::lround(scale))) + ":1";
-    return "1:" + std::to_string(static_cast<long>(std::lround(1 / scale)));
+    // Up to two decimals, for a detail at twice 1:5, which is 1:2.5.
+    const auto written = [](double times) {
+        const long hundredths = std::lround(times * 100);
+        std::string text = std::to_string(hundredths / 100);
+        if (const long rest = hundredths % 100)
+            text += rest % 10 ? (rest < 10 ? ".0" : ".") + std::to_string(rest) : "." + std::to_string(rest / 10);
+        return text;
+    };
+    return scale >= 1 ? written(scale) + ":1" : "1:" + written(1 / scale);
 }
 
 std::vector<std::string> kinds_of(bool flat) {

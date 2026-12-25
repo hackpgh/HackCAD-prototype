@@ -8,6 +8,7 @@
 #include "steady_scroll_area.h"
 #include "theme.h"
 #include "tool_register.h"
+#include "view_pill.h"
 #include "viewport.h"
 
 #include <QAbstractButton>
@@ -15,9 +16,6 @@
 #include <QCursor>
 #include <QEvent>
 #include <QKeySequence>
-#include <QPainter>
-#include <QPen>
-#include <QRegion>
 #include <QStringList>
 #include <QVBoxLayout>
 
@@ -29,64 +27,11 @@ namespace {
 // At 100 %, as in the mockup.
 constexpr int MARGIN = 12, GAP = 8, WIDE = 440, HIGHEST = 180, PILL = 28;
 
-/** The pill: violet letters in a dashed violet line, on the colour of the view. */
-class Pill : public QAbstractButton {
-public:
-    Pill(QWidget &view, bool needsWindow) : QAbstractButton(&view), m_isWindow(needsWindow) {
-        if (needsWindow) { // as FloatingCard
-            setAttribute(Qt::WA_DontCreateNativeAncestors);
-            setAttribute(Qt::WA_NativeWindow);
-        }
-        setFocusPolicy(Qt::TabFocus); // a click leaves the keys with the view
-        setCursor(Qt::ArrowCursor);
-    }
-
-    QSize sizeHint() const override {
-        const auto letters = fontMetrics().size(Qt::TextSingleLine, text());
-        return {letters.width() + scaled(24), std::max(scaled(PILL), letters.height() + scaled(8))};
-    }
-
-protected:
-    void resizeEvent(QResizeEvent *event) override {
-        QAbstractButton::resizeEvent(event);
-        if (!m_isWindow) // the view shines through the corners
-            return;
-        const int round = height();
-        setMask(QRegion(0, 0, round, round, QRegion::Ellipse) + QRegion(width() - round, 0, round, round, QRegion::Ellipse) +
-                QRegion(round / 2, 0, width() - round, round));
-    }
-
-    void paintEvent(QPaintEvent *) override {
-        const auto colours = viewColours(palette());
-        QPainter painter(this);
-        if (m_isWindow)
-            painter.fillRect(rect(), colours.background);
-        painter.setRenderHint(QPainter::Antialiasing);
-        const double wide = scaled(1.6);
-        QPen line(colours.overlay, wide);
-        if (!hasFocus() && !underMouse()) // a whole line where the keys or the pointer are
-            line.setDashPattern({5 / 1.6, 3 / 1.6});
-        painter.setPen(line);
-        painter.setBrush(colours.background);
-        const auto around = QRectF(rect()).adjusted(wide, wide, -wide, -wide);
-        painter.drawRoundedRect(around, around.height() / 2, around.height() / 2);
-        if (hasFocus()) {
-            painter.setBrush(Qt::NoBrush);
-            const auto inner = around.adjusted(wide * 1.5, wide * 1.5, -wide * 1.5, -wide * 1.5);
-            painter.drawRoundedRect(inner, inner.height() / 2, inner.height() / 2);
-        }
-        painter.drawText(rect(), Qt::AlignCenter | Qt::TextSingleLine, text());
-    }
-
-private:
-    bool m_isWindow;
-};
-
 } // namespace
 
 StatusBlock::StatusBlock(const ModeHost &host, const SketchMode &sketch)
     : QObject(&host.owner), m_settings(host.settings), m_view(host.viewport), m_sketch(sketch), m_action(new QAction(tr("View status"), this)),
-      m_pill(new Pill(host.viewport, host.viewport.drawsIntoWindow())), m_panel(new FloatingCard(host.viewport, host.viewport.drawsIntoWindow())),
+      m_pill(new ViewPill(host.viewport, host.viewport.drawsIntoWindow(), {.line = &ViewColours::overlay, .isDashed = true})), m_panel(new FloatingCard(host.viewport, host.viewport.drawsIntoWindow())),
       m_area(new SteadyScrollArea), m_list(new QWidget), m_sections(nullptr) {
     m_action->setObjectName(QStringLiteral("viewStatus"));
     m_action->setCheckable(true);

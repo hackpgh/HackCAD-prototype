@@ -1,17 +1,22 @@
 #include "core/drawing/lines.h"
 
+#include "core/drawing/ring.h"
+#include "core/kernel/splits.h"
+
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <deque>
 #include <functional>
+#include <initializer_list>
 #include <iterator>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <numbers>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -267,6 +272,25 @@ std::atomic<std::size_t> &computed() {
 /** The text a key is kept by; nothing when a body has no key, and the lines are then not kept. */
 std::optional<std::string> text_of_key(const LinesKey &key) {
     std::string text = key.kind + (key.hidden ? "|h" : "|-") + (key.smooth ? "s" : "-");
+    std::ostringstream numbers; // every digit, so that two planes are the same only when they are
+    numbers.precision(17);
+    const auto add = [&](std::initializer_list<double> list) {
+        for (const double one : list)
+            numbers << ' ' << one;
+    };
+    if (const auto &look = key.special.look)
+        add({look->direction.x, look->direction.y, look->direction.z, look->right.x, look->right.y, look->right.z});
+    if (const auto &cut = key.special.cut) {
+        numbers << " cut";
+        add({cut->origin.x, cut->origin.y, cut->origin.z});
+        for (const bool whole : key.special.whole)
+            numbers << (whole ? 'w' : 'c');
+    }
+    if (const auto &ring = key.special.ring) {
+        numbers << " ring";
+        add({ring->centre.x, ring->centre.y, ring->radius});
+    }
+    text += numbers.str();
     for (const auto &body : key.bodies) {
         if (body.empty())
             return {};
@@ -284,6 +308,62 @@ void keep(const std::string &text, const std::shared_ptr<const ViewLines> &lines
         kept().lines.erase(kept().order.front());
         kept().order.pop_front();
     }
+}
+
+/** The bodies with what is before the plane taken away, and where the plane cuts them. */
+kernel::Result<std::pair<std::vector<kernel::Shape>, std::vector<CutFace>>> cut_open(const std::vector<kernel::Shape> &shapes,
+                                                                                     const Special &special, const kernel::Look &look) {
+    std::pair<std::vector<kernel::Shape>, std::vector<CutFace>> result;
+    const auto origin = seen_at(look, special.cut->origin);
+    for (std::size_t i = 0; i < shapes.size(); ++i) {
+        if (i < special.whole.size() && special.whole[i]) {
+            result.first.push_back(shapes[i]);
+            continue;
+        }
+        const auto rest = kernel::behind(shapes[i], *special.cut);
+        if (!rest)
+            return rest.failure();
+        if (*rest)
+            result.first.push_back(**rest);
+        const auto loops = kernel::section(shapes[i], *special.cut);
+        if (!loops)
+            return loops.failure();
+        CutFace face{.body = i, .loops = {}};
+        for (const auto &loop : *loops) {
+            auto points = loop.points;
+            for (auto &point : points)
+                point = {point.x + origin.x, point.y + origin.y};
+            face.loops.push_back(std::move(points));
+        }
+        if (!face.loops.empty())
+            result.second.push_back(std::move(face));
+    }
+    return result;
+}
+
+/** The lines of a view that nothing was kept of. */
+kernel::Result<std::shared_ptr<const ViewLines>> made_lines(const std::vector<kernel::Shape> &shapes, const LinesKey &key) {
+    const auto look = key.special.look ? key.special.look : look_of(key.kind);
+    if (!look)
+        return kernel::Failure{kernel::Error::bad_input, "There is no view called " + key.kind + "."};
+    auto lines = std::make_shared<ViewLines>();
+    std::vector<kernel::Shape> left;
+    if (key.special.cut) {
+        auto open = cut_open(shapes, key.special, *look);
+        if (!open)
+            return open.failure();
+        left = std::move(open->first);
+        lines->cuts = std::move(open->second);
+    }
+    const auto seen = kernel::hidden_lines(key.special.cut ? left : shapes, *look, key.smooth);
+    ++computed();
+    if (!seen)
+        return seen.failure();
+    lines->marks = tidied(seen->edges);
+    if (!key.hidden)
+        std::erase_if(lines->marks, [](const Mark &mark) { return mark.hidden; });
+    lines->axes = seen->axes;
+    return std::shared_ptr<const ViewLines>(std::move(lines));
 }
 
 } // namespace
@@ -342,19 +422,20 @@ kernel::Result<std::shared_ptr<const ViewLines>> lines_of(const std::vector<kern
         if (const auto found = kept().lines.find(*text); found != kept().lines.end())
             return found->second;
     }
-    const auto look = look_of(key.kind);
-    if (!look)
-        return kernel::Failure{kernel::Error::bad_input, "There is no view called " + key.kind + "."};
-    const auto seen = kernel::hidden_lines(shapes, *look, key.smooth);
-    ++computed();
-    if (!seen)
-        return seen.failure();
-    auto lines = std::make_shared<ViewLines>();
-    lines->marks = tidied(seen->edges);
-    if (!key.hidden)
-        std::erase_if(lines->marks, [](const Mark &mark) { return mark.hidden; });
-    lines->axes = seen->axes;
-    std::shared_ptr<const ViewLines> made = std::move(lines);
+    std::shared_ptr<const ViewLines> made;
+    if (key.special.ring) { // a detail is cut out of the lines of its view, which are kept too
+        auto whole = key;
+        whole.special.ring.reset();
+        const auto lines = lines_of(shapes, whole);
+        if (!lines)
+            return lines.failure();
+        made = std::make_shared<const ViewLines>(within(**lines, *key.special.ring));
+    } else {
+        auto lines = made_lines(shapes, key);
+        if (!lines)
+            return lines.failure();
+        made = std::move(*lines);
+    }
     if (text)
         keep(*text, made);
     return made;

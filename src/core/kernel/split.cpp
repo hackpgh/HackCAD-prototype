@@ -14,6 +14,7 @@
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepGProp.hxx>
 #include <BRepOffsetAPI_MakeOffset.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <Bnd_Box.hxx>
@@ -22,12 +23,18 @@
 #include <GProp_GProps.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
+#include <TopoDS_Shape.hxx>
+#include <gp_Ax2.hxx>
+#include <gp_Ax3.hxx>
 #include <gp_Pln.hxx>
 #include <gp_Pnt.hxx>
+#include <gp_Trsf.hxx>
+#include <gp_Vec.hxx>
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <memory>
 #include <numbers>
 #include <optional>
 #include <utility>
@@ -133,6 +140,29 @@ double shared_area(const TopoDS_Face &a, const TopoDS_Face &b) {
     return props.Mass();
 }
 
+/** A plane a shape is cut with, and the box of the shape: void when the shape is empty. */
+struct Cutting {
+    gp_Pln plane;
+    Bnd_Box box;
+};
+
+Result<Cutting> cutting(const Shape &shape, const Plane &plane) {
+    const auto pln = plane_of(plane);
+    if (!pln)
+        return Failure{Error::bad_input, "The plane cannot be used."};
+    Cutting cut{*pln, {}};
+    BRepBndLib::Add(shape.content().shape, cut.box);
+    return cut;
+}
+
+/** What the shape shares with a face of the plane or with the space on one side of it. */
+Result<TopoDS_Shape> shared_with(const Shape &shape, const TopoDS_Shape &other) {
+    BRepAlgoAPI_Common common(shape.content().shape, other);
+    if (!common.IsDone())
+        return Failure{Error::kernel_failure, "The kernel could not cut the body with the plane."};
+    return common.Shape();
+}
+
 } // namespace
 
 Result<Plane> seam_of(const Shape &a, const Shape &b) {
@@ -186,28 +216,57 @@ Result<double> thinnest(const std::vector<Loop> &loops, const Plane &plane) {
 
 Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane) {
     return guarded([&]() -> Result<std::vector<Loop>> {
-        const auto pln = plane_of(plane);
-        if (!pln)
-            return Failure{Error::bad_input, "The plane cannot be used."};
-        Bnd_Box box;
-        BRepBndLib::Add(shape.content().shape, box);
+        const auto cut = cutting(shape, plane);
+        if (!cut)
+            return cut.failure();
+        const auto &[pln, box] = *cut;
         if (box.IsVoid())
             return std::vector<Loop>{};
         const double size = std::sqrt(box.SquareExtent()) * 2 + 10;
-        const auto face = BRepBuilderAPI_MakeFace(*pln, -size, size, -size, size).Face();
-        BRepAlgoAPI_Common common(shape.content().shape, face);
-        if (!common.IsDone())
-            return Failure{Error::kernel_failure, "The kernel could not cut the body with the plane."};
+        const auto face = BRepBuilderAPI_MakeFace(pln, -size, size, -size, size).Face();
+        const auto common = shared_with(shape, face);
+        if (!common)
+            return common.failure();
         std::vector<Loop> loops;
-        for (TopExp_Explorer piece(common.Shape(), TopAbs_FACE); piece.More(); piece.Next()) {
+        for (TopExp_Explorer piece(*common, TopAbs_FACE); piece.More(); piece.Next()) {
             const auto &on = TopoDS::Face(piece.Current());
             const auto outer = BRepTools::OuterWire(on);
-            loops.push_back(loop_of(outer, *pln, true));
+            loops.push_back(loop_of(outer, pln, true));
             for (TopExp_Explorer wire(on, TopAbs_WIRE); wire.More(); wire.Next())
                 if (!wire.Current().IsSame(outer))
-                    loops.push_back(loop_of(TopoDS::Wire(wire.Current()), *pln, false));
+                    loops.push_back(loop_of(TopoDS::Wire(wire.Current()), pln, false));
         }
         return loops;
+    });
+}
+
+Result<std::optional<Shape>> behind(const Shape &shape, const Plane &plane) {
+    return guarded([&]() -> Result<std::optional<Shape>> {
+        const auto cut = cutting(shape, plane);
+        if (!cut)
+            return cut.failure();
+        const auto &[pln, box] = *cut;
+        if (box.IsVoid())
+            return std::optional<Shape>{};
+        gp_Trsf onto_plane;
+        onto_plane.SetTransformation(gp_Ax3(pln.Position()), gp_Ax3());
+        // The box in the coordinates of the plane: along its normal it tells whether the plane cuts at all.
+        const auto placed = box.Transformed(onto_plane.Inverted());
+        double x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0;
+        placed.Get(x0, y0, z0, x1, y1, z1);
+        if (z1 <= ON_PLANE)
+            return std::optional<Shape>(shape);
+        if (z0 >= -ON_PLANE)
+            return std::optional<Shape>{};
+        const gp_Ax2 corner(pln.Location().Translated(gp_Vec(pln.XAxis().Direction()) * (x0 - 1) + gp_Vec(pln.YAxis().Direction()) * (y0 - 1) +
+                                                       gp_Vec(pln.Axis().Direction()) * (z0 - 1)),
+                            pln.Axis().Direction(), pln.XAxis().Direction());
+        const auto common = shared_with(shape, BRepPrimAPI_MakeBox(corner, x1 - x0 + 2, y1 - y0 + 2, 1 - z0).Shape());
+        if (!common)
+            return common.failure();
+        if (!TopExp_Explorer(*common, TopAbs_FACE).More())
+            return std::optional<Shape>{};
+        return std::optional<Shape>(Shape(std::make_shared<Shape::Content>(Shape::Content{*common})));
     });
 }
 

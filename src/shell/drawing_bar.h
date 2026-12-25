@@ -12,14 +12,17 @@
 
 class QAction;
 
-/** The tools of a drawing sheet that are built: Dimension and Import model dims. They work while a sheet is open. */
+/** The tools of a drawing sheet that are built: Section, Detail, Dimension and Import model dims. They work while a sheet is open. */
 class DrawingBar : public QWidget {
     Q_OBJECT
 public:
     explicit DrawingBar(QWidget *parent = nullptr);
 
-    /** Shows whether a sheet is open, whether Dimension is on, and whether the sizes of the model are being placed. */
-    void showTools(bool hasSheet, bool isDimensioning, bool isImporting);
+    /** The tool whose button is down. */
+    enum class Tool { None, Section, Detail, Dimension };
+
+    /** Shows whether a sheet is open, which tool is on, and whether the sizes of the model are being placed. */
+    void showTools(bool hasSheet, Tool on, bool isImporting);
 
     /** The tools for the command search; they can be used while `isOpen`. */
     QList<SearchEntry> searchEntries(bool isOpen) const;
@@ -27,11 +30,13 @@ public:
     bool use(const QString &entry);
 
 signals:
-    /** Dimension was chosen; the same again means that it ends. */
-    void dimensionWanted();
+    /** A tool was chosen; the same again means that it ends. */
+    void toolWanted(Tool tool);
     /** Import model dims was chosen. */
     void importWanted();
 
 private:
-    QAction *m_dimension, *m_import;
+    QList<QAction *> actions() const { return {m_section, m_detail, m_dimension, m_import}; }
+
+    QAction *m_section, *m_detail, *m_dimension, *m_import;
 };

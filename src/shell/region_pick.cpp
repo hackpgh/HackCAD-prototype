@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -122,6 +123,24 @@ std::optional<render::Hit> faceAt(const Viewport &viewport, const QPointF &at) {
     if (!hit || hit->item.kind != render::Kind::face)
         return {};
     return hit;
+}
+
+std::optional<render::Vec3> flatNormal(const render::Scene &scene, const render::Item &item) {
+    const auto found = scene.bodies().find(item.body);
+    if (found == scene.bodies().end() || item.number == 0 || item.number >= found->second->faces.size())
+        return {};
+    const auto &body = *found->second;
+    const auto range = body.faces[item.number];
+    std::optional<render::Vec3> first;
+    for (std::uint32_t i = range.first; i < range.first + range.count; ++i) {
+        const auto &n = body.vertices[body.triangles[i]].normal;
+        const auto normal = render::normalized({n[0], n[1], n[2]});
+        if (!first)
+            first = normal;
+        else if (render::dot(*first, normal) < 1 - 1e-5)
+            return {};
+    }
+    return first;
 }
 
 bool isHiddenAt(const Viewport &viewport, const QPointF &at, double along) {

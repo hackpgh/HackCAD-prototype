@@ -129,7 +129,7 @@ protected:
 private:
     /** What is kept of a view between reads. */
     struct Kept {
-        QJsonArray lines, centres;
+        QJsonArray lines, centres, cuts, cuttings;
     };
     struct Drag {
         QString kind;
@@ -183,5 +183,9 @@ private:
     QString m_cell;              ///< That cell.
 };
 
-/** The name of a view of a kind, such as "Front" for `front`. */
+/** The name of a view of a kind, such as "Front" for `front`, "Section A-A" for `section-A` or "Detail B" for `detail-B`. */
 QString viewName(const QString &kind);
+/** The same as a heading: "Front view", "Section A-A". */
+QString viewTitle(const QString &kind);
+/** The same within a sentence: "front view", "section A-A". */
+QString viewInWords(const QString &kind);

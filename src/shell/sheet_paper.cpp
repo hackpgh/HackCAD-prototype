@@ -1,6 +1,7 @@
 #include "sheet_paper.h"
 
 #include "interface_scale.h"
+#include "sheet_cuts.h"
 #include "sheet_dimensions.h"
 
 #include <QAccessible>
@@ -57,7 +58,7 @@ void SheetPaper::setSheet(const QJsonObject &sheet) {
         const auto view = value.toObject();
         const auto lines = view[u"lines"].toArray();
         if (!lines.isEmpty() || view[u"state"].toString() == u"ok"_s)
-            m_kept[view[u"kind"].toString()] = {lines, view[u"centres"].toArray()};
+            m_kept[view[u"kind"].toString()] = {lines, view[u"centres"].toArray(), view[u"cuts"].toArray(), view[u"cuttings"].toArray()};
     }
     if ((!m_selected.isEmpty() && !kinds().contains(m_selected)) || (!m_dimension.isEmpty() && dimensionOf(m_dimension).isEmpty()))
         choose({}, {});
@@ -124,7 +125,7 @@ void SheetPaper::choose(const QString &view, const QString &dimension) {
     if (!dimension.isEmpty())
         say(spokenDimension(chosenDimension(), m_inches));
     else if (!view.isEmpty())
-        say(tr("%1 view").arg(viewName(view)));
+        say(viewTitle(view));
     update();
     emit selectedChanged();
 }
@@ -481,6 +482,8 @@ void SheetPaper::drawView(QPainter &painter, const QJsonObject &view) const {
     const auto colour = state == u"deleted"_s ? GONE : INK;
     const auto styles = m_sheet[u"styles"].toObject();
     const auto kept = m_kept.value(kind);
+    const auto toScreen = [&](const QPointF &point) { return at(point.x(), point.y()); };
+    drawHatching(painter, kept.cuts, toScreen, penOf(styles, u"hatch"_s, k, colour)); // under the lines
     for (const auto &value : kept.lines) {
         const auto line = value.toObject();
         const auto n = numbersIn(line[u"numbers"]);
@@ -525,11 +528,20 @@ void SheetPaper::drawView(QPainter &painter, const QJsonObject &view) const {
             painter.drawLine(at(n[0], n[1]), at(n[2], n[3]));
         }
     }
+    for (const auto &cutting : kept.cuttings)
+        drawCutting(painter, cutting.toObject(), toScreen, k, penOf(styles, u"cutting"_s, k, colour));
     const auto box = boxOf(kind).translated(shift);
     const QRectF onScreen(screenAt(box.topLeft() + QPointF(0, box.height())), screenAt(box.topLeft() + QPointF(box.width(), 0)));
     setPaperFont(painter, TEXT, k);
     QStringList under;
-    if (view.contains(u"scaleText"))
+    if (kind.startsWith(u"section-"))
+        under << viewName(kind);
+    if (kind.startsWith(u"detail-")) {
+        painter.setPen(penOf(styles, u"hatch"_s, k, colour)); // thin: where it was cut out of its view
+        painter.drawEllipse(onScreen);
+        under << view[u"title"].toString(); // with its scale
+    }
+    else if (view.contains(u"scaleText"))
         under << tr("Scale %1").arg(view[u"scaleText"].toString());
     if (!view[u"message"].toString().isEmpty())
         under << view[u"message"].toString();
@@ -588,5 +600,20 @@ QString viewName(const QString &kind) {
         return SheetPaper::tr("Bottom");
     if (kind == u"iso"_s)
         return SheetPaper::tr("Isometric");
+    const auto letter = kind.section(u'-', 1);
+    if (kind.startsWith(u"section-"))
+        return SheetPaper::tr("Section %1-%1").arg(letter);
+    if (kind.startsWith(u"detail-"))
+        return SheetPaper::tr("Detail %1").arg(letter);
     return kind;
+}
+
+/** Whether a view was taken from another one, and has a letter. */
+static bool isTaken(const QString &kind) { return kind.contains(u'-'); }
+
+QString viewTitle(const QString &kind) { return isTaken(kind) ? viewName(kind) : SheetPaper::tr("%1 view").arg(viewName(kind)); }
+
+QString viewInWords(const QString &kind) {
+    const auto title = viewTitle(kind);
+    return title.left(1).toLower() + title.mid(1); // the letters stay as they are
 }
