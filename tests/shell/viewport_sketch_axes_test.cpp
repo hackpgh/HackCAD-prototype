@@ -55,7 +55,7 @@ struct Axes : OnAPlane {
         std::size_t colour;
         Vec3 through, along;
     };
-    QString wrong(const std::vector<Wanted> &wanted, double width = 1.5) {
+    QString wrong(const std::vector<Wanted> &wanted, double width = 1.5, int surfaces = 1) {
         const auto drawn = layers();
         const auto lines = axes(drawn);
         if (lines.size() != wanted.size()) // none twice, and no other
@@ -87,8 +87,8 @@ struct Axes : OnAPlane {
         }
         if (drawn.origin_planes)
             return u"the origin planes are there"_s;
-        if (std::count_if(drawn.layers.begin(), drawn.layers.end(), fills) != 1)
-            return u"another surface than the region is there"_s;
+        if (std::count_if(drawn.layers.begin(), drawn.layers.end(), fills) != surfaces)
+            return u"other surfaces than the region, and the tint of a face, are there"_s;
         return {};
     }
     // Whether a picture has more of one of red, green and blue at a place than beside it, against the other two.
@@ -146,7 +146,7 @@ void ViewportSketchAxesTest::onAFace() {
     on.sketchOn(TOP_FACE);
     const auto origin = on.place().origin;
     QVERIFY(length(origin - Vec3{0, 0, 20}) < 1e-6);
-    QCOMPARE(on.wrong({{RED, origin, on.place().x}, {GREEN, origin, on.place().y()}}), QString());
+    QCOMPARE(on.wrong({{RED, origin, on.place().x}, {GREEN, origin, on.place().y()}}, 1.5, 2), QString()); // and the face has its tint (R-SKT-057 C6)
 }
 
 // R-SKT-054 TC-3

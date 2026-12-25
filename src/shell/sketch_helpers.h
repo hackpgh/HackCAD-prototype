@@ -10,6 +10,7 @@
 #include "sketch_corners.h"
 #include "sketch_dimension.h"
 #include "sketch_edits.h"
+#include "sketch_face_tint.h"
 #include "sketch_from_part.h"
 #include "sketch_marks.h"
 #include "sketch_origin.h"
@@ -47,6 +48,7 @@ public:
     SketchHelpers(Project &project, SketchRules &rules, Viewport &view, QObject *parent);
 
     Viewport &view;
+    SketchFaceTint face; ///< Under the sketch, where that lies on a face.
     SketchValues values; ///< The fields at the pointer, for the tools that draw and for those that change.
     ValueInPlace field;  ///< The field on the label of a size.
     SketchTools drawing;

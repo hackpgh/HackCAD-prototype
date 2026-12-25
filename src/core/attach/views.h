@@ -11,7 +11,7 @@
 
 namespace core::attach {
 
-/** The views of the module `attach`: `sketch`, `sketch_face`, `sketch_projection`, `repair`, `named_features` and `feature_edges`. */
+/** The views of the module `attach`: `sketch`, `sketch_face`, `sketch_projection`, `repair`, `named_features`, `feature_edges` and `sketch_faces`. */
 std::vector<NamedView> views();
 
 /** The view `sketch`: one sketch, with the plane it lies on now. */

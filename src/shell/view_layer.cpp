@@ -101,6 +101,14 @@ bool ViewLayers::keepsSelection() const {
     return anyOf([](ViewLayer &layer) { return layer.isShown() && layer.keepsSelection(); });
 }
 
+bool ViewLayers::coversModel() const {
+    return anyOf([](ViewLayer &layer) { return layer.isShown() && layer.coversModel(); });
+}
+
+bool ViewLayers::box(const render::Rectangle &area, bool crosses) {
+    return anyOf([&](ViewLayer &layer) { return layer.isShown() && layer.box(area, crosses); });
+}
+
 void ViewLayers::hover(const std::optional<QPointF> &at) {
     anyOf([&](ViewLayer &layer) {
         if (layer.isShown())

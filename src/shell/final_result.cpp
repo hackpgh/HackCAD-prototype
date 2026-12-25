@@ -118,8 +118,10 @@ void FinalResult::choose(bool result) {
  * the view shows the part as it is otherwise.
  */
 void FinalResult::showStep() {
-    if (m_showsResult || m_open.isEmpty())
+    if (m_showsResult || m_open.isEmpty()) {
+        m_sketch.showBefore({});
         return m_viewport.setStandIn(std::nullopt);
+    }
     const auto users = m_edit.usedBy().steps();
     const auto &shapes = m_pictures.shapes();
     const auto first = std::ranges::find_if(shapes.steps, [&](const StepShape &step) { return users.contains(step.id); });
@@ -135,6 +137,7 @@ void FinalResult::showStep() {
             scene.set(id, body);
     }
     m_viewport.setStandIn(std::move(scene));
+    m_sketch.showBefore(first->id);
 }
 
 /** The edges of the bodies as the sketch was opened on them that the bodies have no longer (C5). */

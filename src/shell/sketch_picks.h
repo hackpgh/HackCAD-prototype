@@ -31,7 +31,8 @@ class QMouseEvent;
  * What the pointer does in an open sketch while no tool is on, SCR-SKETCH-01.E3: a click selects a shape, or the end or the centre of
  * one when it is on that; with Shift it adds it, and a
  * drag moves a point or a shape as far as its rules allow. A double-click on a spline adds a point to it, and Delete takes away those
- * of its points that are selected (R-SKT-012 C4). What is not on a shape goes on to the view.
+ * of its points that are selected (R-SKT-012 C4). A box selects the shapes in it (R-SKT-057 C2). What is not on a shape goes on to the
+ * view, which moves the camera.
  */
 class SketchPicks : public QObject, public ViewLayer {
     Q_OBJECT
@@ -73,8 +74,10 @@ public:
     bool press(const QMouseEvent &event, bool twice) override;
     bool move(const QMouseEvent &event) override;
     bool release(const QMouseEvent &event) override;
-    /** A click on no shape selects nothing here, and goes on to the model. */
+    /** A click on no shape selects nothing. */
     bool click(const QPointF &at) override;
+    /** Selects the shapes in a box, and nothing else: those that are in it as a whole, or also those that it crosses. */
+    bool box(const render::Rectangle &area, bool crosses) override;
     /** Takes Delete for the points of splines. */
     bool key(QKeyEvent &event) override;
     /** Adds what is lit and what is selected. */

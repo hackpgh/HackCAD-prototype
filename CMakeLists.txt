@@ -45,7 +45,7 @@ set_target_properties(hackcad_kernel PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 
 # The core: no Qt. Shells see include/ only.
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
-    src/core/attach/commands.cpp src/core/attach/copies.cpp src/core/attach/corner.cpp src/core/attach/named_features.cpp src/core/attach/follow.cpp src/core/attach/overlays.cpp src/core/attach/overlay_commands.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
+    src/core/attach/commands.cpp src/core/attach/copies.cpp src/core/attach/corner.cpp src/core/attach/named_features.cpp src/core/attach/follow.cpp src/core/attach/overlays.cpp src/core/attach/overlay_commands.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp src/core/attach/sketch_faces.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/cutting/contours.cpp src/core/cutting/dxf.cpp src/core/cutting/kerf.cpp src/core/cutting/layout.cpp
     src/core/cutting/pieces.cpp src/core/cutting/profile.cpp src/core/cutting/sources.cpp src/core/cutting/svg.cpp
@@ -145,7 +145,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_clash.cpp src/shell/sketch_clash.h src/shell/sketch_clash_card.cpp src/shell/sketch_clash_card.h src/shell/place_beside.cpp src/shell/place_beside.h
         src/shell/sketch_command.cpp src/shell/sketch_command.h
         src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h src/shell/sketch_helpers.cpp src/shell/sketch_helpers.h
-        src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_pace.cpp src/shell/sketch_pace.h src/shell/sketch_from_part.cpp src/shell/sketch_from_part.h src/shell/sketch_project.cpp src/shell/sketch_project.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
+        src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_pace.cpp src/shell/sketch_pace.h src/shell/sketch_face_tint.cpp src/shell/sketch_face_tint.h src/shell/sketch_from_part.cpp src/shell/sketch_from_part.h src/shell/sketch_project.cpp src/shell/sketch_project.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
         src/shell/bodies_button.cpp src/shell/bodies_button.h src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/plane_buttons.cpp src/shell/plane_buttons.h src/shell/mark_room.cpp src/shell/mark_room.h src/shell/rule_list.cpp src/shell/rule_list.h
         src/shell/rule_picker.cpp src/shell/rule_picker.h src/shell/sketch_constrain.cpp src/shell/sketch_constrain.h
         src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_corners.cpp src/shell/sketch_corners.h src/shell/corners_panel.cpp src/shell/corners_panel.h src/shell/polygon_panel.cpp src/shell/polygon_panel.h src/shell/overlay_panel.cpp src/shell/overlay_panel.h src/shell/overlay_card.cpp src/shell/overlay_card.h src/shell/sketch_overlays.cpp src/shell/sketch_overlays.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h

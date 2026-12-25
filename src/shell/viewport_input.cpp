@@ -41,7 +41,7 @@ void Viewport::hoverAt(const std::optional<QPointF> &at) {
     m_corner->hover(at ? std::optional(m_corner->mapFromParent(*at)) : std::nullopt);
     showPointer();
     const auto place = at && !isOnCorner(*at) && !m_modes->isOn() ? at : std::nullopt;
-    m_hit = place ? scene().pick(m_camera, viewSize(), vec(*place), scaled(render::Scene::REACH)) : std::nullopt;
+    m_hit = place && !m_layers.coversModel() ? scene().pick(m_camera, viewSize(), vec(*place), scaled(render::Scene::REACH)) : std::nullopt;
     m_layers.hover(place);
     const auto now = m_hit ? std::optional(m_hit->item) : std::nullopt;
     if (now == m_hovered)
@@ -195,9 +195,12 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
     if (drag == Drag::Box) {
         const render::Rectangle area{{std::min(m_pressed.x(), at.x()), std::min(m_pressed.y(), at.y())},
                                      {std::max(m_pressed.x(), at.x()), std::max(m_pressed.y(), at.y())}};
-        const auto items = scene().inside(m_camera, viewSize(), area, at.x() < m_pressed.x());
-        if (!items.empty() || !m_layers.keepsSelection())
-            m_selection.set(items); // Shift draws the box, so it replaces the selection
+        const bool crosses = at.x() < m_pressed.x();
+        if (!m_layers.box(area, crosses) && !m_layers.coversModel()) {
+            const auto items = scene().inside(m_camera, viewSize(), area, crosses);
+            if (!items.empty() || !m_layers.keepsSelection())
+                m_selection.set(items); // Shift draws the box, so it replaces the selection
+        }
         update(); // without the box
     }
     hoverAt(at);

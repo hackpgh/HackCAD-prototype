@@ -495,6 +495,11 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_bodies_test)
     add_test(NAME shell.viewport_bodies_test_at_200_percent COMMAND viewport_bodies_test theButton onlyTheSketchStays)
     hackcad_set_shell_environment(shell.viewport_bodies_test_at_200_percent "QT_SCALE_FACTOR=2")
+    # An open sketch keeps the pointer from the model, and tints the face it lies on (R-SKT-057).
+    add_executable(viewport_sketch_cover_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/plane_sketch_fixture.h
+        shell/waiting.h shell/viewport_sketch_cover_test.cpp)
+    target_link_libraries(viewport_sketch_cover_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_sketch_cover_test)
     # The label of a sketch drawn in place, read from the picture in each theme over the origin planes (#250); also in a real window.
     add_executable(viewport_label_test shell/graphics.h shell/viewport_fixture.h shell/viewport_label_test.cpp)
     target_link_libraries(viewport_label_test PRIVATE hackcad_shell hackcad_warnings)

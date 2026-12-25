@@ -5,7 +5,7 @@
 #include <algorithm>
 
 SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &viewport, QObject *parent)
-    : QObject(parent), view(viewport), values(project, viewport, viewport.drawsIntoWindow()), field(project, viewport, viewport.drawsIntoWindow()), drawing(project, viewport, values, this),
+    : QObject(parent), view(viewport), face(project, viewport, this), values(project, viewport, viewport.drawsIntoWindow()), field(project, viewport, viewport.drawsIntoWindow()), drawing(project, viewport, values, this),
       pace(project, this), picks(project, pace, viewport, this), marks(rules, viewport, this), corners(project, picks, viewport, this), clash(rules, marks, viewport, this), arrows(rules, picks, marks, viewport, this),
       constrain(project, rules, picks, viewport, this), origin(project, picks, viewport, this), sizes(project, rules, marks, picks, field, viewport, this),
       measuring(project, rules, marks, picks, field, viewport, this), edits(project, viewport, values, this), projecting(project, viewport, this),

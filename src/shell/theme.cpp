@@ -87,7 +87,7 @@ ViewColours viewColours(const QPalette &palette) {
     if (palette.window().color() == Qt::black) // high contrast, where every line is light and every ground nearly black
         return {.background = QColor(Qt::black), .face = QColor(0x3a3a3a), .edge = QColor(0xffffff),
                 .hoverFace = QColor(0x1f5a7a), .hoverEdge = QColor(0x7fd4ff), .accentFace = QColor(0x5c4d00), .accent = QColor(0xffe14d),
-                .grid = QColor(0x4a4a4a), .sketchFree = QColor(0x6fc3ff), .sketchDefined = QColor(0xffffff), .sketchConflict = QColor(0xff8080),
+                .grid = QColor(0x707070), .sketchFree = QColor(0x6fc3ff), .sketchDefined = QColor(0xffffff), .sketchConflict = QColor(0xff8080),
                 .plane = QColor(255, 255, 255, 24), .planeEdge = QColor(0xc8c8c8), .cube = QColor(0x2a2a2a), .cubeCurrent = QColor(0x1f5a7a),
                 .cubeEdge = QColor(0xffffff), .cubeText = QColor(0xffffff), .corner = QColor(Qt::black),
                 .axes = {{{QColor(0xff8f8f), QColor(0x8f3f45)}, {QColor(0x7cf08f), QColor(0x33804a)}, {QColor(0x8fd0ff), QColor(0x3a70a8)}}},

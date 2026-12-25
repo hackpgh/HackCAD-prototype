@@ -74,6 +74,9 @@ const char *name(Outcome::State state);
 /** "face", "edge" or "corner". */
 const char *name(kernel::Part part);
 
+/** Whether two faces are flat, lie in one plane and look the same way. */
+bool in_one_plane(const kernel::Looks &one, const kernel::Looks &other);
+
 /** How alike a part and a fingerprint are, from 0 to 1; 0 for another form. */
 double likeness(const Fingerprint &seen, const kernel::Looks &looks, const std::vector<std::string> &neighbours);
 

@@ -16,6 +16,8 @@
 
 namespace render {
 
+struct Cut;
+
 /** A plane with directions of its own. The second one, up when the plane is seen from the front, follows from the others. */
 struct Plane {
     Vec3 origin, x{1, 0, 0}, normal{0, 0, 1}; ///< The directions have length 1 and are at right angles.
@@ -64,6 +66,9 @@ public:
     /** Adds a filled rectangle, with its outline. */
     void rectangle(const Vec2 &low, const Vec2 &high);
 
+    /** Adds a face of a body where that is, with the lines around it; of both only what a cut leaves, when there is one. */
+    void face(const Body &body, std::uint32_t number, const Cut *cut = nullptr);
+
     /** Whether nothing was added. */
     bool empty() const { return starts_.size() == 1 && triangles_.empty(); }
     /** What was added, for a Layer; null when the drawing is empty. */
@@ -71,6 +76,8 @@ public:
 
 private:
     void add(std::vector<float> &to, const Vec3 &point);
+    /** The number of the next surface: every one is a face of its own. */
+    std::uint32_t next_face() const { return faces_.empty() ? 1 : faces_.back() + 1; }
 
     Plane plane_;
     std::vector<float> positions_, normals_, lines_;

@@ -69,12 +69,17 @@ public:
     /** The part that gets the next sketch; nothing happens for an unknown one. */
     void setPart(const QString &part);
 
-    /** Adds the open sketch. */
+    /** The view shows the model as it was before a step, by its ID, so that the face of the sketch is tinted as it is there; empty for now. */
+    void showBefore(const QString &step);
+
+    /** Adds the open sketch, over its face. */
     void draw(render::View &view, const ViewColours &colours) override;
     /** What the edges of the view say of the open sketch, as last drawn. */
     const SketchRulers &rulers() const { return m_canvas.rulers(); }
     /** The mark at the point that the sketch counts from, as the last picture has it. */
     const SketchOriginMark &originMark() const { return m_canvas.originMark(); }
+    /** Only the sketch can be picked while one is open, but for its tools that take something of the model (R-SKT-057 C1, C3). */
+    bool coversModel() const override { return m_sketch && !isPicking(); }
     /** Lights the region under the pointer. */
     void hover(const std::optional<QPointF> &at) override;
 

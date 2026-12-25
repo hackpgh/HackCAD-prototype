@@ -57,6 +57,6 @@ struct OnAPlane : Drawn {
         return drawn;
     }
 
-private:
-    int m_sketches = 1;
+protected:
+    int m_sketches = 1; ///< How many there are, for the ID of the next one.
 };

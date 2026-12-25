@@ -17,6 +17,7 @@ class QMouseEvent;
 struct ViewColours;
 
 namespace render {
+struct Rectangle;
 struct View;
 }
 
@@ -92,6 +93,16 @@ public:
      * sketch (R-SKT-047 C8): the view then clears the selection only on another pick, Esc or the lists.
      */
     virtual bool keepsSelection() const { return false; }
+    /**
+     * Whether nothing of the model lights up or can be selected in the view, as in an open sketch (R-SKT-057 C1): a click there is as
+     * one on an empty place, and a box selects no body.
+     */
+    virtual bool coversModel() const { return false; }
+    /**
+     * A box was drawn, before it selects bodies; `crosses` when it was drawn to the left and so also takes what it only crosses. True
+     * takes it.
+     */
+    virtual bool box(const render::Rectangle &, [[maybe_unused]] bool crosses) { return false; }
     /** A key goes down or up, or asks whether it is a shortcut (QEvent::ShortcutOverride, which has to be accepted). True takes it. */
     virtual bool key(QKeyEvent &) { return false; }
     /** The keys go elsewhere from now on, so nobody will hear that one goes up. Every layer hears it. */
@@ -119,6 +130,9 @@ public:
     bool click(const QPointF &at);
     /** Whether a shown layer keeps the selection from a click or a box on nothing (ViewLayer::keepsSelection()). */
     bool keepsSelection() const;
+    /** Whether a shown layer keeps the pointer from the model (ViewLayer::coversModel()). */
+    bool coversModel() const;
+    bool box(const render::Rectangle &area, bool crosses);
     void hover(const std::optional<QPointF> &at);
     void draw(render::View &view, const ViewColours &colours);
 

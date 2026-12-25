@@ -1,6 +1,7 @@
 // What a sketch lies on: R-SKT-005 TC-1 to TC-5, R-SKT-006 TC-1 and TC-2, R-SKT-007 TC-1, TC-4 and TC-5.
 #include "core/attach/attachment.h"
 #include "core/attach/offers.h"
+#include "core/attach/sketch_faces.h"
 #include "core/attach/views.h"
 #include "core/bodies.h"
 #include "core/commands.h"
@@ -410,6 +411,39 @@ TEST(sketch_offers, are_kept_as_a_projected_sketch) {
     EXPECT_NE(work.run(sketch("extrude-1/circle-1/side")), "ok");
 }
 
+// R-SKT-057 C6 and C7: the face that a sketch lies on, in all its pieces, in the model that is shown.
+TEST(sketch_faces, are_the_pieces_of_the_face_in_the_shown_model) {
+    Work work;
+    work.good(commands::part("Plate"));
+    work.good(commands::extrude("part-1", 100, 60, 20));
+    const auto top = on_face("extrude-1", "region(line-1,line-2,line-3,line-4)/end");
+    work.good(add_sketch("part-1", top));                                              // sketch-1
+    work.good(add_sketch("part-1", top, fixtures::rectangle(-5, -40, 10, 80)));        // sketch-2, across the plate
+    const auto faces = [&](const std::string &sketch, const std::string &before = {}) { return attach::faces_of_sketch(work.model(), sketch, before); };
+    ASSERT_EQ(faces("sketch-1").size(), 1U);
+    EXPECT_EQ(faces("sketch-1")[0].body, "extrude-1");
+    EXPECT_EQ(faces("sketch-1")[0].numbers.size(), 1U);
+    work.good(commands::make("add_extrude", R"({"part":"part-1","sketch":"sketch-2","regions":["line-1+line-2+line-3+line-4"],)"
+                                            R"("operation":"cut","body":"extrude-1","reverse":true,"distance":5})"));
+    const auto cut = faces("sketch-1");
+    ASSERT_EQ(cut.size(), 1U);
+    ASSERT_EQ(cut[0].numbers.size(), 2U); // on both sides of the groove, and not its bottom
+    double area = 0;
+    for (const auto number : cut[0].numbers) {
+        const auto shape = core::shape(work.model(), "extrude-1");
+        EXPECT_NEAR(kernel::flat_face(**shape, number)->plane.origin.z, 20, 1e-6);
+        area += kernel::looks(**shape, kernel::Part::face, {number})->front().size;
+    }
+    EXPECT_NEAR(area, 90 * 60, 1e-3);
+    EXPECT_EQ(faces("sketch-1", "extrude-2")[0].numbers.size(), 1U); // as it is before the cut
+
+    work.good(add_sketch("part-1", R"({"plane":"top","offset":20})")); // in its plane, but on no face
+    EXPECT_TRUE(faces("sketch-3").empty());
+    work.good(delete_feature("extrude-1"));
+    EXPECT_TRUE(work.place("sketch-1").lost);
+    EXPECT_TRUE(faces("sketch-1").empty());
+}
+
 // The views, as a shell reads them; their answers fit the schema.
 TEST(sketch_views, give_the_plane_and_the_offers) {
     const std::unique_ptr<hc_context, decltype(&hc_destroy)> context(hc_create(), &hc_destroy);
@@ -439,6 +473,12 @@ TEST(sketch_views, give_the_plane_and_the_offers) {
     EXPECT_EQ(word(sketch, "part"), "part-1");
     EXPECT_EQ(sketch.member("entities")->as<json::Array>()->size(), 4U);
     EXPECT_FALSE(word(read("sketch", R"({"sketch":"extrude-1"})"), "problem").empty());
+
+    const auto lies = read("sketch_faces", R"({"sketch":"sketch-1"})");
+    ASSERT_EQ(lies.member("bodies")->as<json::Array>()->size(), 1U);
+    EXPECT_EQ(word(lies.member("bodies")->as<json::Array>()->front(), "body"), "extrude-1");
+    EXPECT_FALSE(word(read("sketch_faces", R"({"sketch":"extrude-1"})"), "problem").empty());
+    EXPECT_FALSE(word(read("sketch_faces", R"({"sketch":"sketch-1","before":"extrude-9"})"), "problem").empty());
 
     int narrow = 0, away = 0, suitable = 0;
     for (int face = 1; face <= 6; ++face) {

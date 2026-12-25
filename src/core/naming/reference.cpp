@@ -37,12 +37,7 @@ kernel::Result<bool> in_one_plane(const Index &body, const std::vector<std::uint
     const auto looks = kernel::looks(body.shape(), Part::face, faces);
     if (!looks)
         return looks.failure();
-    const auto &first = looks->front();
-    return std::all_of(looks->begin(), looks->end(), [&](const Looks &one) {
-        return one.form == Form::flat && first.form == Form::flat && one.direction && first.direction &&
-               dot(*one.direction, *first.direction) > 1 - 1e-9 &&
-               std::abs(dot(minus(one.centre, first.centre), *first.direction)) < 1e-5;
-    });
+    return std::all_of(looks->begin(), looks->end(), [&](const Looks &one) { return naming::in_one_plane(one, looks->front()); });
 }
 
 /** The parts that a name means for certain; none when it does not. */
@@ -83,6 +78,12 @@ kernel::Result<std::vector<std::uint32_t>> certain(const Index &body, const Refe
 }
 
 } // namespace
+
+bool in_one_plane(const Looks &one, const Looks &other) {
+    return one.form == Form::flat && other.form == Form::flat && one.direction && other.direction &&
+           dot(*one.direction, *other.direction) > 1 - 1e-9 &&
+           std::abs(dot(minus(one.centre, other.centre), *other.direction)) < 1e-5;
+}
 
 const char *name(Outcome::State state) {
     return state == Outcome::State::found ? "found" : state == Outcome::State::likely ? "likely" : "lost";

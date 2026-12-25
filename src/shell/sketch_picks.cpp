@@ -1,6 +1,7 @@
 #include "sketch_picks.h"
 
 #include "interface_scale.h"
+#include "scene.h"
 #include "sketch_command.h"
 #include "theme.h"
 #include "view_modes.h"
@@ -13,6 +14,8 @@
 #include <QLineF>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QPolygonF>
+#include <QRectF>
 
 #include <algorithm>
 #include <cmath>
@@ -192,6 +195,42 @@ bool SketchPicks::click(const QPointF &) {
     if (!QGuiApplication::keyboardModifiers().testFlag(Qt::ShiftModifier))
         clear();
     return false;
+}
+
+bool SketchPicks::box(const render::Rectangle &area, bool crosses) {
+    if (!m_active || !m_sketch)
+        return false;
+    const QRectF box({area.from.x, area.from.y}, QPointF{area.to.x, area.to.y});
+    // What goes through a box, with both ends outside, crosses one of its diagonals.
+    const QLineF diagonals[] = {{box.topLeft(), box.bottomRight()}, {box.bottomLeft(), box.topRight()}};
+    const auto goesThrough = [&](const QPointF &from, const QPointF &to) {
+        return std::any_of(std::begin(diagonals), std::end(diagonals),
+                           [&](const QLineF &diagonal) { return diagonal.intersects(QLineF(from, to)) == QLineF::BoundedIntersection; });
+    };
+    const auto seen = sight();
+    QStringList taken;
+    for (const auto &value : std::as_const(m_sketch->entities)) {
+        const auto entity = value.toObject();
+        auto outline = outlineOf(entity);
+        if (outline.empty()) // a point
+            for (const auto &spot : spotsOf(entity))
+                outline.push_back(spot.place);
+        QPolygonF line;
+        for (const auto &point : outline)
+            line << seen.seen(point);
+        const auto isIn = [&](const QPointF &point) { return box.contains(point); };
+        bool takes = !line.isEmpty() && std::all_of(line.begin(), line.end(), isIn);
+        if (crosses && !takes)
+            takes = std::any_of(line.begin(), line.end(), isIn) ||
+                    std::adjacent_find(line.begin(), line.end(), goesThrough) != line.end();
+        if (takes)
+            taken << entity[QLatin1String("id")].toString();
+    }
+    if (taken.isEmpty())
+        clear();
+    else
+        selectAll(taken);
+    return true;
 }
 
 bool SketchPicks::press(const QMouseEvent &event, bool twice) {

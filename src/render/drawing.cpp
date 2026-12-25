@@ -1,5 +1,7 @@
 #include "drawing.h"
 
+#include "cut.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -9,6 +11,7 @@
 #include <numbers>
 #include <numeric>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace render {
@@ -151,7 +154,7 @@ void Drawing::fill(const std::vector<Vec2> &outline) {
         add(positions_, plane_.at(corner));
         add(normals_, plane_.normal);
     }
-    const std::uint32_t face = faces_.empty() ? 1 : faces_.back() + 1;
+    const std::uint32_t face = next_face();
     std::vector<std::uint32_t> left(corners.size());
     std::iota(left.begin(), left.end(), 0U);
     // Cuts off one corner after the other whose triangle has no other corner in it.
@@ -188,9 +191,56 @@ void Drawing::rectangle(const Vec2 &low, const Vec2 &high) {
     }
     for (const std::uint32_t i : {0U, 1U, 2U, 0U, 2U, 3U})
         triangles_.push_back(first + i);
-    const std::uint32_t face = faces_.empty() ? 1 : faces_.back() + 1;
+    const std::uint32_t face = next_face();
     faces_.insert(faces_.end(), 2, face);
     line(corners);
+}
+
+void Drawing::face(const Body &body, std::uint32_t number, const Cut *cut) {
+    if (number == 0 || number >= body.faces.size())
+        return;
+    const auto at = [](const float (&point)[3]) { return Vec3{point[0], point[1], point[2]}; };
+    // Where the way from one point to another goes through the cut, which is between them.
+    const auto through = [&](const Vec3 &a, const Vec3 &b) { return a + (b - a) * (cut->ahead(a) / (cut->ahead(a) - cut->ahead(b))); };
+    const auto hides = [&](const Vec3 &point) { return cut && cut->hides(point); };
+
+    const std::uint32_t mine = next_face();
+    const auto [first, count] = body.faces[number];
+    for (std::uint32_t i = first; i < first + count; i += 3) {
+        std::vector<Vec3> left; // of the triangle: three corners, or four when the cut takes one of them away
+        for (std::uint32_t k = 0; k < 3; ++k) {
+            const Vec3 a = at(body.vertices[body.triangles[i + k]].position), b = at(body.vertices[body.triangles[i + (k + 1) % 3]].position);
+            if (!hides(a))
+                left.push_back(a);
+            if (hides(a) != hides(b))
+                left.push_back(through(a, b));
+        }
+        const auto start = static_cast<std::uint32_t>(positions_.size() / 3);
+        for (const auto &corner : left) {
+            add(positions_, corner);
+            add(normals_, at(body.vertices[body.triangles[i]].normal));
+        }
+        for (std::uint32_t k = 1; k + 1 < left.size(); ++k) {
+            triangles_.insert(triangles_.end(), {start, start + k, start + k + 1});
+            faces_.push_back(mine);
+        }
+    }
+    for (const std::uint32_t edge : body.face_edges[number]) {
+        std::vector<Vec3> points;
+        const auto [begin, pieces] = body.edges[edge];
+        for (std::uint32_t i = begin; i < begin + pieces; ++i) {
+            const Vec3 a = at(body.segments[i].from), b = at(body.segments[i].to);
+            if (points.empty() && !hides(a))
+                points.push_back(a);
+            if (hides(a) != hides(b))
+                points.push_back(through(a, b));
+            if (!hides(b))
+                points.push_back(b);
+            else
+                line_in_space(std::exchange(points, {}));
+        }
+        line_in_space(points);
+    }
 }
 
 std::shared_ptr<const Body> Drawing::body() const {

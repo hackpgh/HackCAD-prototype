@@ -265,6 +265,7 @@ void SketchMode::share() {
     for (auto *family : m_helpers->tools())
         family->setShown(isOpen && (!top || family == top));
     m_helpers->picks.setSketch(m_sketch);
+    m_helpers->face.setSketch(m_sketch);
     m_helpers->marks.setShown(isOpen);
     m_helpers->marks.setSketch(m_sketch);
     m_helpers->corners.setShown(isOpen);
@@ -444,9 +445,15 @@ void SketchMode::read() {
 }
 
 void SketchMode::draw(render::View &view, const ViewColours &colours) {
-    if (m_sketch && !isPicking())
+    if (coversModel()) {
         view.origin_planes = false; // also in a project without bodies (R-SKT-054 C4); picking another place needs them
+        view.hovered.reset();       // what was lit when the sketch was opened; a tool that picks from the model lights it itself, later
+        m_helpers->face.draw(view, colours);
+    }
     m_canvas.draw(view, colours, m_project, m_rules->hovered() != nullptr);
-    if (m_sketch && !isPicking() && !tool().isEmpty())
-        view.hovered.reset(); // a click is for the tool there
+}
+
+void SketchMode::showBefore(const QString &step) {
+    if (m_helpers)
+        m_helpers->face.setBefore(step);
 }

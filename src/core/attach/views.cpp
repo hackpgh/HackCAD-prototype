@@ -6,6 +6,7 @@
 #include "core/attach/overlay_commands.h"
 #include "core/attach/overlays.h"
 #include "core/attach/repair.h"
+#include "core/attach/sketch_faces.h"
 #include "core/bodies.h"
 #include "core/naming/words.h"
 #include "core/sketch/args.h"
@@ -106,7 +107,8 @@ std::vector<NamedView> views() {
             {"named_features", &read_named_features},
             {"sketches", &read_sketches},
             {"sketch_overlay", &read_overlay, true},
-            {"feature_edges", &read_feature_edges, true}};
+            {"feature_edges", &read_feature_edges, true},
+            {"sketch_faces", &read_sketch_faces, true}};
 }
 
 } // namespace core::attach

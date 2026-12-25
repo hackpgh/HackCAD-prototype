@@ -6477,6 +6477,30 @@
         }
       }
     },
+    "query:sketch_faces": {
+      "description": "The arguments of the view `sketch_faces` of hc_query(): a sketch, and the step before which the model is shown when it is not the finished one.",
+      "type": "object",
+      "required": ["sketch"],
+      "additionalProperties": false,
+      "properties": { "sketch": { "$ref": "#/$defs/id" }, "before": { "$ref": "#/$defs/id" } }
+    },
+    "view:sketch_faces": {
+      "description": "What hc_query() gives for `sketch_faces`: every piece of the face that a sketch lies on, per body of the shown model, by the numbers in the mesh, from 1, to tint them (R-SKT-057); none for a sketch on a plane or one that lost its face; or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "faces"],
+            "additionalProperties": false,
+            "properties": { "body": { "$ref": "#/$defs/id" }, "faces": { "type": "array", "items": { "type": "number", "minimum": 1 } } }
+          }
+        }
+      }
+    },
     "part_kind": { "enum": ["face", "edge", "corner"] },
     "query:repair": {
       "description": "The arguments of the view `repair` of hc_query(): a sketch.",
