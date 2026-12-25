@@ -1,0 +1,34 @@
+/**
+ * @file
+ * What the shell reads about the dimensions of sheets (dimension_views.cpp): those of a sheet as the view `sheet` draws them,
+ * `sheet_edges`, `dimension_of`, `dimension_at` and `import_plan`.
+ */
+#pragma once
+
+#include "core/drawing/sheet.h"
+#include "core/json.h"
+#include "core/model.h"
+#include "core/queries.h"
+
+#include <functional>
+#include <optional>
+#include <vector>
+
+namespace core::drawing {
+
+/**
+ * The dimensions of a sheet on paper with their state (R-DRW-004). With `args.exported` those that are not found are left out
+ * (C4). Nothing when it was stopped.
+ */
+std::optional<json::Array> dimensions_json(const Model &model, const Sheet &sheet, const json::Value &args, const std::function<bool()> &stop);
+
+/**
+ * `sheet_edges`, what can be picked in the flat views of a sheet; `dimension_of`, what picked edges measure; `dimension_at`, how
+ * that is drawn with its label at a place, which needs no body; and `import_plan`, what an import would add (R-DRW-005).
+ */
+std::vector<NamedView> dimension_views();
+
+/** Those that need bodies. */
+std::vector<ApartView> dimension_apart_views();
+
+} // namespace core::drawing

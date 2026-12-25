@@ -1,0 +1,165 @@
+#include "sheet_dimensions.h"
+
+#include "sheet_paper.h"
+
+#include <QCoreApplication>
+#include <QFont>
+#include <QJsonArray>
+#include <QJsonValue>
+#include <QLineF>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPen>
+#include <QPolygonF>
+#include <QStringList>
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+using Qt::StringLiterals::operator""_s;
+
+namespace {
+
+constexpr double THIN = 0.25;                  ///< The width of the lines of a dimension, in mm.
+constexpr double ARROW = 3, ARROW_WIDTH = 1;   ///< The length and the width of an arrow, in mm.
+constexpr double DEGREES = 180 / std::numbers::pi;
+
+QString said(const char *text) { return QCoreApplication::translate("SheetDimensions", text); }
+
+void drawMark(QPainter &painter, const QPointF &middle, double radius) {
+    painter.setBrush(Qt::NoBrush);
+    painter.drawEllipse(middle, radius, radius);
+    painter.drawLine(middle - QPointF(0, radius * 0.55), middle + QPointF(0, radius * 0.1));
+    painter.drawPoint(middle + QPointF(0, radius * 0.5));
+}
+
+} // namespace
+
+QList<double> numbersIn(const QJsonValue &value) {
+    QList<double> numbers;
+    for (const auto &n : value.toArray())
+        numbers << n.toDouble();
+    return numbers;
+}
+
+double distanceToLine(const QPointF &from, const QPointF &to, const QPointF &point) {
+    const auto along = to - from, off = point - from;
+    const double length = QPointF::dotProduct(along, along);
+    const double share = length > 0 ? std::clamp(QPointF::dotProduct(off, along) / length, 0.0, 1.0) : 0.0;
+    return QLineF(from + along * share, point).length();
+}
+
+QRectF paperRect(const QJsonValue &value) {
+    const auto rect = value.toObject();
+    return {rect[u"x"].toDouble(), rect[u"y"].toDouble(), rect[u"width"].toDouble(), rect[u"height"].toDouble()};
+}
+
+void setPaperFont(QPainter &painter, double height, double perMm) {
+    auto font = painter.font();
+    font.setPixelSize(std::max(8, static_cast<int>(std::lround(height * perMm))));
+    painter.setFont(font);
+}
+
+void drawDimension(QPainter &painter, const QJsonObject &drawn, const PaperToScreen &at, double perMm, const QColor &colour, bool marked) {
+    const QPen pen(colour, std::max(0.6, THIN * perMm), Qt::SolidLine, Qt::FlatCap);
+    painter.setPen(pen);
+    painter.setBrush(Qt::NoBrush);
+    for (const auto &strokes : {drawn[u"extensions"].toArray(), drawn[u"dimensionLines"].toArray()})
+        for (const auto &stroke : strokes)
+            if (const auto n = numbersIn(stroke); n.size() >= 4)
+                painter.drawLine(at({n[0], n[1]}), at({n[2], n[3]}));
+    for (const auto &bow : drawn[u"bows"].toArray())
+        if (const auto n = numbersIn(bow); n.size() >= 5) {
+            const auto middle = at({n[0], n[1]});
+            const double r = n[2] * perMm;
+            const QRectF round(middle.x() - r, middle.y() - r, 2 * r, 2 * r);
+            QPainterPath path;
+            path.arcMoveTo(round, n[3] * DEGREES);
+            path.arcTo(round, n[3] * DEGREES, n[4] * DEGREES);
+            painter.drawPath(path);
+        }
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(colour);
+    for (const auto &arrow : drawn[u"arrows"].toArray())
+        if (const auto n = numbersIn(arrow); n.size() >= 4) {
+            const QPointF tip(n[0], n[1]), way(n[2], n[3]), side(-way.y() * ARROW_WIDTH / 2, way.x() * ARROW_WIDTH / 2);
+            painter.drawPolygon(QPolygonF{at(tip), at(tip - way * ARROW + side), at(tip - way * ARROW - side)});
+        }
+    painter.setPen(pen);
+    painter.setBrush(Qt::NoBrush);
+    const auto rect = paperRect(drawn[u"rect"]);
+    const QRectF label(at(rect.topLeft() + QPointF(0, rect.height())), at(rect.topLeft() + QPointF(rect.width(), 0)));
+    setPaperFont(painter, drawn[u"height"].toDouble(), perMm);
+    painter.drawText(label, Qt::AlignCenter | Qt::TextDontClip, drawn[u"text"].toString());
+    if (marked) {
+        painter.setPen(QPen(colour, std::max(1.2, 0.4 * perMm), Qt::SolidLine, Qt::RoundCap));
+        const double radius = std::max(5.0, rect.height() * perMm / 2);
+        drawMark(painter, QPointF(label.left() - radius * 1.3, label.center().y()), radius);
+    }
+}
+
+bool isOnDimension(const QJsonObject &drawn, const QPointF &paper, double reach) {
+    if (paperRect(drawn[u"rect"]).adjusted(-reach, -reach, reach, reach).contains(paper))
+        return true;
+    for (const auto &line : drawn[u"dimensionLines"].toArray())
+        if (const auto n = numbersIn(line); n.size() >= 4 && distanceToLine({n[0], n[1]}, {n[2], n[3]}, paper) <= reach)
+            return true;
+    for (const auto &bow : drawn[u"bows"].toArray())
+        if (const auto n = numbersIn(bow); n.size() >= 5) {
+            const QPointF off = paper - QPointF(n[0], n[1]);
+            const double start = n[4] < 0 ? n[3] + n[4] : n[3];
+            const double turn = std::remainder(std::atan2(off.y(), off.x()) - start, 2 * std::numbers::pi);
+            const double past = turn < 0 ? turn + 2 * std::numbers::pi : turn;
+            if (past <= std::abs(n[4]) && std::abs(std::hypot(off.x(), off.y()) - n[2]) <= reach)
+                return true;
+        }
+    return false;
+}
+
+QString dimensionKind(const QJsonObject &dimension) {
+    const auto measured = dimension[u"measured"].toObject();
+    const auto form = measured[u"form"].toString();
+    if (form == u"diameter"_s)
+        return said(QT_TRANSLATE_NOOP("SheetDimensions", "diameter"));
+    if (form == u"radius"_s)
+        return said(QT_TRANSLATE_NOOP("SheetDimensions", "radius"));
+    if (form == u"angle"_s)
+        return said(QT_TRANSLATE_NOOP("SheetDimensions", "angle"));
+    const auto way = numbersIn(measured[u"way"]);
+    const auto view = dimension[u"view"].toString();
+    constexpr double LEVEL = 1e-6;
+    if (way.size() >= 2 && std::abs(way[1]) < LEVEL)
+        return view == u"right"_s ? said(QT_TRANSLATE_NOOP("SheetDimensions", "depth")) : said(QT_TRANSLATE_NOOP("SheetDimensions", "width"));
+    if (way.size() >= 2 && std::abs(way[0]) < LEVEL)
+        return view == u"top"_s || view == u"bottom"_s ? said(QT_TRANSLATE_NOOP("SheetDimensions", "depth"))
+                                                       : said(QT_TRANSLATE_NOOP("SheetDimensions", "height"));
+    return said(QT_TRANSLATE_NOOP("SheetDimensions", "length"));
+}
+
+QString dimensionMessage(const QJsonObject &dimension) {
+    // What the core says of one that was not found again; named here so that it can be translated.
+    [[maybe_unused]] static constexpr const char *KNOWN[] = {
+        QT_TRANSLATE_NOOP("SheetDimensions", "The edge this measured is gone"),
+        QT_TRANSLATE_NOOP("SheetDimensions", "The size this showed is gone"),
+        QT_TRANSLATE_NOOP("SheetDimensions", "The edge this measured has changed · Is this still the one?"),
+    };
+    const auto message = dimension[u"message"].toString().toUtf8();
+    return message.isEmpty() ? QString() : said(message.constData());
+}
+
+QString spokenDimension(const QJsonObject &dimension, bool inches) {
+    const auto measured = dimension[u"measured"].toObject();
+    auto value = dimension[u"text"].toString();
+    if (measured[u"form"].toString() == u"angle"_s)
+        value.replace(u"°"_s, said(QT_TRANSLATE_NOOP("SheetDimensions", " degrees")));
+    else if (inches)
+        value = said(QT_TRANSLATE_NOOP("SheetDimensions", "%1 inches")).arg(value);
+    else
+        value = said(QT_TRANSLATE_NOOP("SheetDimensions", "%1 millimetres")).arg(value);
+    QStringList words{said(QT_TRANSLATE_NOOP("SheetDimensions", "Dimension")), value, dimensionKind(dimension),
+                      said(QT_TRANSLATE_NOOP("SheetDimensions", "%1 view")).arg(viewName(dimension[u"view"].toString()).toLower())};
+    if (const auto message = dimensionMessage(dimension); !message.isEmpty())
+        words << message;
+    return words.join(u", "_s);
+}

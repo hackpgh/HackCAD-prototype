@@ -1102,6 +1102,20 @@
     "E3": {
       "in": "E1"
     },
+    "E4": {
+      "except": {
+        "Add view": "not built yet",
+        "Section": "not built yet",
+        "Detail": "not built yet",
+        "Hole table": "not built yet",
+        "Fit": "not built yet",
+        "Tolerance": "not built yet",
+        "Finish symbol": "not built yet",
+        "Note": "not built yet",
+        "Cut list": "not built yet",
+        "Export": "not built yet"
+      }
+    },
     "E7": {}
   },
   "DLG-DRAW-01": {

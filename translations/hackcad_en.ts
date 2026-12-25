@@ -896,6 +896,90 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>DimensionTool</name>
+    <message>
+        <source>Click the edge to measure instead, in the %1 view · Esc keeps the dimension as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click an edge for its length or diameter, or a corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading the edges of the views…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the label goes, or a second edge or corner for the distance or the angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the label goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimension a flat view instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This could not be measured · Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick an edge in the %1 view, where the dimension is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a second corner or an edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawingBar</name>
+    <message>
+        <source>Dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import model dims</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing toolbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)
+%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measures the part: click an edge for its length or diameter, or two for the distance or angle between them, then click where the label goes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places the sizes that make the part, each one once. Undo takes them all away again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 on a drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a drawing sheet first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DrawingMode</name>
     <message>
         <source>View properties</source>
@@ -922,6 +1006,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Looking for room for the sizes of the model…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the label to move it · Delete removes the dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the label to move it · Double-click it to change the size in the model · Delete removes the dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely</source>
         <translation type="unfinished"></translation>
     </message>
@@ -930,11 +1026,35 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Pick another edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimension · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1, in the %2 view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A size of the model: change it there, and the drawing follows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7581,7 +7701,102 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>SheetDimensions</name>
+    <message>
+        <source>diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The edge this measured is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size this showed is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The edge this measured has changed · Is this still the one?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SheetImport</name>
+    <message>
+        <source>The sizes could not be read · Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 placed, %2 without a place · The properties say why</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every size of the model is on this sheet already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 placed · Undo takes them away again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not be placed (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2
+%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SheetPaper</name>
+    <message>
+        <source>%1 view</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Scale %1</source>
         <translation type="unfinished"></translation>

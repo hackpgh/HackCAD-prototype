@@ -1,5 +1,5 @@
 // The Drawing workspace (SCR-DRAW-01): a sheet of a block in third angle with its front view chosen, a project without sheets,
-// and a sheet whose part was deleted, which keeps its lines.
+// a sheet whose part was deleted, which keeps its lines, the sizes of the model on the sheet, and one of them whose hole is gone.
 #include "screen_states.h"
 
 #include "drawing_mode.h"
@@ -11,6 +11,8 @@
 #include "workspace_frame.h"
 
 #include <QApplication>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QtTest>
 
 #include <memory>
@@ -20,7 +22,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-const QString NO_SHEETS = u"no sheets"_s, DELETED = u"part deleted"_s;
+const QString NO_SHEETS = u"no sheets"_s, DELETED = u"part deleted"_s, SIZES = u"dimensions"_s, LOST = u"lost dimension"_s;
 
 void openDrawing(Opened &opened, const QString &state) {
     auto &project = *opened.project;
@@ -28,6 +30,11 @@ void openDrawing(Opened &opened, const QString &state) {
     runCommand(project, "set_units", R"({"units":"mm"})");
     if (!runCommand(project, "create_part", R"({"name":"Bracket"})") ||
         !runCommand(project, "add_extrude", R"({"part":"part-1","width":60,"depth":30,"distance":20})") || !project.waitForRebuild())
+        return;
+    const bool withSizes = state == SIZES || state == LOST;
+    if (withSizes && !runCommand(project, "add_hole",
+                                 R"({"part":"part-1","kind":"simple","size":"custom","diameter":8,"through":true,"face":{"feature":"extrude-1",)"
+                                 R"("path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"positions":[{"x":20,"y":15}]})"))
         return;
     if (state != NO_SHEETS &&
         !runCommand(project, "add_sheet",
@@ -41,9 +48,26 @@ void openDrawing(Opened &opened, const QString &state) {
     window->resize(1440, 900);
     window->show();
     window->frame().setWorkspace(WorkspaceFrame::Drawing);
-    auto *page = window->frame().modes().find<DrawingMode>()->page();
-    if (!page || !QTest::qWaitFor([page] { return !page->isReading(); }, 20000))
+    auto *mode = window->frame().modes().find<DrawingMode>();
+    auto *page = mode->page();
+    const auto isRead = [&] { return QTest::qWaitFor([&] { return !page->isReading() && !mode->sheetImport()->isRunning(); }, 20000); };
+    if (!page || !isRead())
         return;
+    if (withSizes) {
+        mode->sheetImport()->start();
+        if (!isRead())
+            return;
+    }
+    if (state == LOST) {
+        if (!runCommand(project, "suppress_steps", R"({"features":["hole-1"],"suppressed":true})") || !project.waitForRebuild())
+            return;
+        QApplication::processEvents(); // the page hears of it
+        if (!isRead())
+            return;
+        for (const auto &one : page->paper().dimensions())
+            if (one.toObject()[u"state"].toString() == u"lost"_s)
+                page->paper().selectDimension(one.toObject()[u"id"].toString());
+    }
     if (state.isEmpty())
         page->paper().select(u"front"_s);
     QApplication::processEvents();
@@ -55,7 +79,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-DRAW-01"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{NO_SHEETS, DELETED};
+    screen.states = QStringList{NO_SHEETS, DELETED, SIZES, LOST};
     screen.pictureStates = screen.states;
     screen.open = openDrawing;
     return screen;

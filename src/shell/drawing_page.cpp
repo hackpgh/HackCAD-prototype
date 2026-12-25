@@ -15,23 +15,17 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
+#include <QPointF>
 #include <QPushButton>
 #include <QVBoxLayout>
 
-#include <optional>
 #include <utility>
 
 using Qt::StringLiterals::operator""_s;
 
 DrawingPage::DrawingPage(Project &project, QWidget &view, bool needsWindow)
     : QFrame(&view), m_project(project),
-      m_reading([](const Asked &asked, const JobToken &token) { return Project::readApart(*asked.apart, token.flag()); },
-                [this](const Asked &asked) { return asked.number == m_asked && asked.sheet == sheet(); },
-                [this](const Asked &, std::optional<QByteArray> read) {
-                    const auto sheet = read ? QJsonDocument::fromJson(*read).object() : QJsonObject();
-                    if (!sheet[u"stopped"].toBool())
-                        showRead(sheet);
-                }) {
+      m_reading(project, u"sheet"_s, [this](const QJsonObject &sheet) { showRead(sheet); }) {
     nameScreenPart(*this, QLatin1StringView("SCR-DRAW-01"), tr("Drawing"));
     if (needsWindow) { // over a picture that the graphics card draws into the view's own window
         setAttribute(Qt::WA_DontCreateNativeAncestors);
@@ -59,6 +53,11 @@ DrawingPage::DrawingPage(Project &project, QWidget &view, bool needsWindow)
     });
     connect(m_paper, &SheetPaper::cellTyped, this,
             [this](const QString &cell, const QString &text) { send(u"set_title_cell"_s, {{u"cell"_s, cell}, {u"text"_s, text}}); });
+    m_paper->setLabelPreview([this](const QJsonObject &dimension, const QPointF &at) { return dimensionAt(dimension, at); });
+    connect(m_paper, &SheetPaper::labelMoved, this, [this](const QString &dimension, double x, double y) {
+        if (!send(u"move_dimension"_s, {{u"dimension"_s, dimension}, {u"at"_s, QJsonObject{{u"x"_s, x}, {u"y"_s, y}}}}))
+            m_paper->setSheet(m_paper->sheet()); // back where it was
+    });
     connect(m_paper, &SheetPaper::selectedChanged, this, &DrawingPage::shownChanged);
     for (const auto signal : {&Project::changed, &Project::opened})
         connect(&project, signal, this, [this] {
@@ -161,22 +160,22 @@ void DrawingPage::read() {
         m_paper->setUpdating(false);
         return;
     }
-    QString reason;
-    auto apart = m_project.queryApart(u"sheet"_s, QJsonDocument(QJsonObject{{u"sheet"_s, id}}).toJson(QJsonDocument::Compact), &reason);
-    if (!apart) {
-        m_reading.cancel();
-        m_paper->setUpdating(false);
-        return;
-    }
-    m_paper->setUpdating(true);
-    m_reading.start({.number = ++m_asked, .sheet = id, .apart = std::move(apart)});
+    m_paper->setUpdating(m_reading.read({{u"sheet"_s, id}}));
 }
 
 void DrawingPage::showRead(const QJsonObject &sheet) {
     m_paper->setUpdating(false);
     if (sheet.contains(u"id"))
         m_paper->setSheet(sheet);
+    m_paper->setInches(m_project.units().id != u"mm"_s);
     emit shownChanged();
+    emit sheetRead();
+}
+
+QJsonObject DrawingPage::dimensionAt(const QJsonObject &measured, const QPointF &at) const {
+    const QJsonObject args{{u"measured"_s, measured[u"measured"]}, {u"place"_s, measured[u"place"]}, {u"at"_s, QJsonObject{{u"x"_s, at.x()}, {u"y"_s, at.y()}}}};
+    const auto drawn = m_project.query(u"dimension_at"_s, QJsonDocument(args).toJson(QJsonDocument::Compact));
+    return drawn ? QJsonDocument::fromJson(*drawn).object() : QJsonObject();
 }
 
 bool DrawingPage::send(const QString &type, QJsonObject args) {

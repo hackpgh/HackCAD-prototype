@@ -49,6 +49,12 @@ json::Value to_json(const Sheet &sheet) {
                        {"views", {std::move(views)}},
                        {"drawnBy", {sheet.drawn_by}},
                        {"changed", {sheet.changed}}};
+    if (!sheet.dimensions.empty()) {
+        json::Array dimensions;
+        for (const auto &dimension : sheet.dimensions)
+            dimensions.push_back(to_json(dimension));
+        known.emplace("dimensions", json::Value{std::move(dimensions)});
+    }
     if (!sheet.cells.empty()) {
         json::Object cells;
         for (const auto &[cell, typed] : sheet.cells)
@@ -84,12 +90,15 @@ Sheet sheet_of(const json::Value &value) {
                                    .refs = yes(one, "refs", false),
                                    .free = yes(one, "free", false),
                                    .unknown = others(one, {"kind", "x", "y", "scale", "hidden", "smooth", "refs", "free"})});
+    if (const auto *dimensions = value.member("dimensions"); dimensions && dimensions->as<json::Array>())
+        for (const auto &one : *dimensions->as<json::Array>())
+            sheet.dimensions.push_back(dimension_of(one));
     if (const auto *cells = value.member("cells"); cells && cells->as<json::Object>())
         for (const auto &[cell, typed] : *cells->as<json::Object>())
             if (const auto *text = typed.as<std::string>())
                 sheet.cells.emplace(cell, *text);
     sheet.unknown = others(value, {"id", "name", "size", "portrait", "projection", "layout", "parts", "scale", "views", "drawnBy",
-                                   "changed", "cells"});
+                                   "changed", "cells", "dimensions"});
     return sheet;
 }
 

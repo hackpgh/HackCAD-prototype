@@ -1,10 +1,11 @@
 /**
  * @file
  * A drawing sheet as the document keeps it (M-DRW-1, R-DRW-003 C4): its paper, its views with their scales and places, and the
- * cells of the title block that the member typed. Never the lines of a view: those are computed from the bodies.
+ * cells of the title block that the member typed, and its dimensions (R-DRW-004). Never the lines of a view: those are computed from the bodies.
  */
 #pragma once
 
+#include "core/drawing/dimension.h"
 #include "core/json.h"
 
 #include <functional>
@@ -42,6 +43,7 @@ struct Sheet {
     std::vector<std::string> parts; ///< What the views show; a part that was deleted stays named (SCR-DRAW-01 S4).
     double scale = 1;       ///< Paper per model, as the title block gives it.
     std::vector<SheetView> views;
+    std::vector<SheetDimension> dimensions; ///< Each in one of the views.
     std::map<std::string, std::string, std::less<>> cells; ///< Title-block cells the member typed, by cell (R-DRW-003 C3).
     std::string drawn_by;   ///< The member who made it.
     std::string changed;    ///< The day it was last changed, as YYYY-MM-DD.

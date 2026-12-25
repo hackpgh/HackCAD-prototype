@@ -1,5 +1,5 @@
 // The module drawing (src/core/drawing/commands.cpp): a sheet of a block, a view moved and set, a cell of its title block typed
-// over, and the sheet deleted.
+// over, dimensions added, moved, given another edge and removed, a view removed, and the sheet deleted.
 #pragma once
 
 #include "example.h"
@@ -8,12 +8,24 @@
 namespace examples {
 
 inline Set drawing() {
+    // Two edges of the block along x: the lower one in front and the lower one at the back.
+    const std::string start = "+extrude-1/region(line-1,line-2,line-3,line-4)/start\"}";
+    const auto edge = [&](const std::string &line) { return R"({"kind":"edge","feature":"extrude-1","path":"extrude-1/)" + line + "/side" + start; };
     return {"drawing", then(a_block(), {{"add_sheet", R"({"parts":["part-1"],"size":"A4","projection":"first","layout":"plain","scale":1,)"
                                                        R"("views":[{"kind":"front","x":100,"y":150},{"kind":"top","x":100,"y":80},)"
                                                        R"({"kind":"iso","x":220,"y":150}],"date":"2026-12-22","drawnBy":"Sam"})"},
                                         {"move_view", R"({"sheet":"sheet-1","view":"front","x":110,"y":160})"},
                                         {"set_view", R"({"sheet":"sheet-1","view":"iso","hidden":true,"scale":0.5})"},
                                         {"set_title_cell", R"({"sheet":"sheet-1","cell":"material","text":"PLA"})"},
+                                        {"add_dimension", R"({"sheet":"sheet-1","view":"front","of":[)" + edge("line-1") +
+                                                              R"(],"at":{"x":110,"y":140},"date":"2026-12-23"})"},
+                                        {"add_dimensions", R"({"sheet":"sheet-1","dimensions":[{"view":"front",)"
+                                                           R"("sources":[{"feature":"extrude-1","size":"distance"}],"turn":0,)"
+                                                           R"("label":{"along":0,"across":10},"last":{"form":"straight","value":10,"first":[0,0],"second":[0,10],"way":[0,1]}}],"date":"2026-12-23"})"},
+                                        {"move_dimension", R"({"sheet":"sheet-1","dimension":"dimension-1","at":{"x":112,"y":136}})"},
+                                        {"repair_dimension", R"({"sheet":"sheet-1","dimension":"dimension-1","of":[)" + edge("line-3") + "]}"},
+                                        {"remove_dimension", R"({"sheet":"sheet-1","dimension":"dimension-2"})"},
+                                        {"remove_view", R"({"sheet":"sheet-1","view":"iso"})"},
                                         {"delete_sheet", R"({"sheet":"sheet-1"})"}})};
 }
 

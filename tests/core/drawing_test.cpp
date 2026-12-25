@@ -23,82 +23,14 @@
 
 #include "command_work.h"
 #include "commands.h"
+#include "drawing_work.h"
 #include "import_work.h"
 #include "step_text.h"
 
 namespace {
 
 using commands::make;
-
-constexpr double CLOSE = 0.001;
-constexpr double INCH = 25.4;
-
-json::Value args(const std::string &text) { return *json::parse(text); }
-
-double number(const json::Value &value, const std::string &name) { return *value.member(name)->as<double>(); }
-
-std::string text(const json::Value &value, const std::string &name) { return *value.member(name)->as<std::string>(); }
-
-const json::Array &array(const json::Value &value, const std::string &name) { return *value.member(name)->as<json::Array>(); }
-
-/** The view of a kind in a list of views; fails the test when there is none. */
-const json::Value &view(const json::Value &read, const std::string &kind) {
-    for (const auto &one : array(read, "views"))
-        if (text(one, "kind") == kind)
-            return one;
-    ADD_FAILURE() << "no view " << kind << " in " << json::write(read);
-    static const json::Value none{json::Object{{"kind", json::Value{std::string()}}}};
-    return none;
-}
-
-json::Value plan(const core::Model &model, const std::string &wish) { return core::apart_views().at("sheet_plan")(model, args(wish), {}); }
-
-json::Value sheet(const core::Model &model, const std::string &id) {
-    return core::apart_views().at("sheet")(model, args(R"({"sheet":")" + id + R"("})"), {});
-}
-
-/** The command add_sheet that makes a sheet as a plan placed it. */
-std::string add_sheet(const json::Value &planned) {
-    json::Array views;
-    for (const auto &one : array(planned, "views"))
-        views.push_back({json::Object{{"kind", *one.member("kind")}, {"x", *one.member("x")}, {"y", *one.member("y")}}});
-    const json::Object arguments{{"parts", *planned.member("parts")},
-                                 {"size", *planned.member("size")},
-                                 {"projection", *planned.member("projection")},
-                                 {"layout", *planned.member("layout")},
-                                 {"scale", *planned.member("scale")},
-                                 {"views", {views}}};
-    return make("add_sheet", json::write(json::Value{arguments}));
-}
-
-/** The text of a cell of the title block of a sheet as `sheet` reads it. */
-std::string cell(const json::Value &read, const std::string &name) {
-    for (const auto &one : array(*read.member("titleBlock"), "cells"))
-        if (text(one, "cell") == name)
-            return text(one, "text");
-    ADD_FAILURE() << "no cell " << name;
-    return {};
-}
-
-std::size_t count(const json::Value &one_view, const std::string &style) {
-    std::size_t n = 0;
-    for (const auto &line : array(one_view, "lines"))
-        n += text(line, "style") == style;
-    return n;
-}
-
-/** The numbers of the visible straight lines of a view. */
-std::vector<std::vector<double>> visible_lines(const json::Value &one_view) {
-    std::vector<std::vector<double>> all;
-    for (const auto &line : array(one_view, "lines"))
-        if (text(line, "style") == "visible" && text(line, "form") == "line") {
-            std::vector<double> list;
-            for (const auto &n : array(line, "numbers"))
-                list.push_back(*n.as<double>());
-            all.push_back(list);
-        }
-    return all;
-}
+using namespace drawings;
 
 // R-DRW-001 TC-1: the views of a bracket on A4 in third angle, then in first angle.
 TEST(drawing, standard_views_in_third_and_first_angle) {
@@ -302,7 +234,7 @@ TEST(drawing, tangent_edges_and_isometric_views) {
     };
     const auto before = sheet(work.model(), "sheet-1");
     EXPECT_EQ(at_start(view(before, "front")), 0u) << json::write(view(before, "front"));
-    EXPECT_EQ(count(view(before, "iso"), "hidden"), 0u);
+    EXPECT_EQ(lines_of(view(before, "iso"), "hidden"), 0u);
     EXPECT_FALSE(*view(before, "iso").member("hidden")->as<bool>());
     work.good(make("set_view", R"({"sheet":"sheet-1","view":"front","smooth":true})"));
     EXPECT_EQ(at_start(view(sheet(work.model(), "sheet-1"), "front")), 1u);

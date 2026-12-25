@@ -1,6 +1,7 @@
 #include "core/document.h"
 
 #include "core/attach/attachment.h"
+#include "core/drawing/dimensions.h"
 #include "core/exchange/references.h"
 #include "core/params/commands.h"
 #include "core/schema.h"
@@ -61,6 +62,7 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
         return std::move(*refusal);
     auto &applied = std::get<Applied>(outcome);
     attach::settle(*model_, applied.model);
+    drawing::settle(*model_, applied.model);
     if (auto refusal = exchange::refuse_changed_reference(*model_, applied.model))
         return std::move(*refusal);
     const auto *group = value->member("group");

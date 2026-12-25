@@ -4,22 +4,18 @@
  */
 #pragma once
 
-#include "latest_job.h"
+#include "apart_reader.h"
 
-#include <QByteArray>
 #include <QFrame>
 #include <QJsonObject>
 #include <QString>
 
-#include <memory>
-#include <optional>
-
 class Project;
+class QPointF;
 class QLabel;
 class QListWidget;
 class QPushButton;
 class SheetPaper;
-struct hc_apart;
 
 /**
  * Lies over the 3D view while Drawing is shown: the sheets of the project on the left (E2), with New sheet, and the open sheet (E1)
@@ -47,23 +43,21 @@ public:
     bool isReading() const { return m_reading.isRunning(); }
     /** Sends a command about the open sheet with these arguments, and today's date; false when the project refused it. */
     bool send(const QString &type, QJsonObject args);
+    /** A dimension as it is drawn with its label at a point of the paper, for what has `measured` and `place`; empty when the core is busy. */
+    QJsonObject dimensionAt(const QJsonObject &measured, const QPointF &at) const;
 
 signals:
     /** New sheet was clicked. */
     void newSheetWanted();
     /** Another sheet was opened or read, or the sheets changed. */
     void shownChanged();
+    /** The open sheet was read again. */
+    void sheetRead();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    struct Asked {
-        quint64 number = 0;
-        QString sheet;
-        std::shared_ptr<hc_apart> apart;
-    };
-
     QWidget *makeList();
     void showSheets();
     void read();
@@ -75,6 +69,5 @@ private:
     QPushButton *m_new = nullptr;
     QLabel *m_empty = nullptr;
     SheetPaper *m_paper = nullptr;
-    quint64 m_asked = 0;
-    LatestJob<Asked, std::optional<QByteArray>> m_reading; ///< Last, so that its thread ends before the rest goes.
+    ApartReader m_reading; ///< Last, so that its thread ends before the rest goes.
 };

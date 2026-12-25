@@ -18,6 +18,10 @@
 #include <variant>
 #include <vector>
 
+namespace eval {
+struct Results;
+}
+
 namespace core::attach {
 
 /** A chosen face or edge, as files have it. Holds no number of the kernel. */
@@ -65,6 +69,9 @@ using Bodies = std::function<std::shared_ptr<const Body>(const std::string &feat
 
 /** The bodies of a model, each worked out once, when it is first asked for. The model must outlive it. */
 Bodies bodies_of(const Model &model);
+
+/** The same from bodies that were evaluated already; both must outlive it. */
+Bodies bodies_of(const Model &model, const eval::Results &results);
 
 /** The part that has a feature; null when there is none. */
 const Part *part_of(const Model &model, std::string_view feature);

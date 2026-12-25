@@ -96,6 +96,7 @@ template <typename T> class [[nodiscard]] Result {
 /** A point on the plane of a profile. */
 struct Point2 {
     double x = 0, y = 0;
+    friend bool operator==(const Point2 &, const Point2 &) = default;
 };
 
 /** A point or a direction in space. */

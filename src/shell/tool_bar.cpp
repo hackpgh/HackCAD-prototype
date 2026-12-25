@@ -454,6 +454,7 @@ void ToolBar::setWorkspace(const QString &name, bool hasTools) {
     showSets();
     showTools();
     useFont();
+    m_window.follow(this); // also while the bar of a tab stands in its place: that one is as high as this one
     fitRoom();
 }
 

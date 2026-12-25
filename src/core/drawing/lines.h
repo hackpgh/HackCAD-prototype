@@ -63,4 +63,7 @@ kernel::Result<std::shared_ptr<const ViewLines>> lines_of(const std::vector<kern
 /** How many views have been computed, not taken from those kept, since the program started (for R-DRW-002 C7). */
 std::size_t computed_views();
 
+/** How far an arc of a view goes, counter-clockwise from its start; pieces that were joined may run past a full turn. */
+double sweep_of(const kernel::Shadow &arc);
+
 } // namespace core::drawing

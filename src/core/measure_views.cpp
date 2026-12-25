@@ -6,6 +6,7 @@
 
 #include "core/attach/attachment.h"
 #include "core/attach/body.h"
+#include "core/attach/corner.h"
 #include "core/bodies.h"
 #include "core/kernel/measure.h"
 #include "core/naming/reference.h"
@@ -27,9 +28,6 @@ namespace {
 using attach::to_json;
 using sketch_args::problem;
 
-/** A corner further than this from where it was asked for is not that corner, in mm. */
-constexpr double CORNER_REACH = 0.01;
-
 /** One pick as it is now: its body, the part's number and the name by which it is found again, if it has one. */
 struct Found {
     std::string body;
@@ -50,67 +48,6 @@ kernel::Part part_named(const std::string &kind) {
 /** "edge", "face" or "point", as the panel says it is gone. */
 std::string gone_word(kernel::Part part) { return part == kernel::Part::corner ? "point" : naming::name(part); }
 
-double distance(const kernel::Vec3 &a, const kernel::Vec3 &b) { return std::hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
-
-/** The one part a name stands for now; nothing when it is gone or could be more than one. */
-std::optional<std::uint32_t> refound(const attach::Body &body, kernel::Part part, const attach::PartName &name) {
-    const auto outcome = body.find(part, name);
-    if (outcome.state != naming::Outcome::State::found || outcome.numbers.size() != 1)
-        return {};
-    return outcome.numbers.front();
-}
-
-/** Of some corners, the one nearest a place, when it is within reach. */
-std::optional<std::uint32_t> corner_at(const kernel::Shape &shape, const std::vector<std::uint32_t> &corners, const kernel::Vec3 &at) {
-    const auto places = kernel::looks(shape, kernel::Part::corner, corners);
-    if (!places)
-        return {};
-    std::optional<std::uint32_t> best;
-    double closest = CORNER_REACH;
-    for (std::size_t i = 0; i < corners.size(); ++i)
-        if (const double d = distance((*places)[i].centre, at); d <= closest) {
-            closest = d;
-            best = corners[i];
-        }
-    return best;
-}
-
-/**
- * A corner has no name of its own: it is found again as the end of a named edge through it that is nearest where it was. The
- * edge is one that has a name.
- */
-std::optional<attach::PartName> corner_name(const attach::Body &body, const kernel::Anatomy &anatomy, std::uint32_t corner,
-                                            const std::string &feature) {
-    for (std::size_t e = 0; e < anatomy.edges.size(); ++e) {
-        const auto &edge = anatomy.edges[e];
-        if (edge.tip || (edge.from != corner && edge.to != corner))
-            continue;
-        if (auto name = body.name_of(kernel::Part::edge, static_cast<std::uint32_t>(e + 1), feature))
-            return name;
-    }
-    return {};
-}
-
-std::optional<std::uint32_t> find_corner(const attach::Body &body, const kernel::Anatomy &anatomy, const json::Value &pick,
-                                         const kernel::Vec3 &at, bool &named) {
-    const auto &shape = body.shape();
-    if (const auto name = attach::part_name_from(pick.member("name"))) {
-        named = true;
-        const auto edge = refound(body, kernel::Part::edge, *name);
-        if (!edge || *edge > anatomy.edges.size())
-            return {};
-        const auto &ends = anatomy.edges[*edge - 1];
-        const auto places = kernel::looks(shape, kernel::Part::corner, {ends.from, ends.to});
-        if (!places)
-            return {};
-        return distance((*places)[0].centre, at) <= distance((*places)[1].centre, at) ? ends.from : ends.to;
-    }
-    std::vector<std::uint32_t> all(anatomy.corners.size());
-    for (std::size_t i = 0; i < all.size(); ++i)
-        all[i] = static_cast<std::uint32_t>(i + 1);
-    return corner_at(shape, all, at);
-}
-
 std::variant<Found, Missing> found(const attach::Bodies &bodies, const json::Value &pick) {
     const auto &body_id = sketch_args::text(pick, "body");
     const auto part = part_named(sketch_args::text(pick, "kind"));
@@ -126,16 +63,21 @@ std::variant<Found, Missing> found(const attach::Bodies &bodies, const json::Val
         const auto anatomy = kernel::anatomy(body->shape());
         if (!anatomy)
             return Missing{anatomy.failure().reason};
-        bool named = false;
-        const auto corner = find_corner(*body, *anatomy, pick, *at, named);
+        // It is found again as the end of a named edge through it that is nearest where it was.
+        const auto name = attach::part_name_from(pick.member("name"));
+        const auto edge = name ? attach::found_one(*body, kernel::Part::edge, *name) : std::nullopt;
+        if (name && !edge)
+            return Missing{gone, true};
+        const auto corner = edge ? attach::end_of(body->shape(), *anatomy, *edge, *at) : attach::corner_at(body->shape(), *anatomy, *at);
         if (!corner)
-            return named ? Missing{gone, true} : Missing{"There is no corner of " + body_id + " there."};
+            return edge ? Missing{gone, true} : Missing{"There is no corner of " + body_id + " there."};
         result.pick.number = *corner;
-        result.name = corner_name(*body, *anatomy, *corner, body_id);
+        if (auto names = attach::edges_at(*body, *anatomy, *corner, body_id, 1); !names.empty())
+            result.name = std::move(names.front());
         return result;
     }
     if (const auto name = attach::part_name_from(pick.member("name"))) {
-        const auto number = refound(*body, part, *name);
+        const auto number = attach::found_one(*body, part, *name);
         if (!number)
             return Missing{gone, true};
         result.pick.number = *number;

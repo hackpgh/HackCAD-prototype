@@ -121,6 +121,12 @@
         { "$ref": "#/$defs/command:set_view" },
         { "$ref": "#/$defs/command:set_title_cell" },
         { "$ref": "#/$defs/command:delete_sheet" },
+        { "$ref": "#/$defs/command:add_dimension" },
+        { "$ref": "#/$defs/command:add_dimensions" },
+        { "$ref": "#/$defs/command:move_dimension" },
+        { "$ref": "#/$defs/command:repair_dimension" },
+        { "$ref": "#/$defs/command:remove_dimension" },
+        { "$ref": "#/$defs/command:remove_view" },
         { "$ref": "#/$defs/command:add_layout" },
         { "$ref": "#/$defs/command:add_electronic_part" },
         { "$ref": "#/$defs/command:delete_electronic_part" },
@@ -2630,6 +2636,106 @@
         }
       }
     },
+    "command:add_dimension": {
+      "description": "Adds a dimension to a flat view of a sheet (R-DRW-004): the length of a straight edge, the diameter of a circle, the radius of an arc, the distance between two parallel edges or two points, or the angle between two other edges. `at` is where its label goes. Refused in an isometric view (C7) and for what is not seen at its true length.",
+      "properties": {
+        "type": { "const": "add_dimension" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "view", "of", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "of": { "type": "array", "items": { "$ref": "#/$defs/dimension_anchor" } },
+            "at": { "$ref": "#/$defs/paper_point" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:add_dimensions": {
+      "description": "Adds the dimensions that the view `import_plan` placed, in one step of undo (R-DRW-005 C7).",
+      "properties": {
+        "type": { "const": "add_dimensions" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "dimensions"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "dimensions": { "type": "array", "items": { "$ref": "#/$defs/planned_dimension" } },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:move_dimension": {
+      "description": "Puts the label of a dimension at another place on paper; between two points it can then also be level or upright.",
+      "properties": {
+        "type": { "const": "move_dimension" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "dimension", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "dimension": { "$ref": "#/$defs/id" },
+            "at": { "$ref": "#/$defs/paper_point" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:repair_dimension": {
+      "description": "Gives a dimension whose edge is gone other edges (R-DRW-004 C4). Without `of` it takes the edge that is like the one it lost.",
+      "properties": {
+        "type": { "const": "repair_dimension" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "dimension"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "dimension": { "$ref": "#/$defs/id" },
+            "of": { "type": "array", "items": { "$ref": "#/$defs/dimension_anchor" } },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:remove_dimension": {
+      "description": "Removes a dimension from a sheet.",
+      "properties": {
+        "type": { "const": "remove_dimension" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "dimension"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "dimension": { "$ref": "#/$defs/id" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:remove_view": {
+      "description": "Removes a view from a sheet, with its dimensions. The last one stays.",
+      "properties": {
+        "type": { "const": "remove_view" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "view"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_kind" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
     "command:delete_sheet": {
       "description": "Deletes a drawing sheet.",
       "properties": {
@@ -2827,6 +2933,111 @@
     "sheet_view_kind": { "enum": ["front", "top", "right", "bottom", "iso"] },
     "sheet_date": { "description": "The date the sheet was changed, as the title block shows it, such as 2026-12-22.", "type": "string" },
     "paper_mm": { "description": "mm on paper from the lower left corner, x to the right and y up.", "type": "number", "minimum": -10000, "maximum": 10000 },
+    "paper_point": {
+      "description": "A place on paper, in mm from the lower left corner.",
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "$ref": "#/$defs/paper_mm" },
+        "y": { "$ref": "#/$defs/paper_mm" }
+      }
+    },
+    "dimension_anchor": {
+      "description": "An edge that a dimension measures, by its name (R-HIST-004), or a corner by two edges that end there, with `at` where it was last. `seen` is what the edge looked like then.",
+      "type": "object",
+      "required": ["kind", "feature", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["edge", "corner"] },
+        "feature": { "$ref": "#/$defs/id" },
+        "path": { "$ref": "#/$defs/id" },
+        "other": { "$ref": "#/$defs/id" },
+        "seen": { "$ref": "#/$defs/seen" },
+        "at": { "$ref": "#/$defs/vector" }
+      }
+    },
+    "dimension_source": {
+      "description": "A size of the model: a rule of a sketch or a setting of another step; `hole` is the callout of a hole.",
+      "type": "object",
+      "required": ["feature", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "size": { "$ref": "#/$defs/id" }
+      }
+    },
+    "label_place": {
+      "description": "Where a label is, in mm on paper from what is measured. Of a length `along` it from its middle and `across` past it, on the other side with `below`; of a circle the direction in radians and how far past the rim, negative inside; of an angle the share of its sweep and the radius.",
+      "type": "object",
+      "required": ["along", "across"],
+      "additionalProperties": false,
+      "properties": {
+        "along": { "type": "number" },
+        "across": { "type": "number" },
+        "below": { "type": "boolean" }
+      }
+    },
+    "measured": {
+      "description": "What a dimension measures in the coordinates of its view, in mm of the model. `first` and `second` are where extension lines may start (x and y of each point), `way` the way a length is measured, `centre` that of a circle or where the edges of an angle meet; angles in radians, counter-clockwise. `count` equal ones share it, and `more` is what else the callout of a hole says.",
+      "type": "object",
+      "required": ["form", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "form": { "enum": ["straight", "diameter", "radius", "angle"] },
+        "value": { "type": "number" },
+        "first": { "$ref": "#/$defs/coordinates" },
+        "second": { "$ref": "#/$defs/coordinates" },
+        "way": { "$ref": "#/$defs/coordinates" },
+        "points": { "type": "boolean" },
+        "centre": { "$ref": "#/$defs/coordinates" },
+        "radius": { "type": "number" },
+        "start": { "type": "number" },
+        "sweep": { "type": "number" },
+        "count": { "type": "number", "minimum": 1 },
+        "more": { "type": "array", "items": { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "enum": ["through", "depth", "counterbore", "countersink"] }, "value": { "type": "number" }, "angle": { "type": "number" } } } }
+      }
+    },
+    "planned_dimension": {
+      "description": "A dimension that an import places (R-DRW-005).",
+      "type": "object",
+      "required": ["view", "sources", "label", "last"],
+      "additionalProperties": false,
+      "properties": {
+        "view": { "$ref": "#/$defs/sheet_view_kind" },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/dimension_source" } },
+        "turn": { "description": "Between two points: 0 along them, 1 level, 2 upright. Of an angle: which of its edges are taken the other way round.", "enum": [0, 1, 2, 3] },
+        "label": { "$ref": "#/$defs/label_place" },
+        "last": { "$ref": "#/$defs/measured" }
+      }
+    },
+    "sheet_dimension": {
+      "description": "A dimension on a sheet (M-DRW-1 F6): what was picked in `of`, or the sizes of the model that were imported in `sources`; and what it measured when that was found last, which it shows while it is lost (R-DRW-004 C4). Its value is worked out from the bodies and never typed. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "view", "label", "last"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "view": { "type": "string" },
+        "of": { "type": "array", "items": { "$ref": "#/$defs/dimension_anchor" } },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/dimension_source" } },
+        "turn": { "description": "Between two points: 0 along them, 1 level, 2 upright. Of an angle: which of its edges are taken the other way round.", "enum": [0, 1, 2, 3] },
+        "label": { "$ref": "#/$defs/label_place" },
+        "last": { "$ref": "#/$defs/measured" }
+      }
+    },
+    "on_paper": {
+      "description": "How a view puts the points it sees on paper: `middleX` and `middleY`, in mm of the model, go to `x` and `y`.",
+      "type": "object",
+      "required": ["x", "y", "scale", "middleX", "middleY"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "scale": { "type": "number" },
+        "middleX": { "type": "number" },
+        "middleY": { "type": "number" }
+      }
+    },
     "title_cell": { "enum": ["part", "material", "scale", "units", "tolerance", "drawnBy", "date", "sheet"] },
     "sheet": {
       "description": "A drawing sheet (M-DRW-1): its views, where they are and at what scale, and the cells of its title block that were typed over; never their lines (R-DRW-003 C4). Fields that are not listed are kept.",
@@ -2858,6 +3069,7 @@
             }
           }
         },
+        "dimensions": { "type": "array", "items": { "$ref": "#/$defs/sheet_dimension" } },
         "cells": { "type": "object", "additionalProperties": { "type": "string" } },
         "drawnBy": { "type": "string" },
         "changed": { "type": "string" }
@@ -4525,12 +4737,101 @@
         }
       }
     },
-    "query:sheet": {
-      "description": "The arguments of the view `sheet`: which sheet.",
+    "query:sheet_edges": {
+      "description": "The arguments of the view `sheet_edges`: which sheet.",
       "type": "object",
       "required": ["sheet"],
       "additionalProperties": false,
-      "properties": { "sheet": { "$ref": "#/$defs/id" } }
+      "properties": {
+        "sheet": { "$ref": "#/$defs/id" }
+      }
+    },
+    "view:sheet_edges": {
+      "description": "What can be picked in the flat views of a sheet for a dimension (R-DRW-004 C1): edges that are seen at their true length, as `line`, `circle` or `arc`, and corners as `point`, with their numbers in mm on paper as in the view `sheet`; `of` is how `dimension_of` and `add_dimension` take one. Read apart.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "message": { "type": "string" },
+        "views": { "type": "array", "items": { "type": "object", "required": ["view", "items"], "additionalProperties": false, "properties": { "view": { "$ref": "#/$defs/sheet_view_kind" }, "items": { "type": "array", "items": { "type": "object", "required": ["form", "numbers", "of"], "additionalProperties": false, "properties": { "form": { "enum": ["line", "circle", "arc", "point"] }, "numbers": { "$ref": "#/$defs/coordinates" }, "of": { "$ref": "#/$defs/dimension_anchor" } } } } } } }
+      }
+    },
+    "query:dimension_of": {
+      "description": "The arguments of the view `dimension_of`: one or two picks in a view of a sheet.",
+      "type": "object",
+      "required": ["sheet", "view", "of"],
+      "additionalProperties": false,
+      "properties": {
+        "sheet": { "$ref": "#/$defs/id" },
+        "view": { "$ref": "#/$defs/sheet_view_kind" },
+        "of": { "type": "array", "items": { "$ref": "#/$defs/dimension_anchor" } }
+      }
+    },
+    "view:dimension_of": {
+      "description": "What picked edges and corners measure (R-DRW-004 C1, C2), for `dimension_at`; or the `message` why they cannot be dimensioned there, such as in an isometric view (C7). Read apart.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "message": { "type": "string" },
+        "measured": { "$ref": "#/$defs/measured" },
+        "form": { "type": "string" },
+        "text": { "type": "string" },
+        "place": { "$ref": "#/$defs/on_paper" }
+      }
+    },
+    "query:dimension_at": {
+      "description": "The arguments of the view `dimension_at`: what `dimension_of` or a dimension of the view `sheet` gave, and where the label is.",
+      "type": "object",
+      "required": ["measured", "place", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "measured": { "$ref": "#/$defs/measured" },
+        "place": { "$ref": "#/$defs/on_paper" },
+        "at": { "$ref": "#/$defs/paper_point" }
+      }
+    },
+    "view:dimension_at": {
+      "description": "A dimension as it would be drawn with its label at a place, as in the view `sheet`. It needs no body, so that it follows the pointer.",
+      "type": "object",
+      "required": ["text", "rect", "height", "extensions", "dimensionLines", "bows", "arrows"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "rect": { "$ref": "#/$defs/paper_rect" },
+        "height": { "type": "number" },
+        "extensions": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "dimensionLines": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "bows": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "arrows": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+      }
+    },
+    "query:import_plan": {
+      "description": "The arguments of the view `import_plan`: which sheet.",
+      "type": "object",
+      "required": ["sheet"],
+      "additionalProperties": false,
+      "properties": {
+        "sheet": { "$ref": "#/$defs/id" }
+      }
+    },
+    "view:import_plan": {
+      "description": "What bringing the driving sizes of the model into a sheet would add (R-DRW-005): `dimensions` for `add_dimensions`, and in `unplaced` those that got no place, with the reason (C6). Sizes that are on the sheet are in neither (C7). Read apart.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "message": { "type": "string" },
+        "dimensions": { "type": "array", "items": { "$ref": "#/$defs/planned_dimension" } },
+        "unplaced": { "type": "array", "items": { "type": "object", "required": ["source", "name", "text", "reason"], "additionalProperties": false, "properties": { "source": { "$ref": "#/$defs/dimension_source" }, "name": { "type": "string" }, "text": { "type": "string" }, "reason": { "type": "string" } } } }
+      }
+    },
+    "query:sheet": {
+      "description": "The arguments of the view `sheet`: which sheet; `exported` leaves out the dimensions whose edges are not found (R-DRW-004 C4).",
+      "type": "object",
+      "required": ["sheet"],
+      "additionalProperties": false,
+      "properties": { "sheet": { "$ref": "#/$defs/id" }, "exported": { "type": "boolean" } }
     },
     "view:sheet": {
       "description": "A sheet as it is drawn (R-DRW-002, R-DRW-003), in mm on paper from its lower left corner: the frame, the title block with its cells (C1 to C3), and each view with its lines, `visible` or `hidden`, as `line` (x1, y1, x2, y2), `circle` (x, y, radius), `arc` (x, y, radius, start and end angle, counter-clockwise), `ellipse` (centre, a focus, minor radius) or `curve` (points), and its centre marks (x, y, half length) and centre lines (C4). `styles` gives the widths and dashes (C2). A view whose part could not be rebuilt is `failed` and one whose part was deleted `deleted`, with the reason in `message` and no lines: the window keeps those it had (C6). Read apart beside the window; `stopped` when it was stopped.",
@@ -4549,6 +4850,35 @@
         "border": { "$ref": "#/$defs/paper_rect" },
         "scale": { "type": "number" },
         "scaleText": { "type": "string" },
+        "dimensions": {
+          "description": "In mm on paper, in the Standard style (UXR-DRAW-001): lines (x1, y1, x2, y2), bows (centre, radius, start, sweep), arrows (tip, and the way they point), and the text in `rect`, `height` high at every scale. One whose edge is not found is `likely` when something like it is there, otherwise `lost`; it shows what it measured last, with what is wrong in `message` and the step that is the cause in `reason` (R-DRW-004 C4). `measured` and `place` are for `dimension_at`.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "view", "form", "state", "message", "reason", "text", "rect", "height", "extensions", "dimensionLines", "bows", "arrows", "measured", "place", "sources", "of", "gone"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "view": { "type": "string" },
+              "form": { "type": "string" },
+              "state": { "enum": ["ok", "likely", "lost"] },
+              "message": { "type": "string" },
+              "reason": { "type": "string" },
+              "text": { "type": "string" },
+              "rect": { "$ref": "#/$defs/paper_rect" },
+              "height": { "type": "number" },
+              "extensions": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "dimensionLines": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "bows": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "arrows": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "measured": { "$ref": "#/$defs/measured" },
+              "place": { "$ref": "#/$defs/on_paper" },
+              "sources": { "type": "array", "items": { "$ref": "#/$defs/dimension_source" } },
+              "of": { "description": "What was picked, for `repair_dimension`; none for an imported one.", "type": "array", "items": { "$ref": "#/$defs/dimension_anchor" } },
+              "gone": { "description": "Which of `of` were not found, or only something like them, counted from 0.", "type": "array", "items": { "type": "number" } }
+            }
+          }
+        },
         "scales": { "description": "The scales a view may take, largest first.", "type": "array", "items": { "type": "object", "required": ["scale", "text"], "additionalProperties": false, "properties": { "scale": { "type": "number", "exclusiveMinimum": 0 }, "text": { "type": "string" } } } },
         "titleBlock": {
           "type": "object",

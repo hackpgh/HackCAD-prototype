@@ -102,6 +102,7 @@ private:
     void showModes();
     void arrangeFocus();
     void showBars();
+    void giveToolbarPlace();
     QWidget *shownBar() const;
     void showSelection();
     static QString withKey(const QString &hint, const QKeySequence &key);

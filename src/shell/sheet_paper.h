@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QList>
 #include <QPointF>
 #include <QRectF>
 #include <QString>
@@ -14,13 +15,37 @@
 #include <QTimer>
 #include <QWidget>
 
+#include <functional>
+#include <utility>
+
 class QLineEdit;
+class SheetPaper;
+
+/** A tool that takes the clicks on the paper while it is on, such as Dimension. */
+class SheetTool {
+public:
+    SheetTool() = default;
+    SheetTool(const SheetTool &) = delete;
+    SheetTool &operator=(const SheetTool &) = delete;
+    virtual ~SheetTool() = default;
+
+    /** The pointer is over a point of the paper, in mm. */
+    virtual void hover(const QPointF &paper) = 0;
+    /** The pointer left the paper. */
+    virtual void leave() = 0;
+    /** The paper was clicked. */
+    virtual void press(const QPointF &paper) = 0;
+    /** Draws what the tool shows over the sheet. */
+    virtual void paint(QPainter &painter, const SheetPaper &paper) const = 0;
+};
 
 /**
  * Draws a sheet as the core's view `sheet` reads it: white paper whatever the colours of the app, its border, the lines of each
  * view in the widths and dashes the sheet gives in mm, and the title block. A view whose part failed or was deleted keeps the lines
  * it had (R-DRW-003 C6, SCR-DRAW-01 S4), grey when the part is gone. Dragging a view moves it in line with the view it was projected
- * from, or freely with Alt (SCR-DRAW-01 I3); clicking a cell of the title block edits it (E3).
+ * from, or freely with Alt (SCR-DRAW-01 I3); clicking a cell of the title block edits it (E3). Dimensions are drawn over their views,
+ * amber with an exclamation circle when what they measured is gone (S3); one is chosen with a click, dragged by its label and removed
+ * with Delete, and Tab goes through the views and the dimensions (A1).
  */
 class SheetPaper : public QWidget {
     Q_OBJECT
@@ -54,6 +79,27 @@ public:
     /** Chooses a view, or none. */
     void select(const QString &kind);
 
+    /** How many pixels a mm of paper takes. */
+    double factor() const;
+    /** The view under a point of the paper, or close to it; empty when none is. */
+    QString viewAt(const QPointF &paper) const;
+    /** The dimensions of the sheet, as it was read. */
+    QJsonArray dimensions() const { return m_sheet[u"dimensions"].toArray(); }
+    /** The dimension that is chosen, by ID; empty when none is. Never at once with selected(). */
+    const QString &selectedDimension() const { return m_dimension; }
+    /** That dimension as it was read; empty when none is chosen. */
+    QJsonObject chosenDimension() const { return dimensionOf(m_dimension); }
+    /** Chooses a dimension, or none. */
+    void selectDimension(const QString &id);
+    /** Gives a tool the clicks on the paper, which its owner takes back with null. */
+    void setTool(SheetTool *tool);
+    /** How a dimension is drawn with its label at another place, as the core's view `dimension_at` gives it: for dragging a label. */
+    void setLabelPreview(std::function<QJsonObject(const QJsonObject &dimension, const QPointF &at)> preview) { m_preview = std::move(preview); }
+    /** Says for screen readers what is chosen, in the units of the project. */
+    void setInches(bool inches) { m_inches = inches; }
+    /** What was said last to a screen reader. */
+    const QString &said() const { return m_said; }
+
 signals:
     /** A view was dragged: its new middle in mm, and whether Alt was held so that it is placed freely. */
     void moveWanted(const QString &kind, double x, double y, bool free);
@@ -61,12 +107,22 @@ signals:
     void cellTyped(const QString &cell, const QString &text);
     /** selected() is different. */
     void selectedChanged();
+    /** The label of a dimension was dragged: its new middle in mm. */
+    void labelMoved(const QString &dimension, double x, double y);
+    /** Delete was pressed with this dimension, or this view, chosen; the other one is empty. */
+    void removeWanted(const QString &dimension, const QString &view);
+    /** A dimension was double-clicked. */
+    void openWanted(const QString &dimension);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void leaveEvent(QEvent *event) override;
+    void focusInEvent(QFocusEvent *event) override;
+    bool focusNextPrevChild(bool next) override;
     void keyPressEvent(QKeyEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
 
@@ -82,10 +138,26 @@ private:
         QPointF moved;  ///< By how much it is moved now, in mm.
         bool started = false;
     };
+    /** A view or a dimension, for Tab. */
+    struct Stop {
+        QString view, dimension;
+    };
+    /** A label that is dragged. */
+    struct LabelDrag {
+        QString dimension;
+        QPointF from, middle; ///< Where the mouse was pressed, and the middle of the label then, in mm.
+        QJsonObject drawn;    ///< As it would be now; empty until it moves.
+    };
 
-    double factor() const;
+    void choose(const QString &view, const QString &dimension);
+    void say(const QString &words);
+    QList<Stop> stops() const;
+    void goTo(const Stop &stop);
     QJsonObject viewOf(const QString &kind) const;
-    QString viewAt(const QPointF &paper) const;
+    QJsonObject dimensionOf(const QString &id) const;
+    QString dimensionAt(const QPointF &paper) const;
+    QPointF shiftOf(const QJsonObject &view) const;
+    void drawDimensions(QPainter &painter) const;
     QJsonObject cellAt(const QPointF &paper) const;
     QPointF moved(const QString &kind, const QPointF &by, bool free) const;
     void editCell(const QJsonObject &cell);
@@ -97,7 +169,13 @@ private:
     QJsonObject m_sheet;
     QHash<QString, Kept> m_kept; ///< The lines of each view, by kind, as they were last drawn.
     QString m_selected;
+    QString m_dimension; ///< The chosen one.
     Drag m_drag;
+    LabelDrag m_label;
+    SheetTool *m_tool = nullptr;
+    std::function<QJsonObject(const QJsonObject &, const QPointF &)> m_preview;
+    bool m_inches = false;
+    QString m_said;
     bool m_updating = false;
     int m_turn = 0; ///< Of the spinner.
     QTimer m_spin;

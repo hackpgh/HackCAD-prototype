@@ -1,20 +1,15 @@
 // The Drawing workspace (SCR-DRAW-01) and New sheet (DLG-DRAW-01): the sheet that a project's type chooses, views that stay in line
 // when they are dragged, and a sheet that keeps its lines while its part fails or goes.
-#include "app_window.h"
-#include "drawing_mode.h"
-#include "drawing_page.h"
+#include "drawing_window.h"
 #include "model.h"
 #include "new_sheet_dialog.h"
-#include "sheet_paper.h"
 #include "waiting.h"
-#include "workspace_frame.h"
 
 #include <QAbstractButton>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
-#include <QMouseEvent>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QtTest>
@@ -29,8 +24,6 @@ private slots:
 };
 
 namespace {
-
-DrawingPage &pageOf(AppWindow &app) { return *app.window.frame().modes().find<DrawingMode>()->page(); }
 
 // Opens New sheet as its button does, and waits for its plan.
 NewSheetDialog *openNewSheet(AppWindow &app) {
@@ -62,21 +55,6 @@ bool addSheet(Project &project) {
                       R"("views":[{"kind":"front","x":100,"y":80},{"kind":"top","x":100,"y":150},{"kind":"right","x":180,"y":80}],)"
                       R"("date":"2026-12-22"})");
 }
-
-// Drags on the paper from one point to another, both in mm, with these keys held.
-void drag(SheetPaper &paper, QPointF from, QPointF to, Qt::KeyboardModifiers keys) {
-    const auto send = [&](QEvent::Type type, QPointF at, Qt::MouseButton button, Qt::MouseButtons held) {
-        const auto screen = paper.screenAt(at);
-        QMouseEvent event(type, screen, paper.mapToGlobal(screen), button, held, keys);
-        QApplication::sendEvent(&paper, &event);
-    };
-    send(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
-    for (int step = 1; step <= 4; ++step)
-        send(QEvent::MouseMove, from + (to - from) * step / 4, Qt::NoButton, Qt::LeftButton);
-    send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
-}
-
-bool hasRead(DrawingPage &page) { return QTest::qWaitFor([&page] { return !page.isReading(); }, 20000); }
 
 } // namespace
 

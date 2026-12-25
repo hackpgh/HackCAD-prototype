@@ -33,16 +33,6 @@ std::vector<Cell> cells_of(const std::string &projection, bool flat) {
                  : std::vector<Cell>{{"right", 0, 1}, {"front", 1, 1}, {"iso", 0, 0}, {"top", 1, 0}};
 }
 
-bool overlap(const Rect &a, const Rect &b) {
-    return a.x < b.x + b.width - SLACK && b.x < a.x + a.width - SLACK && a.y < b.y + b.height - SLACK &&
-           b.y < a.y + a.height - SLACK;
-}
-
-bool inside(const Rect &inner, const Rect &outer) {
-    return inner.x >= outer.x - SLACK && inner.y >= outer.y - SLACK && inner.x + inner.width <= outer.x + outer.width + SLACK &&
-           inner.y + inner.height <= outer.y + outer.height + SLACK;
-}
-
 Rect rect_of(const PlacedView &view) {
     return {.x = view.x - view.width / 2, .y = view.y - view.height / 2, .width = view.width, .height = view.height};
 }
@@ -98,6 +88,16 @@ std::optional<std::vector<PlacedView>> fitted(const std::vector<PlacedView> &vie
 }
 
 } // namespace
+
+bool overlap(const Rect &a, const Rect &b) {
+    return a.x < b.x + b.width - SLACK && b.x < a.x + a.width - SLACK && a.y < b.y + b.height - SLACK &&
+           b.y < a.y + a.height - SLACK;
+}
+
+bool inside(const Rect &inner, const Rect &outer) {
+    return inner.x >= outer.x - SLACK && inner.y >= outer.y - SLACK && inner.x + inner.width <= outer.x + outer.width + SLACK &&
+           inner.y + inner.height <= outer.y + outer.height + SLACK;
+}
 
 std::optional<kernel::Point2> paper_of(std::string_view size, bool portrait) {
     std::optional<kernel::Point2> landscape;

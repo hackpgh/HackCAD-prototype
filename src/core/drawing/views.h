@@ -1,8 +1,9 @@
 /**
  * @file
  * The module `drawing` (A-DRW-1, M-DRW-1): its commands, which keep the sheets of a document (commands.cpp), and its views, which
- * plan a new sheet and draw one (views.cpp). A sheet keeps where its views are and at what scale; their lines are computed when
- * it is read, and kept by the keys of the bodies (R-DRW-002 C7, R-DRW-003 C4).
+ * plan a new sheet and draw one (views.cpp), with those of its dimensions (dimension_commands.cpp, dimension_views.cpp). A sheet
+ * keeps where its views are and at what scale; their lines are computed when it is read, and kept by the keys of the bodies
+ * (R-DRW-002 C7, R-DRW-003 C4).
  */
 #pragma once
 
@@ -16,10 +17,10 @@
 
 namespace core::drawing {
 
-/** The commands `add_sheet`, `move_view`, `set_view`, `set_title_cell` and `delete_sheet`. */
+/** The commands `add_sheet`, `move_view`, `set_view`, `remove_view`, `set_title_cell` and `delete_sheet`, and those of dimensions. */
 std::vector<Command> commands();
 
-/** The views `sheet_plan`, `sheet` and `sheets`. */
+/** The views `sheet_plan`, `sheet` and `sheets`, and those of dimensions. */
 std::vector<NamedView> views();
 
 /** `sheet_plan` and `sheet`, which views() has too, as they are read apart. */

@@ -1,12 +1,18 @@
 #include "drawing_mode.h"
 
+#include "dimension_tool.h"
+#include "drawing_bar.h"
 #include "drawing_page.h"
 #include "interface_scale.h"
 #include "new_sheet_dialog.h"
 #include "project.h"
 #include "screen_part.h"
 #include "selection.h"
+#include "sheet_dimensions.h"
+#include "sheet_import.h"
 #include "sheet_paper.h"
+#include "sketch_canvas.h"
+#include "step_edit.h"
 #include "viewport.h"
 #include "workspace_tabs.h"
 
@@ -23,9 +29,13 @@
 
 using Qt::StringLiterals::operator""_s;
 
-DrawingMode::DrawingMode(const ModeHost &host) : m_project(host.project), m_selection(host.selection), m_workspaces(host.workspaces) {
+DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.project), m_selection(host.selection), m_workspaces(host.workspaces) {
     setParent(&host.owner);
     m_page = new DrawingPage(host.project, host.viewport, host.viewport.drawsIntoWindow());
+    m_tool = new DimensionTool(host.project, *m_page);
+    m_import = new SheetImport(host.project, *m_page);
+    m_bar = new DrawingBar;
+    host.addBar(m_bar);
     m_properties = makeProperties();
     m_properties->hide();
     host.properties.insertWidget(host.properties.count() - 1, m_properties); // above the free space
@@ -36,9 +46,26 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_project(host.project), m_sele
         announce();
     });
     connect(m_page, &DrawingPage::newSheetWanted, this, &DrawingMode::newSheet);
-    connect(m_page, &DrawingPage::shownChanged, this, [this] {
+    connect(m_bar, &DrawingBar::dimensionWanted, this, &DrawingMode::useDimension);
+    connect(m_bar, &DrawingBar::importWanted, m_import, [this] {
+        m_problem.clear();
+        m_tool->stop();
+        m_import->start();
+    });
+    connect(&m_page->paper(), &SheetPaper::removeWanted, this, &DrawingMode::remove);
+    connect(&m_page->paper(), &SheetPaper::openWanted, this, &DrawingMode::openSource);
+    const auto show = [this] {
+        showTools();
         showProperties();
         announce();
+    };
+    connect(m_tool, &DimensionTool::changed, this, show);
+    connect(m_import, &SheetImport::changed, this, show);
+    connect(m_page, &DrawingPage::shownChanged, this, show);
+    connect(&m_page->paper(), &SheetPaper::selectedChanged, this, [this, show] {
+        m_problem.clear();
+        m_import->forgetMessage();
+        show(); // the page announced the choice while the message still stood
     });
     join(host.modes);
 }
@@ -101,19 +128,116 @@ bool DrawingMode::isOpen() const { return m_workspaces.workspace() == WorkspaceS
 
 QWidget *DrawingMode::overView() const { return m_page; }
 
+QWidget *DrawingMode::bar() const { return m_bar; }
+
+void DrawingMode::showTools() {
+    if (m_page)
+        m_bar->showTools(!m_page->sheet().isEmpty(), m_tool->isOn(), m_import->isRunning());
+}
+
+void DrawingMode::useDimension() {
+    m_problem.clear();
+    m_import->forgetMessage();
+    if (m_tool->isOn())
+        m_tool->stop();
+    else
+        m_tool->start();
+    showTools(); // the button, also when nothing began
+}
+
 std::optional<QString> DrawingMode::hint() const {
     if (!isOpen() || !m_page)
         return {};
     if (m_page->sheetCount() == 0)
         return tr("No drawings yet · Click New sheet to draw a part");
+    if (m_tool->isOn())
+        return m_tool->hint();
+    if (!m_problem.isEmpty())
+        return m_problem;
+    if (m_import->isRunning())
+        return tr("Looking for room for the sizes of the model…");
+    if (!m_import->message().isEmpty())
+        return m_import->message();
+    if (const auto dimension = m_page->paper().chosenDimension(); !dimension.isEmpty()) {
+        if (dimension[u"state"].toString() != u"ok"_s)
+            return dimensionMessage(dimension);
+        return dimension[u"sources"].toArray().isEmpty()
+                   ? tr("Drag the label to move it · Delete removes the dimension")
+                   : tr("Drag the label to move it · Double-click it to change the size in the model · Delete removes the dimension");
+    }
     if (!m_page->paper().selected().isEmpty())
         return tr("Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely");
     return tr("Click a view to set it, drag it to move it · Click a cell of the title block to type in it");
 }
 
+bool DrawingMode::hintIsNeeded() const {
+    return isOpen() && m_page && (m_tool->isOn() || !m_problem.isEmpty() || !m_import->message().isEmpty() || !choices().isEmpty());
+}
+
+/** For a dimension that lost its edge, or may have (S3): another edge, away with it, or it is still the one. */
+QStringList DrawingMode::choices() const {
+    if (!isOpen() || !m_page || m_tool->isOn() || !m_problem.isEmpty() || !m_import->message().isEmpty() || m_import->isRunning())
+        return {};
+    const auto state = m_page->paper().chosenDimension()[u"state"].toString();
+    if (state == u"lost"_s)
+        return {tr("Pick another edge"), tr("Remove")};
+    if (state == u"likely"_s)
+        return {tr("Pick another edge"), tr("Remove"), tr("Keep it")};
+    return {};
+}
+
+void DrawingMode::choose(int choice) {
+    const auto dimension = m_page ? m_page->paper().chosenDimension() : QJsonObject();
+    if (dimension.isEmpty())
+        return;
+    const auto id = dimension[u"id"].toString();
+    if (choice == 0) {
+        m_tool->startRepair(dimension);
+    } else if (choice == 1) {
+        remove(id, {});
+    } else if (!m_page->send(u"repair_dimension"_s, {{u"dimension"_s, id}})) {
+        m_problem = m_project.problem();
+        announce();
+    }
+}
+
+void DrawingMode::remove(const QString &dimension, const QString &view) {
+    const bool removed = dimension.isEmpty() ? m_page->send(u"remove_view"_s, {{u"view"_s, view}})
+                                             : m_page->send(u"remove_dimension"_s, {{u"dimension"_s, dimension}});
+    if (!removed) {
+        m_problem = m_project.problem();
+        announce();
+    }
+}
+
+/** Goes to Model and opens the size that an imported dimension shows (I4): its rule in the sketch, or the fields of its step. */
+void DrawingMode::openSource(const QString &) {
+    const auto source = m_page->paper().chosenDimension()[u"sources"].toArray().first().toObject();
+    const auto feature = source[u"feature"].toString();
+    if (feature.isEmpty())
+        return; // picked on the sheet: its value is the part's
+    if (readSketch(m_project, feature)) {
+        m_project.showPlace(feature, source[u"size"].toString());
+        return;
+    }
+    m_host.showModel();
+    if (auto *edit = m_host.modes.find<StepEdit>())
+        edit->edit(feature);
+}
+
+bool DrawingMode::wantsEscape() const { return isOpen() && m_tool && m_tool->isOn(); }
+
+void DrawingMode::escape() { m_tool->stepBack(); }
+
+QList<SearchEntry> DrawingMode::searchEntries() const { return m_bar->searchEntries(isOpen() && m_page && !m_page->sheet().isEmpty()); }
+
+bool DrawingMode::useEntry(const QString &entry) { return m_bar->use(entry); }
+
 std::optional<QString> DrawingMode::name() const {
     if (!isOpen() || !m_page)
         return {};
+    if (const auto dimension = m_page->paper().chosenDimension(); !dimension.isEmpty())
+        return tr("Dimension · %1").arg(dimension[u"text"].toString());
     if (const auto kind = m_page->paper().selected(); !kind.isEmpty())
         return tr("%1 view").arg(viewName(kind));
     const auto sheet = m_page->paper().sheet();
@@ -123,15 +247,37 @@ std::optional<QString> DrawingMode::name() const {
 std::optional<QString> DrawingMode::properties() const {
     if (!isOpen() || !m_page)
         return {};
+    if (const auto dimension = m_page->paper().chosenDimension(); !dimension.isEmpty()) {
+        auto text = tr("The %1, in the %2 view").arg(dimensionKind(dimension), viewName(dimension[u"view"].toString()).toLower());
+        if (!dimension[u"sources"].toArray().isEmpty())
+            text += u"\n\n"_s + tr("A size of the model: change it there, and the drawing follows.");
+        if (const auto message = dimensionMessage(dimension); !message.isEmpty())
+            text += u"\n\n"_s + message;
+        return text;
+    }
     if (!m_page->paper().selected().isEmpty())
         return QString();
+    if (const auto unplaced = m_import->unplaced(); !unplaced.isEmpty())
+        return unplaced;
     return tr("Select something to see its settings"); // as in every workspace (R-TYPE-004 TC-1): a view, here
 }
 
 void DrawingMode::projectStarted() {
-    if (m_page)
+    m_problem.clear();
+    if (m_page) {
+        m_tool->stop();
+        m_import->clear();
         m_page->paper().clear();
+    }
     showProperties();
+}
+
+void DrawingMode::workspaceLeft() {
+    m_problem.clear();
+    if (m_page) {
+        m_tool->stop();
+        m_import->forgetMessage();
+    }
 }
 
 /** The parts of the bodies selected in Model. */

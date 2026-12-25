@@ -174,6 +174,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     connect(&types, &ProjectTypes::changed, this, &WorkspaceFrame::showProject); // after the type chip has forgotten its menu
     showBars();
     whenScaled(*this, [this] { showBars(); }); // a tab's own bar takes the toolbar's new height
+    connect(m_toolBar, &ToolBar::toolsShown, this, &WorkspaceFrame::giveToolbarPlace); // also with pictures or in a low window
     showProject();
     start();
     arrangeFocus();
@@ -356,10 +357,15 @@ void WorkspaceFrame::showBars() {
             mode->bar()->hide(); // first, as there is room for one
     if (shown != m_toolBar) {
         m_toolBar->hide();
-        if (shown->property("takesToolbarPlace").toBool()) // a tab's own bar: the regions stay where they are (R-TYPE-004)
-            shown->setFixedHeight(m_toolBar->minimumHeight());
+        giveToolbarPlace();
     }
     shown->show();
+}
+
+/** Makes a tab's own bar as high as the toolbar it stands for, so that the regions stay where they are (R-TYPE-004). */
+void WorkspaceFrame::giveToolbarPlace() {
+    if (auto *shown = shownBar(); shown->property("takesToolbarPlace").toBool())
+        shown->setFixedHeight(m_toolBar->minimumHeight());
 }
 
 /** Puts the focus into the next region, or the one before. */

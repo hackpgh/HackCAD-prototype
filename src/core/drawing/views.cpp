@@ -5,19 +5,16 @@
  */
 #include "core/drawing/views.h"
 
+#include "core/drawing/dimension_views.h"
 #include "core/drawing/layout.h"
 #include "core/drawing/lines.h"
+#include "core/drawing/shown.h"
 #include "core/drawing/title_block.h"
 #include "core/eval/evaluator.h"
-#include "core/eval/key.h"
-#include "core/eval/model_imports.h"
-#include "core/eval/plan.h"
-#include "core/history/stoppable.h"
 #include "core/profiles.h"
 #include "core/session.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <functional>
@@ -37,78 +34,6 @@ constexpr const char *DELETED = "The part was deleted";
 constexpr double CENTRE_PAST = 2;
 /** How far inside the outline of a view a line has to be to count as a feature (mm of the part). */
 constexpr double INSIDE = 0.01;
-
-/** The bodies of some parts that views show, with their keys and the box around them. */
-struct Gathered {
-    std::vector<kernel::Shape> shapes;
-    std::vector<std::string> keys;
-    kernel::Vec3 low, high;
-    bool deleted = false;    ///< None of the parts is left.
-    std::string failed = {}; ///< The step of a body that could not be built; empty when all are.
-};
-
-/** The bodies of a model; nothing when it was stopped. */
-std::optional<eval::Results> evaluated(const Model &model, const std::function<bool()> &stop) {
-    std::atomic<bool> halt{false};
-    return eval::evaluate(eval::plan_of(model), history::stoppable_how(halt, stop, false));
-}
-
-bool has_part(const Model &model, const std::string &id) {
-    return std::any_of(model.parts.begin(), model.parts.end(), [&](const auto &part) { return part->id == id; });
-}
-
-/** The bodies of those parts that views show (R-DRW-002 C5): no merged ones, no references unless `refs` asks for them. */
-Gathered gather(const Model &model, const eval::Results &results, const std::vector<std::string> &parts, bool refs) {
-    Gathered gathered;
-    gathered.deleted = std::none_of(parts.begin(), parts.end(), [&](const auto &id) { return has_part(model, id); });
-    bool any = false;
-    for (const auto &body : eval::plan_of(model).bodies) {
-        if (std::find(parts.begin(), parts.end(), body.part) == parts.end() || !body.merged_into.empty() ||
-            (!refs && eval::model_imports::is_reference(body)))
-            continue;
-        const auto *report = results.body(body.id);
-        if (!report)
-            continue;
-        if (!report->up_to_date && gathered.failed.empty())
-            gathered.failed = report->failed;
-        if (!report->solid || report->solid->mesh)
-            continue;
-        const auto box = kernel::bounding_box(report->solid->shape);
-        if (!box)
-            continue;
-        gathered.shapes.push_back(report->solid->shape);
-        gathered.keys.push_back(report->key ? eval::text_of(*report->key) : std::string());
-        gathered.low = any ? kernel::Vec3{std::min(gathered.low.x, box->low.x), std::min(gathered.low.y, box->low.y),
-                                          std::min(gathered.low.z, box->low.z)}
-                           : box->low;
-        gathered.high = any ? kernel::Vec3{std::max(gathered.high.x, box->high.x), std::max(gathered.high.y, box->high.y),
-                                           std::max(gathered.high.z, box->high.z)}
-                            : box->high;
-        any = true;
-    }
-    return gathered;
-}
-
-kernel::Vec3 middle(const Gathered &gathered) {
-    return {(gathered.low.x + gathered.high.x) / 2, (gathered.low.y + gathered.high.y) / 2, (gathered.low.z + gathered.high.z) / 2};
-}
-
-json::Value number(double value) { return json::Value{value}; }
-
-json::Value text(std::string value) { return json::Value{std::move(value)}; }
-
-json::Value rect_json(const Rect &rect) {
-    return {json::Object{{"x", number(rect.x)}, {"y", number(rect.y)}, {"width", number(rect.width)}, {"height", number(rect.height)}}};
-}
-
-json::Value paper_json(const kernel::Point2 &paper) {
-    return {json::Object{{"width", number(paper.x)}, {"height", number(paper.y)}}};
-}
-
-const std::string *text_member(const json::Value &args, std::string_view name) {
-    const auto *found = args.member(name);
-    return found ? found->as<std::string>() : nullptr;
-}
 
 /** The parts that `args.parts` names; all parts of the model when it names none. */
 std::vector<std::string> parts_of(const Model &model, const json::Value &args) {
@@ -194,72 +119,6 @@ json::Value plan_json(const SheetWish &wish, const std::string &layout, const Sh
                          {"next", text(plan.next)}}};
 }
 
-/** A point of a view, in mm of the part, on paper. */
-struct OnPaper {
-    double x, y, scale;
-    kernel::Point2 middle;
-    kernel::Point2 at(double px, double py) const { return {x + (px - middle.x) * scale, y + (py - middle.y) * scale}; }
-};
-
-/** The numbers of a shape of a view on paper. */
-std::vector<double> numbers_on_paper(const kernel::Shadow &shape, const OnPaper &paper) {
-    const auto &n = shape.numbers;
-    std::vector<double> result;
-    const auto point = [&](std::size_t i) {
-        const auto p = paper.at(n[i], n[i + 1]);
-        result.push_back(p.x);
-        result.push_back(p.y);
-    };
-    switch (shape.form) {
-    case kernel::Shadow::Form::line:
-        point(0);
-        point(2);
-        break;
-    case kernel::Shadow::Form::circle:
-    case kernel::Shadow::Form::arc:
-        point(0);
-        result.push_back(n[2] * paper.scale);
-        result.insert(result.end(), n.begin() + 3, n.end());
-        break;
-    case kernel::Shadow::Form::ellipse:
-        point(0);
-        point(2);
-        result.push_back(n[4] * paper.scale);
-        break;
-    case kernel::Shadow::Form::curve:
-    case kernel::Shadow::Form::point:
-        for (std::size_t i = 0; i + 1 < n.size(); i += 2)
-            point(i);
-        break;
-    }
-    return result;
-}
-
-std::string form_name(kernel::Shadow::Form form) {
-    switch (form) {
-    case kernel::Shadow::Form::line:
-        return "line";
-    case kernel::Shadow::Form::circle:
-        return "circle";
-    case kernel::Shadow::Form::arc:
-        return "arc";
-    case kernel::Shadow::Form::ellipse:
-        return "ellipse";
-    case kernel::Shadow::Form::curve:
-        return "curve";
-    case kernel::Shadow::Form::point:
-        return "point";
-    }
-    return {};
-}
-
-json::Array numbers_json(const std::vector<double> &numbers) {
-    json::Array array;
-    for (const double one : numbers)
-        array.push_back(number(one));
-    return array;
-}
-
 /** The centre marks and centre lines of a view (R-DRW-002 C4). */
 json::Array centres_json(const ViewLines &lines, const OnPaper &paper) {
     json::Array centres;
@@ -279,11 +138,6 @@ json::Array centres_json(const ViewLines &lines, const OnPaper &paper) {
             {"form", text("line")}, {"numbers", {numbers_json({from.x - dx, from.y - dy, to.x + dx, to.y + dy})}}}});
     }
     return centres;
-}
-
-const Sheet *sheet_named(const Model &model, const std::string &id) {
-    const auto found = std::find_if(model.sheets.begin(), model.sheets.end(), [&](const auto &one) { return one->id == id; });
-    return found == model.sheets.end() ? nullptr : found->get();
 }
 
 /** A view of a sheet with its lines on paper. */
@@ -311,7 +165,7 @@ json::Value view_json(const Model &model, const eval::Results &results, const Sh
     if (gathered.shapes.empty() || !look)
         return {std::move(result)};
     const auto box = seen_box(*look, gathered.low, gathered.high);
-    const OnPaper paper{.x = view.x, .y = view.y, .scale = scale, .middle = seen_at(*look, middle(gathered))};
+    const OnPaper paper = paper_of(sheet, view, *look, gathered);
     const auto low = paper.at(box.first.x, box.first.y), high = paper.at(box.second.x, box.second.y);
     result["box"] = rect_json({.x = low.x, .y = low.y, .width = high.x - low.x, .height = high.y - low.y});
     if (!gathered.failed.empty())
@@ -444,6 +298,9 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
         return {json::Object{{"stopped", {true}}}};
     const auto paper = paper_of(sheet->size, sheet->portrait).value_or(kernel::Point2{});
     json::Array views;
+    auto dimensions = dimensions_json(model, *sheet, args, stop);
+    if (!dimensions)
+        return {json::Object{{"stopped", {true}}}};
     for (const auto &view : sheet->views) {
         if (stop && stop())
             return {json::Object{{"stopped", {true}}}};
@@ -464,14 +321,23 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
                          {"scaleText", text(scale_text(sheet->scale))},
                          {"titleBlock", title_json(model, *sheet, paper)},
                          {"views", {std::move(views)}},
+                         {"dimensions", {std::move(*dimensions)}},
                          {"scales", {std::move(scales)}},
                          {"styles", styles_json()}}};
 }
 
 std::vector<NamedView> views() {
-    return {{"sheet_plan", &read_sheet_plan_now}, {"sheet", &read_sheet_now}, {"sheets", &read_sheets}};
+    std::vector<NamedView> all{{"sheet_plan", &read_sheet_plan_now}, {"sheet", &read_sheet_now}, {"sheets", &read_sheets}};
+    for (const auto &view : dimension_views())
+        all.push_back(view);
+    return all;
 }
 
-std::vector<ApartView> apart_views() { return {{"sheet_plan", &read_sheet_plan}, {"sheet", &read_sheet}}; }
+std::vector<ApartView> apart_views() {
+    std::vector<ApartView> all{{"sheet_plan", &read_sheet_plan}, {"sheet", &read_sheet}};
+    for (const auto &view : dimension_apart_views())
+        all.push_back(view);
+    return all;
+}
 
 } // namespace core::drawing

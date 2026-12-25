@@ -6,6 +6,7 @@
  */
 #include "core/drawing/views.h"
 
+#include "core/drawing/change_sheet.h"
 #include "core/drawing/sheet.h"
 #include "core/drawing/title_block.h"
 #include "core/project_commands.h"
@@ -23,47 +24,10 @@
 namespace core::drawing {
 namespace {
 
-using Outcome = std::variant<Applied, Refusal>;
-
-std::string text_in(const json::Value &args, std::string_view name) {
-    const auto *found = args.member(name);
-    const auto *text = found ? found->as<std::string>() : nullptr;
-    return text ? *text : std::string();
-}
-
-std::optional<double> number_in(const json::Value &args, std::string_view name) {
-    const auto *found = args.member(name);
-    const auto *number = found ? found->as<double>() : nullptr;
-    return number ? std::optional(*number) : std::nullopt;
-}
-
-std::optional<bool> flag_in(const json::Value &args, std::string_view name) {
-    const auto *found = args.member(name);
-    const auto *flag = found ? found->as<bool>() : nullptr;
-    return flag ? std::optional(*flag) : std::nullopt;
-}
-
-/** Changes the sheet that `args.sheet` names, and sets its date to `args.date` when there is one. */
-template <typename Change> Outcome with_sheet(const Model &before, const json::Value &args, Change change) {
-    const auto id = text_in(args, "sheet");
-    const auto found = std::find_if(before.sheets.begin(), before.sheets.end(), [&](const auto &one) { return one->id == id; });
-    if (found == before.sheets.end())
-        return project_commands::unknown("sheet", id);
-    Applied result{before, (*found)->name};
-    Sheet sheet = **found;
-    if (auto refused = change(sheet))
-        return *refused;
-    if (const auto date = text_in(args, "date"); !date.empty())
-        sheet.changed = date;
-    result.model.sheets[static_cast<std::size_t>(found - before.sheets.begin())] = std::make_shared<const Sheet>(std::move(sheet));
-    return result;
-}
-
 SheetView *view_in(Sheet &sheet, std::string_view kind) {
     const auto found = std::find_if(sheet.views.begin(), sheet.views.end(), [&](const auto &view) { return view.kind == kind; });
     return found == sheet.views.end() ? nullptr : &*found;
 }
-
 
 /** Adds a sheet with its views where `sheet_plan` placed them (R-DRW-001, M-DRW-1). */
 Outcome add_sheet(const Model &before, const json::Value &args) {
@@ -111,7 +75,7 @@ Outcome add_sheet(const Model &before, const json::Value &args) {
  * line with one that moves go with it.
  */
 Outcome move_view(const Model &before, const json::Value &args) {
-    return with_sheet(before, args, [&](Sheet &sheet) -> std::optional<Refusal> {
+    return with_sheet(before, args, [&](Sheet &sheet, Applied &) -> std::optional<Refusal> {
         const auto kind = text_in(args, "view");
         auto *view = view_in(sheet, kind);
         if (!view)
@@ -138,7 +102,7 @@ Outcome move_view(const Model &before, const json::Value &args) {
 
 /** Sets the scale of a view, and whether it shows hidden lines, tangent edges and references (R-DRW-002 C3, C5). */
 Outcome set_view(const Model &before, const json::Value &args) {
-    return with_sheet(before, args, [&](Sheet &sheet) -> std::optional<Refusal> {
+    return with_sheet(before, args, [&](Sheet &sheet, Applied &) -> std::optional<Refusal> {
         const auto kind = text_in(args, "view");
         auto *view = view_in(sheet, kind);
         if (!view)
@@ -153,7 +117,7 @@ Outcome set_view(const Model &before, const json::Value &args) {
 
 /** Types over a cell of the title block, or gives it back its own value when the text is empty (R-DRW-003 C3). */
 Outcome set_title_cell(const Model &before, const json::Value &args) {
-    return with_sheet(before, args, [&](Sheet &sheet) -> std::optional<Refusal> {
+    return with_sheet(before, args, [&](Sheet &sheet, Applied &) -> std::optional<Refusal> {
         const auto cell = text_in(args, "cell");
         const auto &names = title_cell_names();
         if (std::find(names.begin(), names.end(), cell) == names.end())
@@ -179,11 +143,14 @@ Outcome delete_sheet(const Model &before, const json::Value &args) {
 } // namespace
 
 std::vector<Command> commands() {
-    return {{"add_sheet", &add_sheet},
-            {"move_view", &move_view},
-            {"set_view", &set_view},
-            {"set_title_cell", &set_title_cell},
-            {"delete_sheet", &delete_sheet}};
+    std::vector<Command> all{{"add_sheet", &add_sheet},
+                             {"move_view", &move_view},
+                             {"set_view", &set_view},
+                             {"set_title_cell", &set_title_cell},
+                             {"delete_sheet", &delete_sheet}};
+    for (const auto &command : dimension_commands())
+        all.push_back(command);
+    return all;
 }
 
 } // namespace core::drawing

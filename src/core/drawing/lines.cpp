@@ -362,4 +362,9 @@ kernel::Result<std::shared_ptr<const ViewLines>> lines_of(const std::vector<kern
 
 std::size_t computed_views() { return computed(); }
 
+double sweep_of(const kernel::Shadow &arc) {
+    const double sweep = std::fmod(arc.numbers[4] - arc.numbers[3], 2 * std::numbers::pi);
+    return sweep > 1e-9 ? sweep : sweep + 2 * std::numbers::pi;
+}
+
 } // namespace core::drawing

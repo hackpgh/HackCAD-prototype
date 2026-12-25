@@ -24,6 +24,21 @@ struct Rect {
     double x = 0, y = 0, width = 0, height = 0;
 };
 
+/** Whether two rectangles share more than an edge. */
+bool overlap(const Rect &a, const Rect &b);
+
+/** Whether a rectangle lies within another; it may touch its edges. */
+bool inside(const Rect &inner, const Rect &outer);
+
+/** Where a view puts the points it sees, in mm of the model, on paper. */
+struct OnPaper {
+    double x = 0, y = 0;   ///< Of the middle of the view on paper.
+    double scale = 1;      ///< Paper per model.
+    kernel::Point2 middle; ///< Of what the view sees.
+    kernel::Point2 at(double px, double py) const { return {x + (px - middle.x) * scale, y + (py - middle.y) * scale}; }
+    kernel::Point2 at(const kernel::Point2 &point) const { return at(point.x, point.y); }
+};
+
 /** The size of a sheet: `Letter`, `Tabloid`, `A4` or `A3` (C1); nothing for another name. */
 std::optional<kernel::Point2> paper_of(std::string_view size, bool portrait);
 
