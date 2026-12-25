@@ -22,7 +22,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-001 | Sheets, projection and scale | 0.20.18 | 0.20.18 | 2026-12-22 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.20.18 | 0.20.18 | 2026-12-22 | #67 |
-| R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #68 |
+| R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #69 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (173)
+## Not started (170)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -147,8 +147,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-037 | Height map for shallow cuts | — | 0.3.0 |  |  |
 | R-CAM-038 | Mill this board | — | 0.3.0 |  |  |
 | R-CAM-039 | Touching nets block posting | — | 0.2.0 |  |  |
-| R-DRW-006 | Section and detail views on sheets | — | 0.2.0 |  |  |
-| R-DRW-007 | Suggest a section for hidden depths | — | 0.2.0 |  |  |
 | R-DRW-008 | Hole table | — | 0.2.0 |  |  |
 | R-DRW-009 | Hole and thread callouts | — | 0.2.0 |  |  |
 | R-DRW-010 | General tolerance block and finish symbols | — | 0.2.0 |  |  |
@@ -239,7 +237,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
-| R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
 | R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
@@ -265,7 +262,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (150)
+## Implemented (153)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -299,6 +296,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-DRW-004 | Dimensions by clicking edges | 0.2.0 | 0.2.0 | 2026-12-25 | #68 |
+| R-DRW-006 | Section and detail views on sheets | 0.2.0 | 0.2.0 | 2026-12-25 | #69 |
+| R-DRW-007 | Suggest a section for hidden depths | 0.2.0 | 0.2.0 | 2026-12-25 | #69 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
@@ -407,6 +406,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-017 | Common tools in every project type | 0.19.12 | 0.19.12 | 2026-12-21 | #307 |
 | R-VIEW-003 | Highlight and select | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
+| R-VIEW-006 | Section view in the viewport | 0.2.0 | 0.2.0 | 2026-12-25 | #69 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-19 | #268 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-16 | #36 |
 | R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |

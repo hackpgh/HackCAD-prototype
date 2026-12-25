@@ -148,7 +148,7 @@ SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
-SCR-DRAW-01 | screens | active | pending r3 | - | Drawing workspace
+SCR-DRAW-01 | screens | active | pending r4 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.4.0 r1 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view
@@ -199,7 +199,7 @@ SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.16.7 r14 | - | View controls
-SCR-SHELL-07 | screens | active | 0.16.7 r2 | - | Section view panel
+SCR-SHELL-07 | screens | active | pending r3 | - | Section view panel
 SCR-SHELL-08 | screens | active | pending r2 | - | Status block
 SCR-SHELL-09 | screens | active | 0.16.7 r2 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel

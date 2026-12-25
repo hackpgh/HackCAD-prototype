@@ -98,4 +98,4 @@ The manual test cases R-APP-911 TC-M1, R-APP-912 TC-M1 and R-APP-024 TC-M1 are t
 | `scene_tests` (`tests/render/detail_test.cpp`) | The choice on its own: numbers of faces and edges kept, each level as far from the full mesh as it says, scenes within the limit unchanged, lighter meshes only within half a pixel, the limit in an orbit of 2 million triangles, bodies out of view left out |
 | `viewport_detail_test` | R-APP-912 TC-1 (an orbit of 120 frames of 2 million triangles in an off-screen view: at most 500,000 drawn, every ball in view drawn) and TC-2 (the full meshes once the view stands still, from three distances; each level alone at the distance where it is first used is within a pixel of the full mesh) |
 | `self_measure_test` | R-APP-911 TC-1, `--measure-startup` in a process of its own, and `--measure-orbit 10000` printing every number TC-M1 reads |
-| `orbit_benchmark` | The two cases above, for the [comparison of times](ci.md#the-comparison-of-times) |
+| `orbit_benchmark` | The two cases above and the steps of a dragged [section view](section-view.md#measured), for the [comparison of times](ci.md#the-comparison-of-times) |

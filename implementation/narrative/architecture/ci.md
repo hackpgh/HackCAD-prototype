@@ -140,6 +140,7 @@ else runs beside it, and writes `<build>/benchmarks/<case>.json` through `tests/
 | `rebuild_50_first_step`, `rebuild_50_last_step` | `rebuild_benchmark` | 10 rebuilds after a change in the first or the last step | none, compared only |
 | `orbit_choices_2m` | `orbit_benchmark` | 21 orbits of 120 frames round 2 million triangles: the choice of the lighter meshes, all frames of an orbit together | none, compared only |
 | `orbit_levels_2m` | `orbit_benchmark` | 5 first moving frames of 2 million triangles, which make the lighter meshes | none, compared only |
+| `section_drag_500k` | `orbit_benchmark` | 150 steps of a [section](section-view.md) dragged through 500,000 triangles: the cut faces and the choice of the meshes | none, compared only |
 
 A budget is set for a recent Mac. The file holds it multiplied by `timing::slower()`, which times a fixed piece of work that
 uses no code of HackCAD, so that GitHub's slower machines are held to the same measure. A build with sanitizers or without

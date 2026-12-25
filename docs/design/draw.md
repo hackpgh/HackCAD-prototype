@@ -342,7 +342,7 @@ struct Characteristic: View {
 }
 
 AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø22 H7 selected",
-  hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths ·"); Link("Add a section", destination: "#") }.id("E5"); Callout(5) }) tools: {
+  hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths"); PushButton("Add a section"); PushButton("Not on this sheet") }.id("E5"); Callout(5) }) tools: {
   HBoxLayout(spacing: 4) {
     ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
     ToolButton("Tolerance", checked: true)
@@ -412,7 +412,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 - state updating: the model changed → views show their last lines with a small spinner; the sheet stays usable
 - state for review: a dimension or frame lost its edge → amber with an exclamation circle; chosen, the hint bar says "The edge this measured is gone", or "The size this showed is gone" for one that came from the model, with the choices "Pick another edge" and "Remove"
 - state source missing: the drawn part was deleted → the sheet keeps its last views in grey with "The part was deleted"
-- state section drawing: after Section → the line across the view follows the mouse with arrows showing the looking direction
+- state section drawing: after Section → the line across the view follows the pointer with its letter and arrows showing the looking direction, and the hint bar says what to click next; after Detail → a circle with its letter follows it; a click that cannot be used is answered there, for example "Click on a view of the part" or "The line does not cross the part"
 - state unknown datum: a frame refers to a removed datum → amber, as S3
 - state to check: only an edge like the one that was measured was found → amber with its last value, as S3; chosen, the hint bar asks "The edge this measured has changed · Is this still the one?" with the choices "Pick another edge", "Remove" and "Keep it"
 
@@ -426,7 +426,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; "New sheet" at the end; a sheet's menu has "Delete sheet" |
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
 | Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export" |
-| Suggestion line | hint bar | "This part has hidden depths · Add a section" |
+| Suggestion line | hint bar | "This part has hidden depths" with the buttons "Add a section", which starts Section with a line through the largest of them, and "Not on this sheet", after which the sheet does not say it again |
 | Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth"; can be dragged like a view |
 | Properties panel | the selected view, dimension or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |
 | Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums |
@@ -439,10 +439,11 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 - click one edge → its length, or its diameter when round; click two edges or points → the distance or the angle; click to place
 - drag a view → it snaps into line with the view it was projected from; Alt drags it freely; the hint bar says so while a view is chosen
 - double-click a dimension that came from the model → opens that feature's value in Model
-- Section: click two points across a view, then click where the section goes
+- Section: click two points across a view, then click where the section goes; that place decides the looking direction; a point snaps to a corner or to the middle of a round edge and stays with it when the part changes; a line that is almost level or upright becomes so; Esc takes back the last point, then ends the tool; the new view is chosen
 - Import model dims → places them; Undo takes them all away again; the hint bar says how many were placed and how many have no place, and the properties list those with the reason
 - hover a row of the hole table → its hole is highlighted, and the reverse
-- D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension or view, but not the last view of a sheet; Ctrl/Cmd+E exports
+- D starts Dimension, and Esc takes back the last pick, then ends it; Delete removes the selected dimension or view, but not the last view of a sheet; the sections and details taken from a view go with it; Ctrl/Cmd+E exports
+- Detail: click the middle of what to show larger, click how far around it to show, then click where the detail goes; the properties change its scale
 
 ## UX requirements
 

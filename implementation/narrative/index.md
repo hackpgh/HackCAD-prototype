@@ -36,6 +36,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [The Sketches panel and copies of a sketch](architecture/sketch-copies.md)
 - [Another sketch in the open one](architecture/reference-overlays.md)
 - [The status block](architecture/status-block.md)
+- [The section view](architecture/section-view.md)
 - [Drawing in a sketch](architecture/sketch-drawing.md)
 - [Changing a sketch](architecture/sketch-editing.md)
 - [Rules of a sketch](architecture/sketch-rules.md)

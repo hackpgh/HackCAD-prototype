@@ -26,7 +26,7 @@ struct Characteristic: View {
 }
 
 AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø22 H7 selected",
-  hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths ·"); Link("Add a section", destination: "#") }.id("E5"); Callout(5) }) tools: {
+  hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths"); PushButton("Add a section"); PushButton("Not on this sheet") }.id("E5"); Callout(5) }) tools: {
   HBoxLayout(spacing: 4) {
     ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
     ToolButton("Tolerance", checked: true)

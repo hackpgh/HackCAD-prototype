@@ -11,6 +11,7 @@ screen SCR-SHELL-08 (E1 to E3), in the place UXR-SHELL-007 gives it. So far one 
 | File | What it does |
 |---|---|
 | `src/shell/status_block.h` | `StatusBlock`, a [workspace mode](adding-a-feature.md#a-new-workspace-mode): the pill, the panel over it, B, and View ▸ View status. It knows nothing of references |
+| `src/shell/view_pill.h` | `ViewPill`: the round-ended button over the view, shared with the chip of the [section view](section-view.md) |
 | `src/shell/reference_status.h` | `ReferenceStatus`: the count "2 REF" and the section References, one row per reference with its source, an eye, "Copy into sketch" and "Remove" |
 | `src/shell/sketch_overlays.h` | `setHidden()`, `copy()` and `remove()`, which the rows call; each is one undo step |
 | `src/shell/settings.h` | `opensStatusBlock()`, kept in the member's profile |

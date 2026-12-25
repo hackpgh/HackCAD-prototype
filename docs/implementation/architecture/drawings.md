@@ -4,9 +4,9 @@ title: Drawing sheets
 
 # Drawing sheets
 
-How a part becomes a sheet of paper with projected views, dimensions and a title block, as the code on `main` is built (#67, #68). It
+How a part becomes a sheet of paper with projected views, dimensions and a title block, as the code on `main` is built (#67, #68, #69). It
 implements R-DRW-001 (a new sheet with standard views), R-DRW-002 (hidden-line views), R-DRW-003 (the title block and a sheet that
-follows the model), R-DRW-004 (dimensions) and most of R-DRW-005 (Import model dims) for A-DRW-1 and M-DRW-1, on DLG-DRAW-01 (New
+follows the model), R-DRW-004 (dimensions), most of R-DRW-005 (Import model dims), R-DRW-006 (sections and details) and R-DRW-007 (hidden depths) for A-DRW-1 and M-DRW-1, on DLG-DRAW-01 (New
 sheet) and SCR-DRAW-01 (the Drawing workspace).
 
 ## What the document keeps
@@ -19,11 +19,16 @@ A dimension keeps its view, the edges or corners it measures by their [names](na
 label is relative to what is measured, and what it measured when that was found last. The value is never stored as something to type
 over: it is measured in the model each time (M-DRW-1 I1).
 
+A section or a detail is a view that also keeps where it was taken: the view, its line or circle in mm of the model, the corner or round
+edge that an end is on, and which way it looks. Its name holds its letter, `section-A` or `detail-B`. A sheet also keeps that
+the hint about hidden depths was dismissed.
+
 ```mermaid
 flowchart LR
-  cmd["add_sheet, move_view, set_view,<br/>remove_view, set_title_cell, delete_sheet,<br/>add_dimension(s), move_, repair_,<br/>remove_dimension"] --> doc["Document: sheets"]
+  cmd["add_sheet, move_view, set_view,<br/>remove_view, set_title_cell, delete_sheet,<br/>add_dimension(s), move_, repair_,<br/>remove_dimension,<br/>add_section, add_detail,<br/>hide_depth_hint"] --> doc["Document: sheets"]
   doc --> read["view sheet"]
-  bodies["Bodies of the part"] --> hlr["kernel::hidden_lines<br/><small>Open CASCADE HLR</small>"]
+  bodies["Bodies of the part"] --> cut["kernel::behind<br/><small>only for a section</small>"]
+  cut --> hlr["kernel::hidden_lines<br/><small>Open CASCADE HLR</small>"]
   hlr --> tidy["drawing::tidied<br/><small>one line per edge</small>"]
   tidy --> kept["Kept by body keys<br/><small>512 views</small>"]
   kept --> read
@@ -45,6 +50,12 @@ flowchart LR
 | `src/core/drawing/sheet.cpp` | The sheet as the document writes it; the parent a projected view stays in line with (R-DRW-002 C6) |
 | `src/core/drawing/commands.cpp` | The commands; moving a parent moves the views in line with it |
 | `src/core/drawing/views.cpp` | The views `sheet_plan` (what New sheet would make, with the scales to choose from and the reason when nothing fits), `sheet` (the lines of every view on paper) and `sheets` |
+| `src/core/drawing/sections.cpp` | How each view looks at the bodies, also a section and a detail: the plane of the cut, the circle, the ends found again on their geometry, and what stays uncut |
+| `src/core/drawing/section_commands.cpp` | `add_section`, `add_detail` and `hide_depth_hint` |
+| `src/core/drawing/section_views.cpp` | What `sheet` says besides the lines: titles, hatching, and the cutting lines and circles with their letters |
+| `src/core/drawing/hatching.cpp`, `ring.cpp` | The hatching of the cut faces, and the lines of a view cut off at the circle of a detail |
+| `src/core/drawing/hidden_depth.cpp` | The largest depth that no view shows, with the line of a section through it |
+| `src/core/kernel/split.cpp` | `behind()`: what a plane leaves of a shape on one side |
 | `src/core/attach/corner.cpp` | A corner of a body found again, as the end that two named edges share |
 | `src/core/drawing/dimensions.cpp` | What can be picked in a view, what a pick measures, and what the dimensions measure now: ok, likely or lost |
 | `src/core/drawing/dimension.cpp`, `dimension_layout.cpp` | The dimension as the document writes it, its label in the units of the document, and its strokes on paper in the Standard style |
@@ -74,17 +85,43 @@ What a dimension measures is looked for by name each time the sheet is read:
 `repair_dimension` with edges measures those instead; without them it accepts the guess. A step that is suppressed and brought back
 brings its dimensions back too.
 
+### Sections and details
+
+`add_section` takes two points of a line on a view and the place of the section. The bodies are cut by the plane through the line,
+square to the view, and what is left is drawn like any other view, without hidden lines at first.
+
+- **Which way it looks** follows from the side on which it is placed: in third angle it stands on the side it is seen from, in first angle
+  beyond the part. The arrows on the cutting line show it. A line gives the same section from either end.
+- **Its place.** A section whose way to the right or up is that of its view stays in line with it; one that runs aslant stands alone.
+- **Letters** A, B, C and so on without I, O and Q, one series for sections and details; the next one is the first that is free.
+- **Hatching** is 3 mm apart on paper at every scale: at 45°, at 135° for a body that touches one at 45° (within 0.05 mm), and
+  shifted by half the pitch for a third that touches both.
+- **Uncut along their axis** stay the screws, bolts, nuts, washers, inserts, standoffs, shafts and lead screws of the parts library.
+- **The cut follows the part.** An end on a corner, or on the centre of a round edge, goes where that goes. When it is gone, the cut stays
+  where it was last.
+- **`add_detail`** shows what is inside a circle at twice the scale of its view, or at `scale`.
+- **Refused** are a line that does not cross the part, a circle with nothing in it, and an isometric view or a detail to take one from.
+- **Removing a view** removes the sections and details taken from it, with their dimensions, in one step of undo.
+
+Sections and details take dimensions like other flat views.
+
+### Hidden depths
+
+`hidden_depth()` looks for the floors of pockets and blind holes: flat faces with walls round at least half of them, and the tips of drilled holes. One is
+hidden when no view shows it as a solid edge from the side and no section goes through it. A detail does not count as a view, and parts from the library
+are left out. `sheet` gives the largest as `hiddenDepth`, with a line that `add_section` takes, unless the hint was dismissed.
+
 ### Import model dims
 
 `import_plan` collects the sizes that drive the part, leaves out reference dimensions and those already on the sheet, and joins equal
 holes and radii into one with a count, such as "4X Ø6". Each size goes to a view that shows it at its true length: first one where it is
-visible, then the one with the fewest dimensions. Lengths stack outside the outline, 10 mm from it and 8 mm apart on paper; labels
+visible, then the one with the fewest dimensions. A section or a detail takes only what the other views do not show as well. Lengths stack outside the outline, 10 mm from it and 8 mm apart on paper; labels
 neither overlap nor cover a visible edge. Sizes of machined faces go first: the placement does that, but a face cannot be marked as
 machined before #87.
 
 What finds no place is listed with the reason. Always listed for now: where holes stand, which comes with the hole table (#72), and the
-callouts of threads (#72) and slotted holes. A depth that none of the views shows is listed too, since there are no section views yet
-(#69).
+callouts of threads (#72) and slotted holes. A depth that none of the views shows is listed too; with a section through it, the next import places it
+there.
 
 ## The window
 
@@ -94,12 +131,18 @@ callouts of threads (#72) and slotted holes. A depth that none of the views show
   and the views in line with it; Alt (Option on a Mac) moves a projected view out of line, which frees it. The properties (E7) show the chosen view: scale from the scales of the document's units, hidden
   lines, tangent edges and reference bodies; a change is one undo step. For a chosen dimension they say what it measures.
 - **The toolbar (E4).** `DrawingBar` takes the place of the toolbar, always as high as the hidden toolbar would be (with pictures, or names only in a low
-  window: `WorkspaceFrame::giveToolbarPlace()`), and has the two tools that are built, Dimension (D) and Import model
-  dims. Both are in the command search as well.
+  window: `WorkspaceFrame::giveToolbarPlace()`), and has the tools that are built: Section, Detail, Dimension (D) and Import model
+  dims. All are in the command search as well.
 - **Dimension (I2, S3, S7).** `DimensionTool` lights up the edge or corner under the pointer, asks the core what the picks measure, and
   shows the dimension at the pointer until a click places it. Esc takes back the last pick, then ends the tool. A dimension can be
   dragged, and removed with Delete. One that lost its edge offers Pick another edge and Remove beside the hint bar, a likely one also
   Keep it.
+- **Section and Detail (I5, I8, I9, S5).** `SectionTool` takes three clicks: two points of the line, or the middle of the circle and a point on it, and
+  then the place of the new view, which is chosen afterwards. The line follows the pointer with its letter and arrows. A point near a corner or the middle of a round edge is put
+  on it; a line within 2° of level or upright becomes so; a click may lie up to 12 mm beside the view. Esc takes back the last point, then
+  ends the tool. `SheetEdges` reads what can be picked for this tool and for Dimension; `sheet_cuts.cpp` draws the hatching and the cutting lines.
+- **The hint (E5).** "This part has hidden depths" has two buttons: Add a section starts the tool with the line drawn, so that one click places the
+  section; Not on this sheet dismisses it for good.
 - **Import (I4, I6).** `SheetImport` reads the plan beside the window and gives it to the core as one command. The hint bar says how many
   were placed; the properties list the others with the reason. A double click on an imported dimension opens its sketch or step in Model.
 - **Keyboard and screen readers (A1).** Tab goes through the views and dimensions of the sheet, which are announced, for example
@@ -113,18 +156,21 @@ callouts of threads (#72) and slotted holes. A depth that none of the views show
 - **Responsiveness.** Both the page and the dialog read on a background job (`Job`, as the viewport's rebuild does); the window keeps
   answering while a large part is projected, and a newer change cancels the older reading.
 
-Not built yet: the other tools of E4 (Add view, Detail and Note have no issue yet; Section is #69, Hole table #72, Fit, Tolerance and
-Finish symbol #85 and #87, Cut list #81, Export with Ctrl/Cmd+E #70), E5, E6 and E8 of SCR-DRAW-01, the label and tolerance of a view, its
-states S5 and S6, the interactions I5 and I7, table rows in A1, thumbnails in the sheet list and in New sheet, casting views (they are
+Not built yet: the other tools of E4 (Add view and Note have no issue yet; Hole table is #72, Fit, Tolerance and
+Finish symbol #85 and #87, Cut list #81, Export with Ctrl/Cmd+E #70), E6 and E8 of SCR-DRAW-01, the label and tolerance of a view, its
+state S6, the interaction I7, table rows in A1, thumbnails in the sheet list and in New sheet, casting views (they are
 drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 
 | Test | What it checks |
 |---|---|
 | `drawing.*` in `tests/core/drawing_test.cpp` | R-DRW-001 TC-1 to TC-3, C1, C4, C7, C8; R-DRW-002 TC-1 to TC-3, C6; R-DRW-003 TC-1, TC-2 (a sheet of a part with 50 features follows a change within 1 s), C6 |
 | `sheet_dimension.*` in `tests/core/dimension_test.cpp` | R-DRW-004 C1 to C8, TC-2, TC-3 and TC-5: each kind of pick at 1:2, following the model, lost, repaired, accepted and removed, units |
-| `dimension_import.*` in `tests/core/dimension_import_test.cpp` | R-DRW-005 TC-1 (the router table top without its section view, so its depths are listed or go to a side view), TC-2 (machined first, on the placement alone), TC-3 |
+| `dimension_import.*` in `tests/core/dimension_import_test.cpp` | R-DRW-005 TC-1 (the router table top with a section through its opening has every size once; without it the depths are listed), TC-2 (machined first, on the placement alone), TC-3 |
+| `section.*` in `tests/core/section_test.cpp` | R-DRW-006 TC-1 to TC-5: the router table top cut through its opening, letters and details, a cut that stays on a hole, a bolt between two plates, which way it looks in third and first angle, what is refused, sections that go with their view, and a saved and reopened project |
+| `hidden_depth.*` in `tests/core/section_test.cpp` | R-DRW-007 TC-1: a blind pocket, a plain plate, and the largest of several; dismissed also after a change of the part (C3; after reopening in `section.a_reopened_project_keeps_its_sections`) |
 | `title_block.*` in `tests/core/title_block_test.cpp` | R-DRW-003 TC-1 on `title_block.cpp` alone: each cell from the model, a typed cell kept until cleared, an empty material cell, units and tolerance, the sheet number |
 | `hidden_lines.*` in `tests/core/hidden_lines_test.cpp` | The adapter: a block with a blind hole seen from above and the front |
 | `drawing_sheets_test` | R-DRW-001 TC-4 (the type chooses the sheet), TC-5 (the four templates in New sheet, the sheet keeps the one chosen), R-DRW-002 TC-4 (a dragged view stays in line), R-DRW-003 TC-3 (a sheet keeps its lines when reopened) |
 | `sheet_dimensions_test` | R-DRW-004 TC-1 and TC-4 in the window; two corners, Esc, dragging, removing, Tab, another edge for a lost one; an import is one step of undo, and a double click opens the size in Model |
+| `sheet_sections_test` | Sections and details in the window: three clicks, a point on a hole, twice the scale, what is refused, Esc, changing tools; R-DRW-007 TC-2, the hint and its two buttons |
 | `screens_test`, `appearance_test`, `idle_test` | SCR-DRAW-01 (with sheets, none, a deleted part, with dimensions, a lost dimension) and DLG-DRAW-01 (a part, nothing to draw, too large) |

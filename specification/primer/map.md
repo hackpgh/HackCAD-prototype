@@ -156,8 +156,8 @@ R-DRW-002 | requirements | active | 0.2.0 r0 | REQ.DRW | Projected views with hi
 R-DRW-003 | requirements | active | pending r2 | REQ.DRW | Title block and sheets that follow the model
 R-DRW-004 | requirements | active | pending r1 | REQ.DRW | Dimensions by clicking edges
 R-DRW-005 | requirements | active | 0.2.0 r0 | REQ.DRW | Import model dimensions
-R-DRW-006 | requirements | active | 0.2.0 r0 | REQ.DRW | Section and detail views on sheets
-R-DRW-007 | requirements | active | 0.2.0 r0 | REQ.DRW | Suggest a section for hidden depths
+R-DRW-006 | requirements | active | pending r1 | REQ.DRW | Section and detail views on sheets
+R-DRW-007 | requirements | active | pending r1 | REQ.DRW | Suggest a section for hidden depths
 R-DRW-008 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole table
 R-DRW-009 | requirements | active | 0.2.0 r0 | REQ.DRW | Hole and thread callouts
 R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
@@ -411,7 +411,7 @@ R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.18.0 r2 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | pending r1 | REQ.VIEW | Status block
-R-VIEW-006 | requirements | active | 0.2.0 r0 | REQ.VIEW | Section view in the viewport
+R-VIEW-006 | requirements | active | pending r1 | REQ.VIEW | Section view in the viewport
 R-VIEW-007 | requirements | active | 0.9.0 r1 | REQ.VIEW | Display modes
 R-VIEW-008 | requirements | active | 0.2.0 r0 | REQ.VIEW | See-through parts in front of the selection
 R-VIEW-009 | requirements | active | 0.2.0 r0 | REQ.VIEW | Appearance materials

@@ -1718,7 +1718,7 @@ ZStack(alignment: .topLeading) {
 
 **Kind:** — · **Use cases:** [UC-SHELL-04](#uc-shell-04) · **Status:** draft
 
-**Purpose.** A slice through the view for checking walls, lips and clearances. It is a way of looking, not a feature: nothing joins the history and exports are unaffected. The hatching means colour is not the only cue for cut material. Arrow-key steps are assumed.
+**Purpose.** A slice through the view for checking walls, lips and clearances. It is a way of looking, not a feature: nothing joins the history, and exports and the picture of the project are unaffected. The hatching means colour is not the only cue for cut material. Arrow-key steps are assumed. The picture shows the chip E6 together with the panel so that both can be seen; in the app the chip is there only while the panel is closed. Only bodies are cut: sketches, grids and previews of a tool are drawn whole.
 
 **Mockup.**
 
@@ -1770,9 +1770,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **States.**
 
-- state cutting: → cut faces are filled in the body's colour with diagonal hatching; everything in front of the plane is hidden
-- state plane misses the model: → the panel says "The plane doesn't touch the model" and the model stays whole
-- state curved face picked: → "Pick a flat face"; the plane does not change
+- state cutting: → cut faces are filled in the body's colour with diagonal hatching; everything in front of the plane is hidden, and cannot be pointed at or clicked
+- state plane misses the model: → the panel says "The plane doesn't touch the model" and the model stays whole; not while the plane lies in the picked face
+- state curved face picked: → the panel says "Pick a flat face"; the plane does not change
 
 **Elements.**
 
@@ -1780,20 +1780,21 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| "Plane" choices "Front", "Top", "Right", "Pick a face" | origin planes or a flat face | starts on the plane most square to the view |
-| Section plane in the viewport with an arrow | the offset | translucent; dragging the arrow moves it |
-| "Offset" field | the plane's distance from its start | follows the drag; accepts typed values and units |
+| "Plane" choices "Front", "Top", "Right", "Pick a face" | origin planes or a flat face | starts on the plane most square to the view, through the middle of the model; after "Pick a face" the panel asks "Click a flat face of the model", and the plane stays where that face was, also when the model changes |
+| Section plane in the viewport with an arrow | the offset | a translucent rectangle with a dashed outline, a little larger than the model; dragging the arrow moves it, and its label shows the offset; hidden while the panel is closed |
+| "Offset" field | the plane's distance from its start | follows the drag; accepts typed values and units; a positive offset goes away from the eye, and into the body from a picked face |
 | "Flip" button | — | shows the other half |
-| "Done" and "Close section" buttons | — | Done keeps the slice and closes the panel; Close section restores the whole view |
-| "Section on" chip at the top of the viewport | the view state | shown while a slice is active and the panel is closed; a click reopens the panel |
+| "Done" and "Close section" buttons | — | "Done" keeps the slice and closes the panel; "Close section" restores the whole view |
+| "Section on" chip at the top of the viewport | the view state | shown while a slice is active and the panel is closed; a click reopens the panel, where "Close section" is |
 
 </div>
 
 **Entry and exit.**
 
-- entry: View ▸ Section, or "Section" in command search
+- entry: View ▸ Section, or "Section" in command search; not available without a body, with the reason "There is no body to cut yet"
 - dragging E2 updates the slice continuously
-- Esc closes the panel and removes the slice
+- Esc closes the panel and removes the slice, as "Close section" does; opening a project does too
+- starting a tool or changing to another workspace closes the panel and keeps the slice, as "Done" does
 
 ### SCR-SHELL-08 Status block { #scr-shell-08 }
 

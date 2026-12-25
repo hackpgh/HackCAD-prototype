@@ -5,7 +5,7 @@ title: 3D view
 # 3D view
 
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
-as far as they are built, and implements R-VIEW-001 to R-VIEW-004, R-VIEW-013, R-VIEW-014, R-VIEW-015, R-VIEW-017 and R-VIEW-018.
+as far as they are built, and implements R-VIEW-001 to R-VIEW-004, R-VIEW-013, R-VIEW-014, R-VIEW-015, R-VIEW-017 and R-VIEW-018. The cut through the model (R-VIEW-006) is on [The section view](section-view.md).
 
 On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
 GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
@@ -51,6 +51,7 @@ flowchart TD
 | `src/shell/bodies_button.h` | `BodiesButton`: the switch that hides the bodies in an open sketch, SCR-SKETCH-01.E13 |
 | `src/shell/sketch_in_place.h` | `SketchInPlace`: [a selected sketch drawn where it lies](#a-selected-sketch), SCR-MODEL-01.E7, S5 and I4 (R-SKT-047) |
 | `src/shell/status_block.h` | `StatusBlock`: [the pill in the lower-right corner](status-block.md) and its list, SCR-SHELL-08 |
+| `src/shell/section_mode.h` | `SectionMode`: [the section view](section-view.md), SCR-SHELL-07 |
 | `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture beside its words, for "Finish sketch"; `drawEye()`, the eye of the rows that can be hidden |
 | `src/shell/view_modes.h` | `ViewModes`: what the buttons Pan and Orbit do, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
@@ -69,7 +70,7 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 ## What A-REND-1 and A-UI-1 say, and what is built
 
 The functions of A-REND-1 are `Renderer::start(window)` and `draw(scene, view)` (P1), `Scene::pick(camera, size, point)` (P4) and `Renderer::picture(scene, view)` (P5).
-The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers and the ghosts of the view from below. The ghost of a model tool (#31) is two layers of the view: its faces in the theme's `ghost` colour at 30 %, and its
+The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers, the ghosts of the view from below and the plane of the [section view](section-view.md). The ghost of a model tool (#31) is two layers of the view: its faces in the theme's `ghost` colour at 30 %, and its
 edges as dashes over the model (`ghostFailed`, red, when the step cannot be built); see [Extrude, Revolve, Sweep and Loft](model-tools.md). Toolpaths, height fields and display modes are not
 built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; two views link their cameras only in the Split view, where each follows the other's `cameraChanged()`.
 `picture()` serves the tests and a window without a display; history step pictures and thumbnails are not built. In the shell (A-UI-1 P5) the corner,
@@ -281,6 +282,7 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 
 | Rank, the highest first | Layer | What it takes |
 |---|---|---|
+| `Section` | [The section view](section-view.md), while its panel is open | The left button on its arrow, and a click on a face while Pick a face waits; Esc |
 | `OpenEdges` | [Where a body that cannot be exported is open](export.md#the-dialog) | Nothing; Esc takes the edges away |
 | `SketchEdits` | Changing shapes, and above it [the card of a clash](sketch-rules.md#when-a-rule-clashes) | The left button while one of its tools is on or T is held; T, and the keys of a typed size. While the card is open, it takes every press that is not for the camera |
 | `SketchTools` | Drawing shapes, and the [Dimension tool](dimensions.md) | The left button while such a tool is on, with Dimension the right one too; the keys of a typed size |
@@ -442,6 +444,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried. O
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
 | `viewport_status_block_test` | A graphics device, no display. [The status block](status-block.md); a second time at 200 % |
+| `viewport_section_test` | A graphics device, no display. [The section view](section-view.md); a second time at 200 % |
 | `viewport_label_test` | A graphics device; no display, and with a display as `shell.viewport_label_test_in_window` (`QT_QPA_PLATFORM` naming the window system). The label of a sketch drawn in place read from the picture over the origin planes, from four sides, in three themes (R-SKT-047 TC-7), and that no widget Qt paints covers it; a second time at 200 % |
 | `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), clicks and boxes on that drawing (TC-6, TC-8, TC-9), and the sketch just left kept selected (TC-10); TC-2 to TC-5 a second time at 200 % |
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |

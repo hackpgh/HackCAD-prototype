@@ -152,6 +152,7 @@ nav:
       - The Sketches panel and copies of a sketch: implementation/architecture/sketch-copies.md
       - Another sketch in the open one: implementation/architecture/reference-overlays.md
       - The status block: implementation/architecture/status-block.md
+      - The section view: implementation/architecture/section-view.md
       - Drawing in a sketch: implementation/architecture/sketch-drawing.md
       - Changing a sketch: implementation/architecture/sketch-editing.md
       - Rules of a sketch: implementation/architecture/sketch-rules.md
