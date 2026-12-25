@@ -31,6 +31,12 @@ inline constexpr std::string_view IDLER_WHY = "Works on a copy of a motor mount"
 
 /** Copies of steps or of a body in a grid, around an axis or along a path. */
 kernel::Result<Solid> pattern(const Inputs &inputs);
+/** Places a pattern onto its body; one of a library part also cuts the part's footprint at every copy (R-LIB-015 C1, C2). */
+void place_pattern(Plan &plan, Step step, std::string_view part);
+/** Whether a pattern places the original anew too, or takes it away: one fitted evenly, or with a count of 0. */
+bool places_all(const Step &step);
+/** How many copies a pattern makes with the original and without those switched off; 1 when its counts are not worked out. */
+std::size_t copies_of(const Step &step);
 /** Takes the kind, the directions, the counts, the axis or the path and what is repeated of a pattern. */
 void read_pattern(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
 

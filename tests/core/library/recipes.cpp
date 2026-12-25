@@ -1,15 +1,10 @@
-// The recipes of the built-in library: screws, nuts, washers, standoffs, heat-set inserts, a magnet and a bearing
-// (R-LIB-003). Each part is drawn once with commands, on settings that its sizes change; the sizes come from the tables
+// The recipes of the built-in library: screws, nuts, washers, standoffs, heat-set inserts, a magnet and bearings
+// (R-LIB-003), and the shelves Motion and Profiles (R-LIB-014). Each part is drawn once with commands, on settings that its sizes change; the sizes come from the tables
 // below. The part's frame: the seat on z = 0, the axis along z, what goes into the host below it.
-#include "recipes.h"
-
-#include "core/document.h"
-#include "core/json.h"
-#include "core/model.h"
-#include "core/sketch/regions.h"
-#include "core/sketch/sketch.h"
+#include "drawing.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -23,199 +18,6 @@
 
 namespace recipes {
 namespace {
-
-using json::Array;
-using json::Object;
-using json::Value;
-
-/** A text value. */
-Value text(const std::string &value) { return Value{value}; }
-
-/** How a step goes, beyond its section and distance. */
-struct Way {
-    std::string operation = "new_body"; ///< Or `join` or `cut`, of the first body.
-    bool reverse = false;               ///< Down, into the host.
-    std::string offset = {};            ///< Where it starts, along the way it goes; empty for the seat.
-    double taper = 0;
-};
-
-/** Draws one part with the commands of the app. */
-class Drawing {
-  public:
-    /** @param name of the part in a project: one that a formula can use, such as `screw` for `screw.length`. */
-    explicit Drawing(const std::string &name) { run("create_part", Object{{"name", text(name)}}); }
-
-    /** A setting of the part, open to change in a project when `exposed`. */
-    void setting(const std::string &name, const std::string &formula, bool exposed = false) {
-        Object args{{"name", text(name)}, {"formula", text(formula)}, {"part", text("part-1")}};
-        if (exposed)
-            args["exposed"] = Value{true};
-        run("add_parameter", std::move(args));
-    }
-
-    /** A round section of a diameter on the seat plane, extruded. */
-    void disc(const std::string &diameter, const std::string &distance, const Way &way = {}) {
-        const auto sketch = new_sketch();
-        run("draw_shape", Object{{"feature", text(sketch)}, {"shape", text("circle")}, {"points", points(1)}, {"values", Value{Array{text(diameter)}}}});
-        extrude(sketch, "circle-1", distance, way);
-    }
-
-    /** A rectangle of a width along x and a length along y, centred on the axis of the seat plane, extruded. */
-    void block(const std::string &width, const std::string &length, const std::string &distance, const Way &way = {}) {
-        const auto sketch = new_sketch();
-        run("draw_shape", Object{{"feature", text(sketch)},
-                                 {"shape", text("centred_rectangle")},
-                                 {"points", Value{Array{Value{Array{Value{0.0}, Value{0.0}}}, Value{Array{Value{1.0}, Value{1.0}}}}}},
-                                 {"values", Value{Array{text(width), text(length)}}}});
-        extrude(sketch, region_of(sketch), distance, way);
-    }
-
-    /** A rectangle about a point of the seat plane, extruded. Its place and sizes are numbers in mm, for a body without settings. */
-    void block_at(double x, double y, double width, double length, double distance, const Way &way = {}) {
-        const auto sketch = new_sketch();
-        const auto corner = [&](double side) { return Value{Array{Value{x + side * width / 2}, Value{y + side * length / 2}}}; };
-        run("draw_shape", Object{{"feature", text(sketch)}, {"shape", text("rectangle")}, {"points", Value{Array{corner(-1), corner(1)}}}});
-        extrude(sketch, region_of(sketch), json::write(Value{distance}) + " mm", way);
-    }
-
-    /** A hexagon of a width across its flats on the seat plane, extruded. */
-    void hexagon(const std::string &across, const std::string &distance, const Way &way = {}) {
-        const auto sketch = new_sketch();
-        run("draw_shape", Object{{"feature", text(sketch)},
-                                 {"shape", text("polygon")},
-                                 {"sides", Value{6.0}},
-                                 {"points", points(1.2)},
-                                 {"values", Value{Array{text("(" + across + ") * 1.1547005383792515")}}}});
-        extrude(sketch, region_of(sketch), distance, way);
-    }
-
-    /** The settings and the part, as document.json has them. */
-    std::pair<Value, Value> result() const {
-        const auto document = core::to_json(*document_.snapshot());
-        const auto *parameters = document.member("parameters"); // a machine has none
-        return {parameters ? *parameters : Value{Array{}}, document.member("parts")->as<Array>()->front()};
-    }
-
-  private:
-    void run(const std::string &type, Object args) {
-        const Object command{{"schema", Value{1.0}}, {"id", text("r" + std::to_string(++last_))}, {"type", text(type)}, {"args", Value{std::move(args)}}};
-        const auto done = document_.execute(json::write(Value{command}));
-        if (const auto *refusal = std::get_if<core::Refusal>(&done))
-            throw std::runtime_error(type + ": " + refusal->reason);
-    }
-
-    static Value points(double radius) { return Value{Array{Value{Array{Value{0.0}, Value{0.0}}}, Value{Array{Value{radius}, Value{0.0}}}}}; }
-
-    std::string new_sketch() {
-        run("add_sketch", Object{{"part", text("part-1")},
-                                 {"attachment", Value{Object{{"plane", text("top")}, {"offset", Value{0.0}}}}},
-                                 {"entities", Value{Array{}}},
-                                 {"constraints", Value{Array{}}}});
-        return "sketch-" + std::to_string(++sketches_);
-    }
-
-    /** The region inside the last polygon of a sketch. */
-    std::string region_of(const std::string &sketch) const {
-        const auto model = document_.snapshot();
-        for (const auto &feature : model->parts.front()->features)
-            if (feature->id == sketch) {
-                const auto read = sketch::from_json(feature->params);
-                if (const auto *problem = std::get_if<std::string>(&read))
-                    throw std::runtime_error(sketch + ": " + *problem);
-                const auto found = sketch::regions(std::get<sketch::Sketch>(read));
-                if (found.list.size() != 1)
-                    throw std::runtime_error(sketch + " has " + std::to_string(found.list.size()) + " regions");
-                return found.list.front().name;
-            }
-        throw std::runtime_error("no sketch " + sketch);
-    }
-
-    void extrude(const std::string &sketch, const std::string &region, const std::string &distance, const Way &way) {
-        Object args{{"part", text("part-1")}, {"sketch", text(sketch)}, {"regions", Value{Array{text(region)}}}, {"distance", text(distance)}};
-        if (way.operation != "new_body") {
-            args["operation"] = text(way.operation);
-            args["body"] = text("extrude-1");
-        }
-        if (way.reverse)
-            args["reverse"] = Value{true};
-        if (!way.offset.empty())
-            args["offset"] = text(way.offset);
-        if (way.taper != 0)
-            args["taper"] = Value{way.taper};
-        run("add_extrude", std::move(args));
-    }
-
-    core::Document document_;
-    int last_ = 0, sketches_ = 0;
-};
-
-/** One row of a size table: its name and the formulas of the settings it sets. */
-using Row = std::pair<std::string, std::map<std::string, std::string>>;
-
-/** What a file says beyond its drawing. */
-struct Facts {
-    std::string id, name, shelf, source, standard, bom;
-    std::vector<std::string> tags, exposed;
-    std::vector<Row> rows;
-    Array footprint;
-    std::string version = "1.0.0";
-    std::string mode = {};  ///< How it is inserted unless people choose; empty: from its footprint.
-    Array connectors = {};  ///< Empty: an axis and a seat at the origin.
-    std::optional<Object> machine = {}; ///< The travel box and feet of a machine (R-LIB-012).
-};
-
-/** A cut of the footprint: a cylinder, or a cone from `diameter` at `top` to `diameter2` at the bottom. */
-Value cut(const std::string &diameter, const std::string &depth, const std::string &diameter2 = "") {
-    Object one{{"shape", text(diameter2.empty() ? "cylinder" : "cone")}, {"diameter", text(diameter)}, {"top", text("0 mm")}, {"depth", text(depth)}};
-    if (!diameter2.empty())
-        one["diameter2"] = text(diameter2);
-    return Value{std::move(one)};
-}
-
-/** A cut that the host's printer or machine widens or narrows by its gap for a fit (R-LIB-006 C4). */
-Value fitted(Value cut, const std::string &fit) {
-    std::get<Object>(cut.content)["fit"] = text(fit);
-    return cut;
-}
-
-/** The file of a part. */
-File file(const Facts &facts, const Drawing &drawing) {
-    const auto [parameters, part] = drawing.result();
-    Array sizes, exposed, tags;
-    for (const auto &[name, values] : facts.rows) {
-        Object row;
-        for (const auto &[key, formula] : values)
-            row[key] = text(formula);
-        sizes.push_back(Value{Object{{"name", text(name)}, {"values", Value{std::move(row)}}}});
-    }
-    for (const auto &one : facts.exposed)
-        exposed.push_back(text(one));
-    for (const auto &one : facts.tags)
-        tags.push_back(text(one));
-    const auto frame = [](const char *name, const char *kind, double z) {
-        return Value{Object{{"name", text(name)}, {"kind", text(kind)}, {"at", Value{Array{Value{0.0}, Value{0.0}, Value{0.0}}}},
-                            {"direction", Value{Array{Value{0.0}, Value{0.0}, Value{z}}}}}};
-    };
-    Object metadata{{"source", text(facts.source)}, {"standard", text(facts.standard)}, {"tags", Value{std::move(tags)}},
-                    {"bom", text(facts.bom)}, {"bought", Value{true}}};
-    if (!facts.mode.empty())
-        metadata["mode"] = text(facts.mode);
-    Object whole{{"format", Value{1.0}},
-                 {"id", text(facts.id)},
-                 {"version", text(facts.version)},
-                 {"name", text(facts.name)},
-                 {"shelf", text(facts.shelf)},
-                 {"exposed", Value{std::move(exposed)}},
-                 {"parameters", parameters},
-                 {"part", part},
-                 {"sizes", Value{std::move(sizes)}},
-                 {"connectors", Value{facts.connectors.empty() ? Array{frame("axis", "axis", -1), frame("seat", "seat", 1)} : facts.connectors}},
-                 {"footprint", Value{facts.footprint}},
-                 {"metadata", Value{metadata}}};
-    if (facts.machine)
-        whole["machine"] = Value{*facts.machine};
-    return {facts.id + ".json", json::write(Value{whole}) + "\n"};
-}
 
 // --- Sizes. Metric in millimetres, inch sizes in inches.
 
@@ -255,12 +57,6 @@ const std::vector<Thread> INCH = {
 };
 const std::vector<std::pair<double, std::string>> INCH_LENGTHS = {{0.25, "1/4"}, {0.375, "3/8"}, {0.5, "1/2"}, {0.625, "5/8"},  {0.75, "3/4"},
                                                                   {1, "1"},       {1.25, "1 1/4"}, {1.5, "1 1/2"}, {2, "2"},       {2.5, "2 1/2"}};
-
-/** A number with its unit, as a formula. */
-std::string with_unit(double value, bool inch) {
-    auto written = json::write(Value{value});
-    return written + (inch ? " in" : " mm");
-}
 
 /** The name of a length, such as `8` or `1 1/4 in`. */
 std::string length_name(std::size_t index, bool inch) {
@@ -471,18 +267,22 @@ File pressed(bool bearing) {
         drawing.disc("bore", "h * 3", {.operation = "cut", .offset = "h * -2"});
     }
     Facts facts{.id = bearing ? "ball-bearing-608" : "disc-magnet",
-                .name = bearing ? "Ball bearing 608" : "Disc magnet",
+                .name = bearing ? "Ball bearing 608, 625, 688" : "Disc magnet",
                 .shelf = bearing ? "motion" : "hardware",
-                .source = bearing ? "ISO 15 (608: 8 mm bore, 22 mm outside, 7 mm wide)" : "Nominal size; magnets differ by maker",
+                .source = bearing ? "ISO 15 (bore, outside and width: 608 is 8 × 22 × 7 mm, 625 is 5 × 16 × 5 mm, 688 with shields is 8 × 16 × 5 mm)" : "Nominal size; magnets differ by maker",
                 .standard = bearing ? "ISO 15" : "",
-                .bom = bearing ? "608 ball bearing" : "Disc magnet",
-                .tags = bearing ? std::vector<std::string>{"bearing", "skate bearing", "608zz", "metric"}
+                .bom = bearing ? "Ball bearing" : "Disc magnet",
+                .tags = bearing ? std::vector<std::string>{"bearing", "skate bearing", "608zz", "625zz", "688zz", "metric"}
                                 : std::vector<std::string>{"magnet", "neodymium", "press fit", "metric"},
                 .exposed = {},
                 .rows = {{bearing ? "608" : "6 × 2 mm", bearing ? std::map<std::string, std::string>{{"outside", "22 mm"}, {"h", "7 mm"}, {"bore", "8 mm"}}
                                                                  : std::map<std::string, std::string>{{"outside", "6 mm"}, {"h", "2 mm"}}}},
                 .footprint = {fitted(cut("outside", "h"), "press")},
-                .version = "1.1.0"};
+                .version = bearing ? "1.2.0" : "1.1.0"};
+    if (bearing) {
+        facts.rows.insert(facts.rows.begin(), {"625", {{"outside", "16 mm"}, {"h", "5 mm"}, {"bore", "5 mm"}}});
+        facts.rows.push_back({"688", {{"outside", "16 mm"}, {"h", "5 mm"}, {"bore", "8 mm"}}});
+    }
     return file(facts, drawing);
 }
 
@@ -503,9 +303,8 @@ File track() {
     for (const char *y : {"0 mm", "L / 2 - 1 in", "1 in - L / 2"})
         footprint.push_back(Value{Object{{"shape", text("cylinder")}, {"diameter", text("pilot")}, {"top", text("0 mm")},
                                          {"depth", text("d + 6 mm")}, {"y", text(y)}}});
-    const Value centre_line{Object{{"name", text("centre line")}, {"kind", text("axis")},
-                                   {"at", Value{Array{Value{0.0}, Value{0.0}, Value{0.0}}}},
-                                   {"direction", Value{Array{Value{0.0}, Value{1.0}, Value{0.0}}}}}};
+    auto connectors = axis_and_seat();
+    connectors.front() = connector("centre line", "axis", {Value{0.0}, Value{0.0}, Value{0.0}}, {0, 1, 0});
     Facts facts{.id = "t-track",
                 .name = "T-track",
                 .shelf = "hardware",
@@ -518,9 +317,7 @@ File track() {
                 .footprint = std::move(footprint),
                 .version = "1.0.0",
                 .mode = "footprint",
-                .connectors = {centre_line, Value{Object{{"name", text("seat")}, {"kind", text("seat")},
-                                                         {"at", Value{Array{Value{0.0}, Value{0.0}, Value{0.0}}}},
-                                                         {"direction", Value{Array{Value{0.0}, Value{0.0}, Value{1.0}}}}}}}};
+                .connectors = std::move(connectors)};
     return file(facts, drawing);
 }
 
@@ -593,6 +390,8 @@ std::vector<File> all() {
     files.push_back(pressed(true));
     files.push_back(track());
     files.push_back(shapeoko());
+    for (auto &one : motion_and_profiles())
+        files.push_back(std::move(one));
     std::sort(files.begin(), files.end(), [](const File &a, const File &b) { return a.name < b.name; });
     return files;
 }

@@ -26,7 +26,7 @@ inline constexpr std::array<std::string_view, 7> PROCESSES{"print", "cut", "lase
 /** The process a body has when nobody chose one: by the built-in type of the project (R-FAB-001 C2). */
 std::string_view default_process(const Model &model);
 
-/** The process of a body: `ref` for a reference, else the chosen one or the default. */
+/** The process of a body: `ref` for a reference, else the chosen one, that of the library part it is, or the default. */
 std::string process_of(const Model &model, const eval::Body &body);
 
 /** The bodies that are printed: not combined into another, not references, with the process `print`; in history order. */

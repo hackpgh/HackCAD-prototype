@@ -8,6 +8,8 @@
  */
 #include "core/eval/model_patterns.h"
 
+#include "core/eval/model_footprints.h"
+
 #include "core/eval/model_shapes.h"
 #include "core/eval/model_steps.h"
 #include "core/json.h"
@@ -18,6 +20,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <memory>
 #include <numbers>
 #include <optional>
 #include <string>
@@ -265,6 +268,20 @@ kernel::Result<Solid> of_steps(const Inputs &inputs) {
     return body;
 }
 
+/** Where the copies of a library part stand after the pattern of its body: null when the body is not one. */
+std::shared_ptr<const std::vector<Copy>> copies_at(const Inputs &inputs, const std::vector<Place> &places, bool refit) {
+    const auto &had = inputs.body->copies;
+    if (!had)
+        return {};
+    const auto off = skipped(inputs.step);
+    auto all = refit ? std::vector<Copy>{} : *had;
+    for (std::size_t i = refit ? 0 : 1; i < places.size(); ++i)
+        if (i == 0 || std::find(off.begin(), off.end(), places[i].label) == off.end())
+            for (const auto &copy : *had)
+                all.push_back({kernel::then(copy.at, places[i].motion), inputs.step.id, copy.label + (copy.label.empty() ? "" : ".") + places[i].label});
+    return std::make_shared<const std::vector<Copy>>(std::move(all));
+}
+
 /** Copies of the whole body. */
 kernel::Result<Solid> of_body(const Inputs &inputs) {
     bool refit = false;
@@ -286,15 +303,19 @@ kernel::Result<Solid> of_body(const Inputs &inputs) {
         const auto none = kernel::gathered({});
         if (!none)
             return none.failure();
-        return Solid{none->shape, {}, 0, {}, 0};
+        return Solid{none->shape, {}, 0, {}, 0, {}, copies_at(inputs, *places, true)};
     }
-    if (refit) { // fitted evenly: the first copy is placed anew too
-        auto first = copy_of(*inputs.body, places->front().motion, inputs.step.id, places->front().label);
-        if (!first)
-            return first.failure();
-        return with_bodies(*first, copies, reference(inputs.step, "merge") == "yes");
-    }
-    return with_bodies(*inputs.body, copies, reference(inputs.step, "merge") == "yes");
+    auto first = kernel::Result<Solid>(*inputs.body);
+    if (refit) // fitted evenly: the first copy is placed anew too
+        first = copy_of(*inputs.body, places->front().motion, inputs.step.id, places->front().label);
+    if (!first)
+        return first.failure();
+    const auto made = with_bodies(*first, copies, reference(inputs.step, "merge") == "yes");
+    if (!made)
+        return made;
+    auto all = *made;
+    all.copies = copies_at(inputs, *places, refit);
+    return all;
 }
 
 } // namespace
@@ -386,6 +407,37 @@ kernel::Result<Solid> with_bodies(const Solid &body, const std::vector<Solid> &c
     }
     result.check = kernel::solid_count(result.shape) > 1 ? std::string(APART) : std::string();
     return result;
+}
+
+bool places_all(const Step &step) {
+    const auto none = [&](const char *count) { return value(step, count, 1) == 0; };
+    if (reference(step, "kind") != "linear")
+        return none("count");
+    return none("count1") || none("count2") || reference(step, "fit1") == "yes" || reference(step, "fit2") == "yes";
+}
+
+std::size_t copies_of(const Step &step) {
+    const bool linear = reference(step, "kind") == "linear";
+    const auto one = count_of(step, linear ? "count1" : "count"), two = linear ? count_of(step, "count2") : kernel::Result<std::size_t>(std::size_t{1});
+    if (step.problem || !one || !two)
+        return 1; // its report says what is wrong
+    const bool two_ways = linear && (step.values.contains("count2") || step.values.contains("d2x"));
+    const auto off = skipped(step);
+    std::size_t copies = 0;
+    for (std::size_t j = 0; j < *two; ++j)
+        for (std::size_t i = 0; i < *one; ++i)
+            if (const auto label = std::to_string(i + 1) + (two_ways ? "," + std::to_string(j + 1) : "");
+                i + j == 0 || std::find(off.begin(), off.end(), label) == off.end())
+                ++copies;
+    return copies;
+}
+
+void place_pattern(Plan &plan, Step step, std::string_view part) {
+    const auto body = reference(step, "body");
+    const auto made = step;
+    onto_body(plan, std::move(step), part);
+    if (made.repeats.empty())
+        model_footprints::add_copies(plan, made, body, part);
 }
 
 kernel::Result<Solid> pattern(const Inputs &inputs) {

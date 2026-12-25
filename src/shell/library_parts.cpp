@@ -127,6 +127,7 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
                         .shownSize = text("shownSize"),
                         .owner = text("owner"),
                         .mode = text("mode"),
+                        .process = text("process"),
                         .tags = texts(one[QLatin1String("tags")].toArray()),
                         .sizes = texts(one[QLatin1String("sizes")].toArray()),
                         .sourceStated = one[QLatin1String("sourceStated")].toBool(),

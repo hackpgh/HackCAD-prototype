@@ -78,6 +78,8 @@ void add_number(Step &step, const core::Feature &feature, const core::Part &part
 
 } // namespace
 
+bool is_added(const Step &step) { return step.type == "footprint_copies"; }
+
 void own_body(Plan &plan, Step step, std::string_view part) {
     std::string id = step.id;
     plan.bodies.push_back({std::move(id), std::string(part), {std::move(step)}});
@@ -172,7 +174,8 @@ Plan plan_of(const core::Model &model, std::string_view only) {
     std::map<std::string, std::string, std::less<>> owner; // of each step, its body
     for (const auto &body : plan.bodies)
         for (const auto &step : body.steps)
-            owner.try_emplace(step.id, body.id);
+            if (!is_added(step))
+                owner.try_emplace(step.id, body.id);
     std::set<std::string, std::less<>> wanted{std::string(only)};
     for (std::size_t had = 0; had != wanted.size();) {
         had = wanted.size();

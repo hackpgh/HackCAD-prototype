@@ -34,7 +34,10 @@ ApartView template_apart_view();
 /** The inserted parts, each with the version of the copy that the project keeps: view `inserted_parts` (UXR-LIB-002). */
 json::Value inserted_parts(const Model &model);
 
-/** The parts list (R-LIB-004 C2): the parts inserted as Part or Footprint, counted by part and size. */
+/**
+ * The parts list (R-LIB-004 C2): the parts inserted as Part or Footprint with every copy that a pattern or a mirror makes
+ * (R-LIB-015 C3), counted by part, size, settings and process; a part cut to length says its length.
+ */
 json::Value parts_list(const Model &model);
 
 /** The joints that a library part may make with a face that it is dropped on, best first (R-LIB-005 C1, C2): view `part_matches`. */

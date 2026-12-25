@@ -29,13 +29,17 @@ using Settings = std::map<std::string, std::string, std::less<>>;
 std::variant<core::Model, core::Refusal> model_of(const Part &part, std::string_view size, const Settings &settings = {});
 
 /** What the settings of a size are worth, in mm, degrees or as numbers, by name. */
-std::variant<std::map<std::string, double, std::less<>>, core::Refusal> values_of(const Part &part, std::string_view size);
+std::variant<std::map<std::string, double, std::less<>>, core::Refusal> values_of(const Part &part, std::string_view size,
+                                                                                  const Settings &settings = {});
+
+/** Where a connector of a size is, in the part's frame and in mm; refused when a formula of it has no value. */
+std::variant<kernel::Vec3, core::Refusal> place_of(const Connector &connector, const Part &part, std::string_view size, const Settings &settings = {});
 
 /** The solid of a size: all its bodies joined. Refused with the step that failed, or when it makes nothing. */
 std::variant<kernel::Shape, core::Refusal> build(const Part &part, std::string_view size, const Settings &settings = {});
 
 /** What a size cuts into its host (R-LIB-003 C4), in the part's frame; refused when it cuts nothing. */
-std::variant<kernel::Shape, core::Refusal> footprint(const Part &part, std::string_view size);
+std::variant<kernel::Shape, core::Refusal> footprint(const Part &part, std::string_view size, const Settings &settings = {});
 
 /** One piece of a footprint as it is cut (R-LIB-006): in the part's frame, its fit's gap applied. */
 struct PlacedCut {

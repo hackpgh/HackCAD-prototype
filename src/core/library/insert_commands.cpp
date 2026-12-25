@@ -1,6 +1,9 @@
 #include "core/library/insert_commands.h"
 
 #include "core/command_support.h"
+#include "core/eval/model_footprints.h"
+#include "core/eval/model_library.h"
+#include "core/eval/plan.h"
 #include "core/exchange/import_commands.h"
 #include "core/library/build.h"
 #include "core/library/machines.h"
@@ -8,6 +11,7 @@
 #include "core/library/view.h"
 #include "core/params/parameters.h"
 #include "core/params/sizes.h"
+#include "core/print/process.h"
 #include "core/session.h"
 
 #include <algorithm>
@@ -216,6 +220,14 @@ std::optional<std::vector<std::string>> hosts_of(const json::Value &args) {
     return hosts;
 }
 
+/** Takes from a part whether it is bought and what process it has: a body of it starts with that one (R-LIB-014 C4). */
+void take_making(Feature &feature, const library::Part &part) {
+    feature.params.insert_or_assign("bought", json::Value{part.bought});
+    feature.params.erase("process");
+    if (!part.bought && !part.process.empty())
+        feature.params.insert_or_assign("process", json::Value{part.process});
+}
+
 /** Inserts a library part: keeps its file and adds its step, and its footprints, as one step of undo (R-LIB-004 C1, C4). */
 Outcome insert_part(const Model &before, const json::Value &args) {
     auto read = library::read_part(text(args, "file"), library::Origin::project);
@@ -250,8 +262,8 @@ Outcome insert_part(const Model &before, const json::Value &args) {
                     json::Object{{"part", {part.id}},
                                  {"size", {size}},
                                  {"as", {as}},
-                                 {"bought", {part.bought}},
                                  {"at", {json::Array{{1.0}, {0.0}, {0.0}, {0.0}, {1.0}, {0.0}, {0.0}, {0.0}, {1.0}, {0.0}, {0.0}, {0.0}}}}}};
+    take_making(feature, part);
     if (auto wrong = take_place(model, feature, args))
         return *wrong;
     if (auto wrong = take_settings(model, into, part, size, feature, args.member("settings")))
@@ -313,14 +325,37 @@ Outcome update_part(const Model &before, const json::Value &args) {
     const auto part = std::get<library::Part>(std::move(read));
     if (!before.library.contains(part.id))
         return Refusal{"The project does not use " + part.name + "."};
+    const auto is_of_part = [&](const auto &feature) { return feature->type == "library_part" && param(*feature, "part") == part.id; };
     for (const auto &in : before.parts)
         for (const auto &feature : in->features)
-            if (feature->type == "library_part" && param(*feature, "part") == part.id)
+            if (is_of_part(feature))
                 if (auto wrong = not_a_size(part, param(*feature, "size")))
                     return Refusal{"Version " + part.version + " cannot take the place of the one used: " + wrong->reason};
     Applied result{before, "Update " + part.name + " to version " + part.version};
     library::keep(result.model, part);
+    for (auto &in : result.model.parts)
+        if (std::any_of(in->features.begin(), in->features.end(), is_of_part))
+            project_commands::replace(in, [&](Part &changed) {
+                for (auto &feature : changed.features)
+                    if (is_of_part(feature))
+                        project_commands::replace(feature, [&](Feature &one) { take_making(one, part); });
+            });
     return result;
+}
+
+/** The process of a part that is not bought, unless the member chose another one for its body. */
+std::string own_process(const Model &model, const Feature &feature) {
+    const auto process = param(feature, "process");
+    return process.empty() ? std::string(print::default_process(model)) : process;
+}
+
+/** The length that a part is cut to, in mm; nothing for a part that is not cut to length. */
+std::optional<double> cut_length(const library::Part &part, const std::string &size, const library::Settings &settings) {
+    const auto values = library::values_of(part, size, settings);
+    const auto *worked_out = std::get_if<std::map<std::string, double, std::less<>>>(&values);
+    if (part.process != "cut" || !worked_out || !worked_out->contains("length"))
+        return std::nullopt;
+    return worked_out->find("length")->second;
 }
 
 json::Value read_inserted_parts(const Session &session, const json::Value & /*args*/) { return inserted_parts(*session.document().snapshot()); }
@@ -348,7 +383,7 @@ json::Value inserted_parts(const Model &model) {
             if (feature->type != "library_part")
                 continue;
             json::Object one{{"feature", {feature->id}}, {"name", {feature->name}}, {"in", {part->id}}};
-            for (const char *name : {"part", "size", "as", "bought", "at", "move", "joint"})
+            for (const char *name : {"part", "size", "as", "bought", "process", "at", "move", "joint"})
                 if (const auto found = feature->params.find(name); found != feature->params.end())
                     one.emplace(name, found->second);
             const auto id = param(*feature, "part");
@@ -376,21 +411,33 @@ json::Value inserted_parts(const Model &model) {
 }
 
 json::Value parts_list(const Model &model) {
-    std::map<std::tuple<std::string, std::string>, json::Object> rows; // by part and size, in that order
-    for (const auto &part : model.parts)
-        for (const auto &feature : part->features) {
-            if (feature->type != "library_part" || feature->suppressed || param(*feature, "as") == "reference")
-                continue;
-            const auto key = std::tuple{param(*feature, "part"), param(*feature, "size")};
-            auto &row = rows[key];
-            if (row.empty()) {
-                const auto kept = kept_part(model, *feature);
-                const auto name = kept ? (kept->bom.empty() ? kept->name : kept->bom) : std::get<0>(key);
-                row = {{"part", {std::get<0>(key)}}, {"size", {std::get<1>(key)}}, {"name", {name}},
-                       {"bought", {kept && kept->bought}}, {"count", {0.0}}};
-            }
-            row["count"] = json::Value{*row["count"].as<double>() + 1};
+    std::map<std::tuple<std::string, std::string, std::map<std::string, double>, std::string>, json::Object> rows; // in this order
+    const auto plan = eval::plan_of(model);
+    for (const auto &body : plan.bodies) {
+        const auto *origin = eval::model_footprints::origin_of(plan, body);
+        const auto feature = origin ? attach::feature_of(model, origin->id) : nullptr;
+        const auto copies = feature ? eval::model_footprints::copies_in(plan, body) : 0;
+        if (copies == 0 || param(*feature, "as") == "reference")
+            continue;
+        std::map<std::string, double> settings;
+        for (const auto &[name, value] : origin->steps.front().values)
+            if (name.starts_with(SETTING))
+                settings.emplace(name, value);
+        const bool bought = feature->params.contains("bought") && *feature->params.at("bought").as<bool>();
+        const auto process = bought                               ? "bought"
+                             : param(*feature, "as") == "footprint" ? own_process(model, *feature)
+                                                                     : print::process_of(model, body);
+        auto &row = rows[{param(*feature, "part"), param(*feature, "size"), settings, process}];
+        if (row.empty()) {
+            const auto kept = kept_part(model, *feature);
+            const auto part = param(*feature, "part"), size = param(*feature, "size");
+            const auto name = kept ? (kept->bom.empty() ? kept->name : kept->bom) : part;
+            row = {{"part", {part}}, {"size", {size}}, {"name", {name}}, {"bought", {bought}}, {"process", {process}}, {"count", {0.0}}};
+            if (const auto length = kept ? cut_length(*kept, size, eval::model_library::settings_of(origin->steps.front())) : std::nullopt)
+                row.emplace("length", *length);
         }
+        row["count"] = json::Value{*row["count"].as<double>() + static_cast<double>(copies)};
+    }
     json::Array list;
     for (auto &[key, row] : rows)
         list.push_back({std::move(row)});

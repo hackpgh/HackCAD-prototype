@@ -327,6 +327,7 @@ TEST(names, every_step_names_every_face) {
         // of the part's own faces are in insert_test.
         {"library_part", {magnet("library_part", 1)}},
         {"footprint", {plate(), magnet("footprint", 2)}},
+        {"footprint_copies", {plate(), magnet("footprint_copies", 2)}},
     };
     // The other body of a step that uses one, built before the plate.
     const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},

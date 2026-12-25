@@ -135,6 +135,11 @@ class Run {
         }
     };
 
+    /** Whether a body waits for a later one. */
+    bool waits_for_later(const std::string &id) const {
+        return std::any_of(waits_.begin(), waits_.end(), [&](const auto &wait) { return wait.first->id == id; });
+    }
+
     Others others_of(const Step &step) const {
         Others others;
         for (const auto &id : step.uses) {
@@ -144,6 +149,12 @@ class Run {
                     others.solids.push_back(left->solid);
                     others.keys.push_back(left->key);
                     continue;
+                }
+                if (waits_for_later(id)) { // so this one waits for it in turn
+                    others.missing = true;
+                    others.later = id;
+                    others.outdated = name_of(id);
+                    return others;
                 }
                 others.unknown = kernel::Failure{kernel::Error::bad_input, "What it is made from, " + id + ", is not there."};
                 return others;
@@ -176,7 +187,7 @@ class Run {
      * body it uses goes no further than that (a split of a body with a lip on two bodies, R-FEAT-034). Null for none.
      */
     const Built *waiting_for(const Step &step, const std::string &id) const {
-        if (std::none_of(waits_.begin(), waits_.end(), [&](const auto &wait) { return wait.first->id == id; }))
+        if (!waits_for_later(id))
             return nullptr;
         for (const auto &after : step.after)
             if (const auto found = after_.find(after); found != after_.end() && found->second.body == id)
@@ -362,6 +373,7 @@ class Run {
             if (stopped())
                 return false;
             StepReport now{step.id, step.name};
+            now.added = is_added(step);
             now.values = step.values;
             if (step.suppressed) {
                 now.state = State::suppressed;

@@ -159,9 +159,9 @@ json::Value machine_travel(const Model &model, const std::function<bool()> &stop
         return found();
     for (const auto &body : results->bodies) {
         const auto *machine = machine_of(body.id);
-        if (!machine || !body.solid || !body.solid->placed)
+        if (!machine || !body.solid || !body.solid->copies || body.solid->copies->empty())
             continue;
-        const auto &place = *body.solid->placed;
+        const auto &place = body.solid->copies->front().at;
         const Box travel{vec(machine->from), vec(machine->to)};
         const Box within{{travel.low.x + TOUCHES, travel.low.y + TOUCHES, travel.low.z + TOUCHES},
                          {travel.high.x - TOUCHES, travel.high.y - TOUCHES, travel.high.z - TOUCHES}};

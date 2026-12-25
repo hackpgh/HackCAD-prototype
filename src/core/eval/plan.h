@@ -32,6 +32,12 @@ struct Plan {
     friend bool operator==(const Plan &, const Plan &) = default;
 };
 
+/**
+ * Whether a step was added to a body by the feature of another one: the holes for the copies of a library part in a body that
+ * they touch (R-LIB-015). It has the ID of the pattern or mirror, whose own step is on the body of the copies.
+ */
+bool is_added(const Step &step);
+
 /** Places a step as a body of its own, which starts with it: a Place for StepType. */
 void own_body(Plan &plan, Step step, std::string_view part);
 

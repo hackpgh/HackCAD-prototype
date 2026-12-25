@@ -129,8 +129,9 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
     showOwner(*part);
     m_source->setText(sourceText(*part));
     m_source->setToolTip(part->sourceStated ? part->source : QString());
-    m_check->setVisible(part->bought);
     m_bought = part->bought;
+    m_cut = part->process == QLatin1String("cut");
+    m_check->setVisible(m_bought || m_cut);
     {
         const QSignalBlocker quiet(m_mode);
         m_mode->clear();
@@ -259,16 +260,18 @@ void LibraryDetails::setInsertable(bool insertable) {
                                     : tr("Open or start a project to insert parts into it"));
 }
 
-QString LibraryDetails::explanation(const QString &mode, bool bought) {
+QString LibraryDetails::explanation(const QString &mode, bool bought, bool cut) {
     if (mode == QLatin1String("reference"))
         return tr("Reference: shows the part to model around it · not in the parts list, not exported");
     if (mode == QLatin1String("footprint"))
         return tr("Footprint: cuts its holes into the part it sits on · in the parts list, not exported");
-    return bought ? tr("Part: a body of its own, bought · in the parts list, not exported")
-                  : tr("Part: a body of its own · in the parts list and exported");
+    if (bought)
+        return tr("Part: a body of its own, bought · in the parts list, not exported");
+    return cut ? tr("Part: a body of its own, cut to length · in the parts list and exported")
+               : tr("Part: a body of its own · in the parts list and exported");
 }
 
-void LibraryDetails::showMode() { m_explanation->setText(explanation(m_mode->currentData().toString(), m_bought)); }
+void LibraryDetails::showMode() { m_explanation->setText(explanation(m_mode->currentData().toString(), m_bought, m_cut)); }
 
 LibraryInsertion LibraryDetails::insertion() const {
     LibraryInsertion chosen{.part = m_id, .size = size(), .mode = m_mode->currentData().toString(), .settings = {}};

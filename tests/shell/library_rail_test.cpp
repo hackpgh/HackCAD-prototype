@@ -9,9 +9,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFormLayout>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -27,29 +24,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-// NEMA 17 comes with #66: until then a part of the member's own library stands in for it, made from the 608 bearing.
-QByteArray nema17() {
-    QFile file(u"" HACKCAD_DATA "/library/ball-bearing-608.json"_s);
-    if (!file.open(QIODevice::ReadOnly))
-        return {};
-    auto part = QJsonDocument::fromJson(file.readAll()).object();
-    part[u"id"_s] = u"nema-17-stepper"_s;
-    part[u"name"_s] = u"NEMA 17 stepper motor"_s;
-    auto metadata = part[u"metadata"_s].toObject();
-    metadata[u"tags"_s] = QJsonArray{u"stepper"_s, u"motor"_s};
-    metadata[u"standard"_s] = u"NEMA ICS 16"_s;
-    metadata[u"source"_s] = u"NEMA ICS 16 (42.3 mm frame, 31 mm hole spacing)"_s;
-    metadata[u"bom"_s] = u"NEMA 17 stepper motor"_s;
-    part[u"metadata"_s] = metadata;
-    auto sizes = part[u"sizes"_s].toArray();
-    auto size = sizes[0].toObject();
-    size[u"name"_s] = u"42 × 40 mm"_s;
-    sizes[0] = size;
-    part[u"sizes"_s] = sizes;
-    return QJsonDocument(part).toJson();
-}
-
-// A rail beside no window, with a member whose profile folder is a folder of the test, holding NEMA 17 and a refused file.
+// A rail beside no window, with a member whose profile folder is a folder of the test, holding a refused file.
 struct Rail {
     QTemporaryDir folder;
     Settings settings{QDir(folder.path()).filePath(u"settings.json"_s)};
@@ -60,7 +35,6 @@ struct Rail {
     explicit Rail(const QStringList &toolSets = {}) {
         const QDir profile(QDir(folder.path()).filePath(u"profile"_s));
         QDir().mkpath(profile.filePath(u"library"_s));
-        write(profile.filePath(u"library/nema-17.json"_s), nema17());
         write(profile.filePath(u"library/macro.json"_s), R"({"format": 1, "id": "macro", "script": "rm -rf /"})");
         settings.setProfileFolder(profile.path());
         project.create(Project::Start{u"woodworking"_s, u"bookshelf"_s, {}, toolSets});
@@ -132,13 +106,13 @@ void LibraryRailTest::findsAPartOnAShelfThatIsNotShown() {
         QVERIFY2(rail.cards()->isVisible(), qPrintable(text));
         QVERIFY2(rail.cards()->count() >= 1, qPrintable(text));
         const auto *first = rail.cards()->item(0);
-        QCOMPARE(first->text(), u"NEMA 17 stepper motor\n42 × 40 mm · Motion"_s); // S3: it names its shelf
+        QCOMPARE(first->text(), u"NEMA 17 stepper motor\n47 mm long · Motion"_s); // S3: it names its shelf
         QVERIFY2(rail.drawn(0) > 0, qPrintable(text)); // its picture
     }
     QTest::keyClick(rail.search(), Qt::Key_Return); // I2: Enter opens the first
     QVERIFY(rail.details()->isVisible());
-    QCOMPARE(rail.details()->part(), u"nema-17-stepper"_s);
-    QCOMPARE(rail.source(), u"Dimensions from NEMA ICS 16 (42.3 mm frame, 31 mm hole spacing)"_s);
+    QCOMPARE(rail.details()->part(), u"stepper-motor-nema-17"_s);
+    QVERIFY2(rail.source().contains(u"SY42STH47-1206A"_s), qPrintable(rail.source())); // the drawing that its sizes are from
     const auto *check = rail.find<QLabel>(u"SCR-LIB-01.E5"_s);
     QVERIFY(check->isVisible());
     QCOMPARE(check->text(), u"Check against the maker's datasheet before you cut."_s);
@@ -177,8 +151,14 @@ void LibraryRailTest::shelvesOfTheTypeAndItsToolSets() {
     QCOMPARE(motion.shelfNames(), (QStringList{u"Motion"_s, u"Hardware"_s, u"All shelves"_s}));
 
     motion.shelves()->setCurrentItem(motion.shelves()->topLevelItem(0));
-    QCOMPARE(motion.cards()->count(), 2); // the 608 bearing and NEMA 17
-    QCOMPARE(motion.cards()->item(0)->text().section(u'\n', 1), u"608"_s); // without a search, no shelf is named
+    int onShelf = 0;
+    for (const auto &part : motion.rail->parts()->parts())
+        onShelf += part.shelf == u"motion"_s ? 1 : 0;
+    QCOMPARE(motion.cards()->count(), onShelf);
+    QVERIFY(onShelf >= 20);
+    const auto bearing = motion.cards()->findItems(u"Ball bearing"_s, Qt::MatchStartsWith);
+    QCOMPARE(bearing.size(), 1);
+    QCOMPARE(bearing.first()->text().section(u'\n', 1), u"608"_s); // without a search, no shelf is named
 }
 
 // SCR-LIB-01 S2: a shelf with nothing on it.

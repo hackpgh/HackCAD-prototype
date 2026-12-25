@@ -342,6 +342,8 @@ TEST(eval_plan, holds_what_shapes_depend_on) {
 TEST(eval_plan, every_type_states_its_sizes_and_where_its_step_goes) {
     for (const auto &[name, type] : registry()) {
         SCOPED_TRACE("type " + name);
+        if (is_added({"step-1", name, name, {}, {}}))
+            continue; // no feature has it: the step of a pattern or a mirror adds it to another body (copies_test)
         ASSERT_NE(type.place, nullptr) << "The type " << name << " does not say where plan_of() puts its step (StepType::place)";
         core::Feature feature{name + "-1", name, "A " + name, {}};
         for (const auto &size : type.sizes)

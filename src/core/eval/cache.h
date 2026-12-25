@@ -20,6 +20,13 @@
 
 namespace eval {
 
+/** One copy of a library part in a body: the part itself, or one that a pattern or a mirror made (R-LIB-015). */
+struct Copy {
+    kernel::Motion at; ///< From the part's own frame to where the copy stands (R-LIB-012 C2).
+    std::string by;    ///< The ID of the step that put it there.
+    std::string label; ///< Its number in patterns, such as `2,1`, or `2,1.3` for the third copy of that one; empty for the part itself.
+};
+
 /** What a step makes. */
 struct Solid {
     kernel::Shape shape;
@@ -28,7 +35,8 @@ struct Solid {
     std::string check = {};       ///< Why someone should look at it, in plain words; empty when all is certain.
     std::size_t unnamed = 0;      ///< Faces that the step gave no name: a fault of HackCAD, which the log has.
     std::shared_ptr<const kernel::Mesh> mesh = {}; ///< The body itself, of a reference that has only triangles; its shape is then empty.
-    std::shared_ptr<const kernel::Motion> placed = {}; ///< Of a library part: from its own frame to where it stands (R-LIB-012 C2).
+    /** Of a library part, or a mirror of one: every copy of it. Null for any other body. */
+    std::shared_ptr<const std::vector<Copy>> copies = {};
 };
 
 /** A result: a solid, the triangles of one, or why there is none. Nothing in it changes. */

@@ -82,6 +82,8 @@ void LibraryInsertTest::theModeIsPresetAndExplained() {
     window.open(u"ball-bearing-608"_s); // with a footprint
     QCOMPARE(window.mode().currentData().toString(), u"footprint"_s);
     QCOMPARE(LibraryDetails::explanation(u"part"_s, false), u"Part: a body of its own · in the parts list and exported"_s);
+    window.open(u"v-slot-2040"_s); // cut to length (R-LIB-014 C4)
+    QCOMPARE(window.line(), u"Part: a body of its own, cut to length · in the parts list and exported"_s);
 }
 
 // SCR-LIB-02 E2: the open settings can be typed; the others are shown with a lock.

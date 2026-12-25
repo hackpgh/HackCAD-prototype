@@ -29,7 +29,7 @@ class QPlainTextEdit;
 class QPushButton;
 
 /**
- * One part at a time: a picture, the size list, the settings of the size, its source and, for a bought part, the check note; and what
+ * One part at a time: a picture, the size list, the settings of the size, its source and, for a part that is bought or cut to length, the check note; and what
  * it is inserted as, with one line that says what that means (SCR-LIB-02 E1 to E3, UXR-LIB-002 C3), and Insert.
  */
 class LibraryDetails : public QWidget {
@@ -55,7 +55,7 @@ public:
     void setProjectParts(const QList<QPair<QString, QString>> &parts);
 
     /** What a mode means, in one line: what it does, and whether the part is in the parts list and in exports (UXR-LIB-002 C3). */
-    static QString explanation(const QString &mode, bool bought);
+    static QString explanation(const QString &mode, bool bought, bool cut = false);
 
 signals:
     /** Another size was chosen, whose picture the details want. */
@@ -91,5 +91,5 @@ private:
     QComboBox *m_copy;
     QHash<QString, QLineEdit *> m_fields; ///< The open settings, by name.
     QHash<QString, QString> m_shown;      ///< Their values as the size has them.
-    bool m_bought = false;
+    bool m_bought = false, m_cut = false;
 };

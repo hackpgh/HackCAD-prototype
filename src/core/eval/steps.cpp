@@ -10,6 +10,7 @@
 #include "core/eval/model_flex.h"
 #include "core/eval/model_holes.h"
 #include "core/eval/model_imports.h"
+#include "core/eval/model_footprints.h"
 #include "core/eval/model_library.h"
 #include "core/eval/model_openings.h"
 #include "core/eval/model_patterns.h"
@@ -179,7 +180,7 @@ const Registry &registry() {
          {.version = 1,
           .evaluate = &model_patterns::pattern,
           .sizes = {"spacing1", "spacing2", "length1", "length2"},
-          .place = &onto_body,
+          .place = &model_patterns::place_pattern,
           .read = &model_patterns::read_pattern,
           .either_way = {},
           .numbers = {"count", "count1", "count2", "angle"}}},
@@ -220,11 +221,13 @@ const Registry &registry() {
           .either_way = {}}},
         {"footprint",
          {.version = 1,
-          .evaluate = &model_library::footprint,
+          .evaluate = &model_footprints::footprint,
           .sizes = {},
-          .place = &onto_body,
-          .read = &model_library::read_footprint,
-          .either_way = {}}}};
+          .place = &model_footprints::place_footprint,
+          .read = &model_footprints::read_footprint,
+          .either_way = {}}},
+        {"footprint_copies", // no feature: a pattern or a mirror adds it (is_added())
+         {.version = 1, .evaluate = &model_footprints::footprint, .sizes = {}, .place = &onto_body, .read = {}, .either_way = {}}}};
     return types;
 }
 
@@ -245,6 +248,8 @@ kernel::Result<Solid> run(const StepType &type, const Inputs &inputs, bool *prob
         if (!unnamed)
             return unnamed.failure();
         solid.unnamed = *unnamed;
+        if (!solid.copies && inputs.body) // whatever else changes a library part leaves it where it stands
+            solid.copies = inputs.body->copies;
         return solid;
     } catch (const std::exception &problem) {
         return kernel::Failure{kernel::Error::kernel_failure, std::string("The step stopped: ") + problem.what()};

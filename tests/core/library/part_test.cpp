@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -83,6 +84,45 @@ TEST(library_part, faulty_files_are_refused_with_their_reasons) {
     };
     for (const auto &[text, reason] : cases)
         EXPECT_EQ(refusal_of(text), reason);
+}
+
+// M-LIB-1 F7 to F9 (R-LIB-014, R-LIB-015): places that are formulas, holes in a row, whole numbers that count what fits, the process.
+TEST(library_part, places_counts_and_process_are_read_or_refused) {
+    const auto &rail = builtin("linear-rail-mgn9");
+    const auto &end = *library::connector_of(rail, "last hole");
+    EXPECT_FALSE(end.formulas[0].empty());
+    EXPECT_TRUE(end.formulas[2].empty()) << "a number stays a number";
+    EXPECT_FALSE(rail.footprint.front().count.empty());
+    EXPECT_EQ(rail.counts.size(), 1U);
+    EXPECT_EQ(rail.process, "cut");
+    const auto entry = [](json::Value &file, const std::string &list, const std::string &name, json::Value value) {
+        at(std::get<json::Array>(at(file, list).content).front(), name) = std::move(value);
+    };
+    const auto place = [](json::Value x) { return json::Value{json::Array{std::move(x), {0.0}, {0.0}}}; };
+    const auto count = [](json::Value value) { return [value](json::Value &file) { at(file, "counts") = value; }; };
+    const auto metadata = [](const std::string &process, bool bought) {
+        return [=](json::Value &file) {
+            at(at(file, "metadata"), "process") = {process};
+            at(at(file, "metadata"), "bought") = {bought};
+        };
+    };
+    const std::vector<std::pair<std::function<void(json::Value &)>, std::string>> cases = {
+        {[&](json::Value &file) { entry(file, "connectors", "at", place({true})); },
+         "A connector needs a \"name\", \"kind\" axis or seat, \"at\" as three numbers or formulas, and \"direction\" as three numbers."},
+        {[&](json::Value &file) {
+             for (auto &one : std::get<json::Array>(at(file, "connectors").content))
+                 at(one, "at") = place({std::string("length")});
+         },
+         "The place of the connector \"seat\", on which the part stands, is three numbers."},
+        {count({3.0}), "\"counts\" is not an object."},
+        {count({json::Object{{"holes", {json::Object{}}}}}), "\"counts\" names \"holes\", which is not a setting of the part."},
+        {count({json::Object{{"length", {1.0}}}}), "A count is not an object."},
+        {count({json::Object{{"length", {json::Object{{"along", {std::string("length")}}}}}}}), "A count needs \"along\" and \"every\" as formulas."},
+        {metadata("melt", false), "The \"process\" of a part is print, cut or bought."},
+        {metadata("cut", true), "A part is bought or has the process cut, not both."},
+    };
+    for (const auto &[change, reason] : cases)
+        EXPECT_EQ(refusal_of(changed(rail, change)), reason);
 }
 
 // R-LIB-001 C4: too large, too many steps, too many sizes: refused before anything is worked out.

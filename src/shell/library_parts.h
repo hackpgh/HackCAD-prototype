@@ -29,6 +29,7 @@ public:
         QString id, name, version, shelf, origin, source, standard, shownSize;
         QString owner; ///< Who published it (R-LIB-009 C5); empty for a part that nobody did.
         QString mode; ///< How it is inserted unless people choose: `reference`, `part` or `footprint` (R-LIB-004 C4).
+        QString process; ///< How it is made: `cut` for a part that is cut to length; empty when it is bought or left to the project.
         QStringList tags, sizes;
         bool sourceStated = false, bought = false;
         bool machine = false; ///< A machine reference: a Reference only (R-LIB-012 C1).

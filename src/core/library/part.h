@@ -7,7 +7,8 @@
  * by setting), `connectors` (`name`, `kind` axis or seat, `at` and `direction` in the part's frame), `footprint` (what it cuts
  * into its host) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `mode`, `date`). A
  * published template (R-LIB-009) also has `settings`: by the name of a setting, its `label` and the `smallest` and `largest`
- * formulas that an inserted copy may give it; `exposed` then names exactly the open settings, none when it is empty. A machine
+ * formulas that an inserted copy may give it; `exposed` then names exactly the open settings, none when it is empty. `counts`
+ * works out whole numbers from lengths, such as the holes of a rail: setting name, then `along` and `every`, formulas. A machine
  * (R-LIB-012) also has `machine`: its `travel`, the space in which it moves, `from` and `to` three numbers in mm each, and its
  * `feet`, each `at` two numbers with a `size` along x and y. The part's frame: the seat on z = 0, the axis along z, what goes into
  * the host below it.
@@ -55,19 +56,28 @@ struct Connector {
     std::string name;
     std::string kind; ///< `axis` or `seat`.
     std::array<double, 3> at{}, direction{0, 0, 1};
+    /** Where it is, as formulas of the part's settings, for one that moves with a length; `at` is then 0 there (see place_of). */
+    std::array<std::string, 3> formulas{};
+};
+
+/** A setting that counts what fits: as many as go `every` so far on a length `along`, both ends taken, and at least one. */
+struct Count {
+    std::string along, every; ///< Formulas of the part's settings.
 };
 
 /**
  * A solid of a footprint, in the part's frame (M-LIB-1 F8): a cylinder of `diameter`, or a cone from `diameter` at `top` to
  * `diameter2` at the bottom, or a straight `slot` `diameter` wide and `length` long along y; `depth` down from `top`, its axis at
  * (`x`, `y`). Each a formula of the part's settings. With a `fit` (clearance, running, slip or press), the host's printer or
- * machine widens or narrows it by its gap for that fit (R-LIB-006 C4).
+ * machine widens or narrows it by its gap for that fit (R-LIB-006 C4). With a `count`, it is cut that many times, each
+ * (`step_x`, `step_y`) after the last.
  */
 struct Cut {
     std::string shape; ///< `cylinder`, `cone` or `slot`.
     std::string diameter, diameter2, top, depth;
     std::string x = "0 mm", y = "0 mm", length = {};
     std::string fit = {}; ///< Empty: cut as drawn.
+    std::string count = {}, step_x = "0 mm", step_y = "0 mm"; ///< No count: once.
 };
 
 /** What a template says of one of its settings (R-LIB-009 C1): a label for people, and limits for an inserted copy (C3). */
@@ -102,10 +112,12 @@ struct Part {
     std::string source, standard, bom, supplier, owner, licence;
     std::vector<std::string> tags;
     bool bought = false;              ///< A part one buys: its details remind people to check the maker's datasheet.
+    std::string process;              ///< How it is made: `cut` for a part that is sawn to length, `print`; empty: `bought`, or as the project makes its bodies.
     std::string mode;                 ///< How it is inserted unless people choose: `reference`, `part`, `footprint`; empty for none.
     std::string date;                 ///< When its owner published this version, YYYY-MM-DD (R-LIB-009 C5); empty for none.
     /** Of a template (R-LIB-009): labels and limits by setting. When there are any, `exposed` names exactly the open settings. */
     std::map<std::string, SettingInfo, std::less<>> settings;
+    std::map<std::string, Count, std::less<>> counts; ///< The settings that are worked out as whole numbers, by name.
     std::optional<Machine> machine;   ///< Of a machine, which is only ever a reference (R-LIB-012 C1).
     json::Value parameters, features; ///< As in document.json: a list of settings, and the part with its steps.
     std::string file;                 ///< Its name without the folder; empty for the copy of a project.
@@ -148,6 +160,9 @@ Library load_library(const std::string &space_folder, const std::string &member_
 
 /** The part with an ID, or null. */
 const Part *find_part(const Library &library, std::string_view id);
+
+/** The connector with a name; the first seat, or the first, when none is named; null when the part has none. */
+const Connector *connector_of(const Part &part, std::string_view name = {});
 
 /** The size with a name, or null. */
 const Size *find_size(const Part &part, std::string_view name);

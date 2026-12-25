@@ -33,11 +33,11 @@ hackcad_add_core_tests(core_tests)
 
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
-add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes.h)
+add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h)
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
-add_executable(library_tests core/library/api_test.cpp core/library/insert_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/package_test.cpp
-    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/space_test.cpp
+add_executable(library_tests core/library/api_test.cpp core/library/copies_test.cpp core/library/insert_test.cpp core/library/insert_work.h core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/motion_test.cpp core/library/package_test.cpp
+    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/space_test.cpp
     core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")

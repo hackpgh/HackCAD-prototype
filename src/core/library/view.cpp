@@ -59,6 +59,7 @@ json::Value part_json(const Part &part) {
                          {"sizes", json::Value{texts(sizes)}},
                          {"shownSize", text(std::string(shown_size(part)))},
                          {"bought", json::Value{part.bought}},
+                         {"process", text(part.process)},
                          {"mode", text(preset_mode(part))},
                          {"machine", json::Value{part.machine.has_value()}},
                          {"owner", text(part.owner)}}};

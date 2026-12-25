@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -15,7 +16,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-// The 608 bearing of the built-in library, made into a NEMA 17 stepper on the Motion shelf (as library_rail_test does until #66).
+// The 608 bearing of the built-in library, made into a NEMA 17 stepper on the Motion shelf of a member, beside the built-in one.
 QByteArray nema17() {
     QFile file(u"" HACKCAD_DATA "/library/ball-bearing-608.json"_s);
     if (!file.open(QIODevice::ReadOnly))
@@ -29,11 +30,9 @@ QByteArray nema17() {
     metadata[u"source"_s] = u"NEMA ICS 16 (42.3 mm frame, 31 mm hole spacing)"_s;
     metadata[u"bom"_s] = u"NEMA 17 stepper motor"_s;
     part[u"metadata"_s] = metadata;
-    auto sizes = part[u"sizes"_s].toArray();
-    auto size = sizes[0].toObject();
+    auto size = part[u"sizes"_s].toArray().first().toObject();
     size[u"name"_s] = u"42 × 40 mm"_s;
-    sizes[0] = size;
-    part[u"sizes"_s] = sizes;
+    part[u"sizes"_s] = QJsonArray{size};
     return QJsonDocument(part).toJson();
 }
 
@@ -108,10 +107,10 @@ void LibraryPartsTest::searchFindsAPartOnAShelfThatIsNotShown() {
     const QStringList shown{u"Lumber"_s, u"Sheet goods"_s, u"Hardware"_s};
     for (const auto &text : {u"nema17"_s, u"NEMA 17"_s, u"17 stepper"_s}) {
         const auto found = library.search(text, shown);
-        QVERIFY2(!found.isEmpty(), qPrintable(text));
-        QVERIFY2(found.contains(u"nema-17-stepper"_s), qPrintable(text));
+        QVERIFY2(found.size() >= 2, qPrintable(text));
+        const auto first = found.first(2);
+        QCOMPARE(QSet(first.cbegin(), first.cend()), (QSet{u"stepper-motor-nema-17"_s, u"nema-17-stepper"_s}));
     }
-    QCOMPARE(library.search(u"nema17"_s, shown).first(), u"nema-17-stepper"_s);
     QVERIFY(library.search(u"nema 99"_s, shown).isEmpty());
     QCOMPARE(library.search(QString(), shown).size(), library.parts().size()); // every part for an empty text
 }

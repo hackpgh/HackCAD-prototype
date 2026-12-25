@@ -2871,6 +2871,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Part: a body of its own, cut to length · in the parts list and exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Part: a body of its own · in the parts list and exported</source>
         <translation type="unfinished"></translation>
     </message>

@@ -105,15 +105,12 @@ void place_import(Plan &plan, Step step, std::string_view part) {
     plan.bodies.back().name = std::move(name);
 }
 
-bool is_reference(const Body &body) {
-    return !body.steps.empty() && (body.steps.front().type == "import" || body.steps.front().type == "library_part") &&
-           reference(body.steps.front(), "as") == "reference";
-}
+bool is_reference(const Body &body) { return !body.steps.empty() && reference(body.steps.front(), "as") == "reference"; }
 
 bool is_left_out(const Body &body) {
     if (is_reference(body))
         return true;
-    if (body.steps.empty() || body.steps.front().type != "library_part")
+    if (body.steps.empty())
         return false;
     const auto &first = body.steps.front();
     return reference(first, "as") == "footprint" || reference(first, "bought") == "yes";

@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <map>
 #include <memory>
@@ -93,6 +94,54 @@ std::variant<PlacedCut, Refusal> cut_of(const Cut &cut, const core::Model &model
     return PlacedCut{.shape = made->shape, .at = {*x, *y, *top}, .diameter = *diameter, .fit = cut.fit};
 }
 
+/** The most times that one piece of a footprint is cut. */
+constexpr double MOST_CUTS = 1000;
+
+/** The pieces of a footprint, a repeated one as often as its count says. */
+std::variant<std::vector<PlacedCut>, Refusal> pieces_of(const Part &part, const core::Model &model, const Gaps &gaps = {}) {
+    std::vector<PlacedCut> result;
+    for (const auto &cut : part.footprint) {
+        const auto gap = gaps.find(cut.fit);
+        const auto count = cut.count.empty() ? 1 : length_in(model, cut.count).value_or(0);
+        const auto step_x = length_in(model, cut.step_x), step_y = length_in(model, cut.step_y);
+        if (count < 1 || count > MOST_CUTS || !step_x || !step_y)
+            return Refusal{"A repeated cut of the footprint has no count from 1 to 1000, or no step."};
+        const auto first = cut_of(cut, model, gap == gaps.end() ? 0 : gap->second);
+        if (const auto *refusal = std::get_if<Refusal>(&first))
+            return *refusal;
+        for (int i = 0; i < static_cast<int>(count); ++i) {
+            auto piece = std::get<PlacedCut>(first);
+            const kernel::Vec3 by{*step_x * i, *step_y * i, 0};
+            if (i > 0) {
+                auto moved = kernel::moved(piece.shape, by);
+                if (!moved)
+                    return Refusal{"A cut of the footprint cannot be made: " + moved.failure().reason};
+                piece.shape = *moved;
+                piece.at = {piece.at.x + by.x, piece.at.y + by.y, piece.at.z};
+            }
+            result.push_back(std::move(piece));
+        }
+    }
+    return result;
+}
+
+/** Gives the settings that count what fits their numbers (Part::counts). */
+void settle_counts(const Part &part, core::Model &model) {
+    if (part.counts.empty())
+        return;
+    for (auto &parameter : model.parameters)
+        if (const auto count = part.counts.find(parameter->name); count != part.counts.end()) {
+            const auto along = length_in(model, count->second.along), every = length_in(model, count->second.every);
+            if (!along || !every || *every <= 0)
+                continue; // the setting keeps its own formula
+            constexpr double SLACK = 1e-9;
+            auto changed = *parameter;
+            changed.formula = std::to_string(std::max(1LL, std::llround(std::floor(*along / *every + SLACK)) + 1));
+            parameter = std::make_shared<const core::Parameter>(std::move(changed));
+        }
+    core::params::settle_all(model);
+}
+
 /** Why the first step of a body that failed failed, after a colon; nothing when it does not say. */
 std::string reason_of(const eval::BodyReport &body) {
     for (const auto &step : body.steps)
@@ -125,6 +174,7 @@ std::variant<core::Model, Refusal> model_of(const Part &part, std::string_view s
         parameter = std::make_shared<const core::Parameter>(std::move(changed));
     }
     core::params::settle_all(model);
+    settle_counts(part, model);
     for (const auto &parameter : model.parameters)
         if (const auto *problem = std::get_if<core::params::Problem>(&parameter->value))
             return Refusal{"The setting \"" + parameter->name + "\" of " + part.name + " " + std::string(size) +
@@ -132,14 +182,31 @@ std::variant<core::Model, Refusal> model_of(const Part &part, std::string_view s
     return model;
 }
 
-std::variant<std::map<std::string, double, std::less<>>, Refusal> values_of(const Part &part, std::string_view size) {
-    auto model = model_of(part, size);
+std::variant<std::map<std::string, double, std::less<>>, Refusal> values_of(const Part &part, std::string_view size, const Settings &settings) {
+    auto model = model_of(part, size, settings);
     if (auto *refusal = std::get_if<Refusal>(&model))
         return std::move(*refusal);
     std::map<std::string, double, std::less<>> values;
     for (const auto &parameter : std::get<core::Model>(model).parameters)
         values.emplace(parameter->name, std::get<core::params::Quantity>(parameter->value).value);
     return values;
+}
+
+std::variant<kernel::Vec3, Refusal> place_of(const Connector &connector, const Part &part, std::string_view size, const Settings &settings) {
+    auto at = connector.at;
+    if (connector.formulas != Connector{}.formulas) {
+        const auto model = model_of(part, size, settings);
+        if (const auto *refusal = std::get_if<Refusal>(&model))
+            return *refusal;
+        for (std::size_t i = 0; i < at.size(); ++i)
+            if (!connector.formulas[i].empty()) {
+                const auto value = length_in(std::get<core::Model>(model), connector.formulas[i]);
+                if (!value)
+                    return Refusal{"The place of the connector \"" + connector.name + "\" of " + part.name + " cannot be worked out."};
+                at[i] = *value;
+            }
+    }
+    return kernel::Vec3{at[0], at[1], at[2]};
 }
 
 std::variant<kernel::Shape, Refusal> build(const Part &part, std::string_view size, const Settings &settings) {
@@ -165,18 +232,17 @@ std::variant<kernel::Shape, Refusal> build(const Part &part, std::string_view si
     return *shape;
 }
 
-std::variant<kernel::Shape, Refusal> footprint(const Part &part, std::string_view size) {
-    auto model = model_of(part, size);
+std::variant<kernel::Shape, Refusal> footprint(const Part &part, std::string_view size, const Settings &settings) {
+    auto model = model_of(part, size, settings);
     if (auto *refusal = std::get_if<Refusal>(&model))
         return std::move(*refusal);
+    auto pieces = pieces_of(part, std::get<core::Model>(model));
+    if (auto *refusal = std::get_if<Refusal>(&pieces))
+        return std::move(*refusal);
     std::optional<kernel::Shape> shape;
-    for (const auto &cut : part.footprint) {
-        auto solid = cut_of(cut, std::get<core::Model>(model));
-        if (auto *refusal = std::get_if<Refusal>(&solid))
+    for (const auto &piece : std::get<std::vector<PlacedCut>>(pieces))
+        if (auto refusal = join(shape, piece.shape, "The footprint cannot be made"))
             return std::move(*refusal);
-        if (auto refusal = join(shape, std::get<PlacedCut>(solid).shape, "The footprint cannot be made"))
-            return std::move(*refusal);
-    }
     if (!shape)
         return Refusal{part.name + " cuts nothing into what it is placed on."};
     return *shape;
@@ -186,15 +252,7 @@ std::variant<std::vector<PlacedCut>, Refusal> cuts_of(const Part &part, std::str
     auto model = model_of(part, size, settings);
     if (auto *refusal = std::get_if<Refusal>(&model))
         return std::move(*refusal);
-    std::vector<PlacedCut> result;
-    for (const auto &cut : part.footprint) {
-        const auto gap = gaps.find(cut.fit);
-        auto made = cut_of(cut, std::get<core::Model>(model), gap == gaps.end() ? 0 : gap->second);
-        if (auto *refusal = std::get_if<Refusal>(&made))
-            return std::move(*refusal);
-        result.push_back(std::get<PlacedCut>(std::move(made)));
-    }
-    return result;
+    return pieces_of(part, std::get<core::Model>(model), gaps);
 }
 
 std::string preset_mode(const Part &part) {

@@ -40,6 +40,12 @@ footprint: merge
 footprint: draw again
 footprint: reorder
 footprint: suppress
+footprint_copies: resize
+footprint_copies: divide
+footprint_copies: merge
+footprint_copies: draw again
+footprint_copies: reorder
+footprint_copies: suppress
 hole: merge
 hole: draw again
 idler_end: resize

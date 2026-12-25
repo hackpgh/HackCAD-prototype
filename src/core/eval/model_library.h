@@ -1,7 +1,7 @@
 /**
  * @file
- * The steps of a library part placed in a project and of what it cuts into its host (R-LIB-004 to R-LIB-006), and what plan_of()
- * takes from their features. Only steps.cpp, which lists them in registry(), and the tests use this.
+ * The step of a library part placed in a project (R-LIB-004, R-LIB-005), and what plan_of() takes from its feature; what it cuts
+ * into its host is in model_footprints.h. Only steps.cpp, which lists them in registry(), and the tests use this.
  *
  * A `library_part` feature has `part` (the ID of a part that the project keeps in Model::library), `size`, `as` (`reference`,
  * `part` or `footprint`), `at` (nine numbers of a turn by rows and three of a shift, in mm), `move` (three numbers in mm added to a
@@ -9,15 +9,13 @@
  * their names, the `connector` of the part that sits on the face, and the `cut` (1 for the first piece of the footprint) whose axis
  * is the hole's; without `cut` the connector's is (R-LIB-005 C6). The formulas of its settings are its own formulas
  * named `set.<setting>`. Step::data has the part's file, references its SHA-256 (`data`) and each setting as worked out.
- *
- * A `footprint` feature has `of`, the ID of its `library_part`, and `body`, the body that it cuts. Its step reads the part's
- * settings, place and joint again, so that it needs no result of the part's body, and the gaps of the host's printer or machine
- * as values `gap.<fit>`.
  */
 #pragma once
 
 #include "core/eval/plan.h"
 #include "core/eval/steps.h"
+#include "core/kernel/motion.h"
+#include "core/library/build.h"
 
 #include <array>
 #include <string_view>
@@ -39,13 +37,19 @@ void read_library_part(Step &step, const core::Feature &feature, const core::Mod
 /** Places the part as a body of its own, with its feature's name. */
 void place_library_part(Plan &plan, Step step, std::string_view part);
 
-/**
- * The host with the pieces of the part's footprint cut out (R-LIB-006 C1 to C4, C7): a round piece in a hole that the host has
- * there already, as large or larger, is left out; one that meets no material is counted in Solid::check.
- */
-kernel::Result<Solid> footprint(const Inputs &inputs);
+/** The settings as a step of a library part has them worked out. */
+library::Settings settings_of(const Step &step);
 
-/** Takes what read_library_part() takes for the part it belongs to, the body it cuts and the gaps of the fits. */
-void read_footprint(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+/** The part that the step's kept file holds. */
+kernel::Result<library::Part> part_of(const Step &step);
+
+/**
+ * Where the part goes (R-LIB-005 C6, C7): as people placed it, moved by `move`; when it is joined, its seat on the face with its
+ * up along the face's outward normal, and its connector where the hole's axis meets the face, or straight below where people put it.
+ */
+kernel::Result<kernel::Motion> placement(const Inputs &inputs, const library::Part &part);
+
+/** What a library part's step and that of its footprint both take from the part's feature. */
+void take_part(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan);
 
 } // namespace eval::model_library

@@ -25,6 +25,14 @@ std::optional<eval::Body> own_body(const eval::Plan &plan, const std::string &id
     return std::nullopt;
 }
 
+/** The process a body has when the member chose none: that of the library part that it is (R-LIB-014 C4), else the project's. */
+std::string own_process(const Model &model, const eval::Body &body) {
+    if (!body.steps.empty())
+        if (const auto of_part = body.steps.front().references.find("process"); of_part != body.steps.front().references.end())
+            return of_part->second;
+    return std::string(default_process(model));
+}
+
 Outcome set_process(const Model &before, const json::Value &args) {
     const auto &process = *args.member("process")->as<std::string>();
     const auto plan = eval::plan_of(before);
@@ -41,7 +49,7 @@ Outcome set_process(const Model &before, const json::Value &args) {
             return Refusal{std::string("Only a body brought in as a reference has the process ref.")};
         auto entry = entry_of(list_of(result.model, "bodies"), "body", json::Value{id});
         entry.insert_or_assign("body", json::Value{id});
-        if (process == default_process(before))
+        if (process == own_process(before, *body))
             entry.erase("process");
         else
             entry.insert_or_assign("process", json::Value{process});
@@ -69,7 +77,7 @@ std::string process_of(const Model &model, const eval::Body &body) {
     if (eval::model_imports::is_left_out(body)) // a library part that is bought or only cuts its footprint (R-LIB-004 C2)
         return "bought";
     const auto entry = entry_of(list_of(model, "bodies"), "body", json::Value{body.id});
-    return text_in(entry, "process", default_process(model));
+    return text_in(entry, "process", own_process(model, body));
 }
 
 std::vector<eval::Body> printed_bodies(const Model &model) {

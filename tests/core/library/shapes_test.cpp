@@ -38,7 +38,8 @@ class every_builtin_part : public testing::TestWithParam<std::string> {};
 
 } // namespace
 
-// R-LIB-001 TC-4 (C7): every size of every built-in part is one sound solid with a footprint, and the part names its source.
+// R-LIB-001 TC-4 (C7): every size of every built-in part is one sound solid, with its footprint if it has one, and the part
+// names its source.
 TEST_P(every_builtin_part, builds_in_every_size) {
     const auto &part = builtin(GetParam());
     EXPECT_NE(library::source_of(part), library::NO_SOURCE);
@@ -55,6 +56,8 @@ TEST_P(every_builtin_part, builds_in_every_size) {
         const auto measured = measures(std::get<kernel::Shape>(built));
         EXPECT_EQ(measured.solids, 1) << size.name;
         EXPECT_GT(measured.volume, 0) << size.name;
+        if (part.footprint.empty()) // a screw, a rod, a pulley or a belt goes into no host
+            continue;
         const auto cut = library::footprint(part, size.name);
         EXPECT_TRUE(std::holds_alternative<kernel::Shape>(cut)) << size.name << ": " << std::get<core::Refusal>(cut).reason;
     }
@@ -84,14 +87,12 @@ TEST(library_shapes, nominal_dimensions) {
     EXPECT_GT(bearing.volume, ring(8.01));
 }
 
-// R-LIB-003 TC-2 (C4): in a block of 20 mm, the footprint of one size of each family takes the part without overlap; a
+// R-LIB-003 TC-2 (C4): in a block of 20 mm, or of the part's own `depth`, the footprint of one size of each family takes the part without overlap; a
 // heat-set insert is the exception: its hole is smaller than it, for the plastic that it melts.
 TEST(library_shapes, footprints_take_their_parts) {
-    const auto block = kernel::moved(*kernel::box(20, 20, 20), {-10, -10, -20}); // its top is the seat, z = 0
-    ASSERT_TRUE(block);
     for (const auto &part : library::builtin_library().parts) {
         SCOPED_TRACE(part.id);
-        if (part.machine) // a machine has no sizes and no footprint
+        if (part.footprint.empty()) // a machine, a screw, a rod, a pulley or a belt
             continue;
         const auto names = {"M3 × 10", "M3", "#6-32 × 1/2 in", "#6-32"};
         const auto *size = &part.sizes.front();
@@ -108,6 +109,11 @@ TEST(library_shapes, footprints_take_their_parts) {
         };
         EXPECT_TRUE(has("axis"));
         EXPECT_TRUE(has("seat"));
+        // The block is as thick as the plate that the part is for, so that a shaft or a boss reaches out of it behind.
+        const auto settings = std::get<0>(library::values_of(part, size->name));
+        const double thick = settings.contains("depth") ? settings.at("depth") : 20;
+        const auto block = kernel::moved(*kernel::box(400, 100, thick), {-60, -50, -thick}); // its top is the seat, z = 0
+        ASSERT_TRUE(block);
         const auto cut = library::footprint(part, size->name);
         ASSERT_TRUE(std::holds_alternative<kernel::Shape>(cut));
         const auto host = kernel::combine(kernel::Boolean::cut, *block, std::get<kernel::Shape>(cut));

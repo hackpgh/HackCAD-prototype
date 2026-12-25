@@ -3,9 +3,7 @@
 #include "core/attach/attachment.h"
 #include "core/eval/key.h"
 #include "core/eval/model_steps.h"
-#include "core/features/fits.h"
 #include "core/kernel/anatomy.h"
-#include "core/kernel/kernel.h"
 #include "core/kernel/motion.h"
 #include "core/library/build.h"
 #include "core/params/expression.h"
@@ -88,18 +86,29 @@ kernel::Result<kernel::Looks> looks_of(const Solid &host, const std::string &pat
     return seen->front();
 }
 
-/** The connector that a joint names; the first seat, or the first, when it names none; null when the part has none. */
-const library::Connector *connector_of(const library::Part &part, const std::string &name) {
-    const library::Connector *found = nullptr;
-    for (const auto &one : part.connectors)
-        if (name.empty() ? one.kind == "seat" : one.name == name)
-            return &one;
-        else if (!found && name.empty())
-            found = &one;
-    return found;
+/** A setting's formula worked out in the project, as a formula the part takes; a plain number typed in inches is a length. */
+std::optional<std::string> setting_value(const core::params::Names &names, std::string_view scope, const json::Value &formula,
+                                         std::string &problem) {
+    const auto typed = core::params::formula_text(formula);
+    const auto *in = formula.member("typed");
+    const auto units = in && in->as<std::string>() && *in->as<std::string>() == "in" ? core::Units::inch_fractions : core::Units::mm;
+    const auto result = core::params::evaluate(typed, units, [&](std::string_view name) { return names.value(name, scope); });
+    if (const auto *wrong = std::get_if<core::params::Problem>(&result)) {
+        problem = wrong->reason;
+        return std::nullopt;
+    }
+    auto quantity = std::get<core::params::Quantity>(result);
+    if (quantity.kind == core::params::Kind::number && quantity.unit != 1)
+        quantity = {.kind = core::params::Kind::length, .value = quantity.value * quantity.unit, .unit = 1};
+    return core::params::as_formula(quantity);
 }
 
-/** The settings as the step has them worked out. */
+} // namespace
+
+std::array<double, 9> onto_face(const std::array<double, 9> &turn, const Vec3 &normal) {
+    return product(turn_onto(kernel::turned_by({turn, {}}, {0, 0, 1}), normal), turn);
+}
+
 library::Settings settings_of(const Step &step) {
     library::Settings settings;
     for (const auto &[name, text] : step.references)
@@ -108,10 +117,15 @@ library::Settings settings_of(const Step &step) {
     return settings;
 }
 
-/**
- * Where the part goes (R-LIB-005 C6, C7): as people placed it, moved by `move`; when it is joined, its seat on the face with its
- * up along the face's outward normal, and its connector where the hole's axis meets the face, or straight below where people put it.
- */
+kernel::Result<library::Part> part_of(const Step &step) {
+    if (!step.data)
+        return Failure{Error::bad_input, "The project does not keep the file of " + reference(step, "part") + "."};
+    auto read = library::read_part(*step.data, library::Origin::project);
+    if (auto *refusal = std::get_if<core::Refusal>(&read))
+        return Failure{Error::bad_input, "The kept file of " + reference(step, "part") + " cannot be read: " + refusal->reason};
+    return std::get<library::Part>(std::move(read));
+}
+
 kernel::Result<kernel::Motion> placement(const Inputs &inputs, const library::Part &part) {
     const auto &step = inputs.step;
     auto at = motion_of(step);
@@ -131,8 +145,13 @@ kernel::Result<kernel::Motion> placement(const Inputs &inputs, const library::Pa
         return Failure{Error::lost_reference, "The face that it sits on is not flat any longer."};
     const auto normal = *face->direction;
     at.turn = onto_face(at.turn, normal);
-    const auto *connector = connector_of(part, reference(step, "connector"));
-    Vec3 local = connector ? Vec3{connector->at[0], connector->at[1], connector->at[2]} : Vec3{};
+    Vec3 local;
+    if (const auto *connector = library::connector_of(part, reference(step, "connector"))) {
+        const auto place = library::place_of(*connector, part, reference(step, "size"), settings_of(step));
+        if (const auto *refusal = std::get_if<core::Refusal>(&place))
+            return Failure{Error::bad_input, refusal->reason};
+        local = std::get<Vec3>(place);
+    }
     if (const auto cut = static_cast<std::size_t>(value(step, "jointCut")); cut > 0) {
         const auto cuts = library::cuts_of(part, reference(step, "size"), settings_of(step), {});
         const auto *pieces = std::get_if<std::vector<library::PlacedCut>>(&cuts);
@@ -155,34 +174,6 @@ kernel::Result<kernel::Motion> placement(const Inputs &inputs, const library::Pa
     return at;
 }
 
-/** The part that the step's kept file holds. */
-kernel::Result<library::Part> part_of(const Step &step) {
-    if (!step.data)
-        return Failure{Error::bad_input, "The project does not keep the file of " + reference(step, "part") + "."};
-    auto read = library::read_part(*step.data, library::Origin::project);
-    if (auto *refusal = std::get_if<core::Refusal>(&read))
-        return Failure{Error::bad_input, "The kept file of " + reference(step, "part") + " cannot be read: " + refusal->reason};
-    return std::get<library::Part>(std::move(read));
-}
-
-/** A setting's formula worked out in the project, as a formula the part takes; a plain number typed in inches is a length. */
-std::optional<std::string> setting_value(const core::params::Names &names, std::string_view scope, const json::Value &formula,
-                                         std::string &problem) {
-    const auto typed = core::params::formula_text(formula);
-    const auto *in = formula.member("typed");
-    const auto units = in && in->as<std::string>() && *in->as<std::string>() == "in" ? core::Units::inch_fractions : core::Units::mm;
-    const auto result = core::params::evaluate(typed, units, [&](std::string_view name) { return names.value(name, scope); });
-    if (const auto *wrong = std::get_if<core::params::Problem>(&result)) {
-        problem = wrong->reason;
-        return std::nullopt;
-    }
-    auto quantity = std::get<core::params::Quantity>(result);
-    if (quantity.kind == core::params::Kind::number && quantity.unit != 1)
-        quantity = {.kind = core::params::Kind::length, .value = quantity.value * quantity.unit, .unit = 1};
-    return core::params::as_formula(quantity);
-}
-
-/** What a library part's step and that of its footprint both take from the part's feature. */
 void take_part(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan) {
     const auto &params = feature.params;
     for (const char *name : {"part", "size", "as"})
@@ -229,24 +220,6 @@ void take_part(Step &step, const core::Feature &feature, const core::Model &mode
     }
 }
 
-/** Whether the host has a round hole along a piece's axis, as large or larger (R-LIB-006 C2). */
-bool has_hole(const std::vector<kernel::Bore> &bores, const Vec3 &at, const Vec3 &axis, double diameter) {
-    for (const auto &bore : bores) {
-        const auto across = cross_of(bore.direction, axis);
-        const auto off = minus(at, bore.start);
-        const auto aside = minus(off, times(bore.direction, dot(off, bore.direction)));
-        if (dot(across, across) < 1e-10 && dot(aside, aside) < 1e-4 && bore.diameter >= diameter - 1e-3)
-            return true;
-    }
-    return false;
-}
-
-} // namespace
-
-std::array<double, 9> onto_face(const std::array<double, 9> &turn, const Vec3 &normal) {
-    return product(turn_onto(kernel::turned_by({turn, {}}, {0, 0, 1}), normal), turn);
-}
-
 kernel::Result<Solid> library_part(const Inputs &inputs) {
     const auto part = part_of(inputs.step);
     if (!part)
@@ -261,7 +234,7 @@ kernel::Result<Solid> library_part(const Inputs &inputs) {
     if (!made)
         return made.failure();
     Solid solid{made->shape, {}};
-    solid.placed = std::make_shared<const kernel::Motion>(*at);
+    solid.copies = std::make_shared<const std::vector<Copy>>(1, Copy{*at, inputs.step.id, {}});
     // By the numbers of the faces of the part as it is built, which are the same each time it is.
     for (const auto &from : made->faces)
         solid.faces.push_back(from.empty() ? std::vector<std::string>{}
@@ -273,84 +246,14 @@ void read_library_part(Step &step, const core::Feature &feature, const core::Mod
     take_part(step, feature, model, plan);
     if (const auto found = feature.params.find("bought"); found != feature.params.end() && found->second.as<bool>() && *found->second.as<bool>())
         step.references["bought"] = "yes";
+    if (const auto *process = model_steps::text_of(feature.params, "process"))
+        step.references["process"] = *process;
 }
 
 void place_library_part(Plan &plan, Step step, std::string_view part) {
     auto name = step.name;
     own_body(plan, std::move(step), part);
     plan.bodies.back().name = std::move(name);
-}
-
-kernel::Result<Solid> footprint(const Inputs &inputs) {
-    const auto &step = inputs.step;
-    if (!inputs.body)
-        return Failure{Error::lost_reference, "There is no body to cut the footprint into."};
-    const auto part = part_of(step);
-    if (!part)
-        return part.failure();
-    library::Gaps gaps;
-    for (const auto &[name, gap] : step.values)
-        if (name.starts_with("gap."))
-            gaps.emplace(name.substr(4), gap);
-    const auto cuts = library::cuts_of(*part, reference(step, "size"), settings_of(step), gaps);
-    if (const auto *refusal = std::get_if<core::Refusal>(&cuts))
-        return Failure{Error::bad_input, refusal->reason};
-    const auto at = placement(inputs, *part);
-    if (!at)
-        return at.failure();
-    const auto bores = kernel::bores(inputs.body->shape);
-    if (!bores)
-        return bores.failure();
-    const auto axis = kernel::turned_by(*at, {0, 0, -1});
-    Solid solid = *inputs.body;
-    std::size_t missed = 0, n = 0;
-    for (const auto &cut : std::get<std::vector<library::PlacedCut>>(cuts)) {
-        ++n;
-        if (has_hole(*bores, kernel::applied(*at, cut.at), axis, cut.diameter))
-            continue;
-        const auto placed = kernel::placed(cut.shape, *at);
-        if (!placed)
-            return placed.failure();
-        features::Named tool{placed->shape, {}};
-        for (const auto &from : placed->faces)
-            tool.faces.push_back(from.empty() ? std::vector<std::string>{}
-                                              : std::vector{step.id + "/cut-" + std::to_string(n) + "/face-" +
-                                                            std::to_string(from.front().number)});
-        const auto apart = kernel::gap(solid.shape, placed->shape);
-        if (!apart)
-            return apart.failure();
-        auto cut_into = *apart > 1e-6 ? kernel::Result<Solid>{Failure{Error::touches_nothing, {}}} : model_steps::cut_by(solid, tool);
-        if (!cut_into && cut_into.failure().error != Error::touches_nothing)
-            return cut_into.failure();
-        const auto before = kernel::measure(solid.shape), after = cut_into ? kernel::measure(cut_into->shape) : before;
-        if (!cut_into || (before && after && std::abs(before->volume - after->volume) <= 1e-6 * std::max(1.0, before->volume))) {
-            ++missed; // R-LIB-006 C7: reported, and the part stays
-            continue;
-        }
-        solid = std::move(*cut_into);
-    }
-    if (missed > 0)
-        solid.check = missed == 1 ? std::string("1 hole misses the part.") : std::to_string(missed) + " holes miss the part.";
-    return solid;
-}
-
-void read_footprint(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part) {
-    const auto *of = model_steps::text_of(feature.params, "of");
-    const auto owner = of ? core::attach::feature_of(model, *of) : nullptr;
-    if (!owner || owner->type != "library_part")
-        return model_steps::refuse(step, Error::lost_reference, "The part whose footprint it is is not there any longer.");
-    take_part(step, *owner, model, plan);
-    step.references["of"] = owner->id;
-    if (const auto *body = model_steps::text_of(feature.params, "body"))
-        step.references["body"] = *body;
-    else
-        step.references["body"] = reference(step, "jointBody");
-    const core::Part *in = nullptr;
-    for (const auto &one : model.parts)
-        if (one->id == part)
-            in = one.get();
-    for (const auto fit : {features::Fit::clearance, features::Fit::running, features::Fit::slip, features::Fit::press})
-        step.values["gap." + std::string(features::name(fit))] = features::gap_of(model, in, fit).value;
 }
 
 } // namespace eval::model_library

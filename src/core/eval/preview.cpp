@@ -65,7 +65,7 @@ std::string changed_feature(const core::Model &before, const core::Model &after)
 
 std::optional<PreviewPlan> preview_plan(const core::Model &model, std::string_view step) {
     const auto all = plan_of(model);
-    const auto holds = [&](const Body &body) { return std::ranges::any_of(body.steps, [&](const Step &one) { return one.id == step; }); };
+    const auto holds = [&](const Body &body) { return std::ranges::any_of(body.steps, [&](const Step &one) { return one.id == step && !is_added(one); }); };
     const auto found = std::ranges::find_if(all.bodies, holds);
     if (found == all.bodies.end())
         return {};

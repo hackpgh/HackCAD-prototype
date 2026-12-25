@@ -58,6 +58,7 @@ struct StepReport {
      * step (R-PRM-012 C4). It passes on what it is given and is no failure; it is built again once that step is on.
      */
     std::string because = {};
+    bool added = false; ///< As is_added(): the step of its ID is on another body.
 };
 
 /** What became of a body. */

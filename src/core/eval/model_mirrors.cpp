@@ -10,6 +10,7 @@
 #include "core/eval/model_patterns.h"
 
 #include "core/attach/attachment.h"
+#include "core/eval/model_footprints.h"
 #include "core/eval/model_steps.h"
 #include "core/features/hole.h"
 #include "core/features/hole_sizes.h"
@@ -22,6 +23,7 @@
 #include <cmath>
 #include <cstddef>
 #include <numbers>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -131,7 +133,15 @@ kernel::Result<Solid> mirror(const Inputs &inputs) {
         const auto *original = model_steps::solid_of(inputs, reference(step, "original"));
         if (!original)
             return Failure{Error::lost_reference, "The body that it mirrors is not there."};
-        return copy_of(*original, *motion, step.id, "1");
+        const auto copy = copy_of(*original, *motion, step.id, "1");
+        if (!copy || !original->copies)
+            return copy;
+        auto of_part = *copy; // a library part (R-LIB-015)
+        auto copies = *original->copies;
+        for (auto &one : copies)
+            one = Copy{kernel::then(one.at, *motion), step.id, one.label};
+        of_part.copies = std::make_shared<const std::vector<Copy>>(std::move(copies));
+        return of_part;
     }
     if (!inputs.body)
         return Failure{Error::bad_input, "There is no body before it."};
@@ -147,7 +157,28 @@ kernel::Result<Solid> mirror(const Inputs &inputs) {
     return copy;
 }
 
-void read_mirror(Step &step, const core::Feature &feature, const core::Model &, const Plan &plan, std::string_view part) {
+namespace {
+
+/**
+ * A mirrored library part is a reference, bought or cut as the part is; and what it is mirrored about is read as it was before
+ * the mirror, since the copy's footprint is cut into it afterwards (R-LIB-015 C2).
+ */
+void take_library_part(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan) {
+    const auto *original = body_in(plan, reference(step, "original"));
+    if (!original || !model_footprints::origin_of(plan, *original))
+        return;
+    for (const char *name : {"as", "bought", "process"})
+        if (const auto text = reference(original->steps.front(), name); !text.empty())
+            step.references[name] = text;
+    for (const char *name : {"faceBody", "midBody"})
+        if (const auto about = reference(step, name); !about.empty() && about != original->id)
+            if (auto after = model_steps::last_before(plan, model, about, feature); !after.empty())
+                step.after.push_back(std::move(after));
+}
+
+} // namespace
+
+void read_mirror(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part) {
     const auto &params = feature.params;
     if (const auto *frozen = text_of(params, "frozen"); frozen && !frozen->empty()) {
         step.references["frozen"] = *frozen;
@@ -190,13 +221,15 @@ void read_mirror(Step &step, const core::Feature &feature, const core::Model &, 
     } else {
         refuse(step, Error::bad_input, "It has no plane to mirror about.");
     }
+    take_library_part(step, feature, model, plan);
 }
 
 void place_mirror(Plan &plan, Step step, std::string_view part) {
-    if (step.repeats.empty())
-        own_body(plan, std::move(step), part);
-    else
-        onto_body(plan, std::move(step), part);
+    if (!step.repeats.empty())
+        return onto_body(plan, std::move(step), part);
+    const auto made = step;
+    own_body(plan, std::move(step), part);
+    model_footprints::add_copies(plan, made, made.id, part);
 }
 
 kernel::Result<Solid> combine(const Inputs &inputs) {

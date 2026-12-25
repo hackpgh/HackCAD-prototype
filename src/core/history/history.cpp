@@ -86,7 +86,8 @@ std::map<std::string, eval::Step> steps_of(const Model &model) {
     std::map<std::string, eval::Step> steps;
     for (auto &body : eval::plan_of(all).bodies)
         for (auto &step : body.steps)
-            steps.emplace(step.id, std::move(step));
+            if (!eval::is_added(step))
+                steps.emplace(step.id, std::move(step));
     return steps;
 }
 

@@ -38,15 +38,18 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
-                                                "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine"};
+                                                "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine",
+                                                "counts"};
 const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
 const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
 const std::set<std::string, std::less<>> FOOT = {"at", "size"};
 const std::set<std::string, std::less<>> METADATA = {"source", "standard", "tags", "bom",   "supplier", "owner",
-                                                     "licence", "bought", "mode", "date"};
+                                                     "licence", "bought", "mode", "date", "process"};
+const std::set<std::string, std::less<>> COUNT = {"along", "every"};
 const std::set<std::string, std::less<>> SETTING_INFO = {"label", "smallest", "largest"};
 const std::set<std::string, std::less<>> CONNECTOR = {"name", "kind", "at", "direction"};
-const std::set<std::string, std::less<>> CUT = {"shape", "diameter", "diameter2", "top", "depth", "x", "y", "length", "fit"};
+const std::set<std::string, std::less<>> CUT = {"shape", "diameter", "diameter2", "top", "depth", "x", "y", "length", "fit",
+                                                "count", "stepX", "stepY"};
 
 std::string lower(std::string_view text) {
     std::string result(text);
@@ -123,6 +126,24 @@ template <std::size_t N> std::optional<std::array<double, N>> numbers(const json
 /** Three numbers, or nothing. */
 std::optional<std::array<double, 3>> point(const json::Value *value) { return numbers<3>(value); }
 
+/** Takes where a connector is: three, each a number or a formula. False when it says something else. */
+bool take_place(const json::Value *value, Connector &connector) {
+    const auto *list = value ? value->as<json::Array>() : nullptr;
+    if (!list || list->size() != 3)
+        return false;
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto *formula = (*list)[i].as<std::string>();
+        const auto *number = (*list)[i].as<double>();
+        if (formula && !formula->empty())
+            connector.formulas[i] = *formula;
+        else if (number)
+            connector.at[i] = *number;
+        else
+            return false;
+    }
+    return true;
+}
+
 /** A list member, or a refusal that names it. */
 std::variant<const json::Array *, Refusal> list_of(const json::Value &file, std::string_view name, bool required) {
     const auto *member = file.member(name);
@@ -193,14 +214,17 @@ std::optional<Refusal> read_connectors(const json::Array *list, Part &part) {
             if (auto unknown = unknown_entry(item, CONNECTOR, "a connector"))
                 return unknown;
             Connector connector{text(item, "name"), text(item, "kind"), {}, {0, 0, 1}};
-            const auto at = point(item.member("at"));
             const auto direction = point(item.member("direction"));
-            if (connector.name.empty() || (connector.kind != "axis" && connector.kind != "seat") || !at || !direction)
-                return Refusal{"A connector needs a \"name\", \"kind\" axis or seat, and \"at\" and \"direction\" as three numbers."};
-            connector.at = *at;
+            if (connector.name.empty() || (connector.kind != "axis" && connector.kind != "seat") || !take_place(item.member("at"), connector) ||
+                !direction)
+                return Refusal{"A connector needs a \"name\", \"kind\" axis or seat, \"at\" as three numbers or formulas, and "
+                               "\"direction\" as three numbers."};
             connector.direction = *direction;
             part.connectors.push_back(std::move(connector));
         }
+    // What stands on a face in the view while people place it: its place is known without working out the settings.
+    if (const auto *seat = connector_of(part); seat && seat->formulas != Connector{}.formulas)
+        return Refusal{"The place of the connector \"" + seat->name + "\", on which the part stands, is three numbers."};
     return std::nullopt;
 }
 
@@ -220,8 +244,11 @@ std::optional<Refusal> read_footprint(const json::Array *list, Part &part) {
                     .x = text(item, "x"),
                     .y = text(item, "y"),
                     .length = text(item, "length"),
-                    .fit = text(item, "fit")};
-            for (auto *formula : {&cut.top, &cut.x, &cut.y})
+                    .fit = text(item, "fit"),
+                    .count = text(item, "count"),
+                    .step_x = text(item, "stepX"),
+                    .step_y = text(item, "stepY")};
+            for (auto *formula : {&cut.top, &cut.x, &cut.y, &cut.step_x, &cut.step_y})
                 if (formula->empty())
                     *formula = "0 mm";
             if ((cut.shape != "cylinder" && cut.shape != "cone" && cut.shape != "slot") || cut.diameter.empty() || cut.depth.empty() ||
@@ -235,9 +262,31 @@ std::optional<Refusal> read_footprint(const json::Array *list, Part &part) {
     return std::nullopt;
 }
 
-void read_metadata(const json::Value *metadata, Part &part) {
+/** The settings that count what fits on a length: of settings that the part has. */
+std::optional<Refusal> read_counts(const json::Value *counts, const std::set<std::string, std::less<>> &settings, Part &part) {
+    if (!counts)
+        return std::nullopt;
+    const auto *object = counts->as<json::Object>();
+    if (!object)
+        return Refusal{"\"counts\" is not an object."};
+    for (const auto &[name, entry] : *object) {
+        if (settings.count(name) == 0)
+            return Refusal{"\"counts\" names \"" + name + "\", which is not a setting of the part."};
+        if (!entry.as<json::Object>())
+            return Refusal{"A count is not an object."};
+        if (auto unknown = unknown_entry(entry, COUNT, "a count"))
+            return unknown;
+        Count count{text(entry, "along"), text(entry, "every")};
+        if (count.along.empty() || count.every.empty())
+            return Refusal{"A count needs \"along\" and \"every\" as formulas."};
+        part.counts.emplace(name, std::move(count));
+    }
+    return std::nullopt;
+}
+
+std::optional<Refusal> read_metadata(const json::Value *metadata, Part &part) {
     if (!metadata)
-        return;
+        return std::nullopt;
     part.source = text(*metadata, "source");
     part.standard = text(*metadata, "standard");
     part.bom = text(*metadata, "bom");
@@ -249,6 +298,14 @@ void read_metadata(const json::Value *metadata, Part &part) {
     part.bought = bought && bought->as<bool>() && *bought->as<bool>();
     part.mode = text(*metadata, "mode");
     part.date = text(*metadata, "date");
+    part.process = text(*metadata, "process");
+    if (!part.process.empty() && part.process != "print" && part.process != "cut" && part.process != "bought")
+        return Refusal{"The \"process\" of a part is print, cut or bought."};
+    if (part.process == "bought")
+        part.bought = true;
+    else if (!part.process.empty() && part.bought)
+        return Refusal{"A part is bought or has the process " + part.process + ", not both."};
+    return std::nullopt;
 }
 
 /** The labels and limits of a template's settings (R-LIB-009 C1, C3): of settings it has, texts only. */
@@ -353,6 +410,8 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
             return Refusal{"\"exposed\" names \"" + name + "\", which is not a setting of the part."};
     if (auto refusal = read_setting_info(file.member("settings"), settings, part))
         return refusal;
+    if (auto refusal = read_counts(file.member("counts"), settings, part))
+        return refusal;
     if (auto refusal = read_connectors(std::get<const json::Array *>(connectors), part))
         return refusal;
     if (auto refusal = read_footprint(std::get<const json::Array *>(footprint), part))
@@ -363,7 +422,8 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
     if (metadata)
         if (auto unknown = unknown_entry(*metadata, METADATA, "the metadata"))
             return unknown;
-    read_metadata(metadata, part);
+    if (auto refusal = read_metadata(metadata, part))
+        return refusal;
     if (!part.mode.empty() && part.mode != "reference" && part.mode != "part" && part.mode != "footprint")
         return Refusal{"The \"mode\" of the metadata is reference, part or footprint."};
     if (auto refusal = read_machine(file.member("machine"), part))
@@ -494,6 +554,16 @@ Library load_library(const std::string &space_folder, const std::string &member_
             if (const auto files = read_library_files(*folder))
                 add_files(library, *files, origin);
     return library;
+}
+
+const Connector *connector_of(const Part &part, std::string_view name) {
+    const Connector *found = nullptr;
+    for (const auto &one : part.connectors)
+        if (name.empty() ? one.kind == "seat" : one.name == name)
+            return &one;
+        else if (!found && name.empty())
+            found = &one;
+    return found;
 }
 
 const Part *find_part(const Library &library, std::string_view id) {

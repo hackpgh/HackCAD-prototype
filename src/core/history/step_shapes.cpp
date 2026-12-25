@@ -143,7 +143,8 @@ json::Value read_apart(const Model &model, const json::Value &args, const std::f
         if (body.part == part_id) {
             bodies.push_back(&body);
             for (const auto &step : body.steps)
-                reports.emplace(step.id, &step);
+                if (!step.added)
+                    reports.emplace(step.id, &step);
         }
 
     for (std::size_t k = 0; k < part->features.size(); ++k) {
