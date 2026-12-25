@@ -46,6 +46,6 @@ Linked is not built yet; its button is grey.
 
 ![The Sketches panel and the three ways to reuse a sketch](img/reusing-sketches.jpg)
 
-**Status block (planned; for now the References section of the right panel lists them).** References don't take space on the toolbar. A small pill in the lower-right corner, such as `2 REF · 2 free`, counts them. Click it or press B to list them with show/hide, Copy into sketch and remove.
+**Status block.** References don't take space on the toolbar. While a sketch is open, a small pill in the lower-right corner of the view, such as `2 REF`, counts them. Click it or press B to list them, each with an eye to hide or show it, Copy into sketch and Remove. A hidden reference still counts. The list closes when you move the pointer away or choose another tool; a project opens with it as you last left it with a click or B. Counting free parts comes with assemblies.
 
 **Interface sketch.** For a join between two parts (a dovetail, a peg and socket, a lid lip), select the joint ▸ Interface sketch. Draw the shape once: one part gets it added, the other gets it cut with the Fit clearance. Change the shape and both parts follow.

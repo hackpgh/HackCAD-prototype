@@ -135,6 +135,7 @@ nav:
       - Sketches on planes and faces: implementation/architecture/sketches.md
       - The Sketches panel and copies of a sketch: implementation/architecture/sketch-copies.md
       - Another sketch in the open one: implementation/architecture/reference-overlays.md
+      - The status block: implementation/architecture/status-block.md
       - Drawing in a sketch: implementation/architecture/sketch-drawing.md
       - Changing a sketch: implementation/architecture/sketch-editing.md
       - Rules of a sketch: implementation/architecture/sketch-rules.md

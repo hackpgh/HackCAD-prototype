@@ -410,7 +410,7 @@ R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the
 R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.18.0 r2 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
-R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block
+R-VIEW-005 | requirements | active | pending r1 | REQ.VIEW | Status block
 R-VIEW-006 | requirements | active | 0.2.0 r0 | REQ.VIEW | Section view in the viewport
 R-VIEW-007 | requirements | active | 0.9.0 r1 | REQ.VIEW | Display modes
 R-VIEW-008 | requirements | active | 0.2.0 r0 | REQ.VIEW | See-through parts in front of the selection

@@ -106,7 +106,7 @@ resize, which a `WindowWatch` passes on). After every change of the steps, of th
 once all layouts are done.
 
 `StepViews` (`step_views.h`) is the mode that joins them. After 500 ms on a step it shows the preview card SCR-MODEL-02.E6 in the lower-right corner of
-the view, 12 px from its edges: the picture at 240 × 165, the step's place ("Step 2 of 7 · Sketch 1"), its value, "Split view (V)" and "Click the step to roll
+the view, 12 px from its edges, or above the [status block](status-block.md) when that is shown: the picture at 240 × 165, the step's place ("Step 2 of 7 · Sketch 1"), its value, "Split view (V)" and "Click the step to roll
 back to it". It goes 150 ms after the pointer has left both the step and the card (R-HIST-012 C1). V (View ▸ Split view) opens Split view for the hovered,
 previewed or chosen step and closes it again; Esc closes it too.
 

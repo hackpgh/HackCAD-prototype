@@ -50,7 +50,8 @@ flowchart TD
 | `src/shell/axis_widget.h` | `AxisWidget`: the ring with the balls, SCR-SHELL-06.E7 |
 | `src/shell/bodies_button.h` | `BodiesButton`: the switch that hides the bodies in an open sketch, SCR-SKETCH-01.E13 |
 | `src/shell/sketch_in_place.h` | `SketchInPlace`: [a selected sketch drawn where it lies](#a-selected-sketch), SCR-MODEL-01.E7, S5 and I4 (R-SKT-047) |
-| `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture beside its words, for "Finish sketch" |
+| `src/shell/status_block.h` | `StatusBlock`: [the pill in the lower-right corner](status-block.md) and its list, SCR-SHELL-08 |
+| `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture beside its words, for "Finish sketch"; `drawEye()`, the eye of the rows that can be hidden |
 | `src/shell/view_modes.h` | `ViewModes`: what the buttons Pan and Orbit do, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
 | `src/shell/native_window.h` | The window handle of a widget, per system |
@@ -440,6 +441,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried. O
 | `view_layer_test` | Nothing. The rules of the [layers](#layers): order, keeping a press, and either side deleted first |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
+| `viewport_status_block_test` | A graphics device, no display. [The status block](status-block.md); a second time at 200 % |
 | `viewport_label_test` | A graphics device; no display, and with a display as `shell.viewport_label_test_in_window` (`QT_QPA_PLATFORM` naming the window system). The label of a sketch drawn in place read from the picture over the origin planes, from four sides, in three themes (R-SKT-047 TC-7), and that no widget Qt paints covers it; a second time at 200 % |
 | `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), clicks and boxes on that drawing (TC-6, TC-8, TC-9), and the sketch just left kept selected (TC-10); TC-2 to TC-5 a second time at 200 % |
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |

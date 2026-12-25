@@ -200,7 +200,7 @@ SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.16.7 r14 | - | View controls
 SCR-SHELL-07 | screens | active | 0.16.7 r2 | - | Section view panel
-SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
+SCR-SHELL-08 | screens | active | pending r2 | - | Status block
 SCR-SHELL-09 | screens | active | 0.16.7 r2 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
 SCR-SKETCH-01 | screens | active | 0.16.3 r21 | - | Sketch mode

@@ -2,29 +2,29 @@
 id: SCR-SHELL-08
 title: Status block
 status: active
-version: 0.4.0
-rev: 1
+version: pending
+rev: 2
 maturity: draft
 area: SHELL
 serves: [F-VIEW-5, F-VIEW-4 (E5)]
 satisfies: [F-VIEW-5.AC1, F-VIEW-5.AC2, F-VIEW-5.AC3, F-VIEW-4.AC1]
 over: SCR-SHELL-02
 source: [SRC-16#p7, SRC-28#p20, SRC-28#p21, SRC-15#p33]
-hash: 17938095da48
-pins: [definition@0.3.0]
+hash: b67013c5da82
+pins: [definition@0.11.2]
 ---
 
 E1: Pill, such as "2 REF · 2 free" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out
-E2: "References" list | the reference overlays | name, source and linked state per row
-E3: Row actions "Show/Hide" (eye), "Copy into sketch", "Remove" | — | "Copy into sketch" is enabled only while a sketch is open
+E2: "References" list | the reference overlays | name, source and "linked" per row, or "Source lost" when its source is gone; a list too long for the room above E1 scrolls
+E3: Row actions: an eye that hides or shows it, "Copy into sketch", "Remove" | — | references are listed only while their sketch is open, so all three can always be used
 E4: "Free parts" list | parts not fully placed | a click selects the part
 E5: "See-through" line | the view | "Parts in front are see-through" while that is active
 S1: state nothing to report: all counts are zero and nothing is see-through → no block
 S2: state collapsed: → only E1
 S3: state expanded: → E2 to E5 above E1; empty lists are left out
-S4: state hidden reference: → its row is grey with a crossed eye and it still counts in E1
-I1: entry: a click on E1, or B
-I2: B, the pointer leaving the block, or a change of tool collapses it
-I3: the state the member last chose is used when a project opens
+S4: state hidden reference: → its row is grey with a closed eye and it still counts in E1
+I1: entry: a click on E1, B, or View ▸ View status; without a list there is nothing to open and the menu item is grey
+I2: B, a click on E1, a change of tool, or the pointer leaving the block for 150 ms collapses it
+I3: the state the member last chose with I1 or B is used when a project opens; a collapse by I2's pointer or tool does not change it
 I4: "Remove" acts at once and can be undone
 A1: E1 is a button announced as "View status: 2 references, 2 free parts, collapsed"

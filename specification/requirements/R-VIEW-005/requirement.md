@@ -2,8 +2,8 @@
 id: R-VIEW-005
 title: Status block
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.VIEW
 slot: reqs
 order: 5
@@ -11,8 +11,9 @@ source: [F-VIEW-5.AC1, F-VIEW-5.AC2, F-VIEW-5.AC3, F-VIEW-5.C1, F-VIEW-5.C2, F-V
 constrained_by: [A-UI-1]
 design: [SCR-SHELL-08, UXR-SHELL-007, FL-SHELL-05]
 requires: [R-VIEW-001, R-TYPE-009]
-hash: 991e67b5fec6
+hash: 041c27d35d89
 pins: [specification@0.12.6]
+refs: [A-UI-1]
 ---
 
 C1: A-UI-1 MUST show a pill in the viewport's lower-right corner with one count per kind of item reported, such as "2 REF · 2 free", leaving out counts of zero.

@@ -1799,7 +1799,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Kind:** — · **Use cases:** [UC-SHELL-05](#uc-shell-05) · **Status:** draft
 
-**Purpose.** The one home for anything unusual about the view. It sits in the lower-right corner, where other overlays (the history preview, a tool's picture) stack above it, so the toolbar and the middle of the model stay free. Later areas add their own counts, such as unmade connections on a proto board.
+**Purpose.**
+
+The one home for anything unusual about the view. It sits in the lower-right corner, where other overlays (the history preview, a tool's picture) stack above it, so the toolbar and the middle of the model stay free. Later areas add their own counts, such as unmade connections on a proto board.
+
+**As built (#63).** E1 to E3 are built. E4 and E5, and the "2 free" in E1, come with assemblies, so the mockup shows more than the app does today. The dashed line of the pill is whole while the pointer or the keys are on it.
 
 **Mockup.**
 
@@ -1884,7 +1888,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
 - state nothing to report: all counts are zero and nothing is see-through → no block
 - state collapsed: → only E1
 - state expanded: → E2 to E5 above E1; empty lists are left out
-- state hidden reference: → its row is grey with a crossed eye and it still counts in E1
+- state hidden reference: → its row is grey with a closed eye and it still counts in E1
 
 **Elements.**
 
@@ -1893,8 +1897,8 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pill, such as "2 REF · 2 free" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out |
-| "References" list | the reference overlays | name, source and linked state per row |
-| Row actions "Show/Hide" (eye), "Copy into sketch", "Remove" | — | "Copy into sketch" is enabled only while a sketch is open |
+| "References" list | the reference overlays | name, source and "linked" per row, or "Source lost" when its source is gone; a list too long for the room above E1 scrolls |
+| Row actions: an eye that hides or shows it, "Copy into sketch", "Remove" | — | references are listed only while their sketch is open, so all three can always be used |
 | "Free parts" list | parts not fully placed | a click selects the part |
 | "See-through" line | the view | "Parts in front are see-through" while that is active |
 
@@ -1902,9 +1906,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
 
 **Entry and exit.**
 
-- entry: a click on E1, or B
-- B, the pointer leaving the block, or a change of tool collapses it
-- the state the member last chose is used when a project opens
+- entry: a click on E1, B, or View ▸ View status; without a list there is nothing to open and the menu item is grey
+- B, a click on E1, a change of tool, or the pointer leaving the block for 150 ms collapses it
+- the state the member last chose with I1 or B is used when a project opens; a collapse by I2's pointer or tool does not change it
 - "Remove" acts at once and can be undone
 
 ### SCR-SHELL-09 Appearance panel { #scr-shell-09 }
