@@ -6,6 +6,7 @@
 #include "workspace_frame.h"
 
 #include <QAction>
+#include <QFileInfo>
 #include <QLabel>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -89,7 +90,7 @@ void ProjectFilesTest::savesAndShowsIt() {
     QCOMPARE(QFileInfo(app.suggested.first()).fileName(), u"cube.hackcad"_s);
     QCOMPARE(app.state(), u"Saved"_s);
     QCOMPARE(kept(), 0); // the work is in the file now
-    QCOMPARE(app.settings.recent().first().path, path(u"cube.hackcad"_s));
+    QCOMPARE(app.settings.recent().first().path, QFileInfo(path(u"cube.hackcad"_s)).canonicalFilePath());
 
     QVERIFY(runCommand(app.project, "edit_extrude", R"({"feature":"extrude-1","distance":12})"));
     QCOMPARE(app.state(), u"Unsaved changes"_s);

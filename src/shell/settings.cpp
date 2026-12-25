@@ -48,6 +48,14 @@ bool sameFile(const QString &a, const QString &b) {
                && std::filesystem::equivalent(QFileInfo(a).filesystemFilePath(), QFileInfo(b).filesystemFilePath(), error));
 }
 
+/** The path of a project as the list keeps it: the file's own, where a link or a detour leads to it, so that one file is listed
+ * once however it was reached (R-APP-015 C3). The file was just opened or saved, so asking for it does not wait on a drive. */
+QString recentPath(const QString &path) {
+    const QFileInfo file(path);
+    const auto canonical = file.canonicalFilePath();
+    return canonical.isEmpty() ? QDir::cleanPath(file.absoluteFilePath()) : canonical;
+}
+
 /** An entry of the last exports as it is kept. */
 QJsonObject exportEntry(const QString &kept) { return QJsonDocument::fromJson(kept.toUtf8()).object(); }
 
@@ -367,11 +375,33 @@ bool Settings::setReportRepository(const QString &repository) {
 }
 
 void Settings::addRecent(const QString &path, const QDateTime &when) {
-    const auto absolute = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    const auto absolute = recentPath(path);
     m_recent.removeIf([&](const Recent &recent) { return sameFile(recent.path, absolute); });
     m_recent.prepend({absolute, when});
     if (m_recent.size() > RECENT_COUNT)
         m_recent.resize(RECENT_COUNT);
+    keepRecent();
+}
+
+void Settings::removeRecent(const QString &path) {
+    if (m_recent.removeIf([&](const Recent &recent) { return recent.path == path; }) > 0)
+        keepRecent();
+}
+
+void Settings::replaceRecent(const QString &old, const QString &path) {
+    const auto moved = recentPath(path);
+    if (std::ranges::none_of(m_recent, [&](const Recent &recent) { return recent.path == old; }))
+        return addRecent(path);
+    m_recent.removeIf([&](const Recent &recent) { return recent.path != old && sameFile(recent.path, moved); });
+    std::ranges::find_if(m_recent, [&](const Recent &recent) { return recent.path == old; })->path = moved;
+    keepRecent();
+}
+
+QString Settings::thumbnailFolder() const {
+    return m_file ? QFileInfo(m_file->fileName()).dir().filePath(QStringLiteral("thumbnails")) : QString();
+}
+
+void Settings::keepRecent() {
     QStringList paths, times;
     for (const auto &recent : std::as_const(m_recent)) {
         paths << recent.path;

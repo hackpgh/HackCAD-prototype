@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "id": "bracket",
+  "name": "Bracket",
+  "part": "Bracket",
+  "settings": [
+    {
+      "name": "width",
+      "mm": "40 mm",
+      "in": "1 1/2 in"
+    },
+    {
+      "name": "length",
+      "mm": "60 mm",
+      "in": "2 1/2 in"
+    },
+    {
+      "name": "height",
+      "mm": "60 mm",
+      "in": "2 1/2 in"
+    },
+    {
+      "name": "thickness",
+      "mm": "4 mm",
+      "in": "3/16 in"
+    }
+  ],
+  "commands": [
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "width": "width",
+        "depth": "length",
+        "distance": "thickness"
+      }
+    },
+    {
+      "type": "add_sketch",
+      "args": {
+        "part": "part-1",
+        "attachment": {
+          "plane": "top"
+        },
+        "entities": [],
+        "constraints": []
+      }
+    },
+    {
+      "type": "draw_shape",
+      "args": {
+        "feature": "sketch-1",
+        "shape": "rectangle",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "values": [
+          "width",
+          "thickness"
+        ]
+      }
+    },
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "sketch": "sketch-1",
+        "regions": [
+          "line-1+line-2+line-3+line-4"
+        ],
+        "distance": "height",
+        "operation": "join",
+        "body": "extrude-1"
+      }
+    }
+  ]
+}

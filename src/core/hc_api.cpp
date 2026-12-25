@@ -15,6 +15,7 @@
 #include "core/eval/views.h"
 #include "core/queries.h"
 #include "core/schema.h"
+#include "core/starters.h"
 #include "core/title.h"
 
 #include <algorithm>
@@ -223,8 +224,15 @@ hc_status hc_new_of_type(hc_context *context, const hc_profiles *profiles, const
 }
 
 hc_status hc_new_project(hc_context *context, const hc_profiles *profiles, const hc_start *start) {
+    return hc_new_from_starter(context, profiles, start, nullptr);
+}
+
+hc_status hc_new_from_starter(hc_context *context, const hc_profiles *profiles, const hc_start *start, const char *starter) {
     if (!context || !start || !start->type || (start->tool_set_count && !start->tool_sets))
         return fail(HC_BAD_ARGUMENT, "A new project needs a context and the ID of a type.");
+    const auto *made_of = starter ? core::find_starter(starter) : nullptr;
+    if (starter && !made_of)
+        return fail(HC_NOT_FOUND, (std::string("There is no template `") + starter + "`.").c_str());
     return run([&] {
         const auto &all = types_in(profiles);
         const auto *found = core::find_type(all, start->type);
@@ -248,6 +256,29 @@ hc_status hc_new_project(hc_context *context, const hc_profiles *profiles, const
             if (std::find(added.begin(), added.end(), id) == added.end())
                 added.push_back(id);
         }
+        if (made_of) {
+            auto built = core::build_starter(*made_of, std::move(project.model));
+            if (const auto *refusal = std::get_if<core::Refusal>(&built))
+                return fail(HC_BAD_FILE, refusal->reason.c_str());
+            project.model = std::get<core::Model>(std::move(built));
+        }
+        replace(*context, std::make_unique<core::Session>(std::move(project), "", context->recovery));
+        return HC_OK;
+    });
+}
+
+hc_status hc_new_from_sample(hc_context *context, const char *path, const char *name) {
+    if (!context || !path)
+        return fail(HC_BAD_ARGUMENT, "Starting from a sample needs a context and its file.");
+    return run([&] {
+        auto opened = core::open(path);
+        if (const auto *refusal = std::get_if<core::Refusal>(&opened))
+            return fail(HC_BAD_FILE, refusal->reason.c_str());
+        if (const auto *newer = std::get_if<core::NewerFile>(&opened))
+            return fail(HC_NEWER_FILE, newer->reason.c_str());
+        auto project = std::get<core::Project>(std::move(opened));
+        project.extras = nullptr; // a new project: nothing of the sample's file is kept but its model
+        project.name = name ? name : "";
         replace(*context, std::make_unique<core::Session>(std::move(project), "", context->recovery));
         return HC_OK;
     });

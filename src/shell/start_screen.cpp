@@ -4,12 +4,15 @@
 #include "interface_scale.h"
 #include "pictures.h"
 #include "project_name.h"
+#include "sample_gallery.h"
 #include "screen_part.h"
 #include "translations.h"
 
 #include <QAccessible>
 #include <QButtonGroup>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QFileInfo>
 #include <QFrame>
 #include <QGridLayout>
@@ -17,9 +20,11 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QLocale>
+#include <QMimeData>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScrollBar>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -42,7 +47,13 @@ void empty(QLayout &layout) {
     }
 }
 
-QString later(const QString &what) { return StartScreen::tr("%1 come in a later version").arg(what); }
+/** The project file that is dragged, if it is one; empty otherwise. */
+QString projectFileIn(const QMimeData *data) {
+    if (!data || data->urls().size() != 1 || !data->urls().first().isLocalFile())
+        return {};
+    const auto path = data->urls().first().toLocalFile();
+    return path.endsWith(QLatin1String(".hackcad"), Qt::CaseInsensitive) ? path : QString();
+}
 
 /** A surface with a thin border. */
 QFrame *surface() {
@@ -80,8 +91,10 @@ QString folderName(const QString &folder, const QString &home) {
 }
 
 StartScreen::StartScreen(ProjectTypes &types, Settings &settings, QWidget *parent)
-    : SteadyScrollArea(parent), m_types(types), m_settings(settings) {
+    : SteadyScrollArea(parent), m_types(types), m_settings(settings), m_looks(settings.thumbnailFolder()) {
     setObjectName(QStringLiteral("startScreen"));
+    setAcceptDrops(true); // a project file dropped on the screen opens (I4)
+    viewport()->setAcceptDrops(true);
     setFocusPolicy(Qt::NoFocus); // its controls take the focus, and scroll into sight
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
@@ -105,6 +118,7 @@ StartScreen::StartScreen(ProjectTypes &types, Settings &settings, QWidget *paren
 
     connect(&types, &ProjectTypes::changed, this, &StartScreen::showTypes);
     connect(&settings, &Settings::recentChanged, this, &StartScreen::showRecent);
+    connect(&m_looks, &RecentLooks::changed, this, &StartScreen::showRows);
     showTypes();
     showRecent();
     whenScaled(*this, [this] { arrange(); });
@@ -252,7 +266,10 @@ QLayout *StartScreen::makeTemplates() {
     rows->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*rows, 8);
     rows->addWidget(boldLabel(tr("Samples"), 1));
-    rows->addWidget(quietLabel(tr("The space library isn't connected"))); // until there is one, with its samples
+    m_gallery = new SampleGallery(m_types, m_settings);
+    setScaledMaximumWidth(*m_gallery, 510);
+    connect(m_gallery, &SampleGallery::sampleWanted, this, &StartScreen::sampleWanted);
+    rows->addWidget(m_gallery);
     layout->addWidget(samples);
     layout->addStretch();
     return layout;
@@ -282,6 +299,36 @@ QLayout *StartScreen::makeTutorial() {
     layout->addWidget(card);
     layout->addStretch();
     return layout;
+}
+
+bool StartScreen::event(QEvent *event) {
+    switch (event->type()) { // also when they are not passed on by the viewport
+    case QEvent::DragEnter:
+        dragEnterEvent(static_cast<QDragEnterEvent *>(event));
+        return true;
+    case QEvent::Drop:
+        dropEvent(static_cast<QDropEvent *>(event));
+        return true;
+    default:
+        return SteadyScrollArea::event(event);
+    }
+}
+
+void StartScreen::dragEnterEvent(QDragEnterEvent *event) {
+    if (projectFileIn(event->mimeData()).isEmpty())
+        event->ignore();
+    else
+        event->acceptProposedAction();
+}
+
+void StartScreen::dropEvent(QDropEvent *event) {
+    const auto path = projectFileIn(event->mimeData());
+    if (path.isEmpty()) {
+        event->ignore();
+        return;
+    }
+    event->acceptProposedAction();
+    emit recentWanted(path);
 }
 
 void StartScreen::resizeEvent(QResizeEvent *event) {
@@ -411,14 +458,28 @@ void StartScreen::showTemplates() {
     for (const auto &one : shown) {
         auto *card = pictureCard(pictureOfTemplate(one.id), one.name);
         card->setObjectName(QStringLiteral("template-") + one.id);
-        card->setEnabled(false);
-        card->setToolTip(tr("%1: %2").arg(one.name, later(tr("Templates")))); // the mouse does not see what is on the card
+        card->setProperty("templateName", one.name);
+        connect(card, &QPushButton::clicked, this, [this, id = one.id] {
+            if (!m_type.isEmpty())
+                emit templateWanted(choice(), id);
+        });
         m_templateRow->addWidget(card);
     }
     m_templateRow->addStretch();
 }
 
 void StartScreen::showRecent() {
+    QStringList paths;
+    for (const auto &recent : m_settings.recent())
+        paths << recent.path;
+    m_looks.look(paths); // beside the window: a drive that is slow or gone never holds the screen up (C2)
+    showRows();
+}
+
+bool StartScreen::isReading() const { return m_looks.isReading() || m_gallery->isReading(); }
+
+/** A row for each of the last projects: blank until its file has answered, then with its picture, or grey when it is not there. */
+void StartScreen::showRows() {
     empty(*m_recentList);
     const auto now = QDateTime::currentDateTime();
     if (m_settings.recent().isEmpty()) {
@@ -430,13 +491,26 @@ void StartScreen::showRecent() {
     }
     for (int number = 1; const auto &recent : m_settings.recent()) {
         const QFileInfo file(recent.path);
-        auto *row = recentRow(QStringLiteral("part-box"), file.completeBaseName(), folderName(file.path(), QDir::homePath()),
-                              whenItWas(recent.opened, now));
-        row->setObjectName(QStringLiteral("recent-%1").arg(number++)); // the last one opened is recent-1
-        row->setToolTip(QDir::toNativeSeparators(recent.path));
-        showsWordsFrom(*row, WordsFrom::data);
-        connect(row, &QPushButton::clicked, this, [this, path = recent.path] { emit recentWanted(path); }, Qt::QueuedConnection);
-        m_recentList->addWidget(row);
+        const auto name = file.completeBaseName(), folder = folderName(file.path(), QDir::homePath());
+        const auto look = m_looks.lookOf(recent.path);
+        QWidget *shown = nullptr;
+        if (look && !look->found) {
+            QPushButton *locate = nullptr, *forget = nullptr;
+            shown = missingRow(name, folder, locate, forget);
+            connect(locate, &QPushButton::clicked, this, [this, path = recent.path] { emit locateWanted(path); }, Qt::QueuedConnection);
+            connect(forget, &QPushButton::clicked, this, [this, path = recent.path] { m_settings.removeRecent(path); }, Qt::QueuedConnection);
+        } else {
+            auto *row = recentRow(look ? QStringLiteral("part-box") : QString(), name, folder, whenItWas(recent.opened, now));
+            if (look && !look->thumbnail.isNull())
+                row->findChild<Picture *>()->setImage(look->thumbnail);
+            showsWordsFrom(*row, WordsFrom::data);
+            connect(row, &QPushButton::clicked, this, [this, path = recent.path] { emit recentWanted(path); }, Qt::QueuedConnection);
+            shown = row;
+        }
+        shown->setObjectName(QStringLiteral("recent-%1").arg(number++)); // the last one opened is recent-1
+        shown->setProperty("projectName", name);
+        shown->setToolTip(QDir::toNativeSeparators(recent.path));
+        m_recentList->addWidget(shown);
     }
     m_recentList->addStretch();
 }
@@ -468,6 +542,12 @@ void StartScreen::checkName() {
     }
     m_create->setEnabled(!m_type.isEmpty() && problem.isEmpty());
     m_create->setToolTip(m_type.isEmpty() ? tr("Choose what you're making first") : problem);
+    for (int i = 0; i < m_templateRow->count(); ++i) // a template starts a project of the type, with the name and the units (C4)
+        if (auto *card = m_templateRow->itemAt(i)->widget()) {
+            card->setEnabled(m_create->isEnabled());
+            const auto name = card->property("templateName").toString(); // the mouse does not see what is on the card
+            card->setToolTip(m_create->toolTip().isEmpty() ? name : tr("%1: %2").arg(name, m_create->toolTip()));
+        }
 }
 
 Project::Start StartScreen::choice() const {

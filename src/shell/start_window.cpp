@@ -2,11 +2,15 @@
 
 #include "ground_grid.h"
 #include "hackcad/hc_api.h"
+#include "interface_scale.h"
 #include "project_name.h"
 #include "report_details.h"
 #include "report_dialog.h"
+#include "sample_gallery.h"
+#include "sample_publish_dialog.h"
 #include "screen_part.h"
 #include "settings_dialog.h"
+#include "start_recent.h"
 #include "start_screen.h"
 #include "status_bar.h"
 #include "tester_reports.h"
@@ -17,10 +21,15 @@
 
 #include <QAction>
 #include <QCloseEvent>
+#include <QDateTime>
+#include <QIcon>
+#include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QMenuBar>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPixmap>
 #include <QScreen>
 #include <QStackedWidget>
 
@@ -52,6 +61,18 @@ StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
     connect(m_start, &StartScreen::createWanted, this, [this](const Project::Start &start) { m_files.create(start); });
     connect(m_start, &StartScreen::openWanted, &m_files, &ProjectFiles::chooseAndOpen);
     connect(m_start, &StartScreen::recentWanted, this, [this](const QString &path) { m_files.open(path); });
+    connect(m_start, &StartScreen::templateWanted, this, [this](const Project::Start &start, const QString &id) { m_files.create(start, id); });
+    connect(m_start, &StartScreen::locateWanted, this, [this](const QString &path) { m_files.locate(path); });
+    connect(m_start, &StartScreen::sampleWanted, this,
+            [this](const QString &file, const QString &starter, const QString &title, const QString &type) {
+                if (file.isEmpty())
+                    m_files.create({.type = type, .name = title, .units = {}, .toolSets = {}}, starter);
+                else
+                    m_files.openSample(file, title); // a new project without a file: the sample is never written (R-LIB-011 C5)
+            });
+    connect(&m_files, &ProjectFiles::saved, this, [this](const QString &path) { // the picture of its row in the list (R-APP-015 C1)
+        keepThumbnail(m_settings.thumbnailFolder(), QFileInfo(path).canonicalFilePath(), viewport().offScreen());
+    });
     connect(&m_files, &ProjectFiles::openingFailed, this, &StartWindow::showOpeningProblem);
 
     makeMenus();
@@ -100,6 +121,12 @@ void StartWindow::makeMenus() {
     };
     add(file, tr("&New…"), Qt::CTRL | Qt::Key_N, "fileNew", &m_files, &ProjectFiles::close); // the start screen asks what
     add(file, tr("&Open…"), Qt::CTRL | Qt::Key_O, "fileOpen", &m_files, &ProjectFiles::chooseAndOpen);
+    m_recentMenu = file->addMenu(tr("Open &recent"));
+    m_recentMenu->setObjectName(QStringLiteral("fileRecent"));
+    connect(&m_settings, &Settings::recentChanged, this, &StartWindow::showRecentMenu);
+    connect(&m_start->recentLooks(), &RecentLooks::changed, this, &StartWindow::showRecentMenu);
+    connect(file, &QMenu::aboutToShow, this, &StartWindow::showRecentMenu); // "Today" may be yesterday by now
+    showRecentMenu();
     file->addSeparator();
     m_projectActions << add(file, tr("&Save"), Qt::CTRL | Qt::Key_S, "fileSave", &m_files, &ProjectFiles::save)
                      << add(file, tr("Save &as…"), Qt::CTRL | Qt::SHIFT | Qt::Key_S, "fileSaveAs", &m_files, &ProjectFiles::saveAs)
@@ -124,7 +151,8 @@ void StartWindow::makeMenus() {
     m_projectActions << add(projectMenu, tr("Project &type…"), {}, "projectType", m_frame, &WorkspaceFrame::changeTypeAndSets)
                      << add(projectMenu, tr("Tool &sets…"), {}, "projectToolSets", m_frame, &WorkspaceFrame::changeTypeAndSets);
     projectMenu->addSeparator();
-    m_projectActions << add(projectMenu, tr("&Publish as template…"), {}, "projectPublish", m_frame, &WorkspaceFrame::publishTemplate);
+    m_projectActions << add(projectMenu, tr("&Publish as template…"), {}, "projectPublish", m_frame, &WorkspaceFrame::publishTemplate)
+                     << add(projectMenu, tr("Publish as &sample project…"), {}, "projectPublishSample", this, &StartWindow::publishSample);
     auto *guided = help->addAction(tr("&Guided mode"));
     guided->setObjectName(QStringLiteral("helpGuided"));
     guided->setMenuRole(QAction::NoRole);
@@ -157,6 +185,51 @@ void StartWindow::makeMenus() {
                 return mode->useStatus();
     });
     showModeMenus();
+}
+
+/** Lists the last projects in File ▸ Open recent as the start screen does: picture, name, folder and date (R-APP-015 C1). */
+void StartWindow::showRecentMenu() {
+    const auto recentOnes = m_settings.recent();
+    if (m_recentMenu->actions().size() != recentOnes.size()) { // otherwise the entries stay, as the menu may be open
+        m_recentMenu->clear();
+        for (qsizetype number = 1; number <= recentOnes.size(); ++number) {
+            auto *action = m_recentMenu->addAction(QString());
+            action->setObjectName(QStringLiteral("fileRecent-%1").arg(number));
+            action->setMenuRole(QAction::NoRole);
+            action->setIconVisibleInMenu(true); // macOS leaves icons out otherwise
+            connect(action, &QAction::triggered, this, [this, action] { m_files.open(action->data().toString()); });
+        }
+    }
+    const auto now = QDateTime::currentDateTime();
+    for (int number = 1; const auto &recent : recentOnes) {
+        auto *action = m_recentMenu->actions().at(number - 1);
+        const auto name = QFileInfo(recent.path).completeBaseName();
+        const auto look = m_start->recentLooks().lookOf(recent.path);
+        const auto folder = m_recentMenu->fontMetrics().elidedText(folderName(QFileInfo(recent.path).path(), QDir::homePath()),
+                                                                   Qt::ElideMiddle, scaled(240));
+        auto shown = tr("%1 — %2, %3").arg(name, folder, look && !look->found ? tr("File not found") : whenItWas(recent.opened, now));
+        shown.replace(QLatin1Char('&'), QLatin1String("&&"));
+        action->setText(number < 10 ? QStringLiteral("&%1 ").arg(number) + shown : shown);
+        ++number;
+        action->setIcon(look && !look->thumbnail.isNull() ? QIcon(QPixmap::fromImage(look->thumbnail)) : QIcon());
+        action->setData(recent.path);
+        action->setProperty("projectName", name);
+        action->setToolTip(QDir::toNativeSeparators(recent.path));
+    }
+    m_recentMenu->menuAction()->setEnabled(!recentOnes.isEmpty());
+}
+
+/** Project ▸ Publish as sample project: the dialog that puts the project in a sample gallery (DLG-LIB-02). */
+void StartWindow::publishSample() {
+    if (m_publishSample && m_publishSample->isPublishing()) { // closed while it still writes
+        m_publishSample->open();
+        return;
+    }
+    delete m_publishSample;
+    m_publishSample = new SamplePublishDialog(m_project, m_files, m_settings, m_start->gallery().spaceReached(),
+                                              [this] { return viewport().offScreen(); }, this);
+    connect(m_publishSample, &SamplePublishDialog::published, &m_start->gallery(), &SampleGallery::read);
+    m_publishSample->open();
 }
 
 void StartWindow::showSettings() { SettingsDialog(m_settings, m_types, this, m_reports).exec(); }

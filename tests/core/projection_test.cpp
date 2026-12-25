@@ -651,7 +651,12 @@ TEST(projection, a_slot_across_a_face_is_measured_from_the_edge) {
     work.good(slot("[[254,100],[-253,120]]", "[]"));
     EXPECT_EQ(edges(), 1);
     work.good(slot("[[254,100],[-253,120]]", "[10,30]"));
-    EXPECT_NEAR(*work.sketch().constraints.back().value, 30, 1e-9);
+    // The distance is not the last rule: one without a value, for a corner on the slot before, comes after it.
+    const auto last = work.sketch();
+    const auto typed = std::find_if(last.constraints.rbegin(), last.constraints.rend(), [](const auto &one) { return one.type == "distance"; });
+    ASSERT_NE(typed, last.constraints.rend());
+    ASSERT_TRUE(typed->value.has_value());
+    EXPECT_NEAR(*typed->value, 30, 1e-9);
     EXPECT_EQ(work.run(commands::make("draw_shape", R"({"feature":"sketch-1","shape":"line","across":true,"points":[[0,0],[9,9]]})")), "Only a rectangle can reach across its face");
 }
 

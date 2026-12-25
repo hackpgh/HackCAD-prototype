@@ -7,6 +7,7 @@
 #include "project.h"
 #include "project_types.h"
 #include "settings.h"
+#include "start_recent.h"
 #include "steady_scroll_area.h"
 
 #include <QList>
@@ -22,6 +23,7 @@ class QLineEdit;
 class QPushButton;
 class QRadioButton;
 class QVBoxLayout;
+class SampleGallery;
 class TypeCard;
 
 /** The start screen, SCR-SHELL-01. It asks what to make and lists the last projects; others create and open them. */
@@ -33,6 +35,12 @@ public:
 
     /** What was chosen. Its type is empty when none was. */
     Project::Start choice() const;
+    /** What is known of the files of the last projects. */
+    RecentLooks &recentLooks() { return m_looks; }
+    /** The samples (E9). */
+    SampleGallery &gallery() const { return *m_gallery; }
+    /** Whether the files of the last projects or the samples are still being read. */
+    bool isReading() const;
 
 public slots:
     /** Begins again with no type chosen and no name, as after a project was closed. */
@@ -47,9 +55,18 @@ signals:
     void openWanted();
     /** The member chose one of the last projects. */
     void recentWanted(const QString &path);
+    /** The member wants a new project from a template, with what was chosen. */
+    void templateWanted(const Project::Start &start, const QString &id);
+    /** The member wants to find the file of a project that was moved. */
+    void locateWanted(const QString &path);
+    /** The member wants a new project from a sample: a file, or the starter of a built-in one. */
+    void sampleWanted(const QString &file, const QString &starter, const QString &title, const QString &type);
 
 protected:
+    bool event(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
 
 private:
     QWidget *makeTypes();
@@ -63,7 +80,7 @@ private:
     void showToolSets();
     void showTemplates();
     void showRecent();
-    void showSamples();
+    void showRows();
     void checkName();
     void create();
 
@@ -81,6 +98,8 @@ private:
     QLabel *m_nameProblem, *m_openProblem;
     QRadioButton *m_millimetres, *m_inches;
     QPushButton *m_create;
+    SampleGallery *m_gallery;
+    RecentLooks m_looks;
 };
 
 /** When something was, as short as it can be said: "Today 14:05", "Yesterday", "12 Dec", or with the year when it was another one. */

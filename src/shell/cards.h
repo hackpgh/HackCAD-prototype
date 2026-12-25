@@ -9,6 +9,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QString>
+#include <QStringList>
 
 class QLabel;
 
@@ -66,11 +67,16 @@ private:
     bool m_framed;
 };
 
-/** A template: a picture above its name. */
-CardButton *pictureCard(const QString &picture, const QString &name);
+/** A template or a sample: a picture above its name, and small grey lines below it, named `cardLine1` and so on. */
+CardButton *pictureCard(const QString &picture, const QString &name, const QStringList &lines = {});
 
 /** A project that was open before: a picture, its name above its folder, and when that was. */
 CardButton *recentRow(const QString &picture, const QString &name, const QString &folder, const QString &opened);
+
+/** Makes the text of a label grey, and smaller if asked. */
+void makeQuiet(QLabel &label, bool smaller);
+/** Makes the text of a label bold, larger than usual by some points. */
+void makeBold(QLabel &label, int larger);
 
 /** A label in the grey of things that are less important. */
 QLabel *quietLabel(const QString &text, bool smaller = false);

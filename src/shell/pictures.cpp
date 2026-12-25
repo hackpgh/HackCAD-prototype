@@ -325,9 +325,26 @@ Picture::Picture(QString name, QSize size, QWidget *parent) : QWidget(parent), m
 
 QSize Picture::sizeHint() const { return scaled(m_size); }
 
+void Picture::setName(const QString &name) {
+    m_name = name;
+    update();
+}
+
+void Picture::setImage(const QImage &image) {
+    m_image = image;
+    update();
+}
+
 void Picture::paintEvent(QPaintEvent *) {
     QPainter painter(this);
     if (!isEnabled())
         painter.setOpacity(0.45);
-    drawPicture(painter, rect(), m_name);
+    if (m_image.isNull()) {
+        drawPicture(painter, rect(), m_name);
+        return;
+    }
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    QRect into(QPoint(), m_image.size().scaled(rect().size(), Qt::KeepAspectRatio));
+    into.moveCenter(rect().center());
+    painter.drawImage(into, m_image);
 }

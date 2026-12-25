@@ -178,8 +178,14 @@ public:
 
     /** The last ten projects, the newest first. */
     const QList<Recent> &recent() const { return m_recent; }
-    /** Puts a project first in the list. */
+    /** Puts a project first in the list, by the path its file has after links where it is there (R-APP-015 C3). */
     void addRecent(const QString &path, const QDateTime &when = QDateTime::currentDateTime());
+    /** Takes a project out of the list; its file stays (SCR-SHELL-01 S4). */
+    void removeRecent(const QString &path);
+    /** Puts the place a project was moved to where the list had its old one (R-APP-015 C2). */
+    void replaceRecent(const QString &old, const QString &path);
+    /** Where the pictures of the projects in the list are kept, beside the settings; empty when the settings are not kept. */
+    QString thumbnailFolder() const;
 
     /** Where the window was, without its frame; an empty one when it was never closed. */
     QRect windowPlace() const { return m_place; }
@@ -267,6 +273,8 @@ signals:
 
 private:
     void write(const QString &key, const QVariant &value);
+    /** Writes the list of the last projects and tells. */
+    void keepRecent();
 
     std::unique_ptr<QSettings> m_file;
     ProfileStore m_profile;

@@ -48,20 +48,27 @@ public slots:
 public:
     /** Where files that belong to a project go unless the member says otherwise: beside it, else where the last project was. */
     static QString folderOf(const Project &project, const Settings &settings);
-    /** Makes a new project. */
-    bool create(const Project::Start &start);
+    /** Makes a new project, from a template or a built-in sample when `starter` names one (R-APP-015 C4). */
+    bool create(const Project::Start &start, const QString &starter = {});
     /** Opens a file. */
     bool open(const QString &path);
+    /** Opens a sample as a new project without a file, which the list of the last projects does not get (R-LIB-011 C5). */
+    bool openSample(const QString &path, const QString &name);
+    /** Asks where a project of the list went, corrects the list and opens it (R-APP-015 C2). */
+    bool locate(const QString &missing);
     /** Says when the project has a type that this computer lacks, once the types are read. */
     void noticeType();
 
 signals:
     /** A file was not opened, and this is why. Empty when the next try begins. */
     void openingFailed(const QString &message);
+    /** The project was saved to this file. */
+    void saved(const QString &path);
 
 private:
     enum class Answer { First, Second, Cancel };
     Answer ask(const char *name, const QString &text, const QString &more, const QString &first, const QString &second = {});
+    bool saveTo(const QString &path);
 
     Project &m_project;
     Settings &m_settings;

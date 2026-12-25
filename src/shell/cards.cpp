@@ -32,6 +32,8 @@ void drawCard(QWidget &card, bool chosen, bool framed) {
     }
 }
 
+} // namespace
+
 /** Makes the text of a label grey. */
 void makeQuiet(QLabel &label, bool smaller) {
     label.setForegroundRole(QPalette::PlaceholderText);
@@ -48,8 +50,6 @@ void makeBold(QLabel &label, int larger) {
         label.setFont(font);
     });
 }
-
-} // namespace
 
 QColor separatorColour(const QPalette &palette) {
     const auto text = palette.color(QPalette::Active, QPalette::WindowText), below = palette.color(QPalette::Active, QPalette::Window);
@@ -151,7 +151,7 @@ QSize CardButton::minimumSizeHint() const { return layout() ? layout()->minimumS
 
 void CardButton::paintEvent(QPaintEvent *) { drawCard(*this, false, m_framed); }
 
-CardButton *pictureCard(const QString &picture, const QString &name) {
+CardButton *pictureCard(const QString &picture, const QString &name, const QStringList &lines) {
     auto *card = new CardButton(name, {}, true);
     setScaledFixedWidth(*card, 120);
     auto *layout = new QVBoxLayout(card);
@@ -162,6 +162,13 @@ CardButton *pictureCard(const QString &picture, const QString &name) {
     makeBold(*title, 0);
     title->showText(name);
     layout->addWidget(title);
+    for (int number = 1; const auto &words : lines) {
+        auto *line = new ShortLabel(ShortLabel::Takes); // a card is no wider for a long line
+        line->setObjectName(QStringLiteral("cardLine%1").arg(number++));
+        makeQuiet(*line, true);
+        line->showText(words);
+        layout->addWidget(line);
+    }
     whenScaled(*card, [card, layout] { card->setFixedHeight(layout->sizeHint().height()); });
     for (auto *child : card->findChildren<QWidget *>())
         child->setAttribute(Qt::WA_TransparentForMouseEvents);

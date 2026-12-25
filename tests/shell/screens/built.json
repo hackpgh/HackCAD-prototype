@@ -1134,5 +1134,34 @@
     },
     "E7": {},
     "E9": {}
+  },
+  "SCR-LIB-03": {
+    "E1": {
+      "except": {
+        "Waiting for approval": "only on a sample that waits; sample_gallery_test checks it"
+      }
+    },
+    "E2": {
+      "except": {
+        "Samples": "the heading above the gallery, which SCR-SHELL-01.E9 has"
+      }
+    },
+    "E3": {
+      "except": {
+        "Return": "only on a sample that waits; sample_gallery_test checks it",
+        "Approve": "only on a sample that waits; sample_gallery_test checks it"
+      }
+    }
+  },
+  "DLG-LIB-02": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {
+      "except": {
+        "Publishing…": "only while it writes; sample_gallery_test checks it"
+      }
+    }
   }
 }

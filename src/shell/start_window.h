@@ -17,6 +17,7 @@
 class QAction;
 class QMenu;
 class QStackedWidget;
+class SamplePublishDialog;
 class StartScreen;
 class ReportDialog;
 class StatusBar;
@@ -85,6 +86,8 @@ private:
     void showStatus();
     QList<QAction *> modeItems(const QString &menu) const;
     void showOpeningProblem(const QString &message);
+    void showRecentMenu();
+    void publishSample();
 
     Project &m_project;
     Settings &m_settings;
@@ -99,6 +102,8 @@ private:
     StatusBar *m_status;
     QMenu *m_insert = nullptr;
     QMenu *m_help = nullptr;
+    QMenu *m_recentMenu = nullptr;
+    QPointer<SamplePublishDialog> m_publishSample;
     TesterReports *m_reports = nullptr;
     ReportDialog *m_report = nullptr;
     QList<QAction *> m_toolKeys; ///< The tools of which the keys work now.

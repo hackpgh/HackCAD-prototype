@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": "sample-mounting-plate",
+  "name": "Mounting plate",
+  "type": "machining",
+  "description": "A plate with a hole in each corner, to mount a motor or a board on.",
+  "picture": "part-bracket",
+  "owner": "HackCAD",
+  "part": "Mounting plate",
+  "settings": [
+    {
+      "name": "thickness",
+      "mm": "6 mm",
+      "in": "1/4 in"
+    }
+  ],
+  "commands": [
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "width": 120,
+        "depth": 80,
+        "distance": "thickness"
+      }
+    },
+    {
+      "type": "add_sketch",
+      "args": {
+        "part": "part-1",
+        "attachment": {
+          "plane": "top"
+        },
+        "entities": [
+          {
+            "id": "circle-1",
+            "kind": "circle",
+            "center": [
+              10,
+              10
+            ],
+            "radius": 2.75
+          },
+          {
+            "id": "circle-2",
+            "kind": "circle",
+            "center": [
+              110,
+              10
+            ],
+            "radius": 2.75
+          },
+          {
+            "id": "circle-3",
+            "kind": "circle",
+            "center": [
+              10,
+              70
+            ],
+            "radius": 2.75
+          },
+          {
+            "id": "circle-4",
+            "kind": "circle",
+            "center": [
+              110,
+              70
+            ],
+            "radius": 2.75
+          }
+        ],
+        "constraints": []
+      }
+    },
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "sketch": "sketch-1",
+        "regions": [
+          "circle-1",
+          "circle-2",
+          "circle-3",
+          "circle-4"
+        ],
+        "distance": "thickness",
+        "operation": "cut",
+        "body": "extrude-1"
+      }
+    }
+  ]
+}

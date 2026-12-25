@@ -278,6 +278,46 @@ hc_status hc_new_of_type(hc_context *context, const hc_profiles *profiles, const
 hc_status hc_new_project(hc_context *context, const hc_profiles *profiles, const hc_start *start);
 
 /**
+ * hc_new_project() built from a template or a built-in sample (R-APP-015 C4, R-LIB-011 C5): its part and its steps, its sizes as
+ * settings in the project's units. The project has no file and no undo; the template stays as it is.
+ * @param starter the ID of a template, such as `box`, or of a built-in sample; HC_NOT_FOUND when there is none
+ */
+hc_status hc_new_from_starter(hc_context *context, const hc_profiles *profiles, const hc_start *start, const char *starter);
+
+/**
+ * Opens a sample project as a new project without a file, called `name` (R-LIB-011 C5): saving asks where, so the sample is never
+ * written. A file that can't be opened is refused as hc_open() refuses it.
+ */
+hc_status hc_new_from_sample(hc_context *context, const char *path, const char *name);
+
+/**
+ * What the open project has that a sample may include (DLG-LIB-02 E3, S2): `sample_offer` in the schema. The text lasts until the
+ * next call on this thread.
+ */
+hc_status hc_sample_offer(hc_context *context, const char **offer);
+
+/**
+ * Publishes the open project as a sample (R-LIB-011 C1 to C3): `sample_publishing` in the schema says where, as whom and what goes
+ * along. `state` is `shown`, or `waiting` when the space asks for approval; it lasts until the next call on this thread.
+ * @return HC_BAD_COMMAND, with the reason in hc_last_error(), for a title another member's sample has, an empty project or a folder
+ * that can't be written
+ */
+hc_status hc_publish_sample(hc_context *context, const char *publishing, const char **state);
+
+/**
+ * Reads the samples the start screen offers (R-LIB-011 C4, C6): `sample_reading` in, `samples` in the schema out. The space folder is
+ * read on another thread for at most `patienceMs`; then it is `offline`. Belongs to no context; the text lasts until the next call
+ * on this thread.
+ */
+hc_status hc_read_samples(const char *reading, const char **samples);
+
+/**
+ * Approves a sample that waits in the space, or returns it with a reason (R-LIB-011 C3): `sample_change` in the schema.
+ * @return HC_BAD_COMMAND for a member who is not the admin, a return without a reason, or a sample that does not wait
+ */
+hc_status hc_change_samples(const char *change);
+
+/**
  * Gives the name of the project, its tool sets, and its parts with their features, as JSON: `outline` in the schema.
  * @param outline receives the text, or null when the call fails. It belongs to the context until the next call
  */

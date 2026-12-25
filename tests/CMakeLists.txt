@@ -37,7 +37,8 @@ add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp cor
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
 add_executable(library_tests core/library/api_test.cpp core/library/insert_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/package_test.cpp
-    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes.h core/library/search_test.cpp core/library/shapes_test.cpp core/library/space_test.cpp)
+    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/space_test.cpp
+    core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")
 target_include_directories(library_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/shell")
@@ -174,6 +175,12 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(library_rail_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_rail_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(library_rail_test)
+    add_executable(recent_projects_test shell/recent_projects_test.cpp)
+    target_link_libraries(recent_projects_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(recent_projects_test)
+    add_executable(sample_gallery_test shell/sample_gallery_test.cpp)
+    target_link_libraries(sample_gallery_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(sample_gallery_test)
     add_executable(library_parts_test shell/library_parts_test.cpp)
     target_compile_definitions(library_parts_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_parts_test PRIVATE hackcad_shell hackcad_warnings)

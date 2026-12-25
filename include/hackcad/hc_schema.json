@@ -6615,6 +6615,59 @@
       "additionalProperties": false,
       "properties": { "version": { "type": "string" }, "where": { "enum": ["", "request", "shelf", "mine"] }, "file": { "type": "string" }, "project": { "type": "string" } }
     },
+    "sample_publishing": {
+      "description": "What hc_publish_sample() takes (R-LIB-011 C1 to C3): the folder, `space` for the space's gallery or else the member's own, the owner `who`, the `date` (YYYY-MM-DD), the title, description and project type, a PNG `picture` file (none when empty), and whether the print plates and the pin map go along.",
+      "type": "object",
+      "required": ["folder", "space", "who", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "folder": { "type": "string" }, "space": { "type": "boolean" }, "who": { "type": "string" }, "date": { "type": "string" },
+        "title": { "type": "string", "minLength": 1 }, "description": { "type": "string" }, "type": { "type": "string" },
+        "picture": { "type": "string" }, "plates": { "type": "boolean" }, "pinMap": { "type": "boolean" }
+      }
+    },
+    "sample_offer": {
+      "description": "What hc_sample_offer() gives: whether the project has print plates, a pin map (its netlist and layouts) and a motion study, which a project can't have yet, and the files its linked parts came from, whose shapes a sample always copies.",
+      "type": "object",
+      "required": ["plates", "pinMap", "motionStudy", "linked"],
+      "additionalProperties": false,
+      "properties": { "plates": { "type": "boolean" }, "pinMap": { "type": "boolean" }, "motionStudy": { "type": "boolean" }, "linked": { "type": "array", "items": { "type": "string" } } }
+    },
+    "sample_reading": {
+      "description": "What hc_read_samples() takes: the space folder and the member's (empty for none), the member's name `who`, and how long to wait for the space.",
+      "type": "object",
+      "required": ["space", "member", "who"],
+      "additionalProperties": false,
+      "properties": { "space": { "type": "string" }, "member": { "type": "string" }, "who": { "type": "string" }, "patienceMs": { "type": "number", "minimum": 0, "maximum": 60000 } }
+    },
+    "samples": {
+      "description": "What hc_read_samples() gives (R-LIB-011 C4, C6): the samples, built-in ones first, then the space's and the member's, requests last; the state of the space (`none`, `reached`, `offline`); whether the member is its admin; and the samples that could not be read.",
+      "type": "object",
+      "required": ["samples", "state", "admin", "faults"],
+      "additionalProperties": false,
+      "properties": {
+        "samples": { "type": "array", "items": {
+          "type": "object",
+          "required": ["id", "title", "description", "owner", "type", "date", "includes", "origin", "state", "reason", "file", "picture"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string" }, "title": { "type": "string" }, "description": { "type": "string" }, "owner": { "type": "string" },
+            "type": { "type": "string" }, "date": { "type": "string" },
+            "includes": { "type": "array", "items": { "enum": ["linked", "plates", "pinMap"] } },
+            "origin": { "enum": ["builtin", "space", "mine"] }, "state": { "enum": ["shown", "waiting", "returned"] }, "reason": { "type": "string" },
+            "file": { "description": "The project file; empty for a built-in sample, which hc_new_from_starter() makes.", "type": "string" },
+            "picture": { "description": "A PNG file; of a built-in sample the name of a drawn picture.", "type": "string" }
+          } } },
+        "state": { "enum": ["none", "reached", "offline"] }, "admin": { "type": "boolean" }, "faults": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sample_change": {
+      "description": "What hc_change_samples() takes: `approve` or `return` (with a `reason`) the sample `id` that waits in the space.",
+      "type": "object",
+      "required": ["do", "space", "id"],
+      "additionalProperties": false,
+      "properties": { "do": { "enum": ["approve", "return"] }, "space": { "type": "string" }, "id": { "type": "string" }, "reason": { "type": "string" } }
+    },
     "library_details": {
       "description": "What hc_library_details() gives: the settings of a part in one size that people may change and those that are locked, with their values, and the part's file.",
       "type": "object",

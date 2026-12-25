@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "sample-night-light",
+  "name": "Night light case",
+  "type": "electronics",
+  "description": "A case for a small LED board with a lid that sits on top.",
+  "picture": "part-enclosure",
+  "owner": "HackCAD",
+  "part": "Night light case",
+  "settings": [
+    {
+      "name": "width",
+      "mm": "60 mm",
+      "in": "2 3/8 in"
+    },
+    {
+      "name": "depth",
+      "mm": "40 mm",
+      "in": "1 5/8 in"
+    },
+    {
+      "name": "height",
+      "mm": "25 mm",
+      "in": "1 in"
+    },
+    {
+      "name": "wall",
+      "mm": "2 mm",
+      "in": "1/16 in"
+    }
+  ],
+  "commands": [
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "width": "width",
+        "depth": "depth",
+        "distance": "height"
+      }
+    },
+    {
+      "type": "add_shell",
+      "args": {
+        "part": "part-1",
+        "body": "extrude-1",
+        "faces": [
+          {
+            "feature": "extrude-1",
+            "path": "extrude-1/region(line-1,line-2,line-3,line-4)/end"
+          }
+        ],
+        "wall": "wall"
+      }
+    },
+    {
+      "type": "add_sketch",
+      "args": {
+        "part": "part-1",
+        "attachment": {
+          "plane": "top"
+        },
+        "entities": [],
+        "constraints": []
+      }
+    },
+    {
+      "type": "draw_shape",
+      "args": {
+        "feature": "sketch-1",
+        "shape": "rectangle",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "values": [
+          "width",
+          "depth"
+        ]
+      }
+    },
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "sketch": "sketch-1",
+        "regions": [
+          "line-1+line-2+line-3+line-4"
+        ],
+        "distance": "wall",
+        "offset": "height + 10 mm"
+      }
+    }
+  ]
+}

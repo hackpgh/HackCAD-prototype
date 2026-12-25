@@ -85,7 +85,7 @@ bool Project::create(const QString &type, const hc_profiles *profiles, const QSt
     return create(Start{.type = type, .name = {}, .units = units, .toolSets = {}}, profiles);
 }
 
-bool Project::create(const Start &start, const hc_profiles *profiles) {
+bool Project::create(const Start &start, const hc_profiles *profiles, const QString &starter) {
     const auto type = start.type.toUtf8(), name = start.name.toUtf8(), units = start.units.toUtf8();
     QList<QByteArray> sets;
     for (const auto &set : start.toolSets)
@@ -94,7 +94,33 @@ bool Project::create(const Start &start, const hc_profiles *profiles) {
     for (const auto &set : std::as_const(sets))
         setIds.push_back(set.constData());
     const hc_start wanted{type.constData(), units.isEmpty() ? nullptr : units.constData(), name.constData(), setIds.data(), setIds.size()};
-    return finishOpening(hc_new_project(m_context, profiles, &wanted));
+    const auto starterId = starter.toUtf8();
+    return finishOpening(hc_new_from_starter(m_context, profiles, &wanted, starter.isEmpty() ? nullptr : starterId.constData()));
+}
+
+bool Project::openSample(const QString &path, const QString &name) {
+    return finishOpening(hc_new_from_sample(m_context, path.toUtf8().constData(), name.toUtf8().constData()));
+}
+
+std::optional<QByteArray> Project::sampleOffer() const {
+    const char *offer = nullptr;
+    if (hc_sample_offer(m_context, &offer) != HC_OK || !offer)
+        return std::nullopt;
+    return QByteArray(offer);
+}
+
+std::optional<QString> Project::publishSample(const QString &file, const QByteArray &publishing, QString *reason) {
+    const std::unique_ptr<hc_context, decltype(&hc_destroy)> saved(hc_create(), &hc_destroy);
+    const auto path = file.toUtf8();
+    auto status = hc_open(saved.get(), path.constData());
+    if (status == HC_NEWER_FILE) // the member agreed to that when the project was opened
+        status = hc_open_newer(saved.get(), path.constData());
+    const char *state = nullptr;
+    if (status == HC_OK && hc_publish_sample(saved.get(), publishing.constData(), &state) == HC_OK && state)
+        return QString::fromUtf8(state);
+    if (reason)
+        *reason = QString::fromUtf8(hc_last_error());
+    return std::nullopt;
 }
 
 bool Project::open(const QString &path) {

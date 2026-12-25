@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "box",
+  "name": "Box",
+  "part": "Box",
+  "settings": [
+    {
+      "name": "width",
+      "mm": "120 mm",
+      "in": "5 in"
+    },
+    {
+      "name": "depth",
+      "mm": "80 mm",
+      "in": "3 in"
+    },
+    {
+      "name": "height",
+      "mm": "60 mm",
+      "in": "2 1/2 in"
+    },
+    {
+      "name": "wall",
+      "mm": "3 mm",
+      "in": "1/8 in"
+    }
+  ],
+  "commands": [
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "width": "width",
+        "depth": "depth",
+        "distance": "height"
+      }
+    },
+    {
+      "type": "add_shell",
+      "args": {
+        "part": "part-1",
+        "body": "extrude-1",
+        "faces": [
+          {
+            "feature": "extrude-1",
+            "path": "extrude-1/region(line-1,line-2,line-3,line-4)/end"
+          }
+        ],
+        "wall": "wall"
+      }
+    }
+  ]
+}

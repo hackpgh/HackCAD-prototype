@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "sample-pen-cup",
+  "name": "Pen cup",
+  "type": "print3d",
+  "description": "A square cup for pens and pencils, open at the top, with walls thin enough to print quickly.",
+  "picture": "part-bin",
+  "owner": "HackCAD",
+  "part": "Pen cup",
+  "settings": [
+    {
+      "name": "side",
+      "mm": "70 mm",
+      "in": "2 3/4 in"
+    },
+    {
+      "name": "height",
+      "mm": "100 mm",
+      "in": "4 in"
+    },
+    {
+      "name": "wall",
+      "mm": "2 mm",
+      "in": "1/16 in"
+    }
+  ],
+  "commands": [
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "width": "side",
+        "depth": "side",
+        "distance": "height"
+      }
+    },
+    {
+      "type": "add_shell",
+      "args": {
+        "part": "part-1",
+        "body": "extrude-1",
+        "faces": [
+          {
+            "feature": "extrude-1",
+            "path": "extrude-1/region(line-1,line-2,line-3,line-4)/end"
+          }
+        ],
+        "wall": "wall"
+      }
+    }
+  ]
+}

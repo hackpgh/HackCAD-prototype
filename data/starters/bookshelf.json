@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": "bookshelf",
+  "name": "Bookshelf",
+  "part": "Bookshelf",
+  "settings": [
+    {
+      "name": "width",
+      "mm": "800 mm",
+      "in": "32 in"
+    },
+    {
+      "name": "depth",
+      "mm": "250 mm",
+      "in": "10 in"
+    },
+    {
+      "name": "height",
+      "mm": "900 mm",
+      "in": "36 in"
+    },
+    {
+      "name": "board",
+      "mm": "18 mm",
+      "in": "3/4 in"
+    }
+  ],
+  "commands": [
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "width": "width",
+        "depth": "depth",
+        "distance": "height"
+      }
+    },
+    {
+      "type": "add_shell",
+      "args": {
+        "part": "part-1",
+        "body": "extrude-1",
+        "faces": [
+          {
+            "feature": "extrude-1",
+            "path": "extrude-1/line-1/side"
+          }
+        ],
+        "wall": "board"
+      }
+    },
+    {
+      "type": "add_sketch",
+      "args": {
+        "part": "part-1",
+        "attachment": {
+          "plane": "top"
+        },
+        "entities": [],
+        "constraints": []
+      }
+    },
+    {
+      "type": "draw_shape",
+      "args": {
+        "feature": "sketch-1",
+        "shape": "rectangle",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "values": [
+          "width",
+          "depth"
+        ]
+      }
+    },
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "sketch": "sketch-1",
+        "regions": [
+          "line-1+line-2+line-3+line-4"
+        ],
+        "distance": "board",
+        "offset": "height / 2",
+        "operation": "join",
+        "body": "extrude-1"
+      }
+    }
+  ]
+}

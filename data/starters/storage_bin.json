@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "storage_bin",
+  "name": "Storage bin",
+  "part": "Bin",
+  "settings": [
+    {
+      "name": "width",
+      "mm": "84 mm",
+      "in": "3 1/4 in"
+    },
+    {
+      "name": "depth",
+      "mm": "42 mm",
+      "in": "1 5/8 in"
+    },
+    {
+      "name": "height",
+      "mm": "40 mm",
+      "in": "1 1/2 in"
+    },
+    {
+      "name": "wall",
+      "mm": "1.6 mm",
+      "in": "1/16 in"
+    }
+  ],
+  "commands": [
+    {
+      "type": "add_extrude",
+      "args": {
+        "part": "part-1",
+        "width": "width",
+        "depth": "depth",
+        "distance": "height"
+      }
+    },
+    {
+      "type": "add_shell",
+      "args": {
+        "part": "part-1",
+        "body": "extrude-1",
+        "faces": [
+          {
+            "feature": "extrude-1",
+            "path": "extrude-1/region(line-1,line-2,line-3,line-4)/end"
+          }
+        ],
+        "wall": "wall"
+      }
+    }
+  ]
+}

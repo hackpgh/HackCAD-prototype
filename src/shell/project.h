@@ -139,8 +139,21 @@ public:
      * @param units as in Units::id; empty for those of the type
      */
     bool create(const QString &type, const hc_profiles *profiles = nullptr, const QString &units = {});
-    /** Puts a new, empty project in the place of this one; false when there is no such type or tool set. */
-    bool create(const Start &start, const hc_profiles *profiles = nullptr);
+    /**
+     * Puts a new project in the place of this one; false when there is no such type, tool set or template.
+     * @param starter a template, such as `box`, or a built-in sample to build it from (R-APP-015 C4); empty for an empty project
+     */
+    bool create(const Start &start, const hc_profiles *profiles = nullptr, const QString &starter = {});
+    /** Opens a sample as a new project called `name`, without a file, so that saving asks where (R-LIB-011 C5). */
+    bool openSample(const QString &path, const QString &name);
+    /** What of the project a sample may include: `sample_offer` in hc_schema.json; nothing when the core refused. */
+    std::optional<QByteArray> sampleOffer() const;
+    /**
+     * Publishes a saved project as a sample, `sample_publishing` in hc_schema.json (R-LIB-011 C1 to C3). It reads the file by
+     * itself and touches no open project, so that it can run beside the window: a space folder may be slow.
+     * @return `shown` or `waiting`; nothing when it was refused, and then `reason` says why
+     */
+    static std::optional<QString> publishSample(const QString &file, const QByteArray &publishing, QString *reason = nullptr);
     /** Opens a project file in the place of this project; false when that fails. Then this project stays as it was. */
     bool open(const QString &path);
     /** The same for a file that a newer HackCAD made, which open() refuses. Ask the user before. */

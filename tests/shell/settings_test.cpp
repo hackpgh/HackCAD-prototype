@@ -7,6 +7,7 @@
 #include <QAction>
 #include <QCheckBox>
 #include <QDir>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -128,12 +129,12 @@ void SettingsTest::oneProjectIsThereOnce() {
     settings.addRecent(QDir::toNativeSeparators(path));
     settings.addRecent(folder.filePath(u"Boxes/../Boxes//Küche.hackcad"_s));
     QCOMPARE(settings.recent().size(), 1);
-    QCOMPARE(settings.recent().front().path, path);
+    QCOMPARE(settings.recent().front().path, QFileInfo(path).canonicalFilePath()); // the file's own path
     settings.addRecent(folder.filePath(u"Lid.hackcad"_s));
     const bool caseMatters = !QFileInfo::exists(other);
     settings.addRecent(other);
     QCOMPARE(settings.recent().size(), caseMatters ? 3 : 2);
-    QCOMPARE(settings.recent().front().path, other);
+    QCOMPARE(settings.recent().front().path, QFileInfo(other).canonicalFilePath());
 }
 
 void SettingsTest::theWindowFollowsTheNavigation() {

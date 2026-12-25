@@ -82,10 +82,8 @@ bool ProjectFiles::save() {
         return false;
     if (m_project.path().isEmpty() || m_project.isReadOnly())
         return saveAs();
-    if (m_project.save(m_project.path())) {
-        m_settings.addRecent(m_project.path());
+    if (saveTo(m_project.path()))
         return true;
-    }
     const auto problem = tr("Can't save: %1").arg(m_project.problem());
     return ask("saveProblem", problem, tr("Your changes are still here"), tr("Save as…")) == Answer::First && saveAs();
 }
@@ -110,10 +108,8 @@ bool ProjectFiles::saveAs() {
                 continue;
             }
         }
-        if (m_project.save(path)) {
-            m_settings.addRecent(path);
+        if (saveTo(path))
             return true;
-        }
         if (ask("saveProblem", tr("Can't save: %1").arg(m_project.problem()), tr("Your changes are still here"), tr("Save as…")) !=
             Answer::First)
             return false;
@@ -121,13 +117,44 @@ bool ProjectFiles::saveAs() {
     }
 }
 
-bool ProjectFiles::create(const Project::Start &start) {
+/** Saves to a file and puts it first in the list of the last projects. */
+bool ProjectFiles::saveTo(const QString &path) {
+    if (!m_project.save(path))
+        return false;
+    emit saved(path); // first, so that the row in the list has the picture that is kept now
+    m_settings.addRecent(path);
+    return true;
+}
+
+bool ProjectFiles::create(const Project::Start &start, const QString &starter) {
     if (!mayClose())
         return false;
-    if (m_project.create(start, m_types.profiles()))
+    if (m_project.create(start, m_types.profiles(), starter))
         return true;
     emit openingFailed(m_project.problem());
     return false;
+}
+
+bool ProjectFiles::openSample(const QString &path, const QString &name) {
+    emit openingFailed({});
+    if (!mayClose())
+        return false;
+    if (m_project.openSample(path, name))
+        return true;
+    emit openingFailed(m_project.problem());
+    return false;
+}
+
+bool ProjectFiles::locate(const QString &missing) {
+    QString path;
+    {
+        const QScopedValueRollback asking(m_asking, true);
+        path = askWhatToOpen(folderOf(m_project, m_settings));
+    }
+    if (path.isEmpty())
+        return false;
+    m_settings.replaceRecent(missing, path);
+    return open(path);
 }
 
 bool ProjectFiles::chooseAndOpen() {

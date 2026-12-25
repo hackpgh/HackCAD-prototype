@@ -96,6 +96,17 @@
     },
     "not_in_mockup": []
   },
+  "DLG-LIB-02": {
+    "title": "Publish as sample project",
+    "clauses": {
+      "E1": "Title and description | fields | filled from the project.",
+      "E2": "Gallery | the space's gallery or My samples | the space's only when its folder was reached; a space sample waits for approval as R-LIB-008 has it.",
+      "E3": "Include | Motion study, Print plates, Pin map | only what the project has; ticked by default.",
+      "E4": "Picture | from the current view, or moving if the motion study is included | —",
+      "E5": "Publish | button | \"Publishing…\" while the sample is written; the dialog can be closed meanwhile, and a refusal says why."
+    },
+    "not_in_mockup": []
+  },
   "DLG-LIB-04": {
     "title": "Review a request or a suggestion",
     "clauses": {
@@ -316,6 +327,15 @@
       "E7": "Holes in | list of hosts | Footprint only; the touched body is ticked.",
       "E8": "Mode chip | on the part's row in the tree, after its name | \"NEMA 17 stepper · Footprint\"; Insert as in the row's menu changes it.",
       "E9": "Travel envelope | switch on machine references | shows the space in which the machine moves."
+    },
+    "not_in_mockup": []
+  },
+  "SCR-LIB-03": {
+    "title": "Sample gallery on the start screen",
+    "clauses": {
+      "E1": "Sample cards | samples of HackCAD, of the space and the member's own | picture (moving for a project with a motion study), title, owner, project type; for the space's admin, samples that wait for approval show \"Waiting for approval\".",
+      "E2": "Type filter | All, Woodworking, 3D print, Electronics, Machining | All by default; a row of buttons under the \"Samples\" heading.",
+      "E3": "Sample details | after a click on a card, under the cards | picture, title, description, owner, what is included, and \"Start from this\"; for the space's admin on a sample that waits, a reason, \"Return\" and \"Approve\"."
     },
     "not_in_mockup": []
   },
@@ -583,7 +603,7 @@
       "E6": "\"Recent\" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a folder too long for its row loses its middle (\"…\"), and hovering the row shows the whole path; one file is listed once, however its path is written; a click opens the project",
       "E7": "\"Open…\" button | — | opens the system file dialog for `.hackcad` files",
       "E8": "\"Templates\" row: \"Box\", \"Enclosure\", \"Bracket\" and the selected type's own, such as \"Bookshelf\" | the selected type profile | a click creates a project from the template with the name and units shown above",
-      "E9": "\"Samples\" gallery | the space library | a card per published sample project; its content belongs to the library design",
+      "E9": "\"Samples\" gallery | the samples of HackCAD, of the space library and the member's own | a card per published sample project; its content belongs to the library design (SCR-LIB-03)",
       "E10": "\"10-minute tutorial\" card | the selected type's tutorial | names the project it builds, such as \"Phone stand\"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line"
     },
     "not_in_mockup": []
