@@ -51,10 +51,23 @@ public:
         QString mode;        ///< `reference`, `part` or `footprint`.
         bool isFree = false; ///< Joined to nothing.
         QString newer;       ///< A newer version that the library has, which it may be updated to (R-LIB-007 C6); empty otherwise.
+        bool isBought = false;  ///< A bought part is not exported, whatever its mode.
+        bool isMachine = false; ///< A machine is a Reference only (R-LIB-012 C1).
         bool operator==(const Inserted &) const = default;
     };
-    /** Marks these steps, by ID, as inserted library parts: their mode beside the name, and Insert as in their menus. */
+    /** Marks these steps, by ID, as inserted library parts: a chip with their mode (UXR-LIB-002 C1), and Insert as in their menus. */
     void showInserted(const QHash<QString, Inserted> &inserted);
+
+    /** What the tree says of the travel box of a machine (SCR-LIB-02 E9). */
+    struct Travel {
+        bool isShown = true;
+        QStringList inside; ///< The names of the bodies that reach into it (R-LIB-012 C4).
+        bool operator==(const Travel &) const = default;
+    };
+    /** Marks these steps, by ID, as machines with a travel box, which their menus show and hide. */
+    void showTravel(const QHash<QString, Travel> &travel);
+    /** The menu of the mode chip of an inserted library part (R-LIB-013 C4); the caller owns it. */
+    QMenu *modeMenu(const QString &id);
 
     /** Puts a name field over the row of a part, step or sketch, in the list that is shown (R-APP-028 C1). */
     void rename(const QString &id);
@@ -76,6 +89,8 @@ signals:
     void moveWanted(const QString &step);
     /** Insert as in the menu of an inserted library part: `reference`, `part` or `footprint` (R-LIB-004 C3). */
     void modeWanted(const QString &step, const QString &mode);
+    /** Travel envelope in the menu of a machine: its travel box is to be shown or hidden. */
+    void travelWanted(const QString &step, bool shown);
     /** "Update to version …" in the menu of an inserted library part of which the library has a newer version (R-LIB-007 C6). */
     void updateWanted(const QString &step);
     /** Hide or Show in the menu of a reference. */
@@ -100,6 +115,9 @@ private:
     void markRows();
     void markReference(QTreeWidgetItem &row, const QIcon &lock);
     void markInserted(QTreeWidgetItem &row);
+    void showChip(QTreeWidgetItem &row, const Inserted &inserted);
+    void addModes(QMenu &menu, const QString &id, const Inserted &inserted);
+    void addTravel(QMenu &menu, const QString &id);
     void addModeMenu(QMenu &menu, const QString &id);
     void showSelection();
     void openRow(const QTreeWidgetItem *row);
@@ -120,6 +138,7 @@ private:
     StepMarks m_marks;
     QHash<QString, Reference> m_references;
     QHash<QString, Inserted> m_inserted;
+    QHash<QString, Travel> m_travel;
     QHash<QString, QTreeWidgetItem *> m_rows;  ///< By the ID of the feature.
     QHash<QString, QTreeWidgetItem *> m_cards; ///< Of the Sketches tab, by the ID of the sketch.
     bool m_showing = false;

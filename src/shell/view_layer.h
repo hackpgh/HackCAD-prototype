@@ -42,6 +42,7 @@ public:
         Ground,          ///< The grid on the ground plane, under everything else (GroundGrid).
         BottomView,      ///< What is said and hinted at while the model is seen from below (BottomView).
         BedCheck,        ///< The red outline of the bodies that do not fit on the printer's bed (BedLine).
+        TravelEnvelope,  ///< Where the machines of the library move (TravelEnvelope).
         SketchInPlace,   ///< The selected sketches where they lie, while none is open (SketchInPlace).
         SketchPlacement, ///< The question what a sketch lies on, lit under the shapes (SketchPlacement).
         FinalResult,     ///< The outline of the part as it was when the open sketch was opened, under the sketch (FinalResult).
@@ -51,6 +52,7 @@ public:
         SketchTools,     ///< Drawing shapes.
         SketchEdits,     ///< Changing shapes: T works on top of every other tool.
         ModelTool,       ///< A tool of the Model tab: what it picks over the model and what it draws there (ExtrudeMode).
+        LibraryPlacing,  ///< A library part that is dragged into the model, and what it cuts away (LibraryPlacing).
         Variants,        ///< The names under the variants shown side by side (VariantsShow).
         OpenEdges,       ///< Where a body that cannot be exported is open (ExportMode).
         Repair,          ///< What a step that needs somebody has lost, and picking another one (RepairMode).

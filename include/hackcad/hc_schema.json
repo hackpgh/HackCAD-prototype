@@ -6037,6 +6037,7 @@
               "in": { "description": "Its part in the project.", "$ref": "#/$defs/id" },
               "part": { "description": "The ID of the library part.", "type": "string" },
               "version": { "description": "The version of the copy the project keeps (R-LIB-007 C6).", "type": "string" },
+              "machine": { "description": "True for a machine, which is only ever a reference (R-LIB-012 C1); missing for any other part.", "type": "boolean" },
               "size": { "type": "string" },
               "as": { "$ref": "#/$defs/library_mode" },
               "bought": { "type": "boolean" },
@@ -6125,6 +6126,30 @@
         "file": { "description": "The template's file, version 1 until it is published; empty with a problem.", "type": "string" },
         "fault": { "description": "For a template without sizes: why it does not build; empty when it builds.", "type": "string" },
         "sizes": { "type": "array", "items": { "type": "object", "required": ["name", "fault"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "fault": { "type": "string" } } } }
+      }
+    },
+    "query:machine_travel": { "description": "The arguments of the view `machine_travel` of hc_query(): none.", "type": "object", "additionalProperties": false },
+    "view:machine_travel": {
+      "description": "Each machine in the project (R-LIB-012 C2, C4): the 8 corners of its travel box where it stands now, x first, then y, then z, from the low to the high side of the machine; the 4 corners of each foot; and the bodies that reach more than 0.01 mm into the box. Read apart, as it builds.",
+      "type": "object",
+      "required": ["machines"],
+      "additionalProperties": false,
+      "properties": {
+        "machines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "corners", "feet", "inside"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "corners": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+              "feet": { "type": "array", "items": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } } },
+              "inside": { "type": "array", "items": { "type": "object", "required": ["body", "name"], "additionalProperties": false, "properties": { "body": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } } } }
+            }
+          }
+        }
       }
     },
     "query:part_matches": {
@@ -6652,7 +6677,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "version", "shelf", "origin", "file", "source", "sourceStated", "standard", "tags", "sizes", "shownSize", "bought", "mode", "owner"],
+            "required": ["id", "name", "version", "shelf", "origin", "file", "source", "sourceStated", "standard", "tags", "sizes", "shownSize", "bought", "mode", "machine", "owner"],
             "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "minLength": 1 },
@@ -6669,6 +6694,7 @@
               "shownSize": { "description": "The size that its picture shows and its details open with; empty when it has no sizes.", "type": "string" },
               "bought": { "description": "Whether one buys it: its details remind people to check the maker's datasheet (UXR-LIB-001 C2).", "type": "boolean" },
               "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint"] },
+              "machine": { "description": "Whether it is a machine, which is only ever a reference (R-LIB-012 C1).", "type": "boolean" },
               "owner": { "description": "Who published it (R-LIB-009 C5, R-LIB-010 C1); empty when its file names nobody.", "type": "string" }
             }
           }

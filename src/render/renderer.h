@@ -87,6 +87,7 @@ struct Layer {
     Colour fill, line;                ///< A fill that is fully transparent is left out.
     double width = 1;                 ///< Of the lines, in units of the desktop.
     bool over = false;                ///< The lines can be seen through the model.
+    bool through = false;             ///< So can the fill, as of what is to be cut out of a body.
 };
 
 /** How many layers a view can have; more are left out. */

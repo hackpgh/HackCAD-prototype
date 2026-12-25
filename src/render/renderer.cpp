@@ -321,6 +321,7 @@ void Renderer::Inside::make_pipelines() {
     const std::array two_fours{attribute(wgpu::VertexFormat::Float32x4, 0, 0), attribute(wgpu::VertexFormat::Float32x4, 16, 1)};
     surfaces = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), true, 1);
     glass = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), false, 1);
+    through = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), false, 0, wgpu::CompareFunction::Always);
     target.blend = nullptr;
     target.writeMask = wgpu::ColorWriteMask::None;
     depths = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), true, 1);

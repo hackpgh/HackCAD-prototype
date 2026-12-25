@@ -127,7 +127,7 @@ void LibraryInsertTest::theTreeShowsAndChangesTheMode() {
     QVERIFY(rebuilt(window.project));
     auto *row = window.row(u"library_part-1"_s);
     QVERIFY(row);
-    QCOMPARE(row->text(0), u"Disc magnet · Part · free"_s);
+    QCOMPARE(row->text(0), u"Disc magnet · free"_s); // the mode is in its chip (library_placing_test)
     {
         const std::unique_ptr<QMenu> menu(window.window.findChild<ModelTree *>()->rowMenu(u"library_part-1"_s));
         auto *reference = menu->findChild<QAction *>(u"insertAs-reference"_s);
@@ -138,7 +138,7 @@ void LibraryInsertTest::theTreeShowsAndChangesTheMode() {
     QVERIFY(rebuilt(window.project));
     QCOMPARE(window.inserted(0)[u"as"_s].toString(), u"reference"_s);
     row = window.row(u"library_part-1"_s);
-    QCOMPARE(row->text(0), u"Disc magnet · Reference · free"_s);
+    QCOMPARE(row->text(0), u"Disc magnet · free"_s);
     QVERIFY(!row->icon(0).isNull()); // the padlock of a reference
     QVERIFY(row->toolTip(0).startsWith(u"Reference from Disc magnet"_s));
 }

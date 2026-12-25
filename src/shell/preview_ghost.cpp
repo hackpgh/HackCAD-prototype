@@ -87,8 +87,9 @@ void PreviewGhost::show(const std::shared_ptr<const render::Body> &body) {
 void PreviewGhost::draw(render::View &view, const ViewColours &colours) const {
     if (!m_body)
         return;
-    const auto &tint = m_failed ? colours.ghostFailed : m_check.isEmpty() ? colours.ghost : colours.ghostCheck;
-    view.layers.push_back({.body = m_body, .fill = colour(tint, 0.3F), .line = colour(tint, 0), .width = 1, .over = false});
+    const bool redCut = m_redCuts && m_removes; // it lies inside the body, so its surfaces are seen through that
+    const auto &tint = m_failed || redCut ? colours.ghostFailed : m_check.isEmpty() ? colours.ghost : colours.ghostCheck;
+    view.layers.push_back({.body = m_body, .fill = colour(tint, 0.3F), .line = colour(tint, 0), .width = 1, .over = redCut, .through = redCut});
     if (m_edges)
         view.layers.push_back({.body = m_edges, .fill = {}, .line = colour(tint, 1), .width = 1.5, .over = true});
 }

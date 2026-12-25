@@ -67,8 +67,6 @@ LibraryDetails::LibraryDetails(QWidget *parent)
     layout->addLayout(m_settings);
 
     auto *insertForm = new QFormLayout;
-    for (const auto &[mode, name] : {std::pair{"reference", tr("Reference")}, {"part", tr("Part")}, {"footprint", tr("Footprint")}})
-        m_mode->addItem(name, QString::fromLatin1(mode));
     m_mode->setObjectName(QStringLiteral("libraryMode"));
     m_mode->setAccessibleName(tr("Insert as"));
     connect(m_mode, &QComboBox::currentIndexChanged, this, &LibraryDetails::showMode);
@@ -135,6 +133,13 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
     m_bought = part->bought;
     {
         const QSignalBlocker quiet(m_mode);
+        m_mode->clear();
+        m_mode->addItem(tr("Reference"), QStringLiteral("reference"));
+        if (!part->machine) { // a machine is a Reference only (R-LIB-012 C1)
+            m_mode->addItem(tr("Part"), QStringLiteral("part"));
+            m_mode->addItem(tr("Footprint"), QStringLiteral("footprint"));
+        }
+        m_mode->setEnabled(m_mode->count() > 1);
         m_mode->setCurrentIndex(std::max(0, m_mode->findData(part->mode))); // preset as the part says (R-LIB-004 C4)
     }
     showMode();
@@ -250,7 +255,7 @@ void LibraryDetails::setPicture(const QString &id, const QString &size, const QI
 
 void LibraryDetails::setInsertable(bool insertable) {
     m_insert->setEnabled(insertable);
-    m_insert->setToolTip(insertable ? tr("Puts the part into the model, on a part of its own; Move or Edit places it")
+    m_insert->setToolTip(insertable ? tr("Puts the part into the model, on a part of its own; or drag its picture onto a face")
                                     : tr("Open or start a project to insert parts into it"));
 }
 

@@ -19,6 +19,7 @@
 #include "core/features/split_commands.h"
 #include "core/history/history.h"
 #include "core/library/insert_commands.h"
+#include "core/library/machines.h"
 #include "core/measure_views.h"
 #include "core/params/commands.h"
 #include "core/params/variants.h"
@@ -79,7 +80,7 @@ const std::vector<Module> &modules() {
         {"exchange", exchange::commands(), exchange::views(), {}},
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), {}},
-        {"library", library_commands::commands(), library_commands::views(), {library_commands::template_apart_view()}},
+        {"library", library_commands::commands(), library_commands::views(), {library_commands::template_apart_view(), library_commands::machine_apart_view()}},
     };
     return all;
 }

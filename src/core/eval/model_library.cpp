@@ -261,6 +261,7 @@ kernel::Result<Solid> library_part(const Inputs &inputs) {
     if (!made)
         return made.failure();
     Solid solid{made->shape, {}};
+    solid.placed = std::make_shared<const kernel::Motion>(*at);
     // By the numbers of the faces of the part as it is built, which are the same each time it is.
     for (const auto &from : made->faces)
         solid.faces.push_back(from.empty() ? std::vector<std::string>{}

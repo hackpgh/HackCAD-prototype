@@ -49,15 +49,18 @@ std::string changed_feature(const core::Model &before, const core::Model &after)
             old.insert(feature->id);
             was.emplace(feature->id, feature.get());
         }
-    std::string different;
+    std::string different, added;
     for (const auto &part : after.parts)
         for (const auto &feature : part->features) {
-            if (!old.contains(feature->id))
-                return feature->id;
-            if (different.empty() && was.at(feature->id) != feature.get())
+            if (!old.contains(feature->id)) {
+                if (feature->type == "footprint") // what a library part cuts into its host, rather than the part itself (R-LIB-013 C1)
+                    return feature->id;
+                if (added.empty())
+                    added = feature->id;
+            } else if (different.empty() && was.at(feature->id) != feature.get())
                 different = feature->id;
         }
-    return different;
+    return added.empty() ? different : added;
 }
 
 std::optional<PreviewPlan> preview_plan(const core::Model &model, std::string_view step) {

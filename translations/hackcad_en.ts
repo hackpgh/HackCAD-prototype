@@ -2851,7 +2851,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Puts the part into the model, on a part of its own; Move or Edit places it</source>
+        <source>Puts the part into the model, on a part of its own; or drag its picture onto a face</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2884,6 +2884,21 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>LibraryPlacing</name>
+    <message>
+        <source>Drop %1 on a face, or beside the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter adds %1 here · click to move it · Esc takes it off the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter adds %1 here, free · click to move it · Esc removes it</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LibraryRail</name>
     <message>
         <source>Comes in a later version</source>
@@ -2910,7 +2925,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Click a part, or press Enter, to see its details. Placing parts comes in a later version.</source>
+        <source>Click a part, or press Enter, to see its details; drag it onto a face of the model to place it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3585,11 +3600,27 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 · %2 · free</source>
+        <source>Reference · not in the parts list, not exported</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 · %2</source>
+        <source>Footprint · cuts its holes, in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part · in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part · in the parts list and exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · free</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the travel box: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3598,6 +3629,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Insert as</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insert as: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. Click to change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel envelope</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10726,6 +10769,13 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>casting, raw, machined, states</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TravelEnvelope</name>
+    <message>
+        <source>In the travel box: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

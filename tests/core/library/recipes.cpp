@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -69,6 +70,14 @@ class Drawing {
         extrude(sketch, region_of(sketch), distance, way);
     }
 
+    /** A rectangle about a point of the seat plane, extruded. Its place and sizes are numbers in mm, for a body without settings. */
+    void block_at(double x, double y, double width, double length, double distance, const Way &way = {}) {
+        const auto sketch = new_sketch();
+        const auto corner = [&](double side) { return Value{Array{Value{x + side * width / 2}, Value{y + side * length / 2}}}; };
+        run("draw_shape", Object{{"feature", text(sketch)}, {"shape", text("rectangle")}, {"points", Value{Array{corner(-1), corner(1)}}}});
+        extrude(sketch, region_of(sketch), json::write(Value{distance}) + " mm", way);
+    }
+
     /** A hexagon of a width across its flats on the seat plane, extruded. */
     void hexagon(const std::string &across, const std::string &distance, const Way &way = {}) {
         const auto sketch = new_sketch();
@@ -83,7 +92,8 @@ class Drawing {
     /** The settings and the part, as document.json has them. */
     std::pair<Value, Value> result() const {
         const auto document = core::to_json(*document_.snapshot());
-        return {*document.member("parameters"), document.member("parts")->as<Array>()->front()};
+        const auto *parameters = document.member("parameters"); // a machine has none
+        return {parameters ? *parameters : Value{Array{}}, document.member("parts")->as<Array>()->front()};
     }
 
   private:
@@ -151,6 +161,7 @@ struct Facts {
     std::string version = "1.0.0";
     std::string mode = {};  ///< How it is inserted unless people choose; empty: from its footprint.
     Array connectors = {};  ///< Empty: an axis and a seat at the origin.
+    std::optional<Object> machine = {}; ///< The travel box and feet of a machine (R-LIB-012).
 };
 
 /** A cut of the footprint: a cylinder, or a cone from `diameter` at `top` to `diameter2` at the bottom. */
@@ -189,18 +200,20 @@ File file(const Facts &facts, const Drawing &drawing) {
                     {"bom", text(facts.bom)}, {"bought", Value{true}}};
     if (!facts.mode.empty())
         metadata["mode"] = text(facts.mode);
-    const Object whole{{"format", Value{1.0}},
-                       {"id", text(facts.id)},
-                       {"version", text(facts.version)},
-                       {"name", text(facts.name)},
-                       {"shelf", text(facts.shelf)},
-                       {"exposed", Value{std::move(exposed)}},
-                       {"parameters", parameters},
-                       {"part", part},
-                       {"sizes", Value{std::move(sizes)}},
-                       {"connectors", Value{facts.connectors.empty() ? Array{frame("axis", "axis", -1), frame("seat", "seat", 1)} : facts.connectors}},
-                       {"footprint", Value{facts.footprint}},
-                       {"metadata", Value{metadata}}};
+    Object whole{{"format", Value{1.0}},
+                 {"id", text(facts.id)},
+                 {"version", text(facts.version)},
+                 {"name", text(facts.name)},
+                 {"shelf", text(facts.shelf)},
+                 {"exposed", Value{std::move(exposed)}},
+                 {"parameters", parameters},
+                 {"part", part},
+                 {"sizes", Value{std::move(sizes)}},
+                 {"connectors", Value{facts.connectors.empty() ? Array{frame("axis", "axis", -1), frame("seat", "seat", 1)} : facts.connectors}},
+                 {"footprint", Value{facts.footprint}},
+                 {"metadata", Value{metadata}}};
+    if (facts.machine)
+        whole["machine"] = Value{*facts.machine};
     return {facts.id + ".json", json::write(Value{whole}) + "\n"};
 }
 
@@ -511,6 +524,59 @@ File track() {
     return file(facts, drawing);
 }
 
+/**
+ * The Shapeoko 3 XL router, simplified (R-LIB-012 C5): the outside 45 x 24 x 16 in of the maker's page and the bed board
+ * 1041.4 x 580 mm of the maker's drawing S3XLWB; the travel 812 x 406 x 76 mm of the specification (R-CAM-004). Nobody publishes
+ * where the travel lies, how high the bed is and where the feet are: the travel is over the middle of the bed, and the bed and
+ * the feet are as high and as large as they look.
+ */
+File shapeoko() {
+    constexpr double WIDTH = 1143, DEPTH = 609.6, HEIGHT = 406.4, BED_WIDTH = 1041.4, BED_DEPTH = 580;
+    constexpr double FOOT_HEIGHT = 20, BED_TOP = 60;       // not published
+    constexpr double RAIL = (WIDTH - BED_WIDTH) / 2;       // what the bed leaves at each side
+    constexpr double RAIL_X = (WIDTH - RAIL) / 2, FOOT_Y = (DEPTH - RAIL) / 2;
+    constexpr double GANTRY = 70, GANTRY_Y = (DEPTH - GANTRY) / 2; // parked at the back, out of the travel box
+    constexpr double TRAVEL_X = 812, TRAVEL_Y = 406, TRAVEL_Z = 76;
+    const auto from = [](double z) { return json::write(Value{z}) + " mm"; };
+    Drawing drawing("machine");
+    drawing.block_at(0, 0, BED_WIDTH, BED_DEPTH, BED_TOP - FOOT_HEIGHT, {.offset = from(FOOT_HEIGHT)});
+    for (const double side : {-1.0, 1.0}) {
+        drawing.block_at(side * RAIL_X, 0, RAIL, DEPTH, 100, {.operation = "join", .offset = from(FOOT_HEIGHT)});
+        for (const double end : {-1.0, 1.0})
+            drawing.block_at(side * RAIL_X, end * FOOT_Y, RAIL, RAIL, FOOT_HEIGHT, {.operation = "join"});
+        drawing.block_at(side * RAIL_X, GANTRY_Y, RAIL, GANTRY, 200, {.operation = "join", .offset = from(FOOT_HEIGHT + 100)});
+    }
+    drawing.block_at(0, GANTRY_Y, BED_WIDTH, GANTRY, 80, {.operation = "join", .offset = from(220)});
+    drawing.block_at(0, GANTRY_Y, 100, GANTRY, HEIGHT - 160, {.operation = "join", .offset = from(160)}); // the carriage with the router
+    const auto point = [](std::vector<double> at) {
+        Array list;
+        for (const double one : at)
+            list.push_back(Value{one});
+        return Value{std::move(list)};
+    };
+    Array feet;
+    for (const double end : {-1.0, 1.0})
+        for (const double side : {-1.0, 1.0})
+            feet.push_back(Value{Object{{"at", point({side * RAIL_X, end * FOOT_Y})}, {"size", point({RAIL, RAIL})}}});
+    Facts facts{.id = "shapeoko-3-xl",
+                .name = "Shapeoko 3 XL",
+                .shelf = "machines",
+                .source = "Outside size: Carbide 3D's product page (45 × 24 × 16 in); bed: Carbide 3D's wasteboard drawing S3XLWB; travel: 812 × 406 × "
+                          "76 mm as in HackCAD's machine data. The body is simplified. The feet, the height of the bed and the place of the "
+                          "travel above it are estimates: measure your machine",
+                .standard = {},
+                .bom = "Shapeoko 3 XL",
+                .tags = {"cnc", "router", "machine", "carbide 3d", "mill"},
+                .exposed = {},
+                .rows = {},
+                .footprint = {},
+                .mode = "reference",
+                .machine = Object{{"travel", Value{Object{{"from", point({-TRAVEL_X / 2, -TRAVEL_Y / 2, BED_TOP})},
+                                                          {"to", point({TRAVEL_X / 2, TRAVEL_Y / 2, BED_TOP + TRAVEL_Z})}}}},
+                                  {"feet", Value{std::move(feet)}}}};
+    return file(facts, drawing);
+}
+
 } // namespace
 
 std::vector<File> all() {
@@ -526,6 +592,7 @@ std::vector<File> all() {
     files.push_back(pressed(false));
     files.push_back(pressed(true));
     files.push_back(track());
+    files.push_back(shapeoko());
     std::sort(files.begin(), files.end(), [](const File &a, const File &b) { return a.name < b.name; });
     return files;
 }

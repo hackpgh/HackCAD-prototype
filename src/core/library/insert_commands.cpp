@@ -3,6 +3,7 @@
 #include "core/command_support.h"
 #include "core/exchange/import_commands.h"
 #include "core/library/build.h"
+#include "core/library/machines.h"
 #include "core/library/part.h"
 #include "core/library/view.h"
 #include "core/params/parameters.h"
@@ -73,6 +74,13 @@ std::optional<Refusal> not_a_size(const library::Part &part, const std::string &
     if ((size.empty() && part.sizes.empty()) || library::find_size(part, size))
         return std::nullopt;
     return Refusal{part.name + " has no size \"" + size + "\"."};
+}
+
+/** Why a part cannot be inserted in a mode: a machine is only ever a reference (R-LIB-012 C1). */
+std::optional<Refusal> not_a_mode(const library::Part &part, const std::string &mode) {
+    if (!part.machine || mode == "reference")
+        return std::nullopt;
+    return Refusal{part.name + " is a machine: it can only be a Reference, which is not in the parts list and not exported."};
 }
 
 /**
@@ -217,6 +225,9 @@ Outcome insert_part(const Model &before, const json::Value &args) {
     const auto size = optional_text(args, "size", std::string(library::shown_size(part)));
     if (auto wrong = not_a_size(part, size))
         return *wrong;
+    const auto as = optional_text(args, "as", library::preset_mode(part));
+    if (auto wrong = not_a_mode(part, as))
+        return *wrong;
     Applied result{before, part.name};
     auto &model = result.model;
     library::keep(model, part);
@@ -238,7 +249,7 @@ Outcome insert_part(const Model &before, const json::Value &args) {
     Feature feature{"library_part-" + number, "library_part", free_name(model, part.name),
                     json::Object{{"part", {part.id}},
                                  {"size", {size}},
-                                 {"as", {optional_text(args, "as", library::preset_mode(part))}},
+                                 {"as", {as}},
                                  {"bought", {part.bought}},
                                  {"at", {json::Array{{1.0}, {0.0}, {0.0}, {0.0}, {1.0}, {0.0}, {0.0}, {0.0}, {1.0}, {0.0}, {0.0}, {0.0}}}}}};
     if (auto wrong = take_place(model, feature, args))
@@ -269,6 +280,9 @@ Outcome edit_part(const Model &before, const json::Value &args) {
     const auto size = optional_text(args, "size", param(*found, "size"));
     if (auto wrong = not_a_size(*part, size))
         return *wrong;
+    if (const auto *as = args.member("as"))
+        if (auto wrong = not_a_mode(*part, *as->as<std::string>()))
+            return *wrong;
     std::optional<Refusal> refused;
     auto outcome = with_feature(before, id, [&](Applied &result, auto &features, std::size_t i) {
         project_commands::replace(features[i], [&](Feature &feature) {
@@ -318,11 +332,16 @@ json::Value read_parts_list(const Session &session, const json::Value & /*args*/
 std::vector<Command> commands() { return {{"insert_part", &insert_part}, {"edit_part", &edit_part}, {"update_part", &update_part}}; }
 
 std::vector<NamedView> views() {
-    return {{"inserted_parts", &read_inserted_parts}, {"parts_list", &read_parts_list}, {"part_matches", &read_part_matches, true}, template_view()};
+    return {{"inserted_parts", &read_inserted_parts}, {"parts_list", &read_parts_list}, {"part_matches", &read_part_matches, true}, template_view(),
+            machine_view()};
 }
 
 json::Value inserted_parts(const Model &model) {
-    std::map<std::string, std::string, std::less<>> versions; // of the copies kept, by part
+    struct Kept {
+        std::string version;
+        bool machine = false;
+    };
+    std::map<std::string, Kept, std::less<>> copies; // that the project keeps, by part
     json::Array list;
     for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
@@ -333,12 +352,15 @@ json::Value inserted_parts(const Model &model) {
                 if (const auto found = feature->params.find(name); found != feature->params.end())
                     one.emplace(name, found->second);
             const auto id = param(*feature, "part");
-            if (!versions.contains(id)) {
+            if (!copies.contains(id)) {
                 const auto kept = kept_part(model, *feature);
-                versions.emplace(id, kept ? kept->version : std::string());
+                copies.emplace(id, kept ? Kept{kept->version, kept->machine.has_value()} : Kept{});
             }
-            if (const auto &version = versions.find(id)->second; !version.empty())
-                one.emplace("version", json::Value{version});
+            const auto &copy = copies.find(id)->second;
+            if (!copy.version.empty())
+                one.emplace("version", json::Value{copy.version});
+            if (copy.machine)
+                one.emplace("machine", json::Value{true});
             json::Object settings;
             for (const auto &[field, formula] : feature->formulas)
                 if (field.starts_with(SETTING))

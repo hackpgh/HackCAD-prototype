@@ -1,7 +1,8 @@
 // The library rail (SCR-LIB-01) on its own, as wide as the left panel: a search, the details of a part, no match (S1) and an empty
 // shelf (S2). The details are also where a part is inserted (SCR-LIB-02): the socket head cap screw, whose Insert as is preset to
-// Footprint, with the line that says what that means and Insert under it; the steps in the view (E4 to E7) are not built. A part of
-// the space library that Ana shares shows the owner line with Suggest change (E6).
+// Footprint, with the line that says what that means and Insert under it. What is in the view and in the tree (SCR-LIB-02 E5, E8, E9)
+// is checked by library_placing_test; E4, E6 and E7 are not built. A part of the space library that Ana shares shows the owner line
+// with Suggest change (E6 of SCR-LIB-01).
 #include "screen_states.h"
 
 #include "library_rail.h"

@@ -17,6 +17,10 @@
 
 #include <memory>
 
+namespace render {
+class Body;
+}
+
 /** One reading of the library: the built-in parts, those of the space folder and the member's own. Nothing in its parts changes. */
 class LibraryParts {
 public:
@@ -27,6 +31,7 @@ public:
         QString mode; ///< How it is inserted unless people choose: `reference`, `part` or `footprint` (R-LIB-004 C4).
         QStringList tags, sizes;
         bool sourceStated = false, bought = false;
+        bool machine = false; ///< A machine reference: a Reference only (R-LIB-012 C1).
     };
     /** A file that was not read, and why. */
     struct Problem {
@@ -100,6 +105,8 @@ public:
      * part does not build. Reads nothing that changes, so that a worker may call it while the window searches.
      */
     QImage picture(const QString &id, const QString &size, QSize pixels, const QColor &colour) const;
+    /** A part in one size as the 3D view draws it, in its own coordinates; null when it does not build. As picture(), on any thread. */
+    std::shared_ptr<const render::Body> body(const QString &id, const QString &size) const;
 
 private:
     explicit LibraryParts(hc_library *library);

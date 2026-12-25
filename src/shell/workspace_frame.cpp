@@ -138,7 +138,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
                     return true;
                 },
                 [this](std::function<void()> then) { connect(m_area, &PanelArea::narrowChanged, this, [then = std::move(then)] { then(); }); },
-                m_types, *m_switch});
+                m_types, *m_switch, *m_library});
     m_modes.onChange([this] { showModes(); });
     connect(m_toolBar, &ToolBar::setChanged, this, [this] {
         showLibrary();

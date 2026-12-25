@@ -50,6 +50,8 @@ public:
     /** The shape of the ghost; null before the first one is ready. */
     const std::shared_ptr<const render::Body> &body() const { return m_body; }
 
+    /** Draws what a cut takes away in red, also when it can be built, as the holes of a library part have it (R-LIB-013 C1). */
+    void showCutsRed() { m_redCuts = true; }
     /** Adds the ghost to the picture. */
     void draw(render::View &view, const ViewColours &colours) const;
 
@@ -63,7 +65,7 @@ private:
 
     Project &m_project;
     quint64 m_asked = 0, m_shown = 0; ///< The numbers of the last request and of the ghost that is shown; 0 for a refused request.
-    bool m_failed = false, m_removes = false;
+    bool m_failed = false, m_removes = false, m_redCuts = false;
     std::uint32_t m_element = 0;
     QString m_reason, m_check;
     std::shared_ptr<const render::Body> m_body, m_edges;

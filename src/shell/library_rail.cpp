@@ -1,5 +1,7 @@
 #include "library_rail.h"
 
+#include "library_drag.h"
+
 #include "interface_scale.h"
 #include "library_details.h"
 #include "library_review.h"
@@ -122,6 +124,10 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
         m_pages->setCurrentIndex(0);
         m_results->setFocus();
     });
+    auto &picture = m_details->picture(); // in the size, the settings and the mode that the details show
+    new LibraryDrag(
+        picture, [this](const QPoint &) { return m_project.isClosed() ? LibraryInsertion() : m_details->insertion(); },
+        [&picture](const QPoint &) { return picture.pixmap(); });
     connect(m_details, &LibraryDetails::pictureWanted, this, &LibraryRail::wantPictures);
     connect(m_details, &LibraryDetails::insertWanted, this, &LibraryRail::insertWanted);
     connect(m_details, &LibraryDetails::suggestWanted, this, &LibraryRail::suggest);
@@ -163,9 +169,17 @@ QWidget *LibraryRail::makeListPage() {
     showsWordsFrom(*m_results, WordsFrom::data);
     m_results->setIconSize(scaled(QSize(56, 40)));
     m_results->setWordWrap(true);
-    m_results->setToolTip(tr("Click a part, or press Enter, to see its details. Placing parts comes in a later version."));
+    m_results->setToolTip(tr("Click a part, or press Enter, to see its details; drag it onto a face of the model to place it"));
     connect(m_results, &QListWidget::itemClicked, this, [this](const QListWidgetItem *card) { openPart(card->data(PART).toString()); });
     connect(m_results, &QListWidget::itemActivated, this, [this](const QListWidgetItem *card) { openPart(card->data(PART).toString()); });
+    new LibraryDrag(
+        *m_results->viewport(),
+        [this](const QPoint &at) {
+            const auto *card = m_results->itemAt(at);
+            const auto *part = card && m_parts && !m_project.isClosed() ? m_parts->part(card->data(PART).toString()) : nullptr;
+            return part ? LibraryInsertion{.part = part->id, .size = part->shownSize, .mode = part->mode, .settings = {}} : LibraryInsertion();
+        },
+        [this](const QPoint &at) { return m_results->itemAt(at)->icon().pixmap(m_results->iconSize(), devicePixelRatioF()); });
     layout->addWidget(m_results, 1);
 
     // S1: nothing found, with the ways on.

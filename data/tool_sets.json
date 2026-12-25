@@ -4,7 +4,7 @@
   { "id": "electronics", "name": "Electronics", "summary": "modules, wiring, enclosures",
     "toolbar": ["board", "place_part", "route", "enclosure", "design_check"], "shelves": ["boards", "controls", "power"] },
   { "id": "cnc", "name": "CNC toolpaths", "summary": "the CAM tools, tool library, machine profiles",
-    "toolbar": ["job_setup", "toolpaths", "simulate", "post"], "shelves": ["cutting_tools", "sheet_goods"] },
+    "toolbar": ["job_setup", "toolpaths", "simulate", "post"], "shelves": ["cutting_tools", "sheet_goods", "machines"] },
   { "id": "print3d", "name": "3D print", "summary": "printers, plates, print checks",
     "toolbar": ["split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient"], "shelves": ["printer_profiles", "hardware"] },
   { "id": "casting", "name": "Casting", "summary": "patterns, shrink, draft and core checks",

@@ -27,6 +27,8 @@ public:
 
     /** Inserts a part of the rail's library; false, with the project's problem, when the core refuses. */
     bool insert(const LibraryInsertion &insertion);
+    /** What the command insert_part is given for it: the file, the size, the mode and the changed settings; empty when the library has no such part. */
+    static QJsonObject arguments(const LibraryParts &parts, const LibraryInsertion &insertion);
     /** Gives an inserted part another mode; false when the core refuses. */
     bool changeMode(const QString &step, const QString &mode);
     /** Gives an inserted part the version that the library has now, when it is newer (R-LIB-007 C6); false when the core refuses. */

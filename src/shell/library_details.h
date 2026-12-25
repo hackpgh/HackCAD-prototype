@@ -45,6 +45,10 @@ public:
     QString size() const;
     /** Shows the picture of the part in a size, if that part and size are still chosen. */
     void setPicture(const QString &id, const QString &size, const QImage &picture);
+    /** What is chosen, as Insert or a drag of the picture inserts it. */
+    LibraryInsertion insertion() const;
+    /** The picture of the part, which can be dragged into the model. */
+    QLabel &picture() const { return *m_picture; }
     /** Whether Insert can be used: a project is open. */
     void setInsertable(bool insertable);
     /** The parts of the open project, by ID and name, one of which can go with a suggestion as its changed copy. */
@@ -72,7 +76,6 @@ private:
     void showMode();
     /** The newest kept version of a space part other than its own, which its admin may bring back; empty otherwise. */
     QString earlierVersion() const;
-    LibraryInsertion insertion() const;
 
     std::shared_ptr<const LibraryParts> m_parts;
     QString m_id;

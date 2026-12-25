@@ -15,6 +15,7 @@
 #include <vector>
 
 class Project;
+class LibraryRail;
 class ModelTree;
 class ProjectTypes;
 class QAction;
@@ -182,6 +183,7 @@ struct ModeHost {
     std::function<void(std::function<void()>)> onNarrowChanged;
     const ProjectTypes &types;    ///< The project types, of which the one the project is based on decides what it has.
     WorkspaceSwitch &workspaces; ///< The tabs: which workspace is shown, and when that changes.
+    LibraryRail &library;        ///< The library beside the view, whose parts are dragged into it.
 };
 
 /** Builds the modes of the window; the one place that lists them (workspace_modes.cpp). */

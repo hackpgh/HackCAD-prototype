@@ -1,5 +1,7 @@
 #include "library_parts.h"
 
+#include "scene.h"
+
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -128,7 +130,8 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
                         .tags = texts(one[QLatin1String("tags")].toArray()),
                         .sizes = texts(one[QLatin1String("sizes")].toArray()),
                         .sourceStated = one[QLatin1String("sourceStated")].toBool(),
-                        .bought = one[QLatin1String("bought")].toBool()};
+                        .bought = one[QLatin1String("bought")].toBool(),
+                        .machine = one[QLatin1String("machine")].toBool()};
     }
     for (const auto &value : json[QLatin1String("problems")].toArray()) {
         const auto one = value.toObject();
@@ -210,4 +213,13 @@ QImage LibraryParts::picture(const QString &id, const QString &size, QSize pixel
     auto image = draw(*mesh, pixels, colour);
     hc_free_mesh(mesh);
     return image;
+}
+
+std::shared_ptr<const render::Body> LibraryParts::body(const QString &id, const QString &size) const {
+    const hc_mesh *mesh = nullptr;
+    if (!m_library || hc_library_mesh(m_library.get(), id.toUtf8().constData(), size.toUtf8().constData(), 0.05, 12, &mesh) != HC_OK || !mesh)
+        return nullptr;
+    auto body = std::make_shared<const render::Body>(*mesh);
+    hc_free_mesh(mesh);
+    return body;
 }

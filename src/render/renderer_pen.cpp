@@ -139,7 +139,7 @@ void Renderer::Inside::Pen::layers() const {
             }
             const Uploaded &mine = in.upload(layer.body);
             if (layer.fill.alpha > 0) {
-                pass.SetPipeline(in.glass);
+                pass.SetPipeline(layer.through ? in.through : in.glass);
                 use(PAINTS + 2 * i);
                 triangles(mine, all_triangles(*layer.body));
             }

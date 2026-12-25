@@ -22,7 +22,7 @@ namespace core::library_commands {
 /** The commands of the module `library`: `insert_part`, `edit_part` and `update_part`. */
 std::vector<Command> commands();
 
-/** Its views: `inserted_parts`, `parts_list`, `part_matches` and `part_template`. */
+/** Its views: `inserted_parts`, `parts_list`, `part_matches`, `part_template` and `machine_travel`. */
 std::vector<NamedView> views();
 
 /** The view `part_template` (R-LIB-009, DLG-LIB-01): a part of the project as a template, with each named size built. */

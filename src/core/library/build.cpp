@@ -200,6 +200,8 @@ std::variant<std::vector<PlacedCut>, Refusal> cuts_of(const Part &part, std::str
 std::string preset_mode(const Part &part) {
     if (!part.mode.empty())
         return part.mode;
+    if (part.machine)
+        return "reference";
     return part.footprint.empty() ? "part" : "footprint";
 }
 

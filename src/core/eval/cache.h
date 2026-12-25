@@ -6,6 +6,7 @@
 
 #include "core/eval/key.h"
 #include "core/kernel/kernel.h"
+#include "core/kernel/motion.h"
 #include "core/naming/names.h"
 
 #include <cstddef>
@@ -27,6 +28,7 @@ struct Solid {
     std::string check = {};       ///< Why someone should look at it, in plain words; empty when all is certain.
     std::size_t unnamed = 0;      ///< Faces that the step gave no name: a fault of HackCAD, which the log has.
     std::shared_ptr<const kernel::Mesh> mesh = {}; ///< The body itself, of a reference that has only triangles; its shape is then empty.
+    std::shared_ptr<const kernel::Motion> placed = {}; ///< Of a library part: from its own frame to where it stands (R-LIB-012 C2).
 };
 
 /** A result: a solid, the triangles of one, or why there is none. Nothing in it changes. */

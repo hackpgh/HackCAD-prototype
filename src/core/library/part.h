@@ -7,8 +7,10 @@
  * by setting), `connectors` (`name`, `kind` axis or seat, `at` and `direction` in the part's frame), `footprint` (what it cuts
  * into its host) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `mode`, `date`). A
  * published template (R-LIB-009) also has `settings`: by the name of a setting, its `label` and the `smallest` and `largest`
- * formulas that an inserted copy may give it; `exposed` then names exactly the open settings, none when it is empty. The part's
- * frame: the seat on z = 0, the axis along z, what goes into the host below it.
+ * formulas that an inserted copy may give it; `exposed` then names exactly the open settings, none when it is empty. A machine
+ * (R-LIB-012) also has `machine`: its `travel`, the space in which it moves, `from` and `to` three numbers in mm each, and its
+ * `feet`, each `at` two numbers with a `size` along x and y. The part's frame: the seat on z = 0, the axis along z, what goes into
+ * the host below it.
  */
 #pragma once
 
@@ -74,6 +76,17 @@ struct SettingInfo {
     std::string smallest, largest; ///< Formulas without names; empty for no limit.
 };
 
+/** A foot of a machine, as it stands on the ground: a rectangle about its middle, in mm. */
+struct Foot {
+    double x = 0, y = 0, width = 0, length = 0; ///< The width along x, the length along y.
+};
+
+/** What makes a part a machine (R-LIB-012 C2), in the part's frame and in mm. */
+struct Machine {
+    std::array<double, 3> from{}, to{}; ///< The travel box: the smallest and the largest position along each axis.
+    std::vector<Foot> feet;
+};
+
 /** Where a part comes from (M-LIB-1 F4). */
 enum class Origin { builtin, space, user, project }; ///< `project`: the copy that a project keeps (R-LIB-001 C6).
 
@@ -93,6 +106,7 @@ struct Part {
     std::string date;                 ///< When its owner published this version, YYYY-MM-DD (R-LIB-009 C5); empty for none.
     /** Of a template (R-LIB-009): labels and limits by setting. When there are any, `exposed` names exactly the open settings. */
     std::map<std::string, SettingInfo, std::less<>> settings;
+    std::optional<Machine> machine;   ///< Of a machine, which is only ever a reference (R-LIB-012 C1).
     json::Value parameters, features; ///< As in document.json: a list of settings, and the part with its steps.
     std::string file;                 ///< Its name without the folder; empty for the copy of a project.
     std::string text;                 ///< The file as it was read: what a project keeps (R-LIB-001 C6).

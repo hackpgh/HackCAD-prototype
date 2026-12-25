@@ -37,9 +37,14 @@ LibraryInsert::LibraryInsert(Project &project, LibraryRail &rail, ModelTree &tre
 
 bool LibraryInsert::insert(const LibraryInsertion &insertion) {
     const auto &parts = m_rail.parts();
-    const auto file = parts ? parts->file(insertion.part) : QString();
-    if (m_project.isClosed() || file.isEmpty())
-        return false;
+    const auto args = parts && !m_project.isClosed() ? arguments(*parts, insertion) : QJsonObject();
+    return !args.isEmpty() && m_project.execute(commandText(QStringLiteral("insert_part"), args, newId()));
+}
+
+QJsonObject LibraryInsert::arguments(const LibraryParts &parts, const LibraryInsertion &insertion) {
+    const auto file = parts.file(insertion.part);
+    if (file.isEmpty())
+        return {};
     QJsonObject settings;
     for (auto setting = insertion.settings.constBegin(); setting != insertion.settings.constEnd(); ++setting)
         settings.insert(setting.key(), setting.value());
@@ -48,7 +53,7 @@ bool LibraryInsert::insert(const LibraryInsertion &insertion) {
         args.insert(QStringLiteral("size"), insertion.size);
     if (!settings.isEmpty())
         args.insert(QStringLiteral("settings"), settings);
-    return m_project.execute(commandText(QStringLiteral("insert_part"), args, newId()));
+    return args;
 }
 
 bool LibraryInsert::changeMode(const QString &step, const QString &mode) {
@@ -85,7 +90,8 @@ void LibraryInsert::showInTree() {
     for (const auto &value : insertedParts(m_project)) {
         const auto one = value.toObject();
         inserted.insert(one[QLatin1String("feature")].toString(),
-                        {.mode = one[QLatin1String("as")].toString(), .isFree = !one.contains(QLatin1String("joint")), .newer = newer(one)});
+                        {.mode = one[QLatin1String("as")].toString(), .isFree = !one.contains(QLatin1String("joint")), .newer = newer(one),
+                         .isBought = one[QLatin1String("bought")].toBool(), .isMachine = one[QLatin1String("machine")].toBool()});
     }
     m_tree.showInserted(inserted);
 }

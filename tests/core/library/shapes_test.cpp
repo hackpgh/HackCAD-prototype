@@ -42,6 +42,12 @@ class every_builtin_part : public testing::TestWithParam<std::string> {};
 TEST_P(every_builtin_part, builds_in_every_size) {
     const auto &part = builtin(GetParam());
     EXPECT_NE(library::source_of(part), library::NO_SOURCE);
+    if (part.machine) { // one size, no footprint: machines_test.cpp has its measures
+        const auto built = library::build(part, "");
+        ASSERT_TRUE(std::holds_alternative<kernel::Shape>(built)) << std::get<core::Refusal>(built).reason;
+        EXPECT_EQ(measures(std::get<kernel::Shape>(built)).solids, 1);
+        return;
+    }
     ASSERT_FALSE(part.sizes.empty());
     for (const auto &size : part.sizes) {
         auto built = library::build(part, size.name);
@@ -85,6 +91,8 @@ TEST(library_shapes, footprints_take_their_parts) {
     ASSERT_TRUE(block);
     for (const auto &part : library::builtin_library().parts) {
         SCOPED_TRACE(part.id);
+        if (part.machine) // a machine has no sizes and no footprint
+            continue;
         const auto names = {"M3 × 10", "M3", "#6-32 × 1/2 in", "#6-32"};
         const auto *size = &part.sizes.front();
         for (const auto *name : names)

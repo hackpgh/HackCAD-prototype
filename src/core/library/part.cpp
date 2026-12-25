@@ -38,7 +38,10 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
-                                                "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings"};
+                                                "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine"};
+const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
+const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
+const std::set<std::string, std::less<>> FOOT = {"at", "size"};
 const std::set<std::string, std::less<>> METADATA = {"source", "standard", "tags", "bom",   "supplier", "owner",
                                                      "licence", "bought", "mode", "date"};
 const std::set<std::string, std::less<>> SETTING_INFO = {"label", "smallest", "largest"};
@@ -102,13 +105,13 @@ std::vector<std::string> texts(const json::Value *list) {
     return result;
 }
 
-/** Three numbers, or nothing. */
-std::optional<std::array<double, 3>> point(const json::Value *value) {
+/** As many numbers as asked for, or nothing. */
+template <std::size_t N> std::optional<std::array<double, N>> numbers(const json::Value *value) {
     const auto *list = value ? value->as<json::Array>() : nullptr;
-    if (!list || list->size() != 3)
+    if (!list || list->size() != N)
         return std::nullopt;
-    std::array<double, 3> result{};
-    for (std::size_t i = 0; i < 3; ++i) {
+    std::array<double, N> result{};
+    for (std::size_t i = 0; i < N; ++i) {
         const auto *number = (*list)[i].as<double>();
         if (!number)
             return std::nullopt;
@@ -116,6 +119,9 @@ std::optional<std::array<double, 3>> point(const json::Value *value) {
     }
     return result;
 }
+
+/** Three numbers, or nothing. */
+std::optional<std::array<double, 3>> point(const json::Value *value) { return numbers<3>(value); }
 
 /** A list member, or a refusal that names it. */
 std::variant<const json::Array *, Refusal> list_of(const json::Value &file, std::string_view name, bool required) {
@@ -267,6 +273,43 @@ std::optional<Refusal> read_setting_info(const json::Value *info, const std::set
     return std::nullopt;
 }
 
+/** What makes a part a machine (R-LIB-012 C1, C2): a travel box with a size, feet with a size, nothing to cut, only a reference. */
+std::optional<Refusal> read_machine(const json::Value *given, Part &part) {
+    if (!given)
+        return std::nullopt;
+    if (!given->as<json::Object>())
+        return Refusal{"\"machine\" is not an object."};
+    if (auto unknown = unknown_entry(*given, MACHINE, "the machine"))
+        return unknown;
+    const auto *travel = given->member("travel");
+    if (!travel || !travel->as<json::Object>())
+        return Refusal{"The machine has no \"travel\"."};
+    if (auto unknown = unknown_entry(*travel, TRAVEL, "the travel of the machine"))
+        return unknown;
+    const auto from = point(travel->member("from")), to = point(travel->member("to"));
+    if (!from || !to || !((*from)[0] < (*to)[0] && (*from)[1] < (*to)[1] && (*from)[2] < (*to)[2]))
+        return Refusal{"The \"travel\" of a machine needs \"from\" and \"to\", three numbers each, \"to\" the larger along every axis."};
+    Machine machine{*from, *to, {}};
+    const auto feet = list_of(*given, "feet", false);
+    if (const auto *refusal = std::get_if<Refusal>(&feet))
+        return *refusal;
+    if (const auto *list = std::get<const json::Array *>(feet))
+        for (const auto &item : *list) {
+            if (!item.as<json::Object>())
+                return Refusal{"A foot of the machine is not an object."};
+            if (auto unknown = unknown_entry(item, FOOT, "a foot of the machine"))
+                return unknown;
+            const auto at = numbers<2>(item.member("at")), size = numbers<2>(item.member("size"));
+            if (!at || !size || (*size)[0] <= 0 || (*size)[1] <= 0)
+                return Refusal{"A foot of a machine needs \"at\" and \"size\", two numbers each, the size larger than 0."};
+            machine.feet.push_back({(*at)[0], (*at)[1], (*size)[0], (*size)[1]});
+        }
+    if ((!part.mode.empty() && part.mode != "reference") || !part.footprint.empty())
+        return Refusal{"A machine is only ever a reference: its \"mode\" is reference, and it has no \"footprint\"."};
+    part.machine = std::move(machine);
+    return std::nullopt;
+}
+
 /** All that read_part() checks, in the order in which it is cheapest. */
 std::optional<Refusal> read_into(const json::Value &file, Part &part) {
     if (!file.as<json::Object>())
@@ -323,6 +366,8 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
     read_metadata(metadata, part);
     if (!part.mode.empty() && part.mode != "reference" && part.mode != "part" && part.mode != "footprint")
         return Refusal{"The \"mode\" of the metadata is reference, part or footprint."};
+    if (auto refusal = read_machine(file.member("machine"), part))
+        return refusal;
     part.parameters = file.member("parameters") ? *file.member("parameters") : json::Value{json::Array{}};
     part.features = *body;
     // The settings and steps as a project would have them: what this HackCAD cannot use is refused here, not when it is placed.

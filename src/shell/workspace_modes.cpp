@@ -21,6 +21,7 @@
 #include "split_mode.h"
 #include "history_mode.h"
 #include "import_mode.h"
+#include "library_placing.h"
 #include "measure_mode.h"
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
@@ -34,6 +35,7 @@
 #include "status_block.h"
 #include "step_edit.h"
 #include "step_views.h"
+#include "travel_envelope.h"
 #include "workspace_frame.h"
 
 void buildModes(const ModeHost &host) {
@@ -62,6 +64,8 @@ void buildModes(const ModeHost &host) {
     new CircuitExportMode(host); // Export circuit, in the File menu until the breadboard view has its menu
     new ImportMode(host); // after StepEdit, which opens its steps
     new PrintColours(host); // after ImportMode, whose filter of the view refuses every drag but files
+    new TravelEnvelope(host);
+    new LibraryPlacing(host); // after ImportMode too, for the parts of the library
     new PrintPrep(host); // after BedLine, whose Orient it opens, and ExportMode, whose dialog its Export 3MF opens
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);

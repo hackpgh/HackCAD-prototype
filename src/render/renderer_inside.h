@@ -70,7 +70,7 @@ struct Renderer::Inside {
     wgpu::BindGroup paints;
     wgpu::BindGroupLayout paint_layout, image_layout;
     std::size_t paint_room = LOOKS + 16 * BODY_PAINTS; ///< How many Paints the buffer has room for.
-    wgpu::RenderPipeline surfaces, glass, lines, over, flats;
+    wgpu::RenderPipeline surfaces, glass, through, lines, over, flats;
     wgpu::RenderPipeline depths; ///< Draws no colour, only how near a surface is.
     std::map<const Body *, Uploaded> bodies;
     std::map<const Image *, Pasted> images;
@@ -91,7 +91,7 @@ struct Renderer::Inside {
             surface.Unconfigure();
         bodies.clear();
         images.clear();
-        surfaces = glass = depths = lines = over = flats = nullptr;
+        surfaces = glass = through = depths = lines = over = flats = nullptr;
         paints = nullptr;
         paint_layout = image_layout = nullptr;
         view_buffer = paint_buffer = extra_buffer = flat_buffer = nullptr;

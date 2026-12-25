@@ -36,7 +36,7 @@ hackcad_add_core_tests(core_tests)
 add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes.h)
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
-add_executable(library_tests core/library/api_test.cpp core/library/insert_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/package_test.cpp
+add_executable(library_tests core/library/api_test.cpp core/library/insert_test.cpp core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/package_test.cpp
     core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/space_test.cpp
     core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
@@ -197,6 +197,10 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(library_insert_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_insert_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(library_insert_test)
+    add_executable(library_placing_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/library_placing_test.cpp)
+    target_compile_definitions(library_placing_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(library_placing_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(library_placing_test)
     add_executable(export_dialog_test shell/dialogs.h shell/imported.h shell/model.h shell/export_dialog_test.cpp)
     target_include_directories(export_dialog_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(export_dialog_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
