@@ -26,6 +26,11 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
     HStack(spacing: 6) { Label("Width").frame(width: 50); LineEdit("40") }
   }
   .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 6) { Text("References").bold(); Callout(9) }
+    HStack(spacing: 4) { Text("Case openings").font(.caption); Spacer(); PushButton("Hide").frame(width: 50); PushButton("⋯").frame(width: 30) }
+  }
+  .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E9")
   HStack(spacing: 6) { Label("Constraints (10)").bold().id("E1"); Callout(1) }
   VStack(alignment: .leading, spacing: 5) {
     HStack(spacing: 6) { Text("Pod outline").bold().id("E2"); Callout(2) }

@@ -2,17 +2,18 @@
 id: R-SKT-041
 title: Reference overlays line up but never join in
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.SKT
 slot: reqs
 order: 41
 source: [F-SKT-10.C4, F-SKT-10.C5, F-SKT-10.AC4, F-SKT-10.AC5]
 constrained_by: [A-DOC-1, A-EVAL-1, A-KERN-1, A-REND-1, A-SOLV-1, A-UI-1, A-XCH-1]
 requires: [R-SKT-040, R-SKT-026]
-design: [SCR-SKETCH-01, UXR-SKETCH-001.C1, UXR-SKETCH-001.C2]
-hash: 4dafe4eedee7
+design: [SCR-SKETCH-01, SCR-SKETCH-02.E9, SCR-SKETCH-02.S7, SCR-SKETCH-02.I5, SCR-SKETCH-02.I6, UXR-SKETCH-001.C1, UXR-SKETCH-001.C2]
+hash: 030cc6f03ad0
 pins: [specification@0.20.9]
+refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-REND-1, A-SOLV-1, A-UI-1, A-XCH-1]
 ---
 
 C1: A-REND-1 MUST draw a reference overlay in violet dashes with a REF label, and use that violet for no other line.
@@ -25,4 +26,6 @@ C7: A-DOC-1 MUST on Copy into sketch turn a reference, or its selected lines, in
 C8: A-DOC-1 MUST hide, show or remove a reference on request; constraints to a hidden reference stay in force, and on removal the geometry stays where it is and becomes free.
 C9: A-EVAL-1 MUST refuse a reference that would make a loop, with the reason.
 C10: A-XCH-1 MUST leave references out of every export.
+C11: A-EVAL-1 MUST keep the geometry of a reference where it last was when its source sketch is gone, and mark the reference as lost.
+C12: A-UI-1 MUST list the references of the open sketch by name, hidden ones too, each with what C6, C7 and C8 offer.
 V1: A board sketch is lined up with a case's opening; the case is changed, and the regions and the export are checked.

@@ -40,10 +40,12 @@ The Sketches panel (beside the model tree) lists every sketch in the project as 
 
 To place a copy, press Use here ▸ Copy below the list and click a face. The copy follows the pointer by its anchor and snaps to the face's edges, corners and middle. Choose the anchor in the hint bar (or press A), turn it by 90° with Rotate 90° or R, mirror it with Mirror or M, and click or press Enter to place it; Esc ends without a copy, and one undo takes a placed copy back.
 
-So far only Use here ▸ Copy is built: Linked is grey, and Add to this sketch, Show as reference and dragging a card come later.
+With a sketch open, the buttons below the list are Add to this sketch and Show as reference. You can also drag a card onto the canvas: HackCAD then asks which of the two you mean. Hover a choice to see it in place; Esc or a click elsewhere adds nothing. The sketch comes in where it lies in the project, not where you dropped it. Right-click a line of a reference, or press ⋯ in the References section of the right panel, to copy it into the sketch, move, turn, mirror, hide or remove it.
+
+Linked is not built yet; its button is grey.
 
 ![The Sketches panel and the three ways to reuse a sketch](img/reusing-sketches.jpg)
 
-**Status block.** References don't take space on the toolbar. A small pill in the lower-right corner, such as `2 REF · 2 free`, counts them. Click it or press B to list them with show/hide, Copy into sketch and remove.
+**Status block (planned; for now the References section of the right panel lists them).** References don't take space on the toolbar. A small pill in the lower-right corner, such as `2 REF · 2 free`, counts them. Click it or press B to list them with show/hide, Copy into sketch and remove.
 
 **Interface sketch.** For a join between two parts (a dovetail, a peg and socket, a lid lip), select the joint ▸ Interface sketch. Draw the shape once: one part gets it added, the other gets it cut with the Fit clearance. Change the shape and both parts follow.

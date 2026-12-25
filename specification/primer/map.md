@@ -372,8 +372,8 @@ R-SKT-036 | requirements | active | 0.10.36 r1 | REQ.SKT | A corner that is too 
 R-SKT-037 | requirements | active | 0.17.2 r2 | REQ.SKT | Pick a part's named features to project
 R-SKT-038 | requirements | active | 0.20.12 r3 | REQ.SKT | The Sketches panel lists every sketch
 R-SKT-039 | requirements | active | 0.20.12 r1 | REQ.SKT | Use a sketch again as an independent copy
-R-SKT-040 | requirements | active | 0.2.0 r0 | REQ.SKT | Add to this sketch, or show as reference: always asked
-R-SKT-041 | requirements | active | 0.2.0 r0 | REQ.SKT | Reference overlays line up but never join in
+R-SKT-040 | requirements | active | pending r1 | REQ.SKT | Add to this sketch, or show as reference: always asked
+R-SKT-041 | requirements | active | pending r1 | REQ.SKT | Reference overlays line up but never join in
 R-SKT-042 | requirements | active | 0.2.0 r0 | REQ.SKT | Text in a sketch becomes outlines
 R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow their source
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident

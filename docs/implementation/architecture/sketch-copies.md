@@ -6,8 +6,8 @@ title: The Sketches panel and copies of a sketch
 
 How the Sketches tab lists, filters and draws the sketches of a project, and how Use here ▸ Copy puts an independent copy of one on
 a face, as the code on `main` is built (#61). It implements R-SKT-038 (the panel) and R-SKT-039 (a copy), on the screen SCR-SKETCH-06
-and the flow FL-SKETCH-03; the copy and its placement are kept by A-DOC-1, the list is part of A-UI-1. Linked copies, Add to this
-sketch and Show as reference (E4, S3, S4) are not built yet.
+and the flow FL-SKETCH-03; the copy and its placement are kept by A-DOC-1, the list is part of A-UI-1. With a sketch
+open the same cards bring [another sketch into it](reference-overlays.md). Linked copies (S3, S4) are not built yet.
 
 ## From a card to a copy
 
@@ -37,7 +37,8 @@ flowchart TD
 `ModelTree` keeps the list of the sketches as before (renaming in place, Enter and Edit sketch open one, R-APP-028), and
 `SketchShelf` around it reads the view `sketches` after every change: for each sketch its part, its tags, how often it is used and the
 key of its drawing. A use is a step whose settings name the sketch, found by `uses()`; a copy notes its source in `copiedFrom`, which
-is no use (R-SKT-039 C6). Linked instances and reference overlays (C2) do not exist yet, so they are not counted.
+is no use (R-SKT-039 C6). A sketch that is shown as a
+[reference](reference-overlays.md) is used by the sketch that shows it. Linked instances (C2) do not exist yet.
 
 Each card shows the picture, the name, the part and "Used n times", "Used once" or "Not used"; its accessible text reads "Case
 openings, sketch in Case, used 3 times" (A1). The filters (E2) are the lists Part and Tag and the buttons Used and Not used, which
@@ -88,8 +89,8 @@ afterwards (C6).
 
 ## Known limits
 
-- **R-SKT-038 C2:** linked instances and reference overlays are not built, so a sketch's count is only the steps built from it.
-- **SCR-SKETCH-06:** the card's picture does not grow under the pointer and a card cannot be dragged onto a face; Use here ▸ Linked
-  is grey; E4, S3 and S4 come with linked copies.
+- **R-SKT-038 C2:** linked instances are not built, so they are not counted.
+- **SCR-SKETCH-06:** the card's picture does not grow under the pointer and a card can be dragged onto an open sketch but not
+  onto a face; Use here ▸ Linked is grey; S3 and S4 come with linked copies.
 - **R-SKT-039 C5:** `place_copy` has no control in the window yet: a placed copy can be changed only by the command.
 - Picking an anchor by clicking it on the ghost is not built: the list and A choose it.

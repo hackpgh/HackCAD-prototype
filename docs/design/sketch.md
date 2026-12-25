@@ -1036,7 +1036,11 @@ SketchWindow(type: "Machining", tabs: ["Model", "Assembly", "Drawing", "CAM"]) t
 
 **Kind:** — · **Use cases:** [UC-SKETCH-08](#uc-sketch-08) · **Status:** draft
 
-**Purpose.** Neither choice is the default, because a wrong guess silently changes the part.
+**Purpose.**
+
+Neither choice is the default, because a wrong guess silently changes the part.
+
+The card has the question as its title and no Cancel button: leaving it is what Cancel would do. The preview lies where the sketch would come in, which is where it lies in the project and not where the card was dropped, so hovering is also how that place is seen before choosing.
 
 **Mockup.**
 
@@ -1100,7 +1104,8 @@ SketchWindow() tools: {
 
 **States.**
 
-- state open: a sketch was dropped on the canvas, or picked in the panel with a sketch open → both choices at the drop point, neither preselected
+- state open: a sketch card was dropped on the canvas of an open sketch → both choices at the drop point, neither preselected; the buttons of SCR-SKETCH-06.E4 are the same two choices and do not open this dialog
+- state reference refused: the dropped sketch cannot be shown as a reference (SCR-SKETCH-06.S5) → E2 is grey and its line says why, such as "Case openings is built from this sketch"; E1 stays
 
 **Elements.**
 
@@ -1116,7 +1121,7 @@ SketchWindow() tools: {
 **Entry and exit.**
 
 - hovering a choice shows it in place
-- Esc or a click elsewhere adds nothing
+- Esc or a click elsewhere closes it and adds nothing, and that click does nothing else in the canvas; it also closes when the open sketch changes, by undo for example
 
 ### DLG-SKETCH-06 Sketch origin { #dlg-sketch-06 }
 
@@ -1368,6 +1373,8 @@ The list in the right panel that says, in sentences, which rules hold the sketch
 
 **Name and shape sections (SRC-41).** Testers looked for the sketch's name in its properties, beside its rules, so the panel now starts with a Name field. A polygon also keeps its number of sides and width there: selecting it shows a small Polygon section, so a count typed wrong while drawing is fixed without drawing again.
 
+**References.** A sketch shown as a reference is not one of the open sketch's own shapes, so it has no group among the rules. It is listed above them by name, because a hidden reference has nothing left in the canvas to click, and a reference whose source was deleted has to say so somewhere.
+
 **Mockup.**
 
 ```mockitdown
@@ -1399,6 +1406,11 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
     HStack(spacing: 6) { Label("Width").frame(width: 50); LineEdit("40") }
   }
   .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 6) { Text("References").bold(); Callout(9) }
+    HStack(spacing: 4) { Text("Case openings").font(.caption); Spacer(); PushButton("Hide").frame(width: 50); PushButton("⋯").frame(width: 30) }
+  }
+  .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E9")
   HStack(spacing: 6) { Label("Constraints (10)").bold().id("E1"); Callout(1) }
   VStack(alignment: .leading, spacing: 5) {
     HStack(spacing: 6) { Text("Pod outline").bold().id("E2"); Callout(2) }
@@ -1440,6 +1452,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 - state derived: an automatic or corner rule → the row names its source, such as "Corners A (top) equal · R = r_corner", and its bin asks in the Corners panel instead
 - state sides refused: a number of sides outside 3 to 64, or not whole → "A polygon has 3 to 64 sides" under the field; the polygon does not change
 - state rules dropped: a smaller number of sides took away sides that had rules → a line under the fields says "2 rules on the removed sides were removed" until the next selection
+- state source lost: the sketch that a reference shows was deleted → its row in E9 reads "Case openings · source lost", its lines stay as they were last seen, still violet and dashed, and of its menu Move, Turn and Mirror are grey
 
 **Elements.**
 
@@ -1455,6 +1468,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 | Reference row | a measured value in grey brackets, such as "Rear height (4.96)" | listed last in its group |
 | Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled "Name"; renames the sketch as SCR-MODEL-01.I6 does (I3) |
 | Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading "Polygon", then "Sides" (3 to 64, with − and + buttons) and "Width" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4) |
+| References section | the heading "References" and a row for each sketch shown as a reference in the open one: its name, a Hide or Show button and a "⋯" button | above E1, below E8; only while the open sketch shows a reference; "⋯" opens the menu of I5 |
 
 </div>
 
@@ -1464,6 +1478,8 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 - Delete removes the selected rule; undo brings it back
 - in E7, Enter or leaving the field keeps a valid name as one undo step, Esc puts the old name back; an empty or taken name shows its reason under the field (SCR-MODEL-01.S6)
 - in E8, Enter, leaving the field or a − or + click redraws the polygon at once with the new number of sides or width, around the same centre and with its first corner at the same angle, as one undo step; rules on the sides that remain stay (S6)
+- "⋯" in E9, or a right-click on a line of the reference in the canvas, opens Copy into sketch, Move reference, Turn reference 90°, Mirror reference, Hide reference (or Show reference) and Remove reference; with some of its lines selected in the canvas also Copy the selected lines into sketch; each is one undo step
+- Move reference lets the pointer carry the reference by its point nearest to the click; it snaps to points of the sketch's own shapes and to the origin; R turns it by 90°, M mirrors it, a click or Enter places it and Esc leaves it where it was; the hint row reads "Click where the reference goes · R turns it, M mirrors it · Esc leaves it where it was"
 
 ### SCR-SKETCH-03 Corners panel { #scr-sketch-03 }
 
@@ -1742,7 +1758,11 @@ SketchWindow() tools: {
 
 **Kind:** — · **Use cases:** [UC-MODEL-13](model.md#uc-model-13), [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-09](#uc-sketch-09) · **Status:** draft
 
-**Purpose.** A picture list of every sketch in the project, and the starting point for using one again.
+**Purpose.**
+
+A picture list of every sketch in the project, and the starting point for using one again.
+
+With a sketch open, the tab is where another sketch is brought in: with the two buttons under the list, or by dragging its card onto the canvas. The buttons stand under the list, like the ones for a sketch that is not open, because the cards are rows of a list. They are themselves the question that the chooser asks, so choosing one there asks nothing more.
 
 **Mockup.**
 
@@ -1783,9 +1803,8 @@ SketchWindow() tools: {
 } viewport: {
   CanvasStage(picture: "SCR-SKETCH-06/canvas.svg") {
     OtherState(caption: "The selected card with a sketch open", width: 250) {
-      SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true) {
-        HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Add to this sketch").frame(width: 130); PushButton("Show as reference").frame(width: 130) }.id("E4"); Callout(4); Spacer() }
-      }
+      SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true)
+      HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Add to this sketch").frame(width: 130); PushButton("Show as reference").frame(width: 130) }.id("E4"); Callout(4); Spacer() }
     }
     .position(x: 150, y: 586)
   }
@@ -1810,6 +1829,7 @@ SketchWindow() tools: {
 - state no match: filters hide everything → "No sketch matches" and the button Clear filters
 - state would loop: a link would point back to its own part's later steps → the card is grey for Linked, with the hover text "This would make a loop: Sketch 4 is built from Plate"
 - state linked elsewhere: deleting a sketch that others link to → "3 parts link to this sketch", with Unlink all and delete, and Cancel
+- state reference refused: the selected sketch is built from the open one, or shows it as a reference already and that has not been moved → Show as reference is grey with the reason, such as "Case openings is built from this sketch"; Add to this sketch stays
 
 **Elements.**
 
@@ -1820,7 +1840,7 @@ SketchWindow() tools: {
 | Sketches tab | beside the Model tree tab | shows every sketch in the project |
 | Filter row | part, tag, and Used / Not used | filters combine |
 | Sketch card | a thumbnail (the sketch seen straight on, drawn at 160 × 110 and shown at half that size), the name, the part and "Used 3 times", "Used once" or "Not used" | a row of a list; a click selects it |
-| Choices with a sketch open | Add to this sketch, Show as reference | on the selected card |
+| Choices with a sketch open | Add to this sketch, Show as reference | under the list, for the selected card, while a sketch is open; not for the open sketch itself; hovering one shows in the canvas what it would do; a choice that cannot be made is grey with the reason as its hover text (S5) |
 | Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; Linked is grey with the hover text "Linked copies are not built yet"; Copy asks for a face in the hint row, then places the copy as E6 says |
 | Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin |
 
@@ -1832,6 +1852,7 @@ SketchWindow() tools: {
 - double-click the name on a card to rename the sketch in place, as SCR-MODEL-01.I6 says; F2 or Rename in the card's right-click menu (SCR-MODEL-01.E2) does the same
 - Enter on the selected card, or Edit sketch in its right-click menu, opens the sketch for editing
 - during placement R rotates by 90°, M mirrors, A takes the next anchor, a click or Enter accepts and Esc cancels; the hint row reads "Click or Enter places it · R turns, M mirrors, A next anchor · Esc ends it"
+- dragging a card onto the canvas of an open sketch opens DLG-SKETCH-05 at the drop point; the open sketch's own card, and any card while no sketch is open, is not accepted there
 
 ### SCR-SKETCH-07 Linked sketch chip and banner { #scr-sketch-07 }
 

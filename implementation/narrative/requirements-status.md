@@ -83,7 +83,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 
-## Not started (182)
+## Not started (180)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -235,8 +235,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
 | R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
-| R-SKT-040 | Add to this sketch, or show as reference: always asked | — | 0.2.0 |  |  |
-| R-SKT-041 | Reference overlays line up but never join in | — | 0.2.0 |  |  |
 | R-SKT-042 | Text in a sketch becomes outlines | — | 0.2.0 |  |  |
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
@@ -270,7 +268,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 | R-XCH-009 | Drawing sheets to PDF | — | 0.2.0 |  |  |
 
-## Implemented (145)
+## Implemented (147)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -385,6 +383,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-035 | The Corners panel and the corner badges | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-036 | A corner that is too large names the largest that fits | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-039 | Use a sketch again as an independent copy | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
+| R-SKT-040 | Add to this sketch, or show as reference: always asked | 0.2.0 | 0.2.0 | 2026-12-24 | #62 |
+| R-SKT-041 | Reference overlays line up but never join in | 0.2.0 | 0.2.0 | 2026-12-24 | #62 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.7 | 0.12.7 | 2026-12-21 | #307 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
