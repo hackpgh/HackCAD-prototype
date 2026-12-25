@@ -25,23 +25,31 @@ std::variant<Worked, Refusal> worked(const Model &before, const json::Value &arg
     const auto is_text = [](const json::Value *value) { return value && value->as<std::string>(); };
     const auto *values = out.args.member("values");
     const auto *list = values ? values->as<json::Array>() : nullptr;
-    static constexpr const char *SINGLE[] = {"value", "size", "x", "y"};
+    static constexpr const char *SINGLE[] = {"value", "size", "x", "y", "angle"};
     if (std::none_of(std::begin(SINGLE), std::end(SINGLE), [&](const char *name) { return is_text(out.args.member(name)); }) &&
         !(list && std::any_of(list->begin(), list->end(), [&](const json::Value &value) { return is_text(&value); })))
         return out;
 
     std::string part;
     auto kind = params::Kind::length;
+    bool turns = false; // an angle that a place has about another one, which may be 0
     const auto &id = *out.args.member("feature")->as<std::string>();
     for (const auto &one : out.model.parts)
         for (const auto &feature : one->features)
             if (feature->id == id) {
                 part = one->id;
-                if (const auto *rule = out.args.member("rule"))
-                    kind = params::Kinds(*feature).of(*rule->as<std::string>());
+                if (const auto *rule = out.args.member("rule")) {
+                    const params::Kinds kinds(*feature);
+                    kind = kinds.of(*rule->as<std::string>());
+                    turns = kinds.turns(*rule->as<std::string>());
+                }
             }
     if (const auto *type = out.args.member("type"); is_text(type) && *type->as<std::string>() == "angle")
         kind = params::Kind::angle;
+    if (out.args.member("angle")) { // of a polygon (R-SKT-058)
+        kind = params::Kind::angle;
+        turns = true;
+    }
 
     auto numbers = *out.args.as<json::Object>();
     std::optional<Refusal> refused;
@@ -49,9 +57,9 @@ std::variant<Worked, Refusal> worked(const Model &before, const json::Value &arg
         const auto *formula = value.as<std::string>();
         if (!formula || refused)
             return;
-        auto taken = params::take(out.model, part, *formula, kind);
+        auto taken = params::take(out.model, part, *formula, kind, turns);
         if (auto *why = std::get_if<Refusal>(&taken)) {
-            refused = why->reason.starts_with("must be") ? Refusal{"This size " + why->reason} : std::move(*why);
+            refused = why->reason.starts_with("must be") ? Refusal{(kind == params::Kind::angle ? "This angle " : "This size ") + why->reason} : std::move(*why);
             return;
         }
         auto &[kept, size] = std::get<params::Taken>(taken);

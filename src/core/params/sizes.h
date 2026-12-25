@@ -26,8 +26,11 @@ class Kinds {
         return angles_.contains(field) ? Kind::angle : numbers_.contains(field) ? Kind::number : Kind::length;
     }
 
+    /** Whether it is the angle of a place about another one, such as that of a polygon: from 0° to less than 360° (R-SKT-058). */
+    bool turns(std::string_view field) const { return turns_.contains(field); }
+
   private:
-    std::set<std::string, std::less<>> angles_;
+    std::set<std::string, std::less<>> angles_, turns_;
     std::set<std::string, std::less<>> numbers_; ///< The plain numbers that its type states (eval::StepType::numbers).
 };
 
@@ -45,6 +48,9 @@ class Labels {
 /** Whether a field can have a value: more than 0, and not too large. */
 bool fits(const Quantity &value);
 
+/** Whether the angle of a place about another one can have a value: from 0 to less than a full turn. */
+bool fits_turn(const Quantity &value);
+
 /** A feature with these sizes, in mm or degrees, and a sketch solved with them; nothing when it has them already. A drawing
  * that cannot follow keeps its shape beside the new sizes, and its sketch says that they conflict. */
 std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::string, double> &sizes, const Display &display = {});
@@ -60,7 +66,8 @@ struct Taken {
 
 /**
  * Takes a formula for a field of a kind in a part. A plain number that it names alone is a length from now on (R-PRM-002 C5).
- * @param either_way a length may also be below 0, as a push into the body; never within 0.001 mm of 0
+ * @param either_way a length may also be below 0, as a push into the body; never within 0.001 mm of 0. An angle may be 0, and is
+ *        less than 360° then (Kinds::turns())
  */
 std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field,
                                   bool either_way = false);

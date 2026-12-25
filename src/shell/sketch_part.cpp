@@ -77,6 +77,11 @@ SketchPart::SketchPart(const ModeHost &host)
         m_mode->corners().selectShape(lines);
         m_corners->askAbout(row.letter);
     });
+    connect(&m_mode->constrain(), &SketchConstrain::menuOpens, m_polygon, [this](QMenu &menu, const QPointF &at) {
+        if (const auto item = m_mode->picks().itemAt(at))
+            m_polygon->addTo(menu, item->entity); // Turn polygon… (R-SKT-058 C8)
+    });
+    connect(m_polygon, &PolygonPanel::sidesWanted, m_mode, [this](const QStringList &lines) { m_mode->corners().selectShape(lines); });
     connect(m_bar, &SketchBar::menuOpens, this, [this] { m_bar->showFitting(m_mode->constrain().fits().rules); });
     const auto filter = [this, &settings = host.settings] { m_mode->marks().setFilter(settings.markFilter()); };
     connect(&host.settings, &Settings::markFilterChanged, this, filter);

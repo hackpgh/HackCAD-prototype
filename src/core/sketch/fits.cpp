@@ -4,6 +4,7 @@
 #include "core/sketch/edit.h"
 #include "core/sketch/measure.h"
 #include "core/sketch/part.h"
+#include "core/sketch/polygon_turn.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
 
@@ -346,6 +347,8 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
             continue;
         if (rule.id.empty())
             rule.id = new_rule(out.sketch);
+        if (asked.at && rule.driving)
+            lead(out.sketch, rule); // a polygon keeps its place and shape while its angle changes (R-SKT-058)
         out.sketch.constraints.push_back(rule);
         out.rules.push_back(rule.id);
         added.push_back(rule);

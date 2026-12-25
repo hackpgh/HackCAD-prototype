@@ -5537,6 +5537,34 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>angle of the polygon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where its first corner is around the centre, from the x axis: a number, a parameter or a formula</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the polygon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns it by half the angle between two corners: from corner up to flat side up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Held by: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A polygon has %1 to %2 sides</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5550,6 +5578,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Turn polygon…</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

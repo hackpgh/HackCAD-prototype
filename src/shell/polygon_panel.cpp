@@ -5,6 +5,7 @@
 #include "screen_part.h"
 #include "sketch_command.h"
 #include "sketch_rules.h"
+#include "translations.h"
 #include "value_field.h"
 
 #include <QEvent>
@@ -18,12 +19,14 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QLocale>
+#include <QMenu>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <utility>
 
 using Qt::StringLiterals::operator""_s;
 
@@ -46,7 +49,8 @@ std::optional<int> wholeNumber(const QString &text) {
 } // namespace
 
 PolygonPanel::PolygonPanel(Project &project, SketchRules &rules, QWidget *parent)
-    : QWidget(parent), m_project(project), m_rules(rules), m_sides(new QLineEdit), m_width(new ValueField(project, u"length"_s)), m_message(new QLabel) {
+    : QWidget(parent), m_project(project), m_rules(rules), m_sides(new QLineEdit), m_width(new ValueField(project, u"length"_s)),
+      m_angle(new ValueField(project, u"angle"_s)), m_turn(new QToolButton), m_held(new QLabel), m_message(new QLabel) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-02.E8"), tr("Polygon"));
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -90,8 +94,30 @@ PolygonPanel::PolygonPanel(Project &project, SketchRules &rules, QWidget *parent
     m_width->setLabel(tr("width of the polygon, corner to corner"));
     m_width->setToolTip(tr("From corner to corner: a number, a parameter or a formula"));
     fields->addWidget(m_width, 1, 1);
+    auto *angleLabel = new QLabel(tr("Angle"));
+    angleLabel->setBuddy(m_angle->line());
+    fields->addWidget(angleLabel, 2, 0);
+    auto *angle = new QHBoxLayout;
+    setScaledSpacing(*angle, 2);
+    m_angle->setObjectName(u"polygonAngle"_s);
+    m_angle->setLabel(tr("angle of the polygon"));
+    m_angle->setToolTip(tr("Where its first corner is around the centre, from the x axis: a number, a parameter or a formula"));
+    angle->addWidget(m_angle, 1);
+    m_turn->setObjectName(u"polygonTurn"_s);
+    m_turn->setText(tr("Turn"));
+    m_turn->setAccessibleName(tr("Turn the polygon"));
+    m_turn->setToolTip(tr("Turns it by half the angle between two corners: from corner up to flat side up"));
+    m_turn->setFocusPolicy(Qt::TabFocus); // by keyboard too; a click leaves the focus where it is
+    angle->addWidget(m_turn, 0, Qt::AlignTop);
+    fields->addLayout(angle, 2, 1);
     fields->setColumnStretch(1, 1);
     layout->addLayout(fields);
+
+    m_held->setObjectName(u"polygonHeld"_s);
+    m_held->setWordWrap(true);
+    showsWordsFrom(*m_held, WordsFrom::core);
+    m_held->hide();
+    layout->addWidget(m_held);
 
     m_message->setObjectName(u"polygonMessage"_s);
     m_message->setWordWrap(true);
@@ -100,6 +126,9 @@ PolygonPanel::PolygonPanel(Project &project, SketchRules &rules, QWidget *parent
 
     connect(m_sides, &QLineEdit::editingFinished, this, &PolygonPanel::enterSides);
     connect(m_width, &ValueField::formulaChanged, this, &PolygonPanel::changeWidth);
+    connect(m_angle, &ValueField::formulaChanged, this, &PolygonPanel::changeAngle);
+    connect(m_angle, &ValueField::entered, this, &PolygonPanel::holdAngle);
+    connect(m_turn, &QToolButton::clicked, this, &PolygonPanel::turn);
     connect(&m_project, &Project::changed, this, [this] {
         if (!m_sketch.isEmpty())
             read();
@@ -116,16 +145,19 @@ void PolygonPanel::select(const QString &sketch, const QStringList &entities, bo
     read();
 }
 
+/** The polygon that all of some entities of the open sketch belong to. */
+std::optional<QJsonObject> PolygonPanel::polygonOf(const QStringList &entities) const {
+    if (m_sketch.isEmpty() || entities.isEmpty())
+        return std::nullopt;
+    const QJsonObject args{{u"feature"_s, m_sketch}, {u"entities"_s, QJsonArray::fromStringList(entities)}};
+    const auto text = m_project.query(u"sketch_polygon"_s, QJsonDocument(args).toJson(QJsonDocument::Compact));
+    auto view = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
+    return view.contains(u"sides"_s) ? std::optional(std::move(view)) : std::nullopt;
+}
+
 /** Shows what the project has now, or hides the section. */
 void PolygonPanel::read() {
-    std::optional<QJsonObject> found;
-    if (!m_sketch.isEmpty() && !m_entities.isEmpty()) {
-        const QJsonObject args{{u"feature"_s, m_sketch}, {u"entities"_s, QJsonArray::fromStringList(m_entities)}};
-        const auto text = m_project.query(u"sketch_polygon"_s, QJsonDocument(args).toJson(QJsonDocument::Compact));
-        const auto view = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
-        if (view.contains(u"sides"_s))
-            found = view;
-    }
+    const auto found = polygonOf(m_entities);
     if (!found) {
         m_circle.clear();
         m_count = 0;
@@ -143,6 +175,17 @@ void PolygonPanel::read() {
         m_formula = formula;
         m_width->setFormula(formula);
     }
+    m_angleRule = (*found)[u"angleRule"_s].toString();
+    const auto angle = (*found)[u"angleFormula"_s].toString();
+    if (angle != m_angleFormula || !m_angle->isEdited()) {
+        m_angleFormula = angle;
+        m_angle->setFormula(angle);
+    }
+    const auto held = (*found)[u"heldBy"_s].toString();
+    m_angle->setEnabled(held.isEmpty()); // S8
+    m_turn->setEnabled(held.isEmpty());
+    m_held->setText(held.isEmpty() ? QString() : tr("Held by: %1").arg(held));
+    m_held->setVisible(!held.isEmpty());
     show();
 }
 
@@ -212,6 +255,60 @@ void PolygonPanel::changeWidth(const QString &formula) {
                                       : m_rules.change(m_rule, formula, m_width->create());
     if (!why.isEmpty())
         m_width->refuse(why);
+}
+
+/** The polygon at a typed angle, or without one turned by half the angle between two corners; one undo step (R-SKT-058 C2, C4). */
+bool PolygonPanel::sendTurn(const QString &formula) {
+    QJsonObject args{{u"feature"_s, m_sketch}, {u"entity"_s, m_circle}};
+    if (!formula.isEmpty()) {
+        args.insert(u"angle"_s, formula);
+        if (const auto created = createArgument(m_angle->create()); !created.isEmpty())
+            args.insert(u"create"_s, created);
+    }
+    say({});
+    return m_project.execute(commandText(u"turn_polygon"_s, args, newId()));
+}
+
+void PolygonPanel::changeAngle(const QString &formula) {
+    if (m_circle.isEmpty() || formula == m_angleFormula)
+        return;
+    if (!sendTurn(formula))
+        m_angle->refuse(m_project.problem()); // C6
+}
+
+/** Enter on the angle that the field shows holds it as it is (C3); a new one is held already. */
+void PolygonPanel::holdAngle() {
+    if (m_circle.isEmpty() || !m_angleRule.isEmpty() || !m_angle->problem().isEmpty())
+        return;
+    if (!sendTurn(m_angleFormula))
+        say(m_project.problem());
+}
+
+void PolygonPanel::turn() {
+    if (!m_circle.isEmpty() && !sendTurn({}))
+        say(m_project.problem());
+}
+
+void PolygonPanel::addTo(QMenu &menu, const QString &entity) {
+    const auto found = polygonOf({entity});
+    if (!found)
+        return;
+    const auto lines = (*found)[u"lines"_s].toVariant().toStringList();
+    if (!lines.contains(entity))
+        return; // its construction circle
+    menu.addSeparator();
+    auto *entry = menu.addAction(tr("Turn polygon…"), this, [this, lines] {
+        emit sidesWanted(lines);
+        focusAngle();
+    });
+    entry->setObjectName(u"turnPolygon"_s);
+}
+
+void PolygonPanel::focusAngle() {
+    if (m_circle.isEmpty() || !m_angle->isEnabled())
+        return; // the line under the field says what holds it
+    m_angle->line()->setFocus(Qt::OtherFocusReason);
+    m_angle->line()->selectAll();
 }
 
 void PolygonPanel::say(const QString &text) {

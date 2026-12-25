@@ -1,5 +1,6 @@
-// A polygon keeps its number of sides and width (R-SKT-052): TC-1, TC-2 and TC-3 without the screen.
+// A polygon keeps its number of sides and width (R-SKT-052), and its angle stays changeable (R-SKT-058): TC-1, TC-2 and TC-3 of both without the screen.
 #include "core/schema.h"
+#include "core/sketch/solver.h"
 #include "hackcad/hc_api.h"
 
 #include <algorithm>
@@ -10,6 +11,7 @@
 #include <numbers>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -41,6 +43,11 @@ struct Bench {
     }
     std::string sides(const std::string &entity, const std::string &count) {
         return run(commands::make("set_polygon_sides", R"({"feature":"sketch-1","entity":")" + entity + R"(","sides":)" + count + "}"));
+    }
+    // Turns to an angle, a number in radians or a formula in quotes; without one, by half the angle between two corners.
+    std::string turn(const std::string &entity, const std::string &angle = "", const std::string &more = "") {
+        return run(commands::make("turn_polygon", R"({"feature":"sketch-1","entity":")" + entity + "\"" + (angle.empty() ? "" : R"(,"angle":)" + angle) +
+                                                      more + "}"));
     }
     std::string rule(const std::string &type, const std::string &items, const std::string &more = "") {
         return run(commands::make("add_rule", R"({"feature":"sketch-1","type":")" + type + R"(","items":)" + items + more + "}"));
@@ -119,6 +126,8 @@ void regular(const Lines &lines, std::size_t sides, double x, double y, double r
     }
     EXPECT_TRUE(found_first) << "no corner at the first angle";
 }
+
+constexpr double degree = std::numbers::pi / 180;
 
 Lines without(Lines lines, int from, int to) {
     for (int i = from; i < to; ++i)
@@ -234,4 +243,187 @@ TEST(sketch_polygon, an_older_polygon_is_found_from_its_shape) {
     ASSERT_EQ(old.sides("line-3", "7"), "");
     regular(without(old.lines(), 20, 25), 7, 0, 0, 25, 0.0);
     EXPECT_TRUE(*old.shown(R"(["line-3"])").member("kept")->as<bool>()) << "kept from now on";
+}
+
+// R-SKT-058 TC-1 (C1, C2, C4), and R-SKT-052 TC-1 for the angle: typed, turned by half a corner, undone.
+TEST(sketch_polygon, it_turns_about_its_centre) {
+    Bench bench;
+    ASSERT_EQ(bench.polygon("[[10,5],[30,5]]", 6), "");
+    const auto drawn = bench.shown(R"(["line-2"])");
+    EXPECT_EQ(Bench::number(drawn, "angle"), 0);
+    EXPECT_EQ(Bench::text(drawn, "angleFormula"), "0°");
+    EXPECT_FALSE(drawn.member("angleRule"));
+    EXPECT_FALSE(drawn.member("heldBy")) << json::write(drawn);
+    const auto rules = bench.rules();
+
+    ASSERT_EQ(bench.turn("line-2", "\"30\""), "");
+    regular(bench.lines(), 6, 10, 5, 20, 30 * degree);
+    auto now = bench.shown(R"(["line-2"])");
+    EXPECT_NEAR(Bench::number(now, "angle"), 30 * degree, 1e-9);
+    EXPECT_EQ(Bench::text(now, "angleFormula"), "30°");
+    EXPECT_FALSE(Bench::text(now, "angleRule").empty());
+    EXPECT_FALSE(now.member("heldBy")) << "its own size does not take the field away";
+    EXPECT_EQ(bench.rules().size(), rules.size() + 1);
+
+    ASSERT_EQ(bench.turn("line-4"), "") << "Turn";
+    regular(bench.lines(), 6, 10, 5, 20, 60 * degree);
+    EXPECT_EQ(Bench::text(bench.shown(R"(["line-2"])"), "angleFormula"), "60°") << "the size has the new number";
+    EXPECT_EQ(bench.rules().size(), rules.size() + 1);
+
+    ASSERT_TRUE(bench.undo());
+    regular(bench.lines(), 6, 10, 5, 20, 30 * degree);
+    ASSERT_TRUE(bench.undo());
+    regular(bench.lines(), 6, 10, 5, 20, 0.0);
+    EXPECT_EQ(bench.rules(), rules) << "the angle is free again";
+
+    ASSERT_EQ(bench.turn("line-2"), "");
+    regular(bench.lines(), 6, 10, 5, 20, 30 * degree);
+    EXPECT_EQ(bench.rules(), rules) << "Turn leaves a free angle free";
+}
+
+// R-SKT-058 C1, C2: 0 is an angle; a full turn, a negative angle and no number are none.
+TEST(sketch_polygon, an_angle_is_from_0_to_less_than_360) {
+    Bench bench;
+    ASSERT_EQ(bench.polygon("[[10,5],[10,25]]", 5), "");
+    EXPECT_EQ(Bench::text(bench.shown(R"(["line-2"])"), "angleFormula"), "90°");
+    ASSERT_EQ(bench.turn("line-2", "\"0\""), "");
+    regular(bench.lines(), 5, 10, 5, 20, 0.0);
+    ASSERT_EQ(bench.turn("line-2", "\"359.5\""), "");
+    regular(bench.lines(), 5, 10, 5, 20, 359.5 * degree);
+    ASSERT_EQ(bench.turn("line-2"), "");
+    regular(bench.lines(), 5, 10, 5, 20, 35.5 * degree);
+    EXPECT_EQ(Bench::text(bench.shown(R"(["line-2"])"), "angleFormula"), "35.5°") << "past the full turn it starts again";
+    const auto lines = bench.lines();
+    for (const auto *wrong : {"\"360\"", "\"-10\"", "\"400\""})
+        EXPECT_NE(bench.turn("line-2", wrong).find("must be from 0° to less than 360°"), std::string::npos) << wrong;
+    EXPECT_NE(bench.turn("line-2", "7"), "");
+    EXPECT_NE(bench.turn("line-2", "\"nothing\""), "");
+    EXPECT_EQ(bench.lines(), lines);
+    // In the list of sizes too, where any size is changed.
+    const auto rule = Bench::text(bench.shown(R"(["line-2"])"), "angleRule");
+    const auto change = [&](const std::string &value) {
+        return bench.run(commands::make("change_rule", R"({"feature":"sketch-1","rule":")" + rule + R"(","value":")" + value + "\"}"));
+    };
+    EXPECT_EQ(change("200"), "");
+    regular(bench.lines(), 5, 10, 5, 20, 200 * degree);
+    EXPECT_EQ(change("0"), "");
+    regular(bench.lines(), 5, 10, 5, 20, 0.0);
+    EXPECT_NE(change("360"), "");
+}
+
+// R-SKT-058 TC-2 (C5): what sets its direction is named, and gone it can turn.
+TEST(sketch_polygon, a_rule_that_sets_the_direction_is_named) {
+    Bench bench;
+    ASSERT_EQ(bench.polygon("[[10,5],[30,5]]", 6), "");
+    ASSERT_EQ(bench.rule("horizontal", R"([{"entity":"line-6"}])"), "");
+    const auto held = bench.shown(R"(["line-2"])");
+    const auto by = Bench::text(held, "heldBy");
+    std::string listed, rule;
+    const auto list = bench.read("sketch_rules", R"({"sketch":"sketch-1"})");
+    for (const auto &row : *list.member("rows")->as<json::Array>())
+        if (Bench::text(row, "type") == "horizontal") {
+            listed = Bench::text(row, "text");
+            rule = *row.member("rules")->as<json::Array>()->front().as<std::string>();
+        }
+    EXPECT_FALSE(by.empty());
+    EXPECT_EQ(by, listed) << "with the words the rule has in the list";
+    const auto lines = bench.lines();
+    EXPECT_EQ(bench.turn("line-2", "\"30\""), "Its angle is held by: " + by);
+    EXPECT_EQ(bench.turn("line-2"), "Its angle is held by: " + by);
+    EXPECT_EQ(bench.lines(), lines);
+    ASSERT_EQ(bench.run(commands::make("remove_rules", R"({"feature":"sketch-1","rules":[")" + rule + "\"]}")), "");
+    EXPECT_FALSE(bench.shown(R"(["line-2"])").member("heldBy"));
+    EXPECT_EQ(bench.turn("line-2", "\"30\""), "");
+}
+
+// R-SKT-058 TC-2 (C6): an angle that takes a corner off a locked point is refused with the reason, and nothing changes.
+TEST(sketch_polygon, an_angle_that_the_rules_do_not_allow_is_refused) {
+    Bench bench(R"({"id":"point-50","kind":"point","position":[30,5]})");
+    ASSERT_EQ(bench.run(commands::make("lock_position", R"({"feature":"sketch-1","items":[{"entity":"point-50"}]})")), "");
+    ASSERT_EQ(bench.polygon("[[10,5],[30,5]]", 6), "");
+    const auto drawn = bench.lines();
+    const auto first = drawn.begin()->first;
+    const auto listed = bench.rules();
+    if (std::none_of(listed.begin(), listed.end(), [](const std::string &rule) { return rule.rfind("coincident:", 0) == 0 && rule.find("point-50") != std::string::npos; }))
+        ASSERT_EQ(bench.rule("coincident", R"([{"entity":")" + first + R"(","at":"start"},{"entity":"point-50"}])"), "");
+    const auto view = bench.shown("[\"" + first + "\"]");
+    EXPECT_FALSE(view.member("heldBy")) << json::write(view);
+    const auto lines = bench.lines();
+    const auto rules = bench.rules();
+    const auto why = bench.turn(first, "\"20\"");
+    EXPECT_NE(why.find("can't turn to 20°"), std::string::npos) << why;
+    EXPECT_NE(why.find("In the way: "), std::string::npos) << why;
+    EXPECT_EQ(bench.lines(), lines);
+    EXPECT_EQ(bench.rules(), rules);
+}
+
+// R-SKT-058 TC-3 (C3, C7): the angle follows its parameter, and stays with the polygon through other changes and the file.
+TEST(sketch_polygon, a_held_angle_stays) {
+    Temporary folder;
+    const auto path = folder.path("tilted.hackcad");
+    const auto freedom = [](Bench &bench) { 
+        const auto view = bench.sketch();
+        json::Object params;
+        for (const auto *name : {"entities", "constraints"})
+            params.emplace(name, *view.member(name));
+        const auto read = sketch::from_json(params);
+        const auto *drawing = std::get_if<sketch::Sketch>(&read);
+        return drawing ? sketch::freedoms(*drawing) : -1;
+     };
+    {
+        Bench bench;
+        ASSERT_EQ(bench.polygon("[[10,5],[30,5]]", 6), "");
+        ASSERT_EQ(bench.turn("line-2", "\"tilt\"", R"(,"create":[{"name":"tilt","formula":"15°"}])"), "");
+        regular(bench.lines(), 6, 10, 5, 20, 15 * degree);
+        EXPECT_EQ(Bench::text(bench.shown(R"(["line-2"])"), "angleFormula"), "tilt");
+        ASSERT_EQ(bench.sides("line-2", "8"), "");
+        regular(bench.lines(), 8, 10, 5, 20, 15 * degree);
+        ASSERT_EQ(bench.rule("diameter", R"([{"entity":"circle-1"}])", R"(,"value":50)"), "");
+        regular(bench.lines(), 8, 10, 5, 25, 15 * degree);
+        ASSERT_EQ(hc_save(bench.context.get(), path.c_str()), HC_OK) << hc_last_error();
+    }
+    Bench opened;
+    ASSERT_EQ(hc_open(opened.context.get(), path.c_str()), HC_OK) << hc_last_error();
+    regular(opened.lines(), 8, 10, 5, 25, 15 * degree);
+    for (const auto *tilt : {"20", "200", "0", "20"}) {
+        ASSERT_EQ(opened.run(commands::make("edit_parameter", R"({"parameter":"parameter-1","formula":")" + std::string(tilt) + "°\"}")), "") << tilt;
+        regular(opened.lines(), 8, 10, 5, 25, std::stod(tilt) * degree);
+    }
+    const auto rule = Bench::text(opened.shown(R"(["line-2"])"), "angleRule");
+    ASSERT_FALSE(rule.empty());
+    bool is_listed = false;
+    const auto list = opened.read("sketch_rules", R"({"sketch":"sketch-1"})");
+    for (const auto &row : *list.member("rows")->as<json::Array>())
+        is_listed = is_listed || *row.member("rules")->as<json::Array>()->front().as<std::string>() == rule;
+    EXPECT_TRUE(is_listed);
+    const auto before = freedom(opened);
+    ASSERT_EQ(opened.run(commands::make("remove_rules", R"({"feature":"sketch-1","rules":[")" + rule + "\"]}")), "");
+    EXPECT_EQ(freedom(opened), before + 1);
+    EXPECT_FALSE(opened.shown(R"(["line-2"])").member("angleRule"));
+}
+
+// R-SKT-058 C4: Turn gives an angle held by a parameter the new number, and leaves the parameter as it is.
+TEST(sketch_polygon, turn_replaces_a_formula_by_the_number) {
+    Bench bench;
+    ASSERT_EQ(bench.polygon("[[10,5],[30,5]]", 6), "");
+    ASSERT_EQ(bench.turn("line-2", "\"tilt\"", R"(,"create":[{"name":"tilt","formula":"15°"}])"), "");
+    ASSERT_EQ(bench.turn("line-2"), "");
+    EXPECT_EQ(Bench::text(bench.shown(R"(["line-2"])"), "angleFormula"), "45°");
+    ASSERT_EQ(bench.run(commands::make("edit_parameter", R"({"parameter":"parameter-1","formula":"20°"})")), "");
+    regular(bench.lines(), 6, 10, 5, 20, 45 * degree);
+}
+
+// R-SKT-058 C2: rounded corners turn with it.
+TEST(sketch_polygon, rounded_corners_turn_with_it) {
+    Bench bench;
+    ASSERT_EQ(bench.polygon("[[10,5],[30,5]]", 6), "");
+    ASSERT_EQ(bench.run(commands::make("set_corners", R"({"feature":"sketch-1","entity":"line-2","preset":"all","value":3})")), "");
+    const auto before = bench.shown(R"(["line-2"])");
+    ASSERT_EQ(Bench::number(before, "sides"), 6) << json::write(before);
+    EXPECT_NEAR(Bench::number(before, "angle"), 0, 1e-6);
+    ASSERT_EQ(bench.turn("line-2", "\"170\""), "");
+    const auto after = bench.shown(R"(["line-2"])");
+    EXPECT_NEAR(Bench::number(after, "angle"), 170 * degree, 1e-9);
+    EXPECT_NEAR(Bench::number(after, "width"), 40, nearby);
+    EXPECT_FALSE(Bench::text(after, "angleRule").empty());
 }

@@ -4,6 +4,7 @@
 #include "core/sketch/args.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/curves.h"
+#include "core/sketch/polygon_turn.h"
 #include "core/sketch/sizes.h"
 #include "core/sketch/solver.h"
 
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <cstddef>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <set>
 #include <string>
@@ -295,6 +297,23 @@ json::Value read_polygon(const Session &session, const json::Value &given) {
                 out.emplace("formula", params::shown_formula(model, formula->second, found_sketch.part->id,
                                                              {params::Kind::length, rule->value.value_or(2 * circle.numbers[2])}));
         }
+        const auto *held = sketch::angle_rule(sketch, polygon);
+        const double angle = held ? *held->value : sketch::angle_of(sketch, polygon);
+        const params::Quantity degrees{params::Kind::angle, std::round(angle * 180 / std::numbers::pi * 1e9) / 1e9};
+        out.emplace("angle", angle);
+        out.emplace("angleFormula", params::written_size(model, degrees) + "°"); // as people write an angle
+        if (held) {
+            out.emplace("angleRule", held->id);
+            const auto found_sketch = sketch_args::find_sketch(model, text(args, "feature"));
+            if (const auto formula = found_sketch.feature->formulas.find(held->id); formula != found_sketch.feature->formulas.end()) {
+                auto shown = params::shown_formula(model, formula->second, found_sketch.part->id, degrees);
+                if (shown.find_first_not_of("0123456789.") == std::string::npos)
+                    shown += "°"; // typed as a plain number
+                out.insert_or_assign("angleFormula", json::Value{std::move(shown)});
+            }
+        }
+        if (auto by = sketch::held_by(sketch, polygon, sketch_commands::length_of(model)); !by.empty())
+            out.emplace("heldBy", std::move(by));
         if (const auto *sides = args.member("sides")) {
             auto made = sketch::with_sides(sketch, *found, *sides->as<double>());
             if (const auto *why = std::get_if<std::string>(&made))

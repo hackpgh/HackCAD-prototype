@@ -61,8 +61,10 @@ void openRules(Opened &opened, const QString &state, bool picking) {
     };
     if (state == u"nothing for the selection")
         pick(-13, 12);
-    if (state == u"a polygon") { // a hexagon in the pod, selected by its sides (E8)
+    if (state == u"a polygon" || state == u"a polygon held by a rule") { // a hexagon in the pod, selected by its sides (E8, S8)
         runCommand(project, "draw_shape", R"({"feature":"sketch-1","shape":"polygon","points":[[25,5],[35,5]],"sides":6})");
+        if (state != u"a polygon")
+            runCommand(project, "add_rule", R"({"feature":"sketch-1","type":"horizontal","items":[{"entity":"line-6"}]})");
         mode.corners().selectShape({u"line-6"_s});
     }
     if (state == u"a reference") { // the openings of the case, shown in the pod (E9)
@@ -101,8 +103,8 @@ const ScreenRegistration list([] {
     ScreenSetup screen;
     screen.id = u"SCR-SKETCH-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon"_s, u"a reference"_s};
-    screen.pictureStates = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s};
+    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon"_s, u"a polygon held by a rule"_s, u"a reference"_s};
+    screen.pictureStates = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon held by a rule"_s};
     screen.open = [](Opened &opened, const QString &state) { openRules(opened, state, false); };
     return screen;
 }());

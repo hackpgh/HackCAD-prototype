@@ -69,7 +69,7 @@ inline std::string change_of_corners(const core::Feature &sketch, std::size_t nu
     return commands::make("draw_shape", feature + R"(,"shape":"rectangle","points":[[200,200],[230,220]],"values":[30,20],"automatic":false})");
 }
 
-// Gives the first polygon of the sketch another number of sides, in turn; draws a hexagon when the sketch has none (R-SKT-052).
+// Gives the first polygon of the sketch another number of sides, or turns it, in turn; draws a hexagon when the sketch has none (R-SKT-052).
 inline std::string change_of_polygon(const core::Feature &sketch, std::size_t number) {
     const auto feature = R"({"feature":")" + sketch.id + "\"";
     const auto read = ::sketch::from_json(sketch.params);
@@ -79,6 +79,9 @@ inline std::string change_of_polygon(const core::Feature &sketch, std::size_t nu
             for (const auto &shape : drawing->corners)
                 for (const auto &corner : shape.corners)
                     cornered = cornered || std::find(polygon.sides.begin(), polygon.sides.end(), corner.in.entity) != polygon.sides.end();
+            if (drawing->find(polygon.circle) && number % 3 == 1) // to an angle, or by half a corner (R-SKT-058)
+                return commands::make("turn_polygon", feature + R"(,"entity":")" + polygon.circle + "\"" +
+                                                          (number % 2 ? R"(,"angle":")" + std::to_string(number * 7 % 360) + "\"" : "") + "}");
             if (!cornered && drawing->find(polygon.circle))
                 return commands::make("set_polygon_sides", feature + R"(,"entity":")" + polygon.circle + R"(","sides":)" +
                                                                std::to_string(3 + number % 6) + "}");

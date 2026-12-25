@@ -344,7 +344,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  *   what is still free of it.
  * - `sketch_dimension`: the dimension that the Dimension tool would make for what somebody points at, or what to point at.
  * - `sketch_corners`: the corners and groups of the closed shape of a line, and whether a size of a group would fit.
- * - `sketch_polygon`: the number of sides and the width of the polygon that selected entities belong to (R-SKT-052).
+ * - `sketch_polygon`: the number of sides, the width and the angle of the polygon that selected entities belong to (R-SKT-052,
+ *   R-SKT-058).
  * - `sketch_fits`: the rules that can be given to some shapes and points, the likeliest first.
  * - `sketch_rule`: what a rule would move, or why it cannot be given.
  * - `sketch_projection`: what an edge or a face of a body becomes in a sketch.

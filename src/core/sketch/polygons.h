@@ -57,7 +57,7 @@ std::variant<Applied, Refusal> set_polygon_sides(const Model &before, const json
 
 namespace core::sketch_views {
 
-/** The view `sketch_polygon`: the polygon that selected entities belong to, with its number of sides and its width. */
+/** The view `sketch_polygon`: the polygon that selected entities belong to, with its number of sides, its width and its angle. */
 json::Value read_polygon(const Session &session, const json::Value &args);
 
 } // namespace core::sketch_views

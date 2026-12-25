@@ -193,7 +193,7 @@ std::vector<std::string> settle(Model &model, const std::vector<std::string> &ch
         const Kinds kinds(feature);
         for (const auto &[field, formula] : feature.formulas) {
             const auto result = field_value(names, part.id, formula, kinds.of(field));
-            if (const auto *quantity = std::get_if<Quantity>(&result); quantity && fits(*quantity))
+            if (const auto *quantity = std::get_if<Quantity>(&result); quantity && (kinds.turns(field) ? fits_turn(*quantity) : fits(*quantity)))
                 sizes[field] = quantity->value;
         }
         return with_sizes(feature, sizes, display_of(settled));

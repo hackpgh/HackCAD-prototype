@@ -31,6 +31,7 @@ inline Set sketch() {
                      {"set_corners", R"({"feature":"sketch-1","entity":"line-5","group":"B","finish":"chamfer","value":2})"},
                      {"draw_shape", R"({"feature":"sketch-1","shape":"polygon","points":[[200,0],[220,0]],"sides":6,"values":[null],"automatic":false})"},
                      {"set_polygon_sides", R"({"feature":"sketch-1","entity":"circle-23","sides":8})"},
+                     {"turn_polygon", R"({"feature":"sketch-1","entity":"circle-23","angle":0.5})"},
                  })};
 }
 

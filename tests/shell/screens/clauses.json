@@ -123,7 +123,7 @@
       "E1": "Request list | parts waiting for approval (admin only), and below them the suggestions on one's own parts (owner) | name, author, date; an owner who is not the admin sees only the suggestions.",
       "E2": "Preview | the part's picture in the chosen size, a size chooser and the settings of that size | each size is built when it is chosen; the settings are shown, not changed.",
       "E3": "What changed | for a new version | changed settings, sizes and values, old and new.",
-      "E4": "Ask for approval, Reason, Return with reason, Approve | for the admin | the reason is required when returning; Ask for approval switches the space's setting.",
+      "E4": "Reason, Return with reason, Approve | for the admin | the reason is required when returning; whether the space asks for approval is set in DLG-SHELL-03.",
       "E5": "Suggestion text, Take over, Reply, Close with reply | for the owner of a suggestion | Take over saves the attached copy as a project in the member's suggestions folder, opens it (asking to save the open project first) and marks the suggestion taken; it is off when no copy is attached; Close needs a reply."
     },
     "not_in_mockup": []
@@ -229,7 +229,8 @@
       "E4": "Page \"Files\": \"Space folder\", \"Member profile folder\" with \"Choose…\" | the computer's settings | where shared profiles, libraries and member settings live",
       "E5": "Page \"Tester reports\" | DLG-HELP-02 | —",
       "E6": "Page \"Network\": \"Check for updates\" switch | the member's settings | off at first; under it \"When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and the kind of system\"; a line says \"HackCAD sends nothing unless you ask it to\"",
-      "E7": "Checkbox \"Bring a chosen step into view\" on page \"Navigation\", under the table \"Mouse and trackpad\" | the member's setting | checked at first; below it the line \"When you choose a step, the view moves to it without zooming in. Shift+F does it any time.\"; unchecked, choosing a step leaves the view where it is"
+      "E7": "Checkbox \"Bring a chosen step into view\" on page \"Navigation\", under the table \"Mouse and trackpad\" | the member's setting | checked at first; below it the line \"When you choose a step, the view moves to it without zooming in. Shift+F does it any time.\"; unchecked, choosing a step leaves the view where it is",
+      "E8": "Checkbox \"Ask for approval\" on page \"Files\", under \"Space folder\" | the space library's setting, the same for everyone in the space | not checked at first; below it the line \"New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder.\"; for who may not change it, shown as it is set and disabled, its tip saying \"Only an admin of the space library can change this\"; disabled without a space folder or while it cannot be reached"
     },
     "not_in_mockup": []
   },
@@ -330,7 +331,7 @@
       "E5": "Check note | under the source | \"Check against the maker's datasheet before you cut.\"",
       "E6": "Owner line | on shared parts | \"Shared by Ana\", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner.",
       "E7": "Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.",
-      "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge (DLG-LIB-04 I1).",
+      "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge, which is left out when nothing waits (DLG-LIB-04 I1).",
       "E9": "Shape for the sketch | in E4 in place of the insert choice, only while a sketch is open | \"Seen from\" with three pictures of the part's outline at the chosen size: Top, Front, Side; the tick \"With inner edges\", off at first; then the buttons Add to this sketch and Show as reference, and the line \"Only its shape comes in, the part is not added to the project\"."
     },
     "not_in_mockup": []

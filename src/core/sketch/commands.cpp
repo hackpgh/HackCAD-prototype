@@ -9,6 +9,7 @@
 #include "core/sketch/edit.h"
 #include "core/sketch/lock_position.h"
 #include "core/sketch/measure.h"
+#include "core/sketch/polygon_turn.h"
 #include "core/sketch/polygons.h"
 #include "core/sketch/solver.h"
 #include "core/units.h"
@@ -299,7 +300,8 @@ std::vector<Command> commands() {
             {"set_construction", &set_construction},
             {"set_corners", &set_corners},
             {"set_origin", &set_origin},
-            {"set_polygon_sides", &set_polygon_sides}};
+            {"set_polygon_sides", &set_polygon_sides},
+            {"turn_polygon", &turn_polygon}};
 }
 
 std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id) {

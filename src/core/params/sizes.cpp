@@ -5,6 +5,7 @@
 #include "core/sketch/commands.h"
 #include "core/sketch/corner_commands.h"
 #include "core/sketch/measure.h"
+#include "core/sketch/polygon_turn.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/words.h"
 
@@ -16,6 +17,7 @@
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace core::params {
 namespace {
@@ -42,8 +44,12 @@ Kinds::Kinds(const Feature &feature) {
         return;
     for (const auto &rule : *list) {
         const auto *type = rule.member("type"), *id = rule.member("id");
-        if (type && id && type->as<std::string>() && *type->as<std::string>() == "angle" && id->as<std::string>())
+        if (type && id && type->as<std::string>() && *type->as<std::string>() == "angle" && id->as<std::string>()) {
             angles_.insert(*id->as<std::string>());
+            const auto *refs = rule.member("refs") ? rule.member("refs")->as<json::Array>() : nullptr;
+            if (refs && refs->size() == 2 && refs->front().member("at"))
+                turns_.insert(*id->as<std::string>());
+        }
     }
 }
 
@@ -60,6 +66,8 @@ std::string Labels::said(const std::string &field) const {
 
 bool fits(const Quantity &value) { return value.value > SHORTEST && value.value <= LONGEST; }
 
+bool fits_turn(const Quantity &value) { return value.value >= 0 && value.value < 360; }
+
 std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::string, double> &sizes, const Display &display) {
     if (feature.type != "sketch") {
         Feature copy = feature;
@@ -71,6 +79,7 @@ std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::st
     if (!sketch)
         return std::nullopt;
     bool differs = false;
+    std::vector<sketch::Constraint> turned;
     for (auto &rule : sketch->constraints) {
         const auto found = sizes.find(rule.id);
         if (found == sizes.end() || !rule.value || !rule.driving)
@@ -81,9 +90,12 @@ std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::st
             continue;
         rule.value = value;
         differs = true;
+        turned.push_back(rule);
     }
     if (!differs)
         return std::nullopt;
+    for (const auto &rule : turned)
+        sketch::lead(*sketch, rule); // a polygon keeps its place and shape while its angle changes (R-SKT-058)
     if (auto cornered = sketch_commands::resized_corners(*sketch, corner_step(display))) {
         sketch = std::move(cornered); // the corners are built again for the new sizes (R-SKT-036 C5)
     } else {
@@ -135,6 +147,11 @@ std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std
         size.value = std::abs(size.value);
         if (!fits(size))
             return Refusal{"must be more than 0.001 mm and at most 1 km, either way"};
+        return Taken{std::move(kept), value.value};
+    }
+    if (either_way && field == Kind::angle) {
+        if (!fits_turn(value))
+            return Refusal{"must be from 0\xC2\xB0 to less than 360\xC2\xB0"};
         return Taken{std::move(kept), value.value};
     }
     if (!fits(value))

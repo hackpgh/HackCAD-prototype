@@ -107,6 +107,7 @@
         { "$ref": "#/$defs/command:set_corners" },
         { "$ref": "#/$defs/command:set_origin" },
         { "$ref": "#/$defs/command:set_polygon_sides" },
+        { "$ref": "#/$defs/command:turn_polygon" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
         { "$ref": "#/$defs/command:set_slot" },
@@ -1950,6 +1951,23 @@
             "feature": { "$ref": "#/$defs/id" },
             "entity": { "$ref": "#/$defs/id" },
             "sides": { "type": "number" }
+          }
+        }
+      }
+    },
+    "command:turn_polygon": {
+      "description": "Turns a polygon about its centre, with its centre, its width and its number of sides as they are (R-SKT-058). `entity` is one of its sides or its construction circle. `angle` is where its first corner comes to be about the centre, counter-clockwise from the x axis: a number in radians, or a formula in degrees; from 0 to less than a full turn. A dimension of the type `angle` holds it from then on (C3). Without `angle` the polygon turns by half the angle between two corners: an angle that is held gets the new number, a free one stays free (C4). Refused when other rules set its direction (C5) or do not allow the angle (C6).",
+      "properties": {
+        "type": { "const": "turn_polygon" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entity"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entity": { "$ref": "#/$defs/id" },
+            "angle": { "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
           }
         }
       }
@@ -6064,7 +6082,7 @@
       }
     },
     "view:sketch_polygon": {
-      "description": "What hc_query() gives for `sketch_polygon` (R-SKT-052): nothing when the entities are not all of one polygon; else its number of `sides`, its corner-to-corner `width`, its construction `circle`, its `centre`, the `lines` in order from the first corner, whether it was `kept` as a polygon (false for one found from its shape, C9), the `rule` that holds the circle's diameter and its `formula` when there is one, and with `sides` of the query the number of rules that change `removes`, or `problem` when it cannot be made. Or only `problem`.",
+      "description": "What hc_query() gives for `sketch_polygon` (R-SKT-052, R-SKT-058): nothing when the entities are not all of one polygon; else its number of `sides`, its corner-to-corner `width`, its construction `circle`, its `centre`, the `lines` in order from the first corner, whether it was `kept` as a polygon (false for one found from its shape, C9), the `rule` that holds the circle's diameter and its `formula` when there is one, the `angle` of its first corner about the centre in radians with its text in degrees or its formula (`angleFormula`), the `angleRule` that holds it when there is one, the rule that sets its direction otherwise in words (`heldBy`), and with `sides` of the query the number of rules that change `removes`, or `problem` when it cannot be made. Or only `problem`.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -6077,6 +6095,10 @@
         "kept": { "type": "boolean" },
         "rule": { "$ref": "#/$defs/id" },
         "formula": { "type": "string" },
+        "angle": { "type": "number" },
+        "angleFormula": { "type": "string" },
+        "angleRule": { "$ref": "#/$defs/id" },
+        "heldBy": { "type": "string" },
         "removes": { "type": "number" }
       }
     },

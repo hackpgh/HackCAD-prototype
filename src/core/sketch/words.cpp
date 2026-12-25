@@ -69,6 +69,8 @@ std::string template_of(const Constraint &rule, const Sketch &sketch, const std:
     const bool one = refs.size() == 1;
     if (rule.type == "angle" && one)
         return "angle.one";
+    if (rule.type == "angle" && shape_of(sketch, refs[0]) == Shape::point)
+        return "angle.around";
     if (is_from_origin(sketch, rule))
         return rule.type + place_of(sketch, base_of(rule));
     if (rule.type == "horizontal" || rule.type == "vertical" || rule.type == "horizontal_distance" || rule.type == "vertical_distance")
@@ -242,6 +244,7 @@ const Words &english() {
         {"diameter", "{A} has a diameter of {size}"},
         {"angle", "{A} and {b} are at {size}"},
         {"angle.one", "{A} is at {size}"},
+        {"angle.around", "{B} is at {size} around {a}"},
         {"arc_length", "{A} is {size} long along its curve"},
         {"overall_length", "{A} and {b} are {size} long over both"},
         {"major_diameter", "{A} is {size} long"},

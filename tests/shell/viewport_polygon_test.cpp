@@ -1,13 +1,16 @@
-// The Polygon section of the right panel: a polygon keeps its number of sides and its width (R-SKT-052, SCR-SKETCH-02 E8 S5 S6 I4).
+// The Polygon section of the right panel: a polygon keeps its number of sides and its width (R-SKT-052), and its angle stays
+// changeable (R-SKT-058, SCR-SKETCH-02 E8 S5 S6 S8 I4 I7).
 #include "dimension_fixture.h"
 
 #include <QAbstractButton>
 #include <QAction>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QStringList>
 #include <QTemporaryDir>
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -19,6 +22,10 @@ private slots:
     void theWidthTakesAFormula();
     void rulesOnRemovedSidesAndCountsRefused();
     void aPolygonFromBefore();
+    void itTurnsAboutItsCentre();
+    void enterHoldsTheAngleShown();
+    void aRuleHoldsTheAngle();
+    void anAngleOffALockedPoint();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportPolygonTest)
@@ -51,6 +58,20 @@ struct Polygonal : Measuring {
         const auto *label = section() ? section()->findChild<QLabel *>(u"polygonMessage"_s) : nullptr;
         return label && label->isVisible() ? label->text() : QString();
     }
+    ValueField *angleField() { return section() ? section()->findChild<ValueField *>(u"polygonAngle"_s) : nullptr; }
+    QLineEdit *angle() { return angleField() ? angleField()->line() : nullptr; }
+    QAbstractButton *turn() { return section() ? section()->findChild<QAbstractButton *>(u"polygonTurn"_s) : nullptr; }
+    QString heldBy() {
+        const auto *label = section() ? section()->findChild<QLabel *>(u"polygonHeld"_s) : nullptr;
+        return label && label->isVisible() ? label->text() : QString();
+    }
+    // Clicks in the middle of the n-th line of the sketch.
+    QPointF middle(int n) {
+        const auto line = shapes(u"line"_s)[n];
+        const auto start = line["start"_L1].toArray(), end = line["end"_L1].toArray();
+        return {(start[0].toDouble() + end[0].toDouble()) / 2, (start[1].toDouble() + end[1].toDouble()) / 2};
+    }
+    void pickSide(int n) { pick(middle(n).x(), middle(n).y()); }
     // Types into a field of the section and presses Enter there.
     void enter(QLineEdit *field, const QString &text) {
         QVERIFY(field);
@@ -210,6 +231,140 @@ void ViewportPolygonTest::aPolygonFromBefore() {
     QVERIFY2(on.width()->text().startsWith(u"50"_s), qPrintable(on.width()->text()));
     on.pick(120, 0); // the first line of the uneven chain
     QVERIFY2(!on.shown(), "an uneven chain is no polygon");
+}
+
+// R-SKT-058 TC-1: C1, C2, C4 and C8; R-SKT-052 C2, the three fields of the section
+void ViewportPolygonTest::itTurnsAboutItsCentre() {
+    Polygonal on;
+    on.polygon("[10,5],[30,5]", 6);
+    // Its centre keeps its place to the origin by two sizes.
+    for (const auto *type : {"horizontal_distance", "vertical_distance"})
+        QVERIFY2(runCommand(on.project, "add_rule",
+                            R"({"feature":"sketch-1","type":")" + QByteArray(type) + R"(","items":[{"entity":"circle-1","at":"center"}],"value":)" +
+                                (type[0] == 'h' ? "10" : "5") + "}"),
+                 qPrintable(on.project.problem()));
+    const auto rules = on.constraints().size();
+    const auto side = on.middle(0);
+    on.rightClick(on.at(side.x(), side.y()));
+    QMenu *menu = nullptr;
+    for (auto *open : on.view.findChildren<QMenu *>(u"sketchMenu"_s))
+        if (open->isVisible())
+            menu = open;
+    QVERIFY(menu);
+    auto *entry = menu->findChild<QAction *>(u"turnPolygon"_s);
+    QVERIFY2(entry, "the menu of a side has Turn polygon…");
+    QCOMPARE(entry->text(), u"Turn polygon…"_s);
+    entry->trigger();
+    menu->close();
+    QApplication::processEvents();
+    QVERIFY(on.shown());
+    QVERIFY(on.sides() && on.width() && on.angle() && on.turn());
+    QVERIFY(on.top(on.sides()) < on.top(on.width()) && on.top(on.width()) < on.top(on.angle()));
+    QCOMPARE(on.window.focusWidget(), on.angle()); // where the keys go in the window; the test has no window system that makes it active
+    QCOMPARE(on.angle()->text(), u"0°"_s);
+    QCOMPARE(on.heldBy(), QString());
+
+    QTest::keyClicks(on.angle(), u"30"_s);
+    QTest::keyClick(on.angle(), Qt::Key_Return);
+    isRegular(on, 6, 10, 5, 20, 30);
+    const auto lines = on.shapes(u"line"_s);
+    QVERIFY2(std::any_of(lines.begin(), lines.end(), [](const auto &line) {
+        return std::abs(line["start"_L1].toArray()[0].toDouble() - line["end"_L1].toArray()[0].toDouble()) < 1e-6;
+    }), "a side is vertical");
+    QCOMPARE(on.constraints().size(), rules + 1);
+    QVERIFY(on.turn()->isEnabled());
+    on.turn()->click();
+    isRegular(on, 6, 10, 5, 20, 60);
+    QVERIFY2(on.angle()->text().startsWith(u"60"_s), qPrintable(on.angle()->text()));
+    QCOMPARE(on.constraints().size(), rules + 1);
+
+    on.undo();
+    isRegular(on, 6, 10, 5, 20, 30);
+    on.undo();
+    isRegular(on, 6, 10, 5, 20, 0);
+    QCOMPARE(on.constraints().size(), rules); // free again
+
+    // Not in the menu of something else.
+    on.pick(500, 500);
+    on.rightClick(on.at(500, 500));
+    for (auto *open : on.view.findChildren<QMenu *>(u"sketchMenu"_s))
+        if (open->isVisible()) {
+            QVERIFY(!open->findChild<QAction *>(u"turnPolygon"_s));
+            open->close();
+        }
+}
+
+// R-SKT-058 TC-4: Enter on the angle that the field shows holds it, leaving the field does not; Turn puts the number in the place of a formula.
+void ViewportPolygonTest::enterHoldsTheAngleShown() {
+    Polygonal on;
+    on.polygon("[10,5],[30,5]", 6);
+    const auto rules = on.constraints().size();
+    on.pickSide(0);
+    QVERIFY(on.angle());
+    on.angle()->setFocus();
+    on.view.setFocus();
+    QCOMPARE(on.constraints().size(), rules);
+    on.angle()->setFocus();
+    QTest::keyClick(on.angle(), Qt::Key_Return);
+    QCOMPARE(on.constraints().size(), rules + 1);
+    isRegular(on, 6, 10, 5, 20, 0);
+    QTest::keyClick(on.angle(), Qt::Key_Return);
+    QCOMPARE(on.constraints().size(), rules + 1);
+    on.enter(on.angle(), u"15*3"_s);
+    isRegular(on, 6, 10, 5, 20, 45);
+    on.turn()->click(); // in the place of the formula
+    isRegular(on, 6, 10, 5, 20, 75);
+    QVERIFY2(on.angle()->text().startsWith(u"75"_s), qPrintable(on.angle()->text()));
+    on.enter(on.angle(), u"400"_s);
+    isRegular(on, 6, 10, 5, 20, 75);
+    QVERIFY2(on.angleField()->problem().contains(u"less than 360°"_s), qPrintable(on.angleField()->problem()));
+}
+
+// R-SKT-058 TC-2: C5
+void ViewportPolygonTest::aRuleHoldsTheAngle() {
+    Polygonal on;
+    on.polygon("[10,5],[30,5]", 6);
+    on.rule("horizontal", "line-6"); // the bottom side
+    on.pickSide(4);
+    QVERIFY(on.shown());
+    QVERIFY(on.angle() && on.turn());
+    QVERIFY(!on.angle()->isEnabled() && !on.turn()->isEnabled());
+    QVERIFY(on.angle()->text().startsWith(u"0"_s));
+    const auto rows = QJsonDocument::fromJson(on.project.query(u"sketch_rules"_s, on.asked()).value_or(QByteArray())).object()["rows"_L1].toArray();
+    QString listed, rule;
+    for (const auto &row : rows)
+        if (row["type"_L1].toString() == u"horizontal"_s) {
+            listed = row["text"_L1].toString();
+            rule = row["rules"_L1].toArray()[0].toString();
+        }
+    QVERIFY(!listed.isEmpty());
+    QCOMPARE(on.heldBy(), u"Held by: "_s + listed);
+    QVERIFY2(runCommand(on.project, "remove_rules", R"({"feature":"sketch-1","rules":[")" + rule.toUtf8() + R"("]})"), qPrintable(on.project.problem()));
+    QVERIFY(on.shown());
+    QVERIFY(on.angle()->isEnabled() && on.turn()->isEnabled());
+    QCOMPARE(on.heldBy(), QString());
+}
+
+// R-SKT-058 TC-2: C6
+void ViewportPolygonTest::anAngleOffALockedPoint() {
+    Polygonal on;
+    on.openWith(R"({"id":"point-50","kind":"point","position":[30,5]})", "");
+    QVERIFY(runCommand(on.project, "lock_position", R"({"feature":"sketch-2","items":[{"entity":"point-50"}]})"));
+    on.polygon("[10,5],[30,5]", 6);
+    const auto rules = on.rules().size();
+    runCommand(on.project, "add_rule",
+               R"({"feature":"sketch-2","type":"coincident","items":[{"entity":")" + on.shapes(u"line"_s)[0]["id"_L1].toString().toUtf8() +
+                   R"(","at":"start"},{"entity":"point-50"}]})"); // refused when drawing it there made this rule already
+    QVERIFY(on.rules().size() >= rules);
+    on.pickSide(0);
+    QVERIFY(on.shown());
+    QVERIFY(on.angle() && on.angle()->isEnabled());
+    const auto lines = on.shapes(u"line"_s);
+    const auto all = on.constraints();
+    on.enter(on.angle(), u"20"_s);
+    QVERIFY2(on.angleField()->problem().contains(u"can't turn to 20°"_s), qPrintable(on.angleField()->problem()));
+    QCOMPARE(on.shapes(u"line"_s), lines);
+    QCOMPARE(on.constraints(), all);
 }
 
 QTEST_MAIN(ViewportPolygonTest)
