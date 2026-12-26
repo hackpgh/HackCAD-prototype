@@ -796,7 +796,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 } viewport: {
   ZStack(alignment: .topLeading) {
     Viewport(picture: "SCR-LIB-01/viewport.svg", cube: "shared/cube-iso.svg")
-    At(x: 8, y: 268) { Popup(width: 330, edge: .blue) {
+    At(x: 8, y: 190) { Popup(width: 330, edge: .blue) {
       VStack(alignment: .leading, spacing: 9) {
         HStack(spacing: 8) { Text("Round base, 4 holes").font(.headline); Spacer(); Callout(4) }
         Image("SCR-LIB-01/round.svg").resizable().frame(width: 180, height: 116)
@@ -805,7 +805,12 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
         VStack(alignment: .leading, spacing: 5) {
           HStack(spacing: 6) { Text("With a sketch open, in place of Insert as:").font(.caption).foregroundStyle(.secondary); Callout(9) }
-          HStack(spacing: 8) { Label("Seen from:").frame(width: 70); SegmentedControl(items: ["Top", "Front", "Side"], selection: "Top").frame(width: 220) }
+          Label("Seen from:")
+          HStack(alignment: .top, spacing: 6) {
+            VStack(spacing: 3) { Image("SCR-LIB-01/seen-top.svg").resizable().frame(width: 64, height: 44); PushButton("Top", checked: true).frame(width: 70) }
+            VStack(spacing: 3) { Image("SCR-LIB-01/seen-front.svg").resizable().frame(width: 64, height: 44); PushButton("Front").frame(width: 70) }
+            VStack(spacing: 3) { Image("SCR-LIB-01/seen-front.svg").resizable().frame(width: 64, height: 44); PushButton("Side").frame(width: 70) }
+          }
           CheckBox("With inner edges")
           HStack(spacing: 6) { PushButton("Add to this sketch"); PushButton("Show as reference") }
           Text("Only its shape comes in, the part is not added to the project").font(.caption)
@@ -835,7 +840,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 - search shows parts of other shelves: each result names its shelf.
 - space library not reachable: a grey line under the chips "Space library offline · parts already used in projects still work" and Retry; the shelves show the parts as last read.
 - sent to the space: a line under the chips for each of the member's own parts, "<name>: Waiting for approval", or "<name>: returned · <reason>"; other members do not see them.
-- shape not available: a side from which the part has no outline that can be used is grey, with the reason as its hover text; a shape with curves that cannot have rules comes in held together as one, and a line says so.
+- shape not available: while the outlines are being made the sides and both buttons are grey; a side from which the part has no outline that can be used is grey, with the reason as its hover text; a shape with curves that cannot have rules comes in held together as one, and a line says so.
 
 **Elements.**
 

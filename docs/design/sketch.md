@@ -1111,7 +1111,17 @@ SketchWindow() tools: {
   CanvasStage(picture: "DLG-SKETCH-05/canvas.svg") {
     Popup(width: 408) {
       Text("How do you want to use this sketch?").bold()
-      HStack(spacing: 8) { Label("Library part, seen from:"); SegmentedControl(items: ["Top", "Front", "Side"], selection: "Top").frame(width: 160); CheckBox("With inner edges"); Callout(3) }.id("E3")
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 6) { Text("Only for a library part, for which the question names the part:").font(.caption).foregroundStyle(.secondary); Callout(3) }
+        Label("Seen from:")
+        HStack(alignment: .top, spacing: 6) {
+          VStack(spacing: 3) { Image("DLG-SKETCH-05/seen-top.svg").resizable().frame(width: 64, height: 44); PushButton("Top", checked: true).frame(width: 70) }
+          VStack(spacing: 3) { Image("DLG-SKETCH-05/seen-front.svg").resizable().frame(width: 64, height: 44); PushButton("Front").frame(width: 70) }
+          VStack(spacing: 3) { Image("DLG-SKETCH-05/seen-side.svg").resizable().frame(width: 64, height: 44); PushButton("Side").frame(width: 70) }
+        }
+        CheckBox("With inner edges")
+      }
+      .id("E3")
       HStack(alignment: .top, spacing: 10) {
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 6) { Image("DLG-SKETCH-05/add.svg").resizable().frame(width: 140, height: 78); Callout(1) }
@@ -1125,7 +1135,7 @@ SketchWindow() tools: {
         .padding(8).frame(width: 188, height: 156, alignment: .topLeading).border(.separator).cornerRadius(3).id("E2")
       }
     }
-    .position(x: 684, y: 510)
+    .position(x: 684, y: 440)
   }
 } hint: {
   Label("")
@@ -1146,7 +1156,7 @@ SketchWindow() tools: {
 
 - state open: a sketch card was dropped on the canvas of an open sketch → both choices at the drop point, neither preselected; the buttons of SCR-SKETCH-06.E4 are the same two choices and do not open this dialog
 - state reference refused: the dropped sketch cannot be shown as a reference (SCR-SKETCH-06.S5) → E2 is grey and its line says why, such as "Case openings is built from this sketch"; E1 stays
-- state library part: a card of the library rail (SCR-LIB-01) was dropped on the canvas of an open sketch → the question reads "How do you want to use the shape of Hex nut (metric) M3?", E3 is shown with the side chosen last, and E1 and E2 are the same two choices
+- state library part: a card of the library rail (SCR-LIB-01) was dropped on the canvas of an open sketch → the question reads "How do you want to use the shape of Hex nut (metric) M3?", E3 is shown with the side chosen last, and E1 and E2 are the same two choices, grey until the shape is made; where the view is too low for the whole card, as at 200 % in a small window, the previews of E1 and E2 are left out and their names and lines stay
 
 **Elements.**
 

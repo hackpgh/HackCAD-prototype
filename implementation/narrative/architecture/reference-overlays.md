@@ -16,6 +16,7 @@ flowchart TD
   card["A sketch card in the Sketches tab"] -->|"dragged onto the canvas"| ask["OverlayCard: the question<br/><small>hovering a choice previews it</small>"]
   card -->|"selected: the two buttons under the list"| choice{"Which one?"}
   ask --> choice
+  part["A library card"] -->|"dragged onto the canvas"| ask
   ask -->|"Esc, a click elsewhere, or the sketch changes"| none["Nothing"]
   choice -->|"Add to this sketch"| add["add_from_sketch<br/><small>ordinary shapes, rules and sizes</small>"]
   choice -->|"Show as reference"| show["show_overlay<br/><small>violet dashes, REF</small>"]
@@ -27,6 +28,7 @@ flowchart TD
 | `src/core/sketch/overlay.h` | What an overlay is made of: `Affine`, a plane seen from another; `shown()`, `put()`, `take_out()`, `copy_in()` and `joined()` |
 | `src/core/attach/overlays.h` | Overlays in the model: `seen_from()`, where the other sketch lies; `follow_all()`; marking lost ones |
 | `src/core/attach/overlay_commands.h` | The six commands and the view `sketch_overlay` |
+| `src/core/library/sketch_shapes.cpp` | The commands and the view for [the shape of a library part](part-shapes.md#into-the-open-sketch) |
 | `src/core/attach/follow.h` | `follow()`: how drawn shapes go along with fixed ones that move, shared with [projected edges](projected-edges.md) |
 | `src/shell/overlay_card.h` | `OverlayCard`, the question (DLG-SKETCH-05) |
 | `src/shell/sketch_overlays.h` | `SketchOverlays`: drops, previews, the menu of a reference, and carrying it with the pointer |
@@ -67,6 +69,16 @@ overlay. A reference is construction geometry as well, so whatever skips that sk
 
 **Refused.** A sketch that is built from the open one, also through others, cannot be shown in it ("Sketch 2 is built from this
 sketch"): it would depend on itself. The same goes for the open sketch, an empty one, and one that is shown already and was not moved.
+
+## A library part
+
+An overlay may show [the shape of a library part](part-shapes.md) instead of a sketch (R-LIB-019). `Overlay::part` then says which: the part's ID and version, the size, the settings that differ, the side and whether the inner edges came along. `Overlay::sketch` is empty.
+`show_part_shape` makes it; `place_overlay`, `hide_overlay`, `copy_overlay` and `remove_overlay` take it as any other. It differs in this:
+
+- It follows nothing. `follow_all()` leaves it out, so a change in the library does not move it, and it is never lost.
+- Its shapes are in the sketch. `placed_again()` moves, turns and mirrors those, without the library.
+- It turns about the middle of the part, the point at 0,0 of its shape, and not about the middle of its outline.
+- Its name is the part, the size and the side, such as "Hex nut (metric) M3, top".
 
 **Lost.** When the source is deleted, the overlay is marked and its shapes stay. Undo brings the source back and the overlay follows
 again.

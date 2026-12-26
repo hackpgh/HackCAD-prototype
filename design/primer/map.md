@@ -48,7 +48,7 @@ DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.16.7 r6 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.10.9 r2 | - | Project from part
-DLG-SKETCH-05 | screens | active | pending r3 | - | Add or reference chooser
+DLG-SKETCH-05 | screens | active | pending r4 | - | Add or reference chooser
 DLG-SKETCH-06 | screens | active | 0.16.3 r1 | - | Sketch origin
 DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers
 DLG-WOOD-02 | screens | active | 0.4.0 r1 | - | Turning template
@@ -162,7 +162,7 @@ SCR-HELP-01 | screens | active | 0.16.10 r2 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | pending r6 | - | Library rail
+SCR-LIB-01 | screens | active | pending r7 | - | Library rail
 SCR-LIB-02 | screens | active | pending r4 | - | Insert and join panel
 SCR-LIB-03 | screens | active | pending r4 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
@@ -200,7 +200,7 @@ SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.16.7 r14 | - | View controls
 SCR-SHELL-07 | screens | active | pending r3 | - | Section view panel
-SCR-SHELL-08 | screens | active | pending r2 | - | Status block
+SCR-SHELL-08 | screens | active | pending r3 | - | Status block
 SCR-SHELL-09 | screens | active | 0.16.7 r2 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
 SCR-SKETCH-01 | screens | active | pending r23 | - | Sketch mode

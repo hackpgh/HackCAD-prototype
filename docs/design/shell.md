@@ -1905,7 +1905,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pill, such as "2 REF · 2 free" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out |
-| "References" list | the reference overlays | name, source and "linked" per row, or "Source lost" when its source is gone; a list too long for the room above E1 scrolls |
+| "References" list | the reference overlays | name, source and "linked" per row, "Source lost" when its source is gone, or "Library part" for the shape of a part, which is linked to nothing; a list too long for the room above E1 scrolls |
 | Row actions: an eye that hides or shows it, "Copy into sketch", "Remove" | — | references are listed only while their sketch is open, so all three can always be used |
 | "Free parts" list | parts not fully placed | a click selects the part |
 | "See-through" line | the view | "Parts in front are see-through" while that is active |

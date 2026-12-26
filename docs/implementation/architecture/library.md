@@ -114,9 +114,10 @@ name, then names beginning with the text, then the rest; in each, parts on the s
 - **No match** (S1): "No match for '…'", Show all shelves, Import STEP (the import dialog) and Reference box (disabled: "Comes in a
   later version"). **Empty shelf** (S2): "Nothing here yet" and Publish a part to this shelf (disabled).
 - **Details** (E4, E5): a second page of the rail. `LibraryDetails` shows the picture, the size list, the open settings of the chosen
-  size, the open settings of the chosen size and the locked ones with a padlock, Insert as with its line and Insert
+  size and the locked ones with a padlock, Insert as with its line and Insert
   ([Inserting library parts](inserting-parts.md)), "Dimensions from …" with the source as plain text, or "Source not stated"
   (UXR-LIB-001 C3), "Check against the maker's datasheet before you cut." for a part that is bought or cut to length (UXR-LIB-001 C2), and Back to the parts.
+  With a sketch open they also have Seen from, With inner edges, Add to this sketch and Show as reference (E9): [the shape of the part](part-shapes.md#into-the-open-sketch).
 
 The library is read off the window's thread when the rail is made and when the space folder changes; until then the rail says
 "Reading the library…".
@@ -159,7 +160,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `src/core/hc_library.cpp` | `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details`, `hc_library_mesh` |
 | `src/shell/library_parts.h`, `.cpp` | `LibraryParts`: the library as the shell uses it, its search, settings and pictures |
 | `src/shell/library_rail.h`, `.cpp` | `LibraryRail`: SCR-LIB-01 E1 to E3, S1 to S3 |
-| `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: SCR-LIB-01 E4 to E6, with Suggest change for a shared part |
+| `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: SCR-LIB-01 E4 to E6, with Suggest change for a shared part, and E9 with a sketch open |
 | `src/core/library/publish.h`, `publish.cpp`, `publish_view.cpp`, `space_suggestions.cpp` | Templates and suggestions (R-LIB-009, R-LIB-010): [The space library](space-library.md) |
 | `src/shell/publish_dialog.h`, `.cpp`, `library_suggestions.h`, `.cpp` | DLG-LIB-01 and the suggestions of DLG-LIB-04 |
 
@@ -206,3 +207,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 5 | 2026-12-25 | Cards are dragged into the view; the shelf Machines (#65) |
 | 6 | 2026-12-25 | The shelves Motion and Profiles with their sources; connectors that move with a length, counts, repeated cuts, the process (#66) |
 | 7 | 2026-12-25 | `top`: a part that is seen from below for its shape from the top (#339) |
+| 8 | 2026-12-25 | The details bring the shape of a part into the open sketch (#340) |

@@ -64,6 +64,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `shared_size` | `places`: each a `feature` and a `field` | Why [one parameter cannot give these sizes](parameters.md#from-a-typed-text-to-a-body); nothing when it can |
 | `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
 | `sketch_overlay` | `feature`, `sketch` | What the second sketch [would bring into the first](reference-overlays.md#commands-and-view), as lines of its own and as a reference |
+| `part_shapes` | `feature`, `file`; optional `size`, `settings`, `inner` | [What a library part looks like](part-shapes.md#into-the-open-sketch) from the top, the front and the side, or why it has no shape from there |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
 | `sketch_edit` | The same as the command `edit_sketch` | [What that command would change](sketch-editing.md), or why it cannot |
 | `sketch_state` | `sketch` | Whether something can still move (`free`), nothing can (`defined`) or rules disagree (`conflict`); slow in a large sketch |
@@ -197,6 +198,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `break_link` | `feature`, `entities`: they become ordinary shapes, locked in place | Undo Sketch 1 |
 | `project_feature` | `feature` (the sketch), `named` (a feature of a part), `on`: all its edges in, or out again ([Projected edges](projected-edges.md#by-name-project-from-part)) | Undo Sketch 1 |
 | `add_from_sketch`, `show_overlay`, `place_overlay`, `hide_overlay`, `copy_overlay`, `remove_overlay` | [Another sketch in the open one](reference-overlays.md#commands-and-view) | Undo Sketch 1 |
+| `add_part_shape`, `show_part_shape` | [The shape of a library part](part-shapes.md#into-the-open-sketch) in a sketch | Undo Sketch 1 |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
   document, so the ID of something deleted is not given out again. After an undo it is, because the document is then

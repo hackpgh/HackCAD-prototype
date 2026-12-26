@@ -3,13 +3,13 @@ id: SCR-LIB-01
 title: Library rail
 status: active
 version: pending
-rev: 6
+rev: 7
 area: LIB
 maturity: draft
 serves: [F-LIB-1, F-LIB-3 (E6 E8 S4 S5), F-SKT-13 (E9 S6 I5)]
 satisfies: [F-LIB-1.AC1, F-LIB-1.AC4, F-LIB-1.AC7, F-LIB-3.AC1, F-SKT-13.AC1, F-SKT-13.AC2, F-SKT-13.AC4]
 source: [SRC-44, SRC-15#p18, SRC-15#p51, SRC-16#p5, SRC-16#p14, SRC-18#p34, SRC-18#p40]
-hash: f6311a84cbab
+hash: 9af02b8b9460
 pins: [definition@0.11.2]
 refs: [DLG-LIB-03, DLG-LIB-04, DLG-SKETCH-05, SCR-LIB-02]
 ---
@@ -28,7 +28,7 @@ S2: shelf empty: "Nothing here yet · Publish a part to this shelf".
 S3: search shows parts of other shelves: each result names its shelf.
 S4: space library not reachable: a grey line under the chips "Space library offline · parts already used in projects still work" and Retry; the shelves show the parts as last read.
 S5: sent to the space: a line under the chips for each of the member's own parts, "<name>: Waiting for approval", or "<name>: returned · <reason>"; other members do not see them.
-S6: shape not available: a side from which the part has no outline that can be used is grey, with the reason as its hover text; a shape with curves that cannot have rules comes in held together as one, and a line says so.
+S6: shape not available: while the outlines are being made the sides and both buttons are grey; a side from which the part has no outline that can be used is grey, with the reason as its hover text; a shape with curves that cannot have rules comes in held together as one, and a line says so.
 I1: entry: a click on the rail; below 1440 px window width the rail is an icon strip that opens over the viewport.
 I2: typing filters after each key; Enter opens the first result.
 I3: drag a card into the viewport or onto a face → SCR-LIB-02.
