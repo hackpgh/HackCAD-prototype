@@ -2,7 +2,7 @@
 id: SCR-MODEL-15.CR-4
 target: SCR-MODEL-15
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-22
 issue: "#137"
 summary: "as built (#137): the diffuser is built (E4 with the edge named by the click and Translucent white, S4 red ghost, I1 four kinds); the Lip tool offers Two bodies you click; the groove of a lip between two bodies has the gap on both sides (C5)"

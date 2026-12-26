@@ -2,7 +2,7 @@
 id: SCR-SKETCH-02.CR-8
 target: SCR-SKETCH-02
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#338"
 summary: "as built (#338): the line that names a rule uses the words of the list, an angle outside 0° to less than 360° is refused, Enter holds the angle that is shown"

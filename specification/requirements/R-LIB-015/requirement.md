@@ -2,7 +2,7 @@
 id: R-LIB-015
 title: Repeat an inserted part together with its holes
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.LIB
 slot: reqs

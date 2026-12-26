@@ -2,7 +2,7 @@
 id: DLG-SKETCH-05
 title: Add or reference chooser
 status: active
-version: pending
+version: 0.17.0
 rev: 4
 area: SKETCH
 serves: [F-SKT-10, F-SKT-13 (E3 S3 I3)]

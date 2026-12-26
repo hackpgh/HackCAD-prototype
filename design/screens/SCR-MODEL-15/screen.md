@@ -2,7 +2,7 @@
 id: SCR-MODEL-15
 title: Print features
 status: active
-version: pending
+version: 0.17.0
 rev: 4
 area: MODEL
 maturity: draft

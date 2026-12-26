@@ -2,7 +2,7 @@
 id: F-APP-2
 title: Undo, autosave and crash recovery
 status: active
-version: pending
+version: 0.12.0
 rev: 2
 page: FEAT.APP
 slot: features

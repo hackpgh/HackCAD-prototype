@@ -2,7 +2,7 @@
 id: DLG-SHELL-03.CR-7
 target: DLG-SHELL-03
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-22
 issue: "#138"
 summary: "as built (#138): page Network explains what the update check sends (E6) and shows a newer version with 'Open the release page' (S5), opened in the system's browser only on a click"

@@ -2,7 +2,7 @@
 id: SCR-SHELL-01.CR-6
 target: SCR-SHELL-01
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: 348
 summary: how Open last autosave opens a project (#348, SRC-45)

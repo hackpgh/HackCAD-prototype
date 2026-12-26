@@ -2,7 +2,7 @@
 id: SCR-LIB-03.CR-4
 target: SCR-LIB-03
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-24
 issue: "#60"
 summary: "as built (#60): a sample that waits says Waiting for approval"

@@ -2,7 +2,7 @@
 id: DLG-PARAM-03
 title: Paste a parameter set
 status: active
-version: pending
+version: 0.17.0
 rev: 3
 area: PARAM
 serves: [F-PRM-2]

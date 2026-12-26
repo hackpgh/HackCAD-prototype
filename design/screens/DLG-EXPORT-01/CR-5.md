@@ -2,7 +2,7 @@
 id: DLG-EXPORT-01.CR-5
 target: DLG-EXPORT-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#52"
 summary: "as built (#52): 3MF is enabled; One file per body and Units are fixed for 3MF; Open with proposes the printer's slicer and decides the 3MF form; the slicer-missing note names the folder; the 3MF notes (S10); Export 3MF on the Print tab; R-XCH-004 C7 (slots over 16), R-XCH-005 C7 (plates out of date); read back without lib3mf"

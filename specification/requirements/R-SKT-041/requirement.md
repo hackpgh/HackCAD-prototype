@@ -2,7 +2,7 @@
 id: R-SKT-041
 title: Reference overlays line up but never join in
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.SKT
 slot: reqs

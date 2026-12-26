@@ -1,13 +1,13 @@
 ---
 id: R-SKT-057
 title: Only the sketch can be picked while it is open
-status: draft
-version: pending
-rev: 1
+status: active
+version: 0.21.0
+rev: 0
 page: REQ.SKT
 slot: reqs
 order: 57
-hash: 9f20361ef4f0
+hash: b411a1f28393
 source: [F-SKT-1.C10, F-SKT-1.C11, F-SKT-1.AC12, F-SKT-1.AC13, SRC-44]
 constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-015, R-SKT-026, R-SKT-047]

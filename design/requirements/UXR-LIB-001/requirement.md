@@ -2,7 +2,7 @@
 id: UXR-LIB-001
 title: Sizes always name their source
 status: active
-version: pending
+version: 0.17.0
 rev: 1
 area: LIB
 maturity: draft

@@ -2,7 +2,7 @@
 id: SCR-SKETCH-06.CR-4
 target: SCR-SKETCH-06
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-24
 issue: "#62"
 summary: "as built (#62): the References section, dragging a card onto the canvas, refused and lost references"

@@ -1,13 +1,13 @@
 ---
 id: R-LIB-019
 title: Bring a library part's shape into the open sketch
-status: draft
-version: pending
+status: active
+version: 0.21.0
 rev: 0
 page: REQ.LIB
 slot: reqs
 order: 19
-hash: 3ea3ca8dadc2
+hash: c8ec7f1f0564
 source: [F-SKT-13.C1, F-SKT-13.C2, F-SKT-13.C3, F-SKT-13.C5, F-SKT-13.C6, F-SKT-13.C7, F-SKT-13.AC3, F-SKT-13.AC5, F-SKT-13.AC6, F-SKT-13.AC7, SRC-44]
 constrained_by: [A-DOC-1, A-FILE-1, A-LIB-1, A-UI-1, M-SKT-1]
 requires: [R-LIB-018, R-LIB-002, R-SKT-039, R-SKT-040, R-SKT-041]

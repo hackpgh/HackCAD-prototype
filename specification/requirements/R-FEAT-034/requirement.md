@@ -2,7 +2,7 @@
 id: R-FEAT-034
 title: Add a lip and groove to halves that are already split
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.FEAT
 slot: reqs

@@ -2,7 +2,7 @@
 id: R-XCH-004
 title: Write 3MF with colours and slots
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.XCH
 slot: reqs

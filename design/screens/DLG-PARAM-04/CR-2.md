@@ -2,7 +2,7 @@
 id: DLG-PARAM-04.CR-2
 target: DLG-PARAM-04
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#54"
 summary: "as built (#54): opened from File > Batch export, the search or the Variants link; the progress says which of how many and waits for a rebuild; a stop names the files kept; part names keep their capitals"

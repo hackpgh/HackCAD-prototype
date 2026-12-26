@@ -2,7 +2,7 @@
 id: M-LIB-1.CR-2
 target: M-LIB-1
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#65"
 summary: "as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box"

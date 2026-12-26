@@ -2,7 +2,7 @@
 id: DLG-EXPORT-01.CR-7
 target: DLG-EXPORT-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#54"
 summary: "as built (#54): the arrow is still left out; Batch export is reached from the File menu, the search and the Variants tab"

@@ -2,7 +2,7 @@
 id: DLG-SHELL-03.CR-8
 target: DLG-SHELL-03
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-22
 issue: "#142"
 summary: "as built (#142): E1 lists English and each language that has a file, by its own name, enabled with English alone with a tip saying where translation files go; a language reaches what opens afterwards and all windows at the next start; S2 says how much of a language is translated"

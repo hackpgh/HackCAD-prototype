@@ -2,7 +2,7 @@
 id: FL-LIB-02.CR-1
 target: FL-LIB-02
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: 341
 summary: approval for the space library is off until a space turns it on, in Settings (#341, SRC-45)

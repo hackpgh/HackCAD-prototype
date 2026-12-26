@@ -1,8 +1,8 @@
 ---
 title: "Requirements: 3D printing"
-spec_version: 0.20.1
+spec_version: 0.21.0
 status: draft
-updated: 2026-12-20
+updated: 2026-12-25
 page_id: REQ.PRT
 ---
 
@@ -126,6 +126,8 @@ page_id: REQ.PRT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.0 | 2026-12-25 | as built (#49): a filament dropped with Shift colours a face, the slot keys work in the Bodies list, the menu names a slot by number and material, a lost face's slot is no longer drawn and the Print tab names the body; the lists stand in the right panel for now |
 | 0.20.1 | 2026-12-20 | as built (#48): printer profiles in layers (shipped, space, member), the gap message 'No printer is chosen', the bed check of every body in the status bar of 3D print projects, Orient to come, five clearance rows in the picker |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.1 | 2026-12-20 | as built (#48): printer profiles in layers (shipped, space, member), the gap message 'No printer is chosen', the bed check of every body in the status bar of 3D print projects, Orient to come, five clearance rows in the picker |
 | 0.2.0 | 2026-12-14 | Page created |

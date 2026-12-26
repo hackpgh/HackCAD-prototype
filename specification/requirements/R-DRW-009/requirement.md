@@ -2,7 +2,7 @@
 id: R-DRW-009
 title: Hole and thread callouts
 status: active
-version: pending
+version: 0.21.0
 rev: 2
 page: REQ.DRW
 slot: reqs

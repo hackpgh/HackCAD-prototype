@@ -2,7 +2,7 @@
 id: FL-LIB-03
 title: Publish and use a sample project
 status: active
-version: pending
+version: 0.17.0
 rev: 1
 maturity: draft
 area: LIB

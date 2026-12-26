@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.20.12
+spec_version: 0.21.0
 status: draft
-updated: 2026-12-21
+updated: 2026-12-25
 page_id: REQ.SKT
 ---
 
@@ -1273,6 +1273,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.0 | 2026-12-25 | as built (#62): the References section, dragging a card onto the canvas, refused and lost references; C2 names the field Angle of R-SKT-058 (#338); New R-SKT-057: Only the sketch can be picked while it is open; New R-SKT-058: A polygon can be turned after it is drawn |
 | 0.20.12 | 2026-12-21 | as built (#61): cards are list rows without hover enlarging or dragging; Use here sits under the list, Linked grey until linked copies are built; the placement handles are an Anchor list, Rotate 90°, Mirror and OK in the hint row, A takes the next anchor; Tags… gives tags; no search box entry; mockup and canvas as built |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.3 | 2026-12-21 | as built (#299): rulers only while the view looks straight at the plane, plates behind the texts, names in the text colour, no unit, and what gives way at the ends of an edge |
@@ -1315,6 +1316,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.12 | 2026-12-21 | as built (#61): cards are list rows without hover enlarging or dragging; Use here sits under the list, Linked grey until linked copies are built; the placement handles are an Anchor list, Rotate 90°, Mirror and OK in the hint row, A takes the next anchor; Tags… gives tags; no search box entry; mockup and canvas as built |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.3 | 2026-12-21 | as built (#299): rulers only while the view looks straight at the plane, plates behind the texts, names in the text colour, no unit, and what gives way at the ends of an edge |
 | 0.20.2 | 2026-12-21 | as built (#298): the origin planes come back while a new place is asked for the open sketch, because they are what can be clicked (C4, TC-3) |

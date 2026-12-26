@@ -2,7 +2,7 @@
 id: UXR-LIB-002
 title: The insert mode is always visible
 status: active
-version: pending
+version: 0.17.0
 rev: 1
 area: LIB
 maturity: draft

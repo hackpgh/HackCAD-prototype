@@ -2,7 +2,7 @@
 id: R-FEAT-030
 title: Join two bodies with snap fits
 status: active
-version: pending
+version: 0.21.0
 rev: 3
 page: REQ.FEAT
 slot: reqs

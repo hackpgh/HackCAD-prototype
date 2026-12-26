@@ -2,7 +2,7 @@
 id: R-VIEW-006.CR-1
 target: R-VIEW-006
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#69"
 summary: "as built (#69): the two answers to the hint on hidden depths, what counts as a hidden depth, and that the chip of a section opens its panel"

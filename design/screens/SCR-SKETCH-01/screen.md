@@ -2,7 +2,7 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: pending
+version: 0.17.0
 rev: 23
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-APP-6 (I1), F-SKT-3 (E5 E6 E14 S2 S9 S11 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6), F-SKT-12 (E17 E18 E19 S13 S14 I21 I22 A5)]

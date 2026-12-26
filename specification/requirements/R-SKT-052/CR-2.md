@@ -2,7 +2,7 @@
 id: R-SKT-052.CR-2
 target: R-SKT-052
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: 338
 summary: C2 names the field Angle of R-SKT-058 (#338)

@@ -2,7 +2,7 @@
 id: R-LIB-007
 title: Keep built-in, space and own libraries side by side
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.LIB
 slot: reqs

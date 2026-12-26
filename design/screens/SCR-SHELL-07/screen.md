@@ -2,7 +2,7 @@
 id: SCR-SHELL-07
 title: Section view panel
 status: active
-version: pending
+version: 0.17.0
 rev: 3
 maturity: draft
 area: SHELL

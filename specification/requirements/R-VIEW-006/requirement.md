@@ -2,7 +2,7 @@
 id: R-VIEW-006
 title: Section view in the viewport
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.VIEW
 slot: reqs

@@ -2,7 +2,7 @@
 id: DLG-LIB-02.CR-2
 target: DLG-LIB-02
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#60"
 summary: "as built (#60): opened from the Project menu; the space gallery is offered only when its folder is reached"

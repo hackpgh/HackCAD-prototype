@@ -2,7 +2,7 @@
 id: R-PRM-015
 title: See a variant, or all of them
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.PRM
 slot: reqs

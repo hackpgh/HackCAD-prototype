@@ -2,7 +2,7 @@
 id: FL-LIB-02
 title: Publish and approve
 status: active
-version: pending
+version: 0.17.0
 rev: 1
 area: LIB
 maturity: draft

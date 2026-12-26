@@ -2,7 +2,7 @@
 id: A-XCH-1
 title: Importers and exporters
 status: active
-version: pending
+version: 0.21.0
 rev: 3
 page: ARCH.1
 slot: elements

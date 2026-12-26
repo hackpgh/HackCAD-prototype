@@ -2,7 +2,7 @@
 id: F-SKT-1
 title: Sketch on any face or plane
 status: active
-version: pending
+version: 0.12.0
 rev: 7
 page: FEAT.SKT
 slot: features

@@ -2,7 +2,7 @@
 id: F-APP-2.CR-2
 target: F-APP-2
 kind: additive
-version: pending
+version: 0.12.0
 date: 2026-12-25
 issue: 348
 summary: open a damaged project from its autosave (#348, SRC-45)

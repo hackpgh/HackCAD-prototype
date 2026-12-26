@@ -2,7 +2,7 @@
 id: DLG-LIB-04.CR-3
 target: DLG-LIB-04
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#59"
 summary: "as built (#59): suggestions listed below the admin's requests, with the text, Take over into the suggestions folder and Close with a reply; the badge counts both"

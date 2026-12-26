@@ -1,13 +1,13 @@
 ---
 id: R-DRW-013
 title: Notes on a sheet
-status: draft
-version: pending
+status: active
+version: 0.21.0
 rev: 0
 page: REQ.DRW
 slot: reqs
 order: 13
-hash: 6aef38c743ea
+hash: 90574320033d
 source: [SRC-45, F-DRW-1.C8, F-DRW-1.AC9]
 constrained_by: [A-DRW-1, A-UI-1, A-DOC-1]
 design: [SCR-DRAW-01.E4, SCR-DRAW-01.I13, SCR-DRAW-01.S3]

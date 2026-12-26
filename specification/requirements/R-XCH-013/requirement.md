@@ -2,7 +2,7 @@
 id: R-XCH-013
 title: HackPGH laser profile
 status: active
-version: pending
+version: 0.21.0
 rev: 4
 page: REQ.XCH
 slot: reqs

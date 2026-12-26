@@ -2,7 +2,7 @@
 id: SCR-PARAM-03.CR-2
 target: SCR-PARAM-03
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#54"
 summary: "as built (#54): the status is a column after Quantity and the present row is highlighted; the tick boxes are one line that scrolls sideways; the model cuts to a row's sizes; Delete works while no value is typed and rows are dragged by their number"

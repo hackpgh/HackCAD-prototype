@@ -2,7 +2,7 @@
 id: SCR-PRINT-02.CR-2
 target: SCR-PRINT-02
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#50"
 summary: "as built (#50): one Use this button under the cards; a click marks a card, the recommended one is marked first, Enter or a double click uses it; a picked face becomes the first card, marked"

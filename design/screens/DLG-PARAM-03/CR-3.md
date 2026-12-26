@@ -2,7 +2,7 @@
 id: DLG-PARAM-03.CR-3
 target: DLG-PARAM-03
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#59"
 summary: "as built (#59): the Gridfinity set is pasted through this dialog, which names the set and the count it adds"

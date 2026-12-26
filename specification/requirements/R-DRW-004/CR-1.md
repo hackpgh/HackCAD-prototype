@@ -2,7 +2,7 @@
 id: R-DRW-004.CR-1
 target: R-DRW-004
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#68"
 summary: "as built (#68): a dimension whose edge is only likely the same keeps its last value and waits for the member (C8, TC-5)"

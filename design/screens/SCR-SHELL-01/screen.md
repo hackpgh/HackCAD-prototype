@@ -2,7 +2,7 @@
 id: SCR-SHELL-01
 title: Start screen
 status: active
-version: pending
+version: 0.17.0
 rev: 6
 maturity: draft
 area: SHELL

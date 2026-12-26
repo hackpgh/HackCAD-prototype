@@ -2,7 +2,7 @@
 id: R-LIB-014
 title: Fill the Motion and Profiles shelves
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.LIB
 slot: reqs

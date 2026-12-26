@@ -2,7 +2,7 @@
 id: R-APP-024.CR-1
 target: R-APP-024
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-22
 issue: "#141"
 summary: "as built (#141): lighter meshes while the camera moves, HackCAD --measure-startup and --measure-orbit, and the benchmark names of the floor run"

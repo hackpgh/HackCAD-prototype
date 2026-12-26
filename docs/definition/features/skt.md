@@ -1,8 +1,8 @@
 ---
 title: "Features: Sketching"
-def_version: 0.11.0
+def_version: 0.12.0
 status: draft
-updated: 2026-12-20
+updated: 2026-12-25
 page_id: FEAT.SKT
 ---
 
@@ -356,6 +356,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.0 | 2026-12-25 | Only the sketch can be picked while it is open, and its face is shown: C10, C11, AC12, AC13 (#337); A polygon's angle can be changed after it is drawn: C6, AC10 (#338); New F-SKT-13: Library part shapes in a sketch |
 | 0.11.0 | 2026-12-20 | axes stay visible while a sketch is open (C9, AC11); rulers and the sketch origin are F-SKT-12 (#298 #299 #300, SRC-43); New F-SKT-12: Sketch rulers and origin |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC10 names the selection box as Shift + drag, as SRC-41 built it |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
@@ -367,6 +368,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.0 | 2026-12-20 | axes stay visible while a sketch is open (C9, AC11); rulers and the sketch origin are F-SKT-12 (#298 #299 #300, SRC-43); New F-SKT-12: Sketch rulers and origin |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC10 names the selection box as Shift + drag, as SRC-41 built it |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.0 | 2026-12-18 | SRC-40 (#257): a click or a box beside a selected sketch, on anything that is not a part, keeps it selected and shown; only another pick, Shift+click, Esc or the lists end it (AC10) |

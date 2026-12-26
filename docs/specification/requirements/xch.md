@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Import and export"
-spec_version: 0.20.18
+spec_version: 0.21.0
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 page_id: REQ.XCH
 ---
 
@@ -182,6 +182,7 @@ The layer names, colours and line width are assumed: the sources say that the la
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.0 | 2026-12-25 | as built (#52): 3MF is enabled; One file per body and Units are fixed for 3MF; Open with proposes the printer's slicer and decides the 3MF form; the slicer-missing note names the folder; the 3MF notes (S10); Export 3MF on the Print tab; R-XCH-004 C7 (slots over 16), R-XCH-005 C7 (plates out of date); read back without lib3mf; as built (#70): the PDF options, the ways to them, and Qt's PDF writer; as built (#322): tests for the template list of New sheet, the panel Undo of Print features, title_block, cutting_job and library_parts replace the coverage notes |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions; as built (#320 audit): new definition criteria covered by clauses and test cases (F-XCH-4 AC3 AC6 AC7); audit (#320): coverage notes on test cases for modules tested only indirectly |
 | 0.20.15 | 2026-12-22 | as built (#71): faces and sketches export, drawing sheets not yet; layers carry the nearest AutoCAD colour and the exact true colour and the line weight; the origin is the lower left of all exported contours after the kerf; Polylines replaces only splines and ellipses; as built (#71): group IDs from the profile's layer names, made safe for XML; circles as circle, other contours one path each; engraved recesses filled even-odd, an engraved open line a hairline; as built (#71): profile files in data/cutting and the space's cutting folder; open lines with a gap proposed Cut, other lines Engrave; choices kept in the app's settings per project and face or sketch; as built (#71): ends at most 1 mm apart are a gap, further apart a line on purpose; left-out contours are not counted; kerf moves only closed Cut contours, corners rounded; overlaps and crossings are named but do not stop the export |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
@@ -189,6 +190,7 @@ The layer names, colours and line width are assumed: the sources say that the la
 | 0.20.6 | 2026-12-21 | as built (#53): STEP in and out with AP242 or AP214, one Import step per occurrence, meshes and STEP parts as references with a lock, a move dialog and hiding, files read in a process of their own, and the viewer modules that the kernel's STEP module loads |
 | 0.20.5 | 2026-12-21 | as built (#51): STL export with preview and body checks; 3MF, STEP, sketch and sheet formats and opening in a slicer follow with their own issues |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions; as built (#320 audit): new definition criteria covered by clauses and test cases (F-XCH-4 AC3 AC6 AC7); audit (#320): coverage notes on test cases for modules tested only indirectly |
 | 0.20.15 | 2026-12-22 | as built (#71): faces and sketches export, drawing sheets not yet; layers carry the nearest AutoCAD colour and the exact true colour and the line weight; the origin is the lower left of all exported contours after the kerf; Polylines replaces only splines and ellipses; as built (#71): group IDs from the profile's layer names, made safe for XML; circles as circle, other contours one path each; engraved recesses filled even-odd, an engraved open line a hairline; as built (#71): profile files in data/cutting and the space's cutting folder; open lines with a gap proposed Cut, other lines Engrave; choices kept in the app's settings per project and face or sketch; as built (#71): ends at most 1 mm apart are a gap, further apart a line on purpose; left-out contours are not counted; kerf moves only closed Cut contours, corners rounded; overlaps and crossings are named but do not stop the export |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |
 | 0.20.7 | 2026-12-21 | as built (#53): the progress bar stands beside its words; what snaps to a mesh is a sketch's point or line, on the sketch's plane |

@@ -2,7 +2,7 @@
 id: R-SKT-040.CR-1
 target: R-SKT-040
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-24
 issue: "#62"
 summary: "as built (#62): the References section, dragging a card onto the canvas, refused and lost references"

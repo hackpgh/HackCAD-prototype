@@ -2,7 +2,7 @@
 id: R-PRT-004
 title: Filament slot per body and face
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.PRT
 slot: reqs

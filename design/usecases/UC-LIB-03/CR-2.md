@@ -2,7 +2,7 @@
 id: UC-LIB-03.CR-2
 target: UC-LIB-03
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#60"
 summary: "as built (#60): publishing a sample starts from Project > Publish as sample project"

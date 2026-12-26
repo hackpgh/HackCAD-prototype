@@ -2,7 +2,7 @@
 id: R-LIB-011.CR-1
 target: R-LIB-011
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-24
 issue: "#60"
 summary: "as built (#60): the member's own samples stay while the space is offline, as they are on this computer; publishing goes on beside the window"

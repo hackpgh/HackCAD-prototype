@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.21.0 | 2026-12-25 | `ARCH.1`, `ARCH.2`, `REQ.APP`, `REQ.DRW`, `REQ.FEAT`, `REQ.LIB`, `REQ.PRM`, `REQ.PRT`, `REQ.SKT`, `REQ.VIEW`, `REQ.XCH` | The change records of the issues up to #341, and the specified work of #342 to #348 (#354) |
 | 0.20.18 | 2026-12-22 | `ARCH.1`, `REQ.APP`, `REQ.DRW`, `REQ.ELEC`, `REQ.FEAT`, `REQ.LIB`, `REQ.XCH` | audit (#320): clauses and test cases for the new definition criteria; A-API-1 lists the printer, library, cutting and circuit functions; suspects reviewed |
 | 0.20.17 | 2026-12-22 | `REQ.FEAT` | as built (#136): snap fits, living hinges and springs |
 | 0.20.16 | 2026-12-22 | `REQ.ELEC` | As built (#115): the first part makes the netlist too (R-ELEC-001 C1); Export circuit in the File menu until the breadboard view is built (SCR-ELEC-01 E15); the netlist and circuit file implemented (R-ELEC-001, R-ELEC-002) |

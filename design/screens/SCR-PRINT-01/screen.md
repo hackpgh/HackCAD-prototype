@@ -2,7 +2,7 @@
 id: SCR-PRINT-01
 title: Print tab
 status: active
-version: pending
+version: 0.17.0
 rev: 2
 maturity: draft
 area: PRINT

@@ -2,7 +2,7 @@
 id: DLG-LIB-01
 title: Publish as template
 status: active
-version: pending
+version: 0.17.0
 rev: 2
 area: LIB
 maturity: draft

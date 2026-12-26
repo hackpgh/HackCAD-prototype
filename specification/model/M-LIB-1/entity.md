@@ -2,7 +2,7 @@
 id: M-LIB-1
 title: Library component
 status: active
-version: pending
+version: 0.21.0
 rev: 4
 page: ARCH.2
 slot: entities

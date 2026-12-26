@@ -1,13 +1,13 @@
 ---
 id: R-SKT-058
 title: A polygon can be turned after it is drawn
-status: draft
-version: pending
-rev: 1
+status: active
+version: 0.21.0
+rev: 0
 page: REQ.SKT
 slot: reqs
 order: 58
-hash: 16aa817e71d0
+hash: aab5bc4c5620
 source: [F-SKT-2.C6, F-SKT-2.AC10, SRC-44]
 constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-052]

@@ -1,13 +1,13 @@
 ---
 id: R-DRW-012
 title: Add a view to a sheet
-status: draft
-version: pending
+status: active
+version: 0.21.0
 rev: 0
 page: REQ.DRW
 slot: reqs
 order: 12
-hash: a0828b71f72b
+hash: 9270731cee62
 source: [SRC-45, F-DRW-1.C7, F-DRW-1.AC8]
 constrained_by: [A-DRW-1, A-UI-1, A-DOC-1]
 design: [SCR-DRAW-01.E4, SCR-DRAW-01.I12]

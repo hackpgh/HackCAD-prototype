@@ -1,8 +1,8 @@
 ---
 title: "Features: Component library"
-def_version: 0.11.2
+def_version: 0.12.0
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 page_id: FEAT.LIB
 ---
 
@@ -106,6 +106,8 @@ page_id: FEAT.LIB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.0 | 2026-12-25 | approval for the space library is off until a space turns it on, in Settings (#341, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |

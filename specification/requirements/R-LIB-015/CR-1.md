@@ -2,7 +2,7 @@
 id: R-LIB-015.CR-1
 target: R-LIB-015
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: 347
 summary: an unlinked mirrored part keeps its holes and its count (#347, SRC-45)

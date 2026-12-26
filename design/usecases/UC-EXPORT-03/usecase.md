@@ -2,7 +2,7 @@
 id: UC-EXPORT-03
 title: Send a multicolour print to the slicer
 status: active
-version: pending
+version: 0.17.0
 rev: 1
 maturity: draft
 area: EXPORT

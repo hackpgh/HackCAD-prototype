@@ -2,7 +2,7 @@
 id: SCR-SKETCH-02
 title: Constraints list
 status: active
-version: pending
+version: 0.17.0
 rev: 8
 area: SKETCH
 serves: [F-SKT-3, F-APP-6 (E7 I3), F-SKT-2 (E8 S5 S6 S8 S9 I4 I7), F-SKT-10 (E9 S7 I5 I6)]

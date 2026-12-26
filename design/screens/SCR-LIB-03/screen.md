@@ -2,7 +2,7 @@
 id: SCR-LIB-03
 title: Sample gallery on the start screen
 status: active
-version: pending
+version: 0.17.0
 rev: 4
 area: LIB
 maturity: draft

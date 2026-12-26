@@ -2,7 +2,7 @@
 id: R-XCH-005
 title: 3MF plates and opening the slicer
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.XCH
 slot: reqs

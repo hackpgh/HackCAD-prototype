@@ -2,7 +2,7 @@
 id: DLG-LIB-02
 title: Publish as sample project
 status: active
-version: pending
+version: 0.17.0
 rev: 3
 area: LIB
 maturity: draft

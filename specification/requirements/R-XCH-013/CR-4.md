@@ -2,7 +2,7 @@
 id: R-XCH-013.CR-4
 target: R-XCH-013
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-22
 issue: "#322"
 summary: "as built (#322): tests for the template list of New sheet, the panel Undo of Print features, title_block, cutting_job and library_parts replace the coverage notes"

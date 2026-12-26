@@ -2,7 +2,7 @@
 id: R-VIEW-003.CR-3
 target: R-VIEW-003
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: 346
 summary: a face is found exactly between two of its triangles too (#346, SRC-45)

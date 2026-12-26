@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.12.0 | 2026-12-25 | `FEAT.APP`, `FEAT.DRW`, `FEAT.LIB`, `FEAT.SKT` | The change records of the issues up to #341, and the specified work of #342 to #348 (#354) |
 | 0.11.2 | 2026-12-22 | `FEAT.APP`, `FEAT.CAM`, `FEAT.DRW`, `FEAT.ELEC`, `FEAT.FEAT`, `FEAT.LIB`, `FEAT.VIEW`, `FEAT.XCH` | definition audit 10: measurable bars, built behaviour, requires (#320) |
 | 0.11.1 | 2026-12-21 | `FEAT.PRT`, `FEAT.XCH` | definition audit: as built #48 #51 #53 #306, measurable criteria (#307) |
 | 0.11.0 | 2026-12-20 | `FEAT.SKT` | Axes stay visible in a sketch (F-SKT-1 C9 AC11); new F-SKT-12 Sketch rulers and origin (#298 #299 #300) |

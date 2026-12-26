@@ -2,7 +2,7 @@
 id: R-PRT-004.CR-1
 target: R-PRT-004
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-23
 issue: "#49"
 summary: "as built (#49): a filament dropped with Shift colours a face, the slot keys work in the Bodies list, the menu names a slot by number and material, a lost face's slot is no longer drawn and the Print tab names the body; the lists stand in the right panel for now"

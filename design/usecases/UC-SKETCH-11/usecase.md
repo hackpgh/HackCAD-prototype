@@ -1,11 +1,11 @@
 ---
 id: UC-SKETCH-11
 title: Use a library part's shape for a cutout
-status: draft
-version: pending
+status: active
+version: 0.17.0
 rev: 0
 area: SKETCH
-hash: f3cdc39a4c1d
+hash: e9c415fb3291
 maturity: draft
 serves: [F-SKT-13]
 realizes: [F-SKT-13.UC-1]
@@ -14,6 +14,7 @@ persona: all
 screens: [SCR-SKETCH-01, SCR-LIB-01, DLG-SKETCH-05, SCR-SKETCH-02]
 flow: FL-SKETCH-03
 source: [SRC-44]
+pins: [definition@0.12.0]
 ---
 
 G1: Cut a pocket that fits a library part without looking up its dimensions.

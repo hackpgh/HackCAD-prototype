@@ -2,7 +2,7 @@
 id: DLG-LIB-01.CR-2
 target: DLG-LIB-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#59"
 summary: "as built (#59): Publish as template opens from Project, the empty shelf and the Parameters menu; part and shelf lists, My or Space library, sizes with Does not build, plain-text source; picture, test print and tolerance not built yet"

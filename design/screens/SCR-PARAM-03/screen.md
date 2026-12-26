@@ -2,7 +2,7 @@
 id: SCR-PARAM-03
 title: Variant table
 status: active
-version: pending
+version: 0.17.0
 rev: 2
 area: PARAM
 serves: [F-PRM-3]

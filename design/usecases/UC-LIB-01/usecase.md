@@ -2,7 +2,7 @@
 id: UC-LIB-01
 title: Publish a part as a template
 status: active
-version: pending
+version: 0.17.0
 rev: 1
 area: LIB
 maturity: draft

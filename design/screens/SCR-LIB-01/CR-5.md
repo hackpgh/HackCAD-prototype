@@ -2,7 +2,7 @@
 id: SCR-LIB-01.CR-5
 target: SCR-LIB-01
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: 340
 summary: "With a sketch open the details offer the part's shape: E9, S6, I5 (#340)"

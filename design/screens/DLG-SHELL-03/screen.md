@@ -2,7 +2,7 @@
 id: DLG-SHELL-03
 title: Settings
 status: active
-version: pending
+version: 0.17.0
 rev: 10
 maturity: draft
 area: SHELL

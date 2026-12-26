@@ -2,7 +2,7 @@
 id: SCR-DRAW-01.CR-6
 target: SCR-DRAW-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#72"
 summary: "as built (#72): hole tables in the window, their tags and point 0,0, and the symbols of callouts"

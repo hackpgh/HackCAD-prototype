@@ -2,7 +2,7 @@
 id: R-LIB-008
 title: Approve parts for the space library
 status: active
-version: pending
+version: 0.21.0
 rev: 2
 page: REQ.LIB
 slot: reqs

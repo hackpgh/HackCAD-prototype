@@ -2,7 +2,7 @@
 id: SCR-PARAM-01
 title: Parameters panel
 status: active
-version: pending
+version: 0.17.0
 rev: 7
 area: PARAM
 serves: [F-PRM-1, F-PRM-2 (E4 E6 S3 S4)]

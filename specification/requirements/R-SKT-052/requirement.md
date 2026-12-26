@@ -2,7 +2,7 @@
 id: R-SKT-052
 title: A polygon keeps its number of sides and width
 status: active
-version: pending
+version: 0.21.0
 rev: 2
 page: REQ.SKT
 slot: reqs

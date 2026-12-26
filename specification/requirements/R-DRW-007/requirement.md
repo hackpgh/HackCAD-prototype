@@ -2,7 +2,7 @@
 id: R-DRW-007
 title: Suggest a section for hidden depths
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.DRW
 slot: reqs

@@ -2,7 +2,7 @@
 id: R-LIB-007.CR-1
 target: R-LIB-007
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-23
 issue: "#58"
 summary: "as built (#58): the local copy keeps the files and pictures are drawn from it; the update is offered in the model tree's menu and is one step of undo; a faulty file is also named on the rail"

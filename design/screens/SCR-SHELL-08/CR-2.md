@@ -2,7 +2,7 @@
 id: SCR-SHELL-08.CR-2
 target: SCR-SHELL-08
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#63"
 summary: "as built (#63): references are listed while their sketch is open; free parts and see-through come with assemblies"

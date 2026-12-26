@@ -2,7 +2,7 @@
 id: R-PRM-015.CR-1
 target: R-PRM-015
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-23
 issue: "#54"
 summary: "as built (#54): a clicked row brings the model to its sizes at once, without animation"

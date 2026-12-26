@@ -2,7 +2,7 @@
 id: DLG-EXPORT-01.CR-6
 target: DLG-EXPORT-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#52"
 summary: "as built (#52): S10 notes count their bodies, as every message with a form for several does (R-APP-027 C2)"

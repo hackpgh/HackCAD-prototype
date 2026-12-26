@@ -2,7 +2,7 @@
 id: SCR-SKETCH-06
 title: Sketches panel
 status: active
-version: pending
+version: 0.17.0
 rev: 4
 area: SKETCH
 serves: [F-SKT-10, F-SKT-11 (E5 S3 S4), F-APP-6 (I2 I4)]

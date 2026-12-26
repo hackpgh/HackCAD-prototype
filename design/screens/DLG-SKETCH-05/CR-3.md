@@ -2,7 +2,7 @@
 id: DLG-SKETCH-05.CR-3
 target: DLG-SKETCH-05
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: 340
 summary: "The chooser also takes a library part, with the side it is seen from: E3, S3, I3 (#340)"

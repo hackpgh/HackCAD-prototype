@@ -2,7 +2,7 @@
 id: DLG-LIB-04
 title: Review a request or a suggestion
 status: active
-version: pending
+version: 0.17.0
 rev: 4
 area: LIB
 maturity: draft

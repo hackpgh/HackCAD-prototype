@@ -2,7 +2,7 @@
 id: UC-LIB-03
 title: Publish and use a sample project
 status: active
-version: pending
+version: 0.17.0
 rev: 2
 area: LIB
 maturity: draft

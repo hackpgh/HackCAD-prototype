@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Component library"
-spec_version: 0.20.18
+spec_version: 0.21.0
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 page_id: REQ.LIB
 ---
 
@@ -264,8 +264,10 @@ As built (#65), a machine is a part of the library with the machine data of M-LI
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.0 | 2026-12-25 | as built (#322): tests for the template list of New sheet, the panel Undo of Print features, title_block, cutting_job and library_parts replace the coverage notes; New R-LIB-019: Bring a library part's shape into the open sketch; as built (#60): the member's own samples stay while the space is offline, as they are on this computer; publishing goes on beside the window; New R-LIB-018: The shape of a library part, seen from a side; as built (#58): the local copy keeps the files and pictures are drawn from it; the update is offered in the model tree's menu and is one step of undo; a faulty file is also named on the rail; approval for the space library is off until a space turns it on, in Settings (#341, SRC-45); as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length; as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box; an unlinked mirrored part keeps its holes and its count (#347, SRC-45) |
 | 0.20.18 | 2026-12-22 | audit (#320): coverage notes on test cases for modules tested only indirectly; as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.18 | 2026-12-22 | audit (#320): coverage notes on test cases for modules tested only indirectly; as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.2.0 | 2026-12-14 | Page created |

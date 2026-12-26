@@ -2,7 +2,7 @@
 id: SCR-LIB-01.CR-4
 target: SCR-LIB-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#59"
 summary: "as built (#59): Suggest change box in the details of a shared part; the review badge counts requests and suggestions"

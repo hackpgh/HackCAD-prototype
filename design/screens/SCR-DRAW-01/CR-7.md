@@ -2,7 +2,7 @@
 id: SCR-DRAW-01.CR-7
 target: SCR-DRAW-01
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: 342
 summary: "Add view, Note and the sheets' pictures described (#342, #343, #345, SRC-45)"

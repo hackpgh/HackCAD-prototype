@@ -2,7 +2,7 @@
 id: R-DRW-004
 title: Dimensions by clicking edges
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.DRW
 slot: reqs

@@ -2,7 +2,7 @@
 id: R-DRW-006.CR-1
 target: R-DRW-006
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#69"
 summary: "as built (#69): where the section view starts and which way its offset goes, picking a face, what the chip and Done do; how Section and Detail are placed on a sheet, which way a section looks, what is refused, what goes with a removed view, and the two answers to the hint on hidden depths"

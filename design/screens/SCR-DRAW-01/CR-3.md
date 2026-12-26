@@ -2,7 +2,7 @@
 id: SCR-DRAW-01.CR-3
 target: SCR-DRAW-01
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#68"
 summary: "as built (#68): what the hint bar says of a dimension that lost its edge or its size, the state to check with Keep it, what Import model dims says of sizes without a place, Esc and the last view"

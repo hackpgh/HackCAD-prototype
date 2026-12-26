@@ -2,7 +2,7 @@
 id: DLG-EXPORT-01
 title: Export sheet
 status: active
-version: pending
+version: 0.17.0
 rev: 8
 maturity: draft
 area: EXPORT

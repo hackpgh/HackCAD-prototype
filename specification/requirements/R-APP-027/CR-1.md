@@ -2,7 +2,7 @@
 id: R-APP-027.CR-1
 target: R-APP-027
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-22
 issue: "#142"
 summary: "as built (#142): key map checked by key_map_test, letters in fields are text, every control named (screen_words_test); C7 refused by the tests; arrow stepping and announcements (C3, C6) not built yet; R-APP-027: .ts files read at start from the app's or the profile's translations folder, English source by hackcad_translations, the core's register begins with bodies exported, the other core sentences go through CoreWords; DLG-SHELL-03 E1: a language reaches what opens afterwards and all at the next start"

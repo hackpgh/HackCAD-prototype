@@ -1,8 +1,8 @@
 ---
 title: "Data model"
-spec_version: 0.20.11
+spec_version: 0.21.0
 status: draft
-updated: 2026-12-21
+updated: 2026-12-25
 page_id: ARCH.2
 ---
 
@@ -748,6 +748,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.0 | 2026-12-25 | as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box; as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length; as built (#339): a part may say that its top is below, no rule holds the shape to the axes, circles about one centre have two free motions, the middle of the extent from the front and the side |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.9 | 2026-12-21 | as built (#307): F13 geometry, the kept shapes of imported files, was in no entity |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
@@ -761,6 +762,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.9 | 2026-12-21 | as built (#307): F13 geometry, the kept shapes of imported files, was in no entity |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |
 | 0.20.0 | 2026-12-20 | origin field F12: a sketch's local origin (#300, SRC-43) |

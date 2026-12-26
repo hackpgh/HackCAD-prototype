@@ -2,7 +2,7 @@
 id: R-APP-020
 title: Works offline and sends nothing unasked
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.APP
 slot: reqs

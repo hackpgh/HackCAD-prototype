@@ -2,7 +2,7 @@
 id: F-DRW-1.CR-2
 target: F-DRW-1
 kind: additive
-version: pending
+version: 0.12.0
 date: 2026-12-25
 issue: 342
 summary: "views added later, notes and pictures of the sheets (#342, #343, #345, SRC-45)"

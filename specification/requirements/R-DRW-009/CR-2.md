@@ -2,7 +2,7 @@
 id: R-DRW-009.CR-2
 target: R-DRW-009
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: 344
 summary: callouts of slotted holes (#344, SRC-45)

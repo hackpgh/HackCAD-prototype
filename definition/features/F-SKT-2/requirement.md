@@ -2,7 +2,7 @@
 id: F-SKT-2
 title: Sketch tools
 status: active
-version: pending
+version: 0.12.0
 rev: 2
 page: FEAT.SKT
 slot: features

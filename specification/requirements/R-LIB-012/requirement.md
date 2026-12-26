@@ -2,7 +2,7 @@
 id: R-LIB-012
 title: Insert the space's machines with their travel
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.LIB
 slot: reqs

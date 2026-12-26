@@ -2,7 +2,7 @@
 id: R-APP-912
 title: Smooth view with large models
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.APP
 slot: reqs

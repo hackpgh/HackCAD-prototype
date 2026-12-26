@@ -2,7 +2,7 @@
 id: M-LIB-1.CR-4
 target: M-LIB-1
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#339"
 summary: "as built (#339): a part may say that its top is below, no rule holds the shape to the axes, circles about one centre have two free motions, the middle of the extent from the front and the side"

@@ -2,7 +2,7 @@
 id: DLG-PARAM-04
 title: Batch export
 status: active
-version: pending
+version: 0.17.0
 rev: 2
 area: PARAM
 serves: [F-PRM-3]

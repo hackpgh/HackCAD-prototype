@@ -2,7 +2,7 @@
 id: SCR-LIB-02.CR-4
 target: SCR-LIB-02
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#65"
 summary: "as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box"

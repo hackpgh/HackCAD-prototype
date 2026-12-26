@@ -1,13 +1,13 @@
 ---
 id: R-DRW-014
 title: Pictures of the sheets in the sheet list
-status: draft
-version: pending
+status: active
+version: 0.21.0
 rev: 0
 page: REQ.DRW
 slot: reqs
 order: 14
-hash: be1e5ddc1da1
+hash: 1fd25e5a7596
 source: [SRC-45, F-DRW-1.C9, F-DRW-1.AC10]
 constrained_by: [A-DRW-1, A-UI-1]
 design: [SCR-DRAW-01.E2, SCR-DRAW-01.I14]

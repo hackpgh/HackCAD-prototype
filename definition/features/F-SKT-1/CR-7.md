@@ -2,7 +2,7 @@
 id: F-SKT-1.CR-7
 target: F-SKT-1
 kind: additive
-version: pending
+version: 0.12.0
 date: 2026-12-25
 issue: 337
 summary: "Only the sketch can be picked while it is open, and its face is shown: C10, C11, AC12, AC13 (#337)"

@@ -2,7 +2,7 @@
 id: R-APP-024
 title: Speed on the hardware floor
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.APP
 slot: reqs

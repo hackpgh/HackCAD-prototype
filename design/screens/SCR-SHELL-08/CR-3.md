@@ -2,7 +2,7 @@
 id: SCR-SHELL-08.CR-3
 target: SCR-SHELL-08
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#340"
 summary: "as built (#340): a library part shown as a reference says Library part, since it is linked to nothing"

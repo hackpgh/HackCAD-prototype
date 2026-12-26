@@ -2,7 +2,7 @@
 id: SCR-MODEL-10
 title: Split, Lip and Two-part enclosure
 status: active
-version: pending
+version: 0.17.0
 rev: 3
 area: MODEL
 maturity: draft

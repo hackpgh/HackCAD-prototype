@@ -2,7 +2,7 @@
 id: SCR-LIB-03.CR-2
 target: SCR-LIB-03
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#60"
 summary: "as built (#60): the filter is a row of buttons under the heading, the details stand under the cards without a size, own samples show with Waiting for approval, publishing is under Project"

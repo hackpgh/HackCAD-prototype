@@ -2,7 +2,7 @@
 id: R-APP-025
 title: Everything from the keyboard, announced to screen readers
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.APP
 slot: reqs

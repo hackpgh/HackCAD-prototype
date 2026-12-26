@@ -1,8 +1,8 @@
 ---
 title: "Features: App and documents"
-def_version: 0.11.2
+def_version: 0.12.0
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 page_id: FEAT.APP
 ---
 
@@ -192,11 +192,13 @@ Releases 0.1 to 0.3 are unsigned test builds. Signed installers come with the be
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.0 | 2026-12-25 | open a damaged project from its autosave (#348, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): text readable on high-density screens at 100 %, never below the system's standard sizes, unusable tools still legible (C8, AC7) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): text readable on high-density screens at 100 %, never below the system's standard sizes, unusable tools still legible (C8, AC7) |

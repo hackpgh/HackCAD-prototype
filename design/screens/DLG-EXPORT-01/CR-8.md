@@ -2,7 +2,7 @@
 id: DLG-EXPORT-01.CR-8
 target: DLG-EXPORT-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#70"
 summary: "as built (#70): the PDF options, the ways to them, and Qt's PDF writer"

@@ -2,7 +2,7 @@
 id: A-XCH-1.CR-3
 target: A-XCH-1
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#70"
 summary: "as built (#70): the PDF options, the ways to them, and Qt's PDF writer"

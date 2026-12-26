@@ -2,7 +2,7 @@
 id: R-DRW-009.CR-1
 target: R-DRW-009
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#72"
 summary: "as built (#72): hole tables in the window, their tags and point 0,0, and the symbols of callouts"

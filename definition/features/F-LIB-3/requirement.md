@@ -2,7 +2,7 @@
 id: F-LIB-3
 title: Publishing, sample gallery, space library
 status: active
-version: pending
+version: 0.12.0
 rev: 1
 page: FEAT.LIB
 slot: features

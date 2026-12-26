@@ -2,7 +2,7 @@
 id: R-LIB-014.CR-1
 target: R-LIB-014
 kind: revision
-version: pending
+version: 0.21.0
 date: 2026-12-25
 issue: "#66"
 summary: "as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length"

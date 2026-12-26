@@ -2,7 +2,7 @@
 id: R-APP-911
 title: Fast start on the slowest supported computer
 status: active
-version: pending
+version: 0.21.0
 rev: 2
 page: REQ.APP
 slot: reqs

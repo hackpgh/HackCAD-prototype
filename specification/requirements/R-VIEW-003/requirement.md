@@ -2,7 +2,7 @@
 id: R-VIEW-003
 title: Highlight and select
 status: active
-version: pending
+version: 0.21.0
 rev: 3
 page: REQ.VIEW
 slot: reqs

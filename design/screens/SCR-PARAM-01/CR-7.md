@@ -2,7 +2,7 @@
 id: SCR-PARAM-01.CR-7
 target: SCR-PARAM-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#59"
 summary: "as built (#59): the panel menu gains Add the Gridfinity set and Make template"

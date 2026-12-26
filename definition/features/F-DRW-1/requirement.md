@@ -2,7 +2,7 @@
 id: F-DRW-1
 title: Drawing sheets and projected views
 status: active
-version: pending
+version: 0.12.0
 rev: 2
 page: FEAT.DRW
 slot: features

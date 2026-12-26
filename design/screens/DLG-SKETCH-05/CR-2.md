@@ -2,7 +2,7 @@
 id: DLG-SKETCH-05.CR-2
 target: DLG-SKETCH-05
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-24
 issue: "#62"
 summary: "as built (#62): the References section, dragging a card onto the canvas, refused and lost references"

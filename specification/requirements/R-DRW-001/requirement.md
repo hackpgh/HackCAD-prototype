@@ -2,7 +2,7 @@
 id: R-DRW-001
 title: Sheets, projection and scale
 status: active
-version: pending
+version: 0.21.0
 rev: 3
 page: REQ.DRW
 slot: reqs

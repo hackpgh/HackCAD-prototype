@@ -2,7 +2,7 @@
 id: F-SKT-2.CR-2
 target: F-SKT-2
 kind: additive
-version: pending
+version: 0.12.0
 date: 2026-12-25
 issue: 338
 summary: "A polygon's angle can be changed after it is drawn: C6, AC10 (#338)"

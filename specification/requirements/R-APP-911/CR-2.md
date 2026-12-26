@@ -2,7 +2,7 @@
 id: R-APP-911.CR-2
 target: R-APP-911
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-22
 issue: "#141"
 summary: "as built (#141): HackCAD --measure-startup, and the benchmark names of the floor run"

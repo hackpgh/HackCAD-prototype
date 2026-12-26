@@ -2,7 +2,7 @@
 id: UC-LIB-01.CR-1
 target: UC-LIB-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: "#341"
 summary: "as built (#341): the tips of Ask for approval while the space folder is missing, asked or out of reach; approval in the use case only where the space asks for it"

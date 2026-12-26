@@ -2,7 +2,7 @@
 id: SCR-PARAM-01.CR-6
 target: SCR-PARAM-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#54"
 summary: "as built (#54): the Variants tab is always enabled, with a tooltip saying what variants are, and the panel widens while it is open"

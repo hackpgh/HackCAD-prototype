@@ -2,7 +2,7 @@
 id: R-APP-020.CR-1
 target: R-APP-020
 kind: correction
-version: pending
+version: 0.21.0
 date: 2026-12-22
 issue: "#138"
 summary: "as built (#138): TC-3 clicks 'Open the release page' of the update check, since no library part has a datasheet link (R-LIB-001 C3)"

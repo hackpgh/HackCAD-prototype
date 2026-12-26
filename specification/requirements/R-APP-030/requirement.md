@@ -1,13 +1,13 @@
 ---
 id: R-APP-030
 title: Open the last autosave of a damaged file
-status: draft
-version: pending
+status: active
+version: 0.21.0
 rev: 0
 page: REQ.APP
 slot: reqs
 order: 30
-hash: 573b298e9d42
+hash: 52d4d0f41a76
 source: [SRC-45, F-APP-2.AC5]
 constrained_by: [A-DOC-1, A-UI-1]
 design: [SCR-SHELL-01.S5]

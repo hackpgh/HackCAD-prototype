@@ -2,7 +2,7 @@
 id: R-DRW-003
 title: Title block and sheets that follow the model
 status: active
-version: pending
+version: 0.21.0
 rev: 2
 page: REQ.DRW
 slot: reqs

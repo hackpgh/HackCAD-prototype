@@ -1,13 +1,13 @@
 ---
 id: F-SKT-13
 title: Library part shapes in a sketch
-status: draft
-version: pending
+status: active
+version: 0.12.0
 rev: 0
 page: FEAT.SKT
 slot: features
 order: 13
-hash: 683eff622136
+hash: d50199a80814
 source: [SRC-44]
 requires: [F-SKT-1, F-SKT-3, F-SKT-10, F-LIB-1]
 ---

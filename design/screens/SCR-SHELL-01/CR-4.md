@@ -2,7 +2,7 @@
 id: SCR-SHELL-01.CR-4
 target: SCR-SHELL-01
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#60"
 summary: "as built (#60): the Samples part (E9) is the sample gallery of SCR-LIB-03, offline shows HackCAD's own samples (S7), and File > Open recent lists the projects of E6 (I4)"

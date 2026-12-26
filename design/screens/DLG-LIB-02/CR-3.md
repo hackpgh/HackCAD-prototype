@@ -2,7 +2,7 @@
 id: DLG-LIB-02.CR-3
 target: DLG-LIB-02
 kind: correction
-version: pending
+version: 0.17.0
 date: 2026-12-24
 issue: "#60"
 summary: "as built (#60): the member's own samples stay while the space is offline, as they are on this computer; publishing goes on beside the window"

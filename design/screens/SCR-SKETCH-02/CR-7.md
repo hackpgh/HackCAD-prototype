@@ -2,7 +2,7 @@
 id: SCR-SKETCH-02.CR-7
 target: SCR-SKETCH-02
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-25
 issue: 338
 summary: "The Polygon section has the angle and a Turn button: E8, S8, I7 (#338)"

@@ -2,7 +2,7 @@
 id: UXR-LIB-002.CR-1
 target: UXR-LIB-002
 kind: revision
-version: pending
+version: 0.17.0
 date: 2026-12-23
 issue: "#56"
 summary: "as built (#56): Insert as is a list with Insert in the Library rail's details; the mode follows the part's name on its tree row and is changed in the row's menu"

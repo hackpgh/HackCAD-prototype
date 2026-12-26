@@ -2,7 +2,7 @@
 id: R-LIB-002
 title: Find parts in the Library rail
 status: active
-version: pending
+version: 0.21.0
 rev: 3
 page: REQ.LIB
 slot: reqs

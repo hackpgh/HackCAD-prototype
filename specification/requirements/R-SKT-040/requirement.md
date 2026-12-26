@@ -2,7 +2,7 @@
 id: R-SKT-040
 title: "Add to this sketch, or show as reference: always asked"
 status: active
-version: pending
+version: 0.21.0
 rev: 1
 page: REQ.SKT
 slot: reqs

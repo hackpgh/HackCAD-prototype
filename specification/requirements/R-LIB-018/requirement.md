@@ -1,13 +1,13 @@
 ---
 id: R-LIB-018
 title: The shape of a library part, seen from a side
-status: draft
-version: pending
-rev: 1
+status: active
+version: 0.21.0
+rev: 0
 page: REQ.LIB
 slot: reqs
 order: 18
-hash: 75085648fd0b
+hash: f383fbf74278
 source: [F-SKT-13.C1, F-SKT-13.C2, F-SKT-13.C4, F-SKT-13.C6, F-SKT-13.AC1, F-SKT-13.AC2, F-SKT-13.AC4, SRC-44]
 constrained_by: [A-KERN-1, A-LIB-1, A-SOLV-1, M-LIB-1, M-SKT-1]
 requires: [R-LIB-001, R-SKT-026, R-SKT-052]
