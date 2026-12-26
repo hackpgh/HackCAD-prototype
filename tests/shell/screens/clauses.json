@@ -46,7 +46,7 @@
       "E1": "\"Sheets\" choice \"This sheet\" / \"All sheets\" | the drawing | all at first; one PDF with a page per sheet; \"This sheet\" is the one open in Drawing, named in its tooltip",
       "E2": "Page preview with the scale, such as \"1:4 on Letter\" | the sheets | arrows move through pages, from the first; the page is drawn as the file will have it",
       "E3": "Line \"Print at Actual size to keep the scale\" | — | always shown",
-      "E4": "\"Export PDF\" button | — | the default button; asks where to save, writes the file and closes the dialog; disabled, with the reason as its tooltip, until every page is drawn"
+      "E4": "\"Export PDF\" button | — | the default button; asks where to save, writes the file, whose text can be searched, and closes the dialog; disabled, with the reason as its tooltip, until every page is drawn"
     },
     "not_in_mockup": []
   },
@@ -110,7 +110,7 @@
     "title": "Publish as sample project",
     "clauses": {
       "E1": "Title and description | fields | filled from the project.",
-      "E2": "Gallery | the space's gallery or My samples | the space's only when its folder was reached; a space sample waits for approval as R-LIB-008 has it.",
+      "E2": "Gallery | the space's gallery or My samples | the space's only when its folder was reached; a space sample is in the gallery at once, or, in a space that asks for approval (DLG-SHELL-03.E8), waits for the admin.",
       "E3": "Include | Motion study, Print plates, Pin map | only what the project has; ticked by default.",
       "E4": "Picture | from the current view, or moving if the motion study is included | —",
       "E5": "Publish | button | \"Publishing…\" while the sample is written; the dialog can be closed meanwhile, and a refusal says why."
@@ -303,7 +303,7 @@
       "E3": "Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it",
       "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Fit\", \"Tolerance\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export PDF\"",
       "E5": "Suggestion line | hint bar | \"This part has hidden depths\" with the buttons \"Add a section\", which starts Section with a line through the largest of them, and \"Not on this sheet\", after which the sheet does not say it again",
-      "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\", with the tag of each row beside its hole and \"0,0\" at the point they are measured from; can be dragged like a view; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says \"No holes face this view\"",
+      "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\", with the tag of each row beside its hole and \"0,0\" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says \"No holes face this view\"",
       "E7": "Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance",
       "E8": "Tolerance panel | — | a picture button per characteristic with its name (\"Flatness\", \"Position\"), value, datums"
     },
@@ -343,9 +343,9 @@
       "E2": "Settings | the part's open settings | \"Length = rail_len\"; locked ones are shown with a lock.",
       "E3": "Insert as | Reference, Part, Footprint, and Insert | one line explains the choice and says whether the part is in the parts list and in exports: \"Footprint: cuts its holes into the part it sits on · in the parts list, not exported\"; Insert puts the part at the origin as a part of its own, one step of undo.",
       "E4": "Snap marks | in the viewport | small frames on the part's connectors, and highlights on matching holes, axes and faces.",
-      "E5": "Ghost cut | Footprint only | red-tinted ghost of the material that will be removed, seen through the host; it follows the drag, and stays after the drop until Enter or Esc.",
+      "E5": "Ghost cut | Footprint only | red-tinted ghost of the material that will be removed, seen through the host, with the gap of each hole's fit and without a hole that is there already; it follows the drag, and stays after the drop until Enter or Esc.",
       "E6": "Join proposal | chip beside the part after the drop | \"Fixed: flange on this face, shaft in this hole · Enter · Tab for next\".",
-      "E7": "Holes in | list of hosts | Footprint only; the touched body is ticked.",
+      "E7": "Holes in | list of hosts | Footprint only; the touched body is ticked. Not built yet: the holes go into the body the part was dropped on.",
       "E8": "Mode chip | on the part's row in the tree, at the right of its name | \"Footprint\", with \"· free\" when the part is not joined; a click on the chip, or Insert as in the row's menu, changes it, and each entry says whether the part is in the parts list and exported: \"Reference · not in the parts list, not exported\".",
       "E9": "Travel envelope | switch in the chip's and the row's menu of a machine, on by default | shows the space in which the machine moves as a see-through box with dashed edges; amber, with \"In the travel box: …\" and the names, when bodies reach into it."
     },
@@ -623,7 +623,7 @@
       "E5": "\"Create\" button | — | primary button; enabled once a card is selected",
       "E6": "\"Recent\" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a folder too long for its row loses its middle (\"…\"), and hovering the row shows the whole path; one file is listed once, however its path is written; a click opens the project",
       "E7": "\"Open…\" button | — | opens the system file dialog for `.hackcad` files",
-      "E8": "\"Templates\" row: \"Box\", \"Enclosure\", \"Bracket\" and the selected type's own, such as \"Bookshelf\" | the selected type profile | a click creates a project from the template with the name and units shown above",
+      "E8": "\"Templates\" row: \"Box\", \"Enclosure\", \"Bracket\" and the selected type's own, such as \"Bookshelf\" | the selected type profile | a click creates a new, unsaved project from the template with the name and units shown above; the template stays as it is",
       "E9": "\"Samples\" gallery | the samples of HackCAD, of the space library and the member's own | a card per published sample project; its content belongs to the library design (SCR-LIB-03)",
       "E10": "\"10-minute tutorial\" card | the selected type's tutorial | names the project it builds, such as \"Phone stand\"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line"
     },
@@ -760,9 +760,7 @@
       "E19": "Axis lines | the sketch's own x and y, and the X, Y and Z lines of the project's origin that lie in the sketch's plane | thin lines through the whole canvas, 70 % opaque, over the grid and under the shapes: an axis that lies on a line of the project's origin takes that line's colour (X red, Y green, Z blue), and any other axis of the sketch is red for its x and green for its y, as SCR-MODEL-01 draws a selected sketch's arrows; no grey origin plane is drawn while a sketch is open",
       "E20": "Sketch face tint | the face the open sketch lies on | the whole face filled in the plane colour at 12 % with a 1 px border along its edges, as a selected sketch's plane is drawn outside the sketch; under the grid, whose lines stay visible on it in every look, the axes, the regions and the shapes; cut with the body in a section view; it never lights up under the pointer and takes no click; none on an origin plane or a datum plane, and none while the bodies are hidden (S10) or the face is lost (S7)"
     },
-    "not_in_mockup": [
-      "E20"
-    ]
+    "not_in_mockup": []
   },
   "SCR-SKETCH-02": {
     "title": "Constraints list",
