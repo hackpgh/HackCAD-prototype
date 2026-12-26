@@ -67,6 +67,8 @@ bool refresh(const Model &before, const Model &after, const Feature &feature, sk
     const bool moved = was && plane_changed(before, *was, after, feature);
     bool changed = false;
     for (std::size_t i = 0; i < sketch.overlays.size(); ++i) {
+        if (sketch.overlays[i].part)
+            continue; // the shape of a library part follows nothing (R-LIB-019 C6)
         const auto id = sketch.overlays[i].sketch;
         const auto source = feature_of(after, id);
         const bool lost = !source || source->type != "sketch";
@@ -142,7 +144,7 @@ void mark_lost_overlays(Model &model) {
             bool changed = false;
             for (auto &overlay : sketch->overlays) {
                 const auto source = feature_of(model, overlay.sketch);
-                if (overlay.lost || (source && source->type == "sketch"))
+                if (overlay.part || overlay.lost || (source && source->type == "sketch"))
                     continue;
                 overlay.lost = changed = true;
             }
@@ -153,7 +155,7 @@ void mark_lost_overlays(Model &model) {
 
 void name_overlays(const Model &model, sketch::Sketch &sketch) {
     for (auto &overlay : sketch.overlays)
-        if (const auto source = overlay.lost ? nullptr : feature_of(model, overlay.sketch))
+        if (const auto source = overlay.lost || overlay.part ? nullptr : feature_of(model, overlay.sketch))
             overlay.name = source->name;
 }
 

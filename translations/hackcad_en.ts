@@ -3026,6 +3026,30 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Shape for the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies the lines into the sketch, to edit and to cut with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show as reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the lines to line up with; they are never part of the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only its shape comes in, the part is not added to the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bring back version %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3160,7 +3184,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Click a part, or press Enter, to see its details; drag it onto a face of the model to place it</source>
+        <source>Click a part, or press Enter, to see its details; drag it onto a face of the model to place it, or into the open sketch to use its shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4481,6 +4505,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Line up with it, never part of this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library part, seen from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How do you want to use the shape of %1?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6564,6 +6596,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Library part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show reference %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7654,6 +7690,49 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>SeenFrom</name>
+    <message>
+        <source>With inner edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seen from:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seen from: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also takes the edges inside the outline that a cut would follow, such as holes and a boss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No shape could be made of this part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The shape is still being made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This shape is held together as one: its curves have no rules of their own</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SettingsDialog</name>
     <message>
         <source>Settings</source>
@@ -8128,6 +8207,13 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 curves</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShapePlacing</name>
+    <message>
+        <source>Click where %1 goes · R turns it, M mirrors it · Esc adds nothing</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9116,6 +9202,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Reference to %1 · It stays as it is when the library changes · Right-click for Move, Turn, Mirror, Hide and Copy into sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The sketch %1 that this reference shows is gone · Right-click to copy or remove it</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9244,6 +9334,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
 </context>
 <context>
     <name>SketchOverlays</name>
+    <message>
+        <source>Choose the side and how to use this shape · Esc adds nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Choose how to use this sketch · Esc adds nothing</source>
         <translation type="unfinished"></translation>

@@ -9,7 +9,7 @@ SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &vie
       pace(project, this), picks(project, pace, viewport, this), marks(rules, viewport, this), corners(project, picks, viewport, this), clash(rules, marks, viewport, this), arrows(rules, picks, marks, viewport, this),
       constrain(project, rules, picks, viewport, this), origin(project, picks, viewport, this), sizes(project, rules, marks, picks, field, viewport, this),
       measuring(project, rules, marks, picks, field, viewport, this), edits(project, viewport, values, this), projecting(project, viewport, this),
-      fromPart(project, viewport, this), overlays(project, picks, viewport, this),
+      fromPart(project, viewport, this), overlays(project, picks, viewport, this), shapes(project, picks, viewport, this),
       enter(&viewport) {
     picks.setCover([this](const QPointF &at) { return marks.covers(at); });
     marks.setHeld([this](const QString &shape) { // their marks stay at any zoom (R-SKT-046 C5)
@@ -29,6 +29,7 @@ SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &vie
     add(projecting);
     add(fromPart);
     add(overlays);
+    add(shapes);
     viewport.keep(*this);
 }
 

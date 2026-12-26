@@ -85,6 +85,8 @@
         { "$ref": "#/$defs/command:hide_rules" },
         { "$ref": "#/$defs/command:import" },
         { "$ref": "#/$defs/command:insert_part" },
+        { "$ref": "#/$defs/command:add_part_shape" },
+        { "$ref": "#/$defs/command:show_part_shape" },
         { "$ref": "#/$defs/command:edit_part" },
         { "$ref": "#/$defs/command:update_part" },
         { "$ref": "#/$defs/command:lock_position" },
@@ -256,6 +258,65 @@
         }
       }
     },
+    "command:add_part_shape": {
+      "description": "Adds the shape of a library part, as it is seen from a side, to a sketch (R-LIB-019 C3, C4): its lines, rules, sizes and polygons at true size, as ordinary geometry that points back to nothing, as one step of undo. The part is not added to the project. Refused with the reason when it has no shape from there.",
+      "properties": {
+        "type": { "const": "add_part_shape" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "file", "side"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "description": "The sketch.", "$ref": "#/$defs/id" },
+            "file": { "description": "The part's file as text, as the library has it.", "type": "string", "minLength": 1 },
+            "size": { "description": "A size of the part. Missing for the one its details show first.", "type": "string" },
+            "settings": { "$ref": "#/$defs/library_settings" },
+            "side": { "$ref": "#/$defs/library_side" },
+            "inner": { "description": "With the edges seen inside its outline too; missing for the outline alone.", "type": "boolean" },
+            "position": { "description": "Where its middle goes, in mm in the plane's axes; missing for 0,0.", "$ref": "#/$defs/coordinates" },
+            "rotation": { "description": "Quarter turns anticlockwise about its middle, after mirroring.", "type": "integer", "minimum": 0, "maximum": 3 },
+            "mirrored": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:show_part_shape": {
+      "description": "Shows the shape of a library part, as it is seen from a side, in a sketch as a reference (R-LIB-019 C3, C5, C6), which place_overlay, hide_overlay, copy_overlay and remove_overlay change like one of another sketch. The project keeps the part's file when it has none of that part yet; the part is not added to it. Refused with the reason when it has no shape from there.",
+      "properties": {
+        "type": { "const": "show_part_shape" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "file", "side"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "description": "The sketch.", "$ref": "#/$defs/id" },
+            "file": { "description": "The part's file as text, as the library has it.", "type": "string", "minLength": 1 },
+            "size": { "description": "A size of the part. Missing for the one its details show first.", "type": "string" },
+            "settings": { "$ref": "#/$defs/library_settings" },
+            "side": { "$ref": "#/$defs/library_side" },
+            "inner": { "description": "With the edges seen inside its outline too; missing for the outline alone.", "type": "boolean" },
+            "position": { "description": "Where its middle goes, in mm in the plane's axes; missing for 0,0.", "$ref": "#/$defs/coordinates" },
+            "rotation": { "description": "Quarter turns anticlockwise about its middle, after mirroring.", "type": "integer", "minimum": 0, "maximum": 3 },
+            "mirrored": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "overlay_part": {
+      "description": "The library part that a reference in a sketch shows (R-LIB-019 C6): its ID, version and size, the settings that differ from the size, the side it is seen from, and whether the edges inside its outline are shown.",
+      "type": "object",
+      "required": ["part", "version", "size", "side", "inner"],
+      "additionalProperties": false,
+      "properties": {
+        "part": { "$ref": "#/$defs/id" },
+        "version": { "type": "string" },
+        "size": { "type": "string" },
+        "settings": { "type": "object", "additionalProperties": { "type": "string" } },
+        "side": { "$ref": "#/$defs/library_side" },
+        "inner": { "type": "boolean" }
+      }
+    },
+    "library_side": { "description": "From where a library part is looked at, in its own frame (R-LIB-018 C1).", "enum": ["top", "front", "side"] },
     "library_mode": { "description": "Reference: in neither the parts list nor exports; part: in both; footprint: in the parts list, cuts its holes into the part it sits on (R-LIB-004 C2). Missing for the one the part names.", "enum": ["reference", "part", "footprint"] },
     "library_settings": { "description": "Formulas for the part's open settings, by name; null gives a setting back to its size.", "type": "object", "additionalProperties": { "oneOf": [{ "$ref": "#/$defs/formula" }, { "type": "null" }] } },
     "library_move": { "description": "Three numbers in mm added to a joined place (R-LIB-005 C7).", "type": "array", "items": { "type": "number" } },
@@ -1675,7 +1736,7 @@
       }
     },
     "command:place_overlay": {
-      "description": "Places a reference away from where its sketch lies (R-SKT-041 C6), each value kept as it was when missing: mirrored left to right, then turned about the middle of its outline, then moved by `shift`. What is drawn on it follows; refused when its rules do not allow that, and when the sketch it shows is gone.",
+      "description": "Places a reference away from where its sketch lies (R-SKT-041 C6), each value kept as it was when missing: mirrored left to right, then turned about the middle of its outline, then moved by `shift`; a library part is turned about its middle, which `shift` places. What is drawn on it follows; refused when its rules do not allow that, and when the sketch it shows is gone.",
       "properties": {
         "type": { "const": "place_overlay" },
         "args": {
@@ -4061,15 +4122,16 @@
             "tags": { "description": "What the Sketches panel filters by (R-SKT-038 C4).", "type": "array", "items": { "type": "string" } },
             "lastOverlay": { "description": "The highest number in the ID of a reference that was ever there.", "type": "number", "minimum": 1 },
             "overlays": {
-              "description": "The other sketches shown here as references (R-SKT-041). Their shapes are in `entities`, each with `overlay`. `flipped`: seen from the other side; `taken`: what was copied into the sketch, by its ID in the other one; `name`: what a sketch that is gone was called.",
+              "description": "The other sketches, and the library parts, shown here as references (R-SKT-041, R-LIB-019); each has `sketch` or `part`. Their shapes are in `entities`, each with `overlay`. `flipped`: seen from the other side; `taken`: what was copied into the sketch, by its ID in the other one; `name`: what a sketch that is gone was called, or the part with its size and side.",
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["id", "sketch"],
+                "required": ["id"],
                 "additionalProperties": false,
                 "properties": {
                   "id": { "$ref": "#/$defs/id" },
                   "sketch": { "$ref": "#/$defs/id" },
+                  "part": { "$ref": "#/$defs/overlay_part" },
                   "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
                   "shift": { "$ref": "#/$defs/coordinates" },
                   "mirrored": { "type": "boolean" },
@@ -6281,15 +6343,16 @@
         "entities": { "$ref": "#/$defs/sketch_entities" },
         "constraints": { "$ref": "#/$defs/sketch_constraints" },
         "overlays": {
-          "description": "The other sketches shown here as references, by name; missing when there are none (R-SKT-041).",
+          "description": "The other sketches, with `sketch`, and the library parts, with `part`, shown here as references, by name; missing when there are none (R-SKT-041, R-LIB-019).",
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "sketch", "name", "rotation", "mirrored", "shift", "hidden", "lost"],
+            "required": ["id", "name", "rotation", "mirrored", "shift", "hidden", "lost"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "sketch": { "$ref": "#/$defs/id" },
+              "part": { "$ref": "#/$defs/overlay_part" },
               "name": { "type": "string" },
               "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
               "mirrored": { "type": "boolean" },
@@ -6740,6 +6803,35 @@
         "file": { "description": "The template's file, version 1 until it is published; empty with a problem.", "type": "string" },
         "fault": { "description": "For a template without sizes: why it does not build; empty when it builds.", "type": "string" },
         "sizes": { "type": "array", "items": { "type": "object", "required": ["name", "fault"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "fault": { "type": "string" } } } }
+      }
+    },
+    "part_side": {
+      "description": "What a library part looks like from a side, with its middle at 0,0: `entities` as `sketch_entities`, and `heldAsOne` when it has curves without sizes and is held as one. `refused`: why it has no shape from there.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "entities": { "$ref": "#/$defs/sketch_entities" }, "heldAsOne": { "type": "boolean" }, "refused": { "type": "string" } }
+    },
+    "query:part_shapes": {
+      "description": "The arguments of the view `part_shapes` of hc_query(): the sketch that the shape is for, and the part as in add_part_shape.",
+      "type": "object",
+      "required": ["feature", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "file": { "type": "string", "minLength": 1 },
+        "size": { "type": "string" },
+        "settings": { "$ref": "#/$defs/library_settings" },
+        "inner": { "type": "boolean" }
+      }
+    },
+    "view:part_shapes": {
+      "description": "What a library part looks like from each side, for a sketch (R-LIB-019 C1, C10); `name` is the part and its size. Only `problem` when the part, its size or a setting is not right.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "sides": { "type": "object", "required": ["top", "front", "side"], "additionalProperties": false, "properties": { "top": { "$ref": "#/$defs/part_side" }, "front": { "$ref": "#/$defs/part_side" }, "side": { "$ref": "#/$defs/part_side" } } },
+        "problem": { "type": "string" }
       }
     },
     "query:machine_travel": { "description": "The arguments of the view `machine_travel` of hc_query(): none.", "type": "object", "additionalProperties": false },

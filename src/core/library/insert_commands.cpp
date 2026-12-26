@@ -87,10 +87,8 @@ std::optional<Refusal> not_a_mode(const library::Part &part, const std::string &
     return Refusal{part.name + " is a machine: it can only be a Reference, which is not in the parts list and not exported."};
 }
 
-/**
- * Takes the formulas of `settings` as the part's settings, `set.<name>`; refuses a locked one (R-LIB-004 C1, C5) and a value
- * outside the limits of a template (R-LIB-009 C3).
- */
+} // namespace
+
 std::optional<Refusal> take_settings(Model &model, const std::string &in, const library::Part &part, const std::string &size,
                                      Feature &feature, const json::Value *settings) {
     if (!settings)
@@ -219,6 +217,8 @@ std::optional<std::vector<std::string>> hosts_of(const json::Value &args) {
         hosts.push_back(*one.as<std::string>());
     return hosts;
 }
+
+namespace {
 
 /** Takes from a part whether it is bought and what process it has: a body of it starts with that one (R-LIB-014 C4). */
 void take_making(Feature &feature, const library::Part &part) {
@@ -364,11 +364,15 @@ json::Value read_parts_list(const Session &session, const json::Value & /*args*/
 
 } // namespace
 
-std::vector<Command> commands() { return {{"insert_part", &insert_part}, {"edit_part", &edit_part}, {"update_part", &update_part}}; }
+std::vector<Command> commands() {
+    auto all = shape_commands();
+    all.insert(all.end(), {{"insert_part", &insert_part}, {"edit_part", &edit_part}, {"update_part", &update_part}});
+    return all;
+}
 
 std::vector<NamedView> views() {
     return {{"inserted_parts", &read_inserted_parts}, {"parts_list", &read_parts_list}, {"part_matches", &read_part_matches, true}, template_view(),
-            machine_view()};
+            machine_view(), shapes_view()};
 }
 
 json::Value inserted_parts(const Model &model) {

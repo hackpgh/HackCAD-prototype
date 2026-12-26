@@ -234,7 +234,7 @@ bool is_hidden(const Sketch &sketch, const Entity &entity) {
 Shown shown(const Sketch &source, const Affine &seen, const Overlay &overlay) {
     Sketch there;
     there.entities = carried(source, seen);
-    const auto centre = outline_centre(there);
+    const auto centre = overlay.part ? Pair{0, 0} : outline_centre(there);
     const auto move = rigid_of({centre, {centre[0] + overlay.shift[0], centre[1] + overlay.shift[1]}, overlay.turns, overlay.mirrored});
     const auto whole = then(seen, Affine{double(move.xx), double(move.xy), double(move.yx), double(move.yy), move.shift});
     Shown out{carried(source, whole), whole.mirrors()};
@@ -245,6 +245,25 @@ Shown shown(const Sketch &source, const Affine &seen, const Overlay &overlay) {
             held.insert(shape.through.begin(), shape.through.end());
     std::erase_if(out.shapes, [&](const Entity &shape) { return is_taken(shape) && !held.count(shape.id); });
     return out;
+}
+
+Shown placed_again(const Sketch &sketch, const Overlay &was, const Overlay &now) {
+    const auto back = inverse(rigid_of({{0, 0}, was.shift, was.turns, was.mirrored}));
+    Sketch shape; // as the overlay shows it, with its own IDs
+    for (const auto &entity : sketch.entities) {
+        if (!entity.overlay || entity.overlay->overlay != was.id || entity.overlay->lost)
+            continue;
+        auto one = entity;
+        one.id = entity.overlay->entity;
+        one.construction = entity.overlay->construction;
+        one.overlay.reset();
+        for (auto &point : one.through)
+            point = sketch.find(point)->overlay->entity;
+        shape.entities.push_back(std::move(one));
+    }
+    Sketch upright;
+    upright.entities = carried(shape, Affine{double(back.xx), double(back.xy), double(back.yx), double(back.yy), back.shift});
+    return shown(upright, {}, now);
 }
 
 Put put(Sketch &sketch, const std::string &overlay, const Shown &now, Follow follow) {

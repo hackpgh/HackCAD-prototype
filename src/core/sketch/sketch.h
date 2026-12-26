@@ -10,6 +10,7 @@
 #include <array>
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -171,13 +172,22 @@ struct Polygon {
     std::vector<std::string> sides;
 };
 
+/** What library part a reference shows, and how it was made, so that it needs no library any more (R-LIB-019 C6). */
+struct OverlaidPart {
+    std::string part, version, size;
+    std::map<std::string, std::string, std::less<>> settings = {}; ///< The ones that differ from the size, as what they came to.
+    std::string side;                                              ///< `top`, `front` or `side`.
+    bool inner = false;                                            ///< With the edges inside its outline.
+};
+
 /**
  * Another sketch shown in this one, to line up with (R-SKT-041). It lies where that sketch lies in the project, seen square to the
- * plane of this one; from there it is mirrored left to right and turned about the centre of its outline, and then moved.
+ * plane of this one; from there it is mirrored left to right and turned about the centre of its outline, and then moved. It may
+ * show the shape of a library part instead (R-LIB-019 C5): that has its middle at 0,0, is turned about it, and follows nothing.
  */
 struct Overlay {
     std::string id;
-    std::string sketch;                   ///< The ID of the other sketch.
+    std::string sketch;                   ///< The ID of the other sketch; empty when it shows a library part.
     int turns = 0;                        ///< Quarter turns anticlockwise, 0 to 3.
     bool mirrored = false;                ///< Left to right, before it is turned.
     std::array<double, 2> shift = {0, 0}; ///< In mm.
@@ -185,7 +195,11 @@ struct Overlay {
     bool lost = false;                    ///< The other sketch is gone; the lines stay where they were.
     bool flipped = false;                 ///< Whether it is seen the other way round, so that its arcs run from their end to their start.
     std::vector<std::string> taken = {};  ///< The shapes that were copied into this sketch one by one, which it shows no more.
-    /** What the other sketch is called. Files have it only when it is gone; otherwise who reads a sketch of a model fills it in. */
+    std::optional<OverlaidPart> part = {}; ///< The library part that it shows.
+    /**
+     * What the other sketch is called. Files have it only when that sketch is gone or there is none, as for a library part;
+     * otherwise who reads a sketch of a model fills it in.
+     */
     std::string name = {};
 };
 
@@ -280,6 +294,9 @@ std::optional<std::string> problem(const Sketch &sketch, const Constraint &const
  * `lastConstraint`.
  */
 json::Object to_json(const Sketch &sketch);
+
+/** The library part of an overlay as it is written. */
+json::Value to_json(const OverlaidPart &part);
 
 /** Reads what to_json() gave; the reason when it cannot. */
 std::variant<Sketch, std::string> from_json(const json::Object &params);

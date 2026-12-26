@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "sketch_overlays.h"
+#include "translations.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -51,6 +52,8 @@ void OverlayPanel::addRow(const SketchState::Overlay &overlay) {
     name->setObjectName(QStringLiteral("overlayName"));
     name->setTextFormat(Qt::PlainText);
     name->setWordWrap(true);
+    if (overlay.sketch.isEmpty())
+        showsWordsFrom(*name, WordsFrom::core); // the part, its size and the side it is seen from
     if (overlay.lost)
         name->setToolTip(tr("The sketch that this reference shows is gone. Copy its lines into the sketch, or remove it"));
     layout->addWidget(name, 1);

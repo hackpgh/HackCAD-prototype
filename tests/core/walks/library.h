@@ -1,6 +1,7 @@
-// The changes of the module library in the random walk: after step 493, past the variants, so that no change of another module
-// comes to need it, the disc magnet goes into the first part as a part of its own, is updated to a newer version, is moved,
-// and is made a reference and a footprint in turn, each in the place of a change of a type the walk has made already.
+// The changes of the module library in the random walk: after step 470 the shape of a nut goes into a sketch, as lines and as a
+// reference. After step 493, past the variants, so that no change of another module comes to need it, the disc magnet goes into the
+// first part as a part of its own, is updated to a newer version, is moved, and is made a reference and a footprint in turn. Each
+// comes in the place of a change of a type the walk has made already.
 #pragma once
 
 #include "core/json.h"
@@ -37,6 +38,18 @@ inline Walk library() {
                         return commands::make("update_part", examples::newer("disc-magnet"));
                     return commands::make("edit_part", R"({"feature":")" + feature->id + "\"," + EDITS[*done - 3]);
                 }
+        return std::nullopt;
+    });
+    const auto shapes = std::make_shared<std::size_t>(0);
+    walk.waiting.emplace_back([shapes](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        static constexpr std::array<const char *, 2> COMMANDS = {"add_part_shape", "show_part_shape"};
+        if (*shapes == COMMANDS.size() || step.number <= 470 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
+            return std::nullopt;
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features)
+                if (feature->type == "sketch")
+                    return commands::make(COMMANDS[(*shapes)++], examples::inserted("hex-nut-metric", R"("side":"top","position":[300,300],"feature":")" +
+                                                                                                         feature->id + "\""));
         return std::nullopt;
     });
     return walk;

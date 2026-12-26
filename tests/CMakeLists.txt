@@ -37,7 +37,7 @@ add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp cor
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
 add_executable(library_tests core/library/api_test.cpp core/library/copies_test.cpp core/library/insert_test.cpp core/library/insert_work.h core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/motion_test.cpp core/library/package_test.cpp
-    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp
+    core/library/part_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/shape_commands_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp
     core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")
@@ -404,6 +404,13 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_overlay_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_overlay_test.cpp)
     target_link_libraries(viewport_overlay_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_overlay_test)
+    add_executable(viewport_shapes_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/plane_sketch_fixture.h shell/waiting.h
+        shell/viewport_shapes_test.cpp)
+    target_compile_definitions(viewport_shapes_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(viewport_shapes_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_shapes_test)
+    add_test(NAME shell.viewport_shapes_test_at_200_percent COMMAND viewport_shapes_test aNutPocket aMotorIsDropped toAPoint)
+    hackcad_set_shell_environment(shell.viewport_shapes_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_status_block_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_status_block_test.cpp)
     target_link_libraries(viewport_status_block_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_status_block_test)

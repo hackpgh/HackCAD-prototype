@@ -86,7 +86,8 @@ kernel::Result<kernel::Looks> looks_of(const Solid &host, const std::string &pat
     return seen->front();
 }
 
-/** A setting's formula worked out in the project, as a formula the part takes; a plain number typed in inches is a length. */
+} // namespace
+
 std::optional<std::string> setting_value(const core::params::Names &names, std::string_view scope, const json::Value &formula,
                                          std::string &problem) {
     const auto typed = core::params::formula_text(formula);
@@ -102,8 +103,6 @@ std::optional<std::string> setting_value(const core::params::Names &names, std::
         quantity = {.kind = core::params::Kind::length, .value = quantity.value * quantity.unit, .unit = 1};
     return core::params::as_formula(quantity);
 }
-
-} // namespace
 
 std::array<double, 9> onto_face(const std::array<double, 9> &turn, const Vec3 &normal) {
     return product(turn_onto(kernel::turned_by({turn, {}}, {0, 0, 1}), normal), turn);

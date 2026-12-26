@@ -27,15 +27,20 @@ using sketch_args::text;
 /** The references of a sketch in their order, with the names of the sketches they show (R-SKT-041). */
 json::Value overlays_of(const sketch::Sketch &sketch) {
     json::Array all;
-    for (const auto &one : sketch.overlays)
-        all.push_back({json::Object{{"id", {one.id}},
-                                    {"sketch", {one.sketch}},
-                                    {"name", {one.name}},
-                                    {"rotation", {static_cast<double>(one.turns)}},
-                                    {"mirrored", {one.mirrored}},
-                                    {"shift", {json::Array{{one.shift[0]}, {one.shift[1]}}}},
-                                    {"hidden", {one.hidden}},
-                                    {"lost", {one.lost}}}});
+    for (const auto &one : sketch.overlays) {
+        json::Object shown{{"id", {one.id}},
+                           {"name", {one.name}},
+                           {"rotation", {static_cast<double>(one.turns)}},
+                           {"mirrored", {one.mirrored}},
+                           {"shift", {json::Array{{one.shift[0]}, {one.shift[1]}}}},
+                           {"hidden", {one.hidden}},
+                           {"lost", {one.lost}}};
+        if (one.part)
+            shown.emplace("part", sketch::to_json(*one.part));
+        else
+            shown.emplace("sketch", json::Value{one.sketch});
+        all.push_back({std::move(shown)});
+    }
     return {std::move(all)};
 }
 

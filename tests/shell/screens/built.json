@@ -455,7 +455,8 @@
     "E2": {
       "except": {
         "linked": "stands after the name of the part; viewport_status_block_test checks it",
-        "Source lost": "only when the source is gone; viewport_status_block_test checks it"
+        "Source lost": "only when the source is gone; viewport_status_block_test checks it",
+        "Library part": "only for the shape of a library part; viewport_shapes_test checks it"
       }
     },
     "E3": {
@@ -625,7 +626,10 @@
   },
   "DLG-SKETCH-05": {
     "E1": {},
-    "E2": {}
+    "E2": {},
+    "E3": {
+      "state": "library part"
+    }
   },
   "DLG-SKETCH-06": {
     "E1": {},
@@ -1065,7 +1069,10 @@
     "E6": {
       "state": "shared part"
     },
-    "E8": {}
+    "E8": {},
+    "E9": {
+      "state": "a sketch open"
+    }
   },
   "SCR-LIB-02": {
     "E3": {}

@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "library_details.h"
 #include "overlay_card.h"
 #include "sketch_canvas.h"
 #include "sketch_tool.h"
@@ -26,6 +27,7 @@ class SketchPicks;
  * The ways to use another sketch in the open one. A card of the Sketches tab that is dropped on the view opens the question of
  * DLG-SKETCH-05 there; the choices of the tab do the same without it. While the pointer is on a choice, the view shows what it would do.
  * A reference is moved with the pointer, turned, mirrored, hidden, removed and copied from the menu of its lines and from the panel.
+ * A library part that is dropped opens the same question about its shape, which then goes on the pointer (ShapePlacing).
  * As a family of sketch tools it is on while the question is open or a reference is moved, so that nothing else in the sketch changes.
  */
 class SketchOverlays : public SketchToolObject {
@@ -49,6 +51,8 @@ public:
 
     /** Opens the question about a sketch at a point of the view; false, with the reason said, when there is none to ask. */
     bool ask(const QString &sketch, const QPoint &at);
+    /** Opens the question about the shape of a library part at a point of the view; `part` is its file, size and settings (R-LIB-019 C2). */
+    void askPart(const LibraryInsertion &insertion, const QJsonObject &part, const QString &name, const ShapeChoice &choice, const QPointF &at);
     /** Does one of the two with a sketch, as one step of undo. */
     bool take(const QString &sketch, OverlayUse use);
     /** Shows in the view what a choice would do with a sketch, until forget(). */
@@ -61,6 +65,7 @@ public:
     struct Preview {
         OverlayUse use;
         QJsonArray entities;
+        render::Vec2 by{}; ///< How far they are from where they were given.
     };
     const std::optional<Preview> &previewed() const { return m_preview; }
 
@@ -83,6 +88,14 @@ public:
     bool release(const QMouseEvent &event) override;
     bool key(QKeyEvent &event) override;
 
+signals:
+    /** A library part was dropped on the open sketch, whose shape can be asked about. */
+    void partDropped(const LibraryInsertion &insertion, const QPointF &at);
+    /** Another side or the inner edges were chosen in the question about a part. */
+    void shapeChoiceMade(const QString &part, const ShapeChoice &choice);
+    /** The shape of a part is to go into the sketch, from the point of the drop on. */
+    void shapeWanted(const PartShape &shape, OverlayUse use, const QPointF &at);
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
@@ -93,7 +106,9 @@ private:
     void mirror(const QString &overlay);
     bool place();
     void holdAgain();
-    render::Vec2 carriedTo(const QPointF &at) const;
+    bool isAsking() const { return !m_asked.isEmpty() || m_part; }
+    void previewPart(OverlayUse use);
+    void opened();
     void end();
 
     /** A reference that the pointer carries. */
@@ -109,6 +124,12 @@ private:
     Viewport &m_viewport;
     std::optional<SketchState> m_sketch;
     QString m_asked; ///< The sketch of the question; empty while it is closed.
+    /** The library part of the question. */
+    struct AskedPart {
+        QString id, size;
+        QPointF at; ///< Where it was dropped, in the view.
+    };
+    std::optional<AskedPart> m_part;
     std::optional<Preview> m_preview;
     std::optional<Carried> m_carried;
     bool m_isPressed = false;

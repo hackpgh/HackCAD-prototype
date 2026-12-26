@@ -292,6 +292,10 @@ bool LibraryPlacing::eventFilter(QObject *watched, QEvent *event) {
     const auto insertion = LibraryDrag::insertionIn(*drop.mimeData());
     if (insertion.part.isEmpty())
         return QObject::eventFilter(watched, event); // a file or a sketch
+    if (!m_tools.held().isEmpty()) {
+        drop.ignore();
+        return false; // the open sketch takes its shape (R-LIB-019 C2)
+    }
     if (!canPlace() || !(drop.possibleActions() & Qt::CopyAction)) {
         drop.ignore();
         return true;

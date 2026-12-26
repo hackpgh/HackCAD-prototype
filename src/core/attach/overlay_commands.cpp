@@ -140,6 +140,7 @@ Outcome place_overlay(const Model &before, const json::Value &args) {
     return with_overlay(before, args, [&](sketch::Sketch &made, sketch::Overlay &overlay) -> Changed {
         if (overlay.lost)
             return Refusal{"The sketch that this reference shows is gone. Copy its lines into the sketch, or remove it"};
+        const auto was = overlay;
         if (const auto *shift = args.member("shift")) {
             const auto to = point_of(*shift);
             overlay.shift = {to->x, to->y};
@@ -148,10 +149,15 @@ Outcome place_overlay(const Model &before, const json::Value &args) {
             overlay.turns = static_cast<int>(*turns->as<double>());
         if (const auto *mirrored = args.member("mirrored"))
             overlay.mirrored = *mirrored->as<bool>();
-        const auto read = sketch_commands::read(before, overlay.sketch);
-        if (const auto *refused = std::get_if<Refusal>(&read))
-            return *refused;
-        const auto now = sketch::shown(std::get<sketch::Sketch>(read), seen_from(before, overlay.sketch, text(args, "feature")), overlay);
+        sketch::Shown now;
+        if (overlay.part) {
+            now = sketch::placed_again(made, was, overlay);
+        } else {
+            const auto read = sketch_commands::read(before, overlay.sketch);
+            if (const auto *refused = std::get_if<Refusal>(&read))
+                return *refused;
+            now = sketch::shown(std::get<sketch::Sketch>(read), seen_from(before, overlay.sketch, text(args, "feature")), overlay);
+        }
         if (sketch::put(made, overlay.id, now, &follow) == sketch::Put::apart)
             return Refusal{"The rules and sizes on this reference cannot hold there"};
         return std::move(made);

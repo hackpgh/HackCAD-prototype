@@ -91,7 +91,7 @@ QWidget *ReferenceStatus::rowFor(const Row &row) {
     auto *source = new ShortLabel(ShortLabel::Takes);
     source->setObjectName(QStringLiteral("referenceSource"));
     makeQuiet(*source, true);
-    source->showText(row.isLost ? tr("Source lost") : tr("%1 · linked").arg(row.source));
+    source->showText(row.isLost ? tr("Source lost") : row.sketch.isEmpty() ? tr("Library part") : tr("%1 · linked").arg(row.source));
     for (auto *label : {name, source}) {
         label->setEnabled(!row.isHidden); // grey
         words->addWidget(label);

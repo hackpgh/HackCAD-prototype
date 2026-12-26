@@ -54,10 +54,10 @@ QPushButton *laterButton(const QString &text) {
 
 } // namespace
 
-LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent)
+LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_settings(settings), m_search(new QLineEdit), m_shelves(new QTreeWidget),
       m_pages(new QStackedWidget), m_results(new QListWidget), m_note(new QLabel), m_noMatchText(new QLabel), m_problems(new QLabel),
-      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails), m_space(new LibrarySpace), m_refusal(new QLabel),
+      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails(project)), m_space(new LibrarySpace), m_refusal(new QLabel),
       m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, wanted.colour); },
                 [](const Wanted &) { return true; }, // a picture is kept for whenever it is shown
                 [this](const Wanted &wanted, QImage picture) {
@@ -130,6 +130,7 @@ LibraryRail::LibraryRail(const Project &project, const ProjectTypes &types, cons
         [&picture](const QPoint &) { return picture.pixmap(); });
     connect(m_details, &LibraryDetails::pictureWanted, this, &LibraryRail::wantPictures);
     connect(m_details, &LibraryDetails::insertWanted, this, &LibraryRail::insertWanted);
+    connect(m_details, &LibraryDetails::shapeWanted, this, &LibraryRail::shapeWanted);
     connect(m_details, &LibraryDetails::suggestWanted, this, &LibraryRail::suggest);
     connect(m_details, &LibraryDetails::bringBackWanted, this, [this](const QString &id, const QString &version) {
         changeSpace({{QStringLiteral("do"), QStringLiteral("bringBack")}, {QStringLiteral("id"), id}, {QStringLiteral("version"), version}});
@@ -169,7 +170,7 @@ QWidget *LibraryRail::makeListPage() {
     showsWordsFrom(*m_results, WordsFrom::data);
     m_results->setIconSize(scaled(QSize(56, 40)));
     m_results->setWordWrap(true);
-    m_results->setToolTip(tr("Click a part, or press Enter, to see its details; drag it onto a face of the model to place it"));
+    m_results->setToolTip(tr("Click a part, or press Enter, to see its details; drag it onto a face of the model to place it, or into the open sketch to use its shape"));
     connect(m_results, &QListWidget::itemClicked, this, [this](const QListWidgetItem *card) { openPart(card->data(PART).toString()); });
     connect(m_results, &QListWidget::itemActivated, this, [this](const QListWidgetItem *card) { openPart(card->data(PART).toString()); });
     new LibraryDrag(
@@ -177,7 +178,10 @@ QWidget *LibraryRail::makeListPage() {
         [this](const QPoint &at) {
             const auto *card = m_results->itemAt(at);
             const auto *part = card && m_parts && !m_project.isClosed() ? m_parts->part(card->data(PART).toString()) : nullptr;
-            return part ? LibraryInsertion{.part = part->id, .size = part->shownSize, .mode = part->mode, .settings = {}} : LibraryInsertion();
+            if (!part)
+                return LibraryInsertion();
+            const auto last = m_details->shapeChoice(part->id).size; // in the open sketch (R-LIB-019 C9)
+            return LibraryInsertion{.part = part->id, .size = part->sizes.contains(last) ? last : part->shownSize, .mode = part->mode, .settings = {}};
         },
         [this](const QPoint &at) { return m_results->itemAt(at)->icon().pixmap(m_results->iconSize(), devicePixelRatioF()); });
     layout->addWidget(m_results, 1);

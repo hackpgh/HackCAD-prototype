@@ -1,9 +1,12 @@
 #include "library_details.h"
 
 #include "interface_scale.h"
+#include "library_insert.h"
 #include "library_space.h"
 #include "lock.h"
+#include "overlay_use.h"
 #include "screen_part.h"
+#include "seen_from.h"
 #include "translations.h"
 
 #include <QComboBox>
@@ -30,11 +33,12 @@ QString sourceText(const LibraryParts::Part &part) {
 
 } // namespace
 
-LibraryDetails::LibraryDetails(QWidget *parent)
+LibraryDetails::LibraryDetails(Project &project, QWidget *parent)
     : QWidget(parent), m_name(new QLabel), m_picture(new QLabel), m_source(new QLabel), m_check(new QLabel), m_sizes(new QComboBox),
       m_mode(new QComboBox), m_settings(new QFormLayout), m_explanation(new QLabel), m_insert(new QPushButton(tr("Insert"))),
       m_bringBack(new QPushButton), m_owner(new QLabel), m_suggest(new QPushButton(tr("Suggest change"))), m_send(new QPushButton(tr("Send"))),
-      m_ownerLine(new QWidget), m_suggestion(new QWidget), m_suggestText(new QPlainTextEdit), m_copy(new QComboBox) {
+      m_ownerLine(new QWidget), m_suggestion(new QWidget), m_suggestText(new QPlainTextEdit), m_copy(new QComboBox),
+      m_insertAs(new QWidget), m_shape(nullptr), m_seen(new SeenFrom(project)) {
     nameScreenPart(*this, QLatin1StringView("SCR-LIB-01.E4"), tr("Part details"));
     auto *layout = new QVBoxLayout(this);
     setScaledMargins(*layout, 0);
@@ -60,6 +64,8 @@ LibraryDetails::LibraryDetails(QWidget *parent)
     showsWordsFrom(*m_sizes, WordsFrom::data);
     form->addRow(tr("Size:"), m_sizes);
     connect(m_sizes, &QComboBox::currentIndexChanged, this, [this] {
+        if (!m_sketch.isEmpty())
+            m_choices.insert(m_id, {.size = size(), .side = m_seen->side(), .inner = m_seen->inner()});
         showSize();
         emit pictureWanted(m_id, size());
     });
@@ -76,10 +82,11 @@ LibraryDetails::LibraryDetails(QWidget *parent)
     m_explanation->setForegroundRole(QPalette::PlaceholderText);
     insertForm->addRow(m_explanation); // one line under the choice (SCR-LIB-02 E3)
     insertForm->setContentsMargins(0, 0, 0, 0);
-    auto *insertAs = new QWidget;
-    nameScreenPart(*insertAs, QLatin1StringView("SCR-LIB-02.E3"), tr("Insert as"));
-    insertAs->setLayout(insertForm);
-    layout->addWidget(insertAs);
+    nameScreenPart(*m_insertAs, QLatin1StringView("SCR-LIB-02.E3"), tr("Insert as"));
+    m_insertAs->setLayout(insertForm);
+    layout->addWidget(m_insertAs);
+    m_shape = makeShape();
+    layout->addWidget(m_shape);
     m_insert->setObjectName(QStringLiteral("libraryInsert"));
     connect(m_insert, &QPushButton::clicked, this, [this] { emit insertWanted(insertion()); });
     layout->addWidget(m_insert, 0, Qt::AlignRight);
@@ -105,6 +112,80 @@ LibraryDetails::LibraryDetails(QWidget *parent)
     layout->addStretch(1);
 }
 
+QWidget *LibraryDetails::makeShape() {
+    auto *shape = new QWidget;
+    nameScreenPart(*shape, QLatin1StringView("SCR-LIB-01.E9"), tr("Shape for the sketch"));
+    auto *layout = new QVBoxLayout(shape);
+    setScaledMargins(*layout, 0);
+    layout->addWidget(m_seen);
+    auto *add = new QPushButton(tr("Add to this sketch"));
+    add->setObjectName(QStringLiteral("addShape"));
+    add->setToolTip(tr("Copies the lines into the sketch, to edit and to cut with"));
+    auto *reference = new QPushButton(tr("Show as reference"));
+    reference->setObjectName(QStringLiteral("referenceShape"));
+    reference->setToolTip(tr("Shows the lines to line up with; they are never part of the sketch"));
+    for (const auto &[button, use] : {std::pair{add, OverlayUse::add}, std::pair{reference, OverlayUse::reference}}) {
+        layout->addWidget(button);
+        connect(button, &QPushButton::clicked, this, [this, use = use] {
+            if (const auto chosen = m_seen->shape())
+                emit shapeWanted(*chosen, use);
+        });
+    }
+    auto *line = new QLabel(tr("Only its shape comes in, the part is not added to the project"));
+    line->setObjectName(QStringLiteral("shapeLine"));
+    line->setWordWrap(true);
+    line->setForegroundRole(QPalette::PlaceholderText);
+    layout->addWidget(line);
+    const auto follow = [this, add, reference] {
+        const bool isKnown = m_seen->shape().has_value();
+        add->setEnabled(isKnown);
+        reference->setEnabled(isKnown);
+    };
+    follow();
+    connect(m_seen, &SeenFrom::changed, this, follow);
+    connect(m_seen, &SeenFrom::chosen, this, [this] {
+        m_choices.insert(m_id, {.size = size(), .side = m_seen->side(), .inner = m_seen->inner()});
+    });
+    shape->hide();
+    return shape;
+}
+
+void LibraryDetails::setSketch(const QString &sketch) {
+    if (sketch == m_sketch)
+        return;
+    const bool wasOpen = !m_sketch.isEmpty();
+    m_sketch = sketch;
+    m_choices.clear();
+    m_insertAs->setVisible(sketch.isEmpty());
+    m_insert->setVisible(sketch.isEmpty());
+    m_shape->setVisible(!sketch.isEmpty());
+    if (sketch.isEmpty())
+        m_seen->forget();
+    if (wasOpen && !m_id.isEmpty()) {
+        showPart(m_parts, m_id); // as it is at first
+        emit pictureWanted(m_id, size());
+    } else {
+        askShape();
+    }
+}
+
+ShapeChoice LibraryDetails::shapeChoice(const QString &part) const { return m_choices.value(part); }
+
+void LibraryDetails::rememberShape(const QString &part, const ShapeChoice &choice) {
+    m_choices.insert(part, choice);
+    if (part == m_id)
+        askShape();
+}
+
+void LibraryDetails::askShape() {
+    if (m_sketch.isEmpty() || !m_parts || !m_parts->part(m_id))
+        return;
+    auto args = LibraryInsert::arguments(*m_parts, insertion());
+    args.remove(QStringLiteral("as")); // nothing is inserted
+    const auto choice = shapeChoice(m_id);
+    m_seen->ask(m_sketch, args, choice.side, choice.inner);
+}
+
 void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const QString &id) {
     m_parts = std::move(parts);
     if (m_id != id)
@@ -120,7 +201,8 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
         const QSignalBlocker quiet(m_sizes);
         m_sizes->clear();
         m_sizes->addItems(part->sizes);
-        m_sizes->setCurrentText(part->shownSize);
+        const auto last = shapeChoice(id).size;
+        m_sizes->setCurrentText(part->sizes.contains(last) ? last : part->shownSize);
         m_sizes->setEnabled(part->sizes.size() > 1);
     }
     const auto earlier = earlierVersion();
@@ -307,5 +389,7 @@ void LibraryDetails::showSize() {
         m_fields.insert(setting.name, value);
         m_shown.insert(setting.name, setting.text);
         m_settings->addRow(tr("%1:").arg(setting.name), value);
+        connect(value, &QLineEdit::textChanged, this, &LibraryDetails::askShape);
     }
+    askShape();
 }

@@ -64,6 +64,8 @@ public:
     SketchCorners &corners() const { return m_helpers->corners; }
     /** The other sketches in this one, DLG-SKETCH-05. */
     SketchOverlays &overlays() const { return m_helpers->overlays; }
+    /** The shape of a library part on its way into the sketch, R-LIB-019. */
+    ShapePlacing &shapes() const { return m_helpers->shapes; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
     QString whereItLies() const;
     /** The part that gets the next sketch; nothing happens for an unknown one. */

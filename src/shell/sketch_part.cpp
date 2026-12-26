@@ -2,6 +2,8 @@
 
 #include "bodies_button.h"
 #include "corners_panel.h"
+#include "library_insert.h"
+#include "library_rail.h"
 #include "mark_toggle.h"
 #include "model_tree.h"
 #include "overlay_panel.h"
@@ -26,7 +28,7 @@
 #include <vector>
 
 SketchPart::SketchPart(const ModeHost &host)
-    : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
+    : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_library(&host.library), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
       m_viewport(host.viewport), m_settings(host.settings) {
     m_mode->setParent(this);
     setParent(&host.owner);
@@ -58,6 +60,7 @@ SketchPart::SketchPart(const ModeHost &host)
     connect(&host.tree.shelf(), &SketchShelf::useWanted, &overlays, &SketchOverlays::take);
     connect(&host.tree.shelf(), &SketchShelf::useHovered, &overlays, &SketchOverlays::preview);
     connect(&host.tree.shelf(), &SketchShelf::useLeft, &overlays, &SketchOverlays::forget);
+    joinLibrary();
 
     const auto open = [this, show = host.showModel](const QString &sketch) {
         show();
@@ -116,6 +119,32 @@ SketchPart::SketchPart(const ModeHost &host)
     join(host.modes);
 }
 
+void SketchPart::joinLibrary() {
+    auto &overlays = m_mode->overlays();
+    connect(m_library, &LibraryRail::shapeWanted, m_mode, [this](const PartShape &shape, OverlayUse use) {
+        m_mode->useTool({}); // the tool in hand is put down
+        m_mode->shapes().begin(shape, use, {});
+    });
+    connect(&overlays, &SketchOverlays::partDropped, m_mode, [this, &overlays](const LibraryInsertion &insertion, const QPointF &at) {
+        const auto parts = m_library ? m_library->parts() : nullptr;
+        const auto *part = parts ? parts->part(insertion.part) : nullptr;
+        if (!part)
+            return;
+        auto args = LibraryInsert::arguments(*parts, insertion);
+        args.remove(QStringLiteral("as")); // nothing is inserted
+        m_mode->useTool({});
+        const auto name = insertion.size.isEmpty() ? part->name : part->name + QLatin1Char(' ') + insertion.size;
+        overlays.askPart(insertion, args, name, m_library->details().shapeChoice(insertion.part), at);
+    });
+    connect(&overlays, &SketchOverlays::shapeChoiceMade, m_library, [this](const QString &part, const ShapeChoice &choice) {
+        m_library->details().rememberShape(part, choice);
+    });
+    connect(&overlays, &SketchOverlays::shapeWanted, m_mode, [this](const PartShape &shape, OverlayUse use, const QPointF &at) {
+        m_mode->useTool({});
+        m_mode->shapes().begin(shape, use, at);
+    });
+}
+
 SketchPart::~SketchPart() {
     delete m_bar.data(); // the window may be deleting them already
     delete m_lostFace.data();
@@ -137,6 +166,8 @@ void SketchPart::refresh() {
     m_viewport.setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
     if (m_inPlace)
         m_inPlace->setSketchOpen(sketch.has_value());
+    if (m_library)
+        m_library->setSketch(sketch ? sketch->id : QString());
     m_lostFace->setVisible(sketch && sketch->lostFace);
     const auto *placement = m_mode->placement();
     m_planes->setVisible(!sketch && placement && placement->isPicking() && !placement->isAttaching()); // only for a new sketch (I9)

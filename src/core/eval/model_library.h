@@ -17,8 +17,11 @@
 #include "core/eval/steps.h"
 #include "core/kernel/motion.h"
 #include "core/library/build.h"
+#include "core/params/names.h"
 
 #include <array>
+#include <optional>
+#include <string>
 #include <string_view>
 
 namespace eval::model_library {
@@ -37,6 +40,12 @@ void read_library_part(Step &step, const core::Feature &feature, const core::Mod
 
 /** Places the part as a body of its own, with its feature's name. */
 void place_library_part(Plan &plan, Step step, std::string_view part);
+
+/**
+ * A setting's formula, as Feature::formulas keeps it, worked out in a part of the project, as a formula the library part takes; a plain
+ * number typed in inches is a length. Nothing, with the reason in `problem`, when it has no value.
+ */
+std::optional<std::string> setting_value(const core::params::Names &names, std::string_view scope, const json::Value &formula, std::string &problem);
 
 /** The settings as a step of a library part has them worked out. */
 library::Settings settings_of(const Step &step);

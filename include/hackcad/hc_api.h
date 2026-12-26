@@ -352,6 +352,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `sketch_clash`: which rules a new one fights with, and the first way out; `more` when there may be others.
  * - `sketch_clash_ways`: the same with all the ways out. In a large sketch that takes seconds: read it with hc_query_apart().
  * - `rebuild`: how each step of the model on the screen stands: built, failed and why, or waiting for one that failed.
+ * - `part_shapes`: what a library part looks like from the top, the front and the side, for a sketch, or why it has no shape
+ *   from there. It builds the part, which can take a second: read it with hc_query_apart().
  * - `step_shapes`: the shape of a part after each of its steps, also those after the rollback bar, with the faces each step made
  *   or changed, for the pictures of the timeline. It builds what is not built yet: read it with hc_query_apart().
  * - `imports`: the bodies that came from files, and which of them are references.
@@ -381,7 +383,7 @@ typedef struct hc_apart hc_apart;
 
 /**
  * Takes what a view needs of the document as it is now, so that hc_read_apart() can read it on another thread while the
- * context goes on. Only `sketch_clash`, `sketch_clash_ways`, `step_shapes`, `sheet_plan`, `sheet`, `variant_shapes` and `part_template` can be read so. Errors are those of hc_query().
+ * context goes on. Only `sketch_clash`, `sketch_clash_ways`, `step_shapes`, `sheet_plan`, `sheet`, `variant_shapes`, `part_template` and `part_shapes` can be read so. Errors are those of hc_query().
  * @param apart receives the view to read, or null when the call fails; free it with hc_free_apart()
  */
 hc_status hc_query_apart(hc_context *context, const char *view, const char *arguments, hc_apart **apart);

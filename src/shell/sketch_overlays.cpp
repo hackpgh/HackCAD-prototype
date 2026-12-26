@@ -1,13 +1,12 @@
 #include "sketch_overlays.h"
 
-#include "drawing.h"
-#include "interface_scale.h"
+#include "library_drag.h"
+#include "overlay_ghost.h"
 #include "project.h"
 #include "sketch_command.h"
 #include "sketch_geometry.h"
 #include "sketch_picks.h"
 #include "sketch_shelf.h"
-#include "theme.h"
 #include "view_modes.h"
 
 #include <QAction>
@@ -27,23 +26,29 @@
 #include <optional>
 #include <utility>
 
-namespace {
-
-constexpr double DASH = 7; ///< As the canvas draws references.
-
-render::Colour colour(const QColor &c) { return {float(c.redF()), float(c.greenF()), float(c.blueF()), 1}; }
-
-} // namespace
-
 SketchOverlays::SketchOverlays(Project &project, SketchPicks &picks, Viewport &viewport, QObject *parent)
-    : SketchToolObject(parent), m_project(project), m_picks(picks), m_viewport(viewport), m_card(viewport, viewport.drawsIntoWindow()) {
-    connect(&m_card, &OverlayCard::hovered, this, [this](OverlayUse use) { preview(m_asked, use); });
+    : SketchToolObject(parent), m_project(project), m_picks(picks), m_viewport(viewport), m_card(project, viewport, viewport.drawsIntoWindow()) {
+    connect(&m_card, &OverlayCard::hovered, this, [this](OverlayUse use) {
+        if (m_part)
+            previewPart(use);
+        else if (!m_asked.isEmpty()) // the focus still wanders through the card while it closes
+            preview(m_asked, use);
+    });
     connect(&m_card, &OverlayCard::left, this, &SketchOverlays::forget);
     connect(&m_card, &OverlayCard::chosen, this, [this](OverlayUse use) {
         const auto sketch = m_asked;
+        const auto part = m_part;
+        const auto shape = m_card.seen().shape();
         end();
-        take(sketch, use);
+        if (part && shape)
+            emit shapeWanted(*shape, use, part->at);
+        else if (!part)
+            take(sketch, use);
         m_viewport.setFocus();
+    });
+    connect(&m_card, &OverlayCard::sideChosen, this, [this] {
+        if (m_part)
+            emit shapeChoiceMade(m_part->id, {.size = m_part->size, .side = m_card.seen().side(), .inner = m_card.seen().inner()});
     });
     connect(&m_card, &OverlayCard::closed, this, [this] {
         end();
@@ -55,9 +60,11 @@ SketchOverlays::SketchOverlays(Project &project, SketchPicks &picks, Viewport &v
     m_card.keepClearOf(viewport.corner());
 }
 
-QString SketchOverlays::active() const { return !m_asked.isEmpty() ? QString(QUESTION) : m_carried ? QString(MOVE) : QString(); }
+QString SketchOverlays::active() const { return isAsking() ? QString(QUESTION) : m_carried ? QString(MOVE) : QString(); }
 
 QString SketchOverlays::hint() const {
+    if (m_part)
+        return tr("Choose the side and how to use this shape · Esc adds nothing");
     if (!m_asked.isEmpty())
         return tr("Choose how to use this sketch · Esc adds nothing");
     return tr("Click where the reference goes · R turns it, M mirrors it · Esc leaves it where it was");
@@ -87,9 +94,31 @@ bool SketchOverlays::ask(const QString &sketch, const QPoint &at) {
     m_asked = sketch;
     m_viewport.modes().set(ViewMode::Select);
     m_card.open(*answer, at);
+    opened();
+    return true;
+}
+
+void SketchOverlays::opened() {
     qApp->installEventFilter(this); // a click anywhere else closes it
     emit changed();
-    return true;
+}
+
+void SketchOverlays::askPart(const LibraryInsertion &insertion, const QJsonObject &part, const QString &name, const ShapeChoice &choice, const QPointF &at) {
+    if (!m_sketch)
+        return;
+    end();
+    m_part = AskedPart{.id = insertion.part, .size = insertion.size, .at = at};
+    m_viewport.modes().set(ViewMode::Select);
+    m_card.openPart(m_sketch->id, part, name, choice, at.toPoint());
+    opened();
+}
+
+/** Shows the shape of the part where it was dropped, as a choice would have it. */
+void SketchOverlays::previewPart(OverlayUse use) {
+    m_preview.reset();
+    if (const auto shape = m_card.seen().shape(); shape && m_sketch)
+        m_preview = Preview{use, shape->entities, ghostPlace(m_viewport, *m_sketch, m_part->at, m_sketch->originAt())};
+    m_viewport.update();
 }
 
 bool SketchOverlays::take(const QString &sketch, OverlayUse use) {
@@ -122,8 +151,10 @@ void SketchOverlays::end() {
     forget();
     m_isPressed = false;
     const bool was = !active().isEmpty();
-    if (!std::exchange(m_asked, {}).isEmpty())
+    if (isAsking())
         qApp->removeEventFilter(this);
+    m_asked.clear();
+    m_part.reset();
     m_carried.reset();
     m_card.close();
     if (!was)
@@ -140,7 +171,7 @@ bool SketchOverlays::escape() {
 
 bool SketchOverlays::enter() {
     if (!m_carried)
-        return !m_asked.isEmpty(); // Enter answers no question that nobody chose for
+        return isAsking(); // Enter answers no question that nobody chose for
     place();
     return true;
 }
@@ -149,7 +180,7 @@ void SketchOverlays::setSketch(const std::optional<SketchState> &sketch) {
     const bool isOther = !sketch || !m_sketch || sketch->id != m_sketch->id;
     const bool hasChanged = isOther || sketch->entities != m_sketch->entities;
     m_sketch = sketch;
-    if (isOther || (hasChanged && !m_asked.isEmpty()) || (m_carried && !m_sketch->overlay(m_carried->overlay)))
+    if (isOther || (hasChanged && isAsking()) || (m_carried && !m_sketch->overlay(m_carried->overlay)))
         end(); // the question was about the sketch as it was
     holdAgain();
 }
@@ -265,25 +296,6 @@ void SketchOverlays::carry(const QString &overlay, const std::optional<QPointF> 
     emit changed();
 }
 
-/** Where the held point goes: onto a point of the sketch's own shapes or of another reference that is near, else under the pointer. */
-render::Vec2 SketchOverlays::carriedTo(const QPointF &at) const {
-    const SketchSight sight(m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place);
-    double nearest = scaled(REACH);
-    std::optional<render::Vec2> to;
-    const auto take = [&](const render::Vec2 &point) {
-        if (const double away = QLineF(sight.seen(point), at).length(); away <= nearest) {
-            nearest = away;
-            to = point;
-        }
-    };
-    take(m_sketch->originAt());
-    for (const auto &value : std::as_const(m_sketch->entities))
-        if (const auto entity = value.toObject(); overlayOf(entity) != m_carried->overlay)
-            for (const auto &spot : spotsOf(entity))
-                take(spot.place);
-    return to ? *to : sight.under(at).value_or(m_carried->to);
-}
-
 bool SketchOverlays::place() {
     const auto *one = m_carried ? m_sketch->overlay(m_carried->overlay) : nullptr;
     if (!one)
@@ -297,18 +309,18 @@ bool SketchOverlays::place() {
 void SketchOverlays::hover(const std::optional<QPointF> &at) {
     if (!m_carried || !m_sketch || !at || !isShown() || m_viewport.isOnCorner(*at))
         return;
-    m_carried->to = carriedTo(*at);
+    m_carried->to = ghostPlace(m_viewport, *m_sketch, *at, m_carried->to, m_carried->overlay);
     m_viewport.update();
 }
 
 bool SketchOverlays::press(const QMouseEvent &event, bool) {
     if (active().isEmpty() || event.button() != Qt::LeftButton || m_viewport.modes().isOn() || m_viewport.isOnCorner(event.position()))
         return false;
-    if (!m_asked.isEmpty()) {
+    if (isAsking()) {
         end(); // I2: a click elsewhere, which does nothing else
     } else if (m_sketch) {
         m_isPressed = true;
-        m_carried->to = carriedTo(event.position());
+        m_carried->to = ghostPlace(m_viewport, *m_sketch, event.position(), m_carried->to, m_carried->overlay);
     }
     return true;
 }
@@ -334,36 +346,21 @@ bool SketchOverlays::key(QKeyEvent &event) {
 void SketchOverlays::draw(render::View &view, const ViewColours &colours) {
     if (!m_sketch || !isShown())
         return;
-    const double pixel = view.camera.pixel(m_sketch->place.origin, view.size) * view.scale;
-    const auto show = [&](const QJsonArray &entities, bool isReference, bool isHelp, const render::Vec2 &by, const QString &overlay = {}) {
-        render::Drawing drawing(m_sketch->place);
-        for (const auto &value : entities) {
-            const auto entity = value.toObject();
-            if ((!overlay.isEmpty() && overlayOf(entity) != overlay) || (!isReference && entity[QLatin1String("construction")].toBool() != isHelp))
-                continue;
-            auto line = outlineOf(entity);
-            for (auto &point : line)
-                point = point + by;
-            if (line.size() < 2)
-                continue;
-            isReference || isHelp ? drawing.dashed(line, DASH * pixel) : drawing.line(line);
-        }
-        if (!drawing.empty())
-            view.layers.push_back({.body = drawing.body(), .fill = {}, .line = colour(isReference ? colours.overlay : colours.sketchFree),
-                                   .width = isHelp ? 1.25 : 2, .over = true});
-    };
-    if (m_preview) {
-        show(m_preview->entities, m_preview->use == OverlayUse::reference, false, {});
-        if (m_preview->use == OverlayUse::add)
-            show(m_preview->entities, false, true, {});
-    }
-    if (m_carried)
-        show(m_sketch->entities, true, false, m_carried->to - m_carried->from, m_carried->overlay);
+    const auto moved = [](const render::Vec2 &by) { return [by](const render::Vec2 &point) { return point + by; }; };
+    if (m_preview)
+        drawGhost(view, colours, *m_sketch, m_preview->entities, m_preview->use == OverlayUse::reference, moved(m_preview->by));
+    if (!m_carried)
+        return;
+    QJsonArray carried;
+    for (const auto &value : std::as_const(m_sketch->entities))
+        if (overlayOf(value.toObject()) == m_carried->overlay)
+            carried.append(value);
+    drawGhost(view, colours, *m_sketch, carried, true, moved(m_carried->to - m_carried->from));
 }
 
 bool SketchOverlays::eventFilter(QObject *watched, QEvent *event) {
     const auto type = event->type();
-    if (type == QEvent::MouseButtonPress && !m_asked.isEmpty()) {
+    if (type == QEvent::MouseButtonPress && isAsking()) {
         const auto *widget = qobject_cast<QWidget *>(watched);
         if (widget && widget != &m_viewport && widget != &m_card && !m_card.isAncestorOf(widget))
             end();
@@ -373,8 +370,16 @@ bool SketchOverlays::eventFilter(QObject *watched, QEvent *event) {
         return QObject::eventFilter(watched, event);
     auto &drop = *static_cast<QDropEvent *>(event); // the base of all three
     const auto sketch = SketchShelf::sketchIn(*drop.mimeData());
-    if (sketch.isEmpty())
-        return QObject::eventFilter(watched, event);
+    if (sketch.isEmpty()) {
+        const auto insertion = LibraryDrag::insertionIn(*drop.mimeData());
+        if (!m_sketch || insertion.part.isEmpty() || !(drop.possibleActions() & Qt::CopyAction))
+            return QObject::eventFilter(watched, event); // a part for the model, or a file
+        drop.setDropAction(Qt::CopyAction);
+        drop.accept();
+        if (type == QEvent::Drop)
+            emit partDropped(insertion, drop.position());
+        return true;
+    }
     if (!m_sketch || sketch == m_sketch->id || !(drop.possibleActions() & Qt::CopyAction)) {
         drop.ignore();
         return true;

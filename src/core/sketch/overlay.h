@@ -41,9 +41,15 @@ struct Shown {
 /**
  * What an overlay of a sketch shows of the other one, which `seen` puts on the plane of this one: what is shown there as a
  * reference is left out. Where the planes are not parallel, circles become ellipses, arcs become curves through 17 points, and a
- * sketch that is seen from its edge becomes lines.
+ * sketch that is seen from its edge becomes lines. A library part is turned about 0,0 of its shape instead of about the middle of its outline.
  */
 Shown shown(const Sketch &source, const Affine &seen, const Overlay &overlay);
+
+/**
+ * What an overlay of a library part (R-LIB-019 C5) shows at another place: `was` is how it is in the sketch, `now` how it is to be.
+ * It comes from the shapes in the sketch, so that it takes no library and builds nothing.
+ */
+Shown placed_again(const Sketch &sketch, const Overlay &was, const Overlay &now);
 
 /** What put() did. */
 enum class Put {

@@ -130,9 +130,13 @@ QString SketchMode::shapesHint() const {
     if (const auto link = linkHint(); !link.isEmpty())
         return link;
     if (const auto &items = m_helpers->picks.items(); !items.isEmpty())
-        if (const auto *overlay = m_sketch->overlay(overlayOf(entityOf(m_sketch->entities, items.last().entity))))
+        if (const auto *overlay = m_sketch->overlay(overlayOf(entityOf(m_sketch->entities, items.last().entity)))) {
+            if (overlay->sketch.isEmpty())
+                return tr("Reference to %1 · It stays as it is when the library changes · Right-click for Move, Turn, Mirror, Hide and Copy into sketch")
+                    .arg(overlay->name);
             return overlay->lost ? tr("The sketch %1 that this reference shows is gone · Right-click to copy or remove it").arg(overlay->name)
                                  : tr("Reference to %1 · It follows that sketch · Right-click for Move, Turn, Mirror, Hide and Copy into sketch").arg(overlay->name);
+        }
     if (const auto freedom = sayFreedom(*m_rules, m_helpers->picks.items()); !freedom.isEmpty())
         return tr("%1 · Space shows the rules that fit").arg(freedom);
     if (!m_helpers->picks.items().isEmpty())

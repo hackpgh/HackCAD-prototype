@@ -41,8 +41,10 @@ class LibraryRail : public QWidget {
     Q_OBJECT
 public:
     /** Everything given must live longer. */
-    LibraryRail(const Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent = nullptr);
+    LibraryRail(Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent = nullptr);
 
+    /** The sketch that is open, for which the details offer the shape of the part (R-LIB-019 C1); empty for none. */
+    void setSketch(const QString &sketch) { m_details->setSketch(sketch); }
     /** Lists the shelves of the project type and its tool sets, and of this tool set when it is not one of them. */
     void showShelves(const QString &toolSet);
     /** Whether the library is still being read, or the space library changed. */
@@ -62,6 +64,8 @@ public:
     LibraryReview *review() const { return m_review; }
     /** Whether a picture that the rail shows is still being drawn. */
     bool isDrawing() const { return m_drawing.isRunning(); }
+    /** The details of a part, which are there also while the list shows. */
+    LibraryDetails &details() const { return *m_details; }
     /** The library as read last; null while it is read for the first time. */
     const std::shared_ptr<const LibraryParts> &parts() const { return m_parts; }
 
@@ -70,6 +74,8 @@ signals:
     void importWanted();
     /** Insert was clicked on the details of a part. */
     void insertWanted(const LibraryInsertion &insertion);
+    /** Add to this sketch or Show as reference was clicked on the details of a part, while a sketch is open. */
+    void shapeWanted(const PartShape &shape, OverlayUse use);
     /** The library was read. */
     void read();
     /** A change of the space library was made, or refused with the reason; `answer` is `space_library_answer` in the schema. */
@@ -114,7 +120,7 @@ private:
     void suggest(const QString &id, const QString &text, const QString &copyPart);
     LibraryParts::Reading reading(bool trySpace) const;
 
-    const Project &m_project;
+    Project &m_project;
     const ProjectTypes &m_types;
     const Settings &m_settings;
     std::shared_ptr<const LibraryParts> m_parts;

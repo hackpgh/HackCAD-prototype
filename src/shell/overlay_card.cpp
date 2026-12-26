@@ -3,10 +3,11 @@
 #include "cards.h"
 #include "interface_scale.h"
 #include "screen_part.h"
-#include "sketch_geometry.h"
+#include "shape_picture.h"
 #include "theme.h"
 #include "translations.h"
 
+#include <QAbstractButton>
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
 #include <QEvent>
@@ -15,16 +16,14 @@
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QLabel>
-#include <QPainter>
+#include <QList>
 #include <QPixmap>
-#include <QPolygonF>
 #include <QRect>
-#include <QRectF>
+#include <QSize>
 #include <QVBoxLayout>
+#include <QWidget>
 
 #include <algorithm>
-#include <utility>
-#include <vector>
 
 namespace {
 
@@ -32,50 +31,16 @@ constexpr int PICTURE_WIDTH = 140, PICTURE_HEIGHT = 78; ///< At 100 %, as the mo
 constexpr int CHOICE_WIDTH = 188;
 constexpr double MARGIN = 10;
 
-/** The shapes as the choice would leave them in the sketch, as large as the picture allows. */
-QPixmap pictureOf(const QJsonArray &entities, OverlayUse use, const QPalette &palette, double ratio) {
-    const QSize size = scaled(QSize(PICTURE_WIDTH, PICTURE_HEIGHT));
-    const auto colours = viewColours(palette);
-    QPixmap picture(size * ratio);
-    picture.setDevicePixelRatio(ratio);
-    picture.fill(colours.background);
-    std::vector<std::pair<QPolygonF, bool>> lines;
-    QRectF box;
-    for (const auto &value : entities) {
-        const auto entity = value.toObject();
-        QPolygonF line;
-        for (const auto &point : outlineOf(entity))
-            line << QPointF(point.x, -point.y); // up is up
-        if (line.size() < 2)
-            continue;
-        box = box.isNull() ? line.boundingRect() : box.united(line.boundingRect());
-        lines.emplace_back(line, entity[QLatin1String("construction")].toBool());
-    }
-    if (lines.empty())
-        return picture;
-    const double margin = scaled(MARGIN);
-    const double scale = std::min((size.width() - 2 * margin) / std::max(box.width(), 1e-6), (size.height() - 2 * margin) / std::max(box.height(), 1e-6));
-    QPainter painter(&picture);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.translate(size.width() / 2.0, size.height() / 2.0);
-    painter.scale(scale, scale);
-    painter.translate(-box.center());
-    for (const auto &[line, isConstruction] : lines) {
-        const bool isReference = use == OverlayUse::reference;
-        QPen pen(isReference ? colours.overlay : colours.sketchFree, scaled(isConstruction && !isReference ? 1.0 : 2.0));
-        pen.setCosmetic(true);
-        if (isReference || isConstruction)
-            pen.setDashPattern({4, 3});
-        painter.setPen(pen);
-        painter.drawPolyline(line);
-    }
-    return picture;
+/** The shapes as the choice would leave them in the sketch. */
+QPixmap pictureOf(const QJsonArray &entities, OverlayUse use, const QWidget &on) {
+    return shapePicture(entities, use == OverlayUse::reference, scaled(QSize(PICTURE_WIDTH, PICTURE_HEIGHT)), scaled(MARGIN), on.palette(),
+                        on.devicePixelRatioF());
 }
 
 } // namespace
 
-OverlayCard::OverlayCard(QWidget &view, bool needsWindow)
-    : FloatingCard(view, needsWindow, Edge::Line), m_question(new QLabel(tr("How do you want to use this sketch?"))),
+OverlayCard::OverlayCard(Project &project, QWidget &view, bool needsWindow)
+    : FloatingCard(view, needsWindow, Edge::Line), m_question(new QLabel(tr("How do you want to use this sketch?"))), m_seen(new SeenFrom(project)),
       m_add(choice(tr("Add to this sketch"), tr("Copy the lines here to edit"), OverlayUse::add)),
       m_reference(choice(tr("Show as reference"), tr("Line up with it, never part of this sketch"), OverlayUse::reference)) {
     setObjectName(QStringLiteral("DLG-SKETCH-05"));
@@ -91,6 +56,13 @@ OverlayCard::OverlayCard(QWidget &view, bool needsWindow)
     setScaledMargins(*layout, 10, 8, 10, 10);
     setScaledSpacing(*layout, 8);
     layout->addWidget(m_question);
+    nameScreenPart(*m_seen, QLatin1StringView("DLG-SKETCH-05.E3"), tr("Library part, seen from"));
+    layout->addWidget(m_seen);
+    connect(m_seen, &SeenFrom::changed, this, [this] {
+        if (m_isPart)
+            showShape();
+    });
+    connect(m_seen, &SeenFrom::chosen, this, &OverlayCard::sideChosen);
     auto *row = new QHBoxLayout;
     setScaledSpacing(*row, 8);
     row->addWidget(m_add.button);
@@ -125,7 +97,7 @@ OverlayCard::Choice OverlayCard::choice(const QString &name, const QString &line
     button->setAutoDefault(false);
     button->installEventFilter(this);
     connect(button, &QPushButton::clicked, this, [this, use] {
-        close();
+        hide(); // the shape of a part is still asked for
         emit chosen(use);
     });
     return {button, picture, below};
@@ -134,7 +106,10 @@ OverlayCard::Choice OverlayCard::choice(const QString &name, const QString &line
 QAbstractButton *OverlayCard::button(OverlayUse use) const { return use == OverlayUse::add ? m_add.button : m_reference.button; }
 
 void OverlayCard::open(const QJsonObject &sketch, const QPoint &at) {
-    m_at = at;
+    m_isPart = false;
+    m_seen->forget();
+    m_seen->hide();
+    m_add.button->setEnabled(true);
     const auto refused = sketch[QLatin1String("refused")].toString();
     m_added = sketch[QLatin1String("add")].toArray();
     m_shown = refused.isEmpty() ? sketch[QLatin1String("reference")].toArray() : m_added;
@@ -146,6 +121,40 @@ void OverlayCard::open(const QJsonObject &sketch, const QPoint &at) {
         showsWordsFrom(*m_reference.line, WordsFrom::core);
     m_reference.button->setAccessibleDescription(line);
     m_reference.button->setEnabled(refused.isEmpty());
+    ask(tr("How do you want to use this sketch?"), at);
+}
+
+void OverlayCard::openPart(const QString &sketch, const QJsonObject &part, const QString &name, const ShapeChoice &choice, const QPoint &at) {
+    m_isPart = true;
+    const auto line = tr("Line up with it, never part of this sketch");
+    m_reference.line->setText(line);
+    m_reference.button->setAccessibleDescription(line);
+    m_seen->show();
+    m_seen->ask(sketch, part, choice.side, choice.inner);
+    ask(tr("How do you want to use the shape of %1?").arg(name), at);
+}
+
+/** Both choices show the shape that is chosen now, and wait while there is none. */
+void OverlayCard::showShape() {
+    const auto shape = m_seen->shape();
+    if (shape || m_seen->sides().isEmpty()) // while the same part is read again, the pictures stay
+        m_added = m_shown = shape ? shape->entities : QJsonArray();
+    drawPictures();
+    for (const auto use : {OverlayUse::add, OverlayUse::reference}) {
+        button(use)->setEnabled(shape.has_value());
+        if (shape && isVisible() && button(use)->underMouse())
+            emit hovered(use); // the pointer waited there
+    }
+    if (!shape)
+        emit left();
+    if (isVisible())
+        fit(); // a line about the shape came or went
+}
+
+void OverlayCard::ask(const QString &question, const QPoint &at) {
+    m_at = at;
+    m_question->setText(question);
+    setAccessibleName(question);
     show();
     fit();
     raise();
@@ -155,11 +164,15 @@ void OverlayCard::open(const QJsonObject &sketch, const QPoint &at) {
 }
 
 void OverlayCard::drawPictures() {
-    m_add.picture->setPixmap(pictureOf(m_added, OverlayUse::add, palette(), devicePixelRatioF()));
-    m_reference.picture->setPixmap(pictureOf(m_shown, OverlayUse::reference, palette(), devicePixelRatioF()));
+    m_add.picture->setPixmap(pictureOf(m_added, OverlayUse::add, *this));
+    m_reference.picture->setPixmap(pictureOf(m_shown, OverlayUse::reference, *this));
 }
 
-void OverlayCard::close() { hide(); }
+void OverlayCard::close() {
+    hide();
+    m_isPart = false;
+    m_seen->forget();
+}
 
 void OverlayCard::keepClearOf(QWidget &other) {
     m_clearOf = &other;
@@ -167,11 +180,21 @@ void OverlayCard::keepClearOf(QWidget &other) {
 }
 
 void OverlayCard::fit() {
-    adjustSize();
     const auto *view = parentWidget();
     const int edge = scaled(8);
+    for (const bool withPictures : {true, false}) { // in a low view the names count more; hovering shows the shape in place
+        m_add.picture->setVisible(withPictures);
+        m_reference.picture->setVisible(withPictures);
+        for (auto *one : {m_add.button, m_reference.button})
+            one->layout()->activate();
+        layout()->activate();
+        adjustSize();
+        if (height() <= view->height() - 2 * edge)
+            break;
+    }
     const int right = std::max(edge, view->width() - width() - edge), bottom = std::max(edge, view->height() - height() - edge);
-    QPoint place(std::clamp(m_at.x(), edge, right), std::clamp(m_at.y(), edge, bottom));
+    const int top = std::clamp(view->height() - height(), 0, edge); // closer to the edge of the view where it hardly fits
+    QPoint place(std::clamp(m_at.x(), edge, right), bottom > edge ? std::clamp(m_at.y(), edge, bottom) : top);
     if (m_clearOf && m_clearOf->isVisible()) {
         const auto busy = m_clearOf->geometry().adjusted(-edge, -edge, edge, edge);
         if (QRect(place, size()).intersects(busy)) {
@@ -185,10 +208,25 @@ void OverlayCard::fit() {
 }
 
 QList<QAbstractButton *> OverlayCard::buttons() const {
-    QList<QAbstractButton *> all{m_add.button};
-    if (m_reference.button->isEnabled())
-        all << m_reference.button;
+    auto all = m_isPart ? m_seen->buttons() : QList<QAbstractButton *>();
+    for (auto *one : {m_add.button, m_reference.button})
+        if (one->isEnabled())
+            all << one;
     return all;
+}
+
+/** The arrows go between the two choices alone; the sides have arrows of their own. */
+bool OverlayCard::arrowKey(int key) {
+    QList<QAbstractButton *> choices;
+    for (auto *one : {m_add.button, m_reference.button})
+        if (one->isEnabled())
+            choices << one;
+    if (choices.isEmpty())
+        return true;
+    const auto now = choices.indexOf(qobject_cast<QAbstractButton *>(focusWidget()));
+    const int by = key == Qt::Key_Down || key == Qt::Key_Right ? 1 : -1;
+    choices[now < 0 ? 0 : (now + by + choices.size()) % choices.size()]->setFocus(Qt::TabFocusReason);
+    return true;
 }
 
 QColor OverlayCard::lineColour() const { return viewColours(palette()).accent; }

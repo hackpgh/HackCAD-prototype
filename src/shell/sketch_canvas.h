@@ -47,7 +47,7 @@ struct SketchState {
     std::vector<Region> regions;
     /** Another sketch that is shown in this one, R-SKT-041. */
     struct Overlay {
-        QString id, sketch, name;
+        QString id, sketch, name; ///< `sketch` is empty for the shape of a library part, which follows nothing.
         bool hidden = false, lost = false, mirrored = false;
         int rotation = 0;   ///< Quarter turns to the left, after the mirror.
         render::Vec2 shift;  ///< From where the other sketch lies, in the axes of this one.

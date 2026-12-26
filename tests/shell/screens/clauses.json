@@ -717,7 +717,7 @@
     "title": "Status block",
     "clauses": {
       "E1": "Pill, such as \"2 REF · 2 free\" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out",
-      "E2": "\"References\" list | the reference overlays | name, source and \"linked\" per row, or \"Source lost\" when its source is gone; a list too long for the room above E1 scrolls",
+      "E2": "\"References\" list | the reference overlays | name, source and \"linked\" per row, \"Source lost\" when its source is gone, or \"Library part\" for the shape of a part, which is linked to nothing; a list too long for the room above E1 scrolls",
       "E3": "Row actions: an eye that hides or shows it, \"Copy into sketch\", \"Remove\" | — | references are listed only while their sketch is open, so all three can always be used",
       "E4": "\"Free parts\" list | parts not fully placed | a click selects the part",
       "E5": "\"See-through\" line | the view | \"Parts in front are see-through\" while that is active"

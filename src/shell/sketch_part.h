@@ -11,6 +11,7 @@
 
 class BodiesButton;
 class CornersPanel;
+class LibraryRail;
 class LostFaceBanner;
 class HiddenMarks;
 class MarkToggle;
@@ -56,6 +57,8 @@ public:
 private:
     void refresh();
     void showBodies();
+    /** Lets the shapes of library parts into the open sketch, from the library beside it (R-LIB-019). */
+    void joinLibrary();
 
     SketchMode *m_mode;
     QPointer<SketchBar> m_bar;
@@ -70,6 +73,7 @@ private:
     QPointer<CornersPanel> m_corners;
     QPointer<PolygonPanel> m_polygon; ///< SCR-SKETCH-02.E8
     QPointer<OverlayPanel> m_overlays; ///< SCR-SKETCH-02.E9
+    QPointer<LibraryRail> m_library;
     ToolRegister &m_tools;
     ModelTree &m_tree;
     Timeline &m_timeline;

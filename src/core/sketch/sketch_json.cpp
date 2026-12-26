@@ -388,10 +388,52 @@ std::vector<Polygon> polygons_from(const json::Value *value) {
     return all;
 }
 
+} // namespace
+
+json::Value to_json(const OverlaidPart &part) {
+    json::Object settings;
+    for (const auto &[name, value] : part.settings)
+        settings.emplace(name, json::Value{value});
+    return {json::Object{{"part", {part.part}},
+                         {"version", {part.version}},
+                         {"size", {part.size}},
+                         {"settings", {std::move(settings)}},
+                         {"side", {part.side}},
+                         {"inner", {part.inner}}}};
+}
+
+namespace {
+
+/** The library part of an overlay; nothing with the error of `r` filled when it cannot be read. */
+std::optional<OverlaidPart> overlaid_part_from(const json::Value &value, Reader &r) {
+    const auto *o = value.as<json::Object>();
+    if (!o) {
+        r.error = "`" + r.where + ".part` must be an object";
+        return std::nullopt;
+    }
+    Reader in{*o, r.where + ".part", {}};
+    OverlaidPart part;
+    if (!in.text("part", part.part) || !in.text("version", part.version) || !in.text("size", part.size) || !in.text("side", part.side) ||
+        !in.flag("inner", part.inner)) {
+        r.error = in.error;
+        return std::nullopt;
+    }
+    const auto *settings = value.member("settings");
+    if (const auto *all = settings ? settings->as<json::Object>() : nullptr)
+        for (const auto &[name, text] : *all)
+            if (const auto *formula = text.as<std::string>())
+                part.settings.emplace(name, *formula);
+    return part;
+}
+
 json::Value overlays_json(const std::vector<Overlay> &all) {
     json::Array out;
     for (const auto &overlay : all) {
-        json::Object o{{"id", {overlay.id}}, {"sketch", {overlay.sketch}}};
+        json::Object o{{"id", {overlay.id}}};
+        if (overlay.part)
+            o["part"] = to_json(*overlay.part);
+        else
+            o["sketch"] = {overlay.sketch};
         if (overlay.turns)
             o["rotation"] = {static_cast<double>(overlay.turns)};
         if (overlay.shift != std::array<double, 2>{0, 0})
@@ -401,7 +443,7 @@ json::Value overlays_json(const std::vector<Overlay> &all) {
                 o[name] = {true};
         if (!overlay.taken.empty())
             o["taken"] = list_of(overlay.taken);
-        if (overlay.lost && !overlay.name.empty())
+        if ((overlay.lost || overlay.part) && !overlay.name.empty())
             o["name"] = {overlay.name};
         out.push_back({std::move(o)});
     }
@@ -430,7 +472,9 @@ std::vector<Overlay> overlays_from(const json::Value *value, std::string &error)
             shift.clear();
             r.pair("shift", shift);
         }
-        if (!r.error.empty() || !r.text("id", overlay.id) || !r.text("sketch", overlay.sketch) || !r.flag("mirrored", overlay.mirrored) ||
+        if (const auto *part = value->as<json::Array>()->at(i).member("part"))
+            overlay.part = overlaid_part_from(*part, r);
+        if (!r.error.empty() || !r.text("id", overlay.id) || (!overlay.part && !r.text("sketch", overlay.sketch)) || !r.flag("mirrored", overlay.mirrored) ||
             !r.flag("hidden", overlay.hidden) || !r.flag("lost", overlay.lost) || !r.flag("flipped", overlay.flipped) ||
             (r.get("taken") && !r.texts("taken", overlay.taken)) || (r.get("name") && !r.text("name", overlay.name))) {
             error = r.error;

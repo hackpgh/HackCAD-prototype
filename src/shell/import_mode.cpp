@@ -1,5 +1,6 @@
 #include "import_mode.h"
 
+#include "library_drag.h"
 #include "model_tree.h"
 #include "move_reference_dialog.h"
 #include "project.h"
@@ -113,8 +114,8 @@ bool ImportMode::eventFilter(QObject *watched, QEvent *event) {
     if (watched != &m_viewport || (type != QEvent::DragEnter && type != QEvent::DragMove && type != QEvent::Drop))
         return QObject::eventFilter(watched, event);
     auto &drop = *static_cast<QDropEvent *>(event); // the base of all three
-    if (!SketchShelf::sketchIn(*drop.mimeData()).isEmpty())
-        return false; // a card of the Sketches tab, which SketchOverlays takes
+    if (!SketchShelf::sketchIn(*drop.mimeData()).isEmpty() || !LibraryDrag::insertionIn(*drop.mimeData()).part.isEmpty())
+        return false; // a card of the Sketches tab, or a library part over an open sketch, which SketchOverlays takes
     const auto files = filesIn(*drop.mimeData());
     if (files.isEmpty() || !(drop.possibleActions() & Qt::CopyAction)) {
         drop.ignore();
