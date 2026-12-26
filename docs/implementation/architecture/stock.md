@@ -87,7 +87,7 @@ every step that uses them follows in the same undo step.
 
 - **One milled size for each stock.** A project that needs walnut 4/4 at 3/4 and at 1/2 in needs a second entry in the library.
 - **The measured rack** (R-WOOD-001 TC-M1) has not been done: nobody has compared the table with the boards of the shop yet.
-- **Joints do not exist yet.** The test of R-WOOD-002 C5 cuts its dado with a plain step whose width reads `stock.thickness`; the joints come with R-WOOD-004.
+- **Joints do not exist yet.** The test of R-WOOD-002 C5 cuts its dado with a plain step whose width reads `stock.thickness`; the joints come with R-WOOD-005 and R-WOOD-006.
 - **No lengths, grades or prices.** One length per board; cut lists and orders are other issues. Metal stock is #84.
 - **The board at the origin** is drawn by the shell and is not in an export or a drawing.
 
@@ -96,3 +96,4 @@ every step that uses them follows in the same undo step.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-26 | The page: the stock library, the stock of a project, the panel and the list (#73) |
+| 2 | 2026-12-26 | Parts are cut from a stock on a [page of their own](stock-cuts.md) (#75) |

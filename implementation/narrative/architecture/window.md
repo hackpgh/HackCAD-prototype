@@ -510,13 +510,13 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 
 - **Start screen:** the tutorial is shown but cannot be used; for the recent list, templates and samples see [their limits](start-screen.md#known-limits).
   "Open last autosave" is not offered for a damaged file.
-- **Regions with little in them:** the command search has no help topics and no library items, the [library](library.md) shows and finds parts but cannot place them yet,
+- **Regions with little in them:** the command search has no help topics and no library items (parts are found and [inserted](inserting-parts.md) in the [library](library.md)),
   the properties name only what is selected and what a sketch lies on, with a Name field for one part, sketch or step, and the hint bar has a few fixed sentences. The tree has no
   dragging. The timeline has no step pictures and no tool icons ([The history of a part](history.md#known-limits)).
 - **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.
 - **Letters twice as wide:** the sketch's hint bar (SCR-SKETCH-01) loses words, and at 175 % the label of the left side of the split panel (SCR-MODEL-03).
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
-- **Toolbar:** 32 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
+- **Toolbar:** 28 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
 - **Printer and bed check** (SCR-SHELL-04.E5) is built ([Printers and the bed check](printers.md)); its "Orient" button is disabled ("Comes in a later version").
-- **Most tools cannot be used yet.** [Sketch](sketches.md) can; each other one comes with its own issue, so "Show all tools" is mostly a list of what is coming.
+- **Some tools cannot be used yet.** Each comes with its own issue; until then "Show all tools" lists it as one that is coming.

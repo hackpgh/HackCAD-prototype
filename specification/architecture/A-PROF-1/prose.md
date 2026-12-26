@@ -2,4 +2,6 @@ Loads everything a space can configure as data. A type profile sets the start te
 
 Profiles ship with the app. A space can override them from a shared folder, and a user from their own folder; the nearest one wins field by field. Version 1 ships the Prusa MK4, the Bambu P1S with AMS and the Shapeoko 3 XL. The space adds its other machines with the setup wizard; the Genmitsu waits until its controller is written (SRC-32).
 
+A saw profile holds the kerf and whether parts keep their grain direction. A space's profile takes the place of the shipped one with the same ID as a whole, not field by field (#75).
+
 Adding a project type or a machine is therefore a data file, not code.

@@ -349,7 +349,7 @@ Something that gets made or bought: a plate, a drawer front, a printed bracket. 
 | F1 | id: string · key — for example part-3 |
 | F2 | name: string — shown in the tree, cut list and BOM |
 | F3 | process: enum — print, cut, laser, cnc, cast, bought or ref |
-| F4 | grain: enum · optional — along length, along width or none, for parts cut from wood |
+| F4 | grain: enum · optional — length or width, for a part cut from a stock; kept on the step `stock_cut` that the part starts with, when nobody picks one it is made with that of the stock, and a material without grain gets none |
 | F5 | historyMarker: int · optional — how many features are active when the history is rolled back |
 | F6 | quantity: int — copies to make, when not given by instances |
 | R1 | features: → M-FEAT-1 (0..*) — in timeline order |

@@ -120,6 +120,7 @@ nav:
       - Inserting library parts: implementation/architecture/inserting-parts.md
       - The shape of a library part: implementation/architecture/part-shapes.md
       - Lumber and sheet goods: implementation/architecture/stock.md
+      - Cutting parts from stock: implementation/architecture/stock-cuts.md
       - How each body is made: implementation/architecture/processes.md
       - The space library and approval: implementation/architecture/space-library.md
       - Recent projects, templates and samples: implementation/architecture/start-screen.md

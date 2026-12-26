@@ -2,20 +2,21 @@
 id: M-PART-1
 title: Part
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: ARCH.2
 slot: entities
 order: 2
 level: entity
 realizes: [F-FAB-1, F-FEAT-6, F-WOOD-2]
-hash: af1d633ae9fb
+hash: fe5c71bedc0c
+refs: [M-BODY-1, M-FEAT-1, M-PRM-1, M-STOCK-1]
 ---
 
 F1: id: string · key — for example part-3
 F2: name: string — shown in the tree, cut list and BOM
 F3: process: enum — print, cut, laser, cnc, cast, bought or ref
-F4: grain: enum · optional — along length, along width or none, for parts cut from wood
+F4: grain: enum · optional — length or width, for a part cut from a stock; kept on the step `stock_cut` that the part starts with, when nobody picks one it is made with that of the stock, and a material without grain gets none
 F5: historyMarker: int · optional — how many features are active when the history is rolled back
 F6: quantity: int — copies to make, when not given by instances
 R1: features: → M-FEAT-1 (0..*) — in timeline order

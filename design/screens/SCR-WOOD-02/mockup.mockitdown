@@ -9,10 +9,7 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
   Label("Model tree")
   TabWidget(selection: "Parts") {
     Tab("Parts") {
-      TreeWidget {
-        TreeWidgetItem("Stock: Plywood, 3/4 in")
-        TreeWidgetItem("Part 1").selected()
-      }
+      Label("No parts yet")
     }
     Tab("Sketches") { Label("") }
   }
@@ -34,7 +31,11 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
 } right: {
   Label("Properties")
   VBoxLayout(spacing: 12) {
-    StepCard(title: "Cut from stock", done: ["1 Pick the stock"], now: "2 Draw the outline", next: ["3 Name the part"])
+    StepCard(title: "Cut from stock", done: ["1 Pick the stock", "2 Draw the outline"], now: "3 Name the part", next: [])
+    VStack(alignment: .leading, spacing: 4) {
+      Text("Plywood, 3/4 in (birch)").bold()
+      Text("0.71 in thick").foregroundStyle(.secondary)
+    }
     HStack(spacing: 8) { Text("Grain").bold(); Callout(3) }
     VStack(alignment: .leading, spacing: 6) {
       RadioButton("along the 20 in side", checked: true)
@@ -47,6 +48,7 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
     VStack(alignment: .leading, spacing: 4) {
       Text("1/8 in · from Table saw")
       Text("The saw turns this much wood into dust at each cut").foregroundStyle(.secondary)
+      Text("Parts keep their grain direction on the sheet").foregroundStyle(.secondary)
     }
     .id("E5")
     Spacer()
@@ -54,5 +56,5 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
-  Step(label: "Stock: plywood"); Step(label: "Cut: Part 1 · preview", state: "active"); RollbackBar()
+  RollbackBar()
 }

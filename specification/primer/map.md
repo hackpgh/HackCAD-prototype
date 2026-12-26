@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | pending r22 | ARCH.1 | C interface
+A-API-1 | architecture | active | pending r23 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -20,7 +20,7 @@ A-LIB-1 | architecture | active | pending r4 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.21.1 r1 | ARCH.1 | Parameter engine
-A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
+A-PROF-1 | architecture | active | pending r2 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
@@ -50,7 +50,7 @@ M-FEAT-1 | model | active | 0.19.16 r2 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.21.0 r4 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
-M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
+M-PART-1 | model | active | pending r1 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.21.1 r1 | ARCH.2 | Printer profile and plate
@@ -435,8 +435,8 @@ R-VIEW-017 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring a chosen step 
 R-VIEW-018 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring into view on demand, and turn the automatic move off
 R-WOOD-001 | requirements | active | pending r1 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | pending r1 | REQ.WOOD | Use a stock in a project
-R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock
-R-WOOD-004 | requirements | active | 0.2.0 r0 | REQ.WOOD | Grain direction and the space's saw
+R-WOOD-003 | requirements | active | pending r1 | REQ.WOOD | Cut a part from stock
+R-WOOD-004 | requirements | active | pending r1 | REQ.WOOD | Grain direction and the space's saw
 R-WOOD-005 | requirements | active | 0.2.0 r0 | REQ.WOOD | Dado, rabbet and box joints
 R-WOOD-006 | requirements | active | 0.2.0 r0 | REQ.WOOD | Mortise and tenon, dowels and pocket holes
 R-WOOD-007 | requirements | active | 0.2.0 r0 | REQ.WOOD | Point out parts that a joint made longer

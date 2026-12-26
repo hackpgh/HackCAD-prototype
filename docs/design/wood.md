@@ -841,7 +841,11 @@ AppWindow(selected: "Walnut 4/4", hint: "Double-click a card to use its stock, o
 
 **Kind:** — · **Use cases:** [UC-WOOD-01](#uc-wood-01) · **Status:** draft
 
-**Purpose.** Cutting a part should feel like marking out a sheet: two sizes and which way the grain runs.
+**Purpose.**
+
+Cutting a part should feel like marking out a sheet: two sizes and which way the grain runs.
+
+**As built (#75).** The step card counts three steps; once the rectangle is drawn, "3 Name the part" is the current one. The stock is named with its real thickness, as on its card. Dashed lines beside the rectangle show the wood the saw takes. Under the saw cut a line says whether parts keep their grain direction on the sheet. The part appears in the tree and the history when it is made, not while it is drawn.
 
 **Mockup.**
 
@@ -857,10 +861,7 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
   Label("Model tree")
   TabWidget(selection: "Parts") {
     Tab("Parts") {
-      TreeWidget {
-        TreeWidgetItem("Stock: Plywood, 3/4 in")
-        TreeWidgetItem("Part 1").selected()
-      }
+      Label("No parts yet")
     }
     Tab("Sketches") { Label("") }
   }
@@ -882,7 +883,11 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
 } right: {
   Label("Properties")
   VBoxLayout(spacing: 12) {
-    StepCard(title: "Cut from stock", done: ["1 Pick the stock"], now: "2 Draw the outline", next: ["3 Name the part"])
+    StepCard(title: "Cut from stock", done: ["1 Pick the stock", "2 Draw the outline"], now: "3 Name the part", next: [])
+    VStack(alignment: .leading, spacing: 4) {
+      Text("Plywood, 3/4 in (birch)").bold()
+      Text("0.71 in thick").foregroundStyle(.secondary)
+    }
     HStack(spacing: 8) { Text("Grain").bold(); Callout(3) }
     VStack(alignment: .leading, spacing: 6) {
       RadioButton("along the 20 in side", checked: true)
@@ -895,6 +900,7 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
     VStack(alignment: .leading, spacing: 4) {
       Text("1/8 in · from Table saw")
       Text("The saw turns this much wood into dust at each cut").foregroundStyle(.secondary)
+      Text("Parts keep their grain direction on the sheet").foregroundStyle(.secondary)
     }
     .id("E5")
     Spacer()
@@ -902,7 +908,7 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
-  Step(label: "Stock: plywood"); Step(label: "Cut: Part 1 · preview", state: "active"); RollbackBar()
+  RollbackBar()
 }
 ```
 
@@ -910,6 +916,7 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
 
 - state no stock: → the tool asks in the hint bar, "Pick a stock first", and opens the shelf
 - state too big: the rectangle leaves the stock → red outline and "Longer than the sheet (96 in)"
+- state made: the finished part is selected → its arrow stays on it, and Properties names its stock, its finished size and its grain
 - state no grain: the stock is MDF or another material without grain → E3 reads "MDF has no grain" and still allows a direction
 
 **Elements.**
@@ -929,8 +936,9 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
 **Entry and exit.**
 
 - entry: "Cut from stock" in the toolbar, or in search
-- drag on the sheet from a corner → the rectangle; on a board, drag along it
+- drag on the sheet from a corner → the rectangle; on a board, drag along it; sizes typed without a drag → the rectangle starts at the sheet's corner
 - Enter or OK → the part is made, with a cut chip; Esc → nothing is made
+- the step is opened again in the history → the same panel with its sizes and grain, on the saw it was cut with
 
 ### SCR-WOOD-03 Joinery { #scr-wood-03 }
 

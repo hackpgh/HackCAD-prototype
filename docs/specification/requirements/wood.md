@@ -61,11 +61,13 @@ The stock chosen for the parts drawn next stays until another is chosen; choosin
 
 **Requires:** R-WOOD-002, R-FAB-001
 
-**Requirement.** Cut from stock makes a part from two sizes: drag a rectangle on the sheet and type the length and width, or type only a length on a board, whose width is known. The thickness is the stock's. The part becomes a step in the history, its sizes can be formulas, and it remembers its stock, grain and finished size even after more cuts and joints. It is marked cut. A part that is larger than the sheet or board is refused, with the size that is too large; panels glued from boards are not limited in width. Without a stock, the tool asks for one first.
+**Requirement.** Cut from stock makes a part from two sizes: drag a rectangle on the sheet and type the length and width, or type only a length on a board, whose width is known. The thickness is the stock's. The part becomes a step in the history, its sizes can be formulas, and it remembers its stock, grain and finished size even after more cuts and joints. It is marked cut. A part that is larger than the sheet or board is refused, with the size that is too large; panels glued from boards are not limited in width. Without a stock, the tool asks for one first. The step can be opened again in the history to change it.
 
 **Rationale.** The link to the stock is what the cut list, the joints and the CNC job use later (SRC-20#p5).
 
-**Verification.** GoogleTest for the feature, Qt Test for the drag.
+**As built (#75).** The step is `stock_cut` (M-FEAT-1): `length` and `width` accept formulas, the corner and the angle are plain numbers. The thickness is not kept on it, so a stock that is measured again changes the part. The view `stock_cuts` gives the finished size, from the bounding box along the part's own directions. Panels glued from boards come with R-WOOD-010; until then every part is limited to the width of its stock. A part whose grain would run past the sheet is refused, not turned without a word.
+
+**Verification.** GoogleTest for the feature, Qt Test for the drag. The tenon of TC-4 is an extrude until joints exist.
 
 ---
 
@@ -75,7 +77,9 @@ The stock chosen for the parts drawn next stays until another is chosen; choosin
 
 **Requirement.** An arrow on the part shows which way the grain runs, from the moment the rectangle is drawn. The two choices are named by the part's own sides, for example "along the 20 in side" and "along the 14 in side"; for a square they are called length and width. The direction belongs to the part and turns with it. It starts as the sheet's own grain. For a material without grain the panel says so. The width of the saw's cut (kerf) and whether to keep the grain direction come from the space's saw profile. It ships as "Table saw" with 1/8 in and grain kept; each setting has a one-line explanation.
 
-**Rationale.** "Along width" was ambiguous before the part existed (SRC-20#p27, UF-29). The 1/8 in kerf is from SRC-23#p18.
+**Rationale.** "Along width" was ambiguous before the part existed (SRC-20#p27, UF-29). The 1/8 in kerf is from SRC-23#p18; a maker gives 0.126 in for a general-purpose table-saw blade (Freud P410, checked 2026-12-26). Thin-kerf blades take 0.083 to 0.106 in (Freud LU83R010 and its other sizes), so a space with one sets its own value.
+
+**As built (#75).** The panel shows kerf and grain handling as lines, not as fields: they are changed in the space's profile. The space folder is read beside the window for at most two seconds; without it the shipped saw counts. The step keeps a copy of the saw. Only the profile with the ID `table-saw` is used.
 
 **Verification.** Qt Test for names and arrow; GoogleTest for storage.
 

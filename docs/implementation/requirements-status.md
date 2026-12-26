@@ -90,7 +90,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (166)
+## Not started (164)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -243,8 +243,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
-| R-WOOD-003 | Cut a part from stock | — | 0.2.0 |  |  |
-| R-WOOD-004 | Grain direction and the space's saw | — | 0.2.0 |  |  |
 | R-WOOD-005 | Dado, rabbet and box joints | — | 0.2.0 |  |  |
 | R-WOOD-006 | Mortise and tenon, dowels and pocket holes | — | 0.2.0 |  |  |
 | R-WOOD-007 | Point out parts that a joint made longer | — | 0.2.0 |  |  |
@@ -261,7 +259,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 
-## Implemented (162)
+## Implemented (164)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -418,6 +416,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | 0.19.0 | 0.19.0 | 2026-12-19 | #272 |
 | R-WOOD-001 | Lumber and sheet stock with true sizes | 0.2.0 | 0.2.0 | 2026-12-26 | #73 |
 | R-WOOD-002 | Use a stock in a project | 0.2.0 | 0.2.0 | 2026-12-26 | #73 |
+| R-WOOD-003 | Cut a part from stock | 0.2.0 | 0.2.0 | 2026-12-26 | #75 |
+| R-WOOD-004 | Grain direction and the space's saw | 0.2.0 | 0.2.0 | 2026-12-26 | #75 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |

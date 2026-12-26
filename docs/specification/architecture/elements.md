@@ -200,6 +200,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P27 | provides: `hc_export_circuit` — write the project's circuit as a JSON file, all or none, `HC_NOTHING_TO_DO` when it has no parts |
 | P28 | provides: `hc_load_stock`, `hc_stock_text`, `hc_free_stock` and `hc_change_stock_library` — read the lumber and sheet goods of the app, the space and the member as JSON and free them, and keep other sizes or a new stock in the library of the member or the space; they belong to no context |
 | P29 | provides: `hc_take_process_export`, `hc_plan_process_export`, `hc_write_process_export` and `hc_free_process_export` — take the bodies that are made, grouped by process, and then on any thread without the context tell the groups with their files and what cannot be written, and write them into a folder per process, with a way to stop |
+| P30 | provides: `hc_load_saw_profiles`, `hc_saw_profiles_text` and `hc_free_saw_profiles` — read the saw profiles of the app and the space as JSON, on any thread, and free them; they belong to no context |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
 | K3 | The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON |
@@ -422,6 +423,8 @@ Loads everything a space can configure as data. A type profile sets the start te
 
 Profiles ship with the app. A space can override them from a shared folder, and a user from their own folder; the nearest one wins field by field. Version 1 ships the Prusa MK4, the Bambu P1S with AMS and the Shapeoko 3 XL. The space adds its other machines with the setup wizard; the Genmitsu waits until its controller is written (SRC-32).
 
+A saw profile holds the kerf and whether parts keep their grain direction. A space's profile takes the place of the shipped one with the same ID as a whole, not field by field (#75).
+
 Adding a project type or a machine is therefore a data file, not code.
 
 **Level.** component · **Realizes.** F-TYPE-1, F-TYPE-2, F-TYPE-3, F-PRT-1, F-CAM-3, F-CAM-6, F-MACH-2
@@ -433,6 +436,7 @@ Adding a project type or a machine is therefore a data file, not code.
 | P3 | provides: machine profiles and tool library — travel, feeds, spindle, tool change, probe, post and the bits the space owns |
 | P4 | provides: layered lookup — built-in, then space folder, then user folder, with the source of each value |
 | P5 | provides: standard tables shipped as data — ISO 286 fits, thread sizes and material shrink values, each with its source |
+| P6 | provides: saw profiles — the kerf and whether parts keep their grain direction on the sheet, built in and changed by a space |
 | U1 | uses A-FILE-1 — reads versioned JSON and keeps unknown fields |
 | K1 | A profile MUST hold data only; nothing in it is executed |
 | K2 | A missing or invalid override file MUST be reported and skipped, and the built-in profile used |
