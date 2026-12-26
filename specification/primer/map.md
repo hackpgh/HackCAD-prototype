@@ -26,7 +26,7 @@ A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
-A-UI-1 | architecture | active | 0.10.32 r11 | ARCH.1 | Qt desktop shell
+A-UI-1 | architecture | active | pending r12 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
 A-XCH-1 | architecture | active | 0.21.0 r3 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell

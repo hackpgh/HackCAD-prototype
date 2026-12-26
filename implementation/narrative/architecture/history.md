@@ -48,7 +48,7 @@ the list.
 
 ## The timeline in the window
 
-`src/shell/timeline.h/.cpp` is the history bar (SCR-SHELL-02.E11, SCR-MODEL-02; `timeline_history.cpp` reads the view `history` into `HistoryPart` and `HistoryStep`, with each step's condition and whether it is off); it was part of `model_tree.cpp` before #32. It reads the view `history` on
+`src/shell/timeline.h/.cpp` is the history bar (SCR-SHELL-02.E11, SCR-MODEL-02; `timeline_history.cpp` reads the view `history` into `HistoryPart` and `HistoryStep`, with each step's condition and whether it is off); it was part of `model_tree.cpp` before #32. `timeline_input.cpp` (#356) holds what the pointer and the keys do on a step and the bar: `eventFilter()`, `key()`, and the dragging, `land()` for the insertion mark under the pointer, `drop()` and `stopDragging()`. It reads the view `history` on
 every change of the project and shows the steps of one part: the one chosen in the tree, or the part of what was selected, and else the part where the
 work goes on (a new part, or one that got a new step).
 
@@ -226,3 +226,4 @@ the Used by strip turns red.
 | 6 | 2026-12-20 | As built (#35): the rebuild after a pause, on release for a large part, Result / At this step and the old outline |
 | 7 | 2026-12-20 | A step off by its condition is grey with the Off mark, and Only when… on the menu opens its panel at the Condition row ([Conditions on features](conditions.md), #46) |
 | 8 | 2026-12-21 | `step_shapes` and `coach` share `stoppable_how`; nothing changed in what they do (#64, refactor) |
+| 9 | 2026-12-25 | The pointer and key handling of the timeline, with dragging, is in `timeline_input.cpp`; nothing changed in what it does (#356, refactor) |

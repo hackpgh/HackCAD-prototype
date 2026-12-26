@@ -835,6 +835,8 @@ The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT
 
 The names of the workspace tabs are shortened by `WorkspaceTabs` itself (`shownText()`): whole while the name and its padding fit as `tabSizeHint()` measures them, otherwise as many letters and "…" as fit, at least the first letter; its least width is the first letter and "…" (#189), so that the top row fits 1280 px at 200 % with letters three times as wide.
 
+The history timeline is one class, `Timeline` (`timeline.h`), in several source files: `timeline.cpp` builds the bar and its steps and holds the commands and the menu; `timeline_input.cpp` (#356) is what the pointer and the keys do on a step and the rollback bar, with the dragging of both; `timeline_history.cpp` reads the view `history`; the button of a step is a class of its own (`timeline_step.*`).
+
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
 | | Statement |
