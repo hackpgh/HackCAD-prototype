@@ -22,18 +22,18 @@ public:
      * from it, with the operation `cut`), or a body of its own. Its extrude is the next extrude-n.
      */
     bool add(double x, double y, double width, double depth, double height, double offset = 0, const QByteArray &body = {},
-             const QByteArray &operation = "join") {
+             const QByteArray &operation = "join", const QByteArray &part = "part-1") {
         const auto corner = [](double u, double v) { return "[" + number(u) + "," + number(v) + "]"; };
         const QByteArray corners[] = {corner(x, y), corner(x + width, y), corner(x + width, y + depth), corner(x, y + depth)};
         QByteArray lines;
         for (int i = 0; i < 4; ++i)
             lines += QByteArray(i ? "," : "") + R"({"id":"line-)" + QByteArray::number(i + 1) + R"(","kind":"line","start":)" +
                      corners[i] + R"(,"end":)" + corners[(i + 1) % 4] + "}";
-        if (!runCommand(m_project, "add_sketch", R"({"part":"part-1","attachment":{"plane":"top","offset":)" + number(offset) +
+        if (!runCommand(m_project, "add_sketch", R"({"part":")" + part + R"(","attachment":{"plane":"top","offset":)" + number(offset) +
                                                      R"(},"entities":[)" + lines + R"(],"constraints":[]})"))
             return false;
         ++m_sketches;
-        return runCommand(m_project, "add_extrude", R"({"part":"part-1","sketch":"sketch-)" + QByteArray::number(m_sketches) +
+        return runCommand(m_project, "add_extrude", R"({"part":")" + part + R"(","sketch":"sketch-)" + QByteArray::number(m_sketches) +
                                                         R"(","regions":["line-1+line-2+line-3+line-4"],"distance":)" + number(height) +
                                                         (body.isEmpty() ? QByteArray() : R"(,"operation":")" + operation + R"(","body":")" + body + "\"") +
                                                         "}");

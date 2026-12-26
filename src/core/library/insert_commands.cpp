@@ -421,16 +421,16 @@ json::Value parts_list(const Model &model) {
         const auto *origin = eval::model_footprints::origin_of(plan, body);
         const auto feature = origin ? attach::feature_of(model, origin->id) : nullptr;
         const auto copies = feature ? eval::model_footprints::copies_in(plan, body) : 0;
-        if (copies == 0 || param(*feature, "as") == "reference")
+        const bool footprint = copies > 0 && param(*feature, "as") == "footprint";
+        const bool is_bought = copies > 0 && feature->params.contains("bought") && *feature->params.at("bought").as<bool>();
+        const auto process = !footprint ? print::process_of(model, plan, body) : is_bought ? "bought" : own_process(model, *feature);
+        if (copies == 0 || !print::counts(process, print::Output::parts_list))
             continue;
         std::map<std::string, double> settings;
         for (const auto &[name, value] : origin->steps.front().values)
             if (name.starts_with(SETTING))
                 settings.emplace(name, value);
-        const bool bought = feature->params.contains("bought") && *feature->params.at("bought").as<bool>();
-        const auto process = bought                               ? "bought"
-                             : param(*feature, "as") == "footprint" ? own_process(model, *feature)
-                                                                     : print::process_of(model, body);
+        const bool bought = process == "bought";
         auto &row = rows[{param(*feature, "part"), param(*feature, "size"), settings, process}];
         if (row.empty()) {
             const auto kept = kept_part(model, *feature);

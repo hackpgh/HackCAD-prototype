@@ -663,7 +663,11 @@ TEST(files, another_type_changes_only_the_type) {
     run(session, commands::make("set_type", R"({"type":"print3d","basedOn":"print3d","toolSets":["motion","motion"]})"));
     EXPECT_EQ(session.document().log().size(), 5u);
     save(session, changed);
-    EXPECT_EQ(entry(changed, "document.json"), entry(path, "document.json"));
+    // The bodies keep the process they had (R-FAB-001 C4), which is written as it is no longer the usual one; nothing else changes.
+    auto document = *json::parse(entry(changed, "document.json"))->as<json::Object>();
+    EXPECT_EQ(json::write(document.at("print")), R"({"bodies":[{"body":"extrude-1","process":"cut"},{"body":"extrude-2","process":"cut"},{"body":"extrude-3","process":"cut"}]})");
+    document.erase("print");
+    EXPECT_EQ(json::write(json::Value{document}), json::write(*json::parse(entry(path, "document.json"))));
     auto before = *json::parse(entry(path, "manifest.json"))->as<json::Object>();
     const auto after = *json::parse(entry(changed, "manifest.json"))->as<json::Object>();
     EXPECT_EQ(json::write(after.at("units")), "\"in_fractions\"") << "the units are the project's own";

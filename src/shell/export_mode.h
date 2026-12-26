@@ -27,7 +27,7 @@ class WorkspaceSwitch;
 
 /**
  * "Export…" in the File menu, Ctrl+E (Cmd+E), and "Export" in the search open DLG-EXPORT-01 for the bodies that are selected, or for
- * every body in the view when none is. In Drawing the menu and the key open DLG-EXPORT-03, for a PDF of the sheets, as "Export PDF" in
+ * every body in the view when none is; a reference and what is bought only when it alone is selected (R-FAB-002 C1). In Drawing the menu and the key open DLG-EXPORT-03, for a PDF of the sheets, as "Export PDF" in
  * the search and PDF in DLG-EXPORT-01 do from everywhere.
  *
  * "Show me" for a body that is not closed leaves its open edges in the view: red and thick over everything, with a warning triangle, and
@@ -70,6 +70,8 @@ public:
     void openPdf();
     /** Opens DLG-PARAM-04, which writes a file per variant of the table (R-PRM-016). */
     void openBatch();
+    /** Opens the export into a folder for each process (R-FAB-003). */
+    void openByProcess();
     /** Shows where a body is open, and moves the view there. */
     void showOpenEdges(const ExportBody &body);
 
@@ -88,7 +90,7 @@ private:
     ExportDialog::Work m_work = ExportDialog::systemWork();
     CuttingDialog::Work m_cuttingWork = CuttingDialog::systemWork();
     PdfDialog::Work m_pdfWork = PdfDialog::systemWork();
-    QAction *m_action, *m_batch;
+    QAction *m_action, *m_batch, *m_byProcess;
     QString m_name; ///< Of the body whose open edges are shown.
     std::shared_ptr<const render::Body> m_edges;
     render::Vec3 m_middle; ///< Of the open edges.

@@ -1,6 +1,6 @@
 /**
  * @file
- * The Name field at the top of the properties panel, for the sketch, part or step that is selected or open (R-APP-029).
+ * The Name field at the top of the properties panel, and the process of a body below it, for the sketch, part or step that is selected or open (R-APP-029).
  */
 #pragma once
 
@@ -13,6 +13,7 @@
 
 class ModelTree;
 class NameField;
+class ProcessChip;
 class Project;
 class Selection;
 class SketchMode;
@@ -21,7 +22,8 @@ struct ModeHost;
 
 /**
  * Puts a NameField at the top of the properties panel (SCR-MODEL-01.E6, SCR-SKETCH-02.E7) and shows it while one sketch, part or
- * step is selected, or a sketch is open; a name typed there renames it as one step of undo. It deletes the field when it is deleted.
+ * step is selected, or a sketch is open; a name typed there renames it as one step of undo. While the step
+ * made a body, the chip with its process is below the name (SCR-WOOD-09.E1). It deletes both when it is deleted.
  */
 class PropertiesName : public QObject {
     Q_OBJECT
@@ -38,6 +40,7 @@ public:
 private:
     QString target() const;
     QString nameOf(const QString &id) const;
+    void showProcess();
 
     Project &m_project;
     const Selection &m_selection;
@@ -45,6 +48,8 @@ private:
     const ModelTree &m_tree;
     const SketchMode &m_sketch;
     QPointer<NameField> m_field;
+    QPointer<QWidget> m_process; ///< The row with the chip.
+    ProcessChip *m_chip;
     std::function<bool()> m_isOther;
     QString m_id; ///< Of what the field names; none while it is hidden.
 };

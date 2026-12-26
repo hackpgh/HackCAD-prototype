@@ -296,6 +296,21 @@
     </message>
 </context>
 <context>
+    <name>BodyProcesses</name>
+    <message>
+        <source>Process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is a reference: it is looked at, not made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is a footprint: only its cuts are made</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BottomView</name>
     <message>
         <source>Bottom (flipped on X)</source>
@@ -1892,6 +1907,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Export by &amp;process…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 is open along the red edges. Close it there, then export it · Esc hides them</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1941,6 +1960,30 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export by process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save a folder for each process, with the files that belong there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3907,34 +3950,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Process</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>3D print</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Laser cut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>CNC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cast</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bought</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Edit sketch</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4846,7 +4861,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Set in the stock of each part</source>
+        <source>Set in the project stock and the stock of each part</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4894,6 +4909,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Set in the project stock %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Set in the stock %1 of the part %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4910,7 +4929,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Opening the stock from here comes in a later version</source>
+        <source>Show this stock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6205,6 +6224,235 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>ProcessChip</name>
+    <message>
+        <source>print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>laser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CNC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bought</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ref</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D printed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut from stock in the wood shop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser cut or engraved from sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machined on a CNC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cast from a pattern, then machined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A library part you buy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference only: checked, never made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Electronics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Process: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. Click to change how it is made.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProcessExportDialog</name>
+    <message>
+        <source>%1 × %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 lists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>By process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing here is made: every body is a reference or is bought. Click the chip of a body in the model tree to change that.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking at what can be written…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for the model to be rebuilt…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wires of the circuit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no folder %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writing the files…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is a folder %1 already. Replace the files in it that have the same names? Its other files stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 file written into %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files written into %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left out: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopped; no file was written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProcessFilter</name>
+    <message>
+        <source>Process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lists only the bodies that are made this way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Showing %1 only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Showing all parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ProjectFiles</name>
     <message>
         <source>HackCAD projects (*.%1)</source>
@@ -6275,6 +6523,13 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>untitled</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PropertiesName</name>
+    <message>
+        <source>Process:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10652,6 +10907,344 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>No picture yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Stock</name>
+    <message>
+        <source>actual %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>rough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sold as %1, really %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exactly %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StockCards</name>
+    <message>
+        <source>Lumber and sheet goods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this stock: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For the selected parts, or for the parts you draw next; Enter on the card does the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set as project stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put at the origin</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StockLibrary</name>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StockList</name>
+    <message>
+        <source>Take the board away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock of the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The boards and sheets this project uses. Click to fold the list or open it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Milled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The true size, as it is bought</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size after planing it flat; — when it is used as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many parts are made of it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No stock yet · Pick a board or sheet and click Use this stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The board at the origin is only there to draw on; it is no part. The project still uses the stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ project stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>parts drawn next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>at the origin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>—</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StockMode</name>
+    <message>
+        <source>Double-click a card to use its stock, or drag it into the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StockPanel</name>
+    <message>
+        <source>Use this stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set as project stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For the selected parts, or for the parts you draw next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About the stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mill to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Milling is planing a rough board flat and to size; parts are drawn with the size it has afterwards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave it rough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rough is as the sawmill cut it: not flat, and a little uneven</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Planed to this thickness; the width stays</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut and planed so that both sides are this long, as for a table leg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>milled size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>size or parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure your board with calipers: shops sell it a little thinner than its name says</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actual thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where these sizes count</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This project only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everyone in the space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep in:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset to library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the new stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of a new stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Something the library lacks: like this stock, with the sizes above, under a name of its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add as new stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is the project stock: new parts start with it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New parts start with it, and stock.thickness in a formula is its thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Has grain, along its length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grain is the direction in which the wood grew: a part is strongest along it, and it shows on the surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Without grain a part can be cut in any direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes from: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this stock first: the milled size belongs to the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>edited · library says %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sizes of the library count again in this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes away what this library says about the stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

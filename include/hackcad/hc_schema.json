@@ -4,6 +4,7 @@
   "description": "The commands hc_execute() takes, the events hc_poll_events() gives and the views hc_query() reads. Lengths are in millimetres. The core checks every command against this file, which is built into it. Use ASCII only here. When a message changes shape, `version` changes.",
   "oneOf": [{ "$ref": "#/$defs/command" }, { "$ref": "#/$defs/event" }],
   "$defs": {
+    "named_bodies": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
     "version": { "const": 1 },
 
     "command": {
@@ -2579,7 +2580,7 @@
       }
     },
     "command:set_process": {
-      "description": "Gives bodies a process (R-FAB-001, as far as R-TYPE-010 needs it): `print` puts them on the Print tab. The default is not stored: that of the library part a body is (R-LIB-014 C4), else of the project type, cut in woodworking, cnc in machining, print otherwise. Refused for a body that does not exist, a reference, and `ref`.",
+      "description": "Gives bodies a process, all in one step (R-FAB-001 C4); `print` puts them on the Print tab. The one that a body starts with is not stored: that of the body it was split or mirrored from, else of the library part it is, else of the project type: cut in woodworking, cnc in machining, print otherwise. Bodies split or mirrored from one of them keep theirs. Refused for a body that does not exist, a reference and a footprint.",
       "properties": {
         "type": { "const": "set_process" },
         "args": {
@@ -3416,7 +3417,7 @@
     },
 
     "command:set_type": {
-      "description": "Changes the project type and the tool sets that were added to it. No part and no feature changes. The type may be one that this computer does not have.",
+      "description": "Changes the project type and the tool sets that were added to it. No part and no feature changes, and each body keeps its process (R-FAB-001 C4). The type may be one that this computer does not have.",
       "properties": {
         "type": { "const": "set_type" },
         "args": {
@@ -5560,7 +5561,7 @@
             "type": "object",
             "required": ["id", "name", "part", "process"],
             "additionalProperties": false,
-            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "part": { "$ref": "#/$defs/id" }, "process": { "$ref": "#/$defs/process" } }
+            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "part": { "$ref": "#/$defs/id" }, "process": { "$ref": "#/$defs/process" }, "fixed": { "description": "The process cannot be chosen: the body is a reference or a footprint.", "const": true } }
           }
         }
       }
@@ -5667,7 +5668,8 @@
       "required": ["bodies", "qualities"],
       "additionalProperties": false,
       "properties": {
-        "bodies": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+        "byHand": { "description": "The bodies with the process ref or bought: hc_take_export() takes one only when it is asked for that one alone (R-FAB-002 C1).", "$ref": "#/$defs/named_bodies" },
+        "bodies": { "$ref": "#/$defs/named_bodies" },
         "qualities": {
           "type": "array",
           "items": { "type": "object", "required": ["id", "distance", "angle"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/export_quality" }, "distance": { "type": "number" }, "angle": { "type": "number" } } }
@@ -5949,6 +5951,59 @@
         "encoding": { "enum": ["binary", "ascii"] },
         "names": { "type": "array", "items": { "type": "string" } },
         "existing": { "enum": ["ask", "replace", "keep_both"] }
+      }
+    },
+    "process_export_request": {
+      "description": "What hc_take_process_export() takes: the name of the project, for the folder and the files, how exact triangles are, and the program that the 3MF file is for (PrusaSlicer when not given).",
+      "type": "object",
+      "required": ["project", "quality"],
+      "additionalProperties": false,
+      "properties": {
+        "project": { "type": "string" },
+        "quality": { "$ref": "#/$defs/export_quality" },
+        "slicer": { "enum": ["bambustudio", "prusaslicer"] }
+      }
+    },
+    "process_export_options": {
+      "description": "What hc_write_process_export() takes. The files go to `<folder>/<project>/<process>`; `existing` is what happens when `<folder>/<project>` is there already.",
+      "type": "object",
+      "required": ["folder", "existing"],
+      "additionalProperties": false,
+      "properties": {
+        "folder": { "type": "string", "minLength": 1 },
+        "existing": { "enum": ["ask", "replace"] }
+      }
+    },
+    "process_export": {
+      "description": "What hc_plan_process_export() and hc_write_process_export() give (R-FAB-003): the name of the project's folder, and the groups in the order cut, laser, print, cnc, cast and electronics, which has wiring instead of bodies. `files` are the names in the folder of the group: those it will have, or after writing those that were written. `problem` tells why the group is not written, and `later` that HackCAD cannot make its files yet.",
+      "type": "object",
+      "required": ["folder", "groups"],
+      "additionalProperties": false,
+      "properties": {
+        "folder": { "$ref": "#/$defs/name" },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["process", "bodies", "files"],
+            "additionalProperties": false,
+            "properties": {
+              "process": { "enum": ["cut", "laser", "print", "cnc", "cast", "electronics"] },
+              "bodies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "name", "part"],
+                  "additionalProperties": false,
+                  "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "part": { "$ref": "#/$defs/id" } }
+                }
+              },
+              "files": { "type": "array", "items": { "type": "string" } },
+              "problem": { "$ref": "#/$defs/message" },
+              "later": { "type": "boolean" }
+            }
+          }
+        }
       }
     },
     "message": {

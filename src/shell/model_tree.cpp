@@ -1,8 +1,10 @@
 #include "model_tree.h"
 
+#include "body_processes.h"
 #include "interface_scale.h"
 #include "lock.h"
 #include "name_field.h"
+#include "process_chips.h"
 #include "screen_part.h"
 #include "sketch_command.h"
 #include "sketch_shelf.h"
@@ -46,6 +48,7 @@ constexpr int FEATURE = Qt::UserRole;  ///< The ID of the feature in its row.
 constexpr int TYPE = Qt::UserRole + 1; ///< What it is.
 constexpr int PART = Qt::UserRole + 2; ///< The part that it is in.
 constexpr int CHIP = 1;                ///< The column of the mode chip, beside the names.
+constexpr int PROCESS = 2;             ///< The column of the chip with the process, at the end.
 constexpr int NAME = Qt::UserRole + 3; ///< The name of a step, without what the tree adds to it.
 
 /** A text for a place that is empty. */
@@ -63,16 +66,18 @@ QLabel *emptyText(const QString &text) {
 } // namespace
 
 ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
-    : QTabWidget(parent), m_project(project), m_selection(selection), m_tree(new QTreeWidget), m_empty(emptyText(tr("No parts yet · Press S and click a plane to start one"))),
+    : QTabWidget(parent), m_project(project), m_selection(selection), m_processes(new BodyProcesses(project, selection, *this)),
+      m_filter(new ProcessFilter(*m_processes)), m_tree(new QTreeWidget), m_empty(emptyText(tr("No parts yet · Press S and click a plane to start one"))),
       m_sketches(new QTreeWidget), m_noSketches(emptyText(tr("No sketches yet"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E5"), tr("Model tree"));
     m_tree->setObjectName(QStringLiteral("parts"));
     m_tree->setAccessibleName(tr("Parts"));
-    m_tree->setColumnCount(2);
+    m_tree->setColumnCount(3);
     m_tree->setHeaderHidden(true);
     m_tree->header()->setStretchLastSection(false);
     m_tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_tree->header()->setSectionResizeMode(CHIP, QHeaderView::ResizeToContents); // no width while no row has a chip
+    m_tree->header()->setSectionResizeMode(PROCESS, QHeaderView::ResizeToContents);
     m_tree->header()->setMinimumSectionSize(0);
     m_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_tree->setFrameShape(QFrame::NoFrame);
@@ -80,6 +85,8 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
     auto *parts = new QWidget;
     auto *layout = new QVBoxLayout(parts);
     layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(m_filter);
     layout->addWidget(m_tree);
     layout->addWidget(m_empty);
     addTab(parts, tr("Parts"));
@@ -107,6 +114,7 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
         });
         connect(list->verticalScrollBar(), &QScrollBar::valueChanged, this, &ModelTree::placeField);
     }
+    connect(m_filter, &ProcessFilter::changed, this, &ModelTree::filterRows);
     connect(&project, &Project::changed, this, &ModelTree::showParts);
     connect(&selection, &Selection::changed, this, [this] {
         if (!m_showing && !m_chosenPart.isEmpty()) { // chosen elsewhere: no longer the part of the tree
@@ -155,8 +163,25 @@ void ModelTree::showParts() {
     m_tree->setVisible(m_tree->topLevelItemCount() > 0);
     m_empty->setVisible(m_tree->topLevelItemCount() == 0);
     showSketches();
+    filterRows();
     showSelection();
     placeField();
+}
+
+/** Lists only the bodies of the process that the filter names, with the parts that they are in (SCR-WOOD-09 E3). */
+void ModelTree::filterRows() {
+    const auto &wanted = m_filter->chosen();
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+        auto *part = m_tree->topLevelItem(i);
+        bool isListed = wanted.isEmpty();
+        for (int k = 0; k < part->childCount(); ++k) {
+            const auto *body = m_processes->find(part->child(k)->data(0, FEATURE).toString());
+            const bool isWanted = wanted.isEmpty() || (body && body->process == wanted);
+            part->child(k)->setHidden(!isWanted);
+            isListed = isListed || isWanted;
+        }
+        part->setHidden(!isListed);
+    }
 }
 
 /** Lists the sketches of all parts, and marks the open one in both lists. */
@@ -228,7 +253,7 @@ void ModelTree::markRows() {
         letters.setStrikeOut(isMarked && mark->kind == StepMark::Kind::Suppressed);
         row->setFont(0, letters);
     };
-    const auto lock = m_references.isEmpty() ? QIcon() : lockIcon(*m_tree);
+    const auto lock = lockIcon(*m_tree);
     for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
         auto *part = m_tree->topLevelItem(i);
         show(part);
@@ -236,8 +261,34 @@ void ModelTree::markRows() {
             show(part->child(k));
             markReference(*part->child(k), lock);
             markInserted(*part->child(k));
+            markProcess(*part->child(k), lock);
         }
     }
+}
+
+/** Puts the process of a body into a chip at the end of its row, and a padlock before one that a member made a reference (E1, S1). */
+void ModelTree::markProcess(QTreeWidgetItem &row, const QIcon &lock) {
+    const auto id = row.data(0, FEATURE).toString();
+    const auto *body = m_processes->find(id);
+    auto *chip = qobject_cast<ProcessChip *>(m_tree->itemWidget(&row, PROCESS));
+    if (!body) {
+        if (chip)
+            m_tree->removeItemWidget(&row, PROCESS);
+        return;
+    }
+    if (!chip) {
+        chip = new ProcessChip;
+        chip->setFocusPolicy(Qt::NoFocus); // the keys stay with the rows, whose menu has the same entries
+        connect(chip, &ProcessChip::clicked, this, [this, chip] { m_processes->openMenu(*chip); });
+        m_tree->setItemWidget(&row, PROCESS, chip);
+    }
+    if (chip->process() != body->process)
+        chip->showProcess(id, body->process);
+    if (!m_processes->isChosenReference(id) || m_marks.contains(id))
+        return;
+    row.setIcon(0, lock);
+    row.setToolTip(0, processLine(body->process));
+    row.setData(0, Qt::AccessibleDescriptionRole, processLine(body->process));
 }
 
 /** Gives the row of a reference a padlock, unless a mark says something more urgent there, and greys it while it is hidden. */
@@ -551,34 +602,6 @@ void ModelTree::askTags(const QString &sketch) {
         QToolTip::showText(m_sketches->viewport()->mapToGlobal(m_sketches->viewport()->rect().center()), m_project.problem(), m_sketches);
 }
 
-/**
- * The process of a body that a step makes, for the steps that make one (R-FAB-001 as far as #50 needs it): print gives the project a
- * Print tab (R-TYPE-010 C3).
- */
-void ModelTree::addProcessMenu(QMenu &menu, const QString &id) {
-    const auto view = m_project.query(QStringLiteral("print_processes"));
-    QString process;
-    for (const auto &value : (view ? QJsonDocument::fromJson(*view).object() : QJsonObject())[QLatin1String("bodies")].toArray())
-        if (value[QLatin1String("id")].toString() == id)
-            process = value[QLatin1String("process")].toString();
-    if (process.isEmpty() || process == QLatin1String("ref"))
-        return;
-    auto *processes = menu.addMenu(tr("Process"));
-    processes->setObjectName(QStringLiteral("process"));
-    const std::pair<const char *, QString> choices[] = {{"print", tr("3D print")}, {"cut", tr("Cut")},       {"laser", tr("Laser cut")},
-                                                        {"cnc", tr("CNC")},        {"cast", tr("Cast")},    {"bought", tr("Bought")}};
-    for (const auto &[name, text] : choices) {
-        const auto chosen = QString::fromLatin1(name);
-        auto *action = processes->addAction(text, this, [this, id, chosen] {
-            if (!m_project.execute(commandText(QStringLiteral("set_process"), {{QStringLiteral("bodies"), QJsonArray{id}}, {QStringLiteral("process"), chosen}}, newId())))
-                QToolTip::showText(m_tree->viewport()->mapToGlobal(m_tree->viewport()->rect().center()), m_project.problem(), m_tree);
-        });
-        action->setObjectName(QStringLiteral("process-") + chosen);
-        action->setCheckable(true);
-        action->setChecked(chosen == process);
-    }
-}
-
 QMenu *ModelTree::rowMenu(const QString &id) {
     auto *menu = new QMenu(this);
     menu->setObjectName(QStringLiteral("SCR-MODEL-01.E2"));
@@ -601,8 +624,8 @@ QMenu *ModelTree::rowMenu(const QString &id) {
             ->setObjectName(QStringLiteral("hide"));
     } else if (!type.isEmpty()) {
         menu->addAction(tr("Edit"), this, [this, id] { emit editWanted(id); })->setObjectName(QStringLiteral("edit"));
-        addProcessMenu(*menu, id);
     }
+    m_processes->addTo(*menu, id);
     addModeMenu(*menu, id);
     auto *rename = menu->addAction(tr("Rename"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { this->rename(id); }); });
     rename->setObjectName(QStringLiteral("rename"));

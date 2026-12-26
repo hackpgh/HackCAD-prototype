@@ -72,9 +72,9 @@ std::vector<std::string> shown_threads(const eval::Solid &solid, const std::vect
 
 } // namespace
 
-std::vector<Source> sources(const Model &model, const eval::Results &built, const std::vector<std::string> &ids) {
+std::vector<Source> sources(const Model &model, const eval::Results &built, const std::vector<std::string> &ids, bool by_hand) {
     std::vector<Source> result;
-    const auto left = left_out(model); // R-XCH-008 C7, R-LIB-004 C2
+    const auto left = by_hand ? std::vector<std::string>{} : left_out(model);
     const auto plan = eval::plan_of(model);
     const auto tapped = shown_only(model);
     const auto named = [](const std::vector<std::string> &list, const std::string &id) { return std::find(list.begin(), list.end(), id) != list.end(); };

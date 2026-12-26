@@ -170,7 +170,7 @@ std::variant<cutting::Flat, std::string> sketch_flat(const core::Model &model, c
 std::variant<cutting::Flat, std::string> face_flat(hc_context &context, const std::string &body, std::uint32_t face) {
     std::vector<core::exchange::Source> sources;
     if (const auto shown = context.worker.shown())
-        sources = core::exchange::sources(*context.session->document().snapshot(), *shown, {body});
+        sources = core::exchange::sources(*context.session->document().snapshot(), *shown, {body}, true);
     if (sources.empty() || !sources.front().solid)
         return sources.empty() ? "There is no body " + body + "." : sources.front().problem;
     const auto &shape = sources.front().solid->shape;

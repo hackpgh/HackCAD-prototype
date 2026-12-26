@@ -828,5 +828,16 @@
       "E8": "About the stock | top of the panel | true size, what it is sold as, whether it has grain, where the sizes come from (with a link to the standard) and what to know before relying on them"
     },
     "not_in_mockup": []
+  },
+  "SCR-WOOD-09": {
+    "title": "Process chips",
+    "clauses": {
+      "E1": "Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: \"print\" blue, \"cut\" amber, \"laser\" red, \"CNC\" orange, \"cast\" slate, \"bought\" pink, \"ref\" grey",
+      "E2": "Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: \"Reference only: checked, never made\"; the one that the body has is marked; \"Process\" in the context menu of a body opens the same menu",
+      "E3": "Process filter | top of the model tree | \"All\" and the processes in use; it is there once the project has a body",
+      "E4": "By process | export window, a window of its own | one row per process with its bodies and its files: \"Cut · ‹n› parts · cut-list.csv, plans.pdf\", \"Laser · 1 part · ‹stock›.dxf\", \"3D print · ‹n› parts · ‹project›.3mf\"; a project with a circuit or a board also has \"Electronics · 1 list · wiring-list.csv\"; the names of the bodies stand under the title",
+      "E5": "Folder | — | \"Save to\" with the folder the member exported to last, else the folder of the project, and \"Browse…\""
+    },
+    "not_in_mockup": []
   }
 }

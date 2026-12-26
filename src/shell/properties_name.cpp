@@ -1,7 +1,10 @@
 #include "properties_name.h"
 
+#include "body_processes.h"
+#include "interface_scale.h"
 #include "model_tree.h"
 #include "name_field.h"
+#include "process_chips.h"
 #include "project.h"
 #include "selection.h"
 #include "sketch_mode.h"
@@ -9,6 +12,7 @@
 #include "workspace_mode.h"
 
 #include <QBoxLayout>
+#include <QLabel>
 
 PropertiesName::PropertiesName(const ModeHost &host, const SketchMode &sketch)
     : QObject(&host.owner), m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_tree(host.tree), m_sketch(sketch) {
@@ -16,6 +20,20 @@ PropertiesName::PropertiesName(const ModeHost &host, const SketchMode &sketch)
                             host.properties.parentWidget());
     m_field->hide();
     host.properties.insertWidget(0, m_field); // above the heading, the Corners panel and the Constraints of an open sketch
+    m_process = new QWidget(host.properties.parentWidget());
+    m_process->setObjectName(QStringLiteral("processOfBody"));
+    auto *row = new QHBoxLayout(m_process);
+    setScaledMargins(*row, 8, 2, 8, 2);
+    setScaledSpacing(*row, 8);
+    m_chip = new ProcessChip;
+    m_chip->setFocusPolicy(Qt::StrongFocus);
+    row->addWidget(new QLabel(tr("Process:")));
+    row->addWidget(m_chip);
+    row->addStretch(1);
+    m_process->hide();
+    host.properties.insertWidget(1, m_process);
+    connect(m_chip, &ProcessChip::clicked, this, [this] { m_tree.processes().openMenu(*m_chip); });
+    connect(&m_tree.processes(), &BodyProcesses::changed, this, &PropertiesName::showProcess);
     connect(&m_project, &Project::changed, this, &PropertiesName::refresh);
     connect(&m_selection, &Selection::changed, this, &PropertiesName::refresh);
     connect(&m_tree, &ModelTree::chosenChanged, this, &PropertiesName::refresh);
@@ -24,7 +42,10 @@ PropertiesName::PropertiesName(const ModeHost &host, const SketchMode &sketch)
     refresh();
 }
 
-PropertiesName::~PropertiesName() { delete m_field; }
+PropertiesName::~PropertiesName() {
+    delete m_field;
+    delete m_process;
+}
 
 /** The open sketch; else, while no tool is active, the part chosen alone in the tree or the one step or sketch selected (C1, C4). */
 QString PropertiesName::target() const {
@@ -54,6 +75,16 @@ QString PropertiesName::nameOf(const QString &id) const {
     return {};
 }
 
+/** The chip for the one body that is named, while no sketch is open. */
+void PropertiesName::showProcess() {
+    if (!m_process)
+        return;
+    const auto *body = m_tree.processes().find(m_id);
+    if (body)
+        m_chip->showProcess(body->id, body->process);
+    m_process->setVisible(body != nullptr);
+}
+
 void PropertiesName::refresh() {
     if (!m_field)
         return;
@@ -68,4 +99,5 @@ void PropertiesName::refresh() {
     else if (another)
         m_field->cancel();
     m_field->setVisible(!id.isEmpty());
+    showProcess();
 }

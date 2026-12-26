@@ -443,7 +443,7 @@ TEST_F(Imported, a_mesh_is_drawn_and_left_out_of_exports) {
     EXPECT_EQ(ghost->triangle_count, 12u);
     hc_free_mesh(ghost);
 
-    EXPECT_EQ(query("export").find("import-1"), std::string::npos) << query("export");
+    EXPECT_NE(query("export").find(R"({"bodies":[{"id":"extrude-1","name":"Box"}],"byHand":[{"id":"import-1",)"), std::string::npos) << query("export");
     hc_export *taken = nullptr;
     ASSERT_EQ(hc_take_export(context_.get(), R"({"bodies":["extrude-1","import-1"],"quality":"normal"})", &taken), HC_OK) << hc_last_error();
     const char *text = nullptr;

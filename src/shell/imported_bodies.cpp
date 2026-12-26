@@ -66,6 +66,13 @@ void ImportedBodies::setHidden(const QString &id, bool hidden) {
     emit changed();
 }
 
+void ImportedBodies::setChosenReferences(const QSet<QString> &ids) {
+    if (ids == m_chosen)
+        return;
+    m_chosen = ids;
+    m_viewport.update();
+}
+
 void ImportedBodies::read() {
     const bool none = std::ranges::none_of(m_project.parts(), [](const Project::Part &part) {
         return std::ranges::any_of(part.features, [](const Project::Feature &step) {
@@ -120,4 +127,6 @@ void ImportedBodies::draw(render::View &view, const ViewColours &colours) {
         else if (const QColor own(body.colour); own.isValid())
             view.colours[body.id.toStdString()] = colourOf(own);
     }
+    for (const auto &id : std::as_const(m_chosen))
+        view.colours[id.toStdString()] = colourOf(colours.reference);
 }

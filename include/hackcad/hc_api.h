@@ -466,6 +466,37 @@ hc_status hc_write_export(hc_export *taken, const char *options, hc_export_progr
 /** Frees an export; null does nothing. */
 void hc_free_export(hc_export *taken);
 
+/** The bodies of a project by how they are made, to write a folder for each process (R-FAB-003). */
+typedef struct hc_process_export hc_process_export;
+
+/**
+ * Takes the bodies that are made, neither references nor bought ones, as the last rebuild left them, and the wiring if there is any. The
+ * other functions need no context and work on any thread, one at a time for one hc_process_export. HC_BUSY while a rebuild runs, waits
+ * or has news.
+ * @param request JSON as `process_export_request` in hc_schema.json
+ * @param taken receives the export, or null when the call fails; free it with hc_free_process_export()
+ */
+hc_status hc_take_process_export(hc_context *context, const char *request, hc_process_export **taken);
+
+/**
+ * Tells every group with its bodies, its files, and why they cannot be written if so; on the calling thread, and it writes nothing.
+ * @param stop asked now and then, may be null; when it says so, the call ends with HC_STOPPED
+ * @param groups receives JSON as `process_export`. It belongs to the export until the next call
+ */
+hc_status hc_plan_process_export(hc_process_export *taken, hc_stop stop, void *user, const char **groups);
+
+/**
+ * Writes the files of each group into a folder of its own, in a folder with the name of the project. A group that cannot be written does
+ * not keep the others from it. Files of the same name are replaced, others stay. HC_BAD_FILE when the folder of the project is there and
+ * `existing` is `ask`, and HC_STOPPED when `stop` said so: then nothing was written.
+ * @param options JSON as `process_export_options`
+ * @param groups receives the files that were written, and the problems, as hc_plan_process_export() gives them
+ */
+hc_status hc_write_process_export(hc_process_export *taken, const char *options, hc_stop stop, void *user, const char **groups);
+
+/** Frees an export by process; null does nothing. */
+void hc_free_process_export(hc_process_export *taken);
+
 /** Cutting profiles (R-XCH-013): where each operation goes in a DXF or SVG file. */
 typedef struct hc_cut_profiles hc_cut_profiles;
 

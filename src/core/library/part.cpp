@@ -295,10 +295,13 @@ std::optional<Refusal> read_metadata(const json::Value *metadata, Part &part) {
     part.licence = text(*metadata, "licence");
     part.tags = texts(metadata->member("tags"));
     const auto *bought = metadata->member("bought");
-    part.bought = bought && bought->as<bool>() && *bought->as<bool>();
     part.mode = text(*metadata, "mode");
     part.date = text(*metadata, "date");
     part.process = text(*metadata, "process");
+    if (bought && bought->as<bool>())
+        part.bought = *bought->as<bool>();
+    else // one buys it unless the entry says otherwise (R-FAB-001 C3); one with an owner was made by a member (R-LIB-009)
+        part.bought = part.process.empty() && part.owner.empty();
     if (!part.process.empty() && part.process != "print" && part.process != "cut" && part.process != "bought")
         return Refusal{"The \"process\" of a part is print, cut or bought."};
     if (part.process == "bought")

@@ -1,6 +1,6 @@
 /**
  * @file
- * What came from files, as the window shows it: colours, references, and which of them are hidden (R-XCH-006 C2, R-XCH-008 C4 to C6).
+ * What came from files, and references, as the window shows them: colours, and which of them are hidden (R-XCH-006 C2, R-XCH-008 C4 to C6).
  */
 #pragma once
 
@@ -47,6 +47,8 @@ public:
     const ImportedBody *find(const QString &id) const;
     /** Hides a reference, or shows it again. */
     void setHidden(const QString &id, bool hidden);
+    /** Draws these bodies as references too: those a member gave the process `ref`, which can be changed as any other (SCR-WOOD-09 S1). */
+    void setChosenReferences(const QSet<QString> &ids);
 
     void draw(render::View &view, const ViewColours &colours) override;
 
@@ -61,5 +63,6 @@ private:
     Project &m_project;
     Viewport &m_viewport;
     QHash<QString, ImportedBody> m_bodies;
+    QSet<QString> m_chosen; ///< References by their process, from a file or not.
     QSet<QString> m_hidden; ///< Also of references that undo took away, and redo may bring back.
 };

@@ -1,6 +1,7 @@
 #include "core/project_commands.h"
 
 #include "core/params/commands.h"
+#include "core/print/process.h"
 #include "core/sketch/args.h"
 
 #include <algorithm>
@@ -176,6 +177,8 @@ Outcome set_type(const Model &before, const json::Value &args) {
     }
     if (model.type == before.type && model.tool_sets != before.tool_sets)
         result.name = "Tool sets";
+    if (model.based_on != before.based_on)
+        print::keep_processes(before, model); // R-FAB-001 C4
     return result;
 }
 

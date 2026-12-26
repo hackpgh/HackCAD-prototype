@@ -317,7 +317,7 @@ hc_status hc_take_export(hc_context *context, const char *request, hc_export **t
         } else if (const auto shown = context->worker.shown()) {
             if (given.member("parts"))
                 ids = bodies_of(*shown, parts);
-            sources = exchange::sources(*model, *shown, ids);
+            sources = exchange::sources(*model, *shown, ids, !given.member("parts") && ids.size() == 1); // that one is picked by hand
         }
         *taken = new hc_export{std::move(sources), *exchange::find_quality(text_of(given, "quality")), {}, {}, {}, std::move(model), {}, variant != nullptr,
                                std::move(parts), variant != nullptr || given.member("parts") != nullptr};

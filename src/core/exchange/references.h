@@ -19,7 +19,7 @@ inline constexpr const char *REFERENCES_STAY = "References can't be changed";
 /** The IDs of the bodies that are references. */
 std::vector<std::string> references(const Model &model);
 
-/** The IDs of the bodies that no file gets: references, and library parts inserted as footprints or bought (R-LIB-004 C2). */
+/** The IDs of the bodies that no file gets unless one is picked by hand: those with the process ref or bought (R-FAB-002 C1). */
 std::vector<std::string> left_out(const Model &model);
 
 /**

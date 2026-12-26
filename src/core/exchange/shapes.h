@@ -42,9 +42,10 @@ struct Source {
 
 /**
  * The bodies with these IDs as a rebuild left them, in the order of the project. One that failed is a problem: the last good shape on the
- * screen is not what the project says. What does not exist, or is part of another body now, is left out.
+ * screen is not what the project says. What does not exist, or is part of another body now, is left out; so are references and
+ * bought bodies, unless `by_hand` says that a member picked them for this export (R-FAB-002 C1).
  */
-std::vector<Source> sources(const Model &model, const eval::Results &built, const std::vector<std::string> &ids);
+std::vector<Source> sources(const Model &model, const eval::Results &built, const std::vector<std::string> &ids, bool by_hand = false);
 
 /** The triangles of a body; with a problem and without them when it has no shape, or its mesh does not close. */
 struct Ready {

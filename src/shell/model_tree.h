@@ -15,7 +15,9 @@
 #include <QStringList>
 #include <QTabWidget>
 
+class BodyProcesses;
 class NameField;
+class ProcessFilter;
 class SketchShelf;
 class QIcon;
 class QKeyEvent;
@@ -77,6 +79,8 @@ public:
     const QString &chosenPart() const { return m_chosenPart; }
     /** The page of the Sketches tab, SCR-SKETCH-06. */
     SketchShelf &shelf() const { return *m_shelf; }
+    /** The process of each body, which the chips show and change (SCR-WOOD-09). */
+    BodyProcesses &processes() const { return *m_processes; }
 
 signals:
     /** A sketch is to be opened: Enter on its row, or Edit sketch in its menu (R-APP-028 C9). */
@@ -109,12 +113,13 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    void addProcessMenu(QMenu &menu, const QString &id);
     void showParts();
     void showSketches();
     void markRows();
     void markReference(QTreeWidgetItem &row, const QIcon &lock);
     void markInserted(QTreeWidgetItem &row);
+    void markProcess(QTreeWidgetItem &row, const QIcon &lock);
+    void filterRows();
     void showChip(QTreeWidgetItem &row, const Inserted &inserted);
     void addModes(QMenu &menu, const QString &id, const Inserted &inserted);
     void addTravel(QMenu &menu, const QString &id);
@@ -129,6 +134,8 @@ private:
 
     Project &m_project;
     Selection &m_selection;
+    BodyProcesses *m_processes; ///< Before what lists the rows: it reads a change of the project first.
+    ProcessFilter *m_filter;
     QTreeWidget *m_tree = nullptr;
     QLabel *m_empty;
     QTreeWidget *m_sketches;

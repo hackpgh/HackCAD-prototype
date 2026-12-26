@@ -51,6 +51,7 @@ private:
     QStringList filesIn(const QMimeData &data) const;
     void bringInNext();
     void showInTree();
+    void showChosenReferences();
     bool move(const QString &step);
 
     Project &m_project;

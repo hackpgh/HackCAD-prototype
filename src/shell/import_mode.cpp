@@ -1,5 +1,6 @@
 #include "import_mode.h"
 
+#include "body_processes.h"
 #include "library_drag.h"
 #include "model_tree.h"
 #include "move_reference_dialog.h"
@@ -16,6 +17,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QMimeData>
+#include <QSet>
 #include <QTimer>
 #include <QUrl>
 
@@ -44,6 +46,7 @@ ImportMode::ImportMode(const ModeHost &host)
     connect(&m_project, &Project::opened, this, follow);
     connect(&m_project, &Project::changed, this, follow);
     connect(&m_bodies, &ImportedBodies::changed, this, &ImportMode::showInTree);
+    connect(&m_tree.processes(), &BodyProcesses::changed, this, &ImportMode::showChosenReferences);
     connect(&m_tree, &ModelTree::moveWanted, this, &ImportMode::move);
     connect(&m_tree, &ModelTree::hideWanted, &m_bodies, &ImportedBodies::setHidden);
     if (auto *steps = host.modes.find<StepEdit>())
@@ -51,6 +54,7 @@ ImportMode::ImportMode(const ModeHost &host)
     m_viewport.setAcceptDrops(true);
     m_viewport.installEventFilter(this);
     showInTree();
+    showChosenReferences();
     join(host.modes);
 }
 
@@ -139,6 +143,15 @@ void ImportMode::bringInNext() {
     m_dropped.removeFirst();
     if (!m_dropped.isEmpty())
         QTimer::singleShot(0, this, &ImportMode::bringInNext);
+}
+
+/** Has the view draw the bodies grey that a member made references by their process (SCR-WOOD-09 S1). */
+void ImportMode::showChosenReferences() {
+    QSet<QString> chosen;
+    for (const auto &body : m_tree.processes().all())
+        if (m_tree.processes().isChosenReference(body.id))
+            chosen << body.id;
+    m_bodies.setChosenReferences(chosen);
 }
 
 void ImportMode::showInTree() {

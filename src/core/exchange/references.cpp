@@ -2,6 +2,7 @@
 
 #include "core/eval/model_imports.h"
 #include "core/eval/plan.h"
+#include "core/print/process.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -69,10 +70,10 @@ std::vector<std::string> references(const Model &model) {
 
 std::vector<std::string> left_out(const Model &model) {
     std::vector<std::string> result;
-    if (has_reference(model) || has_feature(model, [](const Feature &feature) { return feature.type == "library_part"; }))
-        for (const auto &body : eval::plan_of(model).bodies)
-            if (eval::model_imports::is_left_out(body))
-                result.push_back(body.id);
+    const auto plan = eval::plan_of(model);
+    for (const auto &body : plan.bodies)
+        if (!print::counts(print::process_of(model, plan, body), print::Output::files))
+            result.push_back(body.id);
     return result;
 }
 

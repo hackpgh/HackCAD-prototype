@@ -5,6 +5,7 @@
 #include "drawing_page.h"
 #include "interface_scale.h"
 #include "model_tree.h"
+#include "process_export_dialog.h"
 #include "project.h"
 #include "render_image.h"
 #include "selection.h"
@@ -37,7 +38,8 @@
 namespace {
 
 const QString SPLIT = QStringLiteral("split");
-const QString EXPORT_ENTRY = QStringLiteral("export"), BATCH_ENTRY = QStringLiteral("batchExport"), PDF_ENTRY = QStringLiteral("exportPdf");
+const QString EXPORT_ENTRY = QStringLiteral("export"), BATCH_ENTRY = QStringLiteral("batchExport"), PDF_ENTRY = QStringLiteral("exportPdf"),
+              PROCESS_ENTRY = QStringLiteral("exportByProcess");
 constexpr double EDGE_WIDTH = 4;
 /** The view shows so much more than the open edges, for one to see which part of the body it is, and never less than so many mm. */
 constexpr double AROUND = 3, LEAST_AROUND = 10;
@@ -60,7 +62,7 @@ std::shared_ptr<const render::Image> signPicture(double ratio) {
 ExportMode::ExportMode(const ModeHost &host)
     : m_project(host.project), m_settings(host.settings), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
       m_modes(host.modes), m_workspaces(host.workspaces), m_showModel(host.showModel), m_action(new QAction(tr("&Export…"), this)),
-      m_batch(new QAction(tr("&Batch export…"), this)) {
+      m_batch(new QAction(tr("&Batch export…"), this)), m_byProcess(new QAction(tr("Export by &process…"), this)) {
     setParent(&host.owner);
     m_action->setObjectName(QStringLiteral("fileExport"));
     m_action->setShortcut(Qt::CTRL | Qt::Key_E); // Qt turns Ctrl into Cmd on macOS
@@ -76,7 +78,12 @@ ExportMode::ExportMode(const ModeHost &host)
     m_batch->setMenuRole(QAction::NoRole);
     m_batch->setEnabled(!m_project.isClosed());
     connect(m_batch, &QAction::triggered, this, &ExportMode::openBatch);
+    m_byProcess->setObjectName(QStringLiteral("fileExportByProcess"));
+    m_byProcess->setMenuRole(QAction::NoRole);
+    m_byProcess->setEnabled(!m_project.isClosed());
+    connect(m_byProcess, &QAction::triggered, this, &ExportMode::openByProcess);
     const auto follow = [this] {
+        m_byProcess->setEnabled(!m_project.isClosed());
         m_action->setEnabled(!m_project.isClosed());
         m_batch->setEnabled(!m_project.isClosed());
     };
@@ -116,6 +123,14 @@ QList<SearchEntry> ExportMode::searchEntries() const {
                         .place = tr("File"),
                         .picture = {},
                         .reason = {}},
+            SearchEntry{.id = PROCESS_ENTRY,
+                        .name = tr("Export by process"),
+                        .line = tr("Save a folder for each process, with the files that belong there"),
+                        .otherNames = {tr("Export all"), tr("Process"), tr("Laser"), tr("Cut")},
+                        .key = {},
+                        .place = tr("File"),
+                        .picture = {},
+                        .reason = {}},
             SearchEntry{.id = PDF_ENTRY,
                         .name = tr("Export PDF"),
                         .line = tr("Save the drawing sheets as a PDF, to print at their scale"),
@@ -133,16 +148,27 @@ bool ExportMode::useEntry(const QString &id) {
         open();
     else if (id == PDF_ENTRY)
         openPdf();
-    return id == BATCH_ENTRY || id == EXPORT_ENTRY || id == PDF_ENTRY;
+    else if (id == PROCESS_ENTRY)
+        openByProcess();
+    return id == PROCESS_ENTRY || id == BATCH_ENTRY || id == EXPORT_ENTRY || id == PDF_ENTRY;
 }
 
-QList<ModeMenuItem> ExportMode::menuItems() const { return {{QStringLiteral("fileMenu"), m_action}, {QStringLiteral("fileMenu"), m_batch}}; }
+QList<ModeMenuItem> ExportMode::menuItems() const { 
+    return {{QStringLiteral("fileMenu"), m_action}, {QStringLiteral("fileMenu"), m_byProcess}, {QStringLiteral("fileMenu"), m_batch}};
+}
 
 void ExportMode::openBatch() {
     if (m_project.isClosed())
         return;
     hideOpenEdges();
     BatchExportDialog(m_project, m_settings, m_work, m_viewport.window()).exec();
+}
+
+void ExportMode::openByProcess() {
+    if (m_project.isClosed())
+        return;
+    hideOpenEdges();
+    ProcessExportDialog(m_project, m_settings, m_selection, m_work, m_viewport.window()).exec();
 }
 
 void ExportMode::open(const QString &format, const QStringList &bodies) {
@@ -160,7 +186,13 @@ void ExportMode::open(const QString &format, const QStringList &bodies) {
     const auto view = m_project.query(QStringLiteral("export"));
     const auto &shown = m_viewport.scene().bodies();
     QList<ExportDialog::Choice> choices;
-    for (const auto &value : (view ? QJsonDocument::fromJson(*view).object() : QJsonObject())[QLatin1String("bodies")].toArray()) {
+    const auto offered = view ? QJsonDocument::fromJson(*view).object() : QJsonObject();
+    auto bodiesOffered = offered[QLatin1String("bodies")].toArray();
+    if (selected.size() == 1) // a reference or a bought body is meant only when it alone is picked (R-FAB-002 C1)
+        for (const auto &value : offered[QLatin1String("byHand")].toArray())
+            if (value.toObject()[QLatin1String("id")].toString() == selected.front())
+                bodiesOffered.append(value);
+    for (const auto &value : std::as_const(bodiesOffered)) {
         const auto id = value.toObject()[QLatin1String("id")].toString();
         const bool isShown = shown.contains(id.toStdString());
         if (isShown || selected.contains(id))

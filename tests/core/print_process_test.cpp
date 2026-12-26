@@ -100,8 +100,8 @@ TEST(print_process, refused) {
     run(session, commands::part("Clip"));
     run(session, commands::extrude("part-1", 20, 20, 20));
     EXPECT_EQ(refused(session, commands::make("set_process", R"({"bodies":["extrude-9"],"process":"print"})")), "There is no body extrude-9.");
-    EXPECT_EQ(refused(session, commands::make("set_process", R"({"bodies":["extrude-1"],"process":"ref"})")),
-              "Only a body brought in as a reference has the process ref.");
+    EXPECT_EQ(refused(session, commands::make("set_process", R"({"bodies":["extrude-1","extrude-9"],"process":"ref"})")), "There is no body extrude-9.");
+    EXPECT_EQ(process(processes(session), "extrude-1"), "print") << "all of them, or none";
 }
 
 // R-PRT-006 C6, C8 and R-PRT-007 C4 in the document: the candidates, a picked face, the chosen one, the supports.

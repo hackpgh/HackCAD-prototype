@@ -287,7 +287,7 @@ std::variant<std::string, Refusal> template_of(const core::Model &model, const P
     for (const auto &tag : publishing.tags)
         if (!trimmed(tag).empty())
             tags.push_back(json::Value{trimmed(tag)});
-    json::Object metadata{{"tags", json::Value{std::move(tags)}}};
+    json::Object metadata{{"tags", json::Value{std::move(tags)}}, {"bought", json::Value{false}}};
     if (!trimmed(publishing.source).empty())
         metadata.emplace("source", json::Value{trimmed(publishing.source)});
     const json::Value file{json::Object{{"format", {static_cast<double>(FORMAT)}},

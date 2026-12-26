@@ -2,6 +2,7 @@
 #include "app_window.h"
 #include "cards.h"
 #include "dialogs.h"
+#include "left_behind.h"
 #include "model.h"
 #include "short_label.h"
 #include "start_window.h"
@@ -100,7 +101,9 @@ void TypeChangeTest::changingChangesEverythingAtOnce() {
     QCOMPARE(app.project.type(), u"machining"_s);
     QCOMPARE(app.project.toolSets(), QStringList{u"motion"_s});
     QCOMPARE(app.chip()->text(), u"Machining ▾"_s);
-    QVERIFY(!tabs->isTabVisible(WorkspaceFrame::Print));
+    QVERIFY(tabs->isTabVisible(WorkspaceFrame::Print)); // the body is still printed (R-FAB-001 C4)
+    QVERIFY(runCommand(app.project, "set_process", R"({"bodies":["extrude-1"],"process":"cnc"})"));
+    QVERIFY(!tabs->isTabVisible(WorkspaceFrame::Print)); // R-TYPE-010 C2
     QCOMPARE(app.window.frame().workspace(), WorkspaceFrame::Model);
     QVERIFY(switcher->isVisible());
 

@@ -1306,5 +1306,26 @@
       }
     },
     "E8": {}
+  },
+  "SCR-WOOD-09": {
+    "E1": {
+      "except": {
+        "CNC": "no body of the mill stand is made so; process_chips_test checks every word",
+        "cast": "no body of the mill stand is made so; process_chips_test checks every word"
+      }
+    },
+    "E2": {
+      "state": "menu",
+      "except": {
+        "Process": "the entry in the context menu of a row, which process_chips_test opens"
+      }
+    },
+    "E3": {},
+    "E4": {
+      "state": "by process"
+    },
+    "E5": {
+      "state": "by process"
+    }
   }
 }
