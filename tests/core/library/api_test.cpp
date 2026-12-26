@@ -120,6 +120,7 @@ TEST(library_api, reads_the_space_state_and_changes_it) {
                                                                  {"file", {bin}}, {"date", {std::string("2026-12-12")}}, {"id", {std::string("shop-bin")}}}})
                                            .c_str());
     };
+    EXPECT_EQ(change("askForApproval"), HC_OK) << hc_last_error(); // off until the space turns it on (R-LIB-008 C6)
     EXPECT_EQ(change("send"), HC_OK) << hc_last_error();
     const auto reading = json::write({json::Object{{"space", {space.path("")}}, {"cache", {cache.path("copy.json")}}, {"who", {std::string("ana")}}}});
     const Library library(hc_read_library(reading.c_str()));

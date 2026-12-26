@@ -26,7 +26,7 @@ inline constexpr std::string_view TOO_LARGE = "The file is too large for a libra
 /** Whether a member may make files in a folder of a space, or in the space when that folder is not there yet: a probe is made. */
 bool may_write(const std::string &space_folder, std::string_view sub);
 
-/** Whether the space asks for approval (R-LIB-008 C6): yes unless its settings say no. */
+/** Whether the space asks for approval (R-LIB-008 C6): no unless its settings say yes. */
 bool asks_for_approval(const std::string &space_folder);
 
 /** Why a part may not be put in a library: a built-in ID, or one that makes no safe file name (R-LIB-007 C2). */

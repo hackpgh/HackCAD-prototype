@@ -6,8 +6,9 @@
  * The shared folder holds:
  * - `library/`: the approved parts, one `.json` file each, which everyone reads (R-LIB-001). Who may write to it is the admin
  *   (R-LIB-008 C2); the drive's permissions decide, HackCAD keeps no accounts.
- * - `library/approval.settings`: the space's settings for its library, `{"askForApproval": true}`; in the approved folder so that
- *   only an admin changes them, and not a `.json` file, so that no reader of parts takes it for one.
+ * - `library/approval.settings`: the space's settings for its library, `{"askForApproval": true}`, which is off without the
+ *   file; in the approved folder so that only an admin changes them, and not a `.json` file, so that no reader of parts takes it
+ *   for one.
  * - `library-requests/`: a part waiting for approval, `<id>.json`, with `<id>.request.json`: `owner`, `sent`, `state`
  *   (`waiting` or `returned`) and the `reason` of a return.
  * - `library-earlier/`: each replaced version, `<id>@<version>.json`, so that it can be brought back (R-LIB-008 C7).
@@ -64,7 +65,7 @@ inline constexpr std::size_t LONGEST_TEXT = 10000;
 struct SpaceRead {
     std::vector<core::ProfileFile> files; ///< Those of `library`, as read_library_files() gives them.
     bool admin = false;                   ///< Whether this member may write to `library` (R-LIB-008 C2).
-    bool ask_for_approval = true;         ///< The space's setting (C6).
+    bool ask_for_approval = false;        ///< The space's setting (C6).
     std::vector<Request> requests;        ///< Those this member may see: their own, or every one for the admin (C1).
     std::vector<Suggestion> suggestions;  ///< The open ones to the parts that this member owns (R-LIB-010 C3).
 };

@@ -88,8 +88,7 @@ struct Space {
     Temporary folder;
     explicit Space(bool ask = true) {
         fs::create_directories(folder.folder() / "library");
-        if (!ask)
-            put(folder.path("library/approval.settings"), R"({"askForApproval": false})");
+        put(folder.path("library/approval.settings"), ask ? R"({"askForApproval": true})" : R"({"askForApproval": false})");
     }
     std::string path() const { return folder.path(""); }
 };

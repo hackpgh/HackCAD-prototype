@@ -71,7 +71,7 @@ public:
     /** The space library as this reading found it. */
     struct Space {
         QString state = QStringLiteral("none"); ///< `none`, `reached`, `offline` or `waiting`.
-        bool admin = false, askForApproval = true;
+        bool admin = false, askForApproval = false;
         bool mayPublish = false; ///< The member may write a request or a part there (R-LIB-009 C7).
         QList<Request> requests;
         QList<Suggestion> suggestions; ///< The open ones to the member's parts.

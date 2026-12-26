@@ -3,6 +3,7 @@
 #include "camera_keys.h"
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "space_approval.h"
 #include "steady_scroll_area.h"
 #include "tester_reports_page.h"
 #include "translations.h"
@@ -21,6 +22,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSignalBlocker>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -133,8 +135,12 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
 
     connect(&m_types, &ProjectTypes::changed, this, &SettingsDialog::showFolder);
     connect(&m_settings, &Settings::profileFolderChanged, this, &SettingsDialog::showProfileFolder);
+    auto &approval = m_types.approval();
+    connect(&approval, &SpaceApproval::changed, this, &SettingsDialog::showApproval);
+    connect(&m_settings, &Settings::spaceFolderChanged, this, [&approval] { approval.reload(); }); // while the settings are open
     showFolder();
     showProfileFolder();
+    approval.reload(); // calls showApproval()
     makeRoomToHit(*this);
     fitToScreen(*this, sizeHint());
     fitWhenScaled(*this, [this] { return sizeHint(); }); // so that a scale that is too large can be undone
@@ -146,7 +152,9 @@ void SettingsDialog::showSetting(const QString &control) {
     for (int i = 0; found && i < m_pages->count(); ++i)
         if (m_pages->widget(i)->isAncestorOf(found)) {
             m_list->setCurrentRow(i);
-            found->setFocus(Qt::OtherFocusReason);
+            // The space folder may not have answered yet, or it is the folder that is missing.
+            m_askWanted = found == m_ask && !m_ask->isEnabled();
+            (m_askWanted ? m_space.field : found)->setFocus(Qt::OtherFocusReason);
         }
 }
 
@@ -170,6 +178,7 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
             entry("guidedMode", tr("Guided mode"), tr("Learning"), tr("hints, help, tutorial, beginner, step by step")),
             entry("resetHints", tr("Reset hints"), tr("Learning"), tr("hints, tips, show again, newcomer, beginner")),
             entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
+            entry("askForApproval", tr("Ask for approval"), tr("Files"), tr("space library, review, admin, publish, share, moderate, permission")),
             entry("profileFolder", tr("Member profile folder"), tr("Files"), tr("my settings, roaming, user folder")),
             entry("checkUpdates", tr("Check for updates"), tr("Network"), tr("update, new version, upgrade, internet, online, offline, privacy"))};
 }
@@ -480,10 +489,50 @@ QWidget *SettingsDialog::filesPage() {
     m_faulty->setWordWrap(true);
     m_faulty->setTextInteractionFlags(Qt::TextSelectableByMouse);
     form->addRow(m_faulty);
+    form->addRow(approvalChoice());
     m_profile = addFolder(*form, tr("&Member profile folder"), "profileFolder",
                           [](const Settings &settings) { return settings.profile().folder(); }, &Settings::setProfileFolder);
     connect(&m_settings, &Settings::spaceFolderChanged, this, &SettingsDialog::showFolder);
     return page;
+}
+
+/** Whether new things for the space library wait for its admin (R-LIB-008 C8). */
+QWidget *SettingsDialog::approvalChoice() {
+    auto *part = new QWidget;
+    nameScreenPart(*part, QLatin1StringView("DLG-SHELL-03.E8"), tr("Ask for approval"));
+    auto *layout = new QVBoxLayout(part);
+    setScaledMargins(*layout, 0, 0, 0, 8);
+    setScaledSpacing(*layout, 4);
+    m_ask = addSwitch(*layout, tr("Ask for approval"), "askForApproval",
+                      tr("New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this "
+                         "space folder."));
+    m_askRefusal = new QLabel;
+    m_askRefusal->setObjectName(QStringLiteral("approvalRefusal"));
+    m_askRefusal->setTextFormat(Qt::PlainText);
+    m_askRefusal->setWordWrap(true);
+    layout->addWidget(m_askRefusal);
+    connect(m_ask, &QCheckBox::toggled, &m_types.approval(), &SpaceApproval::set);
+    return part;
+}
+
+/** Shows the setting as the space folder has it, and why it cannot be changed. */
+void SettingsDialog::showApproval() {
+    const auto &approval = m_types.approval();
+    const auto state = approval.state();
+    {
+        const QSignalBlocker quiet(m_ask);
+        m_ask->setChecked(approval.asks());
+    }
+    m_ask->setEnabled(state == SpaceApproval::State::Admin);
+    m_ask->setToolTip(state == SpaceApproval::State::None       ? tr("Choose a space folder first")
+                      : state == SpaceApproval::State::Reading  ? tr("The space folder has not answered yet")
+                      : state == SpaceApproval::State::Offline  ? tr("The space folder can't be reached")
+                      : state == SpaceApproval::State::NotAdmin ? tr("Only an admin of the space library can change this")
+                                                                : QString());
+    m_askRefusal->setText(approval.refusal());
+    m_askRefusal->setVisible(!approval.refusal().isEmpty());
+    if (std::exchange(m_askWanted, m_askWanted && !m_ask->isEnabled()) && m_ask->isEnabled() && focusWidget() == m_space.field)
+        m_ask->setFocus(Qt::OtherFocusReason);
 }
 
 /** Shows the folder of the space and how reading it went. */

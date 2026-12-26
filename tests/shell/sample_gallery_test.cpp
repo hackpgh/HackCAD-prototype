@@ -52,6 +52,12 @@ bool approve(const QString &space, const QString &id) {
     return hc_change_samples(json({{u"do"_s, u"approve"_s}, {u"space"_s, space}, {u"id"_s, id}}).constData()) == HC_OK;
 }
 
+// Turns approval on in a space, which is off until somebody does (R-LIB-008 C6).
+bool askForApproval(const QString &space) {
+    QDir().mkpath(space);
+    return hc_change_space_library(json({{u"do"_s, u"askForApproval"_s}, {u"space"_s, space}, {u"ask"_s, true}}).constData()) == HC_OK;
+}
+
 // The app with a space folder, for a member who is not "grace".
 struct App {
     explicit App(const QString &space) {
@@ -82,9 +88,10 @@ struct App {
     }
 };
 
-// A space folder with four samples of four types and a fifth that waits for approval.
+// A space folder that asks for approval, with four samples of four types and a fifth that waits.
 struct Space {
     Space() {
+        asks = askForApproval(path);
         const QList<std::pair<QString, QString>> made{{u"Pencil holder"_s, u"print3d"_s},
                                                         {u"Step stool"_s, u"woodworking"_s},
                                                         {u"Blinky badge"_s, u"electronics"_s},
@@ -102,6 +109,7 @@ struct Space {
     QString samples() const { return QDir(path).filePath(u"samples"_s); }
     QTemporaryDir folder;
     QString path = QDir(folder.path()).filePath(u"space"_s);
+    bool asks = false;
     QStringList published;
     QList<bool> approved;
 };
@@ -123,6 +131,7 @@ private slots:
 // TC-2: four cards with picture, title and owner; the 3D print filter; the sample that waits is not shown to other members.
 void SampleGalleryTest::spaceSamplesAndTheFilter() {
     Space space;
+    QVERIFY(space.asks);
     QCOMPARE(space.published, (QStringList{u"waiting"_s, u"waiting"_s, u"waiting"_s, u"waiting"_s, u"waiting"_s}));
     QCOMPARE(space.approved, (QList<bool>{true, true, true, true}));
     App app(space.path);
@@ -151,6 +160,7 @@ void SampleGalleryTest::spaceSamplesAndTheFilter() {
 void SampleGalleryTest::aNewVersionWaits() {
     QTemporaryDir folder;
     const auto space = QDir(folder.path()).filePath(u"space"_s);
+    QVERIFY(askForApproval(space));
     QCOMPARE(publish(space, LibrarySpace::who(), u"Tool rack"_s, u"print3d"_s), u"waiting"_s);
     QVERIFY(approve(space, u"tool-rack"_s));
     QCOMPARE(publish(space, LibrarySpace::who(), u"Tool rack"_s, u"woodworking"_s), u"waiting"_s);
@@ -208,7 +218,8 @@ void SampleGalleryTest::startFromASample() {
     QVERIFY(app.project.path().isEmpty());
 }
 
-// DLG-LIB-02: Project ▸ Publish as sample project puts the project in the gallery chosen, with what is ticked.
+// DLG-LIB-02: Project ▸ Publish as sample project puts the project in the gallery chosen, with what is ticked. The space does not
+// ask for approval, so the sample is there at once (R-LIB-008 C6).
 void SampleGalleryTest::publishASample() {
     QTemporaryDir folder;
     const auto space = QDir(folder.path()).filePath(u"space"_s), saved = QDir(folder.path()).filePath(u"tray.hackcad"_s);
@@ -234,14 +245,13 @@ void SampleGalleryTest::publishASample() {
     QVERIFY(!dialog->findChild<QPushButton *>(u"publishSample"_s)->isEnabled());
     QCOMPARE(dialog->findChild<QPushButton *>(u"publishSample"_s)->text(), u"Publishing…"_s);
     QTRY_VERIFY(!dialog->isVisible());
-    QVERIFY(QFileInfo::exists(QDir(space).filePath(u"sample-requests/parts-tray/sample.hackcad"_s)));
-    QVERIFY(QFileInfo::exists(QDir(space).filePath(u"sample-requests/parts-tray/picture.png"_s)));
+    QVERIFY(QFileInfo::exists(QDir(space).filePath(u"samples/parts-tray/sample.hackcad"_s)));
+    QVERIFY(QFileInfo::exists(QDir(space).filePath(u"samples/parts-tray/picture.png"_s)));
     app.project.close();
     QTRY_VERIFY(app.screen.isVisible());
     app.wait();
-    // The admin sees it, waiting.
     QVERIFY(app.find(u"sample-parts-tray"_s));
-    QCOMPARE(app.find(u"sample-parts-tray"_s)->property("state").toString(), u"waiting"_s);
+    QCOMPARE(app.find(u"sample-parts-tray"_s)->property("state").toString(), u"shown"_s);
 }
 
 // DLG-LIB-02 S1: a project with unsaved changes is saved first.
@@ -270,7 +280,7 @@ void SampleGalleryTest::publishAsksToSaveFirst() {
 void SampleGalleryTest::aSpaceThatRefuses() {
     QTemporaryDir folder;
     const auto space = QDir(folder.path()).filePath(u"space"_s), saved = QDir(folder.path()).filePath(u"tray.hackcad"_s);
-    QCOMPARE(publish(space, u"ada"_s, u"Tray"_s, u"print3d"_s), u"waiting"_s);
+    QCOMPARE(publish(space, u"ada"_s, u"Tray"_s, u"print3d"_s), u"shown"_s);
     App app(space);
     QVERIFY(app.project.create(u"print3d"_s));
     QVERIFY(runCommand(app.project, "create_part", R"({"name":"Tray"})"));

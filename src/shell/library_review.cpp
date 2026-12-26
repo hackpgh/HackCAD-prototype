@@ -6,7 +6,6 @@
 #include "scroll_dialog.h"
 #include "translations.h"
 
-#include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -35,8 +34,8 @@ const QColor STEEL(182, 190, 198);
 LibraryReview::LibraryReview(QWidget *parent)
     : QDialog(parent), m_list(new QListWidget), m_empty(new QLabel(tr("Nothing to review"))), m_name(new QLabel), m_picture(new QLabel),
       m_fault(new QLabel), m_refusal(new QLabel), m_sizes(new QComboBox), m_settings(new QFormLayout), m_changes(new QTreeWidget), m_reason(new QLineEdit),
-      m_return(new QPushButton(tr("Return with reason"))), m_approve(new QPushButton(tr("Approve"))), m_ask(new QCheckBox(tr("Ask for approval"))),
-      m_part(new QWidget), m_requests(new QWidget), m_content(new QWidget), m_suggestions(new LibrarySuggestions),
+      m_return(new QPushButton(tr("Return with reason"))), m_approve(new QPushButton(tr("Approve"))), m_part(new QWidget),
+      m_requests(new QWidget), m_content(new QWidget), m_suggestions(new LibrarySuggestions),
       m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, STEEL); },
                 [this](const Wanted &wanted) { return wanted.parts == m_requestParts && wanted.size == m_sizes->currentText(); },
                 [this](const Wanted &, QImage picture) {
@@ -106,9 +105,6 @@ LibraryReview::LibraryReview(QWidget *parent)
     nameScreenPart(*actions, QLatin1StringView("DLG-LIB-04.E4"), tr("Approve or return"));
     auto *row = new QHBoxLayout(actions);
     setScaledMargins(*row, 0);
-    m_ask->setToolTip(tr("When this is off, a part sent to the space library goes onto its shelf at once"));
-    connect(m_ask, &QCheckBox::clicked, this, [this](bool ask) { emit changeWanted({{u"do"_s, u"askForApproval"_s}, {u"ask"_s, ask}}); });
-    row->addWidget(m_ask);
     row->addStretch(1);
     row->addWidget(new QLabel(tr("Reason:")));
     m_reason->setAccessibleName(tr("Reason"));
@@ -176,11 +172,6 @@ void LibraryReview::showRequests(std::shared_ptr<const LibraryParts> parts) {
     }
     if (!m_list->currentItem() && m_list->count() > 0)
         m_list->setCurrentRow(0);
-    {
-        const QSignalBlocker still(m_ask);
-        m_ask->setChecked(m_parts->space().askForApproval);
-    }
-    m_ask->setEnabled(m_parts->space().admin);
     m_requests->setVisible(m_parts->space().admin);
     m_suggestions->showSuggestions(m_parts);
     m_suggestions->setVisible(m_suggestions->count() > 0 || !m_parts->space().admin);

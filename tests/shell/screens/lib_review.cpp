@@ -46,6 +46,9 @@ void openState(Opened &opened, const QString &state) {
     opened.folder = std::make_unique<QTemporaryDir>();
     const QDir space(QDir(opened.folder->path()).filePath(u"space"_s));
     QDir().mkpath(space.filePath(u"library"_s));
+    const auto asking = QJsonDocument(QJsonObject{{u"do"_s, u"askForApproval"_s}, {u"space"_s, space.path()}, {u"ask"_s, true}});
+    if (hc_change_space_library(asking.toJson(QJsonDocument::Compact).constData()) != HC_OK) // off until the space turns it on
+        return;
     if (state != BROKEN) {
         QFile shelf(space.filePath(u"library/gridfinity-bin.json"_s));
         if (!shelf.open(QIODevice::WriteOnly))

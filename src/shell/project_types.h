@@ -15,6 +15,7 @@
 #include <memory>
 
 class QJsonObject;
+class SpaceApproval;
 
 /**
  * The built-in project types, changed and extended by the files of the space folder. That folder is read beside the
@@ -75,6 +76,8 @@ public:
     const QString &unreachable() const { return m_unreachable; }
     /** The files of the space folder that were ignored. */
     const QList<Faulty> &faulty() const { return m_faulty; }
+    /** Whether the library in the space folder asks for approval. It is here because it outlives the dialog that switches it. */
+    SpaceApproval &approval() const { return *m_approval; }
 
 public slots:
     /** Reads the space folder again. changed() follows. */
@@ -95,6 +98,7 @@ private:
     void readTypes(const QJsonObject &json);
 
     const Settings &m_settings;
+    SpaceApproval *m_approval;
     Profiles m_profiles;
     QString m_unreachable;
     QList<Faulty> m_faulty;

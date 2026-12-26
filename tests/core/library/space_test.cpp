@@ -7,10 +7,13 @@
 #include "../temporary.h"
 
 #include "core/library/insert_commands.h"
+#include "core/library/publish.h"
+#include "core/library/samples.h"
 #include "core/library/space.h"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
@@ -192,6 +195,7 @@ TEST(space_library, from_request_to_shelf) {
     if (!permissions_hold(space))
         GTEST_SKIP() << "folder permissions do not keep this process out";
     const auto library = space.folder.folder() / "library";
+    ASSERT_EQ(refusal_of(library::set_ask_for_approval(space.path(), true)), "");
     fs::permissions(library, fs::perms::owner_read | fs::perms::owner_exec); // read-only for the members
 
     const auto sent = library::send_part(space.path(), "ana", part_file("bin", "1"), "2026-12-12");
@@ -235,6 +239,7 @@ TEST(space_library, from_request_to_shelf) {
 // R-LIB-008 TC-2: a part that does not build in one size stays a request naming it; a replaced version is kept and brought back.
 TEST(space_library, a_broken_part_stays_and_an_earlier_version_comes_back) {
     Space space;
+    ASSERT_EQ(refusal_of(library::set_ask_for_approval(space.path(), true)), "");
     ASSERT_TRUE(std::holds_alternative<std::string>(library::send_part(space.path(), "ana", part_file("bin", "1", true), "2026-12-12")));
     const auto refused = refusal_of(library::approve(space.path(), "bin"));
     EXPECT_NE(refused.find("large"), std::string::npos) << refused;
@@ -260,23 +265,55 @@ TEST(space_library, a_broken_part_stays_and_an_earlier_version_comes_back) {
     EXPECT_EQ(library::earlier_versions(space.path(), "knob"), (std::vector<std::string>{"2"})) << "the replaced one is kept too";
 }
 
-// R-LIB-008 TC-3: a space without approval puts a part on its shelf at once.
-TEST(space_library, without_approval_a_part_goes_to_the_shelf) {
-    Space space;
-    EXPECT_TRUE(load(space, "admin").space.ask_for_approval) << "on by default";
-    EXPECT_EQ(refusal_of(library::set_ask_for_approval(space.path(), false)), "");
-    EXPECT_FALSE(load(space, "ben").space.ask_for_approval);
-    EXPECT_FALSE(sees(load(space, "ben"), "bin"));
-    const auto sent = library::send_part(space.path(), "ana", part_file("bin", "1"), "2026-12-12");
-    ASSERT_TRUE(std::holds_alternative<std::string>(sent));
-    EXPECT_EQ(std::get<std::string>(sent), "shelf");
-    EXPECT_TRUE(sees(load(space, "ben"), "bin"));
-    EXPECT_TRUE(load(space, "ben").space.requests.empty());
+// R-LIB-008 TC-3 (C6, C9): approval is off until the space turns it on, for parts, templates and samples alike; a stored choice
+// stays; a part that waits when approval is switched off stays a request that the admin can approve.
+TEST(space_library, approval_is_off_until_the_space_turns_it_on) {
+    Space without, asking, switched;
+    ASSERT_EQ(refusal_of(library::set_ask_for_approval(asking.path(), true)), "");
+    ASSERT_EQ(refusal_of(library::set_ask_for_approval(switched.path(), true)), "");
+    ASSERT_EQ(std::get<std::string>(library::send_part(switched.path(), "ana", part_file("early", "1"), "2026-12-12")), "request");
+    ASSERT_EQ(refusal_of(library::set_ask_for_approval(switched.path(), false)), "");
+    EXPECT_FALSE(load(without, "ben").space.ask_for_approval) << "off in a folder that holds no such setting";
+    EXPECT_TRUE(load(asking, "ben").space.ask_for_approval);
+    EXPECT_FALSE(load(switched, "ben").space.ask_for_approval);
+
+    commands::Work work;
+    work.good(commands::part("Lamp"));
+    work.good(commands::extrude("part-1", 10, 10, 10));
+    for (const auto *space : {&without, &asking, &switched}) {
+        const bool waits = space == &asking;
+        SCOPED_TRACE(space == &without ? "no setting" : waits ? "on" : "switched off");
+        const auto sent = library::send_part(space->path(), "ana", part_file("bin", "1"), "2026-12-13");
+        ASSERT_TRUE(std::holds_alternative<std::string>(sent)) << std::get<core::Refusal>(sent).reason;
+        EXPECT_EQ(std::get<std::string>(sent), waits ? "request" : "shelf");
+        const auto published = library::publish({.folder = space->path(), .space = true, .who = "ana", .date = "2026-12-13"}, part_file("tray", "1"));
+        ASSERT_TRUE(std::holds_alternative<library::Published>(published)) << std::get<core::Refusal>(published).reason;
+        EXPECT_EQ(std::get<library::Published>(published).where, waits ? "request" : "shelf");
+        const auto sample = library::publish_sample(work.model(), {.folder = space->path(), .space = true, .who = "ana", .date = "2026-12-13",
+                                                                   .title = "Desk lamp", .description = "A lamp.", .type = {}, .picture = {},
+                                                                   .plates = true, .pin_map = true});
+        ASSERT_TRUE(std::holds_alternative<std::string>(sample)) << std::get<core::Refusal>(sample).reason;
+        EXPECT_EQ(std::get<std::string>(sample), waits ? "waiting" : "shown");
+
+        const auto second = load(*space, "ben"); // the next reading of another member
+        EXPECT_EQ(sees(second, "bin"), !waits);
+        EXPECT_EQ(sees(second, "tray"), !waits);
+        const auto samples = library::read_samples(space->path(), "", "ben", 5s).samples;
+        EXPECT_EQ(std::any_of(samples.begin(), samples.end(), [](const auto &one) { return one.origin == "space" && one.state == "shown"; }), !waits);
+    }
+
+    EXPECT_EQ(load(without, "ben").space.requests.size(), 0u);
+    const auto later = load(switched, "admin");
+    ASSERT_NE(request(later, "early"), nullptr) << "what waited still waits";
+    EXPECT_FALSE(sees(later, "early"));
+    EXPECT_EQ(refusal_of(library::approve(switched.path(), "early")), "");
+    EXPECT_TRUE(sees(load(switched, "ben"), "early"));
 }
 
 // What may be sent: IDs that make safe file names, not a built-in one, not over another member's waiting request.
 TEST(space_library, refuses_what_may_not_be_sent) {
     Space space;
+    ASSERT_EQ(refusal_of(library::set_ask_for_approval(space.path(), true)), "");
     EXPECT_TRUE(std::holds_alternative<core::Refusal>(library::send_part(space.path(), "ana", builtin("disc-magnet").text, "2026-12-12")));
     EXPECT_TRUE(std::holds_alternative<core::Refusal>(library::send_part(space.path(), "ana", part_file("../escape", "1"), "2026-12-12")));
     EXPECT_TRUE(std::holds_alternative<core::Refusal>(library::send_part(space.path(), "ana", "{}", "2026-12-12")));

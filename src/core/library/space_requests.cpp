@@ -148,7 +148,7 @@ bool asks_for_approval(const std::string &space_folder) {
     const auto read = text ? json::parse(*text) : std::nullopt;
     const auto *ask = read ? read->member("askForApproval") : nullptr;
     const auto *value = ask ? ask->as<bool>() : nullptr;
-    return value ? *value : true;
+    return value && *value;
 }
 
 std::optional<Refusal> not_sendable(const Part &part) {

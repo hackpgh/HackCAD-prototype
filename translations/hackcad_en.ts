@@ -3267,10 +3267,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ask for approval</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Review a request or a suggestion</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3308,10 +3304,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Approve or return</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>When this is off, a part sent to the space library goes onto its shelf at once</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3398,7 +3390,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No space folder is chosen: Settings &gt; Space</source>
+        <source>No space folder is chosen: Settings &gt; Files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7836,6 +7828,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Ask for approval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>space library, review, admin, publish, share, moderate, permission</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Member profile folder</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8001,6 +8001,26 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>&amp;Member profile folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a space folder first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space folder has not answered yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space folder can&apos;t be reached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only an admin of the space library can change this</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

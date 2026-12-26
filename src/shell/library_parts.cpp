@@ -145,7 +145,7 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
         return;
     m_space.state = space[QLatin1String("state")].toString();
     m_space.admin = space[QLatin1String("admin")].toBool();
-    m_space.askForApproval = space[QLatin1String("askForApproval")].toBool(true);
+    m_space.askForApproval = space[QLatin1String("askForApproval")].toBool();
     m_space.mayPublish = space[QLatin1String("mayPublish")].toBool();
     for (const auto &value : space[QLatin1String("suggestions")].toArray()) {
         const auto one = value.toObject();

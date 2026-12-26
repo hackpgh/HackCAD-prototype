@@ -202,6 +202,17 @@
         "Navigation": "the page it is on",
         "Mouse and trackpad": "the table above it; bringStepIntoViewSetting in settings_test checks the place"
       }
+    },
+    "E8": {
+      "state": "page Files",
+      "except": {
+        "Files": "the page it is on",
+        "Space folder": "the field above it, a part of its own (E4)",
+        "Only an admin of the space library can change this": "for a member who may not change it; library_space_test checks it",
+        "Choose a space folder first": "without a space folder; library_space_test checks it",
+        "The space folder has not answered yet": "while the folder is asked; library_space_test checks it",
+        "The space folder can't be reached": "when the folder does not answer; library_space_test checks it"
+      }
     }
   },
   "SCR-MODEL-01": {

@@ -308,7 +308,8 @@ void CommandSearchTest::shelvesAndSettings() {
             const auto *control = dialog.findChild<QWidget *>(setting.id);
             QVERIFY(control);
             QVERIFY(control->isVisible());
-            QCOMPARE(dialog.focusWidget(), control);
+            // "Ask for approval" cannot be switched without a space folder: the focus is where that is chosen.
+            QCOMPARE(dialog.focusWidget(), control->isEnabled() ? control : dialog.findChild<QWidget *>(u"spaceFolder"_s));
         });
         QVERIFY2(found, qPrintable(setting.name));
         QVERIFY(!app.popup()->isVisible());

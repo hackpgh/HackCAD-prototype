@@ -8,8 +8,6 @@
 #include "start_screen.h"
 #include "start_window.h"
 
-#include <hackcad/hc_api.h>
-
 #include <QAbstractButton>
 #include <QDir>
 #include <QJsonDocument>
@@ -26,7 +24,7 @@ using Qt::StringLiterals::operator""_s;
 
 const QString OFFLINE = u"offline"_s;
 
-// Publishes a project with one part to the space as its owner, and approves it.
+// Publishes a project with one part to the space as its owner; it is there at once, as the space does not ask for approval.
 bool publish(const QString &space, const QString &owner, const QString &title, const QString &type) {
     Project project;
     const QTemporaryDir folder;
@@ -37,10 +35,7 @@ bool publish(const QString &space, const QString &owner, const QString &title, c
                                  {u"who"_s, owner},             {u"date"_s, u"2026-12-23"_s},
                                  {u"title"_s, title},           {u"description"_s, u"A sample of the space."_s},
                                  {u"type"_s, type}};
-    if (!Project::publishSample(file, QJsonDocument(publishing).toJson(QJsonDocument::Compact)))
-        return false;
-    const QJsonObject approving{{u"do"_s, u"approve"_s}, {u"space"_s, space}, {u"id"_s, title.toLower().replace(u' ', u'-')}};
-    return hc_change_samples(QJsonDocument(approving).toJson(QJsonDocument::Compact).constData()) == HC_OK;
+    return Project::publishSample(file, QJsonDocument(publishing).toJson(QJsonDocument::Compact)) == u"shown"_s;
 }
 
 void openState(Opened &opened, const QString &state) {

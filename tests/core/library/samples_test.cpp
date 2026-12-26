@@ -8,6 +8,7 @@
 
 #include "core/files.h"
 #include "core/library/samples.h"
+#include "core/library/space.h"
 
 #include <gtest/gtest.h>
 
@@ -97,6 +98,7 @@ TEST(samples, a_published_sample_is_a_full_copy_without_what_was_left_out) {
 TEST(samples, the_space_asks_for_approval) {
     Temporary space;
     const auto folder = disk::utf8(space.folder());
+    ASSERT_FALSE(library::set_ask_for_approval(folder, true));
     auto work = project();
     ASSERT_EQ(std::get<std::string>(library::publish_sample(work.model(), to(folder, true, "Robin", "Desk lamp"))), "waiting");
     EXPECT_EQ(titles(library::read_samples(folder, "", "Robin", 5s), "space"), std::vector<std::string>{"Desk lamp (waiting)"});

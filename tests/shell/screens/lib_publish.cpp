@@ -7,7 +7,11 @@
 #include "library_rail.h"
 #include "publish_dialog.h"
 
+#include <hackcad/hc_api.h>
+
 #include <QDir>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QTest>
@@ -39,6 +43,9 @@ void openState(Opened &opened, const QString &state) {
     const QDir folder(opened.folder->path());
     QDir().mkpath(folder.filePath(u"profile/library"_s));
     QDir().mkpath(folder.filePath(u"space/library"_s));
+    const auto asking = QJsonDocument(QJsonObject{{u"do"_s, u"askForApproval"_s}, {u"space"_s, folder.filePath(u"space"_s)}, {u"ask"_s, true}});
+    if (hc_change_space_library(asking.toJson(QJsonDocument::Compact).constData()) != HC_OK) // off until the space turns it on
+        return;
     opened.settings->setProfileFolder(folder.filePath(u"profile"_s));
     opened.settings->setSpaceFolder(folder.filePath(u"space"_s));
     auto &project = *opened.project;

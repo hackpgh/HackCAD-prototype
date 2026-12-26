@@ -1,4 +1,5 @@
 #include "project_types.h"
+#include "space_approval.h"
 #include "translations.h"
 
 #include <QDebug>
@@ -13,7 +14,7 @@
 #include <utility>
 
 ProjectTypes::ProjectTypes(const Settings &settings, QObject *parent)
-    : QObject(parent), m_settings(settings), m_profiles(hc_load_profiles(nullptr)) {
+    : QObject(parent), m_settings(settings), m_approval(new SpaceApproval(settings, this)), m_profiles(hc_load_profiles(nullptr)) {
     readTypes(QJsonDocument::fromJson(hc_profiles_text(m_profiles.get())).object());
     connect(&settings, &Settings::spaceFolderChanged, this, &ProjectTypes::reload);
     if (!settings.spaceFolder().isEmpty())

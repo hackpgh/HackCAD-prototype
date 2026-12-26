@@ -53,7 +53,9 @@ private:
     FolderRow addFolder(class QFormLayout &form, const QString &title, const char *name, QString (*folder)(const Settings &),
                         void (Settings::*choose)(const QString &));
     void showFolder();
+    QWidget *approvalChoice();
     void showProfileFolder();
+    void showApproval();
 
     Settings &m_settings;
     ProjectTypes &m_types;
@@ -63,4 +65,7 @@ private:
     QLabel *m_languageShare = nullptr;
     FolderRow m_space{}, m_profile{};
     QLabel *m_faulty = nullptr;
+    QCheckBox *m_ask = nullptr;
+    QLabel *m_askRefusal = nullptr;
+    bool m_askWanted = false; ///< showSetting() asked for "Ask for approval", which cannot have the focus yet.
 };

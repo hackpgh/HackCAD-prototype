@@ -33,7 +33,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-// A rail of a space folder of the test, and a project with a bin: units_x cells wide and units_h units of unit_h high.
+// A rail of a space folder of the test that asks for approval, and a project with a bin: units_x cells wide and units_h units of unit_h high.
 struct Bin {
     QTemporaryDir folder;
     QString space = QDir(folder.path()).filePath(u"space"_s);
@@ -47,6 +47,7 @@ struct Bin {
         QDir().mkpath(profile.filePath(u"library"_s));
         QDir().mkpath(QDir(space).filePath(u"library"_s));
         write(QDir(space).filePath(u"library/other-bin.json"_s), sharedPart(u"other-bin"_s, u"Other bin"_s, u"Ana"_s));
+        write(QDir(space).filePath(u"library/approval.settings"_s), R"({"askForApproval": true})");
         if (readOnly) {
             QFile::setPermissions(QDir(space).filePath(u"library"_s), QFile::ReadOwner | QFile::ExeOwner);
             QFile::setPermissions(space, QFile::ReadOwner | QFile::ExeOwner);
@@ -295,7 +296,7 @@ void PublishDialogTest::aSuggestionReachesTheOwner() {
     close->click();
     QVERIFY(QTest::qWaitFor([&bin] { return !bin.rail->isReading(); }, 20000));
     QCOMPARE(list->count(), 0);
-    QVERIFY(!badge->toolTip().contains(u"suggestion"_s));
+    QVERIFY(badge->isHidden()); // I1: nothing waits any more
     review->close();
     QCOMPARE(changed.count(), 0);
 }

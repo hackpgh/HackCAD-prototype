@@ -44,7 +44,7 @@ LibrarySpace::LibrarySpace(QWidget *parent)
         connect(button, &QToolButton::toggled, this, &LibrarySpace::originsChanged);
     row->addWidget(m_mine);
     row->addWidget(m_space);
-    // I1: the admin's way to the parts waiting for approval, as a badge on the Space chip.
+    // I1: the way to the parts waiting for the admin and to the suggestions for their owner, while there are any.
     nameScreenPart(*m_review, QLatin1StringView("DLG-LIB-04.I1"), tr("Review the parts sent to the space library"));
     m_review->hide();
     connect(m_review, &QToolButton::clicked, this, &LibrarySpace::reviewWanted);
@@ -77,7 +77,7 @@ LibrarySpace::LibrarySpace(QWidget *parent)
 
 void LibrarySpace::showSpace(const LibraryParts::Space &space, const QString &who) {
     m_space->setEnabled(space.state != QLatin1String("none"));
-    m_space->setToolTip(space.state == QLatin1String("none") ? tr("No space folder is chosen: Settings > Space")
+    m_space->setToolTip(space.state == QLatin1String("none") ? tr("No space folder is chosen: Settings > Files")
                                                              : tr("Show the parts of the space library, which everyone in the space shares"));
     m_offline->setVisible(space.state == QLatin1String("offline"));
 
@@ -92,10 +92,10 @@ void LibrarySpace::showSpace(const LibraryParts::Space &space, const QString &wh
     }
     // The admin's parts waiting, and for the owner of parts the open suggestions to them (R-LIB-010 C3).
     const int forAdmin = space.admin ? waiting : 0, suggested = int(space.suggestions.size());
-    m_review->setVisible(space.state == QLatin1String("reached") && (space.admin || suggested > 0));
+    m_review->setVisible(space.state == QLatin1String("reached") && forAdmin + suggested > 0);
     m_review->setText(QString::number(forAdmin + suggested));
     QStringList says;
-    if (space.admin)
+    if (forAdmin > 0)
         says << (waiting == 1 ? tr("1 part waits for your approval") : tr("%n parts wait for your approval", nullptr, waiting));
     if (suggested > 0)
         says << (suggested == 1 ? tr("1 suggestion to your parts") : tr("%n suggestions to your parts", nullptr, suggested));

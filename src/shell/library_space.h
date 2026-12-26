@@ -13,8 +13,8 @@ class QLabel;
 class QToolButton;
 
 /**
- * Three chips, My library, Space and Built-in, all on at first (E8); a badge after Space for the admin with the number of parts
- * waiting (I1); a grey line with Retry while the space folder cannot be reached (S4); and the parts the member sent that wait or
+ * Three chips, My library, Space and Built-in, all on at first (E8); a badge after Space with the number of parts that wait
+ * for the admin and of suggestions for their owner, while there are any (I1); a grey line with Retry while the space folder cannot be reached (S4); and the parts the member sent that wait or
  * came back, with the reason (S5).
  */
 class LibrarySpace : public QWidget {

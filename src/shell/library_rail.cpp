@@ -10,6 +10,7 @@
 #include "project_types.h"
 #include "screen_part.h"
 #include "settings.h"
+#include "space_approval.h"
 #include "translations.h"
 
 #include <hackcad/hc_api.h>
@@ -153,6 +154,7 @@ LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Sett
     layout->addWidget(m_problems);
 
     connect(&settings, &Settings::spaceFolderChanged, this, &LibraryRail::readLibrary);
+    connect(&types.approval(), &SpaceApproval::switched, this, &LibraryRail::readLibrary);
     readLibrary();
     showResults();
 }
