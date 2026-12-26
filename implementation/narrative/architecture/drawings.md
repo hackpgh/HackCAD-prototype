@@ -159,7 +159,7 @@ neither overlap nor cover a visible edge. Sizes of machined faces go first: the 
 machined before #87.
 
 What finds no place is listed with the reason. Always listed are where holes stand, which the hole table says, and for now the
-callouts of slotted holes, which no issue covers yet. A depth that none of the views shows is listed too; with a section through it, the next import places it
+callouts of slotted holes (queued, #344). A depth that none of the views shows is listed too; with a section through it, the next import places it
 there.
 
 ## The window
@@ -233,9 +233,11 @@ snowman, is drawn but cannot be searched. A printed page has not been measured w
 
 ## Not built yet
 
+One built clause has no test yet: the refusal of a hole table on a section, a detail or an isometric view (R-DRW-008 C8, #360).
+
 The other tools of E4 (Add view and Note have no issue yet; Fit, Tolerance and
 Finish symbol #85 and #87, Cut list #81), E8 of SCR-DRAW-01, the label and tolerance of a view, its
-state S6, the callout of a slotted hole, thumbnails in the sheet list and in New sheet, casting views (they are
+state S6, the callout of a slotted hole (R-DRW-009 C6, #344), thumbnails in the sheet list and in New sheet, casting views (they are
 drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 
 ## Tests

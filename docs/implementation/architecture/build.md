@@ -84,6 +84,8 @@ compile in shell code.
 ## Tests
 
 `ctest --test-dir build` runs everything; `-L <label>` picks a group. One test runs after another.
+
+**The tests need an optimised build**, which the presets make (`RelWithDebInfo`). The plain `cmake -S . -B build` sets no build type, so it builds without optimisation and two speed tests, `manyShapesStayQuick` of `viewport_freedom_test` and of `viewport_rules_test`, fail. Add `-DCMAKE_BUILD_TYPE=RelWithDebInfo` to the plain command, or use a preset.
 `python3 tools/run_tests.py` runs the same tests side by side ([below](#tests-side-by-side)).
 
 | Label | Tests | Registered with |
@@ -168,7 +170,7 @@ program started without it looks at everything. A part prints one skipped row, "
 
 ## Known limits
 
-- All three presets build on GitHub's computers, with Qt from vcpkg; see [Automatic builds](ci.md). On Windows an installed
+- All three presets have built on GitHub's computers, with Qt from vcpkg, up to 21 December 2026; no run has started since (#325), see [Automatic builds](ci.md). On Windows an installed
   Qt has not been tried; it must also be on `PATH` when the tests run.
 - Linux needs many Ubuntu packages before vcpkg can build Qt; `tools/ci/linux_packages.sh` lists them. Some libraries
   compile with one job per processor whatever `VCPKG_MAX_CONCURRENCY` says: 18 jobs ran out of 8 GB of memory.

@@ -191,7 +191,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
   [The space library and approval](space-library.md).
 - **The card shows the middle size**, not the most used one: nothing counts uses yet.
 - **Motion sizes without a maker's document** (R-LIB-014 V1): MGN rails and carriages, the TR8 brass nut, GT2 pulleys, idlers and belt, and
-  LM8UU, as the table above says. They are to be compared with a maker's datasheet; until then, measure the part you have.
+  LM8UU, as the table above says (#349). They are to be compared with a maker's datasheet; until then, measure the part you have.
 - **Threads, teeth and ball grooves are not drawn**, and a V-wheel kit is one body without its screw.
 - **Dimension tables** of M2 and M2.5 button and flat heads, nyloc nuts and inserts are from common maker tables; they are to be
   checked against the standards (R-LIB-003 V1).
@@ -208,3 +208,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 6 | 2026-12-25 | The shelves Motion and Profiles with their sources; connectors that move with a length, counts, repeated cuts, the process (#66) |
 | 7 | 2026-12-25 | `top`: a part that is seen from below for its shape from the top (#339) |
 | 8 | 2026-12-25 | The details bring the shape of a part into the open sketch (#340) |
+| 9 | 2026-12-25 | Site audit #354: the comparison of the motion sizes is queued (#349) |

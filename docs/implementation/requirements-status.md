@@ -4,44 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (32)
-
-| Requirement | Title | Implemented | Specification | Date | Issue |
-|---|---|---|---|---|---|
-| R-APP-020 | Works offline and sends nothing unasked | 0.2.0 | 0.21.0 | 2026-12-22 | #138 |
-| R-APP-024 | Speed on the hardware floor | 0.2.0 | 0.21.0 | 2026-12-22 | #141 |
-| R-APP-025 | Everything from the keyboard, announced to screen readers | 0.2.0 | 0.21.0 | 2026-12-22 | #142 |
-| R-APP-027 | All wording can be translated | 0.2.0 | 0.21.0 | 2026-12-22 | #142 |
-| R-APP-911 | Fast start on the slowest supported computer | 0.2.0 | 0.21.0 | 2026-12-22 | #141 |
-| R-APP-912 | Smooth view with large models | 0.2.0 | 0.21.0 | 2026-12-22 | #141 |
-| R-DRW-001 | Sheets, projection and scale | 0.20.18 | 0.21.0 | 2026-12-22 | #67 |
-| R-DRW-003 | Title block and sheets that follow the model | 0.20.18 | 0.21.0 | 2026-12-22 | #67 |
-| R-DRW-004 | Dimensions by clicking edges | 0.2.0 | 0.21.0 | 2026-12-25 | #68 |
-| R-DRW-006 | Section and detail views on sheets | 0.2.0 | 0.21.0 | 2026-12-25 | #69 |
-| R-DRW-007 | Suggest a section for hidden depths | 0.2.0 | 0.21.0 | 2026-12-25 | #69 |
-| R-DRW-008 | Hole table | 0.2.0 | 0.21.0 | 2026-12-25 | #72 |
-| R-DRW-009 | Hole and thread callouts | 0.2.0 | 0.21.0 | 2026-12-25 | #72 |
-| R-FEAT-030 | Join two bodies with snap fits | 0.20.18 | 0.21.0 | 2026-12-22 | #136 |
-| R-FEAT-034 | Add a lip and groove to halves that are already split | 0.2.0 | 0.21.0 | 2026-12-22 | #137 |
-| R-LIB-002 | Find parts in the Library rail | 0.20.18 | 0.21.0 | 2026-12-22 | #55 |
-| R-LIB-007 | Keep built-in, space and own libraries side by side | 0.2.0 | 0.21.0 | 2026-12-23 | #58 |
-| R-LIB-011 | Publish a project as a sample and start from it | 0.2.0 | 0.21.0 | 2026-12-24 | #60 |
-| R-LIB-012 | Insert the space's machines with their travel | 0.2.0 | 0.21.0 | 2026-12-25 | #65 |
-| R-LIB-014 | Fill the Motion and Profiles shelves | 0.2.0 | 0.21.0 | 2026-12-25 | #66 |
-| R-LIB-015 | Repeat an inserted part together with its holes | 0.2.0 | 0.21.0 | 2026-12-25 | #66 |
-| R-PRM-015 | See a variant, or all of them | 0.2.0 | 0.21.0 | 2026-12-23 | #54 |
-| R-PRT-004 | Filament slot per body and face | 0.2.0 | 0.21.0 | 2026-12-23 | #52 |
-| R-SKT-040 | Add to this sketch, or show as reference: always asked | 0.2.0 | 0.21.0 | 2026-12-24 | #62 |
-| R-SKT-041 | Reference overlays line up but never join in | 0.2.0 | 0.21.0 | 2026-12-24 | #62 |
-| R-VIEW-003 | Highlight and select | 0.18.0 | 0.21.0 | 2026-12-19 | #268 |
-| R-VIEW-005 | Status block | 0.2.0 | 0.21.0 | 2026-12-25 | #63 |
-| R-VIEW-006 | Section view in the viewport | 0.2.0 | 0.21.0 | 2026-12-25 | #69 |
-| R-XCH-004 | Write 3MF with colours and slots | 0.2.0 | 0.21.0 | 2026-12-23 | #52 |
-| R-XCH-005 | 3MF plates and opening the slicer | 0.2.0 | 0.21.0 | 2026-12-23 | #52 |
-| R-XCH-009 | Drawing sheets to PDF | 0.2.0 | 0.21.0 | 2026-12-25 | #70 |
-| R-XCH-013 | HackPGH laser profile | 0.20.18 | 0.21.0 | 2026-12-22 | #71 |
-
-## Partly implemented (66)
+## Partly implemented (80)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -50,11 +13,17 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-017 | Error coach | 0.20.13 | 0.20.13 | 2026-12-22 | #64 |
 | R-APP-018 | Installers for each system | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-019 | Library and update packages are verified | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
+| R-APP-024 | Speed on the hardware floor | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
+| R-APP-025 | Everything from the keyboard, announced to screen readers | 0.21.0 | 0.21.0 | 2026-12-25 | #142 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-22 | #142 |
+| R-APP-027 | All wording can be translated | 0.21.0 | 0.21.0 | 2026-12-25 | #142 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
+| R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
+| R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #72 |
+| R-DRW-009 | Hole and thread callouts | 0.21.0 | 0.21.0 | 2026-12-25 | #72 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -78,7 +47,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-010 | Explain a failed step and offer fixes that work | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.10.38 | 0.10.38 | 2026-12-21 | #307 |
 | R-LIB-005 | Snap a dragged part into place and propose how it joins | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
-| R-LIB-006 | Cut a part's footprint into its host | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
+| R-LIB-006 | Cut a part's footprint into its host | 0.21.1 | 0.21.1 | 2026-12-25 | #56 |
+| R-LIB-011 | Publish a project as a sample and start from it | 0.21.1 | 0.21.1 | 2026-12-25 | #60 |
+| R-LIB-012 | Insert the space's machines with their travel | 0.21.0 | 0.21.0 | 2026-12-25 | #65 |
+| R-LIB-014 | Fill the Motion and Profiles shelves | 0.21.0 | 0.21.0 | 2026-12-25 | #66 |
+| R-LIB-015 | Repeat an inserted part together with its holes | 0.21.0 | 0.21.0 | 2026-12-25 | #66 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -106,11 +79,15 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
+| R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-25 | #268 |
+| R-VIEW-005 | Status block | 0.21.1 | 0.21.1 | 2026-12-25 | #63 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
-| R-XCH-003 | Export sheet: choose, name and save | 0.20.5 | 0.20.5 | 2026-12-21 | #53 |
+| R-XCH-004 | Write 3MF with colours and slots | 0.21.1 | 0.21.1 | 2026-12-25 | #52 |
+| R-XCH-005 | 3MF plates and opening the slicer | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
 | R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
+| R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
 ## Not started (171)
 
@@ -288,7 +265,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 
-## Implemented (140)
+## Implemented (158)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -304,8 +281,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
 | R-APP-013 | Send the report to GitHub | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
-| R-APP-015 | Recent projects and starter templates | 0.2.0 | 0.2.0 | 2026-12-23 | #60 |
+| R-APP-015 | Recent projects and starter templates | 0.21.1 | 0.21.1 | 2026-12-25 | #60 |
 | R-APP-016 | Hint bar and first actions | 0.20.18 | 0.20.18 | 2026-12-22 | #64 |
+| R-APP-020 | Works offline and sends nothing unasked | 0.21.0 | 0.21.0 | 2026-12-25 | #138 |
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-029 | A Name field in Properties | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
@@ -316,8 +294,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.6.1 | 0.6.1 | 2026-12-15 | #168 |
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-909 | Speed is measured on every change | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
+| R-APP-911 | Fast start on the slowest supported computer | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
+| R-APP-912 | Smooth view with large models | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
+| R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
+| R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
+| R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
+| R-DRW-008 | Hole table | 0.21.1 | 0.21.1 | 2026-12-25 | #72 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
@@ -332,9 +316,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-024 | Cut a socket shaped like the part it holds | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
+| R-FEAT-030 | Join two bodies with snap fits | 0.21.0 | 0.21.0 | 2026-12-25 | #136 |
 | R-FEAT-031 | Join two bodies with a living hinge | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
 | R-FEAT-032 | Print a zigzag spring in place | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
 | R-FEAT-033 | Close an opening with a light diffuser | 0.2.0 | 0.2.0 | 2026-12-22 | #137 |
+| R-FEAT-034 | Add a lip and groove to halves that are already split | 0.21.0 | 0.21.0 | 2026-12-25 | #137 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
@@ -346,14 +332,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-016 | Show the finished part while its sketch is edited | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
 | R-HIST-017 | Rebuild on release when a part is heavy | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
 | R-LIB-001 | Store library parts as data only | 0.20.18 | 0.20.18 | 2026-12-22 | #55 |
+| R-LIB-002 | Find parts in the Library rail | 0.21.0 | 0.21.0 | 2026-12-25 | #55 |
 | R-LIB-003 | Ship a starter set for 3D printing | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
 | R-LIB-004 | Insert a part as Reference, Part or Footprint | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
+| R-LIB-007 | Keep built-in, space and own libraries side by side | 0.21.0 | 0.21.0 | 2026-12-25 | #58 |
 | R-LIB-008 | Approve parts for the space library | 0.21.0 | 0.21.0 | 2026-12-25 | #341 |
 | R-LIB-009 | Publish a part with open and locked settings | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-010 | Show the owner, take suggestions, and ship the Gridfinity sizes | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-013 | Show the cut while dragging and the mode in the tree | 0.2.0 | 0.2.0 | 2026-12-25 | #65 |
 | R-LIB-018 | The shape of a library part, seen from a side | 0.21.0 | 0.21.0 | 2026-12-25 | #339 |
-| R-LIB-019 | Bring a library part's shape into the open sketch | 0.21.0 | 0.21.0 | 2026-12-25 | #340 |
+| R-LIB-019 | Bring a library part's shape into the open sketch | 0.21.1 | 0.21.1 | 2026-12-25 | #340 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
@@ -363,10 +351,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-012 | A condition switches a feature on and off | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
 | R-PRM-013 | The Condition row and the greyed step | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
 | R-PRM-014 | A table of variants | 0.2.0 | 0.2.0 | 2026-12-23 | #54 |
+| R-PRM-015 | See a variant, or all of them | 0.21.0 | 0.21.0 | 2026-12-25 | #54 |
 | R-PRM-016 | Export every variant with names built from its values | 0.2.0 | 0.2.0 | 2026-12-23 | #54 |
 | R-PRT-001 | Printer profiles and the two that ship | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-002 | Printer clearances by name | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-003 | Bed check | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
+| R-PRT-004 | Filament slot per body and face | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
 | R-PRT-006 | Orientation candidates side by side | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-PRT-007 | Support check | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
@@ -397,6 +387,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-035 | The Corners panel and the corner badges | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-036 | A corner that is too large names the largest that fits | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-039 | Use a sketch again as an independent copy | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
+| R-SKT-040 | Add to this sketch, or show as reference: always asked | 0.21.0 | 0.21.0 | 2026-12-25 | #62 |
+| R-SKT-041 | Reference overlays line up but never join in | 0.21.1 | 0.21.1 | 2026-12-25 | #62 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.7 | 0.12.7 | 2026-12-21 | #307 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
@@ -409,7 +401,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-055 | Rulers along the edges of the sketch view | 0.20.3 | 0.20.3 | 2026-12-21 | #299 |
 | R-SKT-056 | A sketch has an origin that the member can set | 0.20.4 | 0.20.4 | 2026-12-21 | #300 |
 | R-SKT-057 | Only the sketch can be picked while it is open | 0.21.0 | 0.21.0 | 2026-12-25 | #337 |
-| R-SKT-058 | A polygon can be turned after it is drawn | 0.21.0 | 0.21.0 | 2026-12-25 | #338 |
+| R-SKT-058 | A polygon can be turned after it is drawn | 0.21.1 | 0.21.1 | 2026-12-25 | #338 |
 | R-TYPE-001 | The four built-in project types | 0.19.12 | 0.19.12 | 2026-12-21 | #307 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
@@ -420,6 +412,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-TYPE-017 | Common tools in every project type | 0.19.12 | 0.19.12 | 2026-12-21 | #307 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
+| R-VIEW-006 | Section view in the viewport | 0.21.1 | 0.21.1 | 2026-12-25 | #69 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-19 | #268 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-16 | #36 |
 | R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
@@ -428,7 +421,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | 0.19.0 | 0.19.0 | 2026-12-19 | #272 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
+| R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |
 | R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
 | R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |
+| R-XCH-009 | Drawing sheets to PDF | 0.21.1 | 0.21.1 | 2026-12-25 | #70 |
 | R-XCH-011 | Write SVG files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-012 | Check outlines and allow for the cut | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |

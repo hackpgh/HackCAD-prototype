@@ -108,6 +108,24 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sheet` | `sheet` | A sheet as it is drawn: frame, title block and the lines of every view in mm on paper; read apart (#67) |
 | `netlist` | `{}` | The project's parts, nets with the name shown, connections and layouts; empty until a layout or part makes one ([the netlist](electronics.md), #115) |
 | `print_feature_sizes` | `{}` | The printer's name and the nozzle, slip and hinge sizes that snap fits, hinges and springs take when none is given, each with whether the printer gave it ([print features](print-features.md), #136) |
+| `variants` | `{}` | The parameters that can be varied, the columns, and the rows of the Variants tab with each value as typed and as shown ([Variants](variants.md)) |
+| `variant_shapes` | optional `variants` | Each variant built with its values, or the first reason it cannot be; read apart |
+| `batch_files` | `pattern`; optional `include` | The names of the files of a batch export, or the problem ([Variants and batch export](variants.md)) |
+| `slot_map` | `{}` | The slots of the printer, and which slot each body and face uses ([Colours and filaments](print-colours.md)) |
+| `print_processes` | `{}` | Each body with its process, and whether the Print tab is shown ([Orient, supports and packing](print-preparation.md)) |
+| `print_orient` | `body`; optional `face` | Up to six ways a body can lie, the recommended one first, with the reason |
+| `print_supports` | optional `bodies` | The overhang areas of each printed body as it lies |
+| `print_pack` | `{}` | The plates that packing would make, for `set_plates` |
+| `print_plates` | `{}` | The plates kept in the document, and whether a packed body changed since |
+| `sheet_edges` | `sheet` | What can be picked in the flat views of a sheet for a dimension; read apart ([Drawing sheets](drawings.md)) |
+| `dimension_of` | `sheet`, `view`, `of` | What picked edges and corners measure, or why they cannot be dimensioned; read apart |
+| `dimension_at` | `measured`, `place`, `at` | A dimension as it would be drawn with its label at a place |
+| `import_plan` | `sheet` | What bringing the model's sizes into a sheet would add, and what got no place |
+| `inserted_parts` | `{}` | Each `library_part` step with its part, size, mode, place and joint ([Inserting library parts](inserting-parts.md)) |
+| `parts_list` | `{}` | The library parts inserted as Part or Footprint, counted by part, size, settings and process |
+| `part_matches` | `feature`, `body`, `face`; optional `at`, `reach` | The joints an inserted part may make with a face, best first |
+| `part_template` | optional `part`, `name`, `shelf`, `tags`, `source`, `settings`, `sizes` | A part of the project as a library template, or why it cannot be one ([The space library](space-library.md#the-publish-dialog)) |
+| `machine_travel` | `{}` | Each machine in the project with its travel box, its feet and the bodies that reach into it |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
 cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON, or that the view does not accept, are
@@ -117,7 +135,7 @@ cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON,
 
 A view that takes seconds is read beside the window (A-API-1 P19, #177). `hc_query_apart(context, view, arguments, &apart)` takes a copy of what the view needs on the window's
 thread; `hc_read_apart(apart, stop, user, &result)` reads it on any thread and does not touch the context; the `stop` callback, or `hc_stop`, ends it with `HC_STOPPED`;
-`hc_free_apart` frees the copy. Only views a module lists as read apart can be read so (the fourth field of its line in `modules.cpp`, joined by `core::apart_views_of()`); today those are `sketch_clash`, `sketch_clash_ways` and `step_shapes`. The shell does it with
+`hc_free_apart` frees the copy. Only views a module lists as read apart can be read so (the fourth field of its line in `modules.cpp`, joined by `core::apart_views_of()`); `modules.cpp` shows which: the slow ones of the sketch, the step pictures, variants, print preparation, drawing sheets and the library. The shell does it with
 `Project::queryApart()` and `Project::readApart()` inside a `LatestJob` ([Window and projects](window.md#state-and-threads)).
 
 **To add a view:** describe its arguments as `query:<view>` and its answer as `view:<view>` in `hc_schema.json`, and add it to
@@ -225,13 +243,19 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `splits` | `features/split_commands.cpp`: `add_`/`edit_` `split`, `lip`; `add_enclosure` ([Split and two-part enclosure](splits.md)) | none | `tests/core/examples/splits.h` |
 | `fits` | `features/fit_commands.cpp`: `add_`/`edit_` `socket`, `add_fit_test`, `save_fit`, `set_machine`; the view `fit` ([Fits and sockets](fits.md)) | `fit` | `tests/core/examples/fits.h` |
 | `rounds` | `features/round_commands.cpp`: `add_`/`edit_` `fillet`, `chamfer` ([Fillets and chamfers](rounds.md)) | `edge_pick`, `inside_edges` | `tests/core/examples/rounds.h` |
-| `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp` | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
+| `flex` | `features/flex_commands.cpp`: `add_`/`edit_` `snap_fit`, `living_hinge`, `spring`, `diffuser` ([Snap fits, living hinges and springs](print-features.md)) | `print_feature_sizes` | `tests/core/examples/flex.h` |
+| `edge_profiles` | `features/edge_profile_commands.cpp`: `add_edge_profile`, `edit_edge_profile` ([Edge profile](edge-profiles.md)) | none | `tests/core/examples/edge_profiles.h` |
+| `variants` | `params/variant_commands.cpp`: `vary_parameter`, `add_variant`, `change_variant`, `delete_variant`, `move_variant`, `use_variant` ([Variants and batch export](variants.md)) | `variants`, `batch_files`; `variant_shapes` (read apart) | `tests/core/examples/variants.h` |
+| `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp`, `attach/overlay_commands.cpp` ([Another sketch in the open one](reference-overlays.md)) | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
 | `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps`, and `replace_step` (`history/replace_step.cpp`) | `history/views.cpp`: `history`, `history_move`; `history/face_steps.cpp`: `face_steps`, `step_settings`; `history/step_shapes.cpp`: `step_shapes` (also read apart) | `tests/core/examples/history.h` |
 | `measure` | none | `measure_views.cpp`: `measure` ([Measure](measure.md)) | `tests/core/examples/measure.h` |
-| `print` | none | `print/bed_check.cpp`: `bed_check` ([Printers and the bed check](printers.md)) | `tests/core/examples/print.h` |
+| `print` | `print/process.cpp`: `set_process`; `print/slot_commands.cpp`: `set_slot`, `set_filament`, `set_quantity`; `print/orient_views.cpp`: `set_orientation`; `print/plates.cpp`: `set_plates`, `move_on_plate` | `bed_check`, `print_processes`, `slot_map`, `print_orient`, `print_supports`, `print_pack`, `print_plates` ([Printers and the bed check](printers.md), [Colours and filaments](print-colours.md), [Orient, supports and packing](print-preparation.md)) | `tests/core/examples/print.h` |
 | `exchange` | `exchange/import_commands.cpp`: `import`, `move_reference` ([Import and references](import.md)); the functions of `hc_export.cpp` ([Export](export.md)) and `hc_import.cpp` | `exchange/views.cpp`: `export`; `exchange/import_commands.cpp`: `imports` | `tests/core/examples/exchange.h` |
+| `drawing` | `drawing/commands.cpp` with `dimension_commands.cpp`, `section_commands.cpp`, `hole_table_commands.cpp` ([Drawing sheets](drawings.md)) | `sheets`, `sheet_plan`, `sheet`, `sheet_edges`, `dimension_of`, `dimension_at`, `import_plan` | `tests/core/examples/drawing.h` |
+| `electronics` | `electronics/commands.cpp` ([The project netlist](electronics.md)) | `netlist` | `tests/core/examples/electronics.h` |
+| `library` | `library/insert_commands.cpp`: `insert_part`, `edit_part`, `update_part`; `library/sketch_shapes.cpp`: `add_part_shape`, `show_part_shape` ([Inserting library parts](inserting-parts.md), [The shape of a library part](part-shapes.md)) | `inserted_parts`, `part_matches`, `parts_list`, `part_template`, `machine_travel`, `part_shapes` | `tests/core/examples/library.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
@@ -341,8 +365,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Views.** `hc_query` reads the views of the table above, 50 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 105 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Views.** `hc_query` reads the views of the table above, 71 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
+- **Commands without a tool.** The schema has 145 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

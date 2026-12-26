@@ -466,10 +466,11 @@ Without a device the programs that need one are reported as skipped, with the re
 - Scrolling with keys was tested with made events only, not yet with a real trackpad or wheel on any system.
 - The buttons of the row were tested with made events; their names were not yet heard with a screen reader.
 - On macOS Tab reaches the buttons, and so shows their tooltips, only with "Keyboard navigation" on in the system's settings. Qt follows that setting.
-- R-VIEW-004: no command makes holes or slots yet, so their ghosts were tested with shapes that the kernel makes for the test. A sketch was tested with a block on the top.
+- R-VIEW-004: the ghosts of holes and slots are tested with shapes that the kernel makes for the test, not with a hole step. A sketch was tested with a block on the top.
 - R-VIEW-004.C5: a hidden edge cannot be clicked from below; it has to be projected from another view.
 - The axis widget was tested with made events; its names were not yet heard with a screen reader.
-- A drawing shows no selection yet, because there are no drawings.
+- Sheets of a [drawing](drawings.md) do not show the selection of the model.
+- R-VIEW-003 C9 is not met: seen straight on without perspective, a click exactly on the line between two triangles of a flat face finds no face (queued, #346).
 - A-REND-1.K2: lighter meshes are used only while the camera moves; they are made on the thread of the window the first time it moves (about 0.1 s for 2 million triangles here). See [Speed on the hardware floor](performance.md).
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).

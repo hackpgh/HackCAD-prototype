@@ -135,7 +135,7 @@ On a Mac with Apple silicon, on 21 December 2026 (issue #57), with the build of 
 - Configured with `-DHACKCAD_VERSION=0.0.1`, the app printed `HackCAD 0.0.1` and `check --version 0.0.1` passed on its package.
 - macOS's Gatekeeper refuses the app until it is allowed once in System Settings, as `INSTALL.txt` describes.
 
-Not proven yet, because it needs GitHub or the other systems:
+Not proven yet, because it needs GitHub (which has started no run since 21 December 2026, #325) or the other systems:
 
 - The Linux and Windows packages have never been made; their steps are written, and `build.release` checks their file lists, the launcher's syntax
   and the install notes.

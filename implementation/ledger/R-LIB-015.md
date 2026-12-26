@@ -1,8 +1,8 @@
 ---
 requirement: R-LIB-015
 title: Repeat an inserted part together with its holes
-status: implemented
-version: 0.2.0
+status: partial
+version: 0.21.0
 date: 2026-12-25
 issue: 66
 ---
@@ -13,4 +13,5 @@ issue: 66
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.21.0 | 2026-12-25 | partial | #66 | Audit #354: C1 to C4 as built; C5, keeping the holes and the count when Keep linked is switched off, is not built (#347). Built: A pattern or mirror of an inserted part repeats its holes in its host and in every body a copy touches, follows count and spacing, leaves out copies that are switched off, and every copy counts in the parts list | [Inserting library parts](../narrative/architecture/inserting-parts.md), [Patterns, mirror and combine](../narrative/architecture/patterns.md) |
 | 0.2.0 | 2026-12-25 | implemented | #66 | A pattern or mirror of an inserted part repeats its holes in its host and in every body a copy touches, follows count and spacing, leaves out copies that are switched off, and every copy counts in the parts list | [Inserting library parts](../narrative/architecture/inserting-parts.md), [Patterns, mirror and combine](../narrative/architecture/patterns.md) |

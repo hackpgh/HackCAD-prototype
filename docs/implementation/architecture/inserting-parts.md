@@ -188,7 +188,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 - **A mesh around the whole travel box**, with no triangle in it, is not reported as reaching in.
 - **Travel envelope on or off** is not kept with the project: it is on again when the project is opened.
 - **The first size shown** is the middle one, not the most used in the space (E1).
-- **An unlinked mirror** of an inserted part (Keep linked off) is a plain shape: its holes in the host go, and it is no longer counted as a copy.
+- **An unlinked mirror** of an inserted part (Keep linked off) is a plain shape: its holes in the host go, and it is no longer counted as a copy. R-LIB-015 C5 asks to keep both; not built, queued as #347.
 
 ## Revision history
 
@@ -197,3 +197,4 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | 1 | 2026-12-23 | The page: the commands, the modes, joints, footprints and the window (#56) |
 | 2 | 2026-12-25 | Dragging into the view with the ghost cut, the chip with its menu, machines with their travel box, the Shapeoko 3 XL (#65) |
 | 3 | 2026-12-25 | The holes of copies, the parts list by settings and process with copies, the process from the part (#66) |
+| 4 | 2026-12-25 | Site audit #354: the unlinked mirror is a queued fix (#347) |

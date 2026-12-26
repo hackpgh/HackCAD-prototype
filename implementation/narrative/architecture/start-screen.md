@@ -100,6 +100,7 @@ saved file in a context of its own (`Project::publishSample`) and never touches 
 - **No motion study, no moving pictures:** a project has no motion study yet, so DLG-LIB-02 does not offer it, its picture is the
   view as it is (no "Moving"), and gallery cards stand still (SCR-LIB-03 E1, I2).
 - **No size in the details** (SCR-LIB-03 E3): a sample's size is not stored with it yet.
+- **No test yet** that a member's own samples show while the space cannot be reached (R-LIB-011 C6, #360); the code does it.
 - **"No samples yet"** (SCR-LIB-03 S1) is built but does not show while HackCAD has samples of its own.
 - **Closing the app** waits for a look at a drive that does not answer, or for a sample being written, to end.
 - **"Open last autosave"** is not offered for a project that cannot be opened (SCR-SHELL-01 S5).

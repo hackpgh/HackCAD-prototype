@@ -6,6 +6,8 @@ title: Automatic builds
 
 What GitHub does with every push and pull request. It realizes A-BLD-1 and implements R-APP-904, R-APP-905 and R-APP-909.
 
+**GitHub has started no run since 21 December 2026** (the last one is still queued). What was built after that has been built and tested on macOS on one computer only: not on Linux, Windows or the iPad, not by the sanitizers and not by the comparison of times. #325 collects what is to be checked when GitHub runs again. What this page says about GitHub is how the workflow is set up and what it showed on the dates given.
+
 All five jobs passed for the first time on 14 December 2026, in run 49243158561. The last run for issues 1 to 9 and 145, 49416743667, passed on macOS, Windows and Linux.
 
 

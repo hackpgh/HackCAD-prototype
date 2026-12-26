@@ -9,7 +9,8 @@ go to the shelf at once or, in a space that asks for approval, wait for the admi
 side by side), R-LIB-008 (approval), R-LIB-009 (publishing a part as a template) and R-LIB-010 (suggestions to a part's owner), on
 the Library rail SCR-LIB-01 (E6, E8, S4, S5), the Publish dialog DLG-LIB-01, the review dialog DLG-LIB-04 and the switch in Settings,
 DLG-SHELL-03 E8. The work is that of
-A-LIB-1; [Library parts and the Library rail](library.md) describes the parts themselves.
+A-LIB-1, and what is kept beside the parts (the approval setting, requests, replaced versions, suggestions and samples) is
+M-LIB-2; all are plain files, and there is no server. [Library parts and the Library rail](library.md) describes the parts themselves.
 
 ## The folders
 
@@ -23,6 +24,8 @@ network connection of its own (R-APP-020): the drive does that.
 | `library-requests/<id>.json`, `<id>.request.json` | a part waiting, with its owner, date, state (`waiting`, `returned`) and the reason of a return | members and the admin |
 | `library-earlier/<id>@<version>.json` | each version that a newer one replaced | the admin |
 | `library-suggestions/<id>/<n>.suggestion.json`, `<n>.part.json` | a suggestion to a part's owner (author, date, text, state `open`, `taken` or `closed`, reply) and its changed copy, at most 20 MB | any member; the owner answers |
+| `samples/<id>/` | a sample project: `sample.json`, `sample.hackcad`, `picture.png` ([Samples](start-screen.md#samples)); a member's own are in `samples/` of the member's folder | members, or the admin on approval |
+| `sample-requests/<id>/` | a sample that waits for approval or was returned | members and the admin |
 
 The admin is whoever may write to `library/`: `library::may_approve()` tries to make a file there (R-LIB-008 C2). On an open
 network share that is every member, which is why approval is off until somebody turns it on (SRC-45). HackCAD keeps no accounts; the owner of a request is the name of the computer account. The requests folder can be read by everyone who can read
