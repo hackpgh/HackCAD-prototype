@@ -10,7 +10,7 @@ serves: [F-TYPE-3, F-APP-2]
 satisfies: [F-TYPE-3.AC4]
 source: [SRC-16#p1, SRC-16#p5, SRC-16#p6, SRC-15#p35]
 hash: 7e6d30345b74
-pins: [definition@0.4.6, design@0.8.14]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 C1: Every tool MUST follow select, preview, commit, with "OK" and "Cancel" in the same place in the properties panel.

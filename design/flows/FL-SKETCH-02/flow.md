@@ -10,7 +10,7 @@ realizes: [UC-SKETCH-02, UC-SKETCH-03]
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
 hash: 3168f20b8b4d
-pins: [definition@0.8.1, design@0.13.4]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "A rule or a size is added" [SCR-SKETCH-01] → N2

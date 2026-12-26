@@ -11,7 +11,7 @@ over: SCR-SKETCH-01
 source: [SRC-44, SRC-15#p33, SRC-16#p7]
 maturity: draft
 hash: bdaeea4623c1
-pins: [definition@0.11.2]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [SCR-LIB-01, SCR-SKETCH-06]
 ---
 

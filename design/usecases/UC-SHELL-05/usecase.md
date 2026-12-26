@@ -2,8 +2,8 @@
 id: UC-SHELL-05
 title: Keep the working part visible in an assembly
 status: active
-version: 0.1.0
-rev: 0
+version: 0.17.1
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-VIEW-4, F-VIEW-5]
@@ -13,8 +13,9 @@ persona: [all]
 screens: [SCR-SHELL-02, SCR-SHELL-08]
 flow: FL-SHELL-05
 source: [SRC-26#p14, SRC-16#p6, SRC-16#p30]
-hash: a1f7ee51a370
-pins: [definition@0.11.1, design@0.16.7]
+hash: a1b4f207274b
+pins: [definition@0.12.1]
+refs: [SCR-SHELL-02, SCR-SHELL-08]
 ---
 
 G1: See a part behind others, and know why the view looks the way it does.
@@ -23,7 +24,7 @@ T1: The member selects a part that other parts hide.
 S1: In SCR-SHELL-02 the member selects the lift panel; the parts in front of it fade and keep dashed edges.
 S2: The member drags the panel, and its mechanism stays visible.
 S3: The member clicks the pill in SCR-SHELL-08; it lists references, free parts and "Parts in front are see-through".
-S4: The member hides one reference with its eye button.
+S4: With a sketch open that shows a reference, the member hides it with its eye button.
 S5: The member clicks empty space; the selection clears and every part is solid again.
 X1: S3 — there is nothing to report → there is no pill
 O1: The part was visible throughout; no part was hidden by hand.

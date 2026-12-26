@@ -10,7 +10,7 @@ serves: [F-APP-1]
 satisfies: [F-APP-1.AC2]
 source: [SRC-16#p10, SRC-15#p5]
 hash: 1c62843aadca
-pins: [definition@0.2.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 C1: Values MUST show in the project's units: fractional inches to 1/32 (woodworking), millimetres (3D print, electronics), three decimals (machining).

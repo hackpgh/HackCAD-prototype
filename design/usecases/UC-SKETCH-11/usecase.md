@@ -14,7 +14,7 @@ persona: all
 screens: [SCR-SKETCH-01, SCR-LIB-01, DLG-SKETCH-05, SCR-SKETCH-02]
 flow: FL-SKETCH-03
 source: [SRC-44]
-pins: [definition@0.12.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 G1: Cut a pocket that fits a library part without looking up its dimensions.

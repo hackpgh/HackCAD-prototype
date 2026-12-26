@@ -10,7 +10,7 @@ kind: Panel
 serves: [F-ASM-3]
 satisfies: [F-ASM-3.AC1, F-ASM-3.AC2]
 hash: 0c0d2d2546e5
-pins: [definition@0.3.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 E1: Explode slider | joints | From Assembled to Exploded; parts leave along their joint directions, last-joined first

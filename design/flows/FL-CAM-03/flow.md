@@ -9,7 +9,7 @@ area: CAM
 serves: [F-CAM-1, F-CAM-2, F-CAM-3, F-CAM-4]
 realizes: [UC-CAM-01]
 hash: 9045890fd4d9
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member clicks the CAM tab, or selects a face in Model and switches to CAM" [SCR-CAM-01] → N2

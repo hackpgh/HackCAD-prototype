@@ -2,16 +2,16 @@
 id: SCR-HELP-01
 title: Hint bar
 status: active
-version: 0.16.10
-rev: 2
+version: 0.17.1
+rev: 3
 maturity: draft
 area: HELP
 serves: [F-APP-4, F-TYPE-4 (S2 S3)]
 satisfies: [F-APP-4.AC1, F-TYPE-4.AC2]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p6, SRC-16#p10, SRC-16#p11]
-hash: f5b9173c2b2d
-pins: [definition@0.11.2, design@0.16.15]
+hash: 6d8678be2141
+pins: [definition@0.12.1]
 refs: [DLG-MODEL-01, R-TYPE-014, SCR-HELP-03, SCR-SHELL-02]
 ---
 

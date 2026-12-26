@@ -9,7 +9,7 @@ area: SHELL
 realizes: [UC-SHELL-05]
 source: [SRC-16#p6, SRC-16#p7]
 hash: 223113cce1b7
-pins: [definition@0.2.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "A part is selected or moving" → N2

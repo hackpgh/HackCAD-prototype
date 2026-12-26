@@ -2,8 +2,8 @@
 id: UC-PRINT-01
 title: Colour, lay out and check a multicolour print
 status: active
-version: 0.8.11
-rev: 1
+version: 0.17.1
+rev: 2
 maturity: draft
 area: PRINT
 persona: all
@@ -13,8 +13,8 @@ satisfies: [F-PRT-2.AC1, F-PRT-2.AC2, F-PRT-2.AC3, F-PRT-2.AC4, F-PRT-2.AC5, F-P
 screens: [SCR-PRINT-01, SCR-PRINT-02]
 flow: FL-PRINT-01
 source: [SRC-15#p9, SRC-16#p21, SRC-24#p22, SRC-24#p23]
-hash: 5f971a45270d
-pins: [definition@0.4.5, design@0.8.10]
+hash: 387dfbea0a2f
+pins: [definition@0.12.1]
 refs: [SCR-PRINT-01, SCR-PRINT-02, UC-12]
 ---
 
@@ -22,7 +22,7 @@ G1: Turn finished bodies into plates with the right colours and as little suppor
 P1: The printer is chosen and the bodies fit it.
 T1: The member opens the Print tab.
 S1: On SCR-PRINT-01 the member sets the material and colour of each slot in the Filaments list.
-S2: The member drags a filament onto each body, and onto the raised text to give that face its own colour.
+S2: The member drags a filament onto each body, and, holding Shift, onto the raised text to give that face its own colour.
 S3: The member selects a body and clicks Orient; SCR-PRINT-02 shows the candidates side by side; the member uses one.
 S4: The member clicks Supports and reads where overhangs are.
 S5: The member clicks Pack ▸ Auto and checks the plates.

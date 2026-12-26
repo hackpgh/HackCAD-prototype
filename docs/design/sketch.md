@@ -31,6 +31,7 @@
 - **1b** the face is curved → DLG-SKETCH-01 offers a tangent plane at the clicked point, or a projected sketch.
 - **3a** the outline crosses itself → no region shades and the hint bar names the crossing.
 - **2a** Alt is held while drawing → the shape is drawn without automatic rules.
+- **2b** a polygon stands the wrong way → select it and type its Angle, or click Turn, in Properties (SCR-SKETCH-02.E8, I7).
 
 **Postconditions and record.** The sketch is in the history, attached to the face, with its regions ready for a feature. A sketch that is not fully defined carries a blue dot.
 
@@ -279,8 +280,8 @@
 **Main success scenario.**
 
 1. Filter by part or tag, and pick the card by its picture.
-2. With no sketch open, choose Use here ▸ Copy, pick a face, then pick an anchor: the origin, a named point or a centre.
-3. Drag the copy into place, press the rotate button for a 90° step, or mirror it. Press Enter.
+2. With no sketch open, choose Use here ▸ Copy and click a face. The copy follows the pointer by its anchor: the centre of the outline, a circle's centre, a point or the origin, chosen in the hint row.
+3. Turn the copy in 90° steps or mirror it, and click where it goes, or press Enter.
 4. With a sketch open, drag the card onto the canvas. A chooser shows Add to this sketch and Show as reference, with a preview of each (DLG-SKETCH-05).
 5. Choose Show as reference. The lines appear in violet dashes with REF labels, and new geometry snaps and constrains to them.
 
@@ -376,7 +377,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [SCR-LIB-01](lib.md#scr-lib-01), [DLG-SKETCH-05](#dlg-sketch-05), [SCR-SKETCH-02](#scr-sketch-02) | — |
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [SCR-LIB-01](lib.md#scr-lib-01), [DLG-SKETCH-05](#dlg-sketch-05), [SCR-SKETCH-02](#scr-sketch-02) | [FL-SKETCH-09](#fl-sketch-09) |
 
 **Serves.** [F-SKT-13](../definition/features/skt.md#f-skt-13-library-part-shapes-in-a-sketch) · **Satisfies.** F-SKT-13.AC1, F-SKT-13.AC2, F-SKT-13.AC3, F-SKT-13.AC5, F-SKT-13.AC6, F-SKT-13.AC7
 
@@ -703,6 +704,44 @@ flowchart TD
   N6 -- "no" --> N7
   N7 --> N8
   N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** _Timing, concurrency, what happens when the app is closed mid-task._
+
+### FL-SKETCH-09 Use a library part's shape for a cutout { #fl-sketch-09 }
+
+Use case [UC-SKETCH-11](#uc-sketch-11) · screens [SCR-SKETCH-01](#scr-sketch-01), [SCR-LIB-01](lib.md#scr-lib-01), [DLG-SKETCH-05](#dlg-sketch-05), [SCR-SKETCH-02](#scr-sketch-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Open a library part's details while a sketch is open"])
+  N2["Pick the size and the side it is seen from; tick With inner edges for holes"]
+  N3{"Added how?"}
+  N4["Put its lines on the pointer; they come with their rules"]
+  N5["Put a violet dashed reference on the pointer"]
+  N6{"Placed?"}
+  N7{"Choose the side, and copy or reference"}
+  N8(["The shape is in the sketch; the project has no new part"]):::done
+  N9(["Nothing is added"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "Add to this sketch" --> N4
+  N3 -- "Show as reference" --> N5
+  N3 -- "card dragged onto the canvas" --> N7
+  N4 --> N6
+  N5 --> N6
+  N6 -- "click or Enter" --> N8
+  N6 -- "Esc" --> N9
+  N7 -- "add" --> N4
+  N7 -- "reference" --> N5
+  N7 -- "Esc" --> N9
   classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
   classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
   classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
@@ -1322,14 +1361,15 @@ SketchWindow() tools: {
     }
     .position(x: 704, y: 470).id("E4")
     Callout(4).position(x: 794, y: 470)
+    Label("14 marks hidden at this zoom").id("E14").position(x: 700, y: 24)
+    Label("Top (XY)").id("E15").position(x: 830, y: 644)
+    Text("A sketch on a face: the whole face is tinted").font(.caption).padding(6).background(.surface).border(.blue).id("E20").position(x: 420, y: 24)
     Label("Type a value · Tab for the next · Enter to place").position(x: 704, y: 500).id("E16")
   }
   .id("E3")
 } hint: {
   Label("Click the centre, then drag the long axis").id("E11"); Callout(11)
   Label("From the centre").id("E12")
-  Label("14 marks hidden at this zoom").id("E14")
-  Label("Top (XY)").id("E15")
   Spacer()
   Callout(6); ShowToggle().id("E6")
   ToolButton("◼").id("E13"); Callout(13)
@@ -1462,7 +1502,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
   VStack(alignment: .leading, spacing: 5) {
     HStack(spacing: 6) { Text("Polygon").bold(); Callout(8) }
     HStack(spacing: 6) { Label("Sides").frame(width: 50); PushButton("−"); LineEdit("6").frame(width: 50); PushButton("+") }
-    HStack(spacing: 6) { Label("Width").frame(width: 50); LineEdit("40") }
+    HStack(spacing: 6) { Label("Width").frame(width: 50); LineEdit("40").frame(width: 80) }
     HStack(spacing: 6) { Label("Angle").frame(width: 50); LineEdit("30°").frame(width: 80); PushButton("Turn") }
   }
   .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
@@ -1870,11 +1910,10 @@ SketchWindow() tools: {
       HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Add to this sketch").frame(width: 130); PushButton("Show as reference").frame(width: 130) }.id("E4"); Callout(4); Spacer() }
     }
     .position(x: 150, y: 586)
+    HStack(spacing: 4) { Label("Anchor"); ComboBox(items: ["Centre of the outline"], currentText: "Centre of the outline").frame(width: 190); PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true); Callout(6) }.padding(6).background(.surface).border(.separator).id("E6").position(x: 600, y: 650)
   }
 } hint: {
   Label("Click or Enter places it · R turns, M mirrors, A next anchor · Esc ends it")
-  HStack(spacing: 4) { Label("Anchor"); ComboBox(items: ["Centre of the outline"], currentText: "Centre of the outline"); PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true) }.id("E6")
-  Callout(6)
 } right: {
   Label("Properties").bold()
   Label("Select something to see its settings").foregroundStyle(.secondary)

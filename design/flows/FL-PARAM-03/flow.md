@@ -9,7 +9,7 @@ area: PARAM
 serves: [F-PRM-2]
 realizes: [UC-PARAM-03]
 hash: c3d9c3d231bf
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member opens the group's menu in the Parameters panel" [SCR-PARAM-01] → N2

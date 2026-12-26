@@ -2,15 +2,15 @@
 id: SCR-LIB-01
 title: Library rail
 status: active
-version: 0.17.0
-rev: 7
+version: 0.17.1
+rev: 8
 area: LIB
 maturity: draft
 serves: [F-LIB-1, F-LIB-3 (E6 E8 S4 S5), F-SKT-13 (E9 S6 I5)]
-satisfies: [F-LIB-1.AC1, F-LIB-1.AC4, F-LIB-1.AC7, F-LIB-3.AC1, F-SKT-13.AC1, F-SKT-13.AC2, F-SKT-13.AC4]
+satisfies: [F-LIB-1.AC1, F-LIB-1.AC4, F-LIB-1.AC7, F-LIB-3.AC1, F-SKT-13.AC1, F-SKT-13.AC2, F-SKT-13.AC4, F-SKT-13.AC3, F-SKT-13.AC6, F-SKT-13.AC7, F-SKT-13.AC8]
 source: [SRC-44, SRC-15#p18, SRC-15#p51, SRC-16#p5, SRC-16#p14, SRC-18#p34, SRC-18#p40]
-hash: 9af02b8b9460
-pins: [definition@0.11.2]
+hash: 72b74b0b0814
+pins: [definition@0.12.1]
 refs: [DLG-LIB-03, DLG-LIB-04, DLG-SKETCH-05, SCR-LIB-02]
 ---
 
@@ -33,5 +33,5 @@ I1: entry: a click on the rail; below 1440 px window width the rail is an icon s
 I2: typing filters after each key; Enter opens the first result.
 I3: drag a card into the viewport or onto a face → SCR-LIB-02.
 I4: double-click a card → the part is placed at the origin, or on the selected face.
-I5: while a sketch is open: Add to this sketch or Show as reference in E9 puts the shape on the pointer, held at the part's centre; it snaps to points of the sketch and to its origin; R turns it by 90°, M mirrors it, a click or Enter places it and Esc leaves it out; a card dragged onto the canvas asks first (DLG-SKETCH-05); double-click a card opens its details; the picked size and side are kept for the next time in the same sketch.
+I5: while a sketch is open: Add to this sketch or Show as reference in E9 puts the shape on the pointer, held at the part's centre; it snaps to points of the sketch and to its origin; R turns it by 90°, M mirrors it, a click or Enter places it as one step of undo and Esc leaves it out; a card dragged onto the canvas asks first (DLG-SKETCH-05); double-click a card opens its details; the picked size and side are kept for the next time in the same sketch.
 A1: the shelves are a tree and the results a list, both usable by keyboard; Enter on a result starts placing with the arrow keys.

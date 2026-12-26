@@ -10,7 +10,7 @@ kind: Panel
 serves: [F-CAM-1, F-CAM-4 (E6 E7)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC3, F-CAM-4.AC4]
 hash: d4997aad47ed
-pins: [definition@0.3.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 E1: Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name; New machine at the end

@@ -9,7 +9,7 @@ area: DRAW
 serves: [F-DRW-1]
 realizes: [UC-DRAW-02]
 hash: 0157904bc369
-pins: [definition@0.11.2, design@0.16.15]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member changes the model and returns to the Drawing tab" [SCR-DRAW-01] → N2

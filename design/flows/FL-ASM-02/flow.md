@@ -9,7 +9,7 @@ area: ASM
 serves: [F-ASM-1, F-ASM-3]
 realizes: [UC-ASM-02]
 hash: ea554f460056
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member clicks New sub-assembly in the Assembly workspace" [SCR-ASM-01] → N2

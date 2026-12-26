@@ -10,7 +10,7 @@ satisfies: [F-PRM-3.AC1, F-PRM-3.AC2]
 source: [SRC-15#p29, SRC-18#p31, SRC-18#p40, SRC-25#p13, SRC-25#p14]
 maturity: draft
 hash: a6dc05f3cafa
-pins: [definition@0.11.2]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-PARAM-04]
 ---
 

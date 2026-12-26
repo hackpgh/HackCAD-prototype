@@ -2,15 +2,15 @@
 id: SCR-SKETCH-02
 title: Constraints list
 status: active
-version: 0.17.0
-rev: 8
+version: 0.17.1
+rev: 9
 area: SKETCH
 serves: [F-SKT-3, F-APP-6 (E7 I3), F-SKT-2 (E8 S5 S6 S8 S9 I4 I7), F-SKT-10 (E9 S7 I5 I6)]
-satisfies: [F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC6, F-SKT-3.AC8, F-APP-6.AC3, F-SKT-2.AC8, F-SKT-2.AC10, F-SKT-10.AC4, F-SKT-10.AC5]
+satisfies: [F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC6, F-SKT-3.AC8, F-APP-6.AC3, F-SKT-2.AC8, F-SKT-2.AC10, F-SKT-10.AC4, F-SKT-10.AC5, F-SKT-10.AC6, F-SKT-2.AC11]
 source: [SRC-44, SRC-41, SRC-38, SRC-15#p40, SRC-18#p7]
 maturity: draft
-hash: a8f224f1e365
-pins: [definition@0.11.2]
+hash: 1f4fe9ea48f9
+pins: [definition@0.12.1]
 refs: [DLG-SKETCH-02, DLG-SKETCH-03, SCR-MODEL-01, SCR-PARAM-02, SCR-SKETCH-01]
 ---
 

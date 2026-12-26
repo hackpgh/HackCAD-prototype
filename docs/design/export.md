@@ -547,7 +547,7 @@ VStack(alignment: .leading, spacing: 12) {
 | "Sheets" choice "This sheet" / "All sheets" | the drawing | all at first; one PDF with a page per sheet; "This sheet" is the one open in Drawing, named in its tooltip |
 | Page preview with the scale, such as "1:4 on Letter" | the sheets | arrows move through pages, from the first; the page is drawn as the file will have it |
 | Line "Print at Actual size to keep the scale" | — | always shown |
-| "Export PDF" button | — | the default button; asks where to save, writes the file and closes the dialog; disabled, with the reason as its tooltip, until every page is drawn |
+| "Export PDF" button | — | the default button; asks where to save, writes the file, whose text can be searched, and closes the dialog; disabled, with the reason as its tooltip, until every page is drawn |
 
 </div>
 

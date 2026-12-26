@@ -63,11 +63,6 @@ MainWindow {
               SampleCard(picture: "shared/part-slider.svg", name: "Camera slider", owner: "HackCAD", type: "3D print")
               SampleCard(picture: "shared/part-bin.svg", name: "Gridfinity bins", owner: "HackCAD", type: "3D print")
             }
-            HStack(spacing: 10) {
-              SampleCard(picture: "SCR-LIB-03/table.svg", name: "Coffee table", owner: "HackCAD", type: "Woodworking")
-              SampleCard(picture: "SCR-LIB-03/nightlight.svg", name: "Night light board", owner: "HackCAD", type: "Electronics")
-              SampleCard(picture: "SCR-LIB-03/sideplate.svg", name: "Cast side plate", owner: "HackCAD", type: "Machining")
-            }
           }
           .id("E1")
           Callout(1)

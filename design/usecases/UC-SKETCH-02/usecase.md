@@ -14,7 +14,7 @@ flow: FL-SKETCH-02
 source: [SRC-15#p39, SRC-15#p40, SRC-18#p6, SRC-18#p7, SRC-18#p9]
 maturity: draft
 hash: fead5cb58d6e
-pins: [definition@0.11.1, design@0.16.7]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 G1: See what can still move and add just what is needed to stop it.

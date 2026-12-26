@@ -9,7 +9,7 @@ area: LIB
 serves: [F-LIB-3]
 realizes: [UC-LIB-03]
 hash: e20b4e55af69
-pins: [definition@0.11.2]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-LIB-02, SCR-LIB-03]
 ---
 

@@ -32,7 +32,7 @@
 - **1a** the project has no solid → the dialog says so and points to Model
 - **3a** the line misses the part → "The line does not cross the part", and the line stays active
 - **4a** the model has no dimensions → "No model dimensions to import", nothing changes
-- **4b** a dimension has no free place → it is listed in the panel as "Not placed", to be dragged onto the sheet
+- **4b** a dimension has no free place → it is listed in the panel as "Not placed", with the reason why
 
 **Postconditions and record.** The sheet is stored in the project and follows the model.
 
@@ -68,6 +68,7 @@
 
 - **2a** nothing is amber → there is nothing to do
 - **1a** the model fails to rebuild → the sheet keeps its last good views and says so
+- **3a** only an edge like the measured one was found → the hint bar asks whether it is still the one, and Keep it keeps the dimension on that edge (SCR-DRAW-01.S7).
 
 **Postconditions and record.** The sheet matches the model, with no silent losses.
 
@@ -427,7 +428,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
 | Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export PDF" |
 | Suggestion line | hint bar | "This part has hidden depths" with the buttons "Add a section", which starts Section with a line through the largest of them, and "Not on this sheet", after which the sheet does not say it again |
-| Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth", with the tag of each row beside its hole and "0,0" at the point they are measured from; can be dragged like a view; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says "No holes face this view" |
+| Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth", with the tag of each row beside its hole and "0,0" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says "No holes face this view" |
 | Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |
 | Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums |
 

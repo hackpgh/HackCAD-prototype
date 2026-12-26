@@ -30,6 +30,9 @@ ZStack(alignment: .topLeading) {
     Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1", state: "failed"); Step(label: "Fillet 2 · preview", state: "active"); RollbackBar()
   }
   .frame(height: 866)
+  At(x: 1000, y: 842) {
+    HStack(spacing: 6) { Callout(3); Label("1 step to check").id("E3") }
+  }
   At(x: 258, y: 736) {
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 8) {

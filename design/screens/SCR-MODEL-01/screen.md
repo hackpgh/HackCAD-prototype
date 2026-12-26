@@ -10,7 +10,7 @@ serves: [F-TYPE-1 (E3), F-HIST-2 (E5 S3 S4), F-FEAT-6 (E1 E2), F-SKT-1 (E7 S5 I4
 satisfies: [F-HIST-2.AC4, F-HIST-2.AC7, F-SKT-1.AC7, F-SKT-1.AC10, F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC4, F-APP-6.AC5, F-APP-6.AC6]
 source: [SRC-41, SRC-40, SRC-38, SRC-15#p34, SRC-15#p35, SRC-16#p4, SRC-16#p5, SRC-16#p14, SRC-37]
 hash: b2605c70b50d
-pins: [definition@0.11.2, design@0.16.15]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-EXPORT-05, DLG-MODEL-01, SCR-SHELL-05]
 ---
 

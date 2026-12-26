@@ -2,8 +2,8 @@
 id: UC-DRAW-01
 title: Draw a part and take it to the bench
 status: active
-version: 0.8.11
-rev: 1
+version: 0.17.1
+rev: 2
 maturity: draft
 area: DRAW
 persona: all
@@ -13,8 +13,8 @@ satisfies: [F-DRW-1.AC1, F-DRW-1.AC2, F-DRW-1.AC3, F-DRW-1.AC6, F-DRW-2.AC1, F-D
 screens: [DLG-DRAW-01, SCR-DRAW-01]
 flow: FL-DRAW-01
 source: [SRC-15#p9, SRC-16#p17, SRC-20#p16, SRC-20#p17]
-hash: 1dbde313c634
-pins: [definition@0.11.2, design@0.16.15]
+hash: 1f4fbde4d001
+pins: [definition@0.12.1]
 refs: [DLG-DRAW-01, SCR-DRAW-01, UC-05]
 ---
 
@@ -30,5 +30,5 @@ S6: The member checks the title block and exports the sheet.
 X1: S1 — the project has no solid → the dialog says so and points to Model
 X2: S3 — the line misses the part → "The line does not cross the part", and the line stays active
 X3: S4 — the model has no dimensions → "No model dimensions to import", nothing changes
-X4: S4 — a dimension has no free place → it is listed in the panel as "Not placed", to be dragged onto the sheet
+X4: S4 — a dimension has no free place → it is listed in the panel as "Not placed", with the reason why
 O1: The sheet is stored in the project and follows the model.

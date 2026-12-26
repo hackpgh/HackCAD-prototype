@@ -2,15 +2,15 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.17.0
-rev: 23
+version: 0.17.1
+rev: 24
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-APP-6 (I1), F-SKT-3 (E5 E6 E14 S2 S9 S11 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6), F-SKT-12 (E17 E18 E19 S13 S14 I21 I22 A5)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4, F-SKT-3.AC7, F-SKT-1.AC8, F-SKT-3.AC8, F-SKT-1.AC9, F-SKT-2.AC9, F-SKT-1.AC11, F-SKT-12.AC1, F-SKT-12.AC2, F-SKT-12.AC3, F-SKT-12.AC4, F-SKT-12.AC5, F-SKT-12.AC6, F-SKT-1.AC12, F-SKT-1.AC13]
 source: [SRC-44, SRC-43, SRC-41, SRC-38, SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
-hash: 05d674ee5d53
-pins: [definition@0.11.2]
+hash: 005dbdf3ae6c
+pins: [definition@0.12.1]
 refs: [DLG-SHELL-03, DLG-SKETCH-01, DLG-SKETCH-03, DLG-SKETCH-06, SCR-MODEL-01, SCR-MODEL-04, SCR-SKETCH-02, SCR-SKETCH-03]
 ---
 

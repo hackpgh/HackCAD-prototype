@@ -38,11 +38,10 @@ SketchWindow() tools: {
       HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Add to this sketch").frame(width: 130); PushButton("Show as reference").frame(width: 130) }.id("E4"); Callout(4); Spacer() }
     }
     .position(x: 150, y: 586)
+    HStack(spacing: 4) { Label("Anchor"); ComboBox(items: ["Centre of the outline"], currentText: "Centre of the outline").frame(width: 190); PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true); Callout(6) }.padding(6).background(.surface).border(.separator).id("E6").position(x: 600, y: 650)
   }
 } hint: {
   Label("Click or Enter places it · R turns, M mirrors, A next anchor · Esc ends it")
-  HStack(spacing: 4) { Label("Anchor"); ComboBox(items: ["Centre of the outline"], currentText: "Centre of the outline"); PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true) }.id("E6")
-  Callout(6)
 } right: {
   Label("Properties").bold()
   Label("Select something to see its settings").foregroundStyle(.secondary)

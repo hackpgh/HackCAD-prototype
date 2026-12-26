@@ -10,7 +10,7 @@ realizes: [UC-SKETCH-08, UC-SKETCH-09]
 source: [SRC-15#p30, SRC-15#p33, SRC-18#p21]
 maturity: draft
 hash: a2a0383ca7e6
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-SKETCH-05, SCR-SKETCH-06]
 ---
 

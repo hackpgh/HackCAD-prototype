@@ -432,18 +432,18 @@
 
 1. Two bodies, or a body with an opening, exist in a printed part.
 
-**Trigger.** The member opens the Print features group on the toolbar.
+**Trigger.** The member clicks the Print features tool on the 3D-print toolbar.
 
 **Main success scenario.**
 
-1. The member picks Snap fit, Living hinge, Spring or Diffuser (SCR-MODEL-15).
+1. Under Make, the member picks Snap fit, Living hinge, Spring or Diffuser (SCR-MODEL-15).
 2. The member picks the two bodies, or the edge of the opening.
 3. The member checks the few values, which are filled in from the printer, and presses Enter.
 
 **Alternatives and exceptions.**
 
 - **3a** a section is thinner than the printer can make → red ghost and "Thinnest this printer can make is 0.4 mm".
-- **3b** no test piece has been printed for this printer → a Test fit button is offered next to Clearance.
+- **3b** the gap has not been tried on this printer → Test fit beside Clearance opens the Fit tool to print test pieces (SCR-MODEL-09).
 
 **Postconditions and record.** Both bodies have matching geometry in one step.
 
@@ -941,15 +941,15 @@ Use case [UC-MODEL-12](#uc-model-12) · screens [SCR-MODEL-15](#scr-model-15)
 
 ```mermaid
 flowchart TD
-  N1(["The member opens the Print features group on the toolbar"])
-  N2["The member picks Snap fit, Living hinge, Spring or Diffuser (SCR-MODEL-15)"]
+  N1(["Click the Print features tool on the 3D-print toolbar"])
+  N2["Under Make, pick Snap fit, Living hinge, Spring or Diffuser"]
   N3["The member picks the two bodies, or the edge of the opening"]
   N4["The member checks the few values, which are filled in from the printer, and…"]
   N5{"a section is thinner than the printer can make?"}
   N6{"no test piece has been printed for this printer?"}
   N7(["Both bodies have matching geometry in one step"]):::done
   N8(["red ghost and 'Thinnest this printer can make is 0.4 mm'"]):::done
-  N9(["a Test fit button is offered next to Clearance"]):::done
+  N9(["Test fit beside Clearance opens the Fit tool to print test pieces"]):::done
   N1 --> N2
   N2 --> N3
   N3 --> N4

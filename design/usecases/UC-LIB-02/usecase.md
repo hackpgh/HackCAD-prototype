@@ -2,8 +2,8 @@
 id: UC-LIB-02
 title: Insert a part and join it
 status: active
-version: 0.1.0
-rev: 0
+version: 0.17.1
+rev: 1
 area: LIB
 maturity: draft
 persona: all
@@ -13,13 +13,14 @@ satisfies: [F-LIB-1.AC1, F-LIB-1.AC2, F-LIB-2.AC1, F-LIB-2.AC2, F-LIB-2.AC3, F-L
 screens: [SCR-LIB-01, SCR-LIB-02]
 flow: FL-LIB-01
 source: [SRC-15#p10 UC-03, SRC-16#p14, SRC-16#p15]
-hash: 5400b233d34a
-pins: [definition@0.11.2, design@0.16.15]
+hash: 49c90b403091
+pins: [definition@0.12.1]
+refs: [SCR-LIB-01, SCR-LIB-02]
 ---
 
 G1: A real part in the right place, with its holes cut where they are needed.
 P1: A project is open in the Model or Assembly tab.
-T1: The member opens the Library rail or presses I (SCR-LIB-01).
+T1: The member clicks on the Library rail (SCR-LIB-01).
 S1: The member searches "NEMA 17" or opens a shelf.
 S2: The member picks a size and how to insert it: Reference, Part or Footprint (SCR-LIB-02).
 S3: The member drags the part onto a face; matching holes and faces light up, and with Footprint the cut shows as a ghost.

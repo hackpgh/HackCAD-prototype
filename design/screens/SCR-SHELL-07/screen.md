@@ -2,16 +2,16 @@
 id: SCR-SHELL-07
 title: Section view panel
 status: active
-version: 0.17.0
-rev: 3
+version: 0.17.1
+rev: 4
 maturity: draft
 area: SHELL
 serves: [F-VIEW-3]
-satisfies: [F-VIEW-3.AC1, F-VIEW-3.AC2, F-VIEW-3.AC3]
+satisfies: [F-VIEW-3.AC1, F-VIEW-3.AC2, F-VIEW-3.AC3, F-VIEW-3.AC4]
 over: SCR-SHELL-02
 source: [SRC-15#p18, SRC-18#p28]
-hash: 1122d1823329
-pins: [definition@0.11.2]
+hash: 155c86f7b2fc
+pins: [definition@0.12.1]
 ---
 
 E1: "Plane" choices "Front", "Top", "Right", "Pick a face" | origin planes or a flat face | starts on the plane most square to the view, through the middle of the model; after "Pick a face" the panel asks "Click a flat face of the model", and the plane stays where that face was, also when the model changes

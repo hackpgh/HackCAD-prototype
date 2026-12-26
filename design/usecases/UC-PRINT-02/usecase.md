@@ -14,7 +14,7 @@ screens: [DLG-PRINT-01, SCR-PRINT-01]
 flow: FL-PRINT-02
 source: [SRC-25#p6, SRC-27#p23]
 hash: c5ecace9e09d
-pins: [definition@0.11.1, design@0.16.6]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-PRINT-01, SCR-PRINT-01]
 ---
 

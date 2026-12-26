@@ -9,7 +9,7 @@ area: SKETCH
 serves: [F-SKT-12, F-SKT-1 (S1)]
 realizes: [UC-SKETCH-10]
 hash: 5abe095014ce
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member wants the corner of the plan to be zero" [SCR-SKETCH-01] → N2

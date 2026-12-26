@@ -9,7 +9,7 @@ area: SHELL
 realizes: [UC-SHELL-01, UC-SHELL-02, UC-SHELL-10]
 source: [SRC-15#p48, SRC-15#p57, SRC-16#p2]
 hash: 30142f13be94
-pins: [definition@0.2.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "Start HackCAD" → N2

@@ -9,7 +9,7 @@ area: CAM
 serves: [F-CAM-2, F-CAM-4]
 realizes: [UC-CAM-06]
 hash: 12658385381a
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member clicks Job setup with the casting selected" [DLG-CAM-01] → N2

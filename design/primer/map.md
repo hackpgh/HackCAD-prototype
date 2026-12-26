@@ -20,13 +20,13 @@ DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
 DLG-EXPORT-01 | screens | active | 0.17.0 r8 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.16.12 r2 | - | Cutting file options
-DLG-EXPORT-03 | screens | active | 0.17.0 r2 | - | PDF options
+DLG-EXPORT-03 | screens | active | 0.17.1 r3 | - | PDF options
 DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
 DLG-EXPORT-05 | screens | active | 0.16.5 r0 | - | Move a reference
 DLG-HELP-01 | screens | active | 0.4.9 r2 | - | Report a problem
 DLG-HELP-02 | screens | active | 0.4.9 r2 | - | Tester reports settings
 DLG-LIB-01 | screens | active | 0.17.0 r2 | - | Publish as template
-DLG-LIB-02 | screens | active | 0.17.0 r3 | - | Publish as sample project
+DLG-LIB-02 | screens | active | 0.17.1 r4 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
 DLG-LIB-04 | screens | active | 0.17.0 r4 | - | Review a request or a suggestion
 DLG-MODEL-01 | screens | active | 0.10.9 r7 | - | Error coach for a step
@@ -86,7 +86,7 @@ FL-HELP-04 | flows | active | 0.1.0 r0 | - | Sending a report
 FL-LIB-01 | flows | active | 0.1.0 r0 | - | Insert, snap and join
 FL-LIB-02 | flows | active | 0.17.0 r1 | - | Publish and approve
 FL-LIB-03 | flows | active | 0.17.0 r1 | - | Publish and use a sample project
-FL-LIB-04 | flows | active | 0.16.7 r0 | - | Suggest a change to a shared part
+FL-LIB-04 | flows | active | 0.17.1 r1 | - | Suggest a change to a shared part
 FL-LIB-05 | flows | active | 0.16.7 r0 | - | Use a router base or measure a plate
 FL-MACH-01 | flows | active | 0.1.0 r0 | - | Pattern steps
 FL-MACH-02 | flows | active | 0.16.7 r0 | - | A plate with toleranced holes
@@ -100,7 +100,7 @@ FL-MODEL-07 | flows | active | 0.16.7 r0 | - | Hollow a body or make a two-part 
 FL-MODEL-08 | flows | active | 0.16.7 r0 | - | Repeat, mirror and combine
 FL-MODEL-09 | flows | active | 0.16.7 r0 | - | Run a profile around edges
 FL-MODEL-10 | flows | active | 0.16.7 r0 | - | Put lettering, artwork or a scale on a part
-FL-MODEL-11 | flows | active | 0.16.7 r0 | - | Add a clip, hinge, spring or light window
+FL-MODEL-11 | flows | active | 0.17.1 r1 | - | Add a clip, hinge, spring or light window
 FL-MODEL-12 | flows | active | 0.16.7 r0 | - | Name a sketch or a part
 FL-MODEL-13 | flows | active | 0.16.7 r0 | - | Step through a part's history
 FL-MOTION-01 | flows | active | 0.1.0 r0 | - | Finding a gear pair that fits
@@ -111,7 +111,7 @@ FL-MOTION-05 | flows | active | 0.16.7 r0 | - | Check a lift against its spring
 FL-PARAM-01 | flows | active | 0.1.0 r0 | - | What typing a name in a value field does
 FL-PARAM-02 | flows | active | 0.16.7 r0 | - | Change one value and let the model follow
 FL-PARAM-03 | flows | active | 0.16.7 r0 | - | Copy a set of parameters to another project
-FL-PARAM-04 | flows | active | 0.16.7 r0 | - | Build and export a family of sizes
+FL-PARAM-04 | flows | active | 0.17.1 r1 | - | Build and export a family of sizes
 FL-PARAM-05 | flows | active | 0.16.7 r0 | - | Let a switch turn a feature on or off
 FL-PRINT-01 | flows | active | 0.1.0 r0 | - | From bodies to plates
 FL-PRINT-02 | flows | active | 0.16.7 r0 | - | Choose a printer and keep the part on its bed
@@ -132,6 +132,7 @@ FL-SKETCH-05 | flows | active | 0.8.11 r0 | - | An edge of a part is projected i
 FL-SKETCH-06 | flows | active | 0.16.7 r0 | - | Round corners in groups
 FL-SKETCH-07 | flows | active | 0.16.7 r0 | - | Put words on a panel
 FL-SKETCH-08 | flows | active | 0.16.7 r0 | - | Measure a sketch from a point of my own
+FL-SKETCH-09 | flows | active | 0.17.1 r0 | - | Use a library part's shape for a cutout
 FL-WOOD-01 | flows | active | 0.1.0 r0 | - | Join, test, fix
 FL-WOOD-02 | flows | active | 0.16.7 r0 | - | Cabinet with drawers, and a wide top
 FL-WOOD-03 | flows | active | 0.16.7 r0 | - | Design a turned leg and print its template
@@ -148,7 +149,7 @@ SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
-SCR-DRAW-01 | screens | active | 0.17.0 r7 | - | Drawing workspace
+SCR-DRAW-01 | screens | active | 0.17.1 r8 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.4.0 r1 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view
@@ -158,13 +159,13 @@ SCR-ELEC-06 | screens | active | 0.4.0 r1 | - | Wiring list
 SCR-ELEC-07 | screens | active | 0.4.0 r1 | - | Pin map
 SCR-ELEC-08 | screens | active | 0.4.0 r1 | - | Build sheet
 SCR-ELEC-09 | screens | active | 0.4.0 r1 | - | Electronics design check
-SCR-HELP-01 | screens | active | 0.16.10 r2 | - | Hint bar
+SCR-HELP-01 | screens | active | 0.17.1 r3 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | 0.17.0 r7 | - | Library rail
-SCR-LIB-02 | screens | active | 0.17.0 r4 | - | Insert and join panel
-SCR-LIB-03 | screens | active | 0.17.0 r4 | - | Sample gallery on the start screen
+SCR-LIB-01 | screens | active | 0.17.1 r8 | - | Library rail
+SCR-LIB-02 | screens | active | 0.17.1 r5 | - | Insert and join panel
+SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
 SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
@@ -193,22 +194,22 @@ SCR-PARAM-03 | screens | active | 0.17.0 r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
 SCR-PRINT-01 | screens | active | 0.17.0 r2 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.17.0 r2 | - | Compare orientations
-SCR-SHELL-01 | screens | active | 0.17.0 r6 | - | Start screen
+SCR-SHELL-01 | screens | active | 0.17.1 r7 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.16.7 r14 | - | View controls
-SCR-SHELL-07 | screens | active | 0.17.0 r3 | - | Section view panel
-SCR-SHELL-08 | screens | active | 0.17.0 r3 | - | Status block
+SCR-SHELL-07 | screens | active | 0.17.1 r4 | - | Section view panel
+SCR-SHELL-08 | screens | active | 0.17.1 r4 | - | Status block
 SCR-SHELL-09 | screens | active | 0.16.7 r2 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.17.0 r23 | - | Sketch mode
-SCR-SKETCH-02 | screens | active | 0.17.0 r8 | - | Constraints list
+SCR-SKETCH-01 | screens | active | 0.17.1 r24 | - | Sketch mode
+SCR-SKETCH-02 | screens | active | 0.17.1 r9 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
-SCR-SKETCH-06 | screens | active | 0.17.0 r4 | - | Sketches panel
+SCR-SKETCH-06 | screens | active | 0.17.1 r5 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
 SCR-WOOD-01 | screens | active | 0.4.0 r1 | - | Lumber and sheet shelves, and the Stock list
@@ -230,8 +231,8 @@ UC-CAM-03 | usecases | active | 0.16.7 r1 | - | Mill a circuit board
 UC-CAM-04 | usecases | active | 0.2.0 r1 | - | Set up an unknown machine
 UC-CAM-05 | usecases | active | 0.1.0 r0 | - | Post a job and try it in air
 UC-CAM-06 | usecases | active | 0.16.7 r1 | - | Machine a casting held in a vise
-UC-DRAW-01 | usecases | active | 0.8.11 r1 | - | Draw a part and take it to the bench
-UC-DRAW-02 | usecases | active | 0.16.7 r2 | - | Change the model and bring the sheet along
+UC-DRAW-01 | usecases | active | 0.17.1 r2 | - | Draw a part and take it to the bench
+UC-DRAW-02 | usecases | active | 0.17.1 r3 | - | Change the model and bring the sheet along
 UC-DRAW-03 | usecases | active | 0.16.7 r2 | - | Finish a shop drawing with holes and tolerances
 UC-ELEC-01 | usecases | active | 0.16.7 r1 | - | Fit an enclosure around a board
 UC-ELEC-02 | usecases | active | 0.1.0 r0 | - | Link a KiCad board or draw a simple one
@@ -253,9 +254,9 @@ UC-HELP-02 | usecases | active | 0.1.0 r0 | - | Build a first part in the tutori
 UC-HELP-03 | usecases | active | 0.1.0 r0 | - | Repair a failed step
 UC-HELP-04 | usecases | active | 0.1.0 r0 | - | Report a problem as a tester
 UC-LIB-01 | usecases | active | 0.17.0 r1 | - | Publish a part as a template
-UC-LIB-02 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
-UC-LIB-03 | usecases | active | 0.17.0 r2 | - | Publish and use a sample project
-UC-LIB-04 | usecases | active | 0.16.7 r1 | - | Suggest a change to a shared part
+UC-LIB-02 | usecases | active | 0.17.1 r1 | - | Insert a part and join it
+UC-LIB-03 | usecases | active | 0.17.1 r3 | - | Publish and use a sample project
+UC-LIB-04 | usecases | active | 0.17.1 r2 | - | Suggest a change to a shared part
 UC-LIB-05 | usecases | active | 0.16.7 r1 | - | Use a router base or measure a plate
 UC-MACH-01 | usecases | active | 0.16.7 r2 | - | A plate with toleranced holes
 UC-MACH-02 | usecases | active | 0.8.11 r1 | - | From finished part to pattern
@@ -270,7 +271,7 @@ UC-MODEL-08 | usecases | active | 0.1.0 r0 | - | Make a hole, a socket or a fit
 UC-MODEL-09 | usecases | active | 0.16.7 r1 | - | Repeat, mirror and combine
 UC-MODEL-10 | usecases | active | 0.16.7 r1 | - | Run a profile around edges
 UC-MODEL-11 | usecases | active | 0.16.7 r1 | - | Put lettering, artwork or a scale on a part
-UC-MODEL-12 | usecases | active | 0.16.7 r1 | - | Add a clip, hinge, spring or light window
+UC-MODEL-12 | usecases | active | 0.17.1 r2 | - | Add a clip, hinge, spring or light window
 UC-MODEL-13 | usecases | active | 0.16.7 r1 | - | Name a sketch or a part
 UC-MODEL-14 | usecases | active | 0.16.7 r1 | - | Step through a part's history
 UC-MOTION-01 | usecases | active | 0.1.0 r0 | - | Make a matched gear pair
@@ -280,30 +281,30 @@ UC-MOTION-04 | usecases | active | 0.16.7 r1 | - | Design a linkage and mirror i
 UC-MOTION-05 | usecases | active | 0.16.7 r1 | - | Check a lift against its spring
 UC-PARAM-01 | usecases | active | 0.16.7 r1 | - | Change one value and let the model follow
 UC-PARAM-02 | usecases | active | 0.1.0 r0 | - | Name a number while typing it
-UC-PARAM-03 | usecases | active | 0.16.7 r2 | - | Copy a set of parameters to another project
-UC-PARAM-04 | usecases | active | 0.16.7 r1 | - | Build and export a family of sizes
+UC-PARAM-03 | usecases | active | 0.17.1 r3 | - | Copy a set of parameters to another project
+UC-PARAM-04 | usecases | active | 0.17.1 r2 | - | Build and export a family of sizes
 UC-PARAM-05 | usecases | active | 0.16.7 r1 | - | Let a switch turn a feature on or off
-UC-PRINT-01 | usecases | active | 0.8.11 r1 | - | Colour, lay out and check a multicolour print
+UC-PRINT-01 | usecases | active | 0.17.1 r2 | - | Colour, lay out and check a multicolour print
 UC-PRINT-02 | usecases | active | 0.16.7 r2 | - | Choose a printer and keep the part on its bed
 UC-SHELL-01 | usecases | active | 0.1.0 r0 | - | Start a project for my craft
-UC-SHELL-02 | usecases | active | 0.1.0 r0 | - | Get work back after a crash
+UC-SHELL-02 | usecases | active | 0.17.1 r1 | - | Get work back after a crash
 UC-SHELL-03 | usecases | active | 0.13.4 r1 | - | Find a tool, switch workspace or change the type
 UC-SHELL-04 | usecases | active | 0.14.0 r3 | - | Look around and inside a model
-UC-SHELL-05 | usecases | active | 0.1.0 r0 | - | Keep the working part visible in an assembly
+UC-SHELL-05 | usecases | active | 0.17.1 r1 | - | Keep the working part visible in an assembly
 UC-SHELL-06 | usecases | active | 0.10.0 r1 | - | Learn the toolbar from its pictures
 UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish
 UC-SHELL-08 | usecases | active | 0.1.0 r0 | - | Set HackCAD up for the way I work
 UC-SHELL-09 | usecases | active | 0.1.0 r0 | - | Undo an experiment
 UC-SHELL-10 | usecases | active | 0.1.0 r0 | - | Save a project and open it elsewhere
 UC-SHELL-11 | usecases | active | 0.16.7 r1 | - | Measure something in the model
-UC-SKETCH-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face or plane and finish
+UC-SKETCH-01 | usecases | active | 0.17.1 r1 | - | Sketch on a face or plane and finish
 UC-SKETCH-02 | usecases | active | 0.1.0 r0 | - | Make a sketch fully defined
 UC-SKETCH-03 | usecases | active | 0.8.11 r1 | - | Settle a clash between two rules
 UC-SKETCH-04 | usecases | active | 0.8.11 r1 | - | Take outlines and holes from another part
 UC-SKETCH-05 | usecases | active | 0.16.7 r1 | - | Round corners in groups
 UC-SKETCH-06 | usecases | active | 0.8.11 r1 | - | Dimension a bracket with a set angle
 UC-SKETCH-07 | usecases | active | 0.16.7 r1 | - | Put words on a panel
-UC-SKETCH-08 | usecases | active | 0.1.0 r0 | - | Reuse a sketch, as a copy or as a reference
+UC-SKETCH-08 | usecases | active | 0.17.1 r1 | - | Reuse a sketch, as a copy or as a reference
 UC-SKETCH-09 | usecases | active | 0.1.0 r0 | - | Share a shape between parts
 UC-SKETCH-10 | usecases | active | 0.16.7 r2 | - | Measure a sketch from a point of my own
 UC-SKETCH-11 | usecases | active | 0.17.0 r0 | - | Use a library part's shape for a cutout

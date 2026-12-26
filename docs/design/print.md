@@ -21,7 +21,7 @@
 **Main success scenario.**
 
 1. On SCR-PRINT-01 the member sets the material and colour of each slot in the Filaments list.
-2. The member drags a filament onto each body, and onto the raised text to give that face its own colour.
+2. The member drags a filament onto each body, and, holding Shift, onto the raised text to give that face its own colour.
 3. The member selects a body and clicks Orient; SCR-PRINT-02 shows the candidates side by side; the member uses one.
 4. The member clicks Supports and reads where overhangs are.
 5. The member clicks Pack ▸ Auto and checks the plates.

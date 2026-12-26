@@ -10,7 +10,7 @@ serves: [F-PRT-1 (E1 E6 S2), F-PRT-2 (E2 E3 I2 I3), F-PRT-3]
 satisfies: [F-PRT-1.AC3, F-PRT-2.AC1, F-PRT-2.AC2, F-PRT-2.AC4, F-PRT-3.AC1, F-PRT-3.AC2, F-PRT-3.AC3, F-PRT-3.AC4]
 source: [SRC-24#p22, SRC-24#p23, SRC-25#p16, SRC-27#p23, SRC-19#p23]
 hash: 259437cee06e
-pins: [definition@0.11.2]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-PRINT-01]
 ---
 

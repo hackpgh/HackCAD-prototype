@@ -2,8 +2,8 @@
 id: UC-PARAM-04
 title: Build and export a family of sizes
 status: active
-version: 0.16.7
-rev: 1
+version: 0.17.1
+rev: 2
 area: PARAM
 serves: [F-PRM-3]
 realizes: [F-PRM-3.UC-1, F-PRM-3.UC-2]
@@ -13,8 +13,8 @@ screens: [SCR-PARAM-03, DLG-PARAM-04]
 flow: FL-PARAM-04
 source: [SRC-18#p31, SRC-25#p13, SRC-25#p14, SRC-25#p15]
 maturity: draft
-hash: 692d6ee53a19
-pins: [definition@0.11.1, design@0.16.6]
+hash: fa7ed8a66dc2
+pins: [definition@0.12.1]
 refs: [DLG-PARAM-04, SCR-PARAM-03]
 ---
 
@@ -23,7 +23,7 @@ P1: The part's main sizes are parameters.
 T1: The member clicks Parameters ▸ Variants.
 S1: Tick the parameters that vary; each becomes a column (SCR-PARAM-03).
 S2: Add a row per variant: a name, its values and a quantity. A thumbnail appears in each row.
-S3: Click a row. The model animates to those sizes.
+S3: Click a row. The model changes to those sizes at once.
 S4: Click Show all. Every variant is shown side by side, and one that fails has a red warning.
 S5: Choose Export ▸ Batch, pick 3MF, and build the name with the parameter buttons (DLG-PARAM-04).
 S6: Tick Include baseplate and click Export.

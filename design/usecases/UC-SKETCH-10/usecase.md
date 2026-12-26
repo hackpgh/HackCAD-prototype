@@ -14,7 +14,7 @@ screens: [SCR-SKETCH-01, DLG-SKETCH-06]
 flow: FL-SKETCH-08
 source: [SRC-43]
 hash: 9013c76669a5
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-SKETCH-06, SCR-SKETCH-01]
 ---
 

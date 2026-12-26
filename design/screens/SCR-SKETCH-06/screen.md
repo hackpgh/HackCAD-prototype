@@ -2,15 +2,15 @@
 id: SCR-SKETCH-06
 title: Sketches panel
 status: active
-version: 0.17.0
-rev: 4
+version: 0.17.1
+rev: 5
 area: SKETCH
 serves: [F-SKT-10, F-SKT-11 (E5 S3 S4), F-APP-6 (I2 I4)]
-satisfies: [F-SKT-10.AC1, F-SKT-10.AC2, F-SKT-11.AC3, F-SKT-11.AC4, F-APP-6.AC1, F-APP-6.AC6]
+satisfies: [F-SKT-10.AC1, F-SKT-10.AC2, F-SKT-11.AC3, F-SKT-11.AC4, F-APP-6.AC1, F-APP-6.AC6, F-SKT-10.AC6]
 source: [SRC-41, SRC-15#p30, SRC-18#p21, SRC-28#p8, SRC-28#p9]
 maturity: draft
-hash: eaade12ed686
-pins: [definition@0.11.2]
+hash: 51c75c70a421
+pins: [definition@0.12.1]
 refs: [DLG-SKETCH-05, SCR-MODEL-01]
 ---
 

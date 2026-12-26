@@ -14,7 +14,7 @@ screens: [SCR-SHELL-01, SCR-HELP-04]
 flow: FL-HELP-02
 source: [SRC-15#p2, SRC-16#p11]
 hash: 3aa2f66074d8
-pins: [definition@0.11.2, design@0.16.15]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 G1: Build a real part in about 10 minutes without any experience.

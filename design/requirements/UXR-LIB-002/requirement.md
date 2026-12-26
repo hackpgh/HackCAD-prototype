@@ -10,7 +10,7 @@ serves: [F-LIB-2]
 satisfies: [F-LIB-2.AC4, F-LIB-2.AC5]
 source: [SRC-15#p23, SRC-15#p51, SRC-16#p9, SRC-16#p31]
 hash: 269699246811
-pins: [definition@0.11.2]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 C1: Every inserted part MUST show its mode (Footprint, Part or Reference) on its tree row, after its name.

@@ -10,7 +10,7 @@ serves: [F-LIB-2]
 realizes: [UC-LIB-02]
 source: [SRC-15#p10, SRC-16#p15]
 hash: 2410823ff599
-pins: [definition@0.2.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "Part picked from the library" [SCR-LIB-01] → N2

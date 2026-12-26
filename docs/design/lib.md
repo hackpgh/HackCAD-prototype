@@ -56,7 +56,7 @@
 
 1. A project is open in the Model or Assembly tab.
 
-**Trigger.** The member opens the Library rail or presses I (SCR-LIB-01).
+**Trigger.** The member clicks on the Library rail (SCR-LIB-01).
 
 **Main success scenario.**
 
@@ -108,6 +108,7 @@
 **Alternatives and exceptions.**
 
 - **2a** the network drive cannot be reached → Publish is refused and nothing is written.
+- **2b** the space asks for approval → the sample waits until the admin approves it, and others do not see its card before then.
 - **3a** the sample was made with a newer HackCAD → "Made with a newer version", and opening it follows the normal rules for newer files.
 
 **Postconditions and record.** The sample is never changed by those who use it.
@@ -139,7 +140,7 @@
 1. The member writes what should change, and attaches a changed copy if there is one.
 2. The member clicks Send.
 3. The owner sees the suggestion on the card and opens it (DLG-LIB-04).
-4. The owner takes it over as a new version, or closes it with a reply.
+4. The owner takes it over: the attached copy is saved as a project in the member's suggestions folder and opened, to be changed and published as a new version. Or the owner closes the suggestion with a reply.
 
 **Alternatives and exceptions.**
 
@@ -318,7 +319,7 @@ flowchart TD
   N3{"no text?"}
   N4["The member clicks Send"]
   N5["The owner sees the suggestion on the card and opens it (DLG-LIB-04)"]
-  N6["The owner takes it over as a new version, or closes it with a reply"]
+  N6["The owner saves the attached copy as a project and publishes it as a new version, or closes the suggestion with a reply"]
   N7(["The suggestion is kept with the part; the part itself changes only when its…"]):::done
   N8(["Send is off"]):::done
   N1 --> N2
@@ -554,7 +555,7 @@ VBoxLayout(alignment: .leading, spacing: 14) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Title and description | fields | filled from the project. |
-| Gallery | the space's gallery or My samples | the space's only when its folder was reached; a space sample waits for approval as R-LIB-008 has it. |
+| Gallery | the space's gallery or My samples | the space's only when its folder was reached; a space sample is in the gallery at once, or, in a space that asks for approval (DLG-SHELL-03.E8), waits for the admin. |
 | Include | Motion study, Print plates, Pin map | only what the project has; ticked by default. |
 | Picture | from the current view, or moving if the motion study is included | — |
 | Publish | button | "Publishing…" while the sample is written; the dialog can be closed meanwhile, and a refusal says why. |
@@ -796,30 +797,32 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 } viewport: {
   ZStack(alignment: .topLeading) {
     Viewport(picture: "SCR-LIB-01/viewport.svg", cube: "shared/cube-iso.svg")
-    At(x: 8, y: 190) { Popup(width: 330, edge: .blue) {
-      VStack(alignment: .leading, spacing: 9) {
-        HStack(spacing: 8) { Text("Round base, 4 holes").font(.headline); Spacer(); Callout(4) }
-        Image("SCR-LIB-01/round.svg").resizable().frame(width: 180, height: 116)
+    At(x: 8, y: 8) { Popup(width: 330, edge: .blue) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("In the rail, in place of the cards, after a click on one:").font(.caption).foregroundStyle(.secondary)
+        HStack(spacing: 8) { PushButton("Back to the parts"); Spacer(); Callout(4) }
+        Text("Round base, 4 holes").font(.headline)
+        Image("SCR-LIB-01/round.svg").resizable().frame(width: 120, height: 78)
         HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 4) {
           HStack(spacing: 6) { Text("With a sketch open, in place of Insert as:").font(.caption).foregroundStyle(.secondary); Callout(9) }
           Label("Seen from:")
           HStack(alignment: .top, spacing: 6) {
-            VStack(spacing: 3) { Image("SCR-LIB-01/seen-top.svg").resizable().frame(width: 64, height: 44); PushButton("Top", checked: true).frame(width: 70) }
-            VStack(spacing: 3) { Image("SCR-LIB-01/seen-front.svg").resizable().frame(width: 64, height: 44); PushButton("Front").frame(width: 70) }
-            VStack(spacing: 3) { Image("SCR-LIB-01/seen-front.svg").resizable().frame(width: 64, height: 44); PushButton("Side").frame(width: 70) }
+            VStack(spacing: 2) { Image("SCR-LIB-01/seen-top.svg").resizable().frame(width: 40, height: 28); PushButton("Top", checked: true).frame(width: 60) }
+            VStack(spacing: 2) { Image("SCR-LIB-01/seen-front.svg").resizable().frame(width: 40, height: 28); PushButton("Front").frame(width: 60) }
+            VStack(spacing: 2) { Image("SCR-LIB-01/seen-front.svg").resizable().frame(width: 40, height: 28); PushButton("Side").frame(width: 60) }
           }
           CheckBox("With inner edges")
           HStack(spacing: 6) { PushButton("Add to this sketch"); PushButton("Show as reference") }
           Text("Only its shape comes in, the part is not added to the project").font(.caption)
         }
         .padding(5).border(.separator).cornerRadius(3).id("E9")
+        HStack(spacing: 8) { Spacer(); PushButton("Insert") }
+        HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }
         Text("Dimensions from the maker's datasheet")
         HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
-        Divider()
-        HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }
       }
       .frame(width: 310).id("E4")
     } }
@@ -866,7 +869,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 - typing filters after each key; Enter opens the first result.
 - drag a card into the viewport or onto a face → SCR-LIB-02.
 - double-click a card → the part is placed at the origin, or on the selected face.
-- while a sketch is open: Add to this sketch or Show as reference in E9 puts the shape on the pointer, held at the part's centre; it snaps to points of the sketch and to its origin; R turns it by 90°, M mirrors it, a click or Enter places it and Esc leaves it out; a card dragged onto the canvas asks first (DLG-SKETCH-05); double-click a card opens its details; the picked size and side are kept for the next time in the same sketch.
+- while a sketch is open: Add to this sketch or Show as reference in E9 puts the shape on the pointer, held at the part's centre; it snaps to points of the sketch and to its origin; R turns it by 90°, M mirrors it, a click or Enter places it as one step of undo and Esc leaves it out; a card dragged onto the canvas asks first (DLG-SKETCH-05); double-click a card opens its details; the picked size and side are kept for the next time in the same sketch.
 
 ### SCR-LIB-02 Insert and join panel { #scr-lib-02 }
 
@@ -910,9 +913,27 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   }
   .frame(maxHeight: .infinity)
   Label("Library")
-  LineEdit("nema 17")
-  LibCard(picture: "SCR-LIB-02/motor.svg", name: "NEMA 17 stepper", size: "Body length 40 mm", selected: true)
-  LibCard(picture: "SCR-LIB-02/motor.svg", name: "NEMA 17 pancake", size: "42.3 mm square, short body")
+  VStack(alignment: .leading, spacing: 4) {
+    HStack(spacing: 6) { PushButton("Back to the parts") }
+    Text("NEMA 17 stepper").bold()
+    HStack(spacing: 4) { HStack(spacing: 4) { Label("Size:").frame(width: 60); ComboBox(items: ["Body length 34 mm", "Body length 40 mm"], currentText: "Body length 40 mm").frame(width: 145) }.id("E1"); Callout(1) }
+    HStack(spacing: 4) {
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 4) { Label("Shaft length:").frame(width: 76); LineEdit("24 mm").frame(width: 129) }
+        HStack(spacing: 4) { Label("Width:").frame(width: 76); Image(systemName: "lock").font(.caption); Text("42.3 mm").foregroundStyle(.secondary) }
+      }
+      .id("E2")
+      Callout(2)
+    }
+    HStack(spacing: 4) { Label("Insert as"); Callout(3) }
+    VStack(alignment: .leading, spacing: 4) {
+      SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 236)
+      Text("Footprint: cuts its holes into the part").font(.caption).foregroundStyle(.secondary)
+      Text("it sits on · in the parts list, not exported").font(.caption).foregroundStyle(.secondary)
+      PushButton("Insert")
+    }
+    .id("E3")
+  }
 } viewport: {
   ZStack(alignment: .topLeading) {
     VStack { Viewport(picture: "SCR-LIB-02/viewport.svg", cube: "shared/cube-iso.svg").id("E4") }.id("E5")
@@ -924,30 +945,12 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 } right: {
   Label("Properties")
   VBoxLayout(alignment: .leading, spacing: 10) {
-    Text("NEMA 17 stepper").bold()
-    HStack(spacing: 6) { HStack(spacing: 6) { Label("Size:").frame(width: 64); ComboBox(items: ["Body length 34 mm", "Body length 40 mm", "Body length 48 mm"], currentText: "Body length 40 mm").frame(width: 152) }.id("E1"); Callout(1) }
-    HStack(spacing: 6) {
-      VStack(alignment: .leading, spacing: 8) {
-        HStack(spacing: 6) { Label("Shaft length:").frame(width: 76); LineEdit("24 mm").frame(width: 140) }
-        HStack(spacing: 6) { Label("Width:").frame(width: 76); Image(systemName: "lock").font(.caption); Text("42.3 mm").foregroundStyle(.secondary) }
-      }
-      .id("E2")
-      Callout(2)
-    }
+    Text("The menu of the part's row or chip").font(.caption).foregroundStyle(.secondary)
+    HStack(spacing: 6) { Toggle("Travel envelope", isOn: true).id("E9"); Callout(9) }
     Separator()
-    HStack(spacing: 6) { Text("Insert as"); Callout(3) }
-    VStack(alignment: .leading, spacing: 6) {
-      SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 246)
-      Text("Footprint: cuts its holes into the part it sits on").font(.caption).foregroundStyle(.secondary)
-    }
-    .id("E3")
-    Separator()
-    HStack(spacing: 6) { Toggle("Show travel envelope (machine references)", isOn: false).id("E9"); Callout(9) }
-    Separator()
-    HStack(spacing: 6) { Text("Holes in"); Callout(7) }
+    HStack(spacing: 6) { Text("Holes in (not built yet)"); Callout(7) }
     VStack(alignment: .leading, spacing: 6) { CheckBox("Far end plate", checked: true); CheckBox("Carriage"); CheckBox("2040 V-slot rail") }.id("E7")
     Spacer()
-    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
@@ -974,9 +977,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Settings | the part's open settings | "Length = rail_len"; locked ones are shown with a lock. |
 | Insert as | Reference, Part, Footprint, and Insert | one line explains the choice and says whether the part is in the parts list and in exports: "Footprint: cuts its holes into the part it sits on · in the parts list, not exported"; Insert puts the part at the origin as a part of its own, one step of undo. |
 | Snap marks | in the viewport | small frames on the part's connectors, and highlights on matching holes, axes and faces. |
-| Ghost cut | Footprint only | red-tinted ghost of the material that will be removed, seen through the host; it follows the drag, and stays after the drop until Enter or Esc. |
+| Ghost cut | Footprint only | red-tinted ghost of the material that will be removed, seen through the host, with the gap of each hole's fit and without a hole that is there already; it follows the drag, and stays after the drop until Enter or Esc. |
 | Join proposal | chip beside the part after the drop | "Fixed: flange on this face, shaft in this hole · Enter · Tab for next". |
-| Holes in | list of hosts | Footprint only; the touched body is ticked. |
+| Holes in | list of hosts | Footprint only; the touched body is ticked. Not built yet: the holes go into the body the part was dropped on. |
 | Mode chip | on the part's row in the tree, at the right of its name | "Footprint", with "· free" when the part is not joined; a click on the chip, or Insert as in the row's menu, changes it, and each entry says whether the part is in the parts list and exported: "Reference · not in the parts list, not exported". |
 | Travel envelope | switch in the chip's and the row's menu of a machine, on by default | shows the space in which the machine moves as a see-through box with dashed edges; amber, with "In the travel box: …" and the names, when bodies reach into it. |
 
@@ -1062,11 +1065,6 @@ MainWindow {
               SampleCard(picture: "shared/part-toaster.svg", name: "Flying toaster", owner: "Ana", type: "3D print", selected: true)
               SampleCard(picture: "shared/part-slider.svg", name: "Camera slider", owner: "HackCAD", type: "3D print")
               SampleCard(picture: "shared/part-bin.svg", name: "Gridfinity bins", owner: "HackCAD", type: "3D print")
-            }
-            HStack(spacing: 10) {
-              SampleCard(picture: "SCR-LIB-03/table.svg", name: "Coffee table", owner: "HackCAD", type: "Woodworking")
-              SampleCard(picture: "SCR-LIB-03/nightlight.svg", name: "Night light board", owner: "HackCAD", type: "Electronics")
-              SampleCard(picture: "SCR-LIB-03/sideplate.svg", name: "Cast side plate", owner: "HackCAD", type: "Machining")
             }
           }
           .id("E1")

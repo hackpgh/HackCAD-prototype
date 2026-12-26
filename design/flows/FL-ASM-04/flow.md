@@ -9,7 +9,7 @@ area: ASM
 serves: [F-ASM-3]
 realizes: [UC-ASM-04]
 hash: 0d2cc807e322
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member clicks Print BOM" [SCR-ASM-03] → N2

@@ -2,8 +2,8 @@
 id: UC-PARAM-03
 title: Copy a set of parameters to another project
 status: active
-version: 0.16.7
-rev: 2
+version: 0.17.1
+rev: 3
 area: PARAM
 serves: [F-PRM-2]
 realizes: [F-PRM-2.UC-2]
@@ -13,8 +13,8 @@ screens: [SCR-PARAM-01, DLG-PARAM-03]
 flow: FL-PARAM-03
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
-hash: d23d3e1999c4
-pins: [definition@0.11.1, design@0.16.6]
+hash: 3b008466eaf5
+pins: [definition@0.12.1]
 refs: [DLG-PARAM-03]
 ---
 
@@ -25,4 +25,5 @@ S1: Choose Copy set. The set is on the clipboard.
 S2: Open the other project and choose Paste set in its Parameters panel.
 S3: Check the list of what will be added, and settle any name that exists already (DLG-PARAM-03).
 X1: S2 — the clipboard holds no set → Paste set stays on, and a red line below the list says "This isn't a set of parameters"; nothing is added.
+X2: T1 — the member wants the Gridfinity sizes and has no project that holds them → Add the Gridfinity set… in the panel's menu shows the built-in set in the same list (DLG-PARAM-03).
 O1: The second project has its own copies. Changing one project does not change the other.

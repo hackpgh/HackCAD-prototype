@@ -9,7 +9,7 @@ area: EXPORT
 realizes: [UC-EXPORT-01, UC-EXPORT-03, UC-EXPORT-04]
 source: [SRC-16#p18, SRC-15#p52]
 hash: e6f24efb66d3
-pins: [definition@0.2.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "Ctrl/Cmd+E" → N2

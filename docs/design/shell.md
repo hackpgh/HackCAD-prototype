@@ -67,6 +67,7 @@
 - **2a** the member chooses "Open last saved version" → the file opens as saved and the recovery data is deleted
 - **2b** one change cannot be replayed → the project opens at the point before it, with a message
 - **2c** the member clicks "Decide later" → the same question is asked at the next start
+- T1 — a project file is damaged and work saved automatically is there → Open last autosave opens that work, and the damaged file stays as it is (SCR-SHELL-01.S5).
 
 **Postconditions and record.** The recovered project is open, can be saved, and can be undone back through the replayed changes.
 
@@ -174,7 +175,7 @@
 1. In SCR-SHELL-02 the member selects the lift panel; the parts in front of it fade and keep dashed edges.
 2. The member drags the panel, and its mechanism stays visible.
 3. The member clicks the pill in SCR-SHELL-08; it lists references, free parts and "Parts in front are see-through".
-4. The member hides one reference with its eye button.
+4. With a sketch open that shows a reference, the member hides it with its eye button.
 5. The member clicks empty space; the selection clears and every part is solid again.
 
 **Alternatives and exceptions.**
@@ -1069,7 +1070,7 @@ MainWindow {
 - state missing project: a recent file is not found → its row is grey with a warning triangle and "File not found"; its actions are "Locate…" and "Remove from list"
 - state cannot open: the chosen file is damaged → a message above the list says "‹name› can't be opened: ‹reason›"; "Open last autosave" is offered when there is one, with its date and time in the tip; it opens as a project without a file name, and the hint bar says "Opened from the autosave of ‹date and time› · Save it under a new name"
 - state newer file: the file was saved by a newer HackCAD → "Made with HackCAD ‹version›. You can open it; parts this version doesn't know are kept but not shown" with "Open" and "Cancel"
-- state samples unavailable: the space library cannot be reached → "Samples" shows HackCAD's own samples, the member's own and "Space samples are offline"; the rest of the screen works
+- state samples unavailable: the space library cannot be reached, or does not answer within 5 seconds → "Samples" shows HackCAD's own samples, the member's own and "Space samples are offline"; the rest of the screen works
 
 **Elements.**
 
@@ -1084,7 +1085,7 @@ MainWindow {
 | "Create" button | — | primary button; enabled once a card is selected |
 | "Recent" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a folder too long for its row loses its middle ("…"), and hovering the row shows the whole path; one file is listed once, however its path is written; a click opens the project |
 | "Open…" button | — | opens the system file dialog for `.hackcad` files |
-| "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above |
+| "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a new, unsaved project from the template with the name and units shown above; the template stays as it is |
 | "Samples" gallery | the samples of HackCAD, of the space library and the member's own | a card per published sample project; its content belongs to the library design (SCR-LIB-03) |
 | "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line |
 

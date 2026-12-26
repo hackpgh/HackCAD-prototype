@@ -9,7 +9,7 @@ area: DRAW
 serves: [F-DRW-3, F-DRW-4, F-DRW-2]
 realizes: [UC-DRAW-03]
 hash: 0907b012b843
-pins: [definition@0.11.1]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 N1: start "The member opens the sheet" [SCR-DRAW-01] → N2

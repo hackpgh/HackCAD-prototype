@@ -10,7 +10,7 @@ serves: [F-LIB-3]
 realizes: [UC-LIB-01]
 source: [SRC-16#p15, SRC-25#p17]
 hash: b0e4e3fb41f1
-pins: [definition@0.11.2]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-LIB-01, DLG-LIB-04]
 ---
 

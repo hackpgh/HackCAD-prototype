@@ -10,7 +10,7 @@ kind: Preview
 serves: [F-ASM-3]
 satisfies: [F-ASM-3.AC3, F-ASM-3.AC4]
 hash: fc4d15b652b6
-pins: [definition@0.3.0]
+pins: [definition@0.12.1, design@0.17.1]
 ---
 
 E1: Groups | process chips | Print, Cut, Laser, CNC, Cast and Buy; empty groups are left out

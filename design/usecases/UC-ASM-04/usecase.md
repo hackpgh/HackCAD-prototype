@@ -14,7 +14,7 @@ screens: [SCR-ASM-03, SCR-ASM-01]
 flow: FL-ASM-04
 source: [SRC-27#p24, SRC-19#p26, SRC-22#p20]
 hash: 6bedd15e60e1
-pins: [definition@0.11.1, design@0.16.6]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [SCR-ASM-01, SCR-ASM-03]
 ---
 

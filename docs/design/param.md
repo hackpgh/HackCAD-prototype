@@ -103,6 +103,7 @@
 **Alternatives and exceptions.**
 
 - **2a** the clipboard holds no set → Paste set stays on, and a red line below the list says "This isn't a set of parameters"; nothing is added.
+- T1 — the member wants the Gridfinity sizes and has no project that holds them → Add the Gridfinity set… in the panel's menu shows the built-in set in the same list (DLG-PARAM-03).
 
 **Postconditions and record.** The second project has its own copies. Changing one project does not change the other.
 
@@ -132,7 +133,7 @@
 
 1. Tick the parameters that vary; each becomes a column (SCR-PARAM-03).
 2. Add a row per variant: a name, its values and a quantity. A thumbnail appears in each row.
-3. Click a row. The model animates to those sizes.
+3. Click a row. The model changes to those sizes at once.
 4. Click Show all. Every variant is shown side by side, and one that fails has a red warning.
 5. Choose Export ▸ Batch, pick 3MF, and build the name with the parameter buttons (DLG-PARAM-04).
 6. Tick Include baseplate and click Export.
@@ -310,7 +311,7 @@ flowchart TD
   N1(["The member clicks Parameters ▸ Variants"])
   N2["Tick the parameters that vary; each becomes a column (SCR-PARAM-03)"]
   N3["Add a row per variant: a name, its values and a quantity. A thumbnail appears…"]
-  N4["Click a row. The model animates to those sizes"]
+  N4["Click a row. The model changes to those sizes"]
   N5["Click Show all. Every variant is shown side by side, and one that fails has a…"]
   N6{"a variant cannot be built?"}
   N7["Choose Export ▸ Batch, pick 3MF, and build the name with the parameter…"]

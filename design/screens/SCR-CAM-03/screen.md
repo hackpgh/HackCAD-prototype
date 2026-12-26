@@ -10,7 +10,7 @@ kind: Panel
 serves: [F-CAM-4]
 satisfies: [F-CAM-4.AC1, F-CAM-4.AC2, F-CAM-4.AC3, F-CAM-4.AC5, F-CAM-4.AC6]
 hash: 02c416ba30d1
-pins: [definition@0.3.0]
+pins: [definition@0.12.1, design@0.17.1]
 refs: [DLG-CAM-03]
 ---
 
