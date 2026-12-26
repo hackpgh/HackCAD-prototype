@@ -18,6 +18,7 @@
 #include <QSet>
 #include <QStatusBar>
 #include <QTabBar>
+#include <QTableWidget>
 #include <QTextDocumentFragment>
 #include <QTextEdit>
 #include <QToolButton>
@@ -108,6 +109,12 @@ void addWords(const QWidget &widget, QStringList &words) {
         for (QTreeWidgetItemIterator it(const_cast<QTreeWidget *>(tree)); *it; ++it)
             for (int i = 0; i < tree->columnCount(); ++i)
                 words << (*it)->text(i);
+    }
+    if (const auto *table = qobject_cast<const QTableWidget *>(&widget)) {
+        for (int row = 0; row < table->rowCount(); ++row)
+            for (int column = 0; column < table->columnCount(); ++column)
+                if (const auto *cell = table->item(row, column))
+                    words << cell->text().split(u", "_s) << cell->text();
     }
     if (const auto *tabs = qobject_cast<const QTabBar *>(&widget)) {
         for (int i = 0; i < tabs->count(); ++i) {

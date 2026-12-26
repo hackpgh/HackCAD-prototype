@@ -65,7 +65,7 @@ TEST(params_sources, each_part_has_its_own_stock) {
     run(document, stock("part-1", "3/4 in birch", 0.75));
     EXPECT_NEAR(setting(document, "extrude-1", "width"), 0.75 * 25.4, 1e-9);
     EXPECT_NEAR(setting(document, "extrude-2", "width"), 0.2 * 25.4, 1e-9);
-    EXPECT_EQ(refusal(document, add("t", "stock.thickness")), "A stock belongs to a part. Use stock.thickness in a part");
+    EXPECT_EQ(refusal(document, add("t", "stock.thickness")), "No project stock is chosen");
     EXPECT_EQ(refusal(document, edit("part-1.stock.thickness", "1")), "stock.thickness is set in the stock 3/4 in birch of the part Side");
     EXPECT_FALSE(refusal(document, edit("stock.thickness", "1")).empty());
 }
@@ -150,13 +150,14 @@ TEST(params_sources, the_view_says_where_each_value_comes_from) {
     ASSERT_EQ(rows[1].member("uses")->as<json::Array>()->size(), 1u);
     EXPECT_EQ(text(rows[1].member("uses")->as<json::Array>()->front(), "part"), "part-1");
     const auto &outside = *all.member("outside")->as<json::Array>();
-    ASSERT_EQ(outside.size(), 3u);
+    ASSERT_EQ(outside.size(), 4u);
     EXPECT_EQ(text(outside[1], "name"), "printer.slip");
     EXPECT_EQ(text(outside[1], "part"), "");
     EXPECT_EQ(text(*outside[1].member("source"), "name"), "P1");
     EXPECT_EQ(outside[1].member("uses")->as<json::Array>()->size(), 1u);
-    EXPECT_EQ(text(outside[2], "id"), "part-1.stock.thickness");
-    EXPECT_EQ(text(outside[2], "part"), "part-1");
+    EXPECT_EQ(text(outside[2], "id"), "part-1.stock.name"); // R-WOOD-002 C2
+    EXPECT_EQ(text(outside[3], "id"), "part-1.stock.thickness");
+    EXPECT_EQ(text(outside[3], "part"), "part-1");
 
     // A formula is read with the names that count where it goes.
     const auto shown = [&](const std::string &where) {

@@ -1,0 +1,15 @@
+{
+  "unit": "in",
+  "form": "sheet",
+  "material": "Plywood",
+  "grain": true,
+  "source": "Structural Plywood, NIST PS 1-19, Table 10; checked 2026-12-25",
+  "link": "https://www.nist.gov/system/files/documents/2021/04/08/PS%201%2019%20final%20WERB-approved%20%28NIST%20vers%2011-18-2019%29%2B.pdf",
+  "note": "The standard lets a sheet differ a little, so measure yours before you cut a tight joint.",
+  "entries": [
+    {"id": "plywood-1-4", "name": "Plywood, 1/4 in", "sold": "1/4 in", "nominal": {"thickness": 0.25, "width": 48}, "actual": {"thickness": 0.21875, "width": 48, "length": 96}, "source": "Common value, not from a standard", "link": "", "note": "Not confirmed: the standard allows 0.219 to 0.281 in, and sheets differ. Measure yours."},
+    {"id": "plywood-1-2", "name": "Plywood, 1/2 in", "sold": "1/2 in", "nominal": {"thickness": 0.5, "width": 48}, "actual": {"thickness": 0.46875, "width": 48, "length": 96}},
+    {"id": "plywood-3-4", "name": "Plywood, 3/4 in", "sold": "3/4 in", "nominal": {"thickness": 0.75, "width": 48}, "actual": {"thickness": 0.71875, "width": 48, "length": 96}},
+    {"id": "plywood-birch-3-4", "name": "Plywood, 3/4 in (birch)", "sold": "3/4 in", "nominal": {"thickness": 0.75, "width": 48}, "actual": {"thickness": 0.71, "width": 48, "length": 96}, "material": "Birch plywood", "source": "Common value, inside the limits of ANSI/HPVA HP-1-2024 for hardwood plywood; checked 2026-12-25", "link": "https://www.decorativehardwoods.org/sites/default/files/2024-10/ANSI-HPVA%20HP-1-2024.pdf", "note": "Not confirmed by a maker: the standard allows 0.703 in and more, and sheets differ. Measure yours."}
+  ]
+}

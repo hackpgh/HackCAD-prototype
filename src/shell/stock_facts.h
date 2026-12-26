@@ -1,0 +1,105 @@
+/**
+ * @file
+ * What the window knows about lumber and sheet goods: a stock of the library and one that the project uses, read from the core.
+ */
+#pragma once
+
+#include <QJsonObject>
+#include <QList>
+#include <QString>
+#include <QStringList>
+
+#include <optional>
+
+class Project;
+
+/** The sizes of a stock in mm; 0 for one that is not known. */
+struct StockSize {
+    double thickness = 0, width = 0, length = 0;
+
+    /** Reads the sizes of the core. */
+    static StockSize from(const QJsonObject &sizes);
+    /** As a command takes them. */
+    QJsonObject wish() const;
+    bool operator==(const StockSize &) const = default;
+};
+
+/** The sizes of a stock as people read them (`stock_texts` in the schema). */
+struct StockTexts {
+    QString cross; ///< The thickness; of a board with the width.
+    QString rest;  ///< The other sizes; empty for a rough board.
+    QString exact; ///< `cross` with decimals, when that says more.
+    QString thickness, width, length;
+
+    static StockTexts from(const QJsonObject &texts);
+};
+
+/** What the library and the project both say about a stock. */
+struct StockFacts {
+    QString id, name, form, material;
+    QString sold; ///< What the shop calls its size, such as `3/4 in` or `4/4`.
+    QString source, note;
+    bool grain = false;
+    StockSize actual;
+    QJsonObject stock; ///< What the command use_stock takes for it.
+
+    /** Whether it is a rough board, which is milled before it is used. */
+    bool isRough() const { return form == QLatin1StringView("rough"); }
+
+protected:
+    void take(const QJsonObject &read);
+};
+
+/** A stock of the library (R-WOOD-001). */
+struct LibraryStock : StockFacts {
+    QString link;  ///< A page with the source; empty for none.
+    QString owner; ///< Whose word counts for the sizes: `builtIn`, `space` or `mine`.
+    StockTexts mm, in;
+    /** What counts again when the owner's word is taken away. */
+    struct Below {
+        StockSize actual;
+        StockTexts mm, in;
+    };
+    std::optional<Below> below;
+
+    /** The sizes in the units of the project. */
+    const StockTexts &texts(const Project &project) const;
+    /** The shelf that its card is on (SCR-WOOD-01 E1). */
+    QString shelf() const { return form == QLatin1StringView("sheet") ? QStringLiteral("sheet_goods") : QStringLiteral("lumber"); }
+
+    static LibraryStock from(const QJsonObject &read);
+};
+
+/** A stock that the project uses, with its own copy of the sizes (R-WOOD-002). */
+struct ProjectStock : StockFacts {
+    StockTexts rough;              ///< As it is bought.
+    StockSize original;            ///< The sizes of the library when the project took it.
+    std::optional<StockTexts> was; ///< The sizes before they were changed in this project.
+    QString milledKind;            ///< `thickness` or `square`; empty when it is not milled.
+    QString milledFormula, milledText, milledProblem;
+    QStringList parts; ///< The IDs of the parts that are of it.
+
+    static ProjectStock from(const QJsonObject &read);
+};
+
+/** The stocks of a project: that of the project first. */
+struct ProjectStocks {
+    QString project; ///< The ID of the project stock; empty for none.
+    QString next;    ///< The ID of the stock for the parts drawn next.
+    QString laid;    ///< The ID of the board that lies at the origin and is no part.
+    QList<ProjectStock> all;
+
+    /** The stock with this ID; null when the project does not use it. */
+    const ProjectStock *find(const QString &id) const;
+};
+
+/** Reads the stocks of a project. */
+ProjectStocks readStocks(const Project &project);
+
+/** Whether the project shows its lengths in millimetres. */
+bool usesMillimetres(const Project &project);
+
+/** The true size, which stands under every name: "actual 23/32 in · 48 × 96" (R-WOOD-001 C7, UXR-WOOD-001 C2). */
+QString actualLine(const StockTexts &texts);
+/** What the pointer on a stock says: "Sold as 3/4 in, really 23/32 in", and with decimals when that is more exact. */
+QString soldAs(const StockFacts &stock, const StockTexts &texts);

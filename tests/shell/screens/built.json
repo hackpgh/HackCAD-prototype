@@ -251,7 +251,10 @@
       "in": "E2"
     },
     "E6": {
-      "in": "E2"
+      "in": "E2",
+      "except": {
+        "From Plywood, 3/4 in (birch)": "shortened to its column, whole in the hover text; stock_shelf_test checks the whole name"
+      }
     },
     "E7": {
       "except": {
@@ -1260,5 +1263,48 @@
         "Publishing…": "only while it writes; sample_gallery_test checks it"
       }
     }
+  },
+  "SCR-WOOD-01": {
+    "E1": {
+      "except": {
+        "Lumber": "the shelf, in SCR-LIB-01.E2; stock_shelf_test opens it",
+        "Sheet goods": "the shelf, in SCR-LIB-01.E2; stock_shelf_test opens it",
+        "Plywood, 3/4 in (birch)": "on the other shelf; stock_shelf_test checks the card",
+        "actual 0.71 in · 48 × 96": "on the other shelf; stock_shelf_test checks the card"
+      }
+    },
+    "E2": {
+      "in": "E1",
+      "words": [
+        "Use this stock"
+      ]
+    },
+    "E3": {
+      "words": [
+        "Set as project stock"
+      ]
+    },
+    "E4": {
+      "except": {
+        "3/4": "what somebody types"
+      }
+    },
+    "E5": {
+      "except": {
+        "parts drawn next": "only after a stock was used with nothing selected; stock_shelf_test checks it"
+      }
+    },
+    "E6": {
+      "except": {
+        "Remove": "only for a stock of the member's own; stock_shelf_test checks it"
+      }
+    },
+    "E7": {
+      "except": {
+        "Keep in": "the choice of E6",
+        "My library": "a choice of E6"
+      }
+    },
+    "E8": {}
   }
 }

@@ -508,6 +508,7 @@ void WorkspaceFrame::showSelection() {
     m_what->setText(tool ? tool->iconText() : named.value_or(QString())); // a tool wins over the name a mode gives
     m_what->setVisible(!m_what->text().isEmpty());
     m_settings->setText(described.value_or(QString()));
+    m_settings->setVisible(!m_settings->text().isEmpty());
 }
 
 void WorkspaceFrame::resizeEvent(QResizeEvent *event) {

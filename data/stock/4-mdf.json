@@ -1,0 +1,14 @@
+{
+  "unit": "in",
+  "form": "sheet",
+  "material": "MDF",
+  "grain": false,
+  "source": "Medium Density Fiberboard for interior applications, ANSI A208.2-2022, 4.2.2: a panel is within 0.005 in of its thickness; checked 2026-12-25",
+  "link": "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.cpa.a208.2.2022.pdf",
+  "note": "Many sheets are sold a little larger, 49 × 97 in.",
+  "entries": [
+    {"id": "mdf-1-4", "name": "MDF, 1/4 in", "sold": "1/4 in", "nominal": {"thickness": 0.25, "width": 48}, "actual": {"thickness": 0.25, "width": 48, "length": 96}},
+    {"id": "mdf-1-2", "name": "MDF, 1/2 in", "sold": "1/2 in", "nominal": {"thickness": 0.5, "width": 48}, "actual": {"thickness": 0.5, "width": 48, "length": 96}},
+    {"id": "mdf-3-4", "name": "MDF, 3/4 in", "sold": "3/4 in", "nominal": {"thickness": 0.75, "width": 48}, "actual": {"thickness": 0.75, "width": 48, "length": 96}}
+  ]
+}

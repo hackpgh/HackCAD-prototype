@@ -2,6 +2,7 @@
 
 #include "core/model.h"
 #include "core/params/sizes.h"
+#include "core/params/stock_sizes.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -25,14 +26,6 @@ std::string member(const json::Value &value, std::string_view name) {
     const auto *found = value.member(name);
     const auto *text = found ? found->as<std::string>() : nullptr;
     return text ? *text : std::string();
-}
-
-/** Whether the ID of what a name stands for is one of these, or belongs to one, as `printer.slip` does to `printer`. */
-bool is_among(const std::set<std::string, std::less<>> &ids, const std::string &id) {
-    if (ids.contains(id))
-        return true;
-    const auto point = id.rfind('.');
-    return point != std::string::npos && ids.contains(std::string_view(id).substr(0, point));
 }
 
 /** Works out parameters in the order of their uses, each once. */
@@ -148,6 +141,13 @@ class Settler {
 
 } // namespace
 
+bool is_among(const std::set<std::string, std::less<>> &ids, const std::string &id) {
+    if (ids.contains(id))
+        return true;
+    const auto point = id.rfind('.');
+    return point != std::string::npos && ids.contains(std::string_view(id).substr(0, point));
+}
+
 Units typed_in(const Model &model) { return model.units == Units::mm ? Units::mm : Units::inch_fractions; }
 
 void change_features(Model &model, const std::function<std::optional<Feature>(const Part &, const Feature &)> &changed) {
@@ -167,11 +167,14 @@ void change_features(Model &model, const std::function<std::optional<Feature>(co
     }
 }
 
-std::vector<std::string> settle(Model &model, const std::vector<std::string> &changed) {
+namespace {
+
+/** Works out the parameters that a change reaches, adds their IDs to `ids`, and gives their names in the order they were worked out. */
+std::vector<std::string> settle_parameters(Model &model, const std::vector<std::string> &changed, std::set<std::string, std::less<>> &ids) {
     Settler settler(model);
     settler.reach(changed);
     settler.run();
-    std::set<std::string, std::less<>> ids(changed.begin(), changed.end());
+    ids.insert(changed.begin(), changed.end());
     for (const auto i : settler.reached()) {
         ids.insert(model.parameters[i]->id);
         Parameter copy = *model.parameters[i];
@@ -179,6 +182,18 @@ std::vector<std::string> settle(Model &model, const std::vector<std::string> &ch
         if (const auto *quantity = std::get_if<Quantity>(&copy.value))
             copy.last = *quantity;
         model.parameters[i] = std::make_shared<const Parameter>(std::move(copy));
+    }
+    return settler.order();
+}
+
+} // namespace
+
+std::vector<std::string> settle(Model &model, const std::vector<std::string> &changed) {
+    std::set<std::string, std::less<>> ids;
+    auto order = settle_parameters(model, changed, ids);
+    if (const auto milled = settle_stocks(model, ids); !milled.empty()) { // a milled size never stands on a stock, so this ends
+        const auto more = settle_parameters(model, milled, ids);
+        order.insert(order.end(), more.begin(), more.end());
     }
     const auto settled = model; // what the names stand for, while the features change
     const Names names(settled);
@@ -198,7 +213,7 @@ std::vector<std::string> settle(Model &model, const std::vector<std::string> &ch
         }
         return with_sizes(feature, sizes, display_of(settled));
     });
-    return settler.order();
+    return order;
 }
 
 void settle_all(Model &model) {
@@ -263,6 +278,9 @@ std::map<std::string, std::vector<Use>, std::less<>> all_uses(const Model &model
     for (const auto &parameter : model.parameters)
         add(parameter->formula, formula_scope(*parameter),
             {"parameter", parameter->id, "", parameter->name, "", parameter->scope == PROJECT ? "" : parameter->scope});
+    for (const auto &stock : stocks_of(model))
+        if (const auto *milling = milled(*stock))
+            add(member(*milling, "formula"), PROJECT, {"stock", stock->id, "milled", stock->name, "Mill to", ""});
     for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
             if (feature->condition) // a use too (R-PRM-012 C7)

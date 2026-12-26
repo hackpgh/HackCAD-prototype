@@ -1,0 +1,30 @@
+{
+  "unit": "in",
+  "form": "rough",
+  "grain": true,
+  "source": "NHLA Rules for the Measurement and Inspection of Hardwood and Cypress (2023), standard thicknesses of rough lumber; checked 2026-12-25",
+  "link": "https://www.cypressinfo.org/wp-content/uploads/2025/06/2023-rulesbook_english_web-2.pdf",
+  "note": "Rough boards have no standard width: 6 in and 96 in are only a start, so measure your board. Many are a little thicker than they are sold.",
+  "entries": [
+    {"id": "walnut-4-4", "name": "Walnut 4/4", "material": "Walnut", "sold": "4/4", "nominal": {"thickness": 1, "width": 6}, "actual": {"thickness": 1, "width": 6, "length": 96}},
+    {"id": "walnut-5-4", "name": "Walnut 5/4", "material": "Walnut", "sold": "5/4", "nominal": {"thickness": 1.25, "width": 6}, "actual": {"thickness": 1.25, "width": 6, "length": 96}},
+    {"id": "walnut-6-4", "name": "Walnut 6/4", "material": "Walnut", "sold": "6/4", "nominal": {"thickness": 1.5, "width": 6}, "actual": {"thickness": 1.5, "width": 6, "length": 96}},
+    {"id": "walnut-8-4", "name": "Walnut 8/4", "material": "Walnut", "sold": "8/4", "nominal": {"thickness": 2, "width": 6}, "actual": {"thickness": 2, "width": 6, "length": 96}},
+    {"id": "walnut-12-4", "name": "Walnut 12/4", "material": "Walnut", "sold": "12/4", "nominal": {"thickness": 3, "width": 6}, "actual": {"thickness": 3, "width": 6, "length": 96}},
+    {"id": "maple-4-4", "name": "Maple 4/4", "material": "Maple", "sold": "4/4", "nominal": {"thickness": 1, "width": 6}, "actual": {"thickness": 1, "width": 6, "length": 96}},
+    {"id": "maple-5-4", "name": "Maple 5/4", "material": "Maple", "sold": "5/4", "nominal": {"thickness": 1.25, "width": 6}, "actual": {"thickness": 1.25, "width": 6, "length": 96}},
+    {"id": "maple-6-4", "name": "Maple 6/4", "material": "Maple", "sold": "6/4", "nominal": {"thickness": 1.5, "width": 6}, "actual": {"thickness": 1.5, "width": 6, "length": 96}},
+    {"id": "maple-8-4", "name": "Maple 8/4", "material": "Maple", "sold": "8/4", "nominal": {"thickness": 2, "width": 6}, "actual": {"thickness": 2, "width": 6, "length": 96}},
+    {"id": "maple-12-4", "name": "Maple 12/4", "material": "Maple", "sold": "12/4", "nominal": {"thickness": 3, "width": 6}, "actual": {"thickness": 3, "width": 6, "length": 96}},
+    {"id": "oak-4-4", "name": "Oak 4/4", "material": "Oak", "sold": "4/4", "nominal": {"thickness": 1, "width": 6}, "actual": {"thickness": 1, "width": 6, "length": 96}},
+    {"id": "oak-5-4", "name": "Oak 5/4", "material": "Oak", "sold": "5/4", "nominal": {"thickness": 1.25, "width": 6}, "actual": {"thickness": 1.25, "width": 6, "length": 96}},
+    {"id": "oak-6-4", "name": "Oak 6/4", "material": "Oak", "sold": "6/4", "nominal": {"thickness": 1.5, "width": 6}, "actual": {"thickness": 1.5, "width": 6, "length": 96}},
+    {"id": "oak-8-4", "name": "Oak 8/4", "material": "Oak", "sold": "8/4", "nominal": {"thickness": 2, "width": 6}, "actual": {"thickness": 2, "width": 6, "length": 96}},
+    {"id": "oak-12-4", "name": "Oak 12/4", "material": "Oak", "sold": "12/4", "nominal": {"thickness": 3, "width": 6}, "actual": {"thickness": 3, "width": 6, "length": 96}},
+    {"id": "cherry-4-4", "name": "Cherry 4/4", "material": "Cherry", "sold": "4/4", "nominal": {"thickness": 1, "width": 6}, "actual": {"thickness": 1, "width": 6, "length": 96}},
+    {"id": "cherry-5-4", "name": "Cherry 5/4", "material": "Cherry", "sold": "5/4", "nominal": {"thickness": 1.25, "width": 6}, "actual": {"thickness": 1.25, "width": 6, "length": 96}},
+    {"id": "cherry-6-4", "name": "Cherry 6/4", "material": "Cherry", "sold": "6/4", "nominal": {"thickness": 1.5, "width": 6}, "actual": {"thickness": 1.5, "width": 6, "length": 96}},
+    {"id": "cherry-8-4", "name": "Cherry 8/4", "material": "Cherry", "sold": "8/4", "nominal": {"thickness": 2, "width": 6}, "actual": {"thickness": 2, "width": 6, "length": 96}},
+    {"id": "cherry-12-4", "name": "Cherry 12/4", "material": "Cherry", "sold": "12/4", "nominal": {"thickness": 3, "width": 6}, "actual": {"thickness": 3, "width": 6, "length": 96}}
+  ]
+}

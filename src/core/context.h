@@ -51,6 +51,11 @@ struct hc_printers {
     std::string text; ///< For hc_printers_text().
 };
 
+/** The stock library of a shell. */
+struct hc_stock {
+    std::string text; ///< For hc_stock_text().
+};
+
 /** The library of a shell, ready to be searched. */
 struct hc_library {
     explicit hc_library(library::Library loaded) : library(std::move(loaded)), search(library) {}

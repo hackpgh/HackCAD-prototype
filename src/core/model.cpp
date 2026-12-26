@@ -70,14 +70,6 @@ json::Object without(const json::Value &value, std::initializer_list<std::string
     return result;
 }
 
-/** A printer or a stock as JSON. */
-json::Value source_to_json(const Source &source) {
-    json::Object values;
-    for (const auto &[name, value] : source.values)
-        values.emplace(name, json::Value{value});
-    return with(source.unknown, {{"id", {source.id}}, {"name", {source.name}}, {"values", {std::move(values)}}});
-}
-
 /** Reads a parameter that the schema has checked; refuses one that does not fit those read so far. */
 std::optional<Refusal> read_parameter(const json::Value &value, Model &model, std::set<std::string> &seen) {
     Parameter parameter{text(value, "id"), text(value, "name"), text(value, "formula"),
@@ -199,6 +191,12 @@ Changes compare(const Model &before, const Model &after) {
         result.changed.push_back({"setting", "machine"});
     if (before.print != after.print)
         result.changed.push_back({"setting", "print"});
+    if (before.stock != after.stock)
+        result.changed.push_back({"setting", "stock"});
+    if (before.next_stock != after.next_stock)
+        result.changed.push_back({"setting", "nextStock"});
+    if (before.laid_stock != after.laid_stock)
+        result.changed.push_back({"setting", "laidStock"});
     if (before.variants != after.variants)
         result.changed.push_back({"setting", "variants"});
     compare_list(before.sheets, after.sheets, "sheet", result);
@@ -208,6 +206,13 @@ Changes compare(const Model &before, const Model &after) {
     }
     compare_list(before.layouts, after.layouts, "layout", result);
     return result;
+}
+
+json::Value source_to_json(const Source &source) {
+    json::Object values;
+    for (const auto &[name, value] : source.values)
+        values.emplace(name, json::Value{value});
+    return with(source.unknown, {{"id", {source.id}}, {"name", {source.name}}, {"values", {std::move(values)}}});
 }
 
 json::Value to_json(const Model &model) {
@@ -261,6 +266,12 @@ json::Value to_json(const Model &model) {
         known.emplace("machine", source_to_json(*model.machine));
     if (model.print)
         known.emplace("print", json::Value{*model.print});
+    if (model.stock)
+        known.emplace("stock", source_to_json(*model.stock));
+    if (model.next_stock)
+        known.emplace("nextStock", source_to_json(*model.next_stock));
+    if (model.laid_stock)
+        known.emplace("laidStock", source_to_json(*model.laid_stock));
     if (model.variants)
         known.emplace("variants", json::Value{*model.variants});
     json::Object geometry;
@@ -312,13 +323,20 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         return Refusal{*problem};
 
     Model model;
-    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "print", "variants", "geometry", "sheets", "netlist", "layouts"});
+    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "print", "variants", "geometry", "sheets", "netlist", "layouts",
+                                       "stock", "nextStock", "laidStock"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
         model.printer = read_source(*printer);
     if (const auto *machine = document.member("machine"))
         model.machine = read_source(*machine);
+    if (const auto *stock = document.member("stock"))
+        model.stock = read_source(*stock);
+    if (const auto *stock = document.member("nextStock"))
+        model.next_stock = read_source(*stock);
+    if (const auto *stock = document.member("laidStock"))
+        model.laid_stock = read_source(*stock);
     if (const auto *print = document.member("print"))
         model.print = std::make_shared<const json::Object>(*print->as<json::Object>());
     if (const auto *variants = document.member("variants"))

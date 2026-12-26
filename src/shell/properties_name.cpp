@@ -30,6 +30,8 @@ PropertiesName::~PropertiesName() { delete m_field; }
 QString PropertiesName::target() const {
     if (const auto &open = m_sketch.sketch())
         return open->id;
+    if (m_isOther && m_isOther())
+        return {};
     if (!m_tools.active().isEmpty())
         return {};
     if (!m_tree.chosenPart().isEmpty())

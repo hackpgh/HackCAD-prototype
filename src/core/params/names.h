@@ -28,7 +28,7 @@ class Names {
 
     /**
      * The ID of what a name stands for in a scope; empty when that is nothing. Of a parameter its own; of a value from
-     * outside such as `printer.slip` or `part-1.stock.thickness`, also while no printer or stock is chosen.
+     * outside such as `printer.slip`, `stock.thickness` of the project or `part-1.stock.thickness`, also while no printer or stock is chosen.
      */
     std::string meaning(std::string_view name, std::string_view scope) const;
 
@@ -69,14 +69,15 @@ const Part *part_of(const Model &model, std::string_view id);
 
 /** One value from outside that a project reads and cannot change. */
 struct Given {
-    std::string id;       ///< Such as `printer.slip` or `part-1.stock.thickness`.
+    std::string id;       ///< Such as `printer.slip`, `stock.thickness` or `part-1.stock.thickness`.
     std::string name;     ///< As formulas write it, such as `stock.thickness`.
-    std::string part;     ///< The ID of the part whose stock it is; empty for the printer.
+    std::string part;     ///< The ID of the part whose stock it is; empty for the printer and the stock of the project.
     const Source *source; ///< Never null.
-    double value;         ///< In mm.
+    double value;         ///< In mm; 0 for `stock.name`.
+    bool is_name = false; ///< Whether it is `stock.name`, which is shown and is no size (R-WOOD-002 C2).
 };
 
-/** All values of the printer and of the stock of each part, in this order. The model must live longer. */
+/** All values of the printer, of the stock of the project and of that of each part, in this order. The model must live longer. */
 std::vector<Given> given_values(const Model &model);
 
 /** Why a command cannot change the value with an ID: "printer.slip is set in the printer profile P2"; nothing for other IDs. */

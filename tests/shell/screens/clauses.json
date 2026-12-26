@@ -547,7 +547,7 @@
       "E3": "Yes/no row | a name and a Yes / No switch | created by typing yes or no as the value",
       "E4": "Scope headings | Project first, then each part that has its own by its name, Printer, Material and Library parts; below the last two a heading per part | only scopes that have values; collapsible; read-only scopes show a lock",
       "E5": "Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group",
-      "E6": "Where it lives link | on printer and material rows: \"From Prusa MK4\" | opens the printer profile or the stock",
+      "E6": "Where it lives link | on printer and material rows: \"From Prusa MK4\", \"From Plywood, 3/4 in (birch)\" | that of a stock closes the panel and opens the stock in the properties (SCR-WOOD-01); that of a printer is off, saying that it comes later",
       "E7": "Search field | \"Find a parameter\" | filters by name; with no hit the list says: No name has \"rale\" in it",
       "E8": "Variants tab | beside Values | opens SCR-PARAM-03; always enabled, its tooltip says what variants are; the panel is wider while it is open; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling",
       "E9": "Done button | fixed label | closes the panel",
@@ -812,6 +812,20 @@
       "E4": "Choices with a sketch open | Add to this sketch, Show as reference | under the list, for the selected card, while a sketch is open; not for the open sketch itself; hovering one shows in the canvas what it would do; a choice that cannot be made is grey with the reason as its hover text (S5)",
       "E5": "Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; Linked is grey with the hover text \"Linked copies are not built yet\"; Copy asks for a face in the hint row, then places the copy as E6 says",
       "E6": "Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-WOOD-01": {
+    "title": "Lumber and sheet shelves, and the Stock list",
+    "clauses": {
+      "E1": "Stock cards | shelves \"Lumber\" and \"Sheet goods\" of the library, and its search | name, true size underneath (\"Plywood, 3/4 in (birch)\" over \"actual 0.71 in · 48 × 96\"), picture in the colour of the wood",
+      "E2": "Use this stock | on every card and in the panel | makes it the stock of the selected parts, or of the parts drawn next; in an empty project the board also lies at the origin",
+      "E3": "Set as project stock | card menu and panel | new wood bodies start with it; off for the stock that is it already",
+      "E4": "Mill to | panel of rough lumber | \"Leave it rough\", \"Thickness\" with \"3/4\", or \"Square\" with a size or parameter",
+      "E5": "Stock list | card \"Stock\" in the upper left corner of the view | the project's stocks: rough and milled size, number of parts, the marks \"✓ project stock\", \"parts drawn next\" and \"at the origin\"; a click on a row opens its panel, the heading folds the list, \"Take the board away\" removes the one at the origin",
+      "E6": "Edit sizes | panel | fields \"Actual thickness\", \"Width\" and \"Length\", \"Keep in\" with \"This project only\", \"My library\" and \"Everyone in the space\", \"Save sizes\" (or Enter in a field), and \"Reset to library\", which reads \"Remove\" for a stock that was added by hand",
+      "E7": "New stock | panel, under the sizes | a name and \"Add as new stock\": like the stock shown, with the sizes in the fields, in the library that \"Keep in\" names, else in \"My library\"",
+      "E8": "About the stock | top of the panel | true size, what it is sold as, whether it has grain, where the sizes come from (with a link to the standard) and what to know before relying on them"
     },
     "not_in_mockup": []
   }

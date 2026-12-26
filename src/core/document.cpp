@@ -4,6 +4,7 @@
 #include "core/drawing/dimensions.h"
 #include "core/exchange/references.h"
 #include "core/params/commands.h"
+#include "core/params/stock_sizes.h"
 #include "core/schema.h"
 
 #include <algorithm>
@@ -64,6 +65,8 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
     attach::settle(*model_, applied.model);
     drawing::settle(*model_, applied.model);
     if (auto refusal = exchange::refuse_changed_reference(*model_, applied.model))
+        return std::move(*refusal);
+    if (auto refusal = params::refuse_milled(*model_, applied.model))
         return std::move(*refusal);
     const auto *group = value->member("group");
     return Prepared{{id, json::write(*value)},

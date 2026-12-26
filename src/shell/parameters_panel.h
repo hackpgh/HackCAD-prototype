@@ -59,6 +59,8 @@ public:
     void showTab(int tab);
 
 signals:
+    /** Somebody goes to the stock that gives a value (E6). */
+    void stockWanted(const QString &id);
     /** Somebody is done with it. */
     void doneWanted();
 

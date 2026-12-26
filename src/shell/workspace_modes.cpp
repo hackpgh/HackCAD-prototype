@@ -34,6 +34,7 @@
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "status_block.h"
+#include "stock_mode.h"
 #include "step_edit.h"
 #include "step_views.h"
 #include "travel_envelope.h"
@@ -43,7 +44,7 @@ void buildModes(const ModeHost &host) {
     new MeasureMode(host); // first: its Esc and its hint win over those of an open sketch
     new SectionMode(host); // before the sketch too, for the same reason
     auto *sketch = new SketchPart(host);
-    new PropertiesName(host, sketch->mode()); // after SketchPart, so that it stays above the Constraints
+    auto *named = new PropertiesName(host, sketch->mode()); // after SketchPart, so that it stays above the Constraints
     new StepEdit(host); // after SketchPart, before the tools that open steps again
     new SketchCopyMode(host); // Use here ▸ Copy of the Sketches panel
     new ParametersMode(host);
@@ -74,6 +75,10 @@ void buildModes(const ModeHost &host) {
     new ReferenceStatus(host, *new StatusBlock(host, sketch->mode()), sketch->mode()); // before StepViews, whose preview stands over it
     new StepViews(host);
     new DrawingMode(host); // the Drawing workspace: its page over the view, its bar and the chosen view's properties
+    // After ImportMode, for its cards, and after the modes that have a hint of their own for the model.
+    const auto *stock = new StockMode(host);
+    named->giveWayWhile([stock] { return stock->name().has_value(); });
+    QObject::connect(stock, &StockMode::shownChanged, named, &PropertiesName::refresh);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

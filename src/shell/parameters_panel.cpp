@@ -91,6 +91,7 @@ ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget
     });
     connect(m_tree, &ParametersTree::renameWanted, this, [this](const ParameterPlace &group) { m_editor->rename(group); });
     connect(m_tree, &ParametersTree::switched, this, &ParametersPanel::switchOver);
+    connect(m_tree, &ParametersTree::stockWanted, this, &ParametersPanel::stockWanted);
     connect(m_tree, &ParametersTree::dropped, this, &ParametersPanel::arrange);
     connect(m_editor, &ParametersEditor::said, this, &ParametersPanel::say);
     connect(m_editor, &ParametersEditor::allWanted, m_find, &QLineEdit::clear);

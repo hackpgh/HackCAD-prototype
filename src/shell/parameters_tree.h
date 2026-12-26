@@ -87,6 +87,8 @@ public:
     std::optional<QString> beforeAfterMoving(bool up) const;
 
 signals:
+    /** The way to the stock that gives a value (E6). */
+    void stockWanted(const QString &id);
     /** Rows or columns have another place. */
     void laidOut();
     /** Somebody wants to type in a row, by a click, two, or a key. */

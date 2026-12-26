@@ -88,7 +88,7 @@ std::string Names::meaning(std::string_view name, std::string_view scope) const 
     if (owner == PRINTER)
         return std::string(name);
     if (owner == STOCK)
-        return scope == PROJECT ? std::string() : std::string(scope) + "." + std::string(name);
+        return scope == PROJECT ? std::string(name) : std::string(scope) + "." + std::string(name);
     const auto *found = owner.empty() ? find(name, scope) : exposed(owner, value);
     return found ? found->id : std::string();
 }
@@ -105,9 +105,11 @@ std::optional<Result> Names::value(std::string_view name, std::string_view scope
     if (owner == PRINTER)
         return model_.printer ? read(*model_.printer, value) : Problem{"No printer is chosen", 0};
     if (owner == STOCK) {
+        if (value == "name")
+            return Problem{"stock.name is a name and not a size, so a formula cannot use it", 0};
         const auto part = parts_.find(scope);
         if (part == parts_.end())
-            return Problem{"A stock belongs to a part. Use " + std::string(name) + " in a part", 0};
+            return model_.stock ? read(*model_.stock, value) : Problem{"No project stock is chosen", 0};
         return part->second->stock ? read(*part->second->stock, value) : Problem{"This part has no stock", 0};
     }
     if (const auto *found = owner.empty() ? find(name, scope) : exposed(owner, value))
@@ -176,6 +178,8 @@ const Part *part_of(const Model &model, std::string_view id) {
 std::vector<Given> given_values(const Model &model) {
     std::vector<Given> result;
     const auto add = [&](const Source &source, std::string_view prefix, const std::string &part) {
+        if (prefix == STOCK)
+            result.push_back({part.empty() ? "stock.name" : part + ".stock.name", "stock.name", part, &source, 0, true});
         for (const auto &[name, value] : source.values) {
             const auto full = std::string(prefix) + "." + name;
             result.push_back({part.empty() ? full : part + "." + full, full, part, &source, value});
@@ -183,6 +187,8 @@ std::vector<Given> given_values(const Model &model) {
     };
     if (model.printer)
         add(*model.printer, PRINTER, {});
+    if (model.stock)
+        add(*model.stock, STOCK, {});
     for (const auto &part : model.parts)
         if (part->stock)
             add(*part->stock, STOCK, part->id);
@@ -196,8 +202,10 @@ std::optional<std::string> locked(const Model &model, std::string_view id) {
     if (id.substr(0, point) == PRINTER)
         return std::string(id) + (model.printer ? " is set in the printer profile " + model.printer->name
                                                 : " is set in the printer profile, and no printer is chosen");
-    const auto *part = part_of(model, id.substr(0, point)); // `stock.thickness` alone has none
-    const auto name = id.substr(0, point) == STOCK ? id : id.substr(point + 1);
+    if (id.substr(0, point) == STOCK)
+        return std::string(id) + (model.stock ? " is set in the stock " + model.stock->name : " is set in the stock, and no project stock is chosen");
+    const auto *part = part_of(model, id.substr(0, point));
+    const auto name = id.substr(point + 1);
     if (!name.starts_with(std::string(STOCK) + "."))
         return std::nullopt;
     return std::string(name) + " is set in the stock" + (part && part->stock ? " " + part->stock->name : "") +

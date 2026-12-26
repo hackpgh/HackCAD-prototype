@@ -97,6 +97,8 @@ QList<ParameterShown> readParameters(const Project &project) {
     return all;
 }
 
+bool isOfStock(const ParameterShown &value) { return value.name.startsWith(QLatin1StringView("stock.")); }
+
 QList<ParameterShown> readOutsideValues(const Project &project) {
     QList<ParameterShown> all;
     for (const auto &entry : rowsOf(project, QLatin1StringView("outside"))) {
@@ -109,7 +111,9 @@ QList<ParameterShown> readOutsideValues(const Project &project) {
         value.text = value.result.shown;
         value.uses = usesFrom(read);
         value.scope = read[QLatin1StringView("part")].toString();
-        value.source = read[QLatin1StringView("source")].toObject()[QLatin1StringView("name")].toString();
+        const auto source = read[QLatin1StringView("source")].toObject();
+        value.source = source[QLatin1StringView("name")].toString();
+        value.sourceId = source[QLatin1StringView("id")].toString();
         all.append(value);
     }
     return all;
@@ -134,7 +138,8 @@ QList<NameShown> namesFor(const Project &project, const QString &owner) {
     });
     auto all = own + common + settings;
     for (const auto &value : readOutsideValues(project))
-        if (value.scope.isEmpty() || value.scope == scope)
+        if (value.kind != QLatin1StringView("text") && // a name is no value for a formula
+            (value.scope == scope || (value.scope.isEmpty() && (!isOfStock(value) || scope == PROJECT_SCOPE)))) // in a part it is that of the part
             all.append({value.name, value});
     return all;
 }

@@ -147,13 +147,18 @@ json::Value read_parameters(const Session &session, const json::Value &) {
                 row.emplace("hides", json::Value{show(*value, display).text});
         all.push_back({std::move(row)});
     }
-    for (const auto &given : given_values(*model))
+    for (const auto &given : given_values(*model)) {
+        const auto name = [&] { // `stock.name`, which people read and formulas cannot
+            return json::Value{json::Object{{"kind", {std::string("text")}}, {"value", {0.0}}, {"shown", {given.source->name}},
+                                            {"rounded", {false}}, {"other", {std::string()}}}};
+        };
         outside.push_back({json::Object{{"id", {given.id}},
                                         {"name", {given.name}},
                                         {"part", {given.part}},
                                         {"source", {json::Object{{"id", {given.source->id}}, {"name", {given.source->name}}}}},
-                                        {"result", write(Quantity{Kind::length, given.value}, display)},
+                                        {"result", given.is_name ? name() : write(Quantity{Kind::length, given.value}, display)},
                                         {"uses", uses_of(given.id)}}});
+    }
     return {json::Object{{"parameters", {std::move(all)}}, {"outside", {std::move(outside)}}}};
 }
 

@@ -58,6 +58,9 @@ typedef struct hc_printers hc_printers;
 /** The library parts (R-LIB-001): the built-in ones, those of a space and the member's own. Nothing in its parts changes. */
 typedef struct hc_library hc_library;
 
+/** The stock library (R-WOOD-001): lumber and sheet goods with their true sizes. Nothing in it changes. */
+typedef struct hc_stock hc_stock;
+
 /**
  * Reads the printer profiles (R-PRT-001): the built-in ones, then the files in the folder `printers` of a space's shared folder,
  * then those in `printers` of the member's own folder; a profile with the ID of one before takes its place. A faulty file is
@@ -161,6 +164,32 @@ hc_status hc_library_mesh(const hc_library *library, const char *part, const cha
  * HC_BAD_FILE when the file cannot be written
  */
 hc_status hc_save_printer(const hc_printers *printers, const char *member_folder, const char *change);
+
+/**
+ * Reads the stock library (R-WOOD-001, A-LIB-1): the built-in lumber and sheet goods, then the files in the folder `stock` of a
+ * space's shared folder, then those in `stock` of the member's own folder; what a later one says about a stock counts. The space
+ * folder is read on another thread for at most `patienceMs`; while it is away its stocks come from the local copy `cache`. Belongs
+ * to no context and can be called on any thread.
+ * @param reading `stock_reading` in the schema
+ * @return null with the reason in hc_last_error() when `reading` is not one. Free it with hc_free_stock()
+ */
+hc_stock *hc_load_stock(const char *reading);
+
+/** The stocks as JSON: `stock_library` in the schema. The text lives as long as the stocks. */
+const char *hc_stock_text(const hc_stock *stock);
+
+/** Frees stocks; null does nothing. */
+void hc_free_stock(hc_stock *stock);
+
+/**
+ * Keeps other sizes of a stock, or a new stock, in the library of the member or of the space, or takes what is kept there away, so
+ * that the sizes before count again (R-WOOD-001 C5, C6). Each stock is one file, written whole in one step. Belongs to no context;
+ * the folder may be slow.
+ * @param change `stock_library_change` in the schema
+ * @return HC_BAD_COMMAND, with the reason in hc_last_error(), when it is refused: a size that is not above 0, a name that is
+ * taken, a space folder that is away, that cannot be written to or whose changes need an approval that this member cannot give
+ */
+hc_status hc_change_stock_library(const char *change);
 
 /**
  * What the open project has that a sample may include (DLG-LIB-02 E3, S2): `sample_offer` in the schema. The text lasts until the

@@ -11,6 +11,8 @@
 #include "screen_part.h"
 #include "settings.h"
 #include "space_approval.h"
+#include "stock_cards.h"
+#include "stock_library.h"
 #include "translations.h"
 
 #include <hackcad/hc_api.h>
@@ -31,6 +33,7 @@
 #include <QVBoxLayout>
 #include <QtLogging>
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -58,7 +61,8 @@ QPushButton *laterButton(const QString &text) {
 LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_settings(settings), m_search(new QLineEdit), m_shelves(new QTreeWidget),
       m_pages(new QStackedWidget), m_results(new QListWidget), m_note(new QLabel), m_noMatchText(new QLabel), m_problems(new QLabel),
-      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails(project)), m_space(new LibrarySpace), m_refusal(new QLabel),
+      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails(project)), m_space(new LibrarySpace),
+      m_stocks(new StockLibrary(settings, this)), m_stockCards(new StockCards(project)), m_refusal(new QLabel),
       m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, wanted.colour); },
                 [](const Wanted &) { return true; }, // a picture is kept for whenever it is shown
                 [this](const Wanted &wanted, QImage picture) {
@@ -92,6 +96,10 @@ LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Sett
     connect(m_search, &QLineEdit::returnPressed, this, [this] {
         if (m_pages->currentIndex() == 0 && m_results->count() > 0 && m_results->isVisible())
             openPart(m_results->item(0)->data(PART).toString());
+        else if (m_pages->currentIndex() == 0 && m_stockCards->isVisible()) {
+            m_stockCards->setCurrentRow(0);
+            m_stockCards->setFocus();
+        }
     });
     layout->addWidget(m_search);
 
@@ -155,9 +163,16 @@ LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Sett
 
     connect(&settings, &Settings::spaceFolderChanged, this, &LibraryRail::readLibrary);
     connect(&types.approval(), &SpaceApproval::switched, this, &LibraryRail::readLibrary);
+    connect(m_stocks, &StockLibrary::read, this, [this] {
+        showProblems();
+        showResults();
+    });
+    connect(&project, &Project::unitsChanged, this, &LibraryRail::showResults); // the cards have the sizes in them
     readLibrary();
     showResults();
 }
+
+bool LibraryRail::isReading() const { return m_reading.isRunning() || m_changing.isRunning() || m_stocks->isReading(); }
 
 QWidget *LibraryRail::makeListPage() {
     auto *page = new QWidget;
@@ -187,6 +202,7 @@ QWidget *LibraryRail::makeListPage() {
         },
         [this](const QPoint &at) { return m_results->itemAt(at)->icon().pixmap(m_results->iconSize(), devicePixelRatioF()); });
     layout->addWidget(m_results, 1);
+    layout->addWidget(m_stockCards, 1);
 
     // S1: nothing found, with the ways on.
     m_noMatch->setObjectName(QStringLiteral("libraryNoMatch"));
@@ -228,7 +244,10 @@ LibraryParts::Reading LibraryRail::reading(bool trySpace) const {
             .trySpace = trySpace};
 }
 
-void LibraryRail::readLibrary() { m_reading.start(reading(m_parts != nullptr)); }
+void LibraryRail::readLibrary() {
+    m_reading.start(reading(m_parts != nullptr));
+    m_stocks->readAgain();
+}
 
 void LibraryRail::changeSpace(QJsonObject change) { start(std::move(change), {}); }
 
@@ -334,18 +353,19 @@ void LibraryRail::take(std::shared_ptr<const LibraryParts> parts) {
 }
 
 void LibraryRail::showProblems() {
-    const auto &problems = m_parts->problems();
-    m_problems->setVisible(!problems.isEmpty());
-    if (problems.isEmpty())
-        return;
     QStringList lines;
-    for (const auto &problem : problems) {
-        lines << (problem.file.isEmpty() ? problem.reason : tr("%1: %2").arg(problem.file, problem.reason));
-        qWarning().noquote() << "library:" << lines.last(); // the log names each file and why (R-LIB-007 C7)
-    }
+    if (m_parts)
+        for (const auto &problem : m_parts->problems())
+            lines << (problem.file.isEmpty() ? problem.reason : tr("%1: %2").arg(problem.file, problem.reason));
+    lines << m_stocks->problems();
+    m_problems->setVisible(!lines.isEmpty());
+    if (lines.isEmpty())
+        return;
+    for (const auto &line : std::as_const(lines))
+        qWarning().noquote() << "library:" << line; // the log names each file and why (R-LIB-007 C7)
     // There are no translations, so "%n file(s)" would be shown as it stands.
-    m_problems->setText(problems.size() == 1 ? tr("1 library file not read: fix or remove it in the library folder.")
-                                             : tr("%1 library files not read: fix or remove them in the library folder.").arg(problems.size()));
+    m_problems->setText(lines.size() == 1 ? tr("1 library file not read: fix or remove it in the library folder.")
+                                             : tr("%1 library files not read: fix or remove them in the library folder.").arg(lines.size()));
     m_problems->setToolTip(lines.join(u'\n'));
 }
 
@@ -432,16 +452,34 @@ void LibraryRail::showResults() {
         shown.fill(Qt::transparent);
         card->setIcon(picture.isNull() ? shown : QPixmap::fromImage(picture));
     }
+    const bool hasStocks = showStocks(text, shelf);
+    const bool isEmpty = found.isEmpty() && !hasStocks;
     const bool chosen = searching || !shelf.isEmpty();
     m_note->setVisible(!m_parts || !chosen);
     m_note->setText(!m_parts ? tr("Reading the library…") : tr("Choose a shelf, or search all of them."));
     m_results->setVisible(m_parts && !found.isEmpty());
-    m_noMatch->setVisible(m_parts && searching && found.isEmpty());
+    m_noMatch->setVisible(m_parts && searching && isEmpty);
     m_noMatchText->setText(tr("No match for '%1'").arg(text));
-    m_emptyShelf->setVisible(m_parts && !searching && !shelf.isEmpty() && found.isEmpty());
+    m_emptyShelf->setVisible(m_parts && !searching && !shelf.isEmpty() && isEmpty);
     if (m_parts && searching && found.isEmpty() && m_pages->currentIndex() == 1)
         m_pages->setCurrentIndex(0);
     wantPictures();
+}
+
+/** Shows the lumber and sheet goods of a shelf, or those that a search finds on any; false when there are none. */
+bool LibraryRail::showStocks(const QString &text, const QString &shelf) {
+    const auto words = text.split(u' ', Qt::SkipEmptyParts);
+    QList<LibraryStock> shown;
+    for (const auto &stock : m_stocks->stocks()) {
+        const auto said = QStringList{stock.name, stock.sold, stock.material, shelfName(stock.shelf())}.join(u' ');
+        const bool found = words.isEmpty() ? shelf == ALL || shelf == stock.shelf()
+                                           : std::ranges::all_of(words, [&](const auto &word) { return said.contains(word, Qt::CaseInsensitive); });
+        if (found && m_space->shows(stock.owner == QLatin1StringView("mine") ? QStringLiteral("member") : stock.owner))
+            shown << stock;
+    }
+    m_stockCards->showStocks(shown);
+    m_stockCards->setVisible(!shown.isEmpty());
+    return !shown.isEmpty();
 }
 
 void LibraryRail::openPart(const QString &id) {

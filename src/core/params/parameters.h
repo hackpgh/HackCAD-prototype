@@ -11,6 +11,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -29,7 +30,7 @@ Units typed_in(const Model &model);
 
 /**
  * Works out the parameters with these IDs again, and all that use them, each after those it uses, and then the values of
- * features that use any of them. `printer` and `part-1.stock` stand for all that use a value of the printer or of a stock.
+ * features that use any of them. `printer`, `stock` and `part-1.stock` stand for all that use a value of the printer or of a stock.
  * Only those are replaced; the rest is shared with what was. A loop gives its members a problem. A parameter without a
  * value keeps the one it had in Parameter::last. Gives the names worked out, in that order.
  */
@@ -46,13 +47,16 @@ std::string loop_text(const std::vector<std::string> &names);
 
 /** One place where a parameter is used. */
 struct Use {
-    std::string kind;  ///< `parameter` or `feature`.
-    std::string id;    ///< Of the parameter or the feature.
-    std::string field; ///< Of a feature, such as `distance`; empty for a parameter.
+    std::string kind;  ///< `parameter`, `feature` or `stock`.
+    std::string id;    ///< Of the parameter, the feature or the stock.
+    std::string field; ///< Of a feature, such as `distance`; `milled` of a stock; empty for a parameter.
     std::string name;  ///< What people see, such as `Extrude 3`.
     std::string label; ///< The field as people read it, such as `distance` or `diameter of Circle 2`; empty for a parameter.
     std::string part;  ///< The ID of the part that it is in; empty for the project.
 };
+
+/** Whether the ID of what a name stands for is one of these, or belongs to one, as `printer.slip` does to `printer`. */
+bool is_among(const std::set<std::string, std::less<>> &ids, const std::string &id);
 
 /** Where the parameter, or the value from outside, with an ID is used (Names::meaning()): other parameters in their order, then features in theirs, a place for each field. */
 std::vector<Use> uses(const Model &model, std::string_view id);

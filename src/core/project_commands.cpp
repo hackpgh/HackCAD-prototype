@@ -53,11 +53,12 @@ std::optional<Refusal> refuseName(const std::string &name, const std::string &id
         return Refusal{"Another " + std::string((*other)->type == "sketch" ? "sketch" : "step") + " is called " + (*other)->name};
 }
 
-/** Adds an empty part. */
+/** Adds an empty part, made from what new parts are made from. */
 Outcome create_part(const Model &before, const json::Value &args) {
     Applied result{before, text(args, "name")};
-    result.model.parts.push_back(
-        std::make_shared<const Part>(Part{"part-" + next_number(result.model, "part"), result.name, {}}));
+    Part part{"part-" + next_number(result.model, "part"), result.name, {}};
+    part.stock = before.next_stock ? before.next_stock : before.stock; // R-WOOD-002 C2, C6
+    result.model.parts.push_back(std::make_shared<const Part>(std::move(part)));
     return result;
 }
 

@@ -47,6 +47,7 @@ private slots:
     void choosingTheSameUnitsIsNoStep();
     void whatIsNoLengthChangesNothing();
     void aRoundedTextIsNotWrittenBack();
+    void showsDecimalsWhereItIsAskedTo();
     void escapeBringsItBack();
     void whatIsBeingTypedStays();
 };
@@ -138,6 +139,19 @@ void LengthFieldTest::aRoundedTextIsNotWrittenBack() {
     type(field, u"31/32"_s);
     QCOMPARE(field.length(), 25.0);
     QCOMPARE(changes.size(), 0);
+}
+
+void LengthFieldTest::showsDecimalsWhereItIsAskedTo() {
+    Project project;
+    QVERIFY(project.create(u"woodworking"_s));
+    LengthField field(project);
+    field.showExactly();
+    field.setLength(17.8); // 0.7008 in, which a fraction would call 11/16
+    QCOMPARE(field.text(), u"0.701"_s);
+    field.read();
+    QCOMPARE(field.length(), 17.8);
+    field.setLength(23 * 25.4 / 32);
+    QCOMPARE(field.text(), u"23/32"_s);
 }
 
 void LengthFieldTest::escapeBringsItBack() {

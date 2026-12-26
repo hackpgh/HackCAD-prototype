@@ -8,6 +8,7 @@
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "sketch_rules.h"
+#include "stock_mode.h"
 #include "tool_register.h"
 #include "value_dialog.h"
 #include "variants_page.h"
@@ -33,6 +34,12 @@ ParametersMode::ParametersMode(const ModeHost &host) {
         if (auto *exporting = modes.find<ExportMode>())
             exporting->openBatch();
     });
+    // Queued: the panel, with the button that was pressed, goes away.
+    connect(panel, &ParametersPanel::stockWanted, this, [&modes, &tools](const QString &stock) {
+        tools.endActive();
+        if (auto *shown = modes.find<StockMode>())
+            shown->showStock(stock);
+    }, Qt::QueuedConnection);
     // Queued: what asks for a place may be a part of what goes away when it is shown.
     connect(&host.project, &Project::placeWanted, this, [this, host](const QString &wanted, const QString &field) { showPlace(host, wanted, field); },
             Qt::QueuedConnection);
@@ -58,6 +65,10 @@ void ParametersMode::showPlace(const ModeHost &host, const QString &id, const QS
         return;
     }
     host.showModel();
+    if (auto *stock = host.modes.find<StockMode>(); stock && readStocks(host.project).find(id)) { // the milled size of a board
+        stock->showStock(id);
+        return;
+    }
     const auto *sketching = host.modes.find<SketchPart>();
     auto *mode = sketching ? &sketching->mode() : nullptr;
     const bool isSketch = readSketch(host.project, id).has_value();

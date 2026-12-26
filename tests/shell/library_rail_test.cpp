@@ -164,7 +164,8 @@ void LibraryRailTest::shelvesOfTheTypeAndItsToolSets() {
 // SCR-LIB-01 S2: a shelf with nothing on it.
 void LibraryRailTest::anEmptyShelfSaysSo() {
     Rail rail;
-    rail.shelves()->setCurrentItem(rail.shelves()->topLevelItem(0)); // Lumber
+    rail.rail->showShelves(u"electronics"_s); // Boards, Controls and Power have nothing yet
+    rail.shelves()->setCurrentItem(rail.shelves()->topLevelItem(0));
     QVERIFY(!rail.cards()->isVisible());
     QVERIFY(rail.find(u"libraryEmptyShelf"_s)->isVisible());
     auto *publish = rail.button(u"Publish a part to this shelf"_s);

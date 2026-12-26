@@ -8,6 +8,9 @@
 #include <QPointer>
 #include <QString>
 
+#include <functional>
+#include <utility>
+
 class ModelTree;
 class NameField;
 class Project;
@@ -27,10 +30,14 @@ public:
     PropertiesName(const ModeHost &host, const SketchMode &sketch);
     ~PropertiesName() override;
 
+    /** Hides the field while `isOther` says that the properties are of something else, such as a stock; call refresh() when it changes. */
+    void giveWayWhile(std::function<bool()> isOther) { m_isOther = std::move(isOther); }
+    /** Shows the field for what is chosen now. */
+    void refresh();
+
 private:
     QString target() const;
     QString nameOf(const QString &id) const;
-    void refresh();
 
     Project &m_project;
     const Selection &m_selection;
@@ -38,5 +45,6 @@ private:
     const ModelTree &m_tree;
     const SketchMode &m_sketch;
     QPointer<NameField> m_field;
+    std::function<bool()> m_isOther;
     QString m_id; ///< Of what the field names; none while it is hidden.
 };

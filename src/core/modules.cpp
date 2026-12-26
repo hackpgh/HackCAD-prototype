@@ -30,6 +30,7 @@
 #include "core/schema.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/views.h"
+#include "core/stock/project.h"
 
 #include <functional>
 #include <map>
@@ -73,6 +74,7 @@ const std::vector<Module> &modules() {
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},
+        {"stock", stock::commands(), stock::views(), {}},
         {"variants", params::variant_commands(), params::variant_views(), params::variant_apart_views()},
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},

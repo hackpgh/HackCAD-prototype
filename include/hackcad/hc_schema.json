@@ -112,6 +112,8 @@
         { "$ref": "#/$defs/command:turn_polygon" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
+        { "$ref": "#/$defs/command:use_stock" },
+        { "$ref": "#/$defs/command:change_stock" },
         { "$ref": "#/$defs/command:set_slot" },
         { "$ref": "#/$defs/command:set_filament" },
         { "$ref": "#/$defs/command:set_quantity" },
@@ -2636,6 +2638,57 @@
         }
       }
     },
+    "command:use_stock": {
+      "description": "Chooses a stock (R-WOOD-002 C1, C2, C6, C7), or none without `stock`, for the project (`project`), for `parts`, for the parts drawn next (`next`) and as the board that lies at the origin and is no part (`laid`); at least one of them. The project keeps a copy; a stock that it has already keeps the sizes it has there. Choosing that of the project ends `next`.",
+      "properties": {
+        "type": { "const": "use_stock" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stock": { "$ref": "#/$defs/source" },
+            "project": { "type": "boolean" },
+            "parts": { "$ref": "#/$defs/ids" },
+            "next": { "type": "boolean" },
+            "laid": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:change_stock": {
+      "description": "Changes a stock in the project, for every part that uses it (R-WOOD-002 C3 to C5): its `actual` sizes in mm, `reset` to those it had before the first change, and what a rough board is `milled` to, a thickness or the side of a square as a formula of the project. Refused when it would be milled to more than it is.",
+      "properties": {
+        "type": { "const": "change_stock" },
+        "args": {
+          "type": "object",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "actual": { "$ref": "#/$defs/stock_wish" },
+            "reset": { "type": "boolean" },
+            "milled": {
+              "type": "object",
+              "required": ["kind"],
+              "additionalProperties": false,
+              "properties": { "kind": { "enum": ["thickness", "square", "none"] }, "formula": { "$ref": "#/$defs/formula" } }
+            }
+          }
+        }
+      }
+    },
+    "stock_wish": {
+      "description": "Sizes of a stock in mm as somebody typed them; the core refuses one that is not above 0, naming it (R-WOOD-001 C6).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "thickness": { "type": "number" }, "width": { "type": "number" }, "length": { "type": "number" } }
+    },
+    "stock_sizes": {
+      "description": "The sizes of a stock in mm that are known.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "thickness": { "$ref": "#/$defs/length" }, "width": { "$ref": "#/$defs/length" }, "length": { "$ref": "#/$defs/length" } }
+    },
     "command:add_sheet": {
       "description": "Adds a drawing sheet of parts (R-DRW-001, M-DRW-1) with its views where the view `sheet_plan` placed them: `x` and `y` are the middle of a view on paper, in mm from the lower left corner. `scale` is how many mm on paper one mm of the part takes. Isometric views start without hidden lines (R-DRW-002 C3). `date` becomes the date in the title block, `drawnBy` the member who drew it.",
       "properties": {
@@ -3340,9 +3393,20 @@
           "additionalProperties": { "type": "object", "required": ["date"], "properties": { "date": { "type": "string" } } }
         },
         "buildVolume": { "description": "Of a printer: its bed and height in mm, which the bed check reads (R-PRT-003).", "$ref": "#/$defs/build_volume" },
-        "slots": { "description": "Of a printer: how many filaments it loads at once (R-PRT-001 C1).", "type": "integer", "minimum": 1 }
+        "slots": { "description": "Of a printer: how many filaments it loads at once (R-PRT-001 C1).", "type": "integer", "minimum": 1 },
+        "actual": { "description": "Of a stock, whose `values` are the sizes that count: the sizes it is bought in (R-WOOD-002 C1).", "$ref": "#/$defs/stock_sizes" },
+        "nominal": { "description": "Of a stock: the size it is sold as.", "$ref": "#/$defs/stock_sizes" },
+        "library": { "description": "Of a stock whose sizes were changed in the project: those before.", "$ref": "#/$defs/stock_sizes" },
+        "form": { "description": "Of a stock, as `stock_form`.", "type": "string" },
+        "milled": {
+          "description": "Of a rough board: the formula of the thickness, or of the side of a square, that it is milled to, and the unit of its plain numbers (R-WOOD-002 C4).",
+          "type": "object",
+          "required": ["kind", "formula"],
+          "properties": { "kind": { "enum": ["thickness", "square"] }, "formula": { "$ref": "#/$defs/formula" }, "typed": { "enum": ["mm", "in"] } }
+        }
       }
     },
+    "stock_form": { "description": "`rough` is a rough board, which is milled before it is used.", "enum": ["board", "sheet", "rough"] },
     "build_volume": {
       "description": "What a printer can make, in mm.",
       "type": "object",
@@ -3589,7 +3653,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer` or `machine` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock` or `laidStock` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -3642,6 +3706,9 @@
         },
         "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } },
         "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" },
+        "stock": { "description": "The stock of the project, which new parts are made from (R-WOOD-002 C2). Missing when there is none.", "$ref": "#/$defs/source" },
+        "nextStock": { "description": "What the parts drawn next are made from instead (R-WOOD-002 C6). Missing when it is that of the project.", "$ref": "#/$defs/source" },
+        "laidStock": { "description": "The sheet or board that lies at the origin and is no part (R-WOOD-002 C7). Missing when there is none.", "$ref": "#/$defs/source" },
         "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
         "print": { "description": "The slot map (R-PRT-004, R-PRT-005). Missing when nobody chose a slot, a filament or a quantity.", "$ref": "#/$defs/print_setup" },
         "variants": { "description": "The table of variants (R-PRM-014). Missing when no parameter varies and there is no row.", "$ref": "#/$defs/variant_table" },
@@ -4513,6 +4580,7 @@
     "query:project": { "description": "The arguments of the view `project` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:parameters": { "description": "The arguments of the view `parameters` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:stock": { "description": "The arguments of the view `stock` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:expression": {
       "description": "The arguments of the view `expression` of hc_query(): a formula that somebody is typing, its plain numbers in the units of the project.",
       "type": "object",
@@ -7087,7 +7155,7 @@
           }
         },
         "outside": {
-          "description": "The values of the chosen printer, then those of the stock of each part.",
+          "description": "The values of the chosen printer, of the stock of the project, then of the stock of each part. That of `stock.name` is a text.",
           "type": "array",
           "items": {
             "type": "object",
@@ -7096,7 +7164,7 @@
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "description": "As a formula writes it, such as `printer.slip`.", "$ref": "#/$defs/name" },
-              "part": { "description": "The ID of the part whose stock it is; empty for the printer.", "type": "string" },
+              "part": { "description": "The ID of the part whose stock it is; empty for the printer and the stock of the project.", "type": "string" },
               "source": {
                 "description": "The profile or stock where it can be changed.",
                 "type": "object",
@@ -7104,11 +7172,149 @@
                 "additionalProperties": false,
                 "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
               },
-              "result": { "$ref": "#/$defs/result" },
+              "result": { "oneOf": [{ "$ref": "#/$defs/result" }, { "$ref": "#/$defs/name_shown" }] },
               "uses": { "$ref": "#/$defs/uses" }
             }
           }
         }
+      }
+    },
+    "name_shown": {
+      "description": "In the place of a `result`: a name, which is no size and which formulas cannot use.",
+      "type": "object",
+      "required": ["kind", "value", "shown", "rounded", "other"],
+      "additionalProperties": false,
+      "properties": { "kind": { "const": "text" }, "value": { "const": 0 }, "shown": { "type": "string" }, "rounded": { "type": "boolean" }, "other": { "const": "" } }
+    },
+    "view:stock": {
+      "description": "What hc_query() gives for `stock` (R-WOOD-002): the stocks of the project, each once, that of the project first, and the IDs of that of the project, of the one for the parts drawn next and of the one at the origin, empty for none. `actual` is what a stock is bought in, `values` what counts after milling, each with its texts in the units of the project; `library` and `was` are the sizes before the first change.",
+      "type": "object",
+      "required": ["project", "next", "laid", "stocks"],
+      "additionalProperties": false,
+      "properties": {
+        "project": { "type": "string" },
+        "next": { "type": "string" },
+        "laid": { "type": "string" },
+        "stocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "form", "material", "sold", "grain", "source", "note", "actual", "rough", "values", "now", "parts", "stock"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "form": { "description": "As `stock_form`; empty for one that set_stock gave without it.", "type": "string" },
+              "material": { "type": "string" },
+              "sold": { "type": "string" },
+              "grain": { "type": "boolean" },
+              "source": { "type": "string" },
+              "note": { "type": "string" },
+              "actual": { "$ref": "#/$defs/stock_sizes" },
+              "rough": { "$ref": "#/$defs/stock_texts" },
+              "values": { "$ref": "#/$defs/stock_sizes" },
+              "now": { "$ref": "#/$defs/stock_texts" },
+              "library": { "$ref": "#/$defs/stock_sizes" },
+              "was": { "$ref": "#/$defs/stock_texts" },
+              "milled": {
+                "description": "What it is milled to, with its size in mm and as text, or the `problem` that keeps it from one.",
+                "type": "object",
+                "required": ["kind", "formula"],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": { "enum": ["thickness", "square"] }, "formula": { "$ref": "#/$defs/formula" },
+                  "value": { "$ref": "#/$defs/length" }, "text": { "type": "string" }, "exact": { "type": "string" }, "problem": { "type": "string" }
+                }
+              },
+              "parts": { "$ref": "#/$defs/ids" },
+              "stock": { "description": "What use_stock takes for it.", "$ref": "#/$defs/source" }
+            }
+          }
+        }
+      }
+    },
+    "stock_texts": {
+      "description": "The sizes of a stock as people read them: `cross`, the thickness, of a board with the width; `rest`, the other sizes, empty for a rough board; `exact`, `cross` with decimals when that says more; and each size alone.",
+      "type": "object",
+      "required": ["cross", "rest", "exact", "thickness", "width", "length"],
+      "additionalProperties": false,
+      "properties": { "cross": { "type": "string" }, "rest": { "type": "string" }, "exact": { "type": "string" }, "thickness": { "type": "string" }, "width": { "type": "string" }, "length": { "type": "string" } }
+    },
+    "stock_library": {
+      "description": "What hc_load_stock() gives (R-WOOD-001): the built-in lumber and sheet goods, changed and extended by those of the space and then by the member's own, and the files that were ignored.",
+      "type": "object",
+      "required": ["stocks", "problems", "state", "refused"],
+      "additionalProperties": false,
+      "properties": {
+        "stocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "form", "material", "sold", "grain", "source", "link", "note", "owner", "nominal", "actual", "mm", "in", "stock"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "form": { "$ref": "#/$defs/stock_form" },
+              "material": { "type": "string" },
+              "sold": { "description": "What the shop calls its size, such as `3/4 in` or `4/4`.", "type": "string" },
+              "grain": { "description": "Whether the direction it lies in matters.", "type": "boolean" },
+              "source": { "description": "Where the sizes come from (A-LIB-1 K4).", "type": "string" },
+              "link": { "description": "A page with the source; empty for none.", "type": "string" },
+              "note": { "description": "What to know before relying on the sizes; empty for nothing.", "type": "string" },
+              "owner": { "description": "Whose word counts for the sizes.", "enum": ["builtIn", "space", "mine"] },
+              "nominal": { "$ref": "#/$defs/stock_sizes" },
+              "actual": { "$ref": "#/$defs/stock_sizes" },
+              "mm": { "$ref": "#/$defs/stock_texts" },
+              "in": { "$ref": "#/$defs/stock_texts" },
+              "below": {
+                "description": "The sizes that the owner replaced, and that count again when what they said is taken away.",
+                "type": "object",
+                "required": ["actual", "mm", "in"],
+                "additionalProperties": false,
+                "properties": { "actual": { "$ref": "#/$defs/stock_sizes" }, "mm": { "$ref": "#/$defs/stock_texts" }, "in": { "$ref": "#/$defs/stock_texts" } }
+              },
+              "stock": { "description": "What use_stock takes to choose it.", "$ref": "#/$defs/source" }
+            }
+          }
+        },
+        "problems": {
+          "description": "The files that were ignored, with the field that is wrong.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "additionalProperties": false,
+            "properties": { "file": { "$ref": "#/$defs/name" }, "reason": { "$ref": "#/$defs/name" } }
+          }
+        },
+        "state": { "description": "The space folder: `none`, `reached`, `offline` while its stocks come from the local copy, or `waiting` when it was not tried.", "enum": ["none", "reached", "offline", "waiting"] },
+        "refused": { "description": "Why this member cannot change the stocks of the space; empty when they can.", "type": "string" }
+      }
+    },
+    "stock_reading": {
+      "description": "What hc_load_stock() takes: the folders, the file of the local copy of the space's stocks, whether to try the space folder, and for how long.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "space": { "type": "string" }, "member": { "type": "string" }, "cache": { "type": "string" },
+        "trySpace": { "description": "False: the local copy only, for a first look while the folder is read.", "type": "boolean" },
+        "patienceMs": { "description": "2000 when missing.", "type": "number", "minimum": 0, "maximum": 600000 }
+      }
+    },
+    "stock_library_change": {
+      "description": "What hc_change_stock_library() takes (R-WOOD-001 C5): `save` the `actual` sizes in mm of the stock `id`, or, without `id`, of a new one called `name` that is otherwise as the stock `like`; or `remove` what the folder says about a stock. `to` says whose folder it is.",
+      "type": "object",
+      "required": ["do", "to", "folder"],
+      "additionalProperties": false,
+      "properties": {
+        "do": { "enum": ["save", "remove"] },
+        "to": { "enum": ["mine", "space"] },
+        "folder": { "type": "string" },
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "like": { "$ref": "#/$defs/source" },
+        "actual": { "$ref": "#/$defs/stock_wish" }
       }
     },
     "uses": {
@@ -7119,7 +7325,7 @@
         "required": ["kind", "id", "name", "field", "label", "part"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "enum": ["parameter", "feature"] },
+          "kind": { "enum": ["parameter", "feature", "stock"] },
           "id": { "$ref": "#/$defs/id" },
           "name": { "$ref": "#/$defs/name" },
           "field": { "description": "Which value of a feature, such as `distance`, or the ID of a dimension of a sketch; empty for a parameter.", "type": "string" },

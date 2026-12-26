@@ -1,0 +1,12 @@
+{
+  "unit": "in",
+  "form": "sheet",
+  "material": "Hardboard",
+  "grain": false,
+  "source": "Basic Hardboard, ANSI A135.4-2012, Table 2: nominal thicknesses; checked 2026-12-25",
+  "link": "https://www.stimsonlumber.com/wp-content/uploads/2019/12/ANSI-Standard-A135-4-Basic_HB-2012-FINAL.pdf",
+  "entries": [
+    {"id": "hardboard-1-8", "name": "Hardboard, 1/8 in", "sold": "1/8 in", "nominal": {"thickness": 0.125, "width": 48}, "actual": {"thickness": 0.125, "width": 48, "length": 96}, "note": "The standard allows 0.115 to 0.155 in, so measure your sheet."},
+    {"id": "hardboard-1-4", "name": "Hardboard, 1/4 in", "sold": "1/4 in", "nominal": {"thickness": 0.25, "width": 48}, "actual": {"thickness": 0.25, "width": 48, "length": 96}, "note": "The standard allows 0.210 to 0.265 in, so measure your sheet."}
+  ]
+}

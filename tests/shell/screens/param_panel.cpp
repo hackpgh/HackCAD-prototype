@@ -46,7 +46,7 @@ void openParameters(Opened &opened, const QString &state) {
         // What a printer profile will give; the numbers are those of the mockup.
         runCommand(project, "set_printer", R"({"printer":{"id":"mk4","name":"Prusa MK4","values":{"slip":0.2,"press":0.05}}})");
         addValue(project, "length", "units_x * grid", "length", {}, R"(,"part":"part-1","exposed":true)");
-        runCommand(project, "set_stock", R"({"part":"part-1","stock":{"id":"ply","name":"plywood 18 mm","values":{"thickness":18.2}}})");
+        runCommand(project, "set_stock", R"json({"part":"part-1","stock":{"id":"plywood-birch-3-4","name":"Plywood, 3/4 in (birch)","values":{"thickness":18.034}}})json");
         if (state == u"with notes") { // a part's value that hides the project's, and one that lost its printer
             addValue(project, "wall", "printer.slip * 4", "length", {}, R"(,"part":"part-1")");
             addValue(project, "rib_t", "wall * 2", "length", {}, R"(,"part":"part-1")");

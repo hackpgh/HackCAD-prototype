@@ -150,13 +150,16 @@ void ParametersTree::showAll() {
             list(part.id, part.name);
         const auto outside = readOutsideValues(m_project);
         for (const auto &value : outside)
-            if (value.scope.isEmpty())
+            if (value.scope.isEmpty() && !isOfStock(value))
                 addOutside(heading(nullptr, QStringLiteral("printer"), tr("Printer"), tr("Set in the printer profile %1").arg(value.source)), value, {});
+        const auto material = [&] { return heading(nullptr, QStringLiteral("material"), tr("Material"), tr("Set in the project stock and the stock of each part")); };
+        for (const auto &value : outside)
+            if (value.scope.isEmpty() && isOfStock(value))
+                addOutside(material(), value, {});
         for (const auto &value : outside)
             for (const auto &part : m_project.parts())
                 if (part.id == value.scope) {
-                    auto *material = heading(nullptr, QStringLiteral("material"), tr("Material"), tr("Set in the stock of each part"));
-                    addOutside(heading(material, QStringLiteral("material/") + part.id, part.name, tr("Set in the stock of the part %1").arg(part.name)),
+                    addOutside(heading(material(), QStringLiteral("material/") + part.id, part.name, tr("Set in the stock of the part %1").arg(part.name)),
                                value, part.name);
                 }
         for (const auto &part : m_project.parts())
@@ -300,8 +303,10 @@ void ParametersTree::addOutside(QTreeWidgetItem *heading, const ParameterShown &
     row->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemNeverHasChildren);
     const bool wrong = !value.result.reason.isEmpty();
     setTexts(row, value, {});
-    const auto why = part.isEmpty() ? tr("Set in the printer profile %1").arg(value.source)
-                                    : tr("Set in the stock %1 of the part %2").arg(value.source, part);
+    const bool ofStock = isOfStock(value);
+    const auto why = !ofStock         ? tr("Set in the printer profile %1").arg(value.source)
+                     : part.isEmpty() ? tr("Set in the project stock %1").arg(value.source)
+                                      : tr("Set in the stock %1 of the part %2").arg(value.source, part);
     row->setData(NAME, READ_ONLY, why);
     row->setIcon(NAME, lockIcon(*this));
     for (const auto column : {NAME, VALUE, RESULT, USES})
@@ -326,10 +331,10 @@ void ParametersTree::addOutside(QTreeWidgetItem *heading, const ParameterShown &
     nameScreenPart(*from, QLatin1StringView("SCR-PARAM-01.E6"), source);
     showsWordsFrom(*from, WordsFrom::data);
     from->setAutoRaise(true);
-    from->setText(from->fontMetrics().elidedText(source, Qt::ElideRight, scaled(136)));
-    from->setEnabled(false);
-    from->setToolTip(source + QLatin1Char('\n') + (part.isEmpty() ? tr("Opening the printer profile from here comes in a later version")
-                                                                : tr("Opening the stock from here comes in a later version")));
+    from->setText(from->fontMetrics().elidedText(source, Qt::ElideRight, scaled(118)));
+    from->setEnabled(ofStock);
+    from->setToolTip(source + QLatin1Char('\n') + (ofStock ? tr("Show this stock") : tr("Opening the printer profile from here comes in a later version")));
+    connect(from, &QToolButton::clicked, this, [this, id = value.sourceId] { emit stockWanted(id); });
     from->setAccessibleDescription(from->toolTip());
     line->addWidget(result, 1);
     line->addWidget(from);

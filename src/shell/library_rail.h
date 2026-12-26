@@ -30,6 +30,8 @@ class QStackedWidget;
 class QTreeWidget;
 class LibrarySpace;
 class Settings;
+class StockCards;
+class StockLibrary;
 
 /**
  * Reads the library beside the window, and again when the space folder changes: first with the local copy of the space library,
@@ -48,7 +50,7 @@ public:
     /** Lists the shelves of the project type and its tool sets, and of this tool set when it is not one of them. */
     void showShelves(const QString &toolSet);
     /** Whether the library is still being read, or the space library changed. */
-    bool isReading() const { return m_reading.isRunning() || m_changing.isRunning(); }
+    bool isReading() const;
     /** Reads the library again. */
     void readLibrary();
     /**
@@ -68,6 +70,10 @@ public:
     LibraryDetails &details() const { return *m_details; }
     /** The library as read last; null while it is read for the first time. */
     const std::shared_ptr<const LibraryParts> &parts() const { return m_parts; }
+    /** The lumber and sheet goods of the library (R-WOOD-001). */
+    StockLibrary &stocks() const { return *m_stocks; }
+    /** Their cards, on the shelves Lumber and Sheet goods (SCR-WOOD-01 E1). */
+    StockCards &stockCards() const { return *m_stockCards; }
 
 signals:
     /** "Import STEP" was chosen where a search found nothing. */
@@ -98,6 +104,7 @@ private:
     void openReview();
     void take(std::shared_ptr<const LibraryParts> parts);
     void showResults();
+    bool showStocks(const QString &text, const QString &shelf);
     void showProblems();
     void openPart(const QString &id);
     void wantPictures();
@@ -133,6 +140,8 @@ private:
     QWidget *m_noMatch, *m_emptyShelf;
     LibraryDetails *m_details;
     LibrarySpace *m_space;
+    StockLibrary *m_stocks;
+    StockCards *m_stockCards;
     QLabel *m_refusal; ///< Why the last change of the space library was refused.
     QPointer<LibraryReview> m_review;
     LatestJob<Wanted, QImage> m_drawing;  // after what it shows

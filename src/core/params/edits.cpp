@@ -1,6 +1,7 @@
 #include "core/params/edits.h"
 
 #include "core/params/sizes.h"
+#include "core/params/stock_sizes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -29,7 +30,7 @@ std::optional<double> worth(const Result &result) {
 struct Place {
     std::string key, scope, formula;
     std::optional<double> value;
-    std::string owner;                              ///< The name of the part; empty for the project.
+    std::string owner;                              ///< The name of the part or the stock; empty for the project.
     std::string field;                              ///< The name of the parameter, or the setting of the feature.
     std::shared_ptr<const Feature> feature = {};    ///< Null for a parameter.
 
@@ -49,6 +50,10 @@ std::vector<Place> places(const Model &model) {
         result.push_back({parameter->id, std::string(formula_scope(*parameter)), parameter->formula, worth(parameter->value),
                           names.part_name(parameter->scope), parameter->name});
     }
+    for (const auto &stock : stocks_of(model))
+        if (const auto *milling = milled(*stock))
+            result.push_back({"stock:" + stock->id, std::string(PROJECT), formula_text(*milling),
+                              worth(field_value(names, PROJECT, *milling, Kind::length)), stock->name, "Mill to"});
     for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
             if (feature->formulas.empty())
@@ -123,6 +128,21 @@ std::vector<std::string> rewrite(Model &model, const Names &before, const Rewrit
         change(model, i, [&](Parameter &p) { p.formula = std::move(formula); });
         changed.push_back(model.parameters[i]->id);
     }
+    const auto with_text = [](const json::Value &formula, std::string text) {
+        auto object = *formula.as<json::Object>();
+        object["formula"] = json::Value{std::move(text)};
+        return json::Value{std::move(object)};
+    };
+    change_stocks(model, [&](const std::shared_ptr<const Source> &stock, const std::string &) {
+        const auto *milling = milled(*stock);
+        const auto text = milling ? formula_text(*milling) : std::string();
+        auto after = milling ? rewritten(text, PROJECT) : text;
+        if (after == text)
+            return stock;
+        Source copy = *stock;
+        copy.unknown["milled"] = with_text(*milling, std::move(after));
+        return std::make_shared<const Source>(std::move(copy));
+    });
     change_features(model, [&](const Part &part, const Feature &feature) -> std::optional<Feature> {
         Feature copy = feature;
         bool differs = false;
@@ -131,9 +151,7 @@ std::vector<std::string> rewrite(Model &model, const Names &before, const Rewrit
             auto after = rewritten(text, part.id);
             if (after == text)
                 continue;
-            auto object = *formula.as<json::Object>();
-            object["formula"] = json::Value{std::move(after)};
-            formula = json::Value{std::move(object)};
+            formula = with_text(formula, std::move(after));
             differs = true;
         }
         return differs ? std::optional(std::move(copy)) : std::nullopt;

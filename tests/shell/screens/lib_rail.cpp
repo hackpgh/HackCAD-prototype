@@ -97,8 +97,9 @@ void openState(Opened &opened, const QString &state) {
         return;
     auto *search = rail->findChild<QLineEdit *>(u"SCR-LIB-01.E1"_s);
     if (state == EMPTY_SHELF) {
+        rail->showShelves(u"electronics"_s);
         auto *shelves = rail->findChild<QTreeWidget *>(u"SCR-LIB-01.E2"_s);
-        shelves->setCurrentItem(shelves->topLevelItem(0)); // Lumber
+        shelves->setCurrentItem(shelves->topLevelItem(0)); // Boards: nothing there yet
     } else if (const auto part = shapeOf(state); !part.isEmpty()) {
         rail->setSketch(u"sketch-1"_s);
         search->setText(part);

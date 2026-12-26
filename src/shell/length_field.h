@@ -22,6 +22,8 @@ public:
     double length() const { return m_length; }
     /** Shows another length. Does not emit lengthChanged(). */
     void setLength(double length);
+    /** Shows a length that is between the fractions of the project with decimals, such as 0.701 and not 11/16. */
+    void showExactly();
     /** Why the text in the field is no length; empty when it is one. */
     const QString &problem() const { return m_problem; }
     /** Takes what was typed, as leaving the field does; for a button that is pressed while the field has the keys. */
@@ -40,5 +42,6 @@ private:
 
     Project &m_project;
     double m_length = 0;
+    bool m_isExact = false;
     QString m_shown, m_problem;
 };

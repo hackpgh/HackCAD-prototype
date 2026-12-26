@@ -125,11 +125,15 @@ struct Model {
      * core/print/slots.h reads them; null when nobody chose a slot, a filament or a quantity.
      */
     std::shared_ptr<const json::Object> print = {};
+    std::shared_ptr<const Source> stock = {}; ///< The project's own, which new parts are made from (R-WOOD-002 C2); null for none.
+    std::shared_ptr<const Source> next_stock = {}; ///< What new parts are made from instead (R-WOOD-002 C6); null for that of the project.
+    std::shared_ptr<const Source> laid_stock = {}; ///< The sheet or board that lies at the origin and is no part (R-WOOD-002 C7); null for none.
     /** The table of variants (R-PRM-014): `variant_table` in the schema, read by core/params/variants.h; null when there is none. */
     std::shared_ptr<const json::Object> variants = {};
 };
 
-/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer`, `print` and `variants`, as events name them. */
+/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
+ * `laidStock` and `variants`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout` or `setting`.
     std::string id;
@@ -151,6 +155,9 @@ Changes compare(const Model &before, const Model &after);
 
 /** The model as JSON, without its units, type and tool sets, which `manifest.json` has. */
 json::Value to_json(const Model &model);
+
+/** A printer or a stock as JSON: `source` in the schema. */
+json::Value source_to_json(const Source &source);
 
 /** Reads a printer or a stock that fits `source` in the schema. */
 std::shared_ptr<const Source> read_source(const json::Value &value);

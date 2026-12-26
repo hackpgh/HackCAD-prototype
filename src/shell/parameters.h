@@ -42,12 +42,13 @@ struct ParameterShown {
     QString id, name, text, kind; ///< `text` is its formula, as a field shows it in the units that the project has now.
     FormulaResult result;
     QList<Use> uses;
-    QString scope;        ///< PROJECT_SCOPE, or the ID of the part that it belongs to; for a value of the printer empty.
+    QString scope;        ///< PROJECT_SCOPE, or the ID of the part that it belongs to; empty for a value of the printer or of the project stock.
     QString group;        ///< The heading that it stands under; empty for none.
     bool exposed = false; ///< A setting of a library part, which the formulas of others can use as "rail.length".
     QString last;         ///< While it has no value: the one before, which stays in use.
     QString hides;        ///< For one of a part: the value of the project with the same name, which does not count in that part.
     QString source;       ///< For a value from outside the project: the name of the printer or the stock; otherwise empty.
+    QString sourceId;     ///< The ID of the stock that gives it; otherwise empty.
 };
 
 /** The scope of the parameters that count in all parts. */
@@ -57,6 +58,8 @@ inline constexpr QLatin1StringView PROJECT_SCOPE("document");
 QList<ParameterShown> readParameters(const Project &project);
 /** The values that the printer and the stocks of the parts give, such as `printer.slip`. Nothing in the project changes them. */
 QList<ParameterShown> readOutsideValues(const Project &project);
+/** Whether one of these is of a stock: the stock of its part, or the project stock when it has no scope. */
+bool isOfStock(const ParameterShown &value);
 
 /** A name as formulas write it, and what it stands for. */
 struct NameShown {
