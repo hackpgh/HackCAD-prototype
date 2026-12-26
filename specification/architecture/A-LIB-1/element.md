@@ -2,14 +2,14 @@
 id: A-LIB-1
 title: Component library
 status: active
-version: 0.21.1
-rev: 2
+version: pending
+rev: 3
 page: ARCH.1
 slot: elements
 order: 10
 level: component
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9]
-hash: 0390639b185b
+hash: dd036f9046d1
 refs: [A-DOC-1, A-EVAL-1, A-FILE-1, A-KERN-1, A-PROF-1]
 ---
 

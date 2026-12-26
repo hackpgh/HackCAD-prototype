@@ -5,3 +5,5 @@ There are three shelves of origin: the built-in library, read-only and updated w
 A part is inserted as a Reference (a ghost, left out of the bill of materials and exports), a Part (a real body) or a Footprint (a real part that also cuts the host). Connectors found under the pointer drive the snap and the proposed joint.
 
 The same component reads and writes the space folder and turns a part into a shape for a sketch, so the window holds no rule about either.
+
+A text that is about to be saved, sent or published is read in one place, `space_files::sendable_part()` (`space_files.h`, #357): it reads the part and then refuses what may not be put in a library, so that what may be sent is stated once.

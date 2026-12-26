@@ -415,6 +415,10 @@ value in place (`ValueInPlace`), the conflict card (`SketchClashCard`) and the r
 - `isEntered()`: the focus is in it, or comes back here when the window is active again (`SketchValues` says it for its fields itself);
 - for a card of buttons, the focus going round them: Tab and Shift+Tab (`focusNextPrevChild()`) and the arrow keys step through `buttons()`,
   from none to the first and round at the ends, which a Mac does not do for buttons of itself;
+- `keepClearOf(widget)` and `moveClearOfCorner(place, edge)` (#357), for a card that stays off the cube and its buttons in the corner: the card
+  is moved to the place it asked for, or, where it would lie over the widget with `edge` around it, below it, or else to its left. The card
+  watches the view and the widget and fits itself again when `isAroundIt()` names what was resized or moved; `farthestPlace(edge)` is the
+  right-most and lowest place in the view. `NamedFeaturesCard` and `OverlayCard` use these, each with its own size and starting place;
 - `Edge::Frame`, the frame of the style, or `Edge::Line`, a line of 2 px at the interface scale in `lineColour()`, which is read each time
   the card is drawn: red for the conflict card, red or amber after the step for the repair card.
 

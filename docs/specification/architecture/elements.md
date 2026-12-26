@@ -449,6 +449,8 @@ A part is inserted as a Reference (a ghost, left out of the bill of materials an
 
 The same component reads and writes the space folder and turns a part into a shape for a sketch, so the window holds no rule about either.
 
+A text that is about to be saved, sent or published is read in one place, `space_files::sendable_part()` (`space_files.h`, #357): it reads the part and then refuses what may not be put in a library, so that what may be sent is stated once.
+
 **Level.** component · **Realizes.** F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9
 
 | | Statement |
@@ -836,6 +838,8 @@ The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT
 The names of the workspace tabs are shortened by `WorkspaceTabs` itself (`shownText()`): whole while the name and its padding fit as `tabSizeHint()` measures them, otherwise as many letters and "…" as fit, at least the first letter; its least width is the first letter and "…" (#189), so that the top row fits 1280 px at 200 % with letters three times as wide.
 
 The history timeline is one class, `Timeline` (`timeline.h`), in several source files: `timeline.cpp` builds the bar and its steps and holds the commands and the menu; `timeline_input.cpp` (#356) is what the pointer and the keys do on a step and the rollback bar, with the dragging of both; `timeline_history.cpp` reads the view `history`; the button of a step is a class of its own (`timeline_step.*`).
+
+How a card over the view stays off the cube and the buttons in the corner is part of `FloatingCard` (#357): `keepClearOf()` names what to keep off, and `moveClearOfCorner()` places the card below it, or else to its left. The named features card and the question of a dropped sketch or part use it; each still sizes itself and chooses where it would like to stand.
 
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 

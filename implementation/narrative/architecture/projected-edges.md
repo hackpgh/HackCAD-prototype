@@ -66,7 +66,7 @@ The arrow beside Project opens a menu with **Edges and faces** (the tool above) 
 in the command search as "Project from part". With the tool on, a click on any face or edge of a part opens the card DLG-SKETCH-04 beside the click, a
 `FloatingCard` with `Edge::Line` (a 2 px line round it in the accent colour). The card keeps the point of the part it was opened at
 (`SketchFromPart::m_anchor`) and goes beside it again when the view gets another size; it stays inside the view, clear of the cube and
-its buttons in the corner (`keepClearOf`), and in a low view its list scrolls sooner, down to one row:
+its buttons in the corner ([`keepClearOf`](window.md#a-card-over-the-view)), and in a low view its list scrolls sooner, down to one row:
 
 | Part of the card | As built |
 |---|---|

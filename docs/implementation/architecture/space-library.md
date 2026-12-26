@@ -94,6 +94,11 @@ and in the dialog (DLG-LIB-04 S3); the library is read again after every change.
 - **Bring back**: the admin's "Bring back version n" in a space part's details puts a kept version on the shelf again, keeping the
   one it replaces.
 
+Before anything is written, the text is read by `space_files::sendable_part()` (`space_files.h`, #357), which `save_part()`,
+`send_part()` and `publish()` share. It reads the text as a part ("The file is not a library part: ..." when it is none) and then
+refuses a built-in ID and an ID that makes no safe file name (`space_files::not_sendable()`). Each caller's own refusals come after
+these. `publish()` reads the stamped file once more with the first half alone, `part_of_file()`.
+
 ## The review dialog
 
 `LibraryReview` (`src/shell/library_review.cpp`) is DLG-LIB-04 for the admin. `hc_request_library()` makes a library of the
