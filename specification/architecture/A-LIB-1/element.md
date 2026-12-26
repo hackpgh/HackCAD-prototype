@@ -3,13 +3,13 @@ id: A-LIB-1
 title: Component library
 status: active
 version: pending
-rev: 3
+rev: 4
 page: ARCH.1
 slot: elements
 order: 10
 level: component
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9]
-hash: dd036f9046d1
+hash: 8e0570cfcc10
 refs: [A-DOC-1, A-EVAL-1, A-FILE-1, A-KERN-1, A-PROF-1]
 ---
 
@@ -22,7 +22,7 @@ P9: provides: the space library — the shared parts read in the background with
 P10: provides: shapes — the outline of a part seen from the top, the front or the side, with its rules, for a sketch
 P4: provides: footprints — the cut a part makes in its host
 P5: provides: publish — turn a part into a template with chosen parameters exposed and the rest locked
-P6: provides: stock items — lumber, sheet, bar and tube with nominal and actual sizes
+P6: provides: stock items — lumber and sheet goods with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library`; bar and tube later
 U1: uses A-DOC-1 — inserts through commands
 U2: uses A-EVAL-1 — builds a template at a chosen size and applies footprints
 U3: uses A-FILE-1 — reads template files and stores snapshots in the project

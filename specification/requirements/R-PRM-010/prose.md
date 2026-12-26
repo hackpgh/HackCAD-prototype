@@ -6,7 +6,7 @@ The settings of a library part, such as rail.length, are the other way round: th
 
 The project keeps a copy of the values of its printer and stock, so that it opens with the same sizes on a computer that does not have that profile. Choosing another printer or stock can be undone.
 
-HackCAD brings no values of its own. Until the printer profiles (issue 48) and the stock libraries (issues 73 and 84) exist, nothing in the app chooses a printer or a stock: the commands set_printer and set_stock are there for them, and the tests supply made-up profiles. Until then the panel shows no Printer or Material heading, and the link of C7 is disabled and says that it comes later.
+Stocks come from the stock library (R-WOOD-001) and are chosen as R-WOOD-002 says; the values of the project's stock stand below the heading Material, those of a part's own stock below that part, and the link of C7 opens the panel of the stock, or the milled size when that is what counts. The link to a printer profile is disabled and says that it comes later, as a profile has no place of its own in the window yet.
 
 **Rationale.** A fit belongs to the printer, not to the project. With a read-only value, moving to another printer needs no edit, and nobody tunes a shared profile by accident from within a project.
 
@@ -19,3 +19,4 @@ HackCAD brings no values of its own. Until the printer profiles (issue 48) and t
 - TC-5 (Qt Test): The locked rows.
 - TC-6 (GoogleTest): The values are kept in the project.
 - TC-7 (GoogleTest): Names of parts with settings.
+- TC-8 (Qt Test): The way to a stock.

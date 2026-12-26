@@ -64,6 +64,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `expression` | `formula`; optional `kind`, `parameter`, `owner` (whose scope counts), `create` (parameters to count as made) | What a formula that is being typed comes to, or the reason, the position of the mistake and the names that are `unknown` |
 | `shared_size` | `places`: each a `feature` and a `field` | Why [one parameter cannot give these sizes](parameters.md#from-a-typed-text-to-a-body); nothing when it can |
 | `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
+| `stock` | `{}` | The [stocks of the project](stock.md#in-a-project) with their sizes as text, the parts made of each, and what each is used for |
 | `sketch_overlay` | `feature`, `sketch` | What the second sketch [would bring into the first](reference-overlays.md#commands-and-view), as lines of its own and as a reference |
 | `part_shapes` | `feature`, `file`; optional `size`, `settings`, `inner` | [What a library part looks like](part-shapes.md#into-the-open-sketch) from the top, the front and the side, or why it has no shape from there |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
@@ -193,6 +194,8 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `paste_parameters` | `text`; optional `group`, `choices` by name | Undo Paste Fits |
 | `set_printer` | `printer` with `id`, `name`, `values`; none takes it away | Undo Change Printer |
 | `set_stock` | `part`, and `stock` as for a printer | Undo Change Stock |
+| `use_stock` | `stock`, and one or more of `project`, `parts`, `next`, `laid`: [what it is used for](stock.md#in-a-project); without `stock` it takes it away | Undo Change Stock |
+| `change_stock` | `id`, and `actual`, `reset` or `milled` | Undo Change Stock |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 | `add_plane` | `part`, `base` (`top`, `front` or `right`), `offset`; a datum plane | Undo Plane 1 |

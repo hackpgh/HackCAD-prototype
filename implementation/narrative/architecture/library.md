@@ -187,7 +187,8 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 
 - **Double-clicking a card** (SCR-LIB-01 I4) does nothing of its own. A card can be dragged into the view
   ([Inserting library parts](inserting-parts.md)).
-- **Not built:** Measure from my plate (E7) and stock items (P6). The owner line and Suggest change (E6), the chips (E8), the
+- **Not built:** Measure from my plate (E7). The cards of the shelves Lumber and Sheet goods are described in
+  [Lumber and sheet goods](stock.md). The owner line and Suggest change (E6), the chips (E8), the
   offline space library (S4), waiting for approval (S5) and publishing (A-LIB-1 P5) are described in
   [The space library and approval](space-library.md).
 - **The card shows the middle size**, not the most used one: nothing counts uses yet.
@@ -211,3 +212,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 8 | 2026-12-25 | The details bring the shape of a part into the open sketch (#340) |
 | 9 | 2026-12-25 | Site audit #354: the comparison of the motion sizes is queued (#349) |
 | 10 | 2026-12-25 | The declarations of the libraries are in `hc_library.h`, which `hc_api.h` includes (#355) |
+| 11 | 2026-12-26 | The shelves Lumber and Sheet goods have cards of their own (#73) |

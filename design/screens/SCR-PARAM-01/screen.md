@@ -2,16 +2,16 @@
 id: SCR-PARAM-01
 title: Parameters panel
 status: active
-version: 0.17.0
-rev: 7
+version: pending
+rev: 8
 area: PARAM
 serves: [F-PRM-1, F-PRM-2 (E4 E6 S3 S4)]
 satisfies: [F-PRM-1.AC1, F-PRM-1.AC2, F-PRM-1.AC5, F-PRM-2.AC1, F-PRM-2.AC2, F-PRM-2.AC3]
 source: [SRC-15#p39, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-23#p3, SRC-25#p3, SRC-27#p3]
 maturity: draft
-hash: ef1e40ded410
-pins: [definition@0.11.2]
-refs: [DLG-LIB-01, DLG-PARAM-03, SCR-PARAM-02, SCR-PARAM-03]
+hash: bcc8b641d60d
+pins: [definition@0.12.1]
+refs: [DLG-LIB-01, DLG-PARAM-03, SCR-PARAM-02, SCR-PARAM-03, SCR-WOOD-01]
 ---
 
 E1: + Add button | fixed label | opens an empty row in the selected group with the name field focused; its hover text is "Type a name, Enter, a value, Enter"
@@ -19,7 +19,7 @@ E2: Parameter row | name, value field (SCR-PARAM-02), result in project units, a
 E3: Yes/no row | a name and a Yes / No switch | created by typing yes or no as the value
 E4: Scope headings | Project first, then each part that has its own by its name, Printer, Material and Library parts; below the last two a heading per part | only scopes that have values; collapsible; read-only scopes show a lock
 E5: Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group
-E6: Where it lives link | on printer and material rows: "From Prusa MK4" | opens the printer profile or the stock
+E6: Where it lives link | on printer and material rows: "From Prusa MK4", "From Plywood, 3/4 in (birch)" | that of a stock closes the panel and opens the stock in the properties (SCR-WOOD-01); that of a printer is off, saying that it comes later
 E7: Search field | "Find a parameter" | filters by name; with no hit the list says: No name has "rale" in it
 E8: Variants tab | beside Values | opens SCR-PARAM-03; always enabled, its tooltip says what variants are; the panel is wider while it is open; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling
 E9: Done button | fixed label | closes the panel

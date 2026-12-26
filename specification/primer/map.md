@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | pending r20 | ARCH.1 | C interface
+A-API-1 | architecture | active | pending r21 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -16,7 +16,7 @@ A-EVAL-1 | architecture | active | 0.19.16 r6 | ARCH.1 | Feature evaluator and c
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
-A-LIB-1 | architecture | active | pending r3 | ARCH.1 | Component library
+A-LIB-1 | architecture | active | pending r4 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.21.1 r1 | ARCH.1 | Parameter engine
@@ -55,7 +55,7 @@ M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.21.1 r1 | ARCH.2 | Printer profile and plate
 M-SKT-1 | model | active | 0.21.1 r6 | ARCH.2 | Sketch
-M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
+M-STOCK-1 | model | active | pending r1 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
 R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
@@ -324,7 +324,7 @@ R-PRM-006 | requirements | active | 0.10.10 r1 | REQ.PRM | Type a name in any nu
 R-PRM-007 | requirements | active | 0.2.0 r0 | REQ.PRM | Make a parameter from sizes that exist already
 R-PRM-008 | requirements | active | 0.2.0 r0 | REQ.PRM | A named value shows its name, its number and its uses
 R-PRM-009 | requirements | active | 0.9.1 r1 | REQ.PRM | Project and part scopes
-R-PRM-010 | requirements | active | 0.9.1 r1 | REQ.PRM | Printer, material and library values
+R-PRM-010 | requirements | active | pending r2 | REQ.PRM | Printer, material and library values
 R-PRM-011 | requirements | active | 0.9.1 r1 | REQ.PRM | Copy a set of parameters between projects
 R-PRM-012 | requirements | active | 0.19.14 r1 | REQ.PRM | A condition switches a feature on and off
 R-PRM-013 | requirements | active | 0.19.14 r1 | REQ.PRM | The Condition row and the greyed step
@@ -433,8 +433,8 @@ R-VIEW-015 | requirements | active | 0.10.1 r3 | REQ.VIEW | Icon buttons under t
 R-VIEW-016 | requirements | active | 0.14.6 r1 | REQ.VIEW | A grid on the ground plane shows the size of things
 R-VIEW-017 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring a chosen step into view
 R-VIEW-018 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring into view on demand, and turn the automatic move off
-R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
-R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
+R-WOOD-001 | requirements | active | pending r1 | REQ.WOOD | Lumber and sheet stock with true sizes
+R-WOOD-002 | requirements | active | pending r1 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock
 R-WOOD-004 | requirements | active | 0.2.0 r0 | REQ.WOOD | Grain direction and the space's saw
 R-WOOD-005 | requirements | active | 0.2.0 r0 | REQ.WOOD | Dado, rabbet and box joints

@@ -7,3 +7,5 @@ A part is inserted as a Reference (a ghost, left out of the bill of materials an
 The same component reads and writes the space folder and turns a part into a shape for a sketch, so the window holds no rule about either.
 
 A text that is about to be saved, sent or published is read in one place, `space_files::sendable_part()` (`space_files.h`, #357): it reads the part and then refuses what may not be put in a library, so that what may be sent is stated once.
+
+**Stock.** Lumber and sheet goods are entries of data, not parametric parts (`src/core/stock/library.h`, #73): a table in `data/stock`, then the files in `stock` of the space folder and of the member's own, each replacing only what it names. The space folder is read on a thread of its own for at most two seconds, with a local copy to fall back on.

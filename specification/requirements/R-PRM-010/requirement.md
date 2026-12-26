@@ -2,8 +2,8 @@
 id: R-PRM-010
 title: Printer, material and library values
 status: active
-version: 0.9.1
-rev: 1
+version: pending
+rev: 2
 page: REQ.PRM
 slot: reqs
 order: 10
@@ -11,7 +11,7 @@ source: [F-PRM-2.C3, F-PRM-2.C4, F-PRM-2.AC2, F-PRM-2.AC3]
 constrained_by: [A-PRM-1, A-PROF-1, A-UI-1]
 requires: [R-PRM-009]
 design: [SCR-PARAM-01.E6, SCR-PARAM-01.S3]
-hash: ea6782bf7c04
+hash: 0c6dc18ed711
 pins: [specification@0.21.1]
 refs: [A-DOC-1, A-PRM-1, A-PROF-1, A-UI-1]
 ---

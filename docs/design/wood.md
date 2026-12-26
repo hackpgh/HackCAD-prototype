@@ -719,7 +719,7 @@ import "hackcad/shell"
 import "hackcad/wood"
 @Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-01", device: .wide)
 
-AppWindow(selected: "Walnut 4/4, rough", hint: "Double-click a card to use its stock, or drag it into the view") tools: {
+AppWindow(selected: "Walnut 4/4", hint: "Double-click a card to use its stock, or drag it into the view") tools: {
   WoodTools()
 } left: {
   Label("Model tree")
@@ -736,13 +736,11 @@ AppWindow(selected: "Walnut 4/4, rough", hint: "Double-click a card to use its s
   HBoxLayout(spacing: 8) { Label("Library"); Spacer(); Callout(1) }
   VStack(alignment: .leading, spacing: 6) {
     Text("▾ Lumber").bold()
-    StockCard(picture: "SCR-WOOD-01/walnut.svg", name: "Walnut 4/4, rough", size: "actual 1 1/16 in · 8 × 96", selected: true)
+    StockCard(picture: "SCR-WOOD-01/walnut.svg", name: "Walnut 4/4", size: "actual 1 in · 6 × 96", selected: true)
     HStack(spacing: 6) { PushButton("Use this stock", default: true).id("E2"); Callout(2); Spacer() }
-    StockCard(picture: "SCR-WOOD-01/maple.svg", name: "Maple 12/4, rough", size: "actual 3 in · 6 × 96")
+    StockCard(picture: "SCR-WOOD-01/maple.svg", name: "Maple 12/4", size: "actual 3 in · 6 × 96")
     HStack { PushButton("Use this stock"); Spacer() }
-    Text("▾ Sheet goods").bold()
-    StockCard(picture: "SCR-WOOD-01/plywood.svg", name: "Plywood, 3/4 in (birch)", size: "actual 0.71 in · 48 × 96")
-    HStack { PushButton("Use this stock"); Spacer() }
+    Text("▸ Sheet goods").bold()
     Text("▸ Hardware").bold()
   }
   .padding(6).frame(maxWidth: .infinity).border(.separator).id("E1")
@@ -750,36 +748,55 @@ AppWindow(selected: "Walnut 4/4, rough", hint: "Double-click a card to use its s
   ZStack(alignment: .topLeading) {
     Viewport(picture: "SCR-WOOD-01/viewport.svg", cube: "shared/cube-iso.svg")
     VStack { Floating(width: 560) {
-      HStack(spacing: 8) { Text("Stock").font(.headline); Callout(5) }
+      HStack(spacing: 8) { Text("▾ Stock"); Callout(5) }
       TableWidget(columns: ["Name", "Rough", "Milled", "Parts", ""],
-                  rows: [["Walnut 4/4", "1 1/16 in", "3/4 in", "8", "✓ project stock"],
+                  rows: [["Walnut 4/4", "1 in", "3/4 in", "8", "at the origin, ✓ project stock"],
                          ["Maple 12/4", "3 in", "2 1/4 in square", "4", ""]], selection: [0])
+      HStack { PushButton("Take the board away"); Spacer() }
     } }
-    .padding(.leading, 210).padding(.top, 16).id("E5")
+    .padding(.leading, 8).padding(.top, 8).id("E5")
   }
 } right: {
   Label("Properties")
   VBoxLayout(spacing: 10) {
-    Text("Walnut 4/4, rough").font(.headline)
+    Text("Walnut 4/4").font(.headline)
+    VStack(alignment: .leading, spacing: 4) {
+      Text("actual 1 in · 6 × 96")
+      Text("Sold as 4/4, really 1 in")
+      Text("Has grain, along its length")
+      HStack(spacing: 8) { Text("Sizes from:"); Link("NHLA rules, Standard Thicknesses", destination: "#"); Callout(8) }
+      Text("Boards come in random widths: measure your board")
+    }
+    .id("E8")
+    HStack(spacing: 6) { PushButton("Use this stock"); Spacer() }
+    HStack(spacing: 8) { PushButton("Set as project stock").disabled().id("E3"); Callout(3); Spacer() }
+    Separator()
     HStack(spacing: 8) { Text("Mill to").bold(); Callout(4) }
     VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 8) { RadioButton("Thickness", checked: true).frame(width: 92); LineEdit("3/4").frame(maxWidth: .infinity).state(.focused) }
-      HStack(spacing: 8) { RadioButton("Square").frame(width: 92); LineEdit(placeholderText: "size or parameter").frame(maxWidth: .infinity) }
+      RadioButton("Leave it rough")
+      RadioButton("Thickness", checked: true)
+      RadioButton("Square")
+      LineEdit("3/4", placeholderText: "size or parameter").frame(maxWidth: .infinity).state(.focused)
     }
     .id("E4")
     Separator()
     HStack(spacing: 8) { Text("Edit sizes").bold(); Callout(6) }
     VStack(alignment: .leading, spacing: 6) {
       FormLayout {
-        FormRow("Actual thickness:") { LineEdit("1 1/16 in") }
-        FormRow("Width:") { LineEdit("8 in") }
+        FormRow("Actual thickness:") { LineEdit("1 in") }
+        FormRow("Width:") { LineEdit("6 in") }
         FormRow("Length:") { LineEdit("96 in") }
+        FormRow("Keep in:") { ComboBox(items: ["This project only", "My library", "Everyone in the space"], currentText: "This project only") }
       }
-      HStack { Spacer(); PushButton("Reset to library") }
+      HStack(spacing: 6) { PushButton("Save sizes"); PushButton("Reset to library").disabled(); Spacer() }
     }
     .id("E6")
     Separator()
-    HStack(spacing: 8) { PushButton("Set as project stock").id("E3"); Callout(3); Spacer() }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { LineEdit(placeholderText: "Name of a new stock").frame(maxWidth: .infinity); Callout(7) }
+      HStack { PushButton("Add as new stock").disabled(); Spacer() }
+    }
+    .id("E7")
     Spacer()
   }
   .padding(6).frame(maxHeight: .infinity)
@@ -791,8 +808,9 @@ AppWindow(selected: "Walnut 4/4, rough", hint: "Double-click a card to use its s
 **States.**
 
 - state empty list: → "No stock yet · Pick a board or sheet and click Use this stock"
-- state edited: an actual size differs from the library → "edited · library says 23/32 in" beside it
-- state error: a size is 0 or milled size is larger than rough → red field, "A board can't be milled thicker than it is"
+- state edited: an actual size differs from the library → "edited · library says 23/32 in" under the fields
+- state error: a size is 0 or milled size is larger than rough → red field or line, "A board can't be milled thicker than it is"
+- state not used: the project does not use the rough board shown → Mill to is off, "Use this stock first: the milled size belongs to the project"
 
 **Elements.**
 
@@ -800,20 +818,24 @@ AppWindow(selected: "Walnut 4/4, rough", hint: "Double-click a card to use its s
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Stock cards | shelves "Lumber" and "Sheet goods" | name, true size underneath ("Plywood, 3/4 in (birch)" over "actual 0.71 in · 48 × 96"), picture |
-| Use this stock | on every card | makes it the stock of the selected part, or of the parts drawn next |
-| Set as project stock | card menu and panel | new wood bodies start with it |
-| Mill to | panel of rough lumber | "Thickness" with "3/4", or "Square" with a size or parameter |
-| Stock list | the project's stocks | rough and milled size, number of parts, "project stock" mark |
-| Edit sizes | panel | fields for actual thickness, width and length, with "Reset to library" |
+| Stock cards | shelves "Lumber" and "Sheet goods" of the library, and its search | name, true size underneath ("Plywood, 3/4 in (birch)" over "actual 0.71 in · 48 × 96"), picture in the colour of the wood |
+| Use this stock | on every card and in the panel | makes it the stock of the selected parts, or of the parts drawn next; in an empty project the board also lies at the origin |
+| Set as project stock | card menu and panel | new wood bodies start with it; off for the stock that is it already |
+| Mill to | panel of rough lumber | "Leave it rough", "Thickness" with "3/4", or "Square" with a size or parameter |
+| Stock list | card "Stock" in the upper left corner of the view | the project's stocks: rough and milled size, number of parts, the marks "✓ project stock", "parts drawn next" and "at the origin"; a click on a row opens its panel, the heading folds the list, "Take the board away" removes the one at the origin |
+| Edit sizes | panel | fields "Actual thickness", "Width" and "Length", "Keep in" with "This project only", "My library" and "Everyone in the space", "Save sizes" (or Enter in a field), and "Reset to library", which reads "Remove" for a stock that was added by hand |
+| New stock | panel, under the sizes | a name and "Add as new stock": like the stock shown, with the sizes in the fields, in the library that "Keep in" names, else in "My library" |
+| About the stock | top of the panel | true size, what it is sold as, whether it has grain, where the sizes come from (with a link to the standard) and what to know before relying on them |
 
 </div>
 
 **Entry and exit.**
 
-- double-click a card → same as E2
-- drag a card into the view → places a sheet or board at the origin
+- double-click a card, or Enter on it → same as E2
+- drag a card into the view → places a sheet or board at the origin, for the parts drawn next
 - hover an actual size → the line "Sold as 3/4 in, really 23/32 in"
+- Esc, or selecting something in the model → the panel of the stock closes
+- click a card, a row of E5 or "From" in SCR-PARAM-01.E6 → opens the panel of that stock
 
 ### SCR-WOOD-02 Cut from stock { #scr-wood-02 }
 

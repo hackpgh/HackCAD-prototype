@@ -634,7 +634,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 The table of every named value the project can use, with the ones it owns at the top.
 
-Built so far (#22, #23): everything but the Variants tab, which is disabled and says that variants come in a later version, and the link to the profile or the stock, which is disabled until those have a place of their own (issues 48 and 73).
+Built so far (#22, #23): everything but the Variants tab, which is disabled and says that variants come in a later version, and the link to the printer profile, which is disabled until a profile has a place of its own. The link to a stock works since #73.
 
 A row with a wrong formula says why on Enter or on leaving it, not at every key, so a beginner is not told off in the middle of a word.
 
@@ -739,7 +739,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Yes/no row | a name and a Yes / No switch | created by typing yes or no as the value |
 | Scope headings | Project first, then each part that has its own by its name, Printer, Material and Library parts; below the last two a heading per part | only scopes that have values; collapsible; read-only scopes show a lock |
 | Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group |
-| Where it lives link | on printer and material rows: "From Prusa MK4" | opens the printer profile or the stock |
+| Where it lives link | on printer and material rows: "From Prusa MK4", "From Plywood, 3/4 in (birch)" | that of a stock closes the panel and opens the stock in the properties (SCR-WOOD-01); that of a printer is off, saying that it comes later |
 | Search field | "Find a parameter" | filters by name; with no hit the list says: No name has "rale" in it |
 | Variants tab | beside Values | opens SCR-PARAM-03; always enabled, its tooltip says what variants are; the panel is wider while it is open; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling |
 | Done button | fixed label | closes the panel |

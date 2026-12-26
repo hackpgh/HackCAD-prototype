@@ -188,7 +188,7 @@ SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.17.0 r4 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
-SCR-PARAM-01 | screens | active | 0.17.0 r7 | - | Parameters panel
+SCR-PARAM-01 | screens | active | pending r8 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.17.0 r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
@@ -212,7 +212,7 @@ SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
 SCR-SKETCH-06 | screens | active | 0.17.1 r5 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
-SCR-WOOD-01 | screens | active | 0.4.0 r1 | - | Lumber and sheet shelves, and the Stock list
+SCR-WOOD-01 | screens | active | pending r2 | - | Lumber and sheet shelves, and the Stock list
 SCR-WOOD-02 | screens | active | 0.4.0 r1 | - | Cut from stock
 SCR-WOOD-03 | screens | active | 0.4.0 r1 | - | Joinery
 SCR-WOOD-04 | screens | active | 0.4.0 r1 | - | Test fit and build order
