@@ -12,6 +12,7 @@ source: [SRC-45, F-DRW-1.C8, F-DRW-1.AC9]
 constrained_by: [A-DRW-1, A-UI-1, A-DOC-1]
 design: [SCR-DRAW-01.E4, SCR-DRAW-01.I13, SCR-DRAW-01.S3]
 requires: [R-DRW-004, R-XCH-009]
+pins: [specification@0.21.1]
 ---
 
 C1: A-UI-1 MUST place a note of one or more lines on the paper, or with an arrow to an edge of a view.

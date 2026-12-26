@@ -12,7 +12,7 @@ constrained_by: [A-MOT-1, A-LIB-1, A-ASM-1]
 design: [DLG-MOTION-02.E1, DLG-MOTION-02.E2, DLG-MOTION-02.E3, DLG-MOTION-02.E4, DLG-MOTION-02.E5, DLG-MOTION-02.E6, DLG-MOTION-02.S1, DLG-MOTION-02.S2, DLG-MOTION-02.S3]
 requires: [R-MOT-001]
 hash: d97248c85e23
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-MOT-1 MUST work out the loop length from the pulleys' pitch diameters (teeth x pitch / pi) and positions as straight parts plus arcs, within 0.1 mm, for two or more pulleys.

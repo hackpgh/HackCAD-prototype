@@ -10,7 +10,7 @@ order: 19
 source: [F-APP-5.AC6, F-APP-5.C7, SRC-15#p58, SRC-15#p51]
 constrained_by: [A-LIB-1, A-BLD-1]
 hash: 310700c561b8
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-LIB-1 MUST install a library or update package only when its signature is valid for a key built into the app or added by the space admin.

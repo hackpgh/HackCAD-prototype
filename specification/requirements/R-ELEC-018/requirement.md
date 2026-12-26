@@ -12,7 +12,7 @@ requires: [R-ELEC-011, R-ELEC-012, R-ELEC-016]
 constrained_by: [A-ELEC-1, A-ELEC-2, A-EVAL-1, A-LIB-1, A-UI-1]
 design: [SCR-ELEC-02.E14, SCR-ELEC-02.E15, SCR-ELEC-02.I8]
 hash: 1daf0571d525
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-LIB-1 MUST provide a jumper pad part with a 0.9 mm drill and a 2.0 mm copper ring, both changeable per machine, that can be placed by hand like any part.

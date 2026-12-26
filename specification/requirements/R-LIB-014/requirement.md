@@ -11,7 +11,7 @@ requires: [R-LIB-006]
 source: [F-LIB-1.AC2, F-LIB-1.AC3, F-LIB-1.C1]
 constrained_by: [A-LIB-1, M-LIB-1]
 hash: daf2380e4b8a
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 refs: [A-LIB-1]
 ---
 

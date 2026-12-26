@@ -2,17 +2,18 @@
 id: R-LIB-006
 title: Cut a part's footprint into its host
 status: active
-version: 0.2.0
-rev: 0
+version: 0.21.1
+rev: 1
 page: REQ.LIB
 slot: reqs
 order: 6
 requires: [R-LIB-005, R-FEAT-016]
-source: [F-LIB-2.AC1, F-LIB-2.AC2, F-LIB-2.AC3, F-LIB-2.AC7]
+source: [F-LIB-2.AC1, F-LIB-2.AC2, F-LIB-2.AC3, F-LIB-2.AC7, F-LIB-2.AC8]
 constrained_by: [A-LIB-1, A-EVAL-1, A-KERN-1, A-NAME-1, A-PRM-1, M-LIB-1, A-UI-1]
 design: [SCR-LIB-02.E7, SCR-LIB-02.S3, SCR-LIB-02.I4]
-hash: 9676a8a4333b
+hash: 08f45d4c9533
 pins: [specification@0.20.18]
+refs: [A-EVAL-1, A-LIB-1, A-UI-1]
 ---
 
 C1: A-EVAL-1 MUST cut the footprint into the host as one step, "Footprint · <part>", at the part's place, when the part is joined.

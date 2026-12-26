@@ -2,17 +2,18 @@
 id: R-APP-015
 title: Recent projects and starter templates
 status: active
-version: 0.2.0
-rev: 0
+version: 0.21.1
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 15
-source: [F-APP-1.AC6, F-APP-1.C7, SRC-15#p38]
+source: [F-APP-1.AC6, F-APP-1.C7, SRC-15#p38, F-APP-1.AC7]
 constrained_by: [A-UI-1, A-PROF-1]
 design: [SCR-SHELL-01.E6, SCR-SHELL-01.E8, SCR-SHELL-01.S1, SCR-SHELL-01.S4, SCR-SHELL-01.I4]
 requires: [R-TYPE-003]
-hash: 7f486b654313
+hash: 8227fb0fc062
 pins: [specification@0.12.6]
+refs: [A-PROF-1, A-UI-1]
 ---
 
 C1: A-UI-1 MUST list on the start screen and in File ▸ Open recent the member's last 10 projects, newest first, each with thumbnail, name, folder and last-opened date.

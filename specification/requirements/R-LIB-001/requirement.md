@@ -11,7 +11,7 @@ source: [F-LIB-1.C2, F-LIB-1.C4, F-LIB-1.C6, F-LIB-3.C6, F-LIB-1.AC7, F-LIB-1.AC
 constrained_by: [A-LIB-1, A-FILE-1, M-LIB-1, M-PART-1, A-BLD-1]
 design: [UXR-LIB-001]
 hash: f4fdbe70cf38
-pins: [specification@0.12.7]
+pins: [specification@0.21.1]
 refs: [A-BLD-1, A-FILE-1, A-LIB-1, M-LIB-1]
 ---
 

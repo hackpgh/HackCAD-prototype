@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, A-CAM-1]
 design: [SCR-CAM-01.E8]
 requires: [R-CAM-017]
 hash: af23e11cb811
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-XCH-1 MUST write one DXF or SVG file per setup, with the outlines as that side is seen from above and the setup's zero as the origin.

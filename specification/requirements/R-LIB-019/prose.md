@@ -7,3 +7,5 @@
 - TC-1 (Qt Test): A nut pocket from the library rail.
 - TC-2 (Qt Test): A card dropped on the sketch, as a reference.
 - TC-3 (Qt Test): Turning, mirroring and Esc.
+
+Snapping only chooses where the shape is put down. No rule comes with it, so a nut that was snapped to a point can still be dragged away; a member who wants it to stay there adds a Coincident rule.

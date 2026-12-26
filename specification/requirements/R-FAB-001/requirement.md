@@ -11,7 +11,7 @@ source: [F-FAB-1.C1, F-FAB-1.AC1]
 constrained_by: [A-DOC-1, A-PROF-1, A-UI-1, M-BODY-1]
 design: [SCR-WOOD-09.E1, SCR-WOOD-09.E2, SCR-WOOD-09.S1, SCR-WOOD-09.I1, SCR-WOOD-09.I2, SCR-WOOD-09.A1]
 hash: 16a8839aff6b
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-DOC-1 MUST store exactly one process on every body: print, cut, laser, cnc, cast, bought or ref.

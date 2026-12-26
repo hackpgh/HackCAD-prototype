@@ -13,7 +13,7 @@ design: [UC-SHELL-10]
 requires: [R-APP-001]
 hash: 0c3fc0318f78
 refs: [A-FILE-1]
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-FILE-1 MUST write a project as one zip file with the extension `.hackcad`, holding `manifest.json`, `document.json`, `library/` and, when available, `thumb.png` and `cache/`.

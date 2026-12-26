@@ -12,6 +12,7 @@ constrained_by: [A-ASM-1, A-PRM-1]
 design: [DLG-ASM-01.E4, DLG-ASM-01.E5, SCR-ASM-01.I2, SCR-ASM-01.A2]
 requires: [R-ASM-004]
 hash: 2b4665755b74
+pins: [specification@0.21.1]
 ---
 
 C1: A-ASM-1 MUST accept a lowest and a highest limit for every free movement as a value with a unit, an expression, or a value of one of the joined parts such as slide.travel.

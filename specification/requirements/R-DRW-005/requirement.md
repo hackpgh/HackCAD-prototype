@@ -12,6 +12,7 @@ constrained_by: [A-DRW-1, M-DRW-1]
 design: [SCR-DRAW-01.E4, SCR-DRAW-01.I4, SCR-DRAW-01.I6]
 requires: [R-DRW-004]
 hash: 932f168bcae5
+pins: [specification@0.21.1]
 ---
 
 C1: A-DRW-1 MUST place every driving sketch and feature dimension of the drawn part exactly once, in a view where its geometry is seen at true length.

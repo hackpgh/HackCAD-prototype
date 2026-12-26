@@ -12,7 +12,7 @@ source: [F-LIB-1.C1, F-LIB-1.N1]
 constrained_by: [A-LIB-1, M-LIB-1]
 hash: 29384de6cfa8
 refs: [A-LIB-1]
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-LIB-1 MUST ship socket, button and flat head cap screws M2, M2.5, M3, M4, M5, M6, M8 and #4, #6, #8, #10, 1/4 in, with the standard lengths.

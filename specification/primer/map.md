@@ -16,10 +16,10 @@ A-EVAL-1 | architecture | active | 0.19.16 r6 | ARCH.1 | Feature evaluator and c
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
-A-LIB-1 | architecture | active | 0.20.11 r1 | ARCH.1 | Component library
+A-LIB-1 | architecture | active | 0.21.1 r2 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
-A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
+A-PRM-1 | architecture | active | 0.21.1 r1 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
@@ -38,22 +38,23 @@ ADR-6 | decisions | active | 0.2.0 r0 | ARCH.3 | Stateless evaluation with a com
 ADR-7 | decisions | active | 0.2.0 r0 | ARCH.3 | App-to-app screenshot baselines
 M-ASM-1 | model | active | 0.2.0 r0 | ARCH.2 | Component instance
 M-ASM-2 | model | active | 0.2.0 r0 | ARCH.2 | Joint
-M-BODY-1 | model | active | 0.2.0 r0 | ARCH.2 | Body
+M-BODY-1 | model | active | 0.21.1 r1 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
-M-DOC-1 | model | active | 0.20.9 r5 | ARCH.2 | Document
-M-DRW-1 | model | active | 0.2.0 r0 | ARCH.2 | Drawing sheet
-M-ELEC-1 | model | active | 0.2.0 r0 | ARCH.2 | Electronic part and net
-M-ELEC-2 | model | active | 0.2.0 r0 | ARCH.2 | Board and breadboard layout
+M-DOC-1 | model | active | 0.21.1 r6 | ARCH.2 | Document
+M-DRW-1 | model | active | 0.21.1 r1 | ARCH.2 | Drawing sheet
+M-ELEC-1 | model | active | 0.21.1 r1 | ARCH.2 | Electronic part and net
+M-ELEC-2 | model | active | 0.21.1 r1 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | 0.19.16 r2 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.21.0 r4 | ARCH.2 | Library component
+M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
-M-PRM-2 | model | active | 0.2.0 r0 | ARCH.2 | Parameter set and variant
-M-PRT-1 | model | active | 0.2.0 r0 | ARCH.2 | Printer profile and plate
-M-SKT-1 | model | active | 0.20.4 r5 | ARCH.2 | Sketch
+M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
+M-PRT-1 | model | active | 0.21.1 r1 | ARCH.2 | Printer profile and plate
+M-SKT-1 | model | active | 0.21.1 r6 | ARCH.2 | Sketch
 M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
@@ -69,7 +70,7 @@ R-APP-011 | requirements | active | 0.15.2 r2 | REQ.APP | Save, close and the st
 R-APP-012 | requirements | active | 0.2.0 r0 | REQ.APP | Build a problem report
 R-APP-013 | requirements | active | 0.8.6 r1 | REQ.APP | Send the report to GitHub
 R-APP-014 | requirements | active | 0.2.0 r0 | REQ.APP | Tester token and the report form
-R-APP-015 | requirements | active | 0.2.0 r0 | REQ.APP | Recent projects and starter templates
+R-APP-015 | requirements | active | 0.21.1 r1 | REQ.APP | Recent projects and starter templates
 R-APP-016 | requirements | active | 0.20.18 r2 | REQ.APP | Hint bar and first actions
 R-APP-017 | requirements | active | 0.20.13 r1 | REQ.APP | Error coach
 R-APP-018 | requirements | active | 0.2.0 r0 | REQ.APP | Installers for each system
@@ -159,7 +160,7 @@ R-DRW-004 | requirements | active | 0.21.0 r1 | REQ.DRW | Dimensions by clicking
 R-DRW-005 | requirements | active | 0.2.0 r0 | REQ.DRW | Import model dimensions
 R-DRW-006 | requirements | active | 0.21.0 r1 | REQ.DRW | Section and detail views on sheets
 R-DRW-007 | requirements | active | 0.21.0 r1 | REQ.DRW | Suggest a section for hidden depths
-R-DRW-008 | requirements | active | 0.21.0 r1 | REQ.DRW | Hole table
+R-DRW-008 | requirements | active | 0.21.1 r2 | REQ.DRW | Hole table
 R-DRW-009 | requirements | active | 0.21.0 r2 | REQ.DRW | Hole and thread callouts
 R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
 R-DRW-011 | requirements | active | 0.2.0 r0 | REQ.DRW | Datums and basic geometric tolerances
@@ -274,12 +275,12 @@ R-LIB-002 | requirements | active | 0.21.0 r3 | REQ.LIB | Find parts in the Libr
 R-LIB-003 | requirements | active | 0.20.11 r1 | REQ.LIB | Ship a starter set for 3D printing
 R-LIB-004 | requirements | active | 0.2.0 r0 | REQ.LIB | Insert a part as Reference, Part or Footprint
 R-LIB-005 | requirements | active | 0.2.0 r0 | REQ.LIB | Snap a dragged part into place and propose how it joins
-R-LIB-006 | requirements | active | 0.2.0 r0 | REQ.LIB | Cut a part's footprint into its host
+R-LIB-006 | requirements | active | 0.21.1 r1 | REQ.LIB | Cut a part's footprint into its host
 R-LIB-007 | requirements | active | 0.21.0 r1 | REQ.LIB | Keep built-in, space and own libraries side by side
 R-LIB-008 | requirements | active | 0.21.0 r2 | REQ.LIB | Approve parts for the space library
 R-LIB-009 | requirements | active | 0.2.0 r0 | REQ.LIB | Publish a part with open and locked settings
 R-LIB-010 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the owner, take suggestions, and ship the Gridfinity sizes
-R-LIB-011 | requirements | active | 0.21.0 r1 | REQ.LIB | Publish a project as a sample and start from it
+R-LIB-011 | requirements | active | 0.21.1 r2 | REQ.LIB | Publish a project as a sample and start from it
 R-LIB-012 | requirements | active | 0.21.0 r1 | REQ.LIB | Insert the space's machines with their travel
 R-LIB-013 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the cut while dragging and the mode in the tree
 R-LIB-014 | requirements | active | 0.21.0 r1 | REQ.LIB | Fill the Motion and Profiles shelves
@@ -287,7 +288,7 @@ R-LIB-015 | requirements | active | 0.21.0 r1 | REQ.LIB | Repeat an inserted par
 R-LIB-016 | requirements | active | 0.2.0 r0 | REQ.LIB | Router bases by model, or measured by the member
 R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports
 R-LIB-018 | requirements | active | 0.21.0 r0 | REQ.LIB | The shape of a library part, seen from a side
-R-LIB-019 | requirements | active | 0.21.0 r0 | REQ.LIB | Bring a library part's shape into the open sketch
+R-LIB-019 | requirements | active | 0.21.1 r1 | REQ.LIB | Bring a library part's shape into the open sketch
 R-MACH-001 | requirements | active | 0.2.0 r0 | REQ.MACH | Metal stock library
 R-MACH-002 | requirements | active | 0.2.0 r0 | REQ.MACH | Tolerances on dimensions
 R-MACH-003 | requirements | active | 0.2.0 r0 | REQ.MACH | ISO 286 fits
@@ -379,7 +380,7 @@ R-SKT-037 | requirements | active | 0.17.2 r2 | REQ.SKT | Pick a part's named fe
 R-SKT-038 | requirements | active | 0.20.12 r3 | REQ.SKT | The Sketches panel lists every sketch
 R-SKT-039 | requirements | active | 0.20.12 r1 | REQ.SKT | Use a sketch again as an independent copy
 R-SKT-040 | requirements | active | 0.21.0 r1 | REQ.SKT | Add to this sketch, or show as reference: always asked
-R-SKT-041 | requirements | active | 0.21.0 r1 | REQ.SKT | Reference overlays line up but never join in
+R-SKT-041 | requirements | active | 0.21.1 r2 | REQ.SKT | Reference overlays line up but never join in
 R-SKT-042 | requirements | active | 0.2.0 r0 | REQ.SKT | Text in a sketch becomes outlines
 R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow their source
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
@@ -396,7 +397,7 @@ R-SKT-054 | requirements | active | 0.20.2 r1 | REQ.SKT | Axes stay visible whil
 R-SKT-055 | requirements | active | 0.20.3 r1 | REQ.SKT | Rulers along the edges of the sketch view
 R-SKT-056 | requirements | active | 0.20.4 r1 | REQ.SKT | A sketch has an origin that the member can set
 R-SKT-057 | requirements | active | 0.21.0 r0 | REQ.SKT | Only the sketch can be picked while it is open
-R-SKT-058 | requirements | active | 0.21.0 r0 | REQ.SKT | A polygon can be turned after it is drawn
+R-SKT-058 | requirements | active | 0.21.1 r1 | REQ.SKT | A polygon can be turned after it is drawn
 R-TYPE-001 | requirements | active | 0.19.12 r3 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
@@ -418,8 +419,8 @@ R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the
 R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.21.0 r3 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
-R-VIEW-005 | requirements | active | 0.21.0 r1 | REQ.VIEW | Status block
-R-VIEW-006 | requirements | active | 0.21.0 r1 | REQ.VIEW | Section view in the viewport
+R-VIEW-005 | requirements | active | 0.21.1 r2 | REQ.VIEW | Status block
+R-VIEW-006 | requirements | active | 0.21.1 r2 | REQ.VIEW | Section view in the viewport
 R-VIEW-007 | requirements | active | 0.9.0 r1 | REQ.VIEW | Display modes
 R-VIEW-008 | requirements | active | 0.2.0 r0 | REQ.VIEW | See-through parts in front of the selection
 R-VIEW-009 | requirements | active | 0.2.0 r0 | REQ.VIEW | Appearance materials
@@ -453,13 +454,13 @@ R-WOOD-018 | requirements | active | 0.2.0 r0 | REQ.WOOD | Sheet layout
 R-WOOD-019 | requirements | active | 0.2.0 r0 | REQ.WOOD | Printed plan set
 R-XCH-001 | requirements | active | 0.20.5 r1 | REQ.XCH | Write STL files
 R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are closed
-R-XCH-003 | requirements | active | 0.20.5 r1 | REQ.XCH | Export sheet: choose, name and save
-R-XCH-004 | requirements | active | 0.21.0 r1 | REQ.XCH | Write 3MF with colours and slots
+R-XCH-003 | requirements | active | 0.21.1 r2 | REQ.XCH | Export sheet: choose, name and save
+R-XCH-004 | requirements | active | 0.21.1 r2 | REQ.XCH | Write 3MF with colours and slots
 R-XCH-005 | requirements | active | 0.21.0 r1 | REQ.XCH | 3MF plates and opening the slicer
 R-XCH-006 | requirements | active | 0.20.8 r2 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
 R-XCH-008 | requirements | active | 0.20.7 r1 | REQ.XCH | Meshes as references
-R-XCH-009 | requirements | active | 0.21.0 r1 | REQ.XCH | Drawing sheets to PDF
+R-XCH-009 | requirements | active | 0.21.1 r2 | REQ.XCH | Drawing sheets to PDF
 R-XCH-010 | requirements | active | 0.20.18 r2 | REQ.XCH | Write DXF files
 R-XCH-011 | requirements | active | 0.20.18 r2 | REQ.XCH | Write SVG files
 R-XCH-012 | requirements | active | 0.20.18 r2 | REQ.XCH | Check outlines and allow for the cut

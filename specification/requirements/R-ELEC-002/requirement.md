@@ -12,7 +12,7 @@ requires: [R-ELEC-001]
 constrained_by: [A-ELEC-1, A-XCH-1, A-UI-1]
 design: [SCR-ELEC-01.E15]
 hash: 0632b0eab461
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 refs: [A-UI-1, A-XCH-1]
 ---
 

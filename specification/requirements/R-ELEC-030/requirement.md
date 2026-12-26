@@ -11,7 +11,7 @@ source: [F-ELEC-5.C7, F-ELEC-5.AC10, SRC-15#p28, SRC-19#p27]
 requires: [R-ELEC-013, R-ELEC-027, R-ELEC-028, R-ELEC-029]
 constrained_by: [A-LIB-1, A-PRM-1, A-UI-1]
 hash: 81e666d46000
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-LIB-1 MUST ship a Handheld sample in the start screen's gallery with a controller board, a front and back shell, caps, a display and a battery pocket.

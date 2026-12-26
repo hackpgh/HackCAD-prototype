@@ -12,7 +12,7 @@ constrained_by: [A-PRM-1, A-UI-1]
 design: [SCR-MACH-02.E3, SCR-MACH-02.E4, SCR-MACH-02.E5, SCR-MACH-02.E6, SCR-MACH-02.S1, SCR-MACH-02.S3, SCR-MACH-02.I1, SCR-MACH-02.I2, UXR-MACH-001, SCR-MACH-02.A1]
 requires: [R-MACH-002]
 hash: 4d870acc5cea
-pins: [specification@0.12.6]
+pins: [specification@0.21.1]
 ---
 
 C1: A-PRM-1 MUST hold the limit deviations of ISO 286-2 for the holes H7, H8, H9 and H11 and the shafts c11, d9, f7, g6, h6, k6, n6, p6 and s6, for sizes above 0 up to and including 120 mm.

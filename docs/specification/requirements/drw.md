@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Drawings"
-spec_version: 0.21.0
+spec_version: 0.21.1
 status: draft
 updated: 2026-12-25
 page_id: REQ.DRW
@@ -189,10 +189,12 @@ Equal holes share one callout with a count. Threads are drawn the simplified way
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.1 | 2026-12-25 | Test case for one table per flat view; source of the origin and tag criterion (#354) |
 | 0.21.0 | 2026-12-25 | as built (#322): tests for the template list of New sheet, the panel Undo of Print features, title_block, cutting_job and library_parts replace the coverage notes; as built (#68): a dimension whose edge is only likely the same keeps its last value and waits for the member (C8, TC-5); as built (#69): where the section view starts and which way its offset goes, picking a face, what the chip and Done do; how Section and Detail are placed on a sheet, which way a section looks, what is refused, what goes with a removed view, and the two answers to the hint on hidden depths; as built (#72): hole tables in the window, their tags and point 0,0, and the symbols of callouts; callouts of slotted holes (#344, SRC-45); as built (#69): the two answers to the hint on hidden depths, what counts as a hidden depth, and that the chip of a section opens its panel; New R-DRW-013: Notes on a sheet; New R-DRW-014: Pictures of the sheets in the sheet list; New R-DRW-012: Add a view to a sheet |
 | 0.20.18 | 2026-12-22 | audit (#320): coverage notes on test cases for modules tested only indirectly; as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.14 | 2026-12-22 | as built (#67): R-DRW-001 TC-2 is made on Tabloid with a recess below, since on Letter the plate's views fit only at 1:8; SCR-DRAW-01 E2 lists sheets with their paper size and Delete sheet in a column beside the sheet, E7 also turns tangent edges and reference bodies on and off with the scales of the document's units, I3's hint; DLG-DRAW-01 S2 names the smallest scale of the units and offers Use <larger sheet> |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.0 | 2026-12-25 | as built (#322): tests for the template list of New sheet, the panel Undo of Print features, title_block, cutting_job and library_parts replace the coverage notes; as built (#68): a dimension whose edge is only likely the same keeps its last value and waits for the member (C8, TC-5); as built (#69): where the section view starts and which way its offset goes, picking a face, what the chip and Done do; how Section and Detail are placed on a sheet, which way a section looks, what is refused, what goes with a removed view, and the two answers to the hint on hidden depths; as built (#72): hole tables in the window, their tags and point 0,0, and the symbols of callouts; callouts of slotted holes (#344, SRC-45); as built (#69): the two answers to the hint on hidden depths, what counts as a hidden depth, and that the chip of a section opens its panel; New R-DRW-013: Notes on a sheet; New R-DRW-014: Pictures of the sheets in the sheet list; New R-DRW-012: Add a view to a sheet |
 | 0.20.18 | 2026-12-22 | audit (#320): coverage notes on test cases for modules tested only indirectly; as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.14 | 2026-12-22 | as built (#67): R-DRW-001 TC-2 is made on Tabloid with a recess below, since on Letter the plate's views fit only at 1:8; SCR-DRAW-01 E2 lists sheets with their paper size and Delete sheet in a column beside the sheet, E7 also turns tangent edges and reference bodies on and off with the scales of the document's units, I3's hint; DLG-DRAW-01 S2 names the smallest scale of the units and offers Use <larger sheet> |
 | 0.2.0 | 2026-12-14 | Page created |

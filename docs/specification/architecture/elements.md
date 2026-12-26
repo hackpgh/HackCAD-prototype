@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.21.0
+spec_version: 0.21.1
 status: draft
 updated: 2026-12-25
 page_id: ARCH.1
@@ -106,6 +106,7 @@ flowchart LR
   A_LIB_1 -->|"builds a template at a chosen size and…"| A_EVAL_1
   A_LIB_1 -->|"reads template files and stores…"| A_FILE_1
   A_LIB_1 -->|"shelves per project type and the space…"| A_PROF_1
+  A_LIB_1 -->|"the outline and edges of a built part…"| A_KERN_1
   A_MOT_1 -->|"joints, transforms and interference at…"| A_ASM_1
   A_MOT_1 -->|"registers gear, pulley and cam feature…"| A_EVAL_1
   A_MOT_1 -->|"commands for links, drives and studies"| A_DOC_1
@@ -372,6 +373,7 @@ The engine is a pure function from a parameter table to values, with no knowledg
 | P2 | provides: `evaluate(parameters, scopes, variant)` — every value in millimetres, degrees, count or yes/no |
 | P3 | provides: dependency order, uses of a name, and the loop when a cycle is found |
 | P4 | provides: autocomplete list with current values |
+| P5 | provides: the table of variants, and sets of parameters written and read as text |
 | U1 | uses A-PROF-1 — read-only printer and machine values |
 | K1 | A cycle MUST be refused with the names in the loop, and the previous values MUST stay in force |
 | K2 | Values in the printer, material and template scopes MUST NOT be changed by a document command that edits parameters |
@@ -445,6 +447,8 @@ There are three shelves of origin: the built-in library, read-only and updated w
 
 A part is inserted as a Reference (a ghost, left out of the bill of materials and exports), a Part (a real body) or a Footprint (a real part that also cuts the host). Connectors found under the pointer drive the snap and the proposed joint.
 
+The same component reads and writes the space folder and turns a part into a shape for a sketch, so the window holds no rule about either.
+
 **Level.** component · **Realizes.** F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9
 
 | | Statement |
@@ -454,6 +458,8 @@ A part is inserted as a Reference (a ghost, left out of the bill of materials an
 | P3 | provides: connectors — named frames for snapping and joint suggestions, and `hc_library_details` with sizes, settings and source |
 | P7 | provides: `hc_load_library` — the built-in parts, then those of the space's and the member's library folders, with the refused files named |
 | P8 | provides: `hc_library_mesh` — a part at one of its sizes as triangles, for its picture |
+| P9 | provides: the space library — the shared parts read in the background with a local copy, requests and approval, earlier versions, suggestions and samples |
+| P10 | provides: shapes — the outline of a part seen from the top, the front or the side, with its rules, for a sketch |
 | P4 | provides: footprints — the cut a part makes in its host |
 | P5 | provides: publish — turn a part into a template with chosen parameters exposed and the rest locked |
 | P6 | provides: stock items — lumber, sheet, bar and tube with nominal and actual sizes |
@@ -461,6 +467,7 @@ A part is inserted as a Reference (a ghost, left out of the bill of materials an
 | U2 | uses A-EVAL-1 — builds a template at a chosen size and applies footprints |
 | U3 | uses A-FILE-1 — reads template files and stores snapshots in the project |
 | U4 | uses A-PROF-1 — shelves per project type and the space library folder |
+| U5 | uses A-KERN-1 — the outline and edges of a built part seen from a side |
 | K1 | A template MUST hold data only; a file that contains anything executable is refused |
 | K2 | The project MUST open with all its library parts when the library folder cannot be reached |
 | K3 | The built-in library MUST be read-only |
@@ -970,6 +977,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.1 | 2026-12-25 | The space library and the shapes of parts (#354); Variants and parameter sets as text (#354) |
 | 0.21.0 | 2026-12-25 | as built (#70): the PDF options, the ways to them, and Qt's PDF writer |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
@@ -1015,6 +1023,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.0 | 2026-12-25 | as built (#70): the PDF options, the ways to them, and Qt's PDF writer |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.8 | 2026-12-21 | as built (#306): a shape kept as text in the project is read by HackCAD's own checked reader, never by the kernel's; a damaged one makes its step say so and the project opens |

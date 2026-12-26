@@ -1,0 +1,1 @@
+What a space and a member keep beside the parts themselves: the approval setting, requests, replaced versions, suggestions and samples. All are plain files in folders of the shared drive or the member's own folder; there is no server.

@@ -11,7 +11,7 @@ requires: [R-LIB-006, R-FEAT-018, R-FEAT-019]
 source: [SRC-45, F-LIB-2.AC3, F-LIB-2.AC4, F-LIB-2.C6]
 constrained_by: [A-EVAL-1, A-LIB-1, A-DOC-1]
 hash: 0f9594efb1d9
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 refs: [A-DOC-1, A-EVAL-1, A-LIB-1]
 ---
 

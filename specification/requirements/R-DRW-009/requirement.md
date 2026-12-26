@@ -13,6 +13,7 @@ design: [SCR-DRAW-01.E4]
 requires: [R-DRW-004]
 hash: 2e24893882b9
 refs: [A-DRW-1]
+pins: [specification@0.21.1]
 ---
 
 C1: A-DRW-1 MUST write the callout of a hole from its hole feature: count, diameter or thread, depth, then the second line for a counterbore or countersink.

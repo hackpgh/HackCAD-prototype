@@ -3,3 +3,5 @@
 **Rationale.** Members measure printed plans with a ruler (SRC-15#p52).
 
 **Verification.** CI parses the PDF and measures it; a person measures a print.
+
+The PDF options show the pages before anything is written, so that a member sees the scale and what is left out.

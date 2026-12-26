@@ -12,7 +12,7 @@ constrained_by: [A-CAM-1, A-XCH-1, A-KERN-1]
 design: [DLG-CAM-05.E1, DLG-CAM-05.E2, DLG-CAM-05.E3, DLG-CAM-05.E4, DLG-CAM-05.E5, DLG-CAM-05.E6, DLG-CAM-05.S2, DLG-CAM-05.S3, DLG-CAM-05.S4, DLG-CAM-05.I2]
 requires: [R-CAM-002]
 hash: 1a3a274dcf10
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-XCH-1 MUST read PNG, JPEG and TIFF pictures in 8 and 16 bits.

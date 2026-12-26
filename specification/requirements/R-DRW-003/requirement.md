@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-DOC-1, M-DRW-1]
 design: [SCR-DRAW-01.E2, SCR-DRAW-01.E3, SCR-DRAW-01.S1, SCR-DRAW-01.S2, SCR-DRAW-01.S4]
 requires: [R-DRW-002]
 hash: 530511fbd394
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 refs: [A-DOC-1, A-DRW-1]
 ---
 

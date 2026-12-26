@@ -13,7 +13,7 @@ design: [DLG-EXPORT-01.S3, DLG-EXPORT-01.I4]
 requires: [R-XCH-001]
 hash: 89ff04becc74
 refs: [A-UI-1, A-XCH-1]
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-XCH-1 MUST check every mesh before writing STL or 3MF: each edge belongs to exactly two triangles with opposite directions, and no triangle has an area of zero.

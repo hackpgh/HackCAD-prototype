@@ -12,7 +12,7 @@ constrained_by: [A-CAM-1, A-XCH-1, A-ELEC-1]
 design: [SCR-CAM-05.E1, SCR-CAM-05.E3, SCR-CAM-05.E4, SCR-CAM-05.S1, SCR-CAM-05.A1]
 requires: [R-CAM-014]
 hash: 3230cc079277
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-CAM-1 MUST accept copper, hole and outline layers from a board, or from imported SVG or DXF files assigned to those roles.

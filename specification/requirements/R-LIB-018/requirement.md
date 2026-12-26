@@ -13,6 +13,7 @@ constrained_by: [A-KERN-1, A-LIB-1, A-SOLV-1, M-LIB-1, M-SKT-1]
 requires: [R-LIB-001, R-SKT-026, R-SKT-052]
 design: [SCR-LIB-01.E9, SCR-LIB-01.S6]
 refs: [A-KERN-1, A-LIB-1, A-SOLV-1, R-SKT-026, R-SKT-052]
+pins: [specification@0.21.1]
 ---
 
 C1: A-KERN-1 MUST give the shape of a library part, built at a chosen size and with chosen settings, as seen square from the top, the front and the side of the part's own frame (against its z axis, along its y axis and against its x axis); a part whose file says that its top is below MUST be seen for its top along its z axis.

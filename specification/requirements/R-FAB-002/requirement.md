@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, A-WOOD-1, A-PRT-1, A-KERN-1, A-DOC-1, M-BODY-1]
 design: [SCR-WOOD-09.S1]
 requires: [R-FAB-001]
 hash: fc89544ab64e
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-XCH-1 MUST leave ref and bought bodies out of every STL, 3MF, DXF, SVG and by-process export, unless the member selected that body by hand for a single-body export.

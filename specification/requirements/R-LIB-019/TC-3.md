@@ -1,7 +1,7 @@
 ---
 id: TC-3
 title: Turning, mirroring and Esc
-verifies: [C3]
+verifies: [C3, C11]
 ---
 
 Framework: Qt Test.

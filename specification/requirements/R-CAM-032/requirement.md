@@ -12,7 +12,7 @@ constrained_by: [A-CAM-1, A-KERN-1, A-XCH-1]
 design: [DLG-CAM-05.E1]
 requires: [R-CAM-031]
 hash: 735779c40e05
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-CAM-1 MUST make a depth map from a body or an imported mesh by measuring its highest surface along a chosen direction on a grid of 0.1 mm by default.

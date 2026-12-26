@@ -11,7 +11,7 @@ source: [F-ELEC-3.C1, F-ELEC-3.AC1, F-ELEC-3.AC8, SRC-15#p45, SRC-15#p47, F-ELEC
 constrained_by: [A-ELEC-1, A-DOC-1, A-LIB-1]
 design: [SCR-ELEC-01.E8, SCR-ELEC-01.S2, SCR-ELEC-01.S5]
 hash: f26db5568dc3
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 refs: [A-DOC-1, A-ELEC-1]
 ---
 

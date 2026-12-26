@@ -12,7 +12,7 @@ constrained_by: [A-PROF-1, A-PRM-1, M-PRT-1]
 design: [DLG-PRINT-01.E3, DLG-PRINT-01.E4, DLG-PRINT-01.S2, DLG-PRINT-01.S3, UXR-PRINT-001]
 requires: [R-PRT-001]
 hash: e2fb476cf539
-pins: [specification@0.5.0]
+pins: [specification@0.21.1]
 refs: [A-PRM-1, A-PROF-1]
 ---
 

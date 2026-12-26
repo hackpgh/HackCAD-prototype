@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.21.0
+spec_version: 0.21.1
 status: draft
 updated: 2026-12-25
 page_id: ARCH.2
@@ -36,9 +36,12 @@ erDiagram
     string name
     string colour
     int filamentSlot
-    map faceColours
+    list faceSlots
     string appearance
     bool visible
+    int quantity
+    string process
+    direction down
   }
   Machineprofile {
     string id PK
@@ -97,28 +100,41 @@ erDiagram
     string basedOn
     int namingVersion
     map_string geometry
+    map machine
+    map print
   }
   Drawingsheet {
     string id PK
     enum size
     enum projection
-    string template
+    enum template
     list_View_ views
-    list_Annotation_ annotations
+    list_Dimension_ dimensions
+    string name
+    bool portrait
+    number scale
+    list_HoleTable_ holeTables
+    map cells
+    string drawnBy
+    date changed
+    bool depthHintOff
+    list_PartID_ parts
   }
   Electronicpartandnet {
     string id PK
     string value
     list_Pin_ pins
     map ratings
-    list_Net_ rails
+    list_Net_ nets
     bool offBoard
     list_Wire_ wires
     Placement schematic
+    string prefix
+    string library
   }
   Boardandbreadboardlayout {
     string id PK
-    enum kind
+    enum type
     OutlineRef outline
     int layers
     list_Placement_ placements
@@ -128,6 +144,8 @@ erDiagram
     list_Hole_ cuts
     map rules
     string file
+    map size
+    string netlist
   }
   Feature {
     string id PK
@@ -156,6 +174,14 @@ erDiagram
     map counts
     enum top
   }
+  Spacelibraryrecords {
+    askForApproval setting
+    Request request
+    list_Part_ earlier
+    Suggestion suggestion
+    Sample sample
+    Sample sampleRequest
+  }
   Motionlinkandstudy {
     string id PK
     enum kind
@@ -183,13 +209,8 @@ erDiagram
     boolean exposed
   }
   Parametersetandvariant {
-    string id PK
-    enum kind
-    string name
-    list_string_ columns
+    list_ParameterID_ columns
     list_Row_ rows
-    string activeRow
-    string namePattern
   }
   Printerprofileandplate {
     string id PK
@@ -200,7 +221,9 @@ erDiagram
     map clearances
     decimal overhangLimit
     enum slicer
-    list_Plate_ plates
+    Packing packing
+    map sources
+    enum owner
   }
   Sketch {
     string id PK
@@ -209,12 +232,14 @@ erDiagram
     list_Constraint_ constraints
     enum use_mode
     Placement use_placement
-    list_SketchUse_ overlays
+    list_Overlay_ overlays
     Plane lastPlane
     FaceReference onto
     int lastEntity
     int lastConstraint
     Point2 origin
+    list_Polygon_ polygons
+    int lastOverlay
   }
   Stockmaterial {
     string id PK
@@ -237,7 +262,7 @@ erDiagram
   Jobsetupandoperation ||--o{ Part : "part"
   Jobsetupandoperation ||--|o Boardandbreadboardlayout : "board"
   Document ||--o{ Parameter : "parameters"
-  Document ||--o{ Parametersetandvariant : "parameterSets"
+  Document ||--|o Parametersetandvariant : "variants"
   Document ||--o{ Part : "parts"
   Document ||--o{ Componentinstance : "instances"
   Document ||--o{ Joint : "joints"
@@ -255,13 +280,14 @@ erDiagram
   Boardandbreadboardlayout ||--|o Boardandbreadboardlayout : "promotedFrom"
   Feature ||--o{ Sketch : "sketches"
   Librarycomponent ||--|| Part : "part"
+  Spacelibraryrecords ||--o{ Librarycomponent : "part"
   Motionlinkandstudy ||--|| Joint : "driver"
   Motionlinkandstudy ||--o{ Joint : "driven"
   Part ||--o{ Feature : "features"
   Part ||--o{ Body : "bodies"
   Part ||--o{ Parameter : "parameters"
   Part ||--|o Stockmaterial : "stock"
-  Parametersetandvariant ||--|{ Parameter : "parameters"
+  Parametersetandvariant ||--o{ Parameter : "parameters"
   Printerprofileandplate ||--o{ Body : "bodies"
   Sketch ||--|o Sketch : "source"
   Sketch ||--|o Joint : "ownerJoint"
@@ -288,8 +314,10 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F11 | basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType |
 | F12 | namingVersion: int — the version of the rules by which faces and edges are named (`naming` in the manifest); stored names of an older rule are upgraded on open |
 | F13 | geometry: map<string, string> · optional — the shapes and meshes that came from files, each as text under the SHA-256 of its content and kept once however many steps use it; only those a step still names are saved, and a step that names one that is not there or cannot be read says so (R-XCH-006 C8) |
+| F14 | machine: map · optional — the machine that parts of a machining project are made on, with a copy of its values |
+| F15 | print: map · optional — the filament of each slot, per body its slot, face slots, quantity, process and orientation, and the packed plates |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
-| R2 | parameterSets: → M-PRM-2 (0..*) — copied sets and variant tables |
+| R2 | variants: → M-PRM-2 (0..1) — the table of variants |
 | R3 | parts: → M-PART-1 (0..*) — every part made in the project |
 | R4 | instances: → M-ASM-1 (0..*) — placed parts and sub-assemblies |
 | R5 | joints: → M-ASM-2 (0..*) — how instances are held together |
@@ -339,10 +367,13 @@ One solid piece of a part. The document stores only what the user decided about 
 | F1 | id: string · key — given by the feature that first made the body |
 | F2 | name: string — for example Back shell |
 | F3 | colour: string · optional — sRGB hex value |
-| F4 | filamentSlot: int · optional — slot on the printer, starting at 1 |
-| F5 | faceColours: map · optional — persistent face name to colour and slot |
+| F4 | filamentSlot: int · optional — slot on the printer, starting at 1; kept with the project's print settings, not with the shape |
+| F5 | faceSlots: list · optional — persistent face names with their slot, kept as F4 |
 | F6 | appearance: string · optional — display material such as walnut, brushed aluminium or translucent white |
 | F7 | visible: bool — shown in the viewport |
+| F8 | quantity: int · optional — copies to print, 1 when absent |
+| F9 | process: string · optional — how the body is made, when the member chose it on the Print tab |
+| F10 | down: direction · optional — the side chosen to lie on the bed |
 | I1 | The shape of a body MUST NOT be stored in document.json |
 | I2 | A filament slot MUST be between 1 and the number of slots of the chosen printer, or be reported |
 
@@ -391,12 +422,14 @@ The highest numbers ever given to an entity and to a constraint are saved when t
 | F4 | constraints: list<Constraint> — id, type, entity references, value, driving or reference (`driving: false`, only measures), hidden mark, and where it applies: `locked` (the position that Lock position holds), `position` (the ID of the first rule of one Lock position action, which a member sees as one rule), `turned` (which of the four angles between two lines), `label` (where the label of a dimension stands, in mm from what it measures) and `from` (of a distance from the origin and of a lock: the origin at the time of making, in the sketch's axes and mm; absent for the plane's 0,0); the formula of a value stays in the formulas of the feature, by the ID of the rule; a corner group is stored as in I4 |
 | F5 | use.mode: enum · optional — copy, linked or reference, when it comes from another sketch |
 | F6 | use.placement: Placement · optional — face, anchor, rotation and mirror of that use |
-| F7 | overlays: list<SketchUse> · optional — other sketches shown as violet reference lines |
+| F7 | overlays: list<Overlay> · optional — references shown as violet lines: another sketch, or the shape of a library part with the part, its version, size, settings, side and whether with inner edges; each with its quarter turns, mirror, shift, whether hidden or lost, the shapes copied out of it, and the name once there is no source |
 | F8 | lastPlane: Plane · optional — where the sketch lay last; present only while its face is lost |
 | F9 | onto: FaceReference · optional — the curved face a projected sketch is meant for |
 | F10 | lastEntity: int · optional — the highest number of an entity ever given in this sketch, kept only when it is higher than the highest number present, so that the number of a removed entity is not given out again |
 | F11 | lastConstraint: int · optional — the same for constraints |
 | F12 | origin: Point2 · optional — the sketch's local origin, in its own axes and millimetres; present only when the member set one, and none means the 0,0 of the plane; it moves no entity and changes no constraint, and a rule made to the origin counts from the origin at the time of making |
+| F13 | polygons: list<Polygon> · optional — the shapes that keep their number of sides |
+| F14 | lastOverlay: int · optional — the highest number ever given to an overlay, as F10 |
 | R1 | source: → M-SKT-1 (0..1) — the sketch a linked or reference use follows |
 | R2 | ownerJoint: → M-ASM-2 (0..1) — set on an interface sketch |
 | I1 | When the attached face moves the sketch MUST follow it; when the face is gone the sketch MUST be flagged, not deleted |
@@ -429,20 +462,17 @@ A named value such as `wall = 2 mm` that can be used in any number field. Its fo
 
 #### M-PRM-2 — Parameter set and variant
 
-A group of parameter values handled together. As a set it can be copied between projects, such as a Gridfinity set with `grid = 42`. As a variant table it lists several versions of one design, one row each, for switching and batch export (SRC-15#p17, SRC-15#p29).
+The versions of one design, one row each, for switching and batch export (SRC-15#p17, SRC-15#p29). The row the model shows is the one whose values it has at present, so no active row is stored.
+
+A set of parameters that goes from one project to another, such as a Gridfinity set with `grid = 42`, travels as text (R-PRM-011) and becomes ordinary parameters in a group; the project stores no set.
 
 **Level.** entity · **Realizes.** F-PRM-2, F-PRM-3
 
 | | Statement |
 |---|---|
-| F1 | id: string · key — for example variants-1 |
-| F2 | kind: enum — set or variants |
-| F3 | name: string — for example Bin sizes |
-| F4 | columns: list<string> — parameter names the table controls |
-| F5 | rows: list<Row> — a name and one expression per column |
-| F6 | activeRow: string · optional — the variant shown in the model |
-| F7 | namePattern: string · optional — export file name with parameter names in braces |
-| R1 | parameters: → M-PRM-1 (1..*) — the parameters it sets |
+| F4 | columns: list<ParameterID> — the parameters the table varies; a project has at most one table |
+| F5 | rows: list<Row> — each with an id, a name, a quantity of 0 or more and one formula per varied parameter |
+| R1 | parameters: → M-PRM-1 (0..*) — the parameters it sets |
 | I1 | Every row MUST have a value for every column |
 | I2 | Row names MUST be unique in a table |
 
@@ -550,6 +580,8 @@ Motion added on top of joints. A link makes one joint follow another by a ratio,
 
 One sheet of paper: its size, the views placed on it, and the notes and dimensions added to them. Views point at the model and are redrawn when it changes; nothing here is a copy of geometry (SRC-15#p47).
 
+The lines of a view are never stored: they are computed from the bodies. Notes, datum labels and tolerance frames are not stored yet.
+
 **Level.** entity · **Realizes.** F-DRW-1, F-DRW-2, F-DRW-3, F-DRW-4
 
 | | Statement |
@@ -557,9 +589,18 @@ One sheet of paper: its size, the views placed on it, and the notes and dimensio
 | F1 | id: string · key — for example sheet-1 |
 | F2 | size: enum — A4, A3, Letter or Tabloid |
 | F3 | projection: enum — first or third angle |
-| F4 | template: string — title block and border, from the type profile |
-| F5 | views: list<View> — source, direction or section line, scale, position and hidden-line setting |
-| F6 | annotations: list<Annotation> — dimensions, hole table, datum labels, tolerance symbols and notes, each tied to model references |
+| F4 | template: enum — plain, shop, woodworking or casting |
+| F5 | views: list<View> — kind (front, top, right, bottom, iso, section-A, detail-B), position, own scale, whether hidden lines, smooth edges and reference bodies are drawn, whether it was dragged out of line, and of a section or a detail where it is taken |
+| F6 | dimensions: list<Dimension> — each in one view, with anchors on persistent names of edges and corners, the model dimensions it came from, its turn, where its label stands and the value it measured last |
+| F7 | name: string — such as Sheet 1 |
+| F8 | portrait: bool — otherwise the sheet is landscape |
+| F9 | scale: number — paper per model, as the title block gives it |
+| F10 | holeTables: list<HoleTable> — at most one per view: its place, the point picked as 0,0 and the tags given to holes, also to ones that are gone |
+| F11 | cells: map · optional — the title-block cells the member typed |
+| F12 | drawnBy: string — the member who made the sheet |
+| F13 | changed: date — the day the sheet was last changed |
+| F14 | depthHintOff: bool · optional — the hint about hidden depths was closed on this sheet |
+| F15 | parts: list<PartID> — what the views show; a deleted part stays named |
 | R1 | parts: → M-PART-1 (0..*) — what the views show |
 | R2 | instances: → M-ASM-1 (0..*) — assemblies the views show |
 | I1 | A dimension MUST measure the model, and its value MUST NOT be typed over |
@@ -602,10 +643,12 @@ A printer the member uses, and the plates arranged for it. The profile part is s
 | F3 | buildVolume: Size — width, depth and height in mm |
 | F4 | slots: int — filaments that can be loaded at once |
 | F5 | nozzle: decimal — diameter in mm |
-| F6 | clearances: map — slip, running and press values used by fits, editable per printer |
+| F6 | clearances: map — press, slip, run, hinge and clear gaps in mm, each with its origin (default, edited or test fit) and date |
 | F7 | overhangLimit: decimal — steepest angle printed without support |
-| F8 | slicer: enum — prusaslicer or bambustudio, which sets how 3MF slots are written |
-| F9 | plates: list<Plate> · optional — in the project: bodies with quantity, orientation and position |
+| F8 | slicer: enum · optional — prusaslicer or bambustudio, which sets how 3MF slots are written |
+| F9 | packing: Packing · optional — kept in the project with its print settings: the plates, each with material, colour, edge distance and placed bodies, the bodies left off, and a fingerprint of what was packed |
+| F10 | sources: map — where each value of the profile comes from |
+| F11 | owner: enum — built-in, space or the member's own |
 | R1 | bodies: → M-BODY-1 (0..*) — what is placed on the plates |
 | I1 | A body on a plate MUST fit inside the build volume |
 | I2 | Clearance values MUST be changed in the profile, not in a document |
@@ -704,12 +747,14 @@ An electronic part and the nets its pins are on. All the nets together are the p
 |---|---|
 | F1 | id: string · key — reference designator, such as R1 or U1 |
 | F2 | value: string · optional — for example 220 Ω |
-| F3 | pins: list<Pin> — number, name, role and net name of each pin |
+| F3 | pins: list<Pin> — number, name and role of each pin |
 | F4 | ratings: map · optional — voltage, current and polarity limits |
-| F5 | rails: list<Net> — named nets such as 5V and GND, with a colour |
+| F5 | nets: list<Net> — id, name, role (supply, ground or signal) and the pins on it, as designator.number; a merged net keeps the older id |
 | F6 | offBoard: bool — wired to the board instead of mounted on it |
 | F7 | wires: list<Wire> · optional — for off-board parts: from, to, length and gauge |
 | F8 | schematic: Placement · optional — where its symbol sits in the schematic view |
+| F9 | prefix: string — of the library part, such as R or LDR |
+| F10 | library: string — the ID of the library part |
 | R1 | part: → M-LIB-1 (1) — the library part with its footprint and pins |
 | I1 | A pin MUST be on at most one net |
 | I2 | Reference designators MUST be unique in the project |
@@ -726,16 +771,18 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | | Statement |
 |---|---|
 | F1 | id: string · key — for example board-1 |
-| F2 | kind: enum — milled, perfboard, stripboard, buspattern, breadboard, linked or measured |
+| F2 | type: enum — breadboard-full, breadboard-half, breadboard-mini, perfboard, stripboard, buspattern or milled; linked and measured boards are to come |
 | F3 | outline: OutlineRef — sketch, standard size or linked outline |
 | F4 | layers: int — 1 or 2 copper layers |
-| F5 | placements: list<Placement> — part, position, rotation, side and locked flag |
+| F5 | placements: list<Placement> — part designator, the hole of each pin and rotation |
 | F6 | traces: list<Trace> · optional — net, layer, width, points and locked flag; also vias and pads |
-| F7 | wires: list<BoardWire> · optional — hole to hole, flat or flexible, also jumpers |
+| F7 | wires: list<BoardWire> · optional — from hole to hole, with the holes it bends over, flat or flexible, colour and net |
 | F8 | bridges: list<HolePair> · optional — solder bridges on perfboard |
 | F9 | cuts: list<Hole> · optional — strip cuts on stripboard |
 | F10 | rules: map — width and clearance, taken from the milling bit and depth |
 | F11 | file: string · optional — linked file entry, for a KiCad board |
+| F12 | size: map — columns and rows of a proto board, or width and height of a milled one |
+| F13 | netlist: string — the ID of the project's netlist |
 | R1 | parts: → M-ELEC-1 (0..*) — what is placed on it |
 | R2 | body: → M-PART-1 (0..1) — its 3D form with component bodies |
 | R3 | promotedFrom: → M-ELEC-2 (0..1) — the breadboard it was promoted from |
@@ -744,10 +791,30 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | I3 | A linked board MUST NOT be edited |
 | I4 | On a breadboard, perfboard or stripboard every pin MUST sit on the 0.1 in grid |
 
+---
+
+#### M-LIB-2 — Space library records
+
+What a space and a member keep beside the parts themselves: the approval setting, requests, replaced versions, suggestions and samples. All are plain files in folders of the shared drive or the member's own folder; there is no server.
+
+**Level.** entity · **Realizes.** F-LIB-3
+
+| | Statement |
+|---|---|
+| F1 | setting: askForApproval · optional — in the approved folder of the space, in `approval.settings`; off when the file is not there |
+| F2 | request: Request · optional — a part waiting for approval: the part file and, beside it, owner, date sent, state (waiting or returned) and reason |
+| F3 | earlier: list<Part> · optional — each replaced version of a part of the space, by id and version |
+| F4 | suggestion: Suggestion · optional — numbered per part: author, date, text, state (open, taken or closed), reply and an optional changed copy of the part |
+| F5 | sample: Sample · optional — a folder with the project file, a picture and title, description, owner, project type, date and what it includes; in the member's folder or the space's |
+| F6 | sampleRequest: Sample · optional — a sample waiting for approval in the space, with state and reason |
+| R1 | part: → M-LIB-1 (0..*) — the part that a request, an earlier version or a suggestion is about |
+| I1 | A file of another member MUST be read as data only, and a faulty one MUST NOT stop the others from being shown |
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.1 | 2026-12-25 | Parts and nets as stored (#354); The document holds the machine, the print settings and one variant table (#354); New M-LIB-2: Space library records; Only the table of variants is stored; sets travel as text (#354); Layouts as stored (#354); Fields of a sheet as stored (#354); Overlays may show a library part; polygons are stored (#354); Printer profile and packed plates as stored (#354); Print settings of a body as stored (#354) |
 | 0.21.0 | 2026-12-25 | as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box; as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length; as built (#339): a part may say that its top is below, no rule holds the shape to the axes, circles about one centre have two free motions, the middle of the extent from the front and the side |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.9 | 2026-12-21 | as built (#307): F13 geometry, the kept shapes of imported files, was in no entity |
@@ -762,6 +829,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.0 | 2026-12-25 | as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box; as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length; as built (#339): a part may say that its top is below, no rule holds the shape to the axes, circles about one centre have two free motions, the middle of the extent from the front and the side |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |
 | 0.20.9 | 2026-12-21 | as built (#307): F13 geometry, the kept shapes of imported files, was in no entity |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |

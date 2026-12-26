@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-06.E3, SCR-SHELL-06.I6]
 requires: [R-VIEW-003]
 hash: 3fbe86496688
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 refs: [A-REND-1, A-UI-1]
 ---
 

@@ -2,16 +2,16 @@
 id: R-DRW-008
 title: Hole table
 status: active
-version: 0.21.0
-rev: 1
+version: 0.21.1
+rev: 2
 page: REQ.DRW
 slot: reqs
 order: 8
-source: [F-DRW-3.C1, F-DRW-3.C2, F-DRW-3.AC1, F-DRW-3.AC2]
+source: [F-DRW-3.C1, F-DRW-3.C2, F-DRW-3.AC1, F-DRW-3.AC2, F-DRW-3.AC4]
 constrained_by: [A-DRW-1, M-DRW-1]
 design: [SCR-DRAW-01.E6, SCR-DRAW-01.I7]
 requires: [R-DRW-003]
-hash: 5da26d786058
+hash: 60e8bc79193a
 pins: [specification@0.20.18]
 refs: [A-DRW-1]
 ---

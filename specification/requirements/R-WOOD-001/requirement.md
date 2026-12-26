@@ -11,7 +11,7 @@ source: [F-WOOD-1.C1, F-WOOD-1.C2, F-WOOD-1.AC1]
 constrained_by: [A-LIB-1, A-UI-1, M-STOCK-1]
 design: [SCR-WOOD-01.E1, SCR-WOOD-01.E6, SCR-WOOD-01.S2, SCR-WOOD-01.S3, SCR-WOOD-01.I3, SCR-WOOD-01.A1, UXR-WOOD-001]
 hash: 46c9e8306ae6
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-LIB-1 MUST hold each stock with: name, form (board, rough board or sheet), material, nominal and actual thickness and width, the lengths or sheet size sold, whether it has grain, and the source of its sizes.

@@ -12,7 +12,7 @@ constrained_by: [A-MOT-1, A-LIB-1, A-EVAL-1]
 design: [SCR-MOTION-02.E7]
 requires: [R-MOT-004, R-MOT-002]
 hash: 7c9a5e2352bc
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-MOT-1 MUST place the chosen motor on the side of the host away from the gear, with its shaft on the gear's axis and through the host.

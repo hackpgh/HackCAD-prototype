@@ -12,7 +12,7 @@ constrained_by: [A-PRT-1, A-UI-1, M-PRT-1]
 design: [SCR-PRINT-01.E6, SCR-PRINT-01.S2]
 requires: [R-PRT-001]
 hash: 135b9f7af750
-pins: [specification@0.12.6]
+pins: [specification@0.21.1]
 refs: [A-PRT-1, A-UI-1]
 ---
 

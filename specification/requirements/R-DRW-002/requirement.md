@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-KERN-1, M-DRW-1]
 design: [SCR-DRAW-01.E1, SCR-DRAW-01.E7, SCR-DRAW-01.I3, SCR-DRAW-01.A2]
 requires: [R-DRW-001]
 hash: 6cb6e028e2cc
-pins: [specification@0.20.18]
+pins: [specification@0.21.1]
 ---
 
 C1: A-KERN-1 MUST compute the visible and hidden edges of a body or assembly for a viewing direction, with arcs and circles returned as true arcs.

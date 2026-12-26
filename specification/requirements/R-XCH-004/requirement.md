@@ -2,16 +2,16 @@
 id: R-XCH-004
 title: Write 3MF with colours and slots
 status: active
-version: 0.21.0
-rev: 1
+version: 0.21.1
+rev: 2
 page: REQ.XCH
 slot: reqs
 order: 4
-source: [F-XCH-2.AC3, F-XCH-2.C1, F-XCH-2.C2, SRC-15#p52, SRC-24#p22]
+source: [F-XCH-2.AC3, F-XCH-2.C1, F-XCH-2.C2, SRC-15#p52, SRC-24#p22, F-XCH-2.AC5]
 constrained_by: [A-XCH-1, M-BODY-1, M-PRT-1]
 design: [DLG-EXPORT-01.E2, UC-EXPORT-03]
 requires: [R-XCH-002]
-hash: 46933a2fc95f
+hash: 265a4fac6bbe
 pins: [specification@0.20.9]
 refs: [A-XCH-1]
 ---

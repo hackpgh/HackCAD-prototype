@@ -12,7 +12,7 @@ constrained_by: [A-WOOD-1, A-UI-1, A-XCH-1, M-STOCK-1]
 design: [SCR-WOOD-08.E1, SCR-WOOD-08.E3, SCR-WOOD-08.E8, SCR-WOOD-08.S1, SCR-WOOD-08.S3, SCR-WOOD-08.I1, SCR-WOOD-08.I2, SCR-WOOD-08.I3, SCR-WOOD-08.A1]
 requires: [R-WOOD-003, R-WOOD-007, R-FAB-002]
 hash: 93fc9555a94d
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-WOOD-1 MUST derive the cut list from the parts with the process cut each time it is needed, and never store it.

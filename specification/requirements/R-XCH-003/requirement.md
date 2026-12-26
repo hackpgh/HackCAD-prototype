@@ -2,8 +2,8 @@
 id: R-XCH-003
 title: "Export sheet: choose, name and save"
 status: active
-version: 0.20.5
-rev: 1
+version: 0.21.1
+rev: 2
 page: REQ.XCH
 slot: reqs
 order: 3
@@ -11,12 +11,12 @@ source: [F-XCH-1.AC2, F-XCH-1.AC4, F-XCH-1.AC5, F-XCH-1.C2, SRC-16#p18, SRC-15#p
 constrained_by: [A-UI-1, A-XCH-1]
 design: [DLG-EXPORT-01, UC-EXPORT-01, FL-EXPORT-01]
 requires: [R-XCH-002, R-VIEW-003]
-hash: a1c52e0bcd64
+hash: 8d42d68b0747
 pins: [specification@0.20.9]
-refs: [A-UI-1, A-XCH-1]
+refs: [A-UI-1, A-XCH-1, R-XCH-009]
 ---
 
-C1: A-UI-1 MUST open the export sheet with Ctrl/Cmd+E from every workspace, for the selected bodies or, with none selected, every visible body.
+C1: A-UI-1 MUST open the export sheet with Ctrl/Cmd+E from every workspace but Drawing, where the keys open the PDF options (R-XCH-009), for the selected bodies or, with none selected, every visible body.
 C2: A-UI-1 MUST offer only the formats that the selection can give.
 C3: A-XCH-1 MUST leave out bodies marked as reference and library parts inserted as Reference, even when selected.
 C4: A-UI-1 MUST show a preview with facets, the number of triangles and the file size, and update them within 1 s of a change of quality for 100,000 triangles.

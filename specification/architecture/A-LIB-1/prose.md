@@ -3,3 +3,5 @@ Gives every project the same parts: fasteners, motors, bearings, boards, lumber,
 There are three shelves of origin: the built-in library, read-only and updated with releases; the space library on a shared drive, curated by an admin; and the user's own. Inserting a part copies a snapshot of the template into the project, so the project opens without a network.
 
 A part is inserted as a Reference (a ghost, left out of the bill of materials and exports), a Part (a real body) or a Footprint (a real part that also cuts the host). Connectors found under the pointer drive the snap and the proposed joint.
+
+The same component reads and writes the space folder and turns a part into a shape for a sketch, so the window holds no rule about either.

@@ -2,14 +2,14 @@
 id: M-DOC-1
 title: Document
 status: active
-version: 0.20.9
-rev: 5
+version: 0.21.1
+rev: 6
 page: ARCH.2
 slot: entities
 order: 1
 level: entity
 realizes: [F-APP-1, F-TYPE-1, F-TYPE-3]
-hash: 0abf7b8fd94e
+hash: 5bbac461cace
 refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2, R-XCH-006]
 ---
 
@@ -26,8 +26,10 @@ F10: linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or st
 F11: basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType
 F12: namingVersion: int — the version of the rules by which faces and edges are named (`naming` in the manifest); stored names of an older rule are upgraded on open
 F13: geometry: map<string, string> · optional — the shapes and meshes that came from files, each as text under the SHA-256 of its content and kept once however many steps use it; only those a step still names are saved, and a step that names one that is not there or cannot be read says so (R-XCH-006 C8)
+F14: machine: map · optional — the machine that parts of a machining project are made on, with a copy of its values
+F15: print: map · optional — the filament of each slot, per body its slot, face slots, quantity, process and orientation, and the packed plates
 R1: parameters: → M-PRM-1 (0..*) — project-scope named values
-R2: parameterSets: → M-PRM-2 (0..*) — copied sets and variant tables
+R2: variants: → M-PRM-2 (0..1) — the table of variants
 R3: parts: → M-PART-1 (0..*) — every part made in the project
 R4: instances: → M-ASM-1 (0..*) — placed parts and sub-assemblies
 R5: joints: → M-ASM-2 (0..*) — how instances are held together

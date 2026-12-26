@@ -12,7 +12,7 @@ constrained_by: [A-ASM-1, A-DRW-1, A-XCH-1]
 design: [SCR-ASM-03.E1, SCR-ASM-03.E2, SCR-ASM-03.E3, SCR-ASM-03.E4, SCR-ASM-03.E5, SCR-ASM-03.S1, SCR-ASM-03.S2, SCR-ASM-01.E6]
 requires: [R-ASM-002]
 hash: 5a56a9f99086
-pins: [specification@0.20.9]
+pins: [specification@0.21.1]
 ---
 
 C1: A-ASM-1 MUST group parts under Print, Cut, Laser, CNC, Cast and Buy by their process, adding equal parts together across sub-assemblies.
