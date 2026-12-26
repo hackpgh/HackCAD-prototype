@@ -157,6 +157,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `src/core/library/search.h`, `.cpp` | `folded()`, `Search` |
 | `src/core/library/view.h`, `.cpp` | `to_json()` (`library` in hc_schema.json, with each part's mode), `shown_size()`, `details_of()` (`library_details`: open and locked settings, the part's file) |
 | `src/core/library/package.h`, `.cpp` | `package_keys()`, `install_package()`, `recover_packages()`, `installed_version()` (R-APP-019) |
+| `include/hackcad/hc_library.h` | The declarations of these functions, and of the printer, space library and sample ones; `hc_api.h` includes it |
 | `src/core/hc_library.cpp` | `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details`, `hc_library_mesh` |
 | `src/shell/library_parts.h`, `.cpp` | `LibraryParts`: the library as the shell uses it, its search, settings and pictures |
 | `src/shell/library_rail.h`, `.cpp` | `LibraryRail`: SCR-LIB-01 E1 to E3, S1 to S3 |
@@ -209,3 +210,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 7 | 2026-12-25 | `top`: a part that is seen from below for its shape from the top (#339) |
 | 8 | 2026-12-25 | The details bring the shape of a part into the open sketch (#340) |
 | 9 | 2026-12-25 | Site audit #354: the comparison of the motion sizes is queued (#349) |
+| 10 | 2026-12-25 | The declarations of the libraries are in `hc_library.h`, which `hc_api.h` includes (#355) |

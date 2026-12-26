@@ -25,6 +25,7 @@ flowchart TD
 | File | What it does |
 |---|---|
 | `include/hackcad/hc_api.h` | The C functions, the only header a shell may include |
+| `include/hackcad/hc_library.h` | Included by `hc_api.h`: `hc_status`, `hc_context`, `hc_mesh`, and the functions of the printer profiles, the libraries and the samples. It compiles on its own, as C and as C++; a new declaration goes to `hc_api.h` unless it belongs to one of those |
 | `include/hackcad/hc_schema.json` | The published JSON Schema of every command, event and view |
 | `src/core/document.h` | `Document`: the log, undo, redo, events, preview |
 | `src/core/commands.h` | The command types and what each does |

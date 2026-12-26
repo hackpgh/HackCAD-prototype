@@ -85,7 +85,7 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 |---|---|
 | `data/printers/prusa-mk4.json`, `bambu-p1s-ams.json` | The shipped profiles, with a source for every number |
 | `src/core/printers.h`, `printers.cpp` | `load_printers()`, `make_printers()`, `builtin_printers()`, `find_printer()`, `with_clearances()`, `save_printer()`, `gap_problem()`, `preset()` (Tight → press, Normal → slip, Loose → hinge), `source_json()` |
-| `src/core/hc_printers.cpp` | `hc_load_printers`, `hc_printers_text`, `hc_free_printers`, `hc_save_printer` |
+| `src/core/hc_printers.cpp` | `hc_load_printers`, `hc_printers_text`, `hc_free_printers`, `hc_save_printer`, declared in `include/hackcad/hc_library.h` |
 | `src/core/print/bed_check.h`, `bed_check.cpp` | `check_bed()` and the view `bed_check` |
 | `src/core/kernel/solid.cpp` | `kernel::bounding_box()` of a shape |
 | `src/shell/printer_profiles.h`, `.cpp` | `PrinterProfiles`: the profiles of the settings' folders as the window shows them; `save()`; the texts "250 × 210 × 220 mm" and "4 slots" |
@@ -116,3 +116,4 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 |---|---|---|
 | 1 | 2026-12-20 | The page: printer profiles, clearances and the bed check (#48) |
 | 2 | 2026-12-23 | Orient works; only printed bodies are checked (#50) |
+| 3 | 2026-12-25 | The printer functions are declared in `hc_library.h` (#355) |

@@ -26,7 +26,7 @@ flowchart LR
 |---|---|
 | `src/core/starters.h` | `core::starters()`: the templates and the built-in samples in `data/starters/*.json`, each a part, its sizes as settings and a short list of commands. A template has no type; a sample has a type, a description, an owner and the name of a drawn picture |
 | `src/core/library/samples.h` | `offer_of`, `publish_sample`, `read_samples`, `approve_sample`, `return_sample`: samples as folders of `sample.json`, `sample.hackcad` and `picture.png` |
-| `src/core/hc_samples.cpp` | The C API of samples: `hc_sample_offer`, `hc_publish_sample`, `hc_read_samples`, `hc_change_samples`; `hc_new_from_starter` and `hc_new_from_sample` are in `hc_api.cpp` with the other ways to open a project |
+| `src/core/hc_samples.cpp` | The C API of samples: `hc_sample_offer`, `hc_publish_sample`, `hc_read_samples`, `hc_change_samples`, declared in `include/hackcad/hc_library.h`; `hc_new_from_starter` and `hc_new_from_sample` are in `hc_api.cpp` with the other ways to open a project |
 | `src/shell/start_recent.h` | `RecentLooks`: whether each recent file is there and its thumbnail, looked at beside the window; `missingRow()`, the row of a file not found; `keepThumbnail()` |
 | `src/shell/start_screen.h` | The start screen: the recent rows, the template cards, the gallery, and a `.hackcad` file dropped on it |
 | `src/shell/sample_gallery.h` | `SampleGallery`: cards, the type filter, the details with "Start from this", and for the space's admin Return and Approve |

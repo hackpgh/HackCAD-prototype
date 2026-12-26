@@ -34,7 +34,8 @@ build system are left out when cross-compiling (`tests/CMakeLists.txt`): they ne
   thread, so it can wait for others), `NODERAWFS` (the real files of the computer, for the temporary folders of the
   file tests) and `EXIT_RUNTIME`.
 - Emscripten: `hackcad_core_module`, the core linked into a module that exports every `hc_` function of
-  `include/hackcad/hc_api.h`. Its size is the one reported. It is linked without debug information (`-g0`), which was
+  `include/hackcad/hc_api.h` and of `hc_library.h`, which it includes. `cmake/HackCADSmoke.cmake` reads the names out of the
+  two files it lists: a further header of declarations is added to that list. Its size is the one reported. It is linked without debug information (`-g0`), which was
   nine tenths of the file.
 
 ## What WebAssembly needs of its own

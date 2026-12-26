@@ -73,7 +73,7 @@ count, whether approval is on or off, and opens the review dialog.
 
 Each change goes through `hc_change_space_library()` with `do`: `save`, `send`, `publish`, `approve`, `return`, `bringBack`,
 `askForApproval`, `suggest`, `takeOver` or `closeSuggestion`
-(`src/core/hc_space.cpp`), on a worker thread, because the folder may be slow. A refusal comes back as text and is shown on the rail
+(`src/core/hc_space.cpp`, declared in `include/hackcad/hc_library.h`), on a worker thread, because the folder may be slow. A refusal comes back as text and is shown on the rail
 and in the dialog (DLG-LIB-04 S3); the library is read again after every change.
 
 - **Send**: straight onto the shelf, or a request when the space asks for approval (R-LIB-008 C1, C6). A built-in ID, or
