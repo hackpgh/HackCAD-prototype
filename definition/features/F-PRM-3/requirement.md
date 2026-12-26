@@ -2,14 +2,15 @@
 id: F-PRM-3
 title: Design tables, variants and configurator
 status: active
-version: 0.2.0
-rev: 0
+version: 0.12.1
+rev: 1
 page: FEAT.PRM
 slot: features
 order: 3
 source: [SRC-15#p17, SRC-15#p21, SRC-15#p29, SRC-18#p31, SRC-18#p40, SRC-25#p13, SRC-25#p14, SRC-25#p15]
-requires: [F-PRM-1, F-FEAT-2]
-hash: 3e7edc1716cf
+requires: [F-PRM-1, F-FEAT-2, F-XCH-1, F-XCH-2]
+hash: eba7ed14f0a0
+refs: [F-PRT-3, F-XCH-2, UC-1, UC-2]
 ---
 
 G1: One model serves many sizes, without a file per size.

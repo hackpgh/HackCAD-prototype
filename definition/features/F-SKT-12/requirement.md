@@ -10,6 +10,7 @@ order: 12
 source: [SRC-43]
 requires: [F-SKT-1, F-SKT-3]
 hash: 4765e04a4c74
+pins: [definition@0.12.1]
 ---
 
 G1: A member can read where anything is in a sketch from the edges of the view, and can choose the point that every measurement in the sketch counts from.

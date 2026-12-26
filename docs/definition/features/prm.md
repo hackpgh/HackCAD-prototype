@@ -1,8 +1,8 @@
 ---
 title: "Features: Parameters and variants"
-def_version: 0.10.2
+def_version: 0.12.1
 status: draft
-updated: 2026-12-20
+updated: 2026-12-25
 page_id: FEAT.PRM
 ---
 
@@ -70,7 +70,7 @@ A set of parameters can be copied to another project, for example the sizes of t
 
 ### F-PRM-3 — Design tables, variants and configurator
 
-**Requires:** F-PRM-1, F-FEAT-2
+**Requires:** F-PRM-1, F-FEAT-2, F-XCH-1, F-XCH-2
 
 **Problem.** A storage bin is needed in four sizes. Copying the model four times means fixing every later mistake four times.
 
@@ -122,6 +122,8 @@ A switched-off feature stays in the history, greyed, and shows its condition, so
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.1 | 2026-12-25 | requires the STL and 3MF writers used by the batch export (#354) |
 | 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292) |
 | 0.2.0 | 2026-12-14 | Page created |

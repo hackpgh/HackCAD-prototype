@@ -10,7 +10,7 @@ order: 1
 requires: [F-FEAT-1, F-APP-2]
 source: [SRC-15#p16, SRC-15#p17, SRC-15#p35, SRC-15#p39, SRC-15#p57, SRC-16#p5, SRC-16#p14, SRC-18#p20, SRC-18#p21, SRC-25#p6]
 hash: 4333953a2269
-pins: [definition@0.8.0]
+pins: [definition@0.12.1]
 ---
 
 G1: A member can see every step that built a part, in order, and can change, reorder or switch off any of them without starting again.

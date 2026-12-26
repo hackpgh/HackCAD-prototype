@@ -10,7 +10,7 @@ order: 5
 source: [SRC-15#p21, SRC-15#p27, SRC-26#p6, SRC-26#p7, SRC-26#p8]
 requires: [F-WOOD-2, F-XCH-4]
 hash: 137466953bcd
-pins: [definition@0.11.2]
+pins: [definition@0.12.1]
 ---
 
 G1: A turner works with diameters at distances along the blank, which a normal sketch does not show, and needs the shape at full size at the lathe.

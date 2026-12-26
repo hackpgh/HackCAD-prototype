@@ -11,6 +11,7 @@ source: [SRC-42, SRC-41, SRC-38, SRC-15#p18, SRC-15#p25, SRC-16#p5, SRC-16#p6, S
 requires: [F-APP-1]
 hash: 2f8a135fe99e
 refs: [UC-1, UC-2, UC-3, UC-4]
+pins: [definition@0.12.1]
 ---
 
 G1: A member can look at the part from any side, point at what they mean, and never lose track of which way is up.

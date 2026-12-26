@@ -11,6 +11,7 @@ source: [SRC-45, SRC-15#p18, SRC-15#p45, SRC-15#p57, SRC-16#p1, SRC-16#p6]
 requires: [F-APP-1]
 hash: ac4e731a6bc0
 refs: [UC-1, UC-2]
+pins: [definition@0.12.1]
 ---
 
 G1: Mistakes and crashes cost a member nothing.

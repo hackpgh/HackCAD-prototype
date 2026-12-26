@@ -1,8 +1,8 @@
 ---
 title: "Features: 3D printing"
-def_version: 0.11.1
+def_version: 0.12.1
 status: draft
-updated: 2026-12-21
+updated: 2026-12-25
 page_id: FEAT.PRT
 ---
 
@@ -76,6 +76,8 @@ page_id: FEAT.PRT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.1 | 2026-12-25 | AC4 measurable: how the grams are estimated (#354) |
 | 0.11.1 | 2026-12-21 | as built: printer profiles and bed check (#48), STL export sheet (#51), STEP exchange, mesh references and damaged stored shapes (#53, #306); criteria made measurable (#307) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.1 | 2026-12-21 | as built: printer profiles and bed check (#48), STL export sheet (#51), STEP exchange, mesh references and damaged stored shapes (#53, #306); criteria made measurable (#307) |
 | 0.2.0 | 2026-12-14 | Page created |

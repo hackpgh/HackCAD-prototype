@@ -1,6 +1,6 @@
 ---
 title: "Features: Component library"
-def_version: 0.12.0
+def_version: 0.12.1
 status: draft
 updated: 2026-12-25
 page_id: FEAT.LIB
@@ -38,7 +38,7 @@ page_id: FEAT.LIB
 
 ### F-LIB-2 — Insert as Reference, Part or Footprint
 
-**Requires:** F-LIB-1, F-FEAT-5, F-FEAT-6
+**Requires:** F-LIB-1, F-FEAT-5, F-FEAT-6, F-FEAT-8
 
 **Problem.** Placing a motor means modelling the motor, its bore and its four holes, and moving five things when the motor moves.
 
@@ -106,8 +106,10 @@ page_id: FEAT.LIB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.1 | 2026-12-25 | AC6 measurable, AC8 from the built footprint; requires the fits a footprint cuts with (#354); AC7: the start screen with the space drive unreachable (SRC-45), as built (#354) |
 | 0.12.0 | 2026-12-25 | approval for the space library is off until a space turns it on, in Settings (#341, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.0 | 2026-12-25 | approval for the space library is off until a space turns it on, in Settings (#341, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |

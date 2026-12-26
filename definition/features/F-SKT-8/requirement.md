@@ -11,7 +11,7 @@ source: [SRC-38, SRC-15#p15, SRC-15#p16, SRC-15#p25, SRC-15#p40, SRC-15#p41, SRC
 requires: [F-SKT-3, F-SKT-5, F-PRM-1]
 hash: 2febd312499d
 refs: [F-LIB-2, F-MACH-2, F-SKT-5, UC-1, UC-2]
-pins: [definition@0.4.6]
+pins: [definition@0.12.1]
 ---
 
 G1: A member can put the right number on a sketch at the first try, and the sketch reads like a proper drawing.

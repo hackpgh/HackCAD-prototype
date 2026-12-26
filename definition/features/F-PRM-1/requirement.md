@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p16, SRC-15#p17, SRC-15#p39, SRC-16#p10, SRC-16#p13, SRC-18#p3, SRC-18#p4, SRC-18#p5, SRC-18#p6, SRC-22#p4, SRC-23#p3, SRC-25#p3, SRC-25#p8, SRC-27#p3]
 requires: [F-APP-1]
 hash: 6a19a77fc3b7
+pins: [definition@0.12.1]
 ---
 
 G1: A member sets a size once, gives it a name, and changes it in one place.

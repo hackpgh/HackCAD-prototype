@@ -1,8 +1,8 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.11.2
+def_version: 0.12.1
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 page_id: FEAT.VIEW
 ---
 
@@ -116,7 +116,7 @@ page_id: FEAT.VIEW
 
 ### F-VIEW-5 — Status block
 
-**Requires:** F-VIEW-1
+**Requires:** F-VIEW-1, F-SKT-10
 
 **Problem.** References, unplaced parts and faded parts are easy to forget, and then the view looks wrong for no visible reason.
 
@@ -190,6 +190,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.1 | 2026-12-25 | AC2 measurable, AC4 from the built section view (#354); AC4 from the built block: opening, closing and the choice kept; requires the references it lists (#354) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC16 as built, a left drag turns the view wherever it starts, not only from empty space (R-VIEW-002 C16) |
 | 0.10.0 | 2026-12-19 | SRC-42 (#271, #272): the chosen step comes to the middle of the view, never closer; on demand and can be turned off (C12, C13, AC17-AC19, UC-4) |
@@ -203,6 +204,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 | 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC16 as built, a left drag turns the view wherever it starts, not only from empty space (R-VIEW-002 C16) |
 | 0.10.0 | 2026-12-19 | SRC-42 (#271, #272): the chosen step comes to the middle of the view, never closer; on demand and can be turned off (C12, C13, AC17-AC19, UC-4) |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |

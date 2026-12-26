@@ -2,14 +2,14 @@
 id: F-SKT-3
 title: Constraints in plain words
 status: active
-version: 0.6.0
-rev: 2
+version: 0.12.1
+rev: 3
 page: FEAT.SKT
 slot: features
 order: 3
 source: [SRC-38, SRC-15#p14, SRC-15#p15, SRC-15#p40, SRC-18#p6, SRC-18#p7, SRC-18#p8, SRC-18#p9, SRC-37]
 requires: [F-SKT-2]
-hash: 9985707fd253
+hash: c7e3578d433d
 refs: [UC-1, UC-2]
 pins: [definition@0.10.1]
 ---
@@ -29,5 +29,5 @@ AC4: With two lines selected, the offered rules are ones two lines can take; Con
 AC5: A fully defined sketch is black and a partly free one has blue in it, and the two are distinguishable without colour (UC-2). (SRC-23#p8, step 7)
 AC6: Hiding a rule's mark leaves the rule in force (UC-2).
 AC7: Zoomed out until a sketch of 40 rules is about 150 px across, no mark or size label overlaps another; the marks of rules in conflict are still shown, the member is told how many marks are left out, and zooming back in shows every mark again, with every rule still in force (UC-2). (SRC-37)
-AC8: Pointing at a rule, in the list or at its mark, makes the geometry it ties together stand out from the rest of the sketch at a glance, in every theme and without colour, and pointing away returns the sketch as it was (UC-2). (SRC-38)
+AC8: While a rule is pointed at, in the list or at its mark, the curves it ties together are drawn 4 px wide over a 12 px halo and its points as 9 px dots, in every theme and without relying on colour, and pointing away returns the sketch as it was (SRC-38) (UC-2).
 N1: "Constraint" is the tool's name in menus; the text a member reads about a sketch says what the rule does.

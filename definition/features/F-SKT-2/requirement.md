@@ -2,14 +2,14 @@
 id: F-SKT-2
 title: Sketch tools
 status: active
-version: 0.12.0
-rev: 2
+version: 0.12.1
+rev: 3
 page: FEAT.SKT
 slot: features
 order: 2
 source: [SRC-44, SRC-41, SRC-15#p14, SRC-16#p12, SRC-18#p18, SRC-18#p19, SRC-18#p33, SRC-20#p7, SRC-20#p8, SRC-22#p7, SRC-24#p8, SRC-24#p10, SRC-24#p11, SRC-25#p4, SRC-27#p10]
 requires: [F-SKT-1]
-hash: ec6e7bd62edb
+hash: 6aaa82fc3213
 pins: [definition@0.11.1]
 refs: [UC-1, UC-2]
 ---
@@ -32,5 +32,6 @@ AC7: A patterned shape has the stated number of copies at the stated spacing, an
 AC8: A hexagon drawn by mistake is turned into an octagon by changing its number of sides in its properties; it keeps its centre and its width, and one undo brings the hexagon back (UC-1). (SRC-41)
 AC9: While a polygon is drawn, the fields for its sizes look like fields, and a line under them says that a value can be typed and how to move to the next; the number of sides can also be stepped up or down without typing (UC-1). (SRC-41)
 AC10: A hexagon drawn with a corner pointing right is turned by 30° in its properties, so that a flat side is on the right; it keeps its centre, its width and its number of sides, and one undo turns it back (UC-1). (SRC-44)
+AC11: Where another rule sets the direction of a polygon, its angle is greyed and the line under it names the rule; an angle that the other rules do not allow is refused with the reason (UC-1).
 N1: Sculpted organic shapes stay with Blender; the spline is for curves such as a trim line (SRC-18#p18).
 N2: The Ellipse tool comes from the usability additions in SRC-18#p33 and SRC-24#p11; SRC-15's SK-2 does not list it.

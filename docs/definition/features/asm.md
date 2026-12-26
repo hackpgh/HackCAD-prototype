@@ -1,8 +1,8 @@
 ---
 title: "Features: Assemblies"
-def_version: 0.2.0
+def_version: 0.12.1
 status: draft
-updated: 2026-12-14
+updated: 2026-12-25
 page_id: FEAT.ASM
 ---
 
@@ -204,4 +204,6 @@ page_id: FEAT.ASM
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.1 | 2026-12-25 | N1: the filter of C4 is the one of F-FAB-1.C4 (#354); AC3 measurable: frame rate and drag response of a 500-part assembly (#354) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

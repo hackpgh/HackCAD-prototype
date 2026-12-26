@@ -11,6 +11,7 @@ source: [SRC-15#p57, SRC-15#p58, SRC-17#p10, SRC-16#p8, SRC-16#p10, SRC-16#p34, 
 requires: [F-APP-1]
 hash: 202d5f2ab649
 refs: [UC-1, UC-2, UC-3]
+pins: [definition@0.12.1]
 ---
 
 G1: Any member or makerspace can install HackCAD for free and use it fully, whatever their computer, network, language or abilities.

@@ -10,7 +10,7 @@ order: 8
 source: [SRC-15#p31, SRC-21#p13, SRC-21#p16, SRC-28#p11]
 requires: [F-ELEC-3, F-ELEC-4, F-DRW-1, F-XCH-4]
 hash: 250db240dfdb
-pins: [definition@0.11.2]
+pins: [definition@0.12.1]
 ---
 
 G1: A member at the soldering bench wants a paper that shows what to fit, where and in what order, and that does not mislead them when the board is turned over.

@@ -10,6 +10,7 @@ order: 3
 source: [SRC-15#p8, SRC-15#p20, SRC-15#p26, SRC-16#p24, SRC-20#p11]
 requires: [F-FEAT-5, F-DRW-3]
 hash: 018e2afc964a
+pins: [definition@0.12.1]
 ---
 
 G1: Which drill to use before tapping M5, or how wide a hole a 1/4 in bolt needs, is knowledge from a wall chart.

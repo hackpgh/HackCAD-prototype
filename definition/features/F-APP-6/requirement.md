@@ -11,6 +11,7 @@ source: [SRC-41]
 requires: [F-APP-2, F-HIST-1]
 hash: cac331176fc1
 refs: [F-HIST-1, F-SKT-2, F-VIEW-1, UC-1]
+pins: [definition@0.12.1]
 ---
 
 G1: A member can give each part, sketch and step a name that says what it is, so that "Lid", "Hinge holes" and "Front panel" stand where "Part 1", "Sketch 4" and "Extrude 2" did (SRC-41).

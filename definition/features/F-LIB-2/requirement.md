@@ -2,15 +2,16 @@
 id: F-LIB-2
 title: Insert as Reference, Part or Footprint
 status: active
-version: 0.2.0
-rev: 0
+version: 0.12.1
+rev: 1
 page: FEAT.LIB
 slot: features
 order: 2
-requires: [F-LIB-1, F-FEAT-5, F-FEAT-6]
+requires: [F-LIB-1, F-FEAT-5, F-FEAT-6, F-FEAT-8]
 source: [SRC-15#p10, SRC-15#p18, SRC-15#p23, SRC-15#p25, SRC-15#p37, SRC-15#p51, SRC-16#p14, SRC-16#p15, SRC-20#p7, SRC-23#p4, SRC-23#p5, SRC-23#p10, SRC-25#p12, SRC-27#p11]
-hash: aa487f33477e
+hash: bf40c351f0fa
 pins: [definition@0.11.2]
+refs: [UC-1, UC-2]
 ---
 
 G1: A member drops a real part into a design, it snaps into place, and the design gets the holes that the part needs.
@@ -25,5 +26,6 @@ AC2: T-track inserted as a footprint cuts a slot of its own width, and the slot'
 AC3: A 6 × 2 mm magnet inserted as a footprint under a foot cuts a press-fit hole; repeating it gives eight holes under a 2 × 1 bin (UC-1) (SRC-25#p12, step 11).
 AC4: Four wheels repeated 2 × 2, 80 mm apart, cut four M5 holes in the carriage (UC-1) (SRC-27#p11, step 10).
 AC5: A reference part appears in neither the parts list nor any export; a footprint appears in the parts list, and only its holes in the exports (UC-2) (SRC-15#p51).
-AC6: The Shapeoko 3 XL inserted as a reference shows its travel envelope (UC-2) (SRC-23#p5, step 3).
+AC6: The Shapeoko 3 XL inserted as a reference shows its travel as a see-through dashed box and names the bodies that reach into it (SRC-23#p5, step 3) (UC-2).
 AC7: Moving a footprint part moves its holes (UC-1) (SRC-23#p10, step 9).
+AC8: A footprint cuts its holes with the gap of the chosen fit, leaves out a hole that is already there, and says how many holes miss the body (UC-1).

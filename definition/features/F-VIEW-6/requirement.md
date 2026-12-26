@@ -11,6 +11,7 @@ source: [SRC-15#p14, SRC-15#p21, SRC-15#p30, SRC-26#p16, SRC-24#p19]
 requires: [F-VIEW-2, F-PRT-2]
 hash: 5b070d6bfff4
 refs: [UC-1, UC-2]
+pins: [definition@0.12.1]
 ---
 
 G1: A member can see how a piece will look before buying material.

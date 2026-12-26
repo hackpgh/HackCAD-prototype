@@ -10,6 +10,7 @@ order: 2
 source: [SRC-15#p10, SRC-15#p17, SRC-15#p24, SRC-15#p29, SRC-16#p14, SRC-16#p15, SRC-18#p27, SRC-23#p15, SRC-24#p13, SRC-27#p12]
 requires: [F-ASM-1, F-PRM-1]
 hash: b833cff58ef0
+pins: [definition@0.12.1]
 ---
 
 G1: A member can say how a part is held or how it may move, usually by accepting a suggestion.

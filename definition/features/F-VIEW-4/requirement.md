@@ -10,6 +10,7 @@ order: 4
 source: [SRC-15#p30, SRC-16#p6, SRC-16#p9, SRC-18#p37, SRC-26#p14]
 requires: [F-VIEW-2, F-VIEW-5]
 hash: 0c975e398a64
+pins: [definition@0.12.1]
 ---
 
 G1: A selected or moving part stays visible even when other parts are in front of it.

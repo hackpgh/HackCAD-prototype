@@ -2,13 +2,14 @@
 id: F-APP-1
 title: Projects and .hackcad documents
 status: active
-version: 0.2.0
-rev: 0
+version: 0.12.1
+rev: 1
 page: FEAT.APP
 slot: features
 order: 1
 source: [SRC-15#p18, SRC-15#p19, SRC-15#p38, SRC-15#p46, SRC-15#p48, SRC-16#p10]
-hash: ad7f6614e108
+hash: fae3b6196ce6
+refs: [UC-1, UC-2, UC-3]
 ---
 
 G1: A member keeps a whole project in one local file that opens anywhere, stays editable and never goes out of date.
@@ -25,3 +26,4 @@ AC3: A project saved by every earlier released file format opens and rebuilds wi
 AC4: Saving an unchanged project twice gives the same document text, and changing one feature changes only that feature's entry (UC-2).
 AC5: A project using a library part opens with that part intact on a computer with no network and no library folder (UC-2).
 AC6: The ten most recent projects are listed newest first, and one whose file has gone is marked instead of failing (UC-3).
+AC7: The start screen offers the templates box, enclosure and bracket and those of each project type, and each opens as a new, unsaved project that leaves the template unchanged (UC-3).

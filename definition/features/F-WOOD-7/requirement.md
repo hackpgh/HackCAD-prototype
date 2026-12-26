@@ -10,7 +10,7 @@ order: 7
 source: [SRC-15#p6, SRC-15#p11, SRC-15#p19, SRC-15#p22, SRC-15#p27, SRC-16#p20, SRC-20#p17, SRC-23#p18, SRC-26#p17, SRC-26#p18]
 requires: [F-WOOD-2, F-FAB-1, F-DRW-1, F-XCH-4]
 hash: 4d4b70d2c861
-pins: [definition@0.11.2]
+pins: [definition@0.12.1]
 ---
 
 G1: Between a finished model and the first cut lie a cut list, a shopping list and drawings, which members now make by hand.

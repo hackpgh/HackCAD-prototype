@@ -2,14 +2,15 @@
 id: F-ASM-3
 title: Explode, interference, BOM by process and printed BOM
 status: active
-version: 0.2.0
-rev: 0
+version: 0.12.1
+rev: 1
 page: FEAT.ASM
 slot: features
 order: 3
 source: [SRC-15#p17, SRC-15#p29, SRC-18#p28, SRC-18#p29, SRC-19#p22, SRC-19#p26, SRC-23#p16, SRC-26#p14, SRC-27#p24, SRC-22#p20]
 requires: [F-ASM-2, F-FAB-1]
-hash: 6ead2a820732
+hash: 004f96a90b7a
+refs: [F-FAB-1, UC-1, UC-2, UC-3]
 ---
 
 G1: A member finds parts that do not fit before making them, and leaves with one list of what to make and buy.
@@ -22,3 +23,4 @@ AC2: With every drawer open and the mill's travel envelope shown, the check repo
 AC3: The camera slider's list fits one page, grouped as print, cut and buy, with the 600 mm rail on the cut list (SRC-27#p24, step 23) (UC-2).
 AC4: Reference parts never appear in the list (UC-2).
 AC5: Filtering the tree to bought parts hides the rest without changing the model (UC-3).
+N1: The filter by process of C4 and AC5 is the same one as F-FAB-1.C4, not a second filter.

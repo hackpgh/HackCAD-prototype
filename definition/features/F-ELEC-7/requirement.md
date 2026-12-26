@@ -10,7 +10,7 @@ order: 7
 source: [SRC-15#p22, SRC-15#p23, SRC-15#p28, SRC-18#p38, SRC-19#p8, SRC-19#p16, SRC-19#p21, SRC-22#p18, SRC-23#p12, SRC-23#p13, SRC-24#p20, SRC-27#p20]
 requires: [F-ELEC-6, F-ELEC-9, F-LIB-1, F-ASM-1, F-ASM-2]
 hash: 19807b46411f
-pins: [definition@0.11.2]
+pins: [definition@0.12.1]
 ---
 
 G1: A member who does not know the dangers and quirks of electronic parts wants to be warned before building something unsafe or a screen that does not line up.

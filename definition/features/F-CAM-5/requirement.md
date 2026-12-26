@@ -11,6 +11,7 @@ source: [SRC-15#p34, SRC-15#p54, SRC-15#p56, SRC-15#p26, SRC-16#p25, SRC-16#p26,
 requires: [F-CAM-4]
 hash: c869e34e8705
 refs: [UC-1, UC-2, UC-3]
+pins: [definition@0.12.1]
 ---
 
 G1: Nothing reaches a machine until it has been checked, and a first run cuts air.

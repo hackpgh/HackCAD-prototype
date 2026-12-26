@@ -11,6 +11,7 @@ source: [SRC-15#p7, SRC-15#p31, SRC-15#p32, SRC-15#p33, SRC-15#p45, SRC-15#p47, 
 requires: [F-APP-1, F-LIB-1, F-VIEW-5]
 hash: 6142b8aca40b
 refs: [UC-1, UC-2, UC-3, UC-4]
+pins: [definition@0.12.1]
 ---
 
 G1: A member plans and tests a circuit in the form they know, a breadboard, and wants the same circuit to carry over to a schematic and a real board without drawing it again.

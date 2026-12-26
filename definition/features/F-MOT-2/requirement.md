@@ -10,6 +10,7 @@ order: 2
 source: [SRC-15#p17, SRC-15#p22, SRC-15#p24, SRC-15#p28, SRC-15#p29, SRC-16#p17, SRC-18#p28, SRC-24#p18, SRC-27#p22]
 requires: [F-MOT-1, F-ASM-3]
 hash: fe6f17c72c24
+pins: [definition@0.12.1]
 ---
 
 G1: A member sees a mechanism run, and where it hits, before building it.

@@ -12,6 +12,7 @@ requires: [F-APP-1]
 design: none — a profile is a file with no screen of its own; members see its effect through F-TYPE-1 and F-TYPE-3
 hash: 9931308a6a89
 refs: [UC-1]
+pins: [definition@0.12.1]
 ---
 
 G1: A makerspace can fit the project types to its own shop without a programmer.

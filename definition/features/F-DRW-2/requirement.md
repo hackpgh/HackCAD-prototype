@@ -10,7 +10,7 @@ order: 2
 source: [SRC-15#p11, SRC-15#p18, SRC-15#p26, SRC-20#p16, SRC-20#p17, SRC-22#p19]
 requires: [F-DRW-1]
 hash: a407cc99e2d8
-pins: [definition@0.11.2]
+pins: [definition@0.12.1]
 ---
 
 G1: Outside views hide depths, and typing dimensions again that were already given while modelling wastes time and invites mistakes.

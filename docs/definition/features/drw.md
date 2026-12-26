@@ -1,6 +1,6 @@
 ---
 title: "Features: Drawings"
-def_version: 0.12.0
+def_version: 0.12.1
 status: draft
 updated: 2026-12-25
 page_id: FEAT.DRW
@@ -94,8 +94,10 @@ page_id: FEAT.DRW
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.1 | 2026-12-25 | AC5 and AC6 measurable from the built sheets (#354); AC4 from the built hole table: positions and lasting tags (#354) |
 | 0.12.0 | 2026-12-25 | views added later, notes and pictures of the sheets (#342, #343, #345, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.0 | 2026-12-25 | views added later, notes and pictures of the sheets (#342, #343, #345, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |

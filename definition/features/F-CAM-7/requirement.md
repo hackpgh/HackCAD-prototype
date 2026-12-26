@@ -11,6 +11,7 @@ source: [SRC-15#p9, SRC-15#p34, SRC-15#p43, SRC-15#p55, SRC-15#p56, SRC-15#p57, 
 requires: [F-CAM-4]
 hash: 789cc2a4f49c
 refs: [UC-1, UC-2]
+pins: [definition@0.12.1]
 ---
 
 G1: A member can carve a picture, or a sculpted model, as a relief.

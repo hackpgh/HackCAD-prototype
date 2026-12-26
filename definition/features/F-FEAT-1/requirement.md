@@ -11,7 +11,7 @@ source: [SRC-15#p8, SRC-15#p10, SRC-15#p16, SRC-15#p25, SRC-15#p40, SRC-16#p12, 
 requires: [F-SKT-1]
 hash: 74ee106a5e3b
 refs: [F-FEAT-2, F-SKT-1, F-SKT-2, UC-1, UC-2]
-pins: [definition@0.11.1]
+pins: [definition@0.12.1]
 ---
 
 G1: A member turns a flat shape into a solid, or pushes a face of a solid, in one direct action that stays editable.

@@ -1,8 +1,8 @@
 ---
 title: "Features: Import and export"
-def_version: 0.11.2
+def_version: 0.12.1
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 page_id: FEAT.XCH
 ---
 
@@ -36,11 +36,11 @@ page_id: FEAT.XCH
 
 ### F-XCH-2 — 3MF with colours and plates
 
-**Requires:** F-XCH-1
+**Requires:** F-XCH-1, F-PRT-2, F-PRT-3
 
 **Problem.** With an STL, colours and plate layouts have to be set again by hand in the slicer every time the part changes.
 
-**Change.** A 3MF file carries everything together: the bodies, the colour and filament slot of each body or face, and the position of each body on its plate. It works with PrusaSlicer and Bambu Studio, the slicers members already use. Exporting can open the file in the chosen slicer straight away. If that slicer is not found, the file is still saved and the member is told where.
+**Change.** A 3MF file carries everything together: the bodies, the colour and filament slot of each body or face, and the position of each body on its plate. Bambu Studio gets one file with every plate, PrusaSlicer one file for each plate. It works with PrusaSlicer and Bambu Studio, the slicers members already use. Exporting can open the file in the chosen slicer straight away. If that slicer is not found, the file is still saved and the member is told where.
 
 **Done when.** The flying toaster opens in Bambu Studio with two plates and four slots assigned; the handheld opens in either slicer with bodies, layout and colours in place; and an embossed word keeps its own colour without being a separate part.
 
@@ -108,8 +108,10 @@ page_id: FEAT.XCH
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.1 | 2026-12-25 | AC8 from the built PDF export of drawing sheets (#354); C1, AC2, AC5 as built: one file for Bambu Studio, one per plate for PrusaSlicer, face colours in slots 1 to 16; requires the slots and the plates (#354) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.11.1 | 2026-12-21 | as built: printer profiles and bed check (#48), STL export sheet (#51), STEP exchange, mesh references and damaged stored shapes (#53, #306); criteria made measurable (#307) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.11.1 | 2026-12-21 | as built: printer profiles and bed check (#48), STL export sheet (#51), STEP exchange, mesh references and damaged stored shapes (#53, #306); criteria made measurable (#307) |
 | 0.2.0 | 2026-12-14 | Page created |

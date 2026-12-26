@@ -2,14 +2,14 @@
 id: F-XCH-4
 title: DXF, SVG and PDF export
 status: active
-version: 0.11.2
-rev: 1
+version: 0.12.1
+rev: 2
 page: FEAT.XCH
 slot: features
 order: 4
 source: [SRC-15#p9, SRC-15#p18, SRC-15#p23, SRC-15#p52, SRC-15#p59, SRC-16#p18, SRC-16#p19, SRC-20#p17, SRC-23#p17]
 requires: [F-FEAT-1, F-SKT-2, F-DRW-1]
-hash: 6b95b03edfb6
+hash: 08b4eb38e043
 pins: [definition@0.10.1]
 refs: [UC-1, UC-2]
 ---
@@ -28,3 +28,4 @@ AC4: The mill stand's acrylic panel exports as one DXF with cuts and engraving o
 AC5: Exported dimensions always use the plain drafting style, whatever the member sees on screen (UC-2).
 AC6: Each contour is proposed as Cut, Engrave or Leave out, and the choices are remembered for the project (UC-1).
 AC7: A DXF can be written as R2000 or R12, with Polylines instead of splines for programs that need them, and an SVG is in mm with one group per operation (UC-1).
+AC8: A PDF holds this sheet or all sheets, one page each and as large as the paper, with text that can be searched; a dimension that lost its edge is left out, and the member is told how many were (UC-2).
