@@ -308,12 +308,10 @@ std::variant<std::string, Refusal> template_of(const core::Model &model, const P
 }
 
 std::variant<Published, Refusal> publish(const Target &target, const std::string &text) {
-    auto read = read_part(text, Origin::space);
-    if (const auto *refusal = std::get_if<Refusal>(&read))
-        return Refusal{"The file is not a library part: " + refusal->reason};
+    auto read = space_files::sendable_part(text, Origin::space);
+    if (auto *refusal = std::get_if<Refusal>(&read))
+        return std::move(*refusal);
     const auto &part = std::get<Part>(read);
-    if (auto wrong = space_files::not_sendable(part))
-        return *wrong;
     if (trimmed(target.who).empty())
         return Refusal{"A published part names its owner: give your name in Settings first."};
     for (const auto &builtin : builtin_library().parts)
@@ -335,9 +333,9 @@ std::variant<Published, Refusal> publish(const Target &target, const std::string
             version = std::max(version, number_of(earlier));
     const auto next = std::to_string(version + 1);
     const auto out = stamped(text, next, target);
-    auto again = read_part(out, Origin::space);
-    if (const auto *refusal = std::get_if<Refusal>(&again))
-        return Refusal{"The file is not a library part: " + refusal->reason};
+    auto again = space_files::part_of_file(out, Origin::space);
+    if (auto *refusal = std::get_if<Refusal>(&again))
+        return std::move(*refusal);
     if (auto broken = fails_to_build(std::get<Part>(again)))
         return *broken;
     Published done{.version = next, .where = "mine"};

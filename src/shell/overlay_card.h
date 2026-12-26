@@ -40,8 +40,6 @@ public:
     const SeenFrom &seen() const { return *m_seen; }
     /** Hides it, and nothing else. */
     void close();
-    /** Does not lie over another child of the view, such as the cube and its buttons in the corner. */
-    void keepClearOf(QWidget &other);
     /** The button of a choice. */
     QAbstractButton *button(OverlayUse use) const;
 
@@ -80,7 +78,6 @@ private:
 
     QJsonArray m_added, m_shown; ///< What the pictures of the two choices show.
     QPoint m_at; ///< Where it was dropped, in the view.
-    QWidget *m_clearOf = nullptr;
     QLabel *m_question;
     SeenFrom *m_seen;
     bool m_isPart = false; ///< The question is about a library part.

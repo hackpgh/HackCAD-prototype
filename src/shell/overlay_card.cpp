@@ -18,7 +18,6 @@
 #include <QLabel>
 #include <QList>
 #include <QPixmap>
-#include <QRect>
 #include <QSize>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -174,11 +173,6 @@ void OverlayCard::close() {
     m_seen->forget();
 }
 
-void OverlayCard::keepClearOf(QWidget &other) {
-    m_clearOf = &other;
-    other.installEventFilter(this); // the corner grows with the scale, a moment after the card
-}
-
 void OverlayCard::fit() {
     const auto *view = parentWidget();
     const int edge = scaled(8);
@@ -192,19 +186,10 @@ void OverlayCard::fit() {
         if (height() <= view->height() - 2 * edge)
             break;
     }
-    const int right = std::max(edge, view->width() - width() - edge), bottom = std::max(edge, view->height() - height() - edge);
+    const QPoint farthest = farthestPlace(edge);
     const int top = std::clamp(view->height() - height(), 0, edge); // closer to the edge of the view where it hardly fits
-    QPoint place(std::clamp(m_at.x(), edge, right), bottom > edge ? std::clamp(m_at.y(), edge, bottom) : top);
-    if (m_clearOf && m_clearOf->isVisible()) {
-        const auto busy = m_clearOf->geometry().adjusted(-edge, -edge, edge, edge);
-        if (QRect(place, size()).intersects(busy)) {
-            if (busy.bottom() + 1 <= bottom)
-                place.setY(busy.bottom() + 1);
-            else if (busy.left() - width() >= edge)
-                place.setX(busy.left() - width());
-        }
-    }
-    move(place);
+    const QPoint place(std::clamp(m_at.x(), edge, farthest.x()), farthest.y() > edge ? std::clamp(m_at.y(), edge, farthest.y()) : top);
+    moveClearOfCorner(place, edge);
 }
 
 QList<QAbstractButton *> OverlayCard::buttons() const {
@@ -233,7 +218,7 @@ QColor OverlayCard::lineColour() const { return viewColours(palette()).accent; }
 
 bool OverlayCard::eventFilter(QObject *watched, QEvent *event) {
     const auto type = event->type();
-    if (watched == parentWidget() || watched == m_clearOf) { // only watched; its keys are its own
+    if (isAroundIt(watched)) { // only watched; its keys are its own
         if ((type == QEvent::Resize || type == QEvent::Move) && isVisible())
             fit();
         return false;

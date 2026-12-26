@@ -9,6 +9,7 @@
 #include <QList>
 #include <QMouseEvent>
 #include <QPalette>
+#include <QPoint>
 #include <QWidget>
 
 class QAbstractButton;
@@ -34,7 +35,19 @@ public:
     /** Whether the focus is in it, or comes back here when the window is active again. */
     virtual bool isEntered() const;
 
+    /**
+     * Does not lie over another child of the view, such as the cube and its buttons in the corner. For a card that places itself with
+     * moveClearOfCorner() and, in its event filter, fits itself again when what isAroundIt() names is resized or moved.
+     */
+    void keepClearOf(QWidget &other);
+
 protected:
+    /** Whether it is the view or what the card keeps clear of: watched for their place and size alone, their keys are their own. */
+    bool isAroundIt(const QObject *watched) const;
+    /** The right-most and lowest place in the view that leaves `edge` to its sides; `edge` itself where the view is too small. */
+    QPoint farthestPlace(int edge) const;
+    /** Moves the card to `place`, or where it would lie over what it keeps clear of, below that, or else to the left of it. */
+    void moveClearOfCorner(QPoint place, int edge);
     /** Those buttons that can be used now, in the order in which they are read; none for a card of fields. */
     virtual QList<QAbstractButton *> buttons() const { return {}; }
     /** The colour of the line of Edge::Line, read whenever the card is drawn. */
@@ -55,4 +68,5 @@ protected:
 
 private:
     Edge m_edge;
+    QWidget *m_clearOf = nullptr;
 };

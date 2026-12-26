@@ -16,7 +16,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QRect>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalBlocker>
@@ -169,24 +168,10 @@ void NamedFeaturesCard::fit() {
         adjustSize();
     }
     // beside the point it was opened at, inside the view, and below or left of the view's own buttons
-    const int right = std::max(edge, view->width() - width() - edge), bottom = std::max(edge, view->height() - height() - edge);
+    const QPoint farthest = farthestPlace(edge);
     const QPoint beside = m_at + QPoint(scaled(GAP), scaled(GAP));
-    QPoint place(std::clamp(beside.x(), edge, right), std::clamp(beside.y(), edge, bottom));
-    if (m_clearOf && m_clearOf->isVisible()) {
-        const auto busy = m_clearOf->geometry().adjusted(-edge, -edge, edge, edge);
-        if (QRect(place, size()).intersects(busy)) {
-            if (busy.bottom() + 1 <= bottom)
-                place.setY(busy.bottom() + 1);
-            else if (busy.left() - width() >= edge)
-                place.setX(busy.left() - width());
-        }
-    }
-    move(place);
-}
-
-void NamedFeaturesCard::keepClearOf(QWidget &other) {
-    m_clearOf = &other;
-    other.installEventFilter(this); // the corner grows with the scale, a moment after the card
+    const QPoint place(std::clamp(beside.x(), edge, farthest.x()), std::clamp(beside.y(), edge, farthest.y()));
+    moveClearOfCorner(place, edge);
 }
 
 void NamedFeaturesCard::moveTo(const QPoint &at) {
@@ -222,7 +207,7 @@ QColor NamedFeaturesCard::lineColour() const { return viewColours(palette()).acc
 
 /** I2: the row under the pointer, or else the one with the focus, lights its feature up. */
 bool NamedFeaturesCard::eventFilter(QObject *watched, QEvent *event) {
-    if (watched == parentWidget() || watched == m_clearOf) { // only watched; its keys are its own
+    if (isAroundIt(watched)) { // only watched; its keys are its own
         if ((event->type() == QEvent::Resize || event->type() == QEvent::Move) && isVisible())
             fit();
         return false;

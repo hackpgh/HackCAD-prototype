@@ -7,7 +7,10 @@
 #include <QKeyEvent>
 #include <QPainter>
 #include <QPen>
+#include <QRect>
 #include <QRectF>
+
+#include <algorithm>
 
 FloatingCard::FloatingCard(QWidget &view, bool needsWindow, Edge edge) : QFrame(&view), m_edge(edge) {
     if (needsWindow) { // over a picture that the graphics card draws into the view's own window
@@ -24,6 +27,31 @@ FloatingCard::FloatingCard(QWidget &view, bool needsWindow, Edge edge) : QFrame(
 bool FloatingCard::isEntered() const {
     const auto *focus = window()->focusWidget();
     return focus && isAncestorOf(focus);
+}
+
+void FloatingCard::keepClearOf(QWidget &other) {
+    m_clearOf = &other;
+    other.installEventFilter(this); // the corner grows with the scale, a moment after the card
+}
+
+bool FloatingCard::isAroundIt(const QObject *watched) const { return watched == parentWidget() || watched == m_clearOf; }
+
+QPoint FloatingCard::farthestPlace(int edge) const {
+    const auto *view = parentWidget();
+    return {std::max(edge, view->width() - width() - edge), std::max(edge, view->height() - height() - edge)};
+}
+
+void FloatingCard::moveClearOfCorner(QPoint place, int edge) {
+    if (m_clearOf && m_clearOf->isVisible()) {
+        const auto busy = m_clearOf->geometry().adjusted(-edge, -edge, edge, edge);
+        if (QRect(place, size()).intersects(busy)) {
+            if (busy.bottom() + 1 <= farthestPlace(edge).y())
+                place.setY(busy.bottom() + 1);
+            else if (busy.left() - width() >= edge)
+                place.setX(busy.left() - width());
+        }
+    }
+    move(place);
 }
 
 /** A Mac leaves buttons out when Tab and the arrow keys look for the next control. */

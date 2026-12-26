@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <variant>
 
 namespace library::space_files {
 
@@ -31,6 +32,12 @@ bool asks_for_approval(const std::string &space_folder);
 
 /** Why a part may not be put in a library: a built-in ID, or one that makes no safe file name (R-LIB-007 C2). */
 std::optional<core::Refusal> not_sendable(const Part &part);
+
+/** A text read as a part for a library; the reason, "The file is not a library part: ...", when it is none. */
+std::variant<Part, core::Refusal> part_of_file(std::string_view text, Origin origin);
+
+/** A text about to be saved, sent or published, read as part_of_file() does and refused as not_sendable() says, in that order. */
+std::variant<Part, core::Refusal> sendable_part(std::string_view text, Origin origin);
 
 /**
  * Writes a part into `library` of a folder, over the file that holds it already or as `<id>.json`, in one step (R-LIB-007 C3).

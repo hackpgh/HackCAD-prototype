@@ -163,6 +163,21 @@ std::optional<Refusal> not_sendable(const Part &part) {
     return std::nullopt;
 }
 
+std::variant<Part, Refusal> part_of_file(std::string_view text, Origin origin) {
+    auto read = read_part(text, origin);
+    if (const auto *refusal = std::get_if<Refusal>(&read))
+        return Refusal{"The file is not a library part: " + refusal->reason};
+    return read;
+}
+
+std::variant<Part, Refusal> sendable_part(std::string_view text, Origin origin) {
+    auto read = part_of_file(text, origin);
+    if (const auto *part = std::get_if<Part>(&read))
+        if (auto wrong = not_sendable(*part))
+            return std::move(*wrong);
+    return read;
+}
+
 std::string file_safe(std::string_view text) {
     std::string name;
     for (const char c : text)
@@ -214,12 +229,10 @@ std::optional<Refusal> put_on_shelf(const std::string &folder, const Part &part,
 
 std::variant<std::string, Refusal> send_part(const std::string &space_folder, const std::string &who, const std::string &text,
                                              const std::string &date) {
-    auto read = read_part(text, Origin::space);
-    if (const auto *refusal = std::get_if<Refusal>(&read))
-        return Refusal{"The file is not a library part: " + refusal->reason};
+    auto read = space_files::sendable_part(text, Origin::space);
+    if (auto *refusal = std::get_if<Refusal>(&read))
+        return std::move(*refusal);
     const auto &part = std::get<Part>(read);
-    if (auto wrong = space_files::not_sendable(part))
-        return *wrong;
     if (!space_files::asks_for_approval(space_folder)) {
         if (auto refused = space_files::put_on_shelf(space_folder, part, text, true))
             return *refused;

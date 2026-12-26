@@ -41,8 +41,6 @@ public:
     void fill(const QJsonObject &list);
     /** Puts it beside another point of the view, as the part it was opened at is there now. */
     void moveTo(const QPoint &at);
-    /** Does not lie over another child of the view, such as the cube and its buttons in the corner. */
-    void keepClearOf(QWidget &other);
     /** Hides it, as Done does. */
     void close();
     /** The part that it lists; empty while it is hidden. */
@@ -72,7 +70,6 @@ private:
 
     QString m_part;
     QPoint m_at; ///< Where the card was opened, in the view.
-    QWidget *m_clearOf = nullptr;
     QComboBox *m_parts;
     QLineEdit *m_search;
     QScrollArea *m_scroll;

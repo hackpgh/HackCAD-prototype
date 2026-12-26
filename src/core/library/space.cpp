@@ -172,13 +172,10 @@ SpaceLibrary load_library(const Reading &reading, const ReadSpace &read) {
 std::optional<Refusal> save_part(Origin where, const std::string &folder, const std::string &text) {
     if (where == Origin::builtin || where == Origin::project)
         return Refusal{"The built-in library cannot be changed: save the part in your own library."};
-    auto read = read_part(text, where);
-    if (const auto *refusal = std::get_if<Refusal>(&read))
-        return Refusal{"The file is not a library part: " + refusal->reason};
-    const auto &part = std::get<Part>(read);
-    if (auto wrong = space_files::not_sendable(part))
-        return wrong;
-    return space_files::put_on_shelf(folder, part, text, where == Origin::space);
+    auto read = space_files::sendable_part(text, where);
+    if (auto *refusal = std::get_if<Refusal>(&read))
+        return std::move(*refusal);
+    return space_files::put_on_shelf(folder, std::get<Part>(read), text, where == Origin::space);
 }
 
 } // namespace library
