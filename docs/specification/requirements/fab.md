@@ -10,7 +10,7 @@ page_id: REQ.FAB
 
 ### R-FAB-001 — A process on every body
 
-**Requirement.** Every body is made in exactly one way: print, cut, laser, CNC, cast, bought or ref (reference only). New bodies start with the usual one for the project type: cut for woodworking, print for 3D print and electronics, CNC for machining. A library part is bought unless its entry says otherwise; a part inserted as a reference is ref. Pieces of a split body and copies in a pattern keep the process. The member clicks the chip beside a body to change it, for several bodies at once if they are selected, and can undo it in one step. The chip shows an icon and a word, and a colour: print blue, cut amber, laser red, CNC orange, cast slate, bought pink, ref grey.
+**Requirement.** Every body is made in exactly one way: print, cut, laser, CNC, cast, bought or ref (reference only). New bodies start with the usual one for the project type: cut for woodworking, print for 3D print and electronics, CNC for machining. A library part is bought unless its entry says otherwise; a part that members made themselves starts like any other body; a part inserted as a reference is ref, and one inserted as a footprint is bought, and both change only with Insert as. Pieces of a split body and copies in a pattern or a mirror start with the process of the body they came from. A change of the project type leaves every body as it was: the project then keeps the process of each body that would have changed, so a printed body keeps the Print tab open in a woodworking project too. The member clicks the chip beside a body to change it, for several bodies at once if they are selected, and can undo it in one step. The chip shows an icon and a word, and a colour: print blue, cut amber, laser red, CNC orange, cast slate, bought pink, ref grey. The list "Process" above the tree narrows it to the bodies made in one way.
 
 **Rationale.** One project mixes shops (SRC-15#p46), so the process belongs to the part and not to the project. Names and colours are from SRC-18#p29. The starting process for electronics projects is assumed, because their own bodies are mostly printed cases.
 
@@ -22,9 +22,9 @@ page_id: REQ.FAB
 
 **Requires:** R-FAB-001
 
-**Requirement.** A body marked ref is something to design around, such as the mill on its stand. It takes part in overlap checks and measurements, and in nothing else: not in files for the printer or the laser, not in the cut list, the order, the layout or the plans, and not in the bill of materials. Bought parts are not exported either, but they are in the bill of materials. Print plates take only print bodies, and cut lists only cut ones. If a member picks one body by hand and exports just that, they get it, whatever its process.
+**Requirement.** A body marked ref is something to design around, such as the mill on its stand. It takes part in overlap checks and measurements, and in nothing else: not in files for the printer or the laser, not in the cut list, the order, the layout or the plans, and not in the bill of materials. Bought parts are not exported either, but they are in the bill of materials. Print plates, the check against the printer's bed and the filament take only print bodies, and cut lists only cut ones. One rule in the core says which bodies count in which output (`core::print::counts`), and every output asks it, also those that are not built yet. If a member picks one body by hand and exports just that, they get it, whatever its process.
 
-**Rationale.** TU-2 (SRC-15#p21). Exporting a hand-picked body is assumed: a clear request should not be refused.
+**Rationale.** TU-2 (SRC-15#p21). Exporting a hand-picked body is assumed: a clear request should not be refused. It is offered only when that body alone is picked: among several, ref and bought ones are left out.
 
 **Verification.** GoogleTest on a project with one body of each process.
 
@@ -34,9 +34,9 @@ page_id: REQ.FAB
 
 **Requires:** R-FAB-002
 
-**Requirement.** Export by process shows one row per way of making things, with the number of parts and the files it will write. Export all then makes a folder with the project's name, and inside it one folder per process: the cut list (CSV) and the plans (PDF) for cut parts, one DXF per sheet material for the laser, one 3MF for the printer, the pattern's 3MF for castings, a STEP file per CNC part, and the wiring list for electronics. If one group cannot be written, it says why and the others are written. An existing folder is replaced only after asking, and files HackCAD did not make are left alone.
+**Requirement.** Export by process shows one row per way of making things, with the number of parts and the files it will write. Export all then makes a folder with the project's name, and inside it one folder per process: the cut list (CSV) and the plans (PDF) for cut parts, one DXF per sheet material for the laser (true size, without an allowance for the width of the cut), one 3MF for the printer, the pattern's 3MF for castings, a STEP file per CNC part, and the wiring list for electronics. If one group cannot be written, it says why and the others are written. An existing folder is replaced only after asking, and only files with the same names are replaced: notes, and files of an earlier export that are not made any more, stay.
 
-**Rationale.** The example is the mill stand (SRC-23#p17): Cut, Laser, Print and Electronics in a folder `mill-stand`. The files for cast and CNC groups are not in that example and are assumed; G-code comes from the CAM workspace. Each format is written by its own exporter, so a group is listed as "nothing to write yet" until its exporter exists.
+**Rationale.** The example is the mill stand (SRC-23#p17): Cut, Laser, Print and Electronics in a folder `mill-stand`. The files for cast and CNC groups are not in that example and are assumed; G-code comes from the CAM workspace. Each format is written by its own exporter, so a group is listed as "nothing to write yet" until its exporter exists: today laser, print and cnc are written; the cut list, the plans, the pattern for castings and the wiring list come with their own requirements. The gap of 5 mm and the name without a stock are assumed.
 
 **Verification.** GoogleTest on the folder; Qt Test on the list. Exporters that are not built yet (cut list, plans, wiring list) are replaced by stand-ins that write a marked file.
 

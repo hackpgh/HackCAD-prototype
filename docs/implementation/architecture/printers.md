@@ -117,3 +117,4 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 | 1 | 2026-12-20 | The page: printer profiles, clearances and the bed check (#48) |
 | 2 | 2026-12-23 | Orient works; only printed bodies are checked (#50) |
 | 3 | 2026-12-25 | The printer functions are declared in `hc_library.h` (#355) |
+| 4 | 2026-12-26 | Which bodies are checked comes from the rule in [How each body is made](processes.md) (#74) |

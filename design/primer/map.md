@@ -18,7 +18,7 @@ DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
 DLG-ELEC-06 | screens | active | 0.4.0 r1 | - | Mounting plate
 DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
-DLG-EXPORT-01 | screens | active | 0.17.0 r8 | - | Export sheet
+DLG-EXPORT-01 | screens | active | pending r9 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.16.12 r2 | - | Cutting file options
 DLG-EXPORT-03 | screens | active | 0.17.1 r3 | - | PDF options
 DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
@@ -138,7 +138,7 @@ FL-WOOD-02 | flows | active | 0.16.7 r0 | - | Cabinet with drawers, and a wide t
 FL-WOOD-03 | flows | active | 0.16.7 r0 | - | Design a turned leg and print its template
 FL-WOOD-04 | flows | active | 0.16.7 r0 | - | Inlay a compass rose
 FL-WOOD-05 | flows | active | 0.16.7 r0 | - | Cut list, shopping and plans
-FL-WOOD-06 | flows | active | 0.16.7 r0 | - | One project, several shops
+FL-WOOD-06 | flows | active | pending r1 | - | One project, several shops
 SCR-ASM-01 | screens | active | 0.4.0 r1 | - | Assembly workspace
 SCR-ASM-02 | screens | active | 0.4.0 r1 | - | Explode and interference
 SCR-ASM-03 | screens | active | 0.4.0 r1 | - | Bill of materials
@@ -220,7 +220,7 @@ SCR-WOOD-05 | screens | active | 0.4.0 r1 | - | Panel from boards
 SCR-WOOD-06 | screens | active | 0.4.0 r1 | - | Turning profile
 SCR-WOOD-07 | screens | active | 0.4.0 r1 | - | Inlay
 SCR-WOOD-08 | screens | active | 0.4.0 r1 | - | Cut list, Lumber order and Sheet layout
-SCR-WOOD-09 | screens | active | 0.4.0 r1 | - | Process chips
+SCR-WOOD-09 | screens | active | pending r2 | - | Process chips
 UC-ASM-01 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
 UC-ASM-02 | usecases | active | 0.16.7 r1 | - | Build and check a large assembly
 UC-ASM-03 | usecases | active | 0.16.7 r1 | - | Position whole parts with constraints
@@ -313,7 +313,7 @@ UC-WOOD-02 | usecases | active | 0.16.7 r2 | - | Cabinet with drawers, and a wid
 UC-WOOD-03 | usecases | active | 0.16.7 r2 | - | Design a turned leg and print its template
 UC-WOOD-04 | usecases | active | 0.16.7 r2 | - | Inlay a compass rose
 UC-WOOD-05 | usecases | active | 0.16.7 r2 | - | Cut list, shopping and plans
-UC-WOOD-06 | usecases | active | 0.16.7 r2 | - | One project, several shops
+UC-WOOD-06 | usecases | active | pending r3 | - | One project, several shops
 UXR-ASM-001 | requirements | active | 0.1.0 r0 | - | Placed, partly placed and free look different without colour
 UXR-CAM-001 | requirements | active | 0.1.0 r0 | - | The safe choice is the default
 UXR-CAM-002 | requirements | active | 0.1.0 r0 | - | Shop words are explained where they are used

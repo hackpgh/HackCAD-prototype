@@ -122,7 +122,6 @@ deleted.
 - **Views, drawings, tolerances and the history** in a STEP file are not taken: it gives shapes, places, names and colours.
 - **A mesh stays a reference.** There is no way yet to make a solid of it.
 - **A reference is moved, not turned.**
-- **References in a parts list** and in 3MF files (R-XCH-008 C7) wait for those outputs.
 - **A library part inserted as a reference** waits for the library.
 - **The whole mesh is one face**: Measure gives its size and the distance of points, not the size of a flat part of it.
 
@@ -132,3 +131,4 @@ deleted.
 |---|---|---|
 | 1 | 2026-12-21 | The page: import of STEP, STL, OBJ and 3MF, and references (#53) |
 | 2 | 2026-12-21 | Kept geometry is read by a checked reader, not trusted because of its hash (#306) |
+| 3 | 2026-12-26 | References are left out of 3MF files and the parts list by the rule for the process of a body (#74) |

@@ -206,12 +206,12 @@
 
 1. On SCR-WOOD-09 the member chooses laser for the acrylic face.
 2. The member filters the tree by print to check nothing is missing.
-3. The member clicks Export ▸ By process and reads the groups.
+3. The member clicks File ▸ Export by process and reads the groups.
 4. The member clicks Export all.
 
 **Alternatives and exceptions.**
 
-- **3a** a body is in the wrong group → clicking it selects it, and its chip can be changed there
+- **3a** a body is in the wrong group → clicking its row selects it, and its chip can be changed there
 - **4a** a group cannot be written → the others are, and the message names the group and the reason
 
 **Postconditions and record.** A folder with one folder per process.
@@ -416,12 +416,12 @@ flowchart TD
   N1(["The member clicks the chip of a body"])
   N2["On SCR-WOOD-09 the member chooses laser for the acrylic face"]
   N3["The member filters the tree by print to check nothing is missing"]
-  N4["The member clicks Export ▸ By process and reads the groups"]
+  N4["The member clicks File ▸ Export by process and reads the groups"]
   N5{"a body is in the wrong group?"}
   N6["The member clicks Export all"]
   N7{"a group cannot be written?"}
   N8(["A folder with one folder per process"]):::done
-  N9(["clicking it selects it, and its chip can be changed there"]):::done
+  N9(["clicking its row selects it, and its chip can be changed there"]):::done
   N10(["the others are, and the message names the group and the reason"]):::done
   N1 --> N2
   N2 --> N3
@@ -1528,7 +1528,11 @@ VStack(alignment: .leading, spacing: 0) {
 
 **Kind:** — · **Use cases:** [UC-WOOD-06](#uc-wood-06) · **Status:** draft
 
-**Purpose.** Chips live in the model tree of every project type. They are designed here because the woodworking stage is where they first matter.
+**Purpose.**
+
+Chips live in the model tree of every project type. They are designed here because the woodworking stage is where they first matter.
+
+The menu is a normal menu of the system, not a card in the view, so that it can be used with the arrow keys and closes with Esc. The export has a window of its own, reached from the File menu like Batch export, because it takes no selection and no format. A row stays grey until HackCAD can make its files: the cut list, the plans, the wiring list and the pattern of a casting come with their own tools.
 
 **Mockup.**
 
@@ -1544,7 +1548,8 @@ struct ProcessLine: View {
   var line: String
   var now: Bool = false
   var body: some View {
-    HStack(spacing: 8) { Text(now ? "✓" : "").frame(width: 12); WoodChip(process: process); Text(line); Spacer() }
+    let look = process == "print" ? ("cube", "#3578d8") : process == "cut" ? ("hammer", "#b47a00") : process == "laser" ? ("bolt", "#e0444a") : process == "CNC" ? ("gear", "#e0590c") : process == "cast" ? ("square.stack", "#6f839c") : process == "bought" ? ("cart", "#d0479a") : ("lock", "#868e96")
+    HStack(spacing: 8) { Image(systemName: look.0).foregroundStyle(look.1).frame(width: 20).background(now ? .separator : .surface); Text(line); Spacer(); Text(process).frame(width: 50, alignment: .leading) }.frame(maxWidth: .infinity)
       .padding(4)
   }
 }
@@ -1554,10 +1559,15 @@ struct ExportRow: View {
   var process: String
   var title: String
   var bodies: String
+  var reason: String = ""
   var body: some View {
     HStack(spacing: 10) {
       if process == "" { Spacer().frame(width: 74) } else { WoodChip(process: process) }
-      VStack(alignment: .leading, spacing: 1) { Text(title).bold(); Text(bodies).font(.caption).foregroundStyle(.secondary) }
+      VStack(alignment: .leading, spacing: 1) {
+        if reason == "" { Text(title).bold() } else { Text(title).foregroundStyle(.secondary) }
+        Text(bodies).font(.caption).foregroundStyle(.secondary)
+        if reason != "" { Text(reason).font(.caption).foregroundStyle(.secondary) }
+      }
       Spacer()
     }
     .padding(8).frame(maxWidth: .infinity)
@@ -1593,7 +1603,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
   ZStack(alignment: .topLeading) {
     Viewport(picture: "SCR-WOOD-09/viewport.svg", cube: "shared/cube-iso.svg")
     VStack { Floating(width: 400) {
-      HStack(spacing: 8) { Text("Process").bold(); Callout(2) }
+      HStack { Spacer(); Callout(2) }
       VStack(alignment: .leading, spacing: 0) {
         ProcessLine(process: "print", line: "3D printed")
         ProcessLine(process: "cut", line: "Cut from stock in the wood shop")
@@ -1607,15 +1617,15 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
     } }
     .padding(.leading, 8).padding(.top, 84)
     VStack { Floating(width: 470) {
-      HStack(spacing: 8) { Text("Export").font(.headline); Spacer(); Text("✕") }
-      HStack(spacing: 8) { Text("By process").bold(); Callout(4) }
+      HStack(spacing: 8) { Text("By process").font(.headline); Callout(4); Spacer(); Text("✕") }
       VStack(spacing: 0) {
-        ExportRow(process: "cut", title: "Cut · 12 parts · cut list, plans", bodies: "Cabinet × 5, Drawers × 3, Pod × 4")
-        ExportRow(process: "laser", title: "Laser · 1 part · DXF", bodies: "Pod face")
-        ExportRow(process: "print", title: "Print · 3 parts · 3MF", bodies: "Enclosure, Enclosure lid, Collet rack")
-        ExportRow(process: "", title: "Electronics · wiring list", bodies: "Wires of the pod and the enclosure")
+        ExportRow(process: "cut", title: "Cut · 12 parts · cut-list.csv, plans.pdf", bodies: "Cabinet × 5, Drawers × 3, Pod × 4", reason: "Nothing to write yet: HackCAD cannot make these 2 files yet.")
+        ExportRow(process: "laser", title: "Laser · 1 part · Acrylic, 1-8 in.dxf", bodies: "Pod face")
+        ExportRow(process: "print", title: "3D print · 3 parts · mill-stand.3mf", bodies: "Enclosure, Enclosure lid, Collet rack")
+        ExportRow(process: "", title: "Electronics · 1 list · wiring-list.csv", bodies: "The wires of the circuit", reason: "Nothing to write yet: HackCAD cannot make this file yet.")
       }
       .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E4")
+      HStack(spacing: 8) { Text("Save to"); LineEdit("Documents/HackCAD/exports"); PushButton("Browse…"); Callout(5) }.id("E5")
       HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Export all", default: true) }
     } }
     .padding(.leading, 416).padding(.top, 362)
@@ -1638,9 +1648,14 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 
 **States.**
 
-- state ref: → the body is drawn grey and see-through with a lock icon
-- state filtered: → the tree shows a line "Showing print only · Show all"
-- state nothing to write: a group has no file format yet or no parts ready → its row is grey with the reason
+- state ref: → the body is drawn grey and see-through, and its chip has a lock icon; a reference from the library or a file has the lock before its name too
+- state filtered: → the tree shows a line "Showing print only · Show all", the bodies of that process and their parts, without sketches and steps; a filter whose last body goes returns to "All"
+- state nothing to write: a group has no file format yet or no parts ready → its row is grey with the reason below it: "Nothing to write yet: HackCAD cannot make these 2 files yet."; the other rows can be exported
+- state fixed: the body is a reference or a footprint from the library or a file → the menu opens with every process greyed and a line at the top, "This is a reference: it is looked at, not made" or "This is a footprint: only its cuts are made"; Insert as changes it
+- state folder is there: → "There is a folder ‹name› already. Replace the files in it that have the same names? Its other files stay." with "Keep" and "Replace"; nothing is written before the answer
+- state working: → "Writing the files…"; "Cancel" stops it until the first file is written, then "Stopped; no file was written"
+- state done: → "‹n› files written into ‹folder›" with "Show in folder", and "Left out: ‹groups›" when some were; "Cancel" becomes "Close"
+- state nothing made: every body is ref or bought → "Nothing here is made: every body is a reference or is bought. Click the chip of a body in the model tree to change that."; "Export all" is disabled
 
 **Elements.**
 
@@ -1648,18 +1663,20 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Chip | every body in the model tree | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey |
-| Chip menu | — | the seven processes, each with one line: "Reference only: checked, never made" |
-| Process filter | top of the model tree | "All" and the processes in use |
-| By process | export window | one row per process with its bodies and its files: "Cut · 12 parts · cut list, plans", "Laser · 1 part · DXF"; a project with a wiring list or a board also has "Electronics · wiring list" |
+| Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey |
+| Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: "Reference only: checked, never made"; the one that the body has is marked; "Process" in the context menu of a body opens the same menu |
+| Process filter | top of the model tree | "All" and the processes in use; it is there once the project has a body |
+| By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv, plans.pdf", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title |
+| Folder | — | "Save to" with the folder the member exported to last, else the folder of the project, and "Browse…" |
 
 </div>
 
 **Entry and exit.**
 
 - click a chip → the menu; choosing a process is one undoable step
-- several bodies selected → the change applies to all of them
-- Export ▸ "By process" ▸ "Export all" → writes a folder per process
+- several bodies selected → the change applies to all of them, but for references and footprints among them, which keep theirs; the chip of a body that is not selected changes that body alone
+- File ▸ "Export by process…" ▸ "Export all" → writes a folder per process; the command search finds it too
+- click a row of the export window → its bodies are selected, so that the view and the tree show them
 
 ## UX requirements
 

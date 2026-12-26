@@ -3,13 +3,13 @@ id: A-API-1
 title: C interface
 status: active
 version: pending
-rev: 21
+rev: 22
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: 75e96aef0d36
+hash: af86dd055360
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -61,6 +61,7 @@ P25: provides: `hc_load_cut_profiles`, `hc_cut_profiles_text` and `hc_free_cut_p
 P26: provides: `hc_take_cutting`, `hc_check_cutting`, `hc_close_cutting_gaps`, `hc_write_cutting` and `hc_free_cutting` — take the contours of a flat face or a sketch, check them with the operations and the kerf, close gaps with straight lines, write the DXF or SVG file, and free the contours; the model is not changed
 P27: provides: `hc_export_circuit` — write the project's circuit as a JSON file, all or none, `HC_NOTHING_TO_DO` when it has no parts
 P28: provides: `hc_load_stock`, `hc_stock_text`, `hc_free_stock` and `hc_change_stock_library` — read the lumber and sheet goods of the app, the space and the member as JSON and free them, and keep other sizes or a new stock in the library of the member or the space; they belong to no context
+P29: provides: `hc_take_process_export`, `hc_plan_process_export`, `hc_write_process_export` and `hc_free_process_export` — take the bodies that are made, grouped by process, and then on any thread without the context tell the groups with their files and what cannot be written, and write them into a folder per process, with a way to stop
 K1: Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface
 K2: A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message
 K3: The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON

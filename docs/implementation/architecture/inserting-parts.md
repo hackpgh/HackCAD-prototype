@@ -93,7 +93,7 @@ a footprint, the plan adds a step `footprint_copies` to the bodies of the same p
 ### How a part is made (R-LIB-014 C4)
 
 An inserted part starts with the process of its file (`cut` or bought) rather than the project's; `set_process` changes it for a body
-([Preparing a print](print-preparation.md)), and the parts list follows.
+([How each body is made](processes.md)), and the parts list follows.
 
 ## Dragging a part into the view (R-LIB-013)
 

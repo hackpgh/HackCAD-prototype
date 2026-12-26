@@ -2,14 +2,14 @@
 id: A-XCH-1
 title: Importers and exporters
 status: active
-version: 0.21.0
-rev: 3
+version: pending
+rev: 4
 page: ARCH.1
 slot: elements
 order: 11
 level: component
 realizes: [F-XCH-1, F-XCH-2, F-XCH-3, F-XCH-4, F-FEAT-11]
-hash: 4aa4a257dbc7
+hash: 2cd63bc733ab
 refs: [A-DRW-1, A-KERN-1, A-PRT-1]
 ---
 
@@ -19,6 +19,7 @@ P3: provides: flat export — DXF, SVG and PDF from faces, sketches, sheets and 
 P4: provides: table export — CSV from named columns and rows
 P5: provides: import — STEP as parts or references, and STL, OBJ and 3MF meshes as reference bodies, as the arguments of one command with the geometry in it; SVG and DXF as curves with their layers
 P6: provides: pre-export check — open loops, unit and size problems
+P7: provides: export by process — the bodies that are made, grouped by how they are made; each group has a maker for its files, and one without a maker is listed and not written
 U1: uses A-KERN-1 — tessellation, STEP and face outlines
 U2: uses A-DRW-1 — sheets as flat graphics
 U3: uses A-PRT-1 — plates, placement and filament slots for 3MF

@@ -511,8 +511,8 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Start screen:** the tutorial is shown but cannot be used; for the recent list, templates and samples see [their limits](start-screen.md#known-limits).
   "Open last autosave" is not offered for a damaged file.
 - **Regions with little in them:** the command search has no help topics and no library items, the [library](library.md) shows and finds parts but cannot place them yet,
-  the properties name only what is selected and what a sketch lies on, with a Name field for one part, sketch or step, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
-  and no dragging. The timeline has no step pictures and no tool icons ([The history of a part](history.md#known-limits)).
+  the properties name only what is selected and what a sketch lies on, with a Name field for one part, sketch or step, and the hint bar has a few fixed sentences. The tree has no
+  dragging. The timeline has no step pictures and no tool icons ([The history of a part](history.md#known-limits)).
 - **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.
 - **Letters twice as wide:** the sketch's hint bar (SCR-SKETCH-01) loses words, and at 175 % the label of the left side of the split panel (SCR-MODEL-03).
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units

@@ -108,7 +108,7 @@ disabled with the reason in its tip, because the slicer decides that.
 that were replaced come back. After an error, a cancel or a full disk the folder is as it was. The bytes of a file are made when it is
 its turn, so only one is in memory.
 
-`file_names()` gives `‹project›-‹body›.stl`, or `.step`; 3MF files are `‹project›.3mf`, or `‹project›-plate-‹n›.3mf` for PrusaSlicer. References are not offered and never written ([Import and references](import.md#references)). Characters that Windows, macOS or Linux do not allow become `-`, and equal names, also those
+`file_names()` gives `‹project›-‹body›.stl`, or `.step`; 3MF files are `‹project›.3mf`, or `‹project›-plate-‹n›.3mf` for PrusaSlicer. References and bought parts are left out, unless one alone is picked by hand ([How each body is made](processes.md#which-bodies-count)). Characters that Windows, macOS or Linux do not allow become `-`, and equal names, also those
 that differ only in capital letters, get `-2`, `-3`.
 
 ## The dialog
@@ -184,7 +184,7 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 - **Slots over 16** are not painted; the slicers have no code for them.
 - **On Linux** an AppImage that is not on the `PATH` is not found: choose it once with **Choose the program…**.
 - **ASCII STL** is an option of the core without a control in the dialog.
-- **The arrow beside Export** (batch, by process, bill of materials) comes with the first of those outputs.
+- **Export by process** is an entry of its own in the File menu ([How each body is made](processes.md#export-by-process)); the arrow beside Export is not built.
 
 ## Revision history
 
@@ -195,3 +195,4 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 | 3 | 2026-12-22 | DXF and SVG lead to the cutting dialog when a flat face is selected (#71) |
 | 4 | 2026-12-23 | 3MF with plates and colours for Bambu Studio and PrusaSlicer, and Save and open (#52) |
 | 5 | 2026-12-25 | PDF leads to the options for drawing sheets (#70) |
+| 6 | 2026-12-26 | Bought parts are left out like references, and one picked by hand is written (#74) |

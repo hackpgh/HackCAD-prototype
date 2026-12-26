@@ -114,7 +114,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `variant_shapes` | optional `variants` | Each variant built with its values, or the first reason it cannot be; read apart |
 | `batch_files` | `pattern`; optional `include` | The names of the files of a batch export, or the problem ([Variants and batch export](variants.md)) |
 | `slot_map` | `{}` | The slots of the printer, and which slot each body and face uses ([Colours and filaments](print-colours.md)) |
-| `print_processes` | `{}` | Each body with its process, and whether the Print tab is shown ([Orient, supports and packing](print-preparation.md)) |
+| `print_processes` | `{}` | Each body with its process, and whether the Print tab is shown ([How each body is made](processes.md)) |
 | `print_orient` | `body`; optional `face` | Up to six ways a body can lie, the recommended one first, with the reason |
 | `print_supports` | optional `bodies` | The overhang areas of each printed body as it lies |
 | `print_pack` | `{}` | The plates that packing would make, for `set_plates` |

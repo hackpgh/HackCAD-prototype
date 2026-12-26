@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | pending r21 | ARCH.1 | C interface
+A-API-1 | architecture | active | pending r22 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -28,7 +28,7 @@ A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | pending r13 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
-A-XCH-1 | architecture | active | 0.21.0 r3 | ARCH.1 | Importers and exporters
+A-XCH-1 | architecture | active | pending r4 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
 ADR-2 | decisions | active | 0.2.0 r0 | ARCH.3 | A C++20 core behind a C interface
 ADR-3 | decisions | active | 0.2.0 r0 | ARCH.3 | Open CASCADE behind a kernel adapter
@@ -38,7 +38,7 @@ ADR-6 | decisions | active | 0.2.0 r0 | ARCH.3 | Stateless evaluation with a com
 ADR-7 | decisions | active | 0.2.0 r0 | ARCH.3 | App-to-app screenshot baselines
 M-ASM-1 | model | active | 0.2.0 r0 | ARCH.2 | Component instance
 M-ASM-2 | model | active | 0.2.0 r0 | ARCH.2 | Joint
-M-BODY-1 | model | active | 0.21.1 r1 | ARCH.2 | Body
+M-BODY-1 | model | active | pending r2 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
@@ -214,9 +214,9 @@ R-ELEC-044 | requirements | active | 0.2.0 r0 | REQ.ELEC | Overlap marks and the
 R-ELEC-045 | requirements | active | 0.2.0 r0 | REQ.ELEC | Show as breadboard
 R-ELEC-046 | requirements | active | 0.2.0 r0 | REQ.ELEC | Schematic layout, tidying and symbol styles
 R-ELEC-047 | requirements | active | 0.2.0 r0 | REQ.ELEC | Printable build sheet
-R-FAB-001 | requirements | active | 0.2.0 r0 | REQ.FAB | A process on every body
-R-FAB-002 | requirements | active | 0.2.0 r0 | REQ.FAB | Reference bodies stay out of everything that is made
-R-FAB-003 | requirements | active | 0.2.0 r0 | REQ.FAB | Export by process
+R-FAB-001 | requirements | active | pending r1 | REQ.FAB | A process on every body
+R-FAB-002 | requirements | active | pending r1 | REQ.FAB | Reference bodies stay out of everything that is made
+R-FAB-003 | requirements | active | pending r1 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
 R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
 R-FEAT-002 | requirements | active | 0.19.8 r3 | REQ.FEAT | Extrude regions with direction, start, taper and operation
@@ -273,7 +273,7 @@ R-HIST-017 | requirements | active | 0.19.10 r1 | REQ.HIST | Rebuild on release 
 R-LIB-001 | requirements | active | 0.20.18 r2 | REQ.LIB | Store library parts as data only
 R-LIB-002 | requirements | active | 0.21.0 r3 | REQ.LIB | Find parts in the Library rail
 R-LIB-003 | requirements | active | 0.20.11 r1 | REQ.LIB | Ship a starter set for 3D printing
-R-LIB-004 | requirements | active | 0.2.0 r0 | REQ.LIB | Insert a part as Reference, Part or Footprint
+R-LIB-004 | requirements | active | pending r1 | REQ.LIB | Insert a part as Reference, Part or Footprint
 R-LIB-005 | requirements | active | 0.2.0 r0 | REQ.LIB | Snap a dragged part into place and propose how it joins
 R-LIB-006 | requirements | active | 0.21.1 r1 | REQ.LIB | Cut a part's footprint into its host
 R-LIB-007 | requirements | active | 0.21.0 r1 | REQ.LIB | Keep built-in, space and own libraries side by side
@@ -333,7 +333,7 @@ R-PRM-015 | requirements | active | 0.21.0 r1 | REQ.PRM | See a variant, or all 
 R-PRM-016 | requirements | active | 0.2.0 r0 | REQ.PRM | Export every variant with names built from its values
 R-PRT-001 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer profiles and the two that ship
 R-PRT-002 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer clearances by name
-R-PRT-003 | requirements | active | 0.20.1 r1 | REQ.PRT | Bed check
+R-PRT-003 | requirements | active | pending r2 | REQ.PRT | Bed check
 R-PRT-004 | requirements | active | 0.21.0 r1 | REQ.PRT | Filament slot per body and face
 R-PRT-005 | requirements | active | 0.2.0 r0 | REQ.PRT | Filament list with grams
 R-PRT-006 | requirements | active | 0.2.0 r0 | REQ.PRT | Orientation candidates side by side
@@ -404,7 +404,7 @@ R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on t
 R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions
 R-TYPE-005 | requirements | active | 0.2.0 r0 | REQ.TYPE | Workspace tabs keep everything
 R-TYPE-006 | requirements | active | 0.4.5 r1 | REQ.TYPE | Toolbar: tool sets and selection
-R-TYPE-007 | requirements | active | 0.2.0 r0 | REQ.TYPE | Change the type, add tool sets, show all tools
+R-TYPE-007 | requirements | active | pending r1 | REQ.TYPE | Change the type, add tool sets, show all tools
 R-TYPE-008 | requirements | active | 0.7.1 r1 | REQ.TYPE | Command search
 R-TYPE-009 | requirements | active | 0.2.0 r0 | REQ.TYPE | Guided mode belongs to the member
 R-TYPE-010 | requirements | active | 0.2.0 r0 | REQ.TYPE | When the Print tab appears
@@ -459,7 +459,7 @@ R-XCH-004 | requirements | active | 0.21.1 r2 | REQ.XCH | Write 3MF with colours
 R-XCH-005 | requirements | active | 0.21.0 r1 | REQ.XCH | 3MF plates and opening the slicer
 R-XCH-006 | requirements | active | 0.20.8 r2 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
-R-XCH-008 | requirements | active | 0.20.7 r1 | REQ.XCH | Meshes as references
+R-XCH-008 | requirements | active | pending r2 | REQ.XCH | Meshes as references
 R-XCH-009 | requirements | active | 0.21.1 r2 | REQ.XCH | Drawing sheets to PDF
 R-XCH-010 | requirements | active | 0.20.18 r2 | REQ.XCH | Write DXF files
 R-XCH-011 | requirements | active | 0.20.18 r2 | REQ.XCH | Write SVG files

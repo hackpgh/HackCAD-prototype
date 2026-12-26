@@ -89,7 +89,7 @@ The menu of the project type in the window and Project ▸ Tool sets do it, or t
 command, `set_type`, and nothing when there is no difference. The core changes `type`, `basedOn` and `toolSets` and reports them as settings, so the
 toolbar, the library and the tabs follow the event, and Undo is like any other.
 
-- Units, parts and features stay: a woodworking project that becomes a 3D print keeps its inches.
+- Units, parts and features stay: a woodworking project that becomes a 3D print keeps its inches, and every body the way it is [made](processes.md).
 - A set that the new type has by itself is left out of the project's own, and is not there again when the type changes back.
 - A project whose type is unknown here shows as the built-in one. Changing only its tool sets keeps its own type.
 

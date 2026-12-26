@@ -365,7 +365,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 **States.**
 
-- state nothing to export: no visible body that can be made → "There's nothing to export yet. Reference parts are left out", and "Export" is disabled; with every body unticked it reads "Choose at least one body"; when bodies are exported and references are among those chosen, a line still says "Reference parts are left out"
+- state nothing to export: no visible body that is made: a reference and a bought body are offered only when that one body alone was picked → "There's nothing to export yet. Reference parts are left out", and "Export" is disabled; with every body unticked it reads "Choose at least one body"; when bodies are exported and references are among those chosen, a line still says "Reference parts are left out"
 - state too large: a body exceeds the printer's bed → amber "Lid is 262 mm long; the Prusa MK4 bed is 250 mm" with "Split for printing", which closes the dialog and starts the Split tool on that body; at most four bodies are named, then "2 more are larger than the bed"
 - state not closed: a body's mesh is open → red "Front isn't a closed solid. It is left out" with "Show me"; that body is not exported, nor one whose step failed: "Front is left out: ‹reason›"
 - state working: → a progress bar per file with "Cancel", which stops the export and keeps the dialog open: "Cancelled. No file was written"
@@ -397,7 +397,7 @@ VStack(alignment: .leading, spacing: 14) {
 **Entry and exit.**
 
 - entry: Ctrl/Cmd+E, File ▸ Export (both open DLG-EXPORT-03 instead while Drawing is open), "Export" in command search, or "Export" on any toolbar as the toolbars that have it are built; "Export 3MF" on the Print tab opens it with 3MF and the bodies marked for printing
-- the arrow beside "Export" lists other outputs, such as "Batch…", "By process…" and "Bill of materials…"; each opens its own dialog; the arrow is left out until the first of them is built; Batch export is reached from the File menu, the search and the Variants tab instead
+- the arrow beside "Export" lists other outputs, such as "Batch…", "By process…" and "Bill of materials…"; each opens its own dialog; the arrow is left out until the first of them is built; Batch export is reached from the File menu, the search and the Variants tab instead, and the export by process (SCR-WOOD-09.E4) from the File menu and the search
 - the last format, quality and folder are remembered for the project on this computer; the folder only while it exists
 - "Show me" closes the sheet and frames the open edges in red with a warning triangle; they stay over everything, with a hint line, until Esc or a change of the bodies
 - "Save and open" starts the slicer with all the written files once every one is complete, and does not wait for it; the program is the one chosen under S6, else the one installed in the usual place of each system; on macOS an app is started through `open`, so that one that runs already takes the files

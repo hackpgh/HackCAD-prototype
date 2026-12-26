@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (80)
+## Partly implemented (81)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -24,6 +24,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #72 |
 | R-DRW-009 | Hole and thread callouts | 0.21.0 | 0.21.0 | 2026-12-25 | #72 |
+| R-FAB-002 | Reference bodies stay out of everything that is made | 0.2.0 | 0.2.0 | 2026-12-26 | #74 |
+| R-FAB-003 | Export by process | 0.2.0 | 0.2.0 | 2026-12-26 | #74 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -56,7 +58,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
-| R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
+| R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-26 | #73 |
 | R-PRT-005 | Filament list with grams | 0.2.0 | 0.2.0 | 2026-12-23 | #49 |
 | R-PRT-008 | Plate packing by quantity | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-PRT-009 | The Print tab | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
@@ -71,7 +73,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
 | R-SKT-037 | Pick a part's named features to project | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-SKT-038 | The Sketches panel lists every sketch | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
-| R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
+| R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-26 | #74 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-011 | Show or hide toolbar pictures | 0.12.0 | 0.12.0 | 2026-12-21 | #307 |
@@ -85,11 +87,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-XCH-004 | Write 3MF with colours and slots | 0.21.1 | 0.21.1 | 2026-12-25 | #52 |
 | R-XCH-005 | 3MF plates and opening the slicer | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
-| R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-21 | #53 |
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (171)
+## Not started (166)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -200,9 +201,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-045 | Show as breadboard | — | 0.2.0 |  |  |
 | R-ELEC-046 | Schematic layout, tidying and symbol styles | — | 0.2.0 |  |  |
 | R-ELEC-047 | Printable build sheet | — | 0.2.0 |  |  |
-| R-FAB-001 | A process on every body | — | 0.2.0 |  |  |
-| R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
-| R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
@@ -245,8 +243,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
-| R-WOOD-001 | Lumber and sheet stock with true sizes | — | 0.2.0 |  |  |
-| R-WOOD-002 | Use a stock in a project | — | 0.2.0 |  |  |
 | R-WOOD-003 | Cut a part from stock | — | 0.2.0 |  |  |
 | R-WOOD-004 | Grain direction and the space's saw | — | 0.2.0 |  |  |
 | R-WOOD-005 | Dado, rabbet and box joints | — | 0.2.0 |  |  |
@@ -265,7 +261,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 
-## Implemented (158)
+## Implemented (162)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -304,6 +300,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-008 | Hole table | 0.21.1 | 0.21.1 | 2026-12-25 | #72 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
+| R-FAB-001 | A process on every body | 0.2.0 | 0.2.0 | 2026-12-26 | #74 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
@@ -334,7 +331,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-001 | Store library parts as data only | 0.20.18 | 0.20.18 | 2026-12-22 | #55 |
 | R-LIB-002 | Find parts in the Library rail | 0.21.0 | 0.21.0 | 2026-12-25 | #55 |
 | R-LIB-003 | Ship a starter set for 3D printing | 0.20.11 | 0.20.11 | 2026-12-21 | #55 |
-| R-LIB-004 | Insert a part as Reference, Part or Footprint | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
+| R-LIB-004 | Insert a part as Reference, Part or Footprint | 0.2.0 | 0.2.0 | 2026-12-26 | #74 |
 | R-LIB-007 | Keep built-in, space and own libraries side by side | 0.21.0 | 0.21.0 | 2026-12-25 | #58 |
 | R-LIB-008 | Approve parts for the space library | 0.21.0 | 0.21.0 | 2026-12-25 | #341 |
 | R-LIB-009 | Publish a part with open and locked settings | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
@@ -355,7 +352,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-016 | Export every variant with names built from its values | 0.2.0 | 0.2.0 | 2026-12-23 | #54 |
 | R-PRT-001 | Printer profiles and the two that ship | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-002 | Printer clearances by name | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
-| R-PRT-003 | Bed check | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
+| R-PRT-003 | Bed check | 0.20.1 | 0.20.1 | 2026-12-26 | #74 |
 | R-PRT-004 | Filament slot per body and face | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
 | R-PRT-006 | Orientation candidates side by side | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-PRT-007 | Support check | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
@@ -419,11 +416,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-016 | A grid on the ground plane shows the size of things | 0.14.6 | 0.14.6 | 2026-12-18 | #242 |
 | R-VIEW-017 | Bring a chosen step into view | 0.19.0 | 0.19.0 | 2026-12-19 | #271 |
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | 0.19.0 | 0.19.0 | 2026-12-19 | #272 |
+| R-WOOD-001 | Lumber and sheet stock with true sizes | 0.2.0 | 0.2.0 | 2026-12-26 | #73 |
+| R-WOOD-002 | Use a stock in a project | 0.2.0 | 0.2.0 | 2026-12-26 | #73 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |
 | R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
 | R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |
+| R-XCH-008 | Meshes as references | 0.20.7 | 0.20.7 | 2026-12-26 | #74 |
 | R-XCH-009 | Drawing sheets to PDF | 0.21.1 | 0.21.1 | 2026-12-25 | #70 |
 | R-XCH-011 | Write SVG files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-012 | Check outlines and allow for the cut | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |

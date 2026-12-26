@@ -2,8 +2,8 @@
 id: UC-WOOD-06
 title: One project, several shops
 status: active
-version: 0.16.7
-rev: 2
+version: pending
+rev: 3
 maturity: draft
 area: WOOD
 persona: all
@@ -13,8 +13,8 @@ satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4]
 screens: [SCR-WOOD-09]
 flow: FL-WOOD-06
 source: [SRC-23#p9, SRC-23#p17]
-hash: b557a1de2bcf
-pins: [definition@0.11.1]
+hash: c38366fb3595
+pins: [definition@0.12.1]
 refs: [SCR-WOOD-09]
 ---
 
@@ -23,8 +23,8 @@ P1: The project has bodies made in different ways.
 T1: The member clicks the chip of a body.
 S1: On SCR-WOOD-09 the member chooses laser for the acrylic face.
 S2: The member filters the tree by print to check nothing is missing.
-S3: The member clicks Export ▸ By process and reads the groups.
+S3: The member clicks File ▸ Export by process and reads the groups.
 S4: The member clicks Export all.
-X1: S3 — a body is in the wrong group → clicking it selects it, and its chip can be changed there
+X1: S3 — a body is in the wrong group → clicking its row selects it, and its chip can be changed there
 X2: S4 — a group cannot be written → the others are, and the message names the group and the reason
 O1: A folder with one folder per process.

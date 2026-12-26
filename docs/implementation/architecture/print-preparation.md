@@ -34,11 +34,11 @@ cancels the older one and the window keeps moving; each search checks its `stop`
 ## The tab and the process (R-TYPE-010)
 
 `set_process {bodies, process}` gives bodies one of the processes of R-FAB-001 C1 (`print`, `cut`, `laser`, `cnc`, `cast`, `bought`,
-`ref`); the document keeps it only where it differs from the default: that of the library part it is (`cut` or `bought`, #66), else the project type's (`print` in a 3D print project). The view
+`ref`); where a body's process comes from is in [How each body is made](processes.md). The view
 `print_processes` lists the bodies with their process and says `printTab`: true in a 3D print project, or when a body is printed.
-The model tree's right-click menu has **Process** for a body. `WorkspaceSwitch` shows the Print tab by that rule; when the last
-printed body goes while Print is open, Model opens. The plates stay in the document and come back with the tab. This is the slice
-of R-FAB-001 that R-TYPE-010 needs; the process chip and the rest are #74.
+The chip of a body in the model tree changes it. `WorkspaceSwitch` shows the Print tab by that rule; when the last
+printed body goes while Print is open, Model opens. The plates stay in the document and come back with the tab. A change of the
+project type leaves every body its process, so the tab stays while a body is printed.
 
 ## Ways to lie (R-PRT-006)
 
@@ -142,7 +142,6 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 ## Known limits
 
 - **Pack variants** (R-PRT-008 C9) is grey: it comes with the variant table's quantities (#54).
-- **The process** is only what R-TYPE-010 needs: the menu in the model tree, no process chip (#74).
 - **Checked by printing:** nothing yet. The finish words, the 45° limit and the tree suggestion are worth a print at the space.
 - The cards show the body from the front only; a body lying on a long side may be hard to read.
 - Times were measured on a fast Mac only.
@@ -154,3 +153,4 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 | 1 | 2026-12-23 | The page: the Print tab by process, orient, supports, packing (#50) |
 | 2 | 2026-12-23 | Export 3MF opens the export dialog (#52) |
 | 3 | 2026-12-25 | The process of a library part comes from its file (#66) |
+| 4 | 2026-12-26 | The process has its own page, and stays when the project type changes (#74) |

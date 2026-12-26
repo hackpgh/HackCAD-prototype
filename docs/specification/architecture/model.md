@@ -377,7 +377,7 @@ One solid piece of a part. The document stores only what the user decided about 
 | F6 | appearance: string · optional — display material such as walnut, brushed aluminium or translucent white |
 | F7 | visible: bool — shown in the viewport |
 | F8 | quantity: int · optional — copies to print, 1 when absent |
-| F9 | process: string · optional — how the body is made, when the member chose it on the Print tab |
+| F9 | process: string · optional — how the body is made, when the member chose it at the chip of the body or a change of the project type kept it; absent when it is the one the body starts with (R-FAB-001) |
 | F10 | down: direction · optional — the side chosen to lie on the bed |
 | I1 | The shape of a body MUST NOT be stored in document.json |
 | I2 | A filament slot MUST be between 1 and the number of slots of the chosen printer, or be reported |

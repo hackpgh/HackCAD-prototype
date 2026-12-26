@@ -199,6 +199,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P26 | provides: `hc_take_cutting`, `hc_check_cutting`, `hc_close_cutting_gaps`, `hc_write_cutting` and `hc_free_cutting` — take the contours of a flat face or a sketch, check them with the operations and the kerf, close gaps with straight lines, write the DXF or SVG file, and free the contours; the model is not changed |
 | P27 | provides: `hc_export_circuit` — write the project's circuit as a JSON file, all or none, `HC_NOTHING_TO_DO` when it has no parts |
 | P28 | provides: `hc_load_stock`, `hc_stock_text`, `hc_free_stock` and `hc_change_stock_library` — read the lumber and sheet goods of the app, the space and the member as JSON and free them, and keep other sizes or a new stock in the library of the member or the space; they belong to no context |
+| P29 | provides: `hc_take_process_export`, `hc_plan_process_export`, `hc_write_process_export` and `hc_free_process_export` — take the bodies that are made, grouped by process, and then on any thread without the context tell the groups with their files and what cannot be written, and write them into a folder per process, with a way to stop |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
 | K3 | The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON |
@@ -498,6 +499,7 @@ Two checks run before any 2D file is written, because they cause most real failu
 | P4 | provides: table export — CSV from named columns and rows |
 | P5 | provides: import — STEP as parts or references, and STL, OBJ and 3MF meshes as reference bodies, as the arguments of one command with the geometry in it; SVG and DXF as curves with their layers |
 | P6 | provides: pre-export check — open loops, unit and size problems |
+| P7 | provides: export by process — the bodies that are made, grouped by how they are made; each group has a maker for its files, and one without a maker is listed and not written |
 | U1 | uses A-KERN-1 — tessellation, STEP and face outlines |
 | U2 | uses A-DRW-1 — sheets as flat graphics |
 | U3 | uses A-PRT-1 — plates, placement and filament slots for 3MF |
