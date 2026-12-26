@@ -43,7 +43,7 @@ DLG-PARAM-04 | screens | active | pending r2 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.16.1 r2 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
-DLG-SHELL-03 | screens | active | pending r9 | - | Settings
+DLG-SHELL-03 | screens | active | pending r10 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.16.7 r6 | - | Conflict card
@@ -252,7 +252,7 @@ UC-HELP-01 | usecases | active | 0.1.0 r0 | - | Make a part with guidance
 UC-HELP-02 | usecases | active | 0.1.0 r0 | - | Build a first part in the tutorial
 UC-HELP-03 | usecases | active | 0.1.0 r0 | - | Repair a failed step
 UC-HELP-04 | usecases | active | 0.1.0 r0 | - | Report a problem as a tester
-UC-LIB-01 | usecases | active | 0.1.0 r0 | - | Publish a part as a template
+UC-LIB-01 | usecases | active | pending r1 | - | Publish a part as a template
 UC-LIB-02 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
 UC-LIB-03 | usecases | active | pending r2 | - | Publish and use a sample project
 UC-LIB-04 | usecases | active | 0.16.7 r1 | - | Suggest a change to a shared part

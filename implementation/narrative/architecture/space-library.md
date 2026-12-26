@@ -5,9 +5,10 @@ title: The space library and approval
 # The space library and approval
 
 How the library of a space is read from a shared folder, kept for when that folder cannot be reached, and how parts sent to it
-wait for the admin's approval, as the code on `main` is built (#58, #59). It implements R-LIB-007 (built-in, space and own libraries
+go to the shelf at once or, in a space that asks for approval, wait for the admin, as the code on `main` is built (#58, #59, #341). It implements R-LIB-007 (built-in, space and own libraries
 side by side), R-LIB-008 (approval), R-LIB-009 (publishing a part as a template) and R-LIB-010 (suggestions to a part's owner), on
-the Library rail SCR-LIB-01 (E6, E8, S4, S5), the Publish dialog DLG-LIB-01 and the review dialog DLG-LIB-04. The work is that of
+the Library rail SCR-LIB-01 (E6, E8, S4, S5), the Publish dialog DLG-LIB-01, the review dialog DLG-LIB-04 and the switch in Settings,
+DLG-SHELL-03 E8. The work is that of
 A-LIB-1; [Library parts and the Library rail](library.md) describes the parts themselves.
 
 ## The folders
@@ -18,13 +19,13 @@ network connection of its own (R-APP-020): the drive does that.
 | In the space folder | What it holds | Who writes it |
 |---|---|---|
 | `library/*.json` | the approved parts, one file each | the admin |
-| `library/approval.settings` | `{"askForApproval": true}`, the space's setting | the admin |
+| `library/approval.settings` | `{"askForApproval": true}`, the space's setting; without the file approval is off (R-LIB-008 C6) | the admin |
 | `library-requests/<id>.json`, `<id>.request.json` | a part waiting, with its owner, date, state (`waiting`, `returned`) and the reason of a return | members and the admin |
 | `library-earlier/<id>@<version>.json` | each version that a newer one replaced | the admin |
 | `library-suggestions/<id>/<n>.suggestion.json`, `<n>.part.json` | a suggestion to a part's owner (author, date, text, state `open`, `taken` or `closed`, reply) and its changed copy, at most 20 MB | any member; the owner answers |
 
-The admin is whoever may write to `library/`: `library::may_approve()` tries to make a file there (R-LIB-008 C2). HackCAD keeps
-no accounts; the owner of a request is the name of the computer account. The requests folder can be read by everyone who can read
+The admin is whoever may write to `library/`: `library::may_approve()` tries to make a file there (R-LIB-008 C2). On an open
+network share that is every member, which is why approval is off until somebody turns it on (SRC-45). HackCAD keeps no accounts; the owner of a request is the name of the computer account. The requests folder can be read by everyone who can read
 the drive: HackCAD shows a request only to its owner and the admin, but it does not hide the files.
 
 Every file is written to another name first and then takes its place in one step (`space_files::put_file`), so that another computer
@@ -61,7 +62,9 @@ folder (C5). The rail shows the parts at once from the first reading and replace
 
 On the rail (`src/shell/library_space.cpp`) the chips My library, Space and Built-in filter the cards (E8); Space is off when no
 folder is chosen. While the folder is offline a grey line with Retry stands under the chips (S4). The member's own requests are a
-line each, waiting or returned with the reason (S5). The admin has a badge after Space with the number of parts waiting.
+line each, waiting or returned with the reason (S5). A badge after Space counts
+the parts waiting for the admin and the open suggestions on the member's own parts; it is there only while there is something to
+count, whether approval is on or off, and opens the review dialog.
 
 ## Changes
 
@@ -70,13 +73,13 @@ Each change goes through `hc_change_space_library()` with `do`: `save`, `send`, 
 (`src/core/hc_space.cpp`), on a worker thread, because the folder may be slow. A refusal comes back as text and is shown on the rail
 and in the dialog (DLG-LIB-04 S3); the library is read again after every change.
 
-- **Send**: a request, or straight onto the shelf when the space does not ask for approval (R-LIB-008 C1, C6). A built-in ID, or
+- **Send**: straight onto the shelf, or a request when the space asks for approval (R-LIB-008 C1, C6). A built-in ID, or
   one that another member's waiting request has, is refused.
 - **Publish** (R-LIB-009): `library::template_of()` (`src/core/library/publish.cpp`) makes the file of a template from a part of
   the open project: its steps and only the parameters they depend on (C2), each setting open or locked with its label and limits
   (C1, C3), and the named sizes. `library::publish()` builds every size first and refuses when one fails (C4), refuses a name or
-  ID that another owner has on the shelf or waiting (C6), and counts the owner's versions from 1 (C5). It goes to the space (as a
-  request, or onto the shelf without approval) or to the member's own library when the space cannot be written (C7); the project is
+  ID that another owner has on the shelf or waiting (C6), and counts the owner's versions from 1 (C5). It goes to the space (onto
+  the shelf, or as a request when the space asks for approval) or to the member's own library when the space cannot be written (C7); the project is
   not touched.
 - **Suggest, Take over, Close** (R-LIB-010 C2, C3): `src/core/library/space_suggestions.cpp`. A suggestion is stored beside the
   part, never in it; a changed copy must be a library part of the same ID and at most 20 MB. Only the part's owner takes one over
@@ -94,10 +97,36 @@ and in the dialog (DLG-LIB-04 S3); the library is read again after every change.
 requests' parts, so that their pictures, sizes and settings come from the same code as the rail's. The list (E1) shows the parts
 waiting; the preview (E2) draws the chosen size in the background, which also shows whether it builds; the settings are shown, not
 changed. What changed (E3) comes from `library::changes()`: version, name, sizes, open settings and values, old and new. The row
-of E4 has "Ask for approval", the reason, Return with reason and Approve, which is off when the part does not build (S2).
+of E4 has the reason, Return with reason and Approve, which is off when the part does not build (S2). Requests that wait when
+approval is switched off stay in the list and can still be approved or returned (R-LIB-008 C9).
 Below the requests, `LibrarySuggestions` (`src/shell/library_suggestions.cpp`) lists the open suggestions to the member's own
 parts (E5): the text, Take over (off without a copy) and Close with a reply. A member who is not the admin sees only this part, and
 the badge on the Space chip counts requests and suggestions together.
+
+## The switch in Settings
+
+"Ask for approval" is a checkbox on the page Files of Settings, under Space folder (DLG-SHELL-03 E8, R-LIB-008 C8). It shows the
+setting of the space, not of the member. `SpaceApproval` (`src/shell/space_approval.cpp`) stands between the dialog and the folder,
+so that Settings never waits for a network drive (A-UI-1 K2):
+
+- It belongs to `ProjectTypes`, which also knows the space folder, and so outlives the dialog: a choice made just before Settings
+  is closed is still written.
+- It reads and writes on a thread of its own, one at a time for each folder. Several quick clicks end in the last choice. An
+  answer for a folder that is no longer the chosen one is dropped.
+- After 5 s without an answer the box says that the folder can't be reached; an answer that comes later is still used.
+- Quitting HackCAD waits only for a write that has begun, not for a reading.
+
+| State | The box | Its tip |
+|---|---|---|
+| no space folder | disabled | "Choose a space folder first" |
+| the folder is being asked | disabled | "The space folder has not answered yet" |
+| no answer, or not there | disabled | "The space folder can't be reached" |
+| the member may not write to `library/` | disabled, shown as set | "Only an admin of the space library can change this" |
+| the member may write | can be changed | none |
+
+A change that is refused is taken back, with the reason in a line under the box. After a change the rail reads the library again.
+Command search finds the setting; while the box is disabled the Space folder field has the focus, and the box gets it once it can be
+used.
 
 ## The Publish dialog
 
@@ -135,7 +164,8 @@ undo.
 `tests/core/library/publish_test.cpp` covers R-LIB-009 TC-1 to TC-3 and R-LIB-010 TC-1 and TC-2 in the core, with a part that
 has no parameters; `tests/core/params_sets_test.cpp` adds the Gridfinity set; `tests/shell/publish_dialog_test.cpp` goes through
 the dialog and a suggestion that reaches the owner. `tests/core/library/space_test.cpp` covers the three origins, a folder that hangs, writing while another reader reads, approval,
-return, a part that does not build, earlier versions and the space without approval (R-LIB-007 TC-1 to TC-3, R-LIB-008 TC-1 to
-TC-3). `tests/shell/library_space_test.cpp` takes the folder away while HackCAD runs, switches the chips and goes through a review
-in the dialog; `tests/shell/library_insert_test.cpp` updates a part to a newer version and undoes it. The test of folder permissions is skipped
+return, a part that does not build, earlier versions, a space without a stored setting and one that switches approval on and off
+(R-LIB-007 TC-1 to TC-3, R-LIB-008 TC-1 to TC-3). `tests/shell/library_space_test.cpp` takes the folder away while HackCAD runs, switches the chips and goes through a review
+in the dialog; it also switches approval in Settings as an admin, as a member who may not and with a folder that does not answer, and
+checks the badge (R-LIB-008 TC-4); `tests/shell/library_insert_test.cpp` updates a part to a newer version and undoes it. The test of folder permissions is skipped
 on Windows and when run as root, where a read-only folder can still be written.

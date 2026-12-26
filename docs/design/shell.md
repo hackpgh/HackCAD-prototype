@@ -891,6 +891,8 @@ The Navigation page also tells members what scrolling does with each modifier, b
 
 **Language (as built, #142).** A language is a translation file in the folder `translations` beside HackCAD or in the member's profile folder; the list shows those found at start. Qt cannot turn every open window into another language at once without each window rebuilding its words, so a change reaches the dialogs and panels opened afterwards, and all of the app at the next start; the line under the field says so, beside S2.
 
+**Ask for approval (as built, #341).** The space folder is asked in the background, so the dialog opens and closes at once even when the network drive is slow; after 5 seconds without an answer the tip of E8 says that it can't be reached, and an answer that comes later is still used. A choice made just before the dialog closes is stored all the same.
+
 **Mockup.**
 
 ```mockitdown
@@ -959,7 +961,7 @@ VStack(alignment: .leading, spacing: 10) {
 | Page "Tester reports" | DLG-HELP-02 | — |
 | Page "Network": "Check for updates" switch | the member's settings | off at first; under it "When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and the kind of system"; a line says "HackCAD sends nothing unless you ask it to" |
 | Checkbox "Bring a chosen step into view" on page "Navigation", under the table "Mouse and trackpad" | the member's setting | checked at first; below it the line "When you choose a step, the view moves to it without zooming in. Shift+F does it any time."; unchecked, choosing a step leaves the view where it is |
-| Checkbox "Ask for approval" on page "Files", under "Space folder" | the space library's setting, the same for everyone in the space | not checked at first; below it the line "New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder."; for who may not change it, shown as it is set and disabled, its tip saying "Only an admin of the space library can change this"; disabled without a space folder or while it cannot be reached |
+| Checkbox "Ask for approval" on page "Files", under "Space folder" | the space library's setting, the same for everyone in the space | not checked at first; below it the line "New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder."; for who may not change it, shown as it is set and disabled, its tip saying "Only an admin of the space library can change this"; disabled without a space folder, its tip saying "Choose a space folder first", until the folder has answered ("The space folder has not answered yet") and while it cannot be reached ("The space folder can't be reached"); a change that is refused is taken back, with the reason in a line below; command search leads to it, or to "Space folder" while it is disabled |
 
 </div>
 

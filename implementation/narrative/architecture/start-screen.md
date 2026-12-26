@@ -77,9 +77,9 @@ Publishing (DLG-LIB-02, Project ▸ Publish as sample project…) needs a saved 
 Save and continue first. It offers the space's gallery when the last reading reached it, and My samples. `hc_sample_offer` says
 what the project has besides its parts: print plates, a pin map, and linked files, whose shapes are in the project already and go
 along as a copy (S2). `publish_sample` writes a full copy of the model without undo and without paths, leaving out what is not
-ticked (C1, C2), with the picture of the view at that moment. To the space it goes into `sample-requests/<id>/`, waiting for the
-admin as parts do (R-LIB-008, C3), unless the space has approval off; the admin sees waiting samples in the gallery with Return
-and Approve. A title another member's sample has is refused, and the dialog says so.
+ticked (C1, C2), with the picture of the view at that moment. In the space it is in the gallery at once, or, when
+the space asks for approval, it waits for the admin in `sample-requests/<id>/` as parts do (R-LIB-008, C3); the admin sees waiting
+samples in the gallery with Return and Approve. A title another member's sample has is refused, and the dialog says so.
 
 The dialog writes in a `LatestJob` beside the window, since a space folder may be on a slow drive (A-UI-1 K2): the job opens the
 saved file in a context of its own (`Project::publishSample`) and never touches the open project. Meanwhile the button says

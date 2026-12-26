@@ -2,8 +2,8 @@
 id: UC-LIB-01
 title: Publish a part as a template
 status: active
-version: 0.1.0
-rev: 0
+version: pending
+rev: 1
 area: LIB
 maturity: draft
 persona: all
@@ -13,8 +13,9 @@ satisfies: [F-LIB-3.AC1, F-LIB-3.AC2, F-LIB-3.AC3]
 screens: [DLG-LIB-01, DLG-LIB-04, SCR-LIB-01]
 flow: FL-LIB-02
 source: [SRC-15#p9 UC-08, SRC-16#p15, SRC-25#p17]
-hash: 705208466b93
-pins: [definition@0.11.2, design@0.16.15]
+hash: 76adac1f03ee
+pins: [definition@0.11.2]
+refs: [DLG-LIB-01, DLG-LIB-04, SCR-LIB-01]
 ---
 
 G1: Let others use a part at their own sizes without breaking it.
@@ -24,7 +25,7 @@ S1: The member picks the library and the shelf (DLG-LIB-01).
 S2: The member ticks the settings that others may change; the rest show a lock.
 S3: The member adds named sizes if wanted, and checks the snap points.
 S4: The member clicks Publish.
-S5: The admin opens the request, tries the part and approves it (DLG-LIB-04).
+S5: In a space that asks for approval, the admin opens the request, tries the part and approves it (DLG-LIB-04).
 S6: The part appears on the shelf with its picture and owner (SCR-LIB-01).
 X1: S1 — My library is chosen → no approval: the part is available to the member at once.
 X2: S3 — one of the sizes cannot be built → that row is red and Publish is off until it is corrected or removed.

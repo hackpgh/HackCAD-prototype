@@ -24,7 +24,7 @@
 2. The member ticks the settings that others may change; the rest show a lock.
 3. The member adds named sizes if wanted, and checks the snap points.
 4. The member clicks Publish.
-5. The admin opens the request, tries the part and approves it (DLG-LIB-04).
+5. In a space that asks for approval, the admin opens the request, tries the part and approves it (DLG-LIB-04).
 6. The part appears on the shelf with its picture and owner (SCR-LIB-01).
 
 **Alternatives and exceptions.**
