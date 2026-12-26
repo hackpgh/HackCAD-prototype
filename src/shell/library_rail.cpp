@@ -369,6 +369,16 @@ void LibraryRail::showProblems() {
     m_problems->setToolTip(lines.join(u'\n'));
 }
 
+void LibraryRail::openShelf(const QString &shelf) {
+    m_search->clear();
+    auto *found = m_shelves->topLevelItem(m_shelves->topLevelItemCount() - 1);
+    for (int i = 0; i < m_shelves->topLevelItemCount(); ++i)
+        if (m_shelves->topLevelItem(i)->data(0, SHELF).toString() == shelf)
+            found = m_shelves->topLevelItem(i);
+    if (found)
+        m_shelves->setCurrentItem(found);
+}
+
 void LibraryRail::showShelves(const QString &toolSet) {
     // The shelves of the chosen tool set (R-TYPE-006 C2); in Model those of the type and of each tool set that is on (R-LIB-002 C1).
     QList<ProjectTypes::Named> shelves;

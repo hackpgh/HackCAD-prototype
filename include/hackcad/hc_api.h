@@ -187,6 +187,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `export`: the bodies that can be exported, and how exact the qualities `draft`, `normal` and `fine` are.
  * - `measure`: the size of a picked face, edge or corner, and for two picks the distance, the nearest points, the distance
  *   between centres or axes and the angle, worked out on the exact shapes.
+ * - `stock`: the lumber and sheet goods of the project, with their sizes.
+ * - `stock_cuts`: the parts cut from a stock, with their finished size and the way their grain runs.
  * - `sheets`: the drawing sheets of the project, with their parts.
  * - `sheet_plan`: the sheet that New sheet would make: its paper, scale and views, or why it cannot be made. It builds what is not
  *   built yet and may find hidden lines: read it with hc_query_apart().

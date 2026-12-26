@@ -1307,6 +1307,16 @@
     },
     "E8": {}
   },
+  "SCR-WOOD-02": {
+    "E1": {},
+    "E3": {},
+    "E4": {
+      "except": {
+        "Part 1": "the text in the field, not a label; viewport_stock_cut_test checks it"
+      }
+    },
+    "E5": {}
+  },
   "SCR-WOOD-09": {
     "E1": {
       "except": {

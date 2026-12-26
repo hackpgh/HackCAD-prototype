@@ -49,6 +49,8 @@ public:
     void setSketch(const QString &sketch) { m_details->setSketch(sketch); }
     /** Lists the shelves of the project type and its tool sets, and of this tool set when it is not one of them. */
     void showShelves(const QString &toolSet);
+    /** Chooses this shelf and empties the search, as somebody would do it; "All shelves" when it is not listed. */
+    void openShelf(const QString &shelf);
     /** Whether the library is still being read, or the space library changed. */
     bool isReading() const;
     /** Reads the library again. */

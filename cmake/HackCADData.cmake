@@ -32,6 +32,8 @@ list(SORT HACKCAD_STOCK_FILES)
 hackcad_embed(stock.inc ${HACKCAD_STOCK_FILES})
 # The built-in cutting profiles (R-XCH-013 C2, C3).
 hackcad_embed(cutting.inc "${PROJECT_SOURCE_DIR}/data/cutting/hackpgh-laser.json" "${PROJECT_SOURCE_DIR}/data/cutting/plain.json")
+# The built-in saw (R-WOOD-004 C4).
+hackcad_embed(saws.inc "${PROJECT_SOURCE_DIR}/data/saws/table-saw.json")
 # The templates of the start screen and the built-in sample projects (R-APP-015 C5, R-LIB-011 C4).
 file(GLOB HACKCAD_STARTER_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/starters/*.json")
 list(SORT HACKCAD_STARTER_FILES)

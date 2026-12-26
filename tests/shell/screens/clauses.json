@@ -829,6 +829,17 @@
     },
     "not_in_mockup": []
   },
+  "SCR-WOOD-02": {
+    "title": "Cut from stock",
+    "clauses": {
+      "E1": "Size fields | — | \"Length\" and \"Width\" beside the rectangle, or \"Length\" only on a board; Tab moves between them",
+      "E2": "Grain arrow | the part being drawn | on the rectangle, with wood-grain lines",
+      "E3": "Grain choice | — | \"along the 20 in side\" and \"along the 14 in side\"; the numbers follow the rectangle",
+      "E4": "Name | — | \"Part 1\" until typed over",
+      "E5": "Saw cut | saw profile | \"1/8 in · from Table saw\", with the line \"The saw turns this much wood into dust at each cut\""
+    },
+    "not_in_mockup": []
+  },
   "SCR-WOOD-09": {
     "title": "Process chips",
     "clauses": {

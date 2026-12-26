@@ -80,6 +80,12 @@ void SizeField::start(const QString &character) {
     m_names->offer();
 }
 
+void SizeField::fill(const QString &text) {
+    setText(text);
+    m_typed = true;
+    emit typed();
+}
+
 bool SizeField::event(QEvent *event) {
     if (event->type() == QEvent::ShortcutOverride && m_typed && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Escape) {
         event->accept(); // the first Esc gives the size of the mouse back, the next one is for the shape
@@ -164,6 +170,23 @@ SketchValues::SketchValues(Project &project, QWidget &view, bool needsWindow)
     whenScaled(*this, [this] { placeLater(); });
 }
 
+void SketchValues::nameFor(QLatin1StringView clause, const QString &title, const QString &tool) {
+    nameScreenPart(*this, clause, title);
+    m_reason->setObjectName(tool + QStringLiteral("Reason"));
+    m_how->setObjectName(tool + QStringLiteral("How"));
+}
+
+void SketchValues::keepOff(QWidget &inside) {
+    auto *panel = &inside;
+    while (panel->parentWidget() && !panel->parentWidget()->isAncestorOf(parentWidget()))
+        panel = panel->parentWidget();
+    if (!panel->parentWidget())
+        return; // not in the window of the view
+    m_panel = panel;
+    panel->installEventFilter(this);
+    placeLater();
+}
+
 /** The buttons over the view move after the view itself did, and the frame keeps off them. */
 void SketchValues::placeLater() {
     place();
@@ -172,6 +195,8 @@ void SketchValues::placeLater() {
 
 bool SketchValues::eventFilter(QObject *watched, QEvent *event) {
     if (event->type() == QEvent::Resize && watched == parentWidget())
+        placeLater();
+    if (watched == m_panel && (event->type() == QEvent::Show || event->type() == QEvent::Hide || event->type() == QEvent::Move || event->type() == QEvent::Resize))
         placeLater();
     return QFrame::eventFilter(watched, event);
 }
@@ -242,6 +267,11 @@ void SketchValues::forget(int field) {
     m_fields[field]->forget();
     read();
     setReason(m_problem);
+}
+
+void SketchValues::fill(int field, const QString &text) {
+    if (field >= 0 && field < m_fields.size())
+        m_fields[field]->fill(text);
 }
 
 void SketchValues::setTeaching(bool teaching) {
@@ -457,9 +487,12 @@ bool SketchValues::isEntered() const {
 }
 
 void SketchValues::follow(const QPointF &pointer) {
-    if (isEntered())
-        return;
-    m_pointer = pointer;
+    if (!isEntered())
+        moveBeside(pointer);
+}
+
+void SketchValues::moveBeside(const QPointF &point) {
+    m_pointer = point;
     place();
 }
 
@@ -475,7 +508,11 @@ void SketchValues::place() {
     }
     m_form->invalidate();
     // the size of the form with the frame of the card around it, so that the line of E16 has the room it needs
-    setGeometry(placeBeside({m_pointer.toPoint(), QSize(1, 1)}, m_form->totalSizeHint(), parentWidget()->size(), pressedOver(*parentWidget(), *this)));
+    auto taken = pressedOver(*parentWidget(), *this);
+    if (m_panel && m_panel->isVisible())
+        if (const auto over = QRect(parentWidget()->mapFromGlobal(m_panel->mapToGlobal(QPoint())), m_panel->size()) & parentWidget()->rect(); !over.isEmpty())
+            taken << over;
+    setGeometry(placeBeside({m_pointer.toPoint(), QSize(1, 1)}, m_form->totalSizeHint(), parentWidget()->size(), taken));
 }
 
 /** Tab goes around among the fields. */

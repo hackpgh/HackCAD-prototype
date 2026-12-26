@@ -5,6 +5,7 @@
 #include "core/params/sizes.h"
 #include "core/params/stock_sizes.h"
 #include "core/session.h"
+#include "core/stock/cut.h"
 #include "core/stock/library.h"
 #include "core/units.h"
 
@@ -173,7 +174,12 @@ json::Value milled_json(const core::params::Names &names, const core::Source &so
 
 } // namespace
 
-std::vector<core::Command> commands() { return {{"use_stock", &use_stock}, {"change_stock", &change_stock}}; }
+std::vector<core::Command> commands() {
+    std::vector<core::Command> all{{"use_stock", &use_stock}, {"change_stock", &change_stock}};
+    for (auto &one : cut_commands())
+        all.push_back(std::move(one));
+    return all;
+}
 
 json::Value project_json(const core::Model &model) {
     const auto id_of = [](const Copy &stock) { return stock ? stock->id : std::string(); };
@@ -218,7 +224,11 @@ json::Value project_json(const core::Model &model) {
 }
 
 std::vector<core::NamedView> views() {
-    return {{"stock", [](const core::Session &session, const json::Value &) { return project_json(*session.document().snapshot()); }}};
+    std::vector<core::NamedView> all{
+        {"stock", [](const core::Session &session, const json::Value &) { return project_json(*session.document().snapshot()); }}};
+    for (auto &one : cut_views())
+        all.push_back(std::move(one));
+    return all;
 }
 
 } // namespace stock

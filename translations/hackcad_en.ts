@@ -10961,6 +10961,163 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>StockCutFacts</name>
+    <message>
+        <source>along the length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>along the width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>along the %1 side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock, finished size and grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finished %1 × %2 × %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grain %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exactly %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StockCutMode</name>
+    <message>
+        <source>Sizes of the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a stock first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a rectangle on the sheet, or type its sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cut from %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag along the board, then type the length · Enter cuts the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a rectangle on the sheet, then type the two sizes · Tab moves between them</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StockCutPanel</name>
+    <message>
+        <source>Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The grain is the way the fibres of the wood run. A part is strongest along it, and it shows on the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saw cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kerf: the width of the blade, which each cut turns into dust. It comes from the saw profile of the space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The saw turns this much wood into dust at each cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whether a part may be turned on the sheet, across its grain, when the sheets are laid out. It comes from the saw profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-click a board or a sheet in the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 thick</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exactly %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has no grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · from %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts keep their grain direction on the sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts may be turned across the grain on the sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StockLibrary</name>
     <message>
         <source>%1: %2</source>

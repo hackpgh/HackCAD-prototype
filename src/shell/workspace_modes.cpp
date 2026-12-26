@@ -34,6 +34,8 @@
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "status_block.h"
+#include "stock_cut_mode.h"
+#include "stock_cuts.h"
 #include "stock_mode.h"
 #include "step_edit.h"
 #include "step_views.h"
@@ -79,6 +81,8 @@ void buildModes(const ModeHost &host) {
     const auto *stock = new StockMode(host);
     named->giveWayWhile([stock] { return stock->name().has_value(); });
     QObject::connect(stock, &StockMode::shownChanged, named, &PropertiesName::refresh);
+    new StockCutMode(host); // after StockMode, whose sheet it draws on
+    new StockCutFacts(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

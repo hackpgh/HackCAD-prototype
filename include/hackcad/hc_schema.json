@@ -115,6 +115,8 @@
         { "$ref": "#/$defs/command:set_stock" },
         { "$ref": "#/$defs/command:use_stock" },
         { "$ref": "#/$defs/command:change_stock" },
+        { "$ref": "#/$defs/command:add_stock_cut" },
+        { "$ref": "#/$defs/command:edit_stock_cut" },
         { "$ref": "#/$defs/command:set_slot" },
         { "$ref": "#/$defs/command:set_filament" },
         { "$ref": "#/$defs/command:set_quantity" },
@@ -2678,6 +2680,57 @@
         }
       }
     },
+    "command:add_stock_cut": {
+      "description": "Cuts a part from a stock (R-WOOD-003): makes a part called `name`, or `Part 1`, `Part 2` and so on, from the stock for the parts drawn next, else that of the project, with a rectangle as thick as the stock as its first step, stock_cut-1, stock_cut-2 and so on. Refused without a stock, and for a part that is longer or wider than the stock the way its grain runs, naming that size.",
+      "properties": {
+        "type": { "const": "add_stock_cut" },
+        "args": {
+          "type": "object",
+          "required": ["length"],
+          "additionalProperties": false,
+          "properties": {
+            "length": { "description": "One side, in mm or as a formula; it lies along X at an `angle` of 0.", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "The other side; a board gives its own when there is none (C2).", "$ref": "#/$defs/length_or_formula" },
+            "grain": { "description": "The side that the grain runs along (R-WOOD-004 C3); when nobody picked one, that of the stock: `length`, or none for a stock without grain.", "enum": ["length", "width"] },
+            "at": { "description": "The corner that both sides start from, in mm.", "$ref": "#/$defs/stock_place" },
+            "angle": { "description": "Degrees that the part is turned about that corner, counter-clockwise seen from above.", "type": "number", "minimum": -360, "maximum": 360 },
+            "saw": { "$ref": "#/$defs/stock_saw" },
+            "name": { "description": "Of the part; one that is taken gets a number.", "type": "string" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_stock_cut": {
+      "description": "Changes the settings of a part cut from a stock that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_stock_cut" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "length": { "description": "One side, in mm or as a formula; it lies along X at an `angle` of 0.", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "The other side; a board gives its own when there is none (C2).", "$ref": "#/$defs/length_or_formula" },
+            "grain": { "description": "The side that the grain runs along (R-WOOD-004 C3); when nobody picked one, that of the stock: `length`, or none for a stock without grain.", "enum": ["length", "width"] },
+            "at": { "description": "The corner that both sides start from, in mm.", "$ref": "#/$defs/stock_place" },
+            "angle": { "description": "Degrees that the part is turned about that corner, counter-clockwise seen from above.", "type": "number", "minimum": -360, "maximum": 360 },
+            "saw": { "$ref": "#/$defs/stock_saw" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "stock_place": { "description": "A place on a sheet: X and Y in mm.", "type": "array", "items": { "type": "number" } },
+    "stock_saw": {
+      "description": "The saw that a part is cut with, as its profile was then: the project's own copy (R-WOOD-004 C5).",
+      "type": "object",
+      "required": ["name", "kerf", "keepGrain"],
+      "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "kerf": { "type": "number", "minimum": 0 }, "keepGrain": { "type": "boolean" } }
+    },
     "stock_wish": {
       "description": "Sizes of a stock in mm as somebody typed them; the core refuses one that is not above 0, naming it (R-WOOD-001 C6).",
       "type": "object",
@@ -3989,6 +4042,23 @@
         }
       }
     },
+    "feature:stock_cut": {
+      "properties": {
+        "type": { "const": "stock_cut" },
+        "params": {
+          "type": "object",
+          "required": ["length"],
+          "properties": {
+            "length": { "$ref": "#/$defs/length" },
+            "width": { "$ref": "#/$defs/length" },
+            "grain": { "enum": ["length", "width"] },
+            "at": { "$ref": "#/$defs/stock_place" },
+            "angle": { "type": "number" },
+            "saw": { "$ref": "#/$defs/stock_saw" }
+          }
+        }
+      }
+    },
     "feature:sweep": {
       "properties": {
         "type": { "const": "sweep" },
@@ -4582,6 +4652,7 @@
     "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:parameters": { "description": "The arguments of the view `parameters` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:stock": { "description": "The arguments of the view `stock` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:stock_cuts": { "description": "The arguments of the view `stock_cuts` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:expression": {
       "description": "The arguments of the view `expression` of hc_query(): a formula that somebody is typing, its plain numbers in the units of the project.",
       "type": "object",
@@ -5837,6 +5908,44 @@
           }
         },
         "reached": { "description": "False when the space's folder did not answer in time: only the built-in profiles are there.", "type": "boolean" }
+      }
+    },
+    "saw_profile_file": {
+      "description": "A saw profile (R-WOOD-004 C4): a file in `saws` of the space's folder, or built in. `kerf` is the width of its cut in mm; `keepGrain` whether parts keep the way of the grain when they are laid on a sheet.",
+      "type": "object",
+      "required": ["id", "name", "kerf", "keepGrain"],
+      "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "kerf": { "type": "number", "minimum": 0, "maximum": 25 }, "keepGrain": { "type": "boolean" } }
+    },
+    "saw_profiles": {
+      "description": "What hc_load_saw_profiles() gives: the built-in saw, then those of the space, and the files that were ignored.",
+      "type": "object",
+      "required": ["profiles", "problems", "reached"],
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "kerf", "keepGrain", "owner", "file"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "kerf": { "type": "number" }, "keepGrain": { "type": "boolean" },
+              "owner": { "enum": ["builtIn", "space"] },
+              "file": { "description": "The file of a space's profile; empty for the built-in one.", "type": "string" }
+            }
+          }
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "additionalProperties": false,
+            "properties": { "file": { "type": "string" }, "reason": { "type": "string" } }
+          }
+        },
+        "reached": { "description": "False when the space's folder did not answer in time: only the built-in saw is there.", "type": "boolean" }
       }
     },
     "cutting_request": {
@@ -7287,6 +7396,57 @@
           }
         }
       }
+    },
+    "view:stock_cuts": {
+      "description": "What hc_query() gives for `stock_cuts` (R-WOOD-003, R-WOOD-004): the parts cut from a stock, in history order. `grain` is the side that the grain runs along, missing for none, and `arrow` where it is drawn; `finished` is the size in mm along the sides of the part after all its steps, and `shown` its texts, both missing while the part cannot be computed; `saw` is what the project kept of the saw.",
+      "type": "object",
+      "required": ["cuts"],
+      "additionalProperties": false,
+      "properties": {
+        "cuts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "part", "name", "process", "stock"],
+            "additionalProperties": false,
+            "properties": {
+              "body": { "$ref": "#/$defs/id" },
+              "part": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "process": { "type": "string" },
+              "stock": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } } },
+              "grain": { "enum": ["length", "width"] },
+              "arrow": {
+                "description": "The middle of the top of the rectangle, the direction of the grain, and the length of the sides along it and across it.",
+                "type": "object",
+                "required": ["at", "direction", "length", "across"],
+                "additionalProperties": false,
+                "properties": {
+                  "at": { "type": "array", "items": { "type": "number" } },
+                  "direction": { "type": "array", "items": { "type": "number" } },
+                  "length": { "type": "number" },
+                  "across": { "type": "number" }
+                }
+              },
+              "finished": { "$ref": "#/$defs/stock_sizes" },
+              "shown": {
+                "type": "object",
+                "required": ["length", "width", "thickness"],
+                "additionalProperties": false,
+                "properties": { "length": { "$ref": "#/$defs/length_texts" }, "width": { "$ref": "#/$defs/length_texts" }, "thickness": { "$ref": "#/$defs/length_texts" } }
+              },
+              "saw": { "$ref": "#/$defs/stock_saw" }
+            }
+          }
+        }
+      }
+    },
+    "length_texts": {
+      "description": "A length as people read it, and with decimals.",
+      "type": "object",
+      "required": ["text", "exact"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string" }, "exact": { "type": "string" } }
     },
     "stock_texts": {
       "description": "The sizes of a stock as people read them: `cross`, the thickness, of a board with the width; `rest`, the other sizes, empty for a rough board; `exact`, `cross` with decimals when that says more; and each size alone.",

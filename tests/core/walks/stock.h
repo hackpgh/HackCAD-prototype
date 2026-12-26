@@ -1,4 +1,4 @@
-// The changes of the module stock in the random walk: a rough board for the project and what is drawn next, milled, given another width,
+// The changes of the module stock in the random walk: a rough board for the project and what is drawn next, milled, a rail cut from it, given another width,
 // and taken away again, in turn, near the end, where they change no step that another module counts on.
 #pragma once
 
@@ -15,7 +15,7 @@ namespace walks {
 inline Walk stock() {
     Walk walk{.module = "stock", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
-        static constexpr std::array<std::size_t, 5> STEPS = {451, 453, 455, 457, 458};
+        static constexpr std::array<std::size_t, 7> STEPS = {451, 453, 455, 457, 458, 460, 461};
         const auto at = std::find(STEPS.begin(), STEPS.end(), step.number);
         if (at == STEPS.end())
             return std::nullopt;
@@ -26,8 +26,12 @@ inline Walk stock() {
         case 1:
             return commands::make("change_stock", R"({"id":"walked","milled":{"kind":"thickness","formula":"40 mm"}})");
         case 2:
-            return commands::make("change_stock", R"({"id":"walked","actual":{"width":160}})");
+            return commands::make("add_stock_cut", R"({"length":508,"width":38,"name":"Rail"})");
         case 3:
+            return commands::make("change_stock", R"({"id":"walked","actual":{"width":160}})");
+        case 4:
+            return commands::make("edit_stock_cut", R"({"feature":"stock_cut-1","width":32,"grain":"length"})");
+        case 5:
             return commands::make("change_stock", R"({"id":"walked","reset":true,"milled":{"kind":"none"}})");
         default:
             return commands::make("use_stock", R"({"project":true,"laid":true})");

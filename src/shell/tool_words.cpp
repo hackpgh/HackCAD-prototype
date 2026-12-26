@@ -72,7 +72,7 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "letters, label, engrave, emboss, font")},
     {"cut_from_stock", QT_TRANSLATE_NOOP("ToolWords", "Take a board or a panel from the lumber you can buy"),
      QT_TRANSLATE_NOOP("ToolWords", "Take boards from stock"),
-     QT_TRANSLATE_NOOP("ToolWords", "lumber, board, panel, plywood, stock")},
+     QT_TRANSLATE_NOOP("ToolWords", "lumber, board, panel, plywood, stock"), 0, "tool-cut_from_stock", NOTHING},
     {"joinery", QT_TRANSLATE_NOOP("ToolWords", "Join boards with dowels, dadoes or tenons"),
      QT_TRANSLATE_NOOP("ToolWords", "Join boards together"),
      QT_TRANSLATE_NOOP("ToolWords", "joint, dado, rabbet, dowel, tenon, mortise, biscuit, pocket screw")},

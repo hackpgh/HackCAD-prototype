@@ -41,6 +41,8 @@ using namespace Qt::StringLiterals;
 render::Colour colour(const QColor &c, float alpha) { return {c.redF(), c.greenF(), c.blueF(), alpha}; }
 
 /** The corners of a box at the origin: bit 0 of their number is x, bit 1 y and bit 2 z. */
+constexpr double INSET = 0.3; ///< Of the board that is drawn, in mm.
+
 std::array<render::Vec3, 8> cornersOfBoard(const render::Vec3 &size) {
     std::array<render::Vec3, 8> points;
     for (int i = 0; i < 8; ++i)
@@ -120,7 +122,7 @@ QStringList StockMode::chosenParts() const {
 }
 
 void StockMode::apply(const QString &id, bool lay) {
-    const auto parts = chosenParts();
+    const auto parts = isCutting() ? QStringList() : chosenParts(); // the part that is being cut is the next one
     QJsonObject args;
     if (parts.isEmpty())
         args.insert(u"next"_s, true);
@@ -158,7 +160,7 @@ void StockMode::execute(const QString &id, QJsonObject args) {
 }
 
 void StockMode::showStock(const QString &id, bool opens) {
-    if (!m_panel || m_project.isClosed())
+    if (!m_panel || m_project.isClosed() || isCutting()) // the fields of the cut are there then
         return;
     const bool another = m_panel->stock() != id;
     m_panel->showStock(id);
@@ -211,9 +213,22 @@ void StockMode::showList() {
     m_list->setVisible(!m_project.isClosed() && isFree && (isWood || !m_stocks.all.isEmpty()));
 }
 
+/** Whether a part is being cut from a stock (SCR-WOOD-02). */
+bool StockMode::isCutting() const { return m_tools.active() == "cut_from_stock"_L1; }
+
+/** The stock that lies at the origin; null for none. */
+const ProjectStock *StockMode::laidStock() const { return m_stocks.find(m_cut.isEmpty() ? m_stocks.laid : m_cut); }
+
+void StockMode::layForCut(const QString &id) {
+    if (m_cut == id)
+        return;
+    m_cut = id;
+    lay();
+}
+
 std::optional<render::Vec3> StockMode::laidSize() const {
-    const auto *stock = m_stocks.find(m_stocks.laid);
-    if (!stock)
+    const auto *stock = laidStock();
+    if (!stock || !(stock->actual.length > 0 && stock->actual.width > 0 && stock->actual.thickness > 0))
         return {};
     return render::Vec3{stock->actual.length, stock->actual.width, stock->actual.thickness};
 }
@@ -228,7 +243,10 @@ void StockMode::lay() {
     const auto size = laidSize();
     if (!size)
         return;
-    const auto points = cornersOfBoard(*size);
+    auto points = cornersOfBoard(*size);
+    for (auto &point : points) // a little inside its size, so that the faces of a part that was cut from it lie on top
+        for (const auto &[along, limit] : {std::pair{&point.x, size->x}, {&point.y, size->y}, {&point.z, size->z}})
+            *along = std::clamp(*along, INSET, limit - INSET);
     QJsonArray triangles;
     for (const auto &side : {std::array{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}}) // from outside, counter-clockwise
         for (const int corner : {side[0], side[1], side[2], side[0], side[2], side[3]})
@@ -244,7 +262,7 @@ void StockMode::lay() {
 }
 
 void StockMode::draw(render::View &view, const ViewColours &colours) {
-    const auto *stock = m_stocks.find(m_stocks.laid);
+    const auto *stock = laidStock();
     if (!stock || !m_board || m_workspaces.workspace() != WorkspaceSwitch::Model)
         return;
     view.layers.push_back({.body = m_board, .fill = colour(stockColour(stock->material), 0.92F), .line = {}, .width = 1, .over = false});
@@ -286,7 +304,8 @@ bool StockMode::eventFilter(QObject *watched, QEvent *event) {
     drop.accept();
     if (type != QEvent::Drop)
         return true;
-    m_tools.endActive();
+    if (!isCutting())
+        m_tools.endActive();
     apply(id, true);
     m_viewport.window()->activateWindow();
     m_viewport.setFocus();

@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstddef>
+#include <span>
 #include <string>
 #include <utility>
 #include <variant>
@@ -74,7 +75,9 @@ json::Value read_history_move(const Session &session, const json::Value &args) {
 /** As SCR-MODEL-02 E1 shows it. */
 json::Value key_value(const Feature &feature) {
     static constexpr std::array names{"distance", "radius", "size", "thickness", "width"};
-    for (const auto *name : names) {
+    static constexpr std::array of_cuts{"length", "width"}; // a part cut from a stock goes by its length (R-WOOD-003)
+    const auto wanted = feature.type == "stock_cut" ? std::span<const char *const>(of_cuts) : std::span<const char *const>(names);
+    for (const auto *name : wanted) {
         const auto found = feature.params.find(name);
         if (found == feature.params.end() || !found->second.as<double>())
             continue;

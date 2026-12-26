@@ -11,9 +11,11 @@
 
 #include <QJsonArray>
 #include <QJsonValue>
+#include <QLatin1StringView>
 #include <QLineEdit>
 #include <QList>
 #include <QPointF>
+#include <QPointer>
 #include <QString>
 
 #include <functional>
@@ -41,6 +43,8 @@ public:
     void forget();
     /** Types a character, as if it were the first one. */
     void start(const QString &character);
+    /** Shows a text as if somebody had typed it, without the focus. */
+    void fill(const QString &text);
     /** Makes Up and Down step the number in it, for a count. */
     void setStepped(bool stepped) { m_stepped = stepped; }
 
@@ -79,6 +83,10 @@ public:
     /** Fields over a view, for a project. Both must live as long. */
     SketchValues(Project &project, QWidget &view, bool needsWindow);
 
+    /** Names the card, and what is in it, for a tool that has one of its own: no two parts of a window have the same name. */
+    void nameFor(QLatin1StringView clause, const QString &title, const QString &tool);
+    /** Keeps off a panel that lies over the view in a narrow window; `inside` is anything in that panel. */
+    void keepOff(QWidget &inside);
     /** The ID of the sketch that the sizes are for, whose names count in formulas. */
     void setOwner(const QString &sketch) { m_owner = sketch; }
     /** Offers these sizes; nothing that was typed stays, unless they are the same as before. */
@@ -87,6 +95,8 @@ public:
     void forget();
     /** Forgets what was typed into one field. */
     void forget(int field);
+    /** Shows a formula in a field as if somebody had typed it, as for a step that is opened again. */
+    void fill(int field, const QString &text);
     /** Shows the line that says how the fields are used, or hides it (R-SKT-053 C2). */
     void setTeaching(bool teaching);
     /** Shows what the sizes are by the mouse. Those that it does not know yet are empty. */
@@ -122,6 +132,8 @@ public:
     bool isEntered() const override;
     /** Moves beside the pointer, inside the view; stays where it is while somebody types in it. */
     void follow(const QPointF &pointer);
+    /** Moves beside a point, also while somebody types in it: the view under it moved. */
+    void moveBeside(const QPointF &point);
 
 signals:
     /** Something else was typed. */
@@ -166,4 +178,5 @@ private:
     QString m_problem;
     QString m_results; ///< What the formulas come to.
     QPointF m_pointer;
+    QPointer<QWidget> m_panel; ///< What keepOff() was told, beside the view in the window.
 };

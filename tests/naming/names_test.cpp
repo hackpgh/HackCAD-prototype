@@ -202,6 +202,7 @@ TEST(names, every_step_names_every_face) {
     const auto round = steps::edge(side(1), side(2));
     const std::map<std::string, std::vector<eval::Step>> parts{
         {"extrude", {{"extrude-1", "Extrude 1", "extrude", {{"width", 80}, {"depth", 40}, {"distance", 10}}, {}}}},
+        {"stock_cut", {{"stock_cut-1", "Cut from stock 1", "stock_cut", {{"length", 80}, {"width", 40}, {"thickness", 18}, {"angle", 30}}, {}}}},
         {"outline", {plate(), steps::outline(2, steps::rounded(10, 10, 20, 20, 4), 5, 10, "join", {steps::circle(20, 20, 2)})}},
         {"hole", {plate(), steps::hole(2, 20, 20, 10, 3, 4)}},
         {"fillet", {plate(), steps::picking("fillet", 2, {round, steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)}},

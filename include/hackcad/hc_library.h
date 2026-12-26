@@ -61,6 +61,24 @@ typedef struct hc_library hc_library;
 /** The stock library (R-WOOD-001): lumber and sheet goods with their true sizes. Nothing in it changes. */
 typedef struct hc_stock hc_stock;
 
+/** The saw profiles (R-WOOD-004 C4). Nothing in them changes. */
+typedef struct hc_saw_profiles hc_saw_profiles;
+
+/**
+ * Reads the saw profiles: the built-in one, then the files in `saws` of a space's shared folder; one with the ID of a built-in one
+ * takes its place. A faulty file is left out and named with its reason. Waits at most two seconds. Belongs to no context and can be
+ * called on any thread.
+ * @param space_folder may be null or empty
+ * @return null when there is no memory. Free it with hc_free_saw_profiles()
+ */
+hc_saw_profiles *hc_load_saw_profiles(const char *space_folder);
+
+/** The saws as JSON: `saw_profiles` in the schema. The text lives as long as the profiles. */
+const char *hc_saw_profiles_text(const hc_saw_profiles *profiles);
+
+/** Frees the profiles; null does nothing. */
+void hc_free_saw_profiles(hc_saw_profiles *profiles);
+
 /**
  * Reads the printer profiles (R-PRT-001): the built-in ones, then the files in the folder `printers` of a space's shared folder,
  * then those in `printers` of the member's own folder; a profile with the ID of one before takes its place. A faulty file is

@@ -1,0 +1,6 @@
+{
+  "id": "table-saw",
+  "name": "Table saw",
+  "kerf": 3.175,
+  "keepGrain": true
+}
