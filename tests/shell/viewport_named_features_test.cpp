@@ -1,5 +1,6 @@
 // Project ▸ From part: the named features of a part, ticked into the open sketch by name (R-SKT-037 TC-1 and TC-4, DLG-SKETCH-04).
 #include "drawn_fixture.h"
+#include "interface_scale.h"
 #include "named_features_card.h"
 #include "sketch_from_part.h"
 #include "theme.h"
@@ -9,6 +10,7 @@
 #include <QComboBox>
 #include <QEnterEvent>
 #include <QLabel>
+#include <QLayout>
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
@@ -171,6 +173,17 @@ struct FromPart : Drawn {
     int m_sketches = 1, m_extrudes = 0;
 };
 
+// The widths that a widget takes, one after the other.
+struct Widths : QObject {
+    explicit Widths(QWidget &widget) { widget.installEventFilter(this); }
+    bool eventFilter(QObject *, QEvent *event) override {
+        if (event->type() == QEvent::Resize)
+            taken << static_cast<QResizeEvent *>(event)->size().width();
+        return false;
+    }
+    QList<int> taken;
+};
+
 } // namespace
 
 class ViewportNamedFeaturesTest : public QObject {
@@ -181,6 +194,8 @@ private slots:
     void railBeamAndNut();
     void hoverSearchAndNothingToShow();
     void aMissIsSaid();
+    void theListOfPartsKeepsItsWidth_data();
+    void theListOfPartsKeepsItsWidth();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportNamedFeaturesTest)
@@ -315,6 +330,50 @@ void ViewportNamedFeaturesTest::aMissIsSaid() {
     QVERIFY(!on.card().isVisible());
     QVERIFY2(on.hint().contains(u"No part is there"_s), qPrintable(on.hint()));
     QCOMPARE(on.mode().tool(), u"project_from_part"_s);
+}
+
+void ViewportNamedFeaturesTest::theListOfPartsKeepsItsWidth_data() {
+    QTest::addColumn<int>("percent");
+    for (const int percent : {100, 125, 175})
+        QTest::addRow("%d %%", percent) << percent;
+}
+
+// DLG-SKETCH-04.E1 is as wide as the card. A box that follows its names (QComboBox::AdjustToContents) resizes itself to its own hint 20 ms
+// after they change, and is too narrow until the next layout.
+void ViewportNamedFeaturesTest::theListOfPartsKeepsItsWidth() {
+    QFETCH(const int, percent);
+    const auto back = qScopeGuard([before = int(std::lround(interfaceScale() * 100))] { setInterfaceScale(before); });
+    setInterfaceScale(percent);
+    FromPart on;
+    on.start();
+    const auto check = [&on](const QString &part) {
+        QApplication::processEvents(); // the layout after the filling
+        const int wide = on.card().layout()->contentsRect().width();
+        QCOMPARE(on.parts().currentText(), part);
+        QCOMPARE(on.parts().width(), wide);
+        Widths widths(on.parts());
+        QTest::qWait(100); // well past those 20 ms
+        QVERIFY2(widths.taken.isEmpty(), qPrintable(u"%1 px, then %2 px"_s.arg(wide).arg(widths.taken.value(0))));
+    };
+    on.click(on.at(40, 40));
+    check(u"X beam"_s);
+    on.click(on.at(115, 10)); // filled again while it is open
+    check(u"Lead screw nut"_s);
+    const int hint = on.parts().sizeHint().width();
+    QVERIFY(hint < on.parts().width()); // or the box could not have become narrower
+
+    // It still has room for the longest name, which came while the card was open, and gives it back.
+    const auto rename = [&on](const QByteArray &name) {
+        QVERIFY(runCommand(on.project, "rename_part", R"({"part":"part-4","name":")" + name + "\"}"));
+        QVERIFY(rebuilt(on.project));
+    };
+    rename("Lead screw nut with a flange for the carriage of the long axis");
+    check(u"Lead screw nut with a flange for the carriage of the long axis"_s);
+    QVERIFY(on.parts().sizeHint().width() > on.parts().fontMetrics().horizontalAdvance(on.parts().currentText()));
+    QVERIFY(on.parts().width() >= on.parts().sizeHint().width());
+    rename("Lead screw nut");
+    check(u"Lead screw nut"_s);
+    QCOMPARE(on.parts().sizeHint().width(), hint);
 }
 
 QTEST_MAIN(ViewportNamedFeaturesTest)

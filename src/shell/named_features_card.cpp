@@ -47,7 +47,6 @@ NamedFeaturesCard::NamedFeaturesCard(QWidget &view, bool needsWindow)
     m_search->setPlaceholderText(tr("Find a feature"));
     m_search->setClearButtonEnabled(true);
     m_parts->setToolTip(tr("The part whose features are listed"));
-    m_parts->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     m_rows->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*m_rows, 2);
     m_rows->addStretch(1);
@@ -111,6 +110,10 @@ void NamedFeaturesCard::fill(const QJsonObject &list) {
         }
         m_parts->setCurrentIndex(m_parts->findData(m_part));
     }
+    // The box forgets how wide its names were each time the policy changes. It does not rest on AdjustToContents: then Qt gives it its
+    // own width 20 ms after the names change, and it is narrower than the card until the next layout.
+    m_parts->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_parts->setSizeAdjustPolicy(QComboBox::AdjustToContentsOnFirstShow);
     const auto features = list[QLatin1String("features")].toArray();
     bool same = features.size() == m_boxes.size();
     for (qsizetype i = 0; same && i < features.size(); ++i)
