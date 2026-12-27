@@ -398,7 +398,7 @@ R-SKT-055 | requirements | active | 0.20.3 r1 | REQ.SKT | Rulers along the edges
 R-SKT-056 | requirements | active | 0.20.4 r1 | REQ.SKT | A sketch has an origin that the member can set
 R-SKT-057 | requirements | active | 0.21.0 r0 | REQ.SKT | Only the sketch can be picked while it is open
 R-SKT-058 | requirements | active | 0.21.1 r1 | REQ.SKT | A polygon can be turned after it is drawn
-R-TYPE-001 | requirements | active | 0.19.12 r3 | REQ.TYPE | The four built-in project types
+R-TYPE-001 | requirements | active | pending r4 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions
@@ -414,7 +414,7 @@ R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
-R-TYPE-017 | requirements | active | 0.19.12 r4 | REQ.TYPE | Common tools in every project type
+R-TYPE-017 | requirements | active | pending r5 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.21.0 r3 | REQ.VIEW | Highlight and select
@@ -440,9 +440,9 @@ R-WOOD-004 | requirements | active | pending r1 | REQ.WOOD | Grain direction and
 R-WOOD-005 | requirements | active | pending r1 | REQ.WOOD | Dado, rabbet and box joints
 R-WOOD-006 | requirements | active | pending r1 | REQ.WOOD | Mortise and tenon, dowels and pocket holes
 R-WOOD-007 | requirements | active | pending r1 | REQ.WOOD | Point out parts that a joint made longer
-R-WOOD-008 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cabinet from its outside size
-R-WOOD-009 | requirements | active | 0.2.0 r0 | REQ.WOOD | Drawers for an opening
-R-WOOD-010 | requirements | active | 0.2.0 r0 | REQ.WOOD | Panel from boards
+R-WOOD-008 | requirements | active | pending r1 | REQ.WOOD | Cabinet from its outside size
+R-WOOD-009 | requirements | active | pending r1 | REQ.WOOD | Drawers for an opening
+R-WOOD-010 | requirements | active | pending r1 | REQ.WOOD | Panel from boards
 R-WOOD-011 | requirements | active | 0.2.0 r0 | REQ.WOOD | Test fit
 R-WOOD-012 | requirements | active | 0.2.0 r0 | REQ.WOOD | Build order in an exploded view
 R-WOOD-013 | requirements | active | 0.2.0 r0 | REQ.WOOD | Turning profile and revolved leg

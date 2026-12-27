@@ -2,8 +2,8 @@
 id: R-WOOD-010
 title: Panel from boards
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.WOOD
 slot: reqs
 order: 10
@@ -11,8 +11,9 @@ source: [F-WOOD-4.C5, F-WOOD-4.AC4]
 constrained_by: [A-EVAL-1, A-WOOD-1, A-UI-1, M-FEAT-1]
 design: [SCR-WOOD-05.E1, SCR-WOOD-05.E2, SCR-WOOD-05.E3, SCR-WOOD-05.S1, SCR-WOOD-05.S2, SCR-WOOD-05.I2, SCR-WOOD-05.I1, SCR-WOOD-05.A1]
 requires: [R-WOOD-003]
-hash: cf0cbbf1f103
+hash: 4efebf686768
 pins: [specification@0.19.16]
+refs: [A-EVAL-1, A-UI-1, A-WOOD-1]
 ---
 
 C1: A-EVAL-1 MUST split a panel's width into the smallest number of equal boards that are no wider than the given board width, and keep the panel one body for later features.

@@ -2,8 +2,8 @@
 id: R-TYPE-001
 title: The four built-in project types
 status: active
-version: 0.19.12
-rev: 3
+version: pending
+rev: 4
 page: REQ.TYPE
 slot: reqs
 order: 1
@@ -11,7 +11,7 @@ source: [F-TYPE-1.AC6, F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.C2, F-TYPE-2.C1, SRC
 constrained_by: [A-PROF-1]
 design: [SCR-SHELL-01.E1, SCR-SHELL-01.E3]
 requires: [R-APP-009]
-hash: 341e6050d458
+hash: a3f9b5a8d2b6
 refs: [A-PROF-1, R-TYPE-017]
 ---
 

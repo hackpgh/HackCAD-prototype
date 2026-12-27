@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (82)
+## Partly implemented (83)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -86,12 +86,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-WOOD-007 | Point out parts that a joint made longer | 0.2.0 | 0.2.0 | 2026-12-26 | #76 |
+| R-WOOD-010 | Panel from boards | 0.2.0 | 0.2.0 | 2026-12-27 | #77 |
 | R-XCH-004 | Write 3MF with colours and slots | 0.21.1 | 0.21.1 | 2026-12-25 | #52 |
 | R-XCH-005 | 3MF plates and opening the slicer | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (161)
+## Not started (158)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -244,9 +245,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
-| R-WOOD-008 | Cabinet from its outside size | — | 0.2.0 |  |  |
-| R-WOOD-009 | Drawers for an opening | — | 0.2.0 |  |  |
-| R-WOOD-010 | Panel from boards | — | 0.2.0 |  |  |
 | R-WOOD-011 | Test fit | — | 0.2.0 |  |  |
 | R-WOOD-012 | Build order in an exploded view | — | 0.2.0 |  |  |
 | R-WOOD-013 | Turning profile and revolved leg | — | 0.2.0 |  |  |
@@ -257,7 +255,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 
-## Implemented (166)
+## Implemented (168)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -418,6 +416,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-004 | Grain direction and the space's saw | 0.2.0 | 0.2.0 | 2026-12-26 | #75 |
 | R-WOOD-005 | Dado, rabbet and box joints | 0.2.0 | 0.2.0 | 2026-12-26 | #76 |
 | R-WOOD-006 | Mortise and tenon, dowels and pocket holes | 0.2.0 | 0.2.0 | 2026-12-26 | #76 |
+| R-WOOD-008 | Cabinet from its outside size | 0.2.0 | 0.2.0 | 2026-12-27 | #77 |
+| R-WOOD-009 | Drawers for an opening | 0.2.0 | 0.2.0 | 2026-12-27 | #77 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |

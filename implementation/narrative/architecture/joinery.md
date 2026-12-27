@@ -103,6 +103,11 @@ joints, mortises that meet, dowels in line, the angle of the pockets, a changed 
 drives the tool with the mouse and with the keys alone, at 100 % and at 200 %. The screen is compared with its clauses in five states by
 `tests/shell/screens/wood_joinery.cpp`.
 
+## Joints that other tools make
+
+The tools Cabinet and Drawers add their joints with the same step, so each can be opened and changed here
+([Cabinets, drawers and panels from boards](cabinets.md)). What the panels of the four tools share is in `previewed_mode.h`.
+
 ## Known limits
 
 - **No cut list yet** (#81). The note and the full length are ready in the views; so far the note is only shown in the view, after the joint is made.
@@ -121,3 +126,4 @@ drives the tool with the mouse and with the keys alone, at 100 % and at 200 %. T
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-26 | The page: joints between two parts, and what got longer (#76) |
+| 2 | 2026-12-27 | Joints made by Cabinet and Drawers (#77) |

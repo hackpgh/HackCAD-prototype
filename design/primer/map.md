@@ -50,7 +50,7 @@ DLG-SKETCH-03 | screens | active | 0.16.7 r6 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.10.9 r2 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.17.0 r4 | - | Add or reference chooser
 DLG-SKETCH-06 | screens | active | 0.16.3 r1 | - | Sketch origin
-DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers
+DLG-WOOD-01 | screens | active | pending r2 | - | Cabinet and Drawers
 DLG-WOOD-02 | screens | active | 0.4.0 r1 | - | Turning template
 DLG-WOOD-03 | screens | active | 0.4.0 r1 | - | Plan set
 FL-ASM-01 | flows | active | 0.1.0 r0 | - | A dropped part proposes a joint
@@ -216,7 +216,7 @@ SCR-WOOD-01 | screens | active | pending r2 | - | Lumber and sheet shelves, and 
 SCR-WOOD-02 | screens | active | pending r2 | - | Cut from stock
 SCR-WOOD-03 | screens | active | pending r2 | - | Joinery
 SCR-WOOD-04 | screens | active | 0.4.0 r1 | - | Test fit and build order
-SCR-WOOD-05 | screens | active | 0.4.0 r1 | - | Panel from boards
+SCR-WOOD-05 | screens | active | pending r2 | - | Panel from boards
 SCR-WOOD-06 | screens | active | 0.4.0 r1 | - | Turning profile
 SCR-WOOD-07 | screens | active | 0.4.0 r1 | - | Inlay
 SCR-WOOD-08 | screens | active | 0.4.0 r1 | - | Cut list, Lumber order and Sheet layout

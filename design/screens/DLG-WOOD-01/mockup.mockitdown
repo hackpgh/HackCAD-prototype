@@ -1,74 +1,94 @@
 import QtWidgets
 import "hackcad/shell"
 import "hackcad/wood"
-@Screen(title: "Cabinet and Drawers", id: "DLG-WOOD-01", device: .fit, chrome: "windows", window: "dialog")
+@Screen(title: "Cabinet and Drawers: the Properties", id: "DLG-WOOD-01", device: .fit)
 
-// A panel the cabinet made, with its two buttons.
+// The Properties of the window while `when` holds.
+struct Side: View {
+  var when: String
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(when).font(.caption).foregroundStyle(.secondary)
+      Label("Properties")
+      VStack(alignment: .leading, spacing: 10) { content; Spacer() }
+        .padding(8).frame(width: 300, height: 660).background(.background).border(.separator)
+    }
+  }
+}
+
+// A panel of the cabinet with its two buttons.
 struct PanelRow: View {
   var name: String
-  var hovered: Bool = false
   var body: some View {
-    HStack(spacing: 6) { Text(name).bold(hovered); Spacer(); PushButton("Edit joint"); PushButton("Edit panel") }
-      .padding(5).frame(maxWidth: .infinity)
+    HStack(spacing: 6) { Text(name); Spacer(); PushButton("Edit joint"); PushButton("Edit panel") }
+      .frame(maxWidth: .infinity)
   }
 }
 
-VBoxLayout(spacing: 14) {
-  HStack(alignment: .top, spacing: 20) {
-    VStack(alignment: .leading, spacing: 10) {
-      Text("Cabinet").font(.headline)
-      HStack(spacing: 8) { Text("Outside size").bold(); Callout(1) }
-      FormLayout {
-        FormRow("Width:") { LineEdit("mill_w + 2*clear"); Label("= 21 in") }
-        FormRow("Depth:") { LineEdit("mill_d + 2*clear + 6"); Label("= 26 in") }
-        FormRow("Height:") { LineEdit("top_h - 3"); Label("= 27 in") }
-      }
-      .id("E1")
-      HStack(spacing: 8) { Text("Joinery and Back").bold(); Callout(2) }
-      FormLayout {
-        FormRow("Joinery:") { ComboBox(items: ["Dado and rabbet"], currentText: "Dado and rabbet") }
-        FormRow("Back:") { ComboBox(items: ["1/4 in, in a groove"], currentText: "1/4 in, in a groove") }
+HBoxLayout(spacing: 18) {
+  Side(when: "The tool Cabinet") {
+    Text("Cabinet").font(.headline)
+    HStack(spacing: 8) { Text("Outside size").bold(); Callout(1) }
+    FormLayout {
+      FormRow("Width") { LineEdit("21 in").state(.focused) }
+      FormRow("Depth") { LineEdit("26 in") }
+      FormRow("Height") { LineEdit("27 in") }
+    }
+    .id("E1")
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Joinery   Dado and rabbet")
+        Text("Back   1/4 in, in a groove")
+        Text("Made from 3/4 in birch plywood")
       }
       .id("E2")
-      HStack(spacing: 8) { Text("Panels").bold(); Callout(3) }
-      VStack(spacing: 0) {
-        PanelRow(name: "Top"); PanelRow(name: "Bottom"); PanelRow(name: "Left side"); PanelRow(name: "Right side"); PanelRow(name: "Back")
-      }
-      .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E3")
+      Callout(2)
     }
-    .frame(width: 350)
-    VStack(alignment: .leading, spacing: 10) {
-      Text("Drawers").font(.headline)
-      HStack(alignment: .top, spacing: 12) {
-        HStack(alignment: .top, spacing: 12) {
-          HStack(spacing: 6) { Label("Count"); SpinBox(value: 3).frame(width: 60) }
-          Label("Heights")
-          PictureChoice(picture: "DLG-WOOD-01/even.svg", name: "Even", width: 108)
-          PictureChoice(picture: "DLG-WOOD-01/graduated.svg", name: "Graduated (smallest on top)", width: 196, selected: true)
-        }
-        .id("E4")
-        Callout(4)
-      }
-      HStack(spacing: 8) { Label("Slides").frame(width: 48); ComboBox(items: ["Side mount, 22 in, 1/2 in gap"], currentText: "Side mount, 22 in, 1/2 in gap").id("E5"); Callout(5) }
-      HStack(alignment: .top, spacing: 12) {
-        VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 8) { Label("Boxes").frame(width: 48); ComboBox(items: ["1/2 in plywood, rabbet joints"], currentText: "1/2 in plywood, rabbet joints").frame(width: 230) }
-          HStack(alignment: .top, spacing: 8) {
-            Label("Fronts").frame(width: 48)
-            PictureChoice(picture: "DLG-WOOD-01/overlay.svg", name: "Overlay 3/8 in", width: 118, selected: true).pointer(.arrow, alignment: .center)
-            PictureChoice(picture: "DLG-WOOD-01/inset.svg", name: "Inset", width: 108)
-          }
-        }
-        .id("E6")
-        Callout(6)
-      }
-      HStack(alignment: .top, spacing: 8) {
-        Image("DLG-WOOD-01/section.svg").frame(width: 460, height: 240).border(.separator).id("E7")
-        Callout(7)
-      }
-    }
-    .frame(width: 530)
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
-  HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  Side(when: "A part of the cabinet is selected") {
+    Text("3/4 in birch plywood")
+    Text("Finished 20.08 in × 26 in × 0.71 in")
+    HStack(spacing: 8) { Text("Cabinet 1").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      PanelRow(name: "Top"); PanelRow(name: "Bottom"); PanelRow(name: "Left side"); PanelRow(name: "Right side"); PanelRow(name: "Back")
+    }
+    .id("E3")
+    Text("Top").bold()
+    FormLayout {
+      FormRow("Sheet") { ComboBox(items: ["3/4 in birch plywood"], currentText: "3/4 in birch plywood") }
+      FormRow("Front edge") { LineEdit("0 in") }
+      FormRow("Finished") { Label("20.08 in × 26 in × 0.71 in") }
+    }
+    HStack(spacing: 8) { PushButton("Change size"); PushButton("Add drawers") }
+  }
+  Side(when: "The tool Drawers") {
+    Text("Drawers").font(.headline)
+    Text("In Cabinet 1")
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { Label("Drawers"); SpinBox(value: 3).frame(width: 60); Callout(4) }
+      Text("Heights").bold()
+      HStack(alignment: .top, spacing: 8) {
+        PictureChoice(picture: "DLG-WOOD-01/even.svg", name: "Even", width: 130)
+        PictureChoice(picture: "DLG-WOOD-01/graduated.svg", name: "Graduated", width: 130, selected: true)
+      }
+    }
+    .id("E4")
+    HStack(spacing: 8) { Label("Slides"); ComboBox(items: ["Longest that fits: 24 in", "22 in, 1/2 in gap"], currentText: "22 in, 1/2 in gap").id("E5"); Callout(5) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Text("Fronts").bold(); Callout(6) }
+      HStack(alignment: .top, spacing: 8) {
+        PictureChoice(picture: "DLG-WOOD-01/overlay.svg", name: "Overlay", width: 130, selected: true)
+        PictureChoice(picture: "DLG-WOOD-01/inset.svg", name: "Inset", width: 130)
+      }
+      Text("Boxes   1/2 in, rabbet joints")
+    }
+    .id("E6")
+    HStack(alignment: .top, spacing: 6) { Image("DLG-WOOD-01/section.svg").resizable().frame(width: 250, height: 130).id("E7"); Callout(7) }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
 }
-.padding(16).frame(width: 940)
+.padding(16)

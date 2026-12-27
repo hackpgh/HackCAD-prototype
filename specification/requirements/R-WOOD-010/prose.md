@@ -2,4 +2,6 @@
 
 **Rationale.** SRC-26#p11 gives the size and the four boards; SRC-26#p12 says the joints are planned again after the split. The 1 in limit is assumed.
 
+**As built (#77).** The board width is the widest a board may get. A joint is moved with the pointer; the widths cannot be typed one by one. There is no cut list yet (#81), so C4 is met only in part: the view `glue_ups` gives every board of every panel with its width, length, thickness and rings, and the cut list must take these in place of the one body. The rule about alternating rings is common shop advice and is not a matter of strength.
+
 **Verification.** GoogleTest; Qt Test for the picture.

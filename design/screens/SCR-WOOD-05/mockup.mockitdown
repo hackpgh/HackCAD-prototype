@@ -3,7 +3,7 @@ import "hackcad/shell"
 import "hackcad/wood"
 @Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-05", device: .wide)
 
-AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change their widths") tools: {
+AppWindow(selected: "1 body", hint: "Drag a joint between two boards to change their widths") tools: {
   WoodTools(active: "Panel from boards")
 } left: {
   Label("Model tree")
@@ -12,7 +12,7 @@ AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change
       TreeWidget {
         TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
         TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
-        TreeWidgetItem("Top (4 boards)") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Top") { WoodChip(process: "cut", on: true) }.selected()
       }
     }
     Tab("Sketches") { Label("") }
@@ -28,13 +28,13 @@ AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change
     FormLayout {
       FormRow("Length:") { LineEdit("44 in").state(.focused) }
       FormRow("Width:") { LineEdit("22 in") }
-      FormRow("Stock:") { ComboBox(items: ["Walnut 4/4 (3/4 in)"], currentText: "Walnut 4/4 (3/4 in)") }
+      FormRow("Made from") { Label("Walnut 4/4") }
     }
     .id("E1")
     Separator()
     HStack(spacing: 8) { Text("Board width").bold(); Callout(2) }
     VStack(alignment: .leading, spacing: 4) {
-      LineEdit("about 5 1/2 in")
+      LineEdit("5 1/2 in")
       Text("4 boards, 5 1/2 in each").foregroundStyle(.secondary)
     }
     .id("E2")

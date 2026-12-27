@@ -68,6 +68,10 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `stock_cuts` | `{}` | The [parts cut from a stock](stock-cuts.md#what-is-kept-and-where): stock, finished size, grain and saw of each, and the note of a part that a [joint](joinery.md) made longer |
 | `joints` | `{}` | The [joints](joinery.md#what-is-kept-and-where) with their parts, warnings and hardware, and the note and full length of each part that got longer |
 | `joint_preview` | `parts`, or `first` and `second`; optional `feature` and what `add_joint` takes | What a joint of two parts [would add and cut](joinery.md#how-the-parts-fit-together), the kinds that fit, the sizes, and why it cannot be made |
+| `cabinets` | `{}` | The [cabinets](cabinets.md#one-part-leads-the-others-follow) with their panels, joints and drawers |
+| `cabinet_preview` | `command` (one of the five for cabinets and drawers) and its `args` | The parts and pieces that command would make, the slides on offer, or why it cannot be done |
+| `glue_ups` | `{}` | The [panels from boards](cabinets.md#boards-that-are-only-numbers), each with its boards: width and rings |
+| `glue_up_preview` | `args`: what `add_glue_up` or `edit_glue_up` takes | The panel and its boards before it is made, or why it cannot be |
 | `sketch_overlay` | `feature`, `sketch` | What the second sketch [would bring into the first](reference-overlays.md#commands-and-view), as lines of its own and as a reference |
 | `part_shapes` | `feature`, `file`; optional `size`, `settings`, `inner` | [What a library part looks like](part-shapes.md#into-the-open-sketch) from the top, the front and the side, or why it has no shape from there |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
@@ -203,6 +207,13 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_stock_cut` | `feature`, and what changes of the same | Undo, the name of the step |
 | `add_joint` | `kind`, `first`, `second`; optional `depth`, `length`, `thickness`, `shoulder`, `diameter`, `edge`, `spacing`, `screw`, `gap`, `fingers`, `otherFace`, `all`, `create`: [a joint of two parts](joinery.md), or of every pair like it | Undo, the kind of joint |
 | `edit_joint` | `feature`, and what changes of the same; `all` for those made with it | Undo, the name of the step |
+| `add_glue_up` | `length`, `width`; optional `board`, `moved`, `at`, `name`, `create`: [a panel from boards](cabinets.md#boards-that-are-only-numbers) | Undo, the name of the part |
+| `edit_glue_up` | `feature`, and what changes of the same | Undo, the name of the step |
+| `add_cabinet` | `width`, `depth`, `height`; optional `at`, `back`, `create`: [five panels with their joints](cabinets.md) | Undo, the cabinet |
+| `edit_cabinet` | `feature`, and what changes of the same | Undo, the cabinet |
+| `add_drawers` | `cabinet`, `count`, `heights` (`even` or `graduated`), `fronts` (`overlay` or `inset`); optional `slides`, `choices`, `box`, `bottom`, `create` | Undo, the drawers |
+| `edit_drawers` | `feature`, and what changes of the same | Undo, the drawers |
+| `edit_panel` | `feature`, and `stock`, `offset` or both | Undo, the name of the panel |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 | `add_plane` | `part`, `base` (`top`, `front` or `right`), `offset`; a datum plane | Undo Plane 1 |

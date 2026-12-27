@@ -100,7 +100,7 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 - **Parts are not laid out side by side.** Without a drag the rectangle starts at the corner of the sheet, so a second part that is only typed
   lies where the first one does.
 - **One saw.** Only the profile with the ID `table-saw` is used; others in the folder are read but cannot be chosen.
-- **Glued-up panels** (R-WOOD-010) do not exist, so every part is limited to the width of its stock.
+- **Wider than the stock** a part cannot be here; [Panel from boards](cabinets.md) makes a wide panel.
 - **Copies** made by a mirror or a pattern, and the halves of a split, are not in `stock_cuts`: it has the parts that start with a cut.
 - **At 200 % in a small window** (1280 × 800) the open panel covers the end of the hint row, as with every tool, and the grain choice has to be
   scrolled to. The sizes card keeps off the panel.
@@ -112,3 +112,4 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 |---|---|---|
 | 1 | 2026-12-26 | The page: Cut from stock, the grain and the saw (#75) |
 | 2 | 2026-12-26 | The note of a part that a joint made longer (#76) |
+| 3 | 2026-12-27 | Panels from boards exist (#77) |

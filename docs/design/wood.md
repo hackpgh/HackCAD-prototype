@@ -447,7 +447,11 @@ flowchart TD
 
 **Kind:** — · **Use cases:** [UC-WOOD-02](#uc-wood-02) · **Status:** draft
 
-**Purpose.** Three numbers in, five panels out, and a list that shows what was made (UF-02).
+**Purpose.**
+
+Three numbers in, five panels out, and a list that shows what was made (UF-02).
+
+The two tools stand in the Properties, as every other tool does, so that the ghost in the view stays in sight while the sizes are typed; the list of panels stands in the properties of any part of the cabinet. The picture shows the three of them side by side; in the window one is there at a time.
 
 **Mockup.**
 
@@ -455,84 +459,104 @@ flowchart TD
 import QtWidgets
 import "hackcad/shell"
 import "hackcad/wood"
-@Screen(title: "Cabinet and Drawers", id: "DLG-WOOD-01", device: .fit, chrome: "windows", window: "dialog")
+@Screen(title: "Cabinet and Drawers: the Properties", id: "DLG-WOOD-01", device: .fit)
 
-// A panel the cabinet made, with its two buttons.
+// The Properties of the window while `when` holds.
+struct Side: View {
+  var when: String
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(when).font(.caption).foregroundStyle(.secondary)
+      Label("Properties")
+      VStack(alignment: .leading, spacing: 10) { content; Spacer() }
+        .padding(8).frame(width: 300, height: 660).background(.background).border(.separator)
+    }
+  }
+}
+
+// A panel of the cabinet with its two buttons.
 struct PanelRow: View {
   var name: String
-  var hovered: Bool = false
   var body: some View {
-    HStack(spacing: 6) { Text(name).bold(hovered); Spacer(); PushButton("Edit joint"); PushButton("Edit panel") }
-      .padding(5).frame(maxWidth: .infinity)
+    HStack(spacing: 6) { Text(name); Spacer(); PushButton("Edit joint"); PushButton("Edit panel") }
+      .frame(maxWidth: .infinity)
   }
 }
 
-VBoxLayout(spacing: 14) {
-  HStack(alignment: .top, spacing: 20) {
-    VStack(alignment: .leading, spacing: 10) {
-      Text("Cabinet").font(.headline)
-      HStack(spacing: 8) { Text("Outside size").bold(); Callout(1) }
-      FormLayout {
-        FormRow("Width:") { LineEdit("mill_w + 2*clear"); Label("= 21 in") }
-        FormRow("Depth:") { LineEdit("mill_d + 2*clear + 6"); Label("= 26 in") }
-        FormRow("Height:") { LineEdit("top_h - 3"); Label("= 27 in") }
-      }
-      .id("E1")
-      HStack(spacing: 8) { Text("Joinery and Back").bold(); Callout(2) }
-      FormLayout {
-        FormRow("Joinery:") { ComboBox(items: ["Dado and rabbet"], currentText: "Dado and rabbet") }
-        FormRow("Back:") { ComboBox(items: ["1/4 in, in a groove"], currentText: "1/4 in, in a groove") }
+HBoxLayout(spacing: 18) {
+  Side(when: "The tool Cabinet") {
+    Text("Cabinet").font(.headline)
+    HStack(spacing: 8) { Text("Outside size").bold(); Callout(1) }
+    FormLayout {
+      FormRow("Width") { LineEdit("21 in").state(.focused) }
+      FormRow("Depth") { LineEdit("26 in") }
+      FormRow("Height") { LineEdit("27 in") }
+    }
+    .id("E1")
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Joinery   Dado and rabbet")
+        Text("Back   1/4 in, in a groove")
+        Text("Made from 3/4 in birch plywood")
       }
       .id("E2")
-      HStack(spacing: 8) { Text("Panels").bold(); Callout(3) }
-      VStack(spacing: 0) {
-        PanelRow(name: "Top"); PanelRow(name: "Bottom"); PanelRow(name: "Left side"); PanelRow(name: "Right side"); PanelRow(name: "Back")
-      }
-      .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E3")
+      Callout(2)
     }
-    .frame(width: 350)
-    VStack(alignment: .leading, spacing: 10) {
-      Text("Drawers").font(.headline)
-      HStack(alignment: .top, spacing: 12) {
-        HStack(alignment: .top, spacing: 12) {
-          HStack(spacing: 6) { Label("Count"); SpinBox(value: 3).frame(width: 60) }
-          Label("Heights")
-          PictureChoice(picture: "DLG-WOOD-01/even.svg", name: "Even", width: 108)
-          PictureChoice(picture: "DLG-WOOD-01/graduated.svg", name: "Graduated (smallest on top)", width: 196, selected: true)
-        }
-        .id("E4")
-        Callout(4)
-      }
-      HStack(spacing: 8) { Label("Slides").frame(width: 48); ComboBox(items: ["Side mount, 22 in, 1/2 in gap"], currentText: "Side mount, 22 in, 1/2 in gap").id("E5"); Callout(5) }
-      HStack(alignment: .top, spacing: 12) {
-        VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 8) { Label("Boxes").frame(width: 48); ComboBox(items: ["1/2 in plywood, rabbet joints"], currentText: "1/2 in plywood, rabbet joints").frame(width: 230) }
-          HStack(alignment: .top, spacing: 8) {
-            Label("Fronts").frame(width: 48)
-            PictureChoice(picture: "DLG-WOOD-01/overlay.svg", name: "Overlay 3/8 in", width: 118, selected: true).pointer(.arrow, alignment: .center)
-            PictureChoice(picture: "DLG-WOOD-01/inset.svg", name: "Inset", width: 108)
-          }
-        }
-        .id("E6")
-        Callout(6)
-      }
-      HStack(alignment: .top, spacing: 8) {
-        Image("DLG-WOOD-01/section.svg").frame(width: 460, height: 240).border(.separator).id("E7")
-        Callout(7)
-      }
-    }
-    .frame(width: 530)
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
-  HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  Side(when: "A part of the cabinet is selected") {
+    Text("3/4 in birch plywood")
+    Text("Finished 20.08 in × 26 in × 0.71 in")
+    HStack(spacing: 8) { Text("Cabinet 1").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      PanelRow(name: "Top"); PanelRow(name: "Bottom"); PanelRow(name: "Left side"); PanelRow(name: "Right side"); PanelRow(name: "Back")
+    }
+    .id("E3")
+    Text("Top").bold()
+    FormLayout {
+      FormRow("Sheet") { ComboBox(items: ["3/4 in birch plywood"], currentText: "3/4 in birch plywood") }
+      FormRow("Front edge") { LineEdit("0 in") }
+      FormRow("Finished") { Label("20.08 in × 26 in × 0.71 in") }
+    }
+    HStack(spacing: 8) { PushButton("Change size"); PushButton("Add drawers") }
+  }
+  Side(when: "The tool Drawers") {
+    Text("Drawers").font(.headline)
+    Text("In Cabinet 1")
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { Label("Drawers"); SpinBox(value: 3).frame(width: 60); Callout(4) }
+      Text("Heights").bold()
+      HStack(alignment: .top, spacing: 8) {
+        PictureChoice(picture: "DLG-WOOD-01/even.svg", name: "Even", width: 130)
+        PictureChoice(picture: "DLG-WOOD-01/graduated.svg", name: "Graduated", width: 130, selected: true)
+      }
+    }
+    .id("E4")
+    HStack(spacing: 8) { Label("Slides"); ComboBox(items: ["Longest that fits: 24 in", "22 in, 1/2 in gap"], currentText: "22 in, 1/2 in gap").id("E5"); Callout(5) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Text("Fronts").bold(); Callout(6) }
+      HStack(alignment: .top, spacing: 8) {
+        PictureChoice(picture: "DLG-WOOD-01/overlay.svg", name: "Overlay", width: 130, selected: true)
+        PictureChoice(picture: "DLG-WOOD-01/inset.svg", name: "Inset", width: 130)
+      }
+      Text("Boxes   1/2 in, rabbet joints")
+    }
+    .id("E6")
+    HStack(alignment: .top, spacing: 6) { Image("DLG-WOOD-01/section.svg").resizable().frame(width: 250, height: 130).id("E7"); Callout(7) }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
 }
-.padding(16).frame(width: 940)
+.padding(16)
 ```
 
 **States.**
 
 - state no sheet stock: → "Pick a sheet stock first" with a button to the shelf
 - state too small: the inside would be 0 or less → red field with the smallest possible size
-- state slides too long: → "22 in slides need 22 1/2 in inside; this cabinet has 20" and the next shorter slide is offered
+- state slides too long: → "22 in slides need 22 1/2 in inside; this cabinet has 20" and the next shorter slide is offered as a button, "Use 18 in slides"; like every refusal it stands above "OK", outside the part that scrolls
 
 **Elements.**
 
@@ -541,20 +565,20 @@ VBoxLayout(spacing: 14) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Outside size | — | "Width", "Depth", "Height"; any field takes a formula |
-| Joinery and Back | — | "Dado and rabbet"; "1/4 in, in a groove" |
-| Panel list | after OK | "Top", "Bottom", "Left side", "Right side", "Back", each with "Edit joint" and "Edit panel" |
-| Drawers: Count and Heights | — | a number; "Even" or "Graduated (smallest on top)" as pictures |
-| Drawers: Slides | Hardware shelf | "Side mount, 22 in, 1/2 in gap" |
-| Drawers: Boxes and Fronts | — | "1/2 in plywood, rabbet joints"; "Overlay 3/8 in" or "Inset" as pictures |
-| Section picture | the opening | drawn in section with each gap labelled, while a choice is hovered |
+| Joinery and Back | — | "Dado and rabbet"; "1/4 in, in a groove"; the line under them names the sheet, "Made from 3/4 in birch plywood" |
+| Panel list | a part of the cabinet is selected, as after OK | "Top", "Bottom", "Left side", "Right side", "Back", each with "Edit joint" and "Edit panel"; under them "Change size" and "Add drawers" |
+| Drawers: Count and Heights | — | a number from 1 to 12; "Even" or "Graduated" as pictures; the tip of "Graduated" says that the smallest is on top |
+| Drawers: Slides | the project's slides and the Hardware shelf | "Longest that fits: 24 in", then each length, such as "22 in, 1/2 in gap" |
+| Drawers: Boxes and Fronts | — | "1/2 in, rabbet joints"; "Overlay" or "Inset" as pictures |
+| Section picture | the opening, seen from above | always drawn, each gap labelled, such as "1/2 in slide gap" and "3/8 in overlay"; it shows the fronts under the pointer, or else the chosen ones |
 
 </div>
 
 **Entry and exit.**
 
-- entry: "Cabinet" in the toolbar; click a front opening ▸ "Drawers"
+- entry: "Cabinet" in the toolbar; click a cabinet, or select it, ▸ "Drawers" in the toolbar, or "Add drawers" under E3
 - hover a row of E3 → that panel is highlighted in the view
-- Edit panel → opens that panel's sizes; the cabinet keeps its other panels
+- Edit panel → opens the panel's sheet, front edge and finished size under the list; the cabinet keeps its other panels
 
 ### DLG-WOOD-02 Turning template { #dlg-wood-02 }
 
@@ -1153,7 +1177,7 @@ import "hackcad/shell"
 import "hackcad/wood"
 @Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-05", device: .wide)
 
-AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change their widths") tools: {
+AppWindow(selected: "1 body", hint: "Drag a joint between two boards to change their widths") tools: {
   WoodTools(active: "Panel from boards")
 } left: {
   Label("Model tree")
@@ -1162,7 +1186,7 @@ AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change
       TreeWidget {
         TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
         TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
-        TreeWidgetItem("Top (4 boards)") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Top") { WoodChip(process: "cut", on: true) }.selected()
       }
     }
     Tab("Sketches") { Label("") }
@@ -1178,13 +1202,13 @@ AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change
     FormLayout {
       FormRow("Length:") { LineEdit("44 in").state(.focused) }
       FormRow("Width:") { LineEdit("22 in") }
-      FormRow("Stock:") { ComboBox(items: ["Walnut 4/4 (3/4 in)"], currentText: "Walnut 4/4 (3/4 in)") }
+      FormRow("Made from") { Label("Walnut 4/4") }
     }
     .id("E1")
     Separator()
     HStack(spacing: 8) { Text("Board width").bold(); Callout(2) }
     VStack(alignment: .leading, spacing: 4) {
-      LineEdit("about 5 1/2 in")
+      LineEdit("5 1/2 in")
       Text("4 boards, 5 1/2 in each").foregroundStyle(.secondary)
     }
     .id("E2")
@@ -1207,7 +1231,7 @@ AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change
 **States.**
 
 - state one board: the panel is no wider than a board → "One board is wide enough"
-- state no lumber stock: → "Pick a lumber stock first"
+- state no lumber stock: → "Pick a lumber stock first" with a button to the shelf
 
 **Elements.**
 
@@ -1215,16 +1239,16 @@ AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Size and stock | — | "Length", "Width", the lumber stock |
-| Board width | — | "about 5 1/2 in"; the line under it says "4 boards, 5 1/2 in each" |
-| End-grain picture | the boards | board ends with rings curving up and down in turn, and the line "Alternating rings keep the top flatter" |
+| Size and stock | — | "Length", "Width", and the line "Made from 1 × 8" with the lumber stock that is used |
+| Board width | — | the widest a board may get, 5 1/2 in at first; the line under it says "4 boards, 5 1/2 in each" |
+| End-grain picture | the boards | board ends with rings curving up and down in turn, "up" and "down" under them, and the line "Alternating rings keep the top flatter" |
 
 </div>
 
 **Entry and exit.**
 
 - entry: "Panel from boards" in the toolbar
-- drag a joint between two boards → changes their widths
+- drag a joint between two boards → changes their widths, no board under 1 in
 
 ### SCR-WOOD-06 Turning profile { #scr-wood-06 }
 
