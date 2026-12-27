@@ -2,14 +2,14 @@
 id: A-PROF-1
 title: Type, printer and machine profiles
 status: active
-version: 0.21.2
-rev: 2
+version: pending
+rev: 3
 page: ARCH.1
 slot: elements
 order: 9
 level: component
 realizes: [F-TYPE-1, F-TYPE-2, F-TYPE-3, F-PRT-1, F-CAM-3, F-CAM-6, F-MACH-2]
-hash: 432de869b75a
+hash: 8975762100cd
 refs: [A-FILE-1]
 ---
 

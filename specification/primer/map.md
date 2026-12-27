@@ -20,7 +20,7 @@ A-LIB-1 | architecture | active | 0.21.2 r4 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.21.1 r1 | ARCH.1 | Parameter engine
-A-PROF-1 | architecture | active | 0.21.2 r2 | ARCH.1 | Type, printer and machine profiles
+A-PROF-1 | architecture | active | pending r3 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink

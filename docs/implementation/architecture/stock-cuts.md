@@ -44,6 +44,7 @@ flowchart TD
 | `src/core/eval/model_stock.h` | The step `stock_cut`: the sizes of the body, and what the stock cannot give |
 | `src/core/stock/cut.h` | The commands `add_stock_cut` and `edit_stock_cut` and the view `stock_cuts` |
 | `src/core/saws/profile.h` | Saw profiles: the built-in one and those of a space |
+| `src/core/profile_layers.h` | How the files of a layer go into the list, shared with [cutting profiles](cutting.md) and [printers](printers.md) |
 | `data/saws/table-saw.json` | The shipped "Table saw": 1/8 in, grain kept |
 | `src/core/hc_saws.cpp` | `hc_load_saw_profiles`, `hc_saw_profiles_text`, `hc_free_saw_profiles` |
 | `src/shell/stock_cut_mode.h` | The tool: the drag, the typed sizes, the rectangle with its grain and its saw cuts |
@@ -115,4 +116,5 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 | 1 | 2026-12-26 | The page: Cut from stock, the grain and the saw (#75) |
 | 2 | 2026-12-26 | The note of a part that a joint made longer (#76) |
 | 3 | 2026-12-27 | Panels from boards exist (#77) |
+| 4 | 2026-12-27 | The saw files are loaded by the loader that all profile files with an ID share (#373) |
 | 4 | 2026-12-27 | Queued fixes and tests named (audit, #371) |

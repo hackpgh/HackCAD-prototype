@@ -85,6 +85,7 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 |---|---|
 | `data/printers/prusa-mk4.json`, `bambu-p1s-ams.json` | The shipped profiles, with a source for every number |
 | `src/core/printers.h`, `printers.cpp` | `load_printers()`, `make_printers()`, `builtin_printers()`, `find_printer()`, `with_clearances()`, `save_printer()`, `gap_problem()`, `preset()` (Tight → press, Normal → slip, Loose → hinge), `source_json()` |
+| `src/core/profile_layers.h` | How the files of a layer go into the list, shared with the saws and the [cutting profiles](cutting.md) |
 | `src/core/hc_printers.cpp` | `hc_load_printers`, `hc_printers_text`, `hc_free_printers`, `hc_save_printer`, declared in `include/hackcad/hc_library.h` |
 | `src/core/print/bed_check.h`, `bed_check.cpp` | `check_bed()` and the view `bed_check` |
 | `src/core/kernel/solid.cpp` | `kernel::bounding_box()` of a shape |
@@ -118,3 +119,4 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 | 2 | 2026-12-23 | Orient works; only printed bodies are checked (#50) |
 | 3 | 2026-12-25 | The printer functions are declared in `hc_library.h` (#355) |
 | 4 | 2026-12-26 | Which bodies are checked comes from the rule in [How each body is made](processes.md) (#74) |
+| 5 | 2026-12-27 | The printer files are loaded by the loader that all profile files with an ID share (#373) |

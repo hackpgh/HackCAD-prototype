@@ -101,6 +101,7 @@ computer for each project (`Settings::lastCutting()`); a project without any get
 | `src/core/cutting/kerf.h`, `.cpp` | `kerfed()`: the move by half the kerf, and what vanishes or crosses |
 | `src/core/cutting/layout.h`, `.cpp` | `check()` and `lay_out()`: what the file will have, at 0,0; `decimal()` |
 | `src/core/cutting/profile.h`, `.cpp` | Profiles from `data/cutting` and the space folder |
+| `src/core/profile_layers.h` | What the laser profiles, the saws and the printers share: `add_profile_layer()` puts the files of one layer into the list (a faulty file and a second file with an ID are recorded, an entry of an earlier layer is replaced where it stands), `built_in_profiles()` loads the shipped files |
 | `src/core/cutting/writers.h`, `dxf.cpp`, `svg.cpp` | `dxf_text()`, `svg_text()` |
 | `src/core/hc_cutting.cpp` | `hc_load_cut_profiles`, `hc_cut_profiles_text`, `hc_free_cut_profiles`, `hc_take_cutting`, `hc_check_cutting`, `hc_close_cutting_gaps`, `hc_write_cutting`, `hc_free_cutting` |
 | `src/shell/cutting_job.h`, `.cpp` | The C functions for the window |
@@ -114,6 +115,7 @@ computer for each project (`Settings::lastCutting()`); a project without any get
 |---|---|
 | `tests/core/cutting_test.cpp` | Outlines and holes; gaps found and closed on a copy (R-XCH-012 TC-1); kerf (TC-2); a slot narrower than the cut and a duplicate (TC-3); a sketch's curves without helping lines (R-XCH-010 TC-2, C7); the plate in both DXF versions (R-XCH-010 TC-1); the plate as SVG and its groups (R-XCH-011 TC-1, TC-2); profiles and the panel (R-XCH-013 TC-1) |
 | `tests/core/cutting_files_test.cpp` | The plate as the kernel makes it, in both versions; a face seen from outside, flat at 0,0, also on a slanted side (R-XCH-010 TC-3); engraved recesses; the file waits for open lines and the sketch does not change; a refused slot; requests that cannot be met; a space's profiles |
+| `tests/core/profile_files_test.cpp` | Faulty, doubled and replacing files of the laser profiles, the saws and the printers: the whole list with its order and owners, and every reason |
 | `tests/core/cutting_readers.h` | A DXF reader and an XML reader that share no code with the writers: every file of the tests is read back with them |
 | `tests/shell/cutting_dialog_test.cpp` | R-XCH-012 TC-1 in the dialog (Join, the question, the tick, a file read back, the sketch unchanged); R-XCH-013 TC-2 (a label set to Score stays so after a restart); a curved face and a missing sketch; the three ways in |
 | `tests/shell/cutting_job_test.cpp` | `cutting_job.cpp` without the dialog: built-in and space profiles and the refused one, the options as JSON, the report, closing a gap, the file waiting for open lines to be confirmed, the operation chosen for a contour in the file |
@@ -131,7 +133,6 @@ its 17 lines on CUT at true size.
 - **Text in sketches** is not built, so a sketch has no text to write; engraved text on a face is written as its outlines.
 - **One face or sketch per file**; several parts on one sheet, nesting and the order of cuts are not done.
 - **Faces with steps that fail** cannot be exported until the step is repaired.
-- **Profile files** of the laser, the saws and the printers each have their own loader; one for all is queued as #373.
 
 ## Revision history
 
@@ -139,3 +140,4 @@ its 17 lines on CUT at true size.
 |---|---|---|
 | 1 | 2026-12-22 | The page: DXF and SVG for cutting, the outline check, kerf and profiles (#71) |
 | 2 | 2026-12-27 | The queued refactor of the profile loaders (audit, #371) |
+| 3 | 2026-12-27 | One loader for the profile files of the laser, the saws and the printers (#373) |

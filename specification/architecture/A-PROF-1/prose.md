@@ -4,4 +4,6 @@ Profiles ship with the app. A space can override them from a shared folder, and 
 
 A saw profile holds the kerf and whether parts keep their grain direction. A space's profile takes the place of the shipped one with the same ID as a whole, not field by field (#75).
 
+Cutting profiles, saws and printers are kept by their ID, and one loader puts their files into the list, layer by layer: a faulty file and a second file of a layer with the same ID are left out and reported with the reason, and an entry of a later layer takes the place of the one with its ID. The built-in files go through the same loader, where a fault is a fault of the build (#373).
+
 Adding a project type or a machine is therefore a data file, not code.
