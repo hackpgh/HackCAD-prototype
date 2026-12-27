@@ -288,6 +288,7 @@ window of the 3D view a second time. The price is a rule for everyone who writes
 | A font | Nothing, when it is the app's or comes from `smallFont()`. One that was set on a widget has to be set again in `whenScaled()` |
 | The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `SteadyScrollArea`; the export, import and printer dialogs do both through `scroll_dialog::fit()` and ask `scroll_dialog::wantedSize()` for the size. A pop-over (the rule list, the offers) opens with `showBeside()` |
 | The room between the label and the field of a form whose long rows wrap | A margin of the label; the spacing of the form is 0 |
+| A drop-down as wide as its longest choice, whose choices change while it is shown | Not `AdjustToContents` left on: [why](#a-drop-down-that-changes-its-own-width) |
 | A position of the mouse, or how far a drag goes before it counts | Never scaled. Only the reach for picking a vertex or an edge is |
 
 ```mermaid
@@ -338,6 +339,16 @@ flowchart LR
 
 High contrast also needs `InterfaceStyle`, because the lines of Fusion are only a little darker than the ground and cannot be seen on black. "System"
 follows light and dark, not the system's setting for more contrast.
+
+### A drop-down that changes its own width
+
+A `QComboBox` set to `AdjustToContents` resizes itself to its own size hint 20 ms after its choices change, whatever the layout gave it. The layout puts it
+right in the next round of events, so for a moment the box is as wide as its longest choice, not as wide as its card. In the card DLG-SKETCH-04 that was
+139 px instead of 191 at 125 % and 179 instead of 248 at 175 %. The screen check met that moment now and then, and the full test run failed (#364).
+The scale was not the cause: the check compares a window that lived through a change with a freshly opened one, and here the fresh one was wrong.
+
+`NamedFeaturesCard::fill()` therefore sets `AdjustToContents` for a moment after the names change, which makes the box measure them anew, and then
+`AdjustToContentsOnFirstShow`, with which Qt leaves the width to the layout. No other drop-down of the app uses `AdjustToContents`.
 
 ## Modes
 

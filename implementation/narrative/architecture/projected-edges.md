@@ -70,7 +70,7 @@ its buttons in the corner ([`keepClearOf`](window.md#a-card-over-the-view)), and
 
 | Part of the card | As built |
 |---|---|
-| E1, the part | A drop-down of all parts of the project, the clicked one chosen. A click on another part while the card is open lists that one in the same card |
+| E1, the part | A drop-down of all parts of the project, the clicked one chosen. A click on another part while the card is open lists that one in the same card. It is as wide as the card from the first moment on ([why that needs care](window.md#a-drop-down-that-changes-its-own-width)) |
 | E2, the list | A check box per named feature, ticked when the sketch has its edges (S2). It scrolls above 280 px, or sooner where the view is lower |
 | E3, the search | "Find a feature", only above 10 rows (C7); it hides the rows whose name does not have the text |
 | E4, Done | Ends the tool, as Esc and Enter do. What is ticked stays |
@@ -149,7 +149,7 @@ The time of `refresh()` does not include making the body.
 | `viewport_project_test`, three of its cases also at 200 % | The tool, its preview, dashes and marks in each theme, the motor that is deleted, both repairs, saving and opening. Needs a graphics device, no display |
 | `closing_test` | The view or the mode deleted while the tool is on |
 | `named_features.*` in `tests/core/named_features_test.cpp` | R-SKT-037 TC-2 and TC-3: what a part offers, behind the bar and switched off; a tick and an untick as one step each; refusals and both views |
-| `viewport_named_features_test`, two of its cases also at 200 % | R-SKT-037 TC-1 and TC-4: the ways in, rail, beam and nut ticked and undone, the hidden slot outlined, the search, a part with nothing named, a miss |
+| `viewport_named_features_test`, two of its cases also at 200 % | R-SKT-037 TC-1 and TC-4: the ways in, rail, beam and nut ticked and undone, the hidden slot outlined, the search, a part with nothing named, a miss; E1 keeps the width of the card after its names change, at 100, 125 and 175 % (#364) |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 while a face is picked, with projected edges, and with lost ones; DLG-SKETCH-04 with eleven features, three ticked, and empty (`screens/sketch_from_part.cpp`) |
 
 ## Known limits

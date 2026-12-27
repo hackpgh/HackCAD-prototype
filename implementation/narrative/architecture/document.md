@@ -373,7 +373,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 ## Known limits
 
 - **Views.** `hc_query` reads the views of the table above, 71 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 145 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Commands without a tool.** The schema has 149 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.
