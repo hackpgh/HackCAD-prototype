@@ -2,14 +2,14 @@
 id: A-UI-1
 title: Qt desktop shell
 status: active
-version: 0.21.2
-rev: 13
+version: pending
+rev: 14
 page: ARCH.1
 slot: elements
 order: 23
 level: container
 realizes: [F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3]
-hash: f3458f08b039
+hash: e2fa5acfa38b
 refs: [A-API-1, A-REND-1]
 ---
 

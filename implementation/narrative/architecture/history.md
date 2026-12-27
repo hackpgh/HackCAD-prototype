@@ -43,14 +43,20 @@ A part keeps where its rollback bar stands, and a feature whether it is switched
 
 What a step needs (`needs_of()`) is read from its settings, not from a built shape: a sketch or plane by its ID, a face or edge by the step whose name it
 carries, a body by the steps that made it. So the list is the same in any order of the steps and while some are not built, and the refusal of a move does
-not wait for a rebuild. `every_swap_agrees_with_the_needs` (`tests/core/history_test.cpp`) swaps every pair of steps once and compares the answer with
+not wait for a rebuild. It reads them from the plan of the model (`steps_of()`), which the view `history` makes once and hands to `needs_of()` for every part (#372). With 300 parts of one extrude each, the view took about 35 ms before that and 0.55 ms
+after (optimized build, Apple M5 Pro), and renaming a step in the window about 120 ms before and 60 ms after. `every_swap_agrees_with_the_needs` (`tests/core/history_test.cpp`) swaps every pair of steps once and compares the answer with
 the list.
 
 ## The timeline in the window
 
-`src/shell/timeline.h/.cpp` is the history bar (SCR-SHELL-02.E11, SCR-MODEL-02; `timeline_history.cpp` reads the view `history` into `HistoryPart` and `HistoryStep`, with each step's condition and whether it is off); it was part of `model_tree.cpp` before #32. `timeline_input.cpp` (#356) holds what the pointer and the keys do on a step and the bar: `eventFilter()`, `key()`, and the dragging, `land()` for the insertion mark under the pointer, `drop()` and `stopDragging()`. It reads the view `history` on
-every change of the project and shows the steps of one part: the one chosen in the tree, or the part of what was selected, and else the part where the
+`src/shell/timeline.h/.cpp` is the history bar (SCR-SHELL-02.E11, SCR-MODEL-02; `timeline_history.cpp` reads the view `history` into `HistoryPart` and `HistoryStep`, with each step's condition and whether it is off); it was part of `model_tree.cpp` before #32. `timeline_input.cpp` (#356) holds what the pointer and the keys do on a step and the bar: `eventFilter()`, `key()`, and the dragging, `land()` for the insertion mark under the pointer, `drop()` and `stopDragging()`. On
+every change of the project it takes the history from `Project::history()` and shows the steps of one part: the one chosen in the tree, or the part of what was selected, and else the part where the
 work goes on (a new part, or one that got a new step).
+
+`Project::history()` reads and parses the view once for each change of the document and keeps it: the timeline, the banner of a step that is open
+again and the Used by strip (which asks only while a sketch is open) share it. `Project::readDocument()` drops it before the first signal of a change,
+so whoever hears one reads the new history; `historyReads()` counts the reads for `theViewIsReadOnceForEachChange` (`tests/shell/timeline_test.cpp`).
+The panel of a step that is opened again still reads that step's condition from the view by itself.
 
 | On the bar | What happens |
 |---|---|
@@ -201,7 +207,6 @@ the Used by strip turns red.
 
 - **Not built from SCR-MODEL-02:** the tool icons of the steps (E1).
 - **Older tests use pockets and patterns** where their test cases name a shell; they were written before [Shell](shells.md) was built.
-- **The view `history` is worked out again** for each part and each reader; once per change is queued as #372.
 - **Editing an earlier step (#34):** the model does not follow the panel while a step is open again; it changes at OK or Back to latest. A chip of the
   Used by strip finishes the sketch and opens it again after the panel, rather than keeping it open behind it. Hovering a red chip gives the reason as
   a tooltip, without Fix (SCR-MODEL-04 I4). A face in the left pane of Split view still only opens sketches.

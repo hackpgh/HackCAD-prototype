@@ -8,7 +8,7 @@ A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
-A-DOC-1 | architecture | active | 0.20.6 r6 | ARCH.1 | Document store and command log
+A-DOC-1 | architecture | active | pending r7 | ARCH.1 | Document store and command log
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
@@ -26,7 +26,7 @@ A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
-A-UI-1 | architecture | active | 0.21.2 r13 | ARCH.1 | Qt desktop shell
+A-UI-1 | architecture | active | pending r14 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.21.3 r1 | ARCH.1 | Woodworking
 A-XCH-1 | architecture | active | 0.21.2 r4 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell

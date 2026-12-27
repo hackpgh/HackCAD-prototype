@@ -92,7 +92,7 @@ changes nothing; the [tutorial steps](acceptance.md) check their results with it
 A-UI-1 K2 keeps the window from waiting, and K6 says what may come back from a thread. Three rules keep both in the shell:
 
 - **One owner per piece of state.** `Project` alone writes the copies of the model that the windows read: `features()`, `bodies()`,
-  `rebuild()`, `parts()`, the units, the save state. Its `read*` functions write them from the core's events, and each asserts
+  `rebuild()`, `parts()`, the units, the save state, and the history that `history()` keeps until the next change ([History](history.md)). Its `read*` functions write them from the core's events, and each asserts
   `onWindowThread()`. The thread of the core only wakes it through `hc_on_rebuild` (A-API-1 P18): the callback sets a flag and queues one
   `poll()`, which reads the events on the window's thread. A `LatestJob` owns the input of each job, its thread and its result until it
   hands the result over; from then on its owner keeps it.
