@@ -131,9 +131,11 @@ its 17 lines on CUT at true size.
 - **Text in sketches** is not built, so a sketch has no text to write; engraved text on a face is written as its outlines.
 - **One face or sketch per file**; several parts on one sheet, nesting and the order of cuts are not done.
 - **Faces with steps that fail** cannot be exported until the step is repaired.
+- **Profile files** of the laser, the saws and the printers each have their own loader; one for all is queued as #373.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-22 | The page: DXF and SVG for cutting, the outline check, kerf and profiles (#71) |
+| 2 | 2026-12-27 | The queued refactor of the profile loaders (audit, #371) |

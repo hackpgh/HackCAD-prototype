@@ -6,7 +6,8 @@ title: How each body is made
 
 Every body has one process: print, cut, laser, cnc, cast, bought or ref. This page says where it comes from, where it is shown and
 changed, which outputs look at it, and how a project is exported process by process, as the code on `main` is built (#74). It implements
-R-FAB-001, R-FAB-003 and the parts of R-FAB-002 whose outputs exist, on the screen SCR-WOOD-09 and the dialog that belongs to it.
+R-FAB-001, R-FAB-003 and the parts of R-FAB-002 whose outputs exist, on the screen SCR-WOOD-09 and the dialog that belongs to it. The process
+is kept by A-DOC-1, the print outputs are A-PRT-1's, the export by process A-XCH-1's and what the window shows A-UI-1's.
 
 ## What a member can do
 
@@ -107,9 +108,11 @@ passed the rule above.
 - **Collisions** are tested on the shapes only; there is no overlap check to start in the window yet.
 - **The laser takes the largest flat face.** A body that is not a flat sheet is refused only when it has no flat face.
 - **The files have not been used on a machine**, and the STEP and 3MF files not opened in another program as part of the tests.
+- **Clauses of the export by process without an automated test** are queued as #375.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-26 | The page: the process of a body, which outputs it is in, export by process (#74) |
+| 2 | 2026-12-27 | Queued tests named (audit, #371) |

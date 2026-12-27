@@ -182,5 +182,5 @@ started, the steps fail with that reason. All tests of this page pass under Node
   shared cache when it was built before. For blocks that is below a millisecond; with costly steps it will be felt, and belongs on the thread then.
 - **Short chains.** Extrudes and push-pulls are the only steps that make shapes, so waiting steps, suppressing and steps "to check" are tested with steps made for the tests. Only a sketch can be "to check" in the app. Steps are switched off with `suppress_steps` ([The history of a part](history.md)).
 - No shape cache in the project file (U6).
-- A preview is measured for an extrude only; there are no fillet, hole or shell steps yet (R-FEAT-008 TC-1 in part).
+- A preview is measured for an extrude only, not for a fillet, a hole or a shell (R-FEAT-008 TC-1 in part).
 - A mesh in another fineness than that of the screen is made on the thread of the caller.

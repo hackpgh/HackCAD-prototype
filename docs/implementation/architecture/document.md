@@ -72,6 +72,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `cabinet_preview` | `command` (one of the five for cabinets and drawers) and its `args` | The parts and pieces that command would make, the slides on offer, or why it cannot be done |
 | `glue_ups` | `{}` | The [panels from boards](cabinets.md#boards-that-are-only-numbers), each with its boards: width and rings |
 | `glue_up_preview` | `args`: what `add_glue_up` or `edit_glue_up` takes | The panel and its boards before it is made, or why it cannot be |
+| `test_fit` | `{}` | The gaps and overlaps of the parts, the largest first, each with its size, place and whether it can be repaired; also read apart ([Test fit and build order](test-fit.md)) |
+| `build_order` | `{}` | The parts in the order in which they go together, how each goes in and what is in its way; also read apart ([Test fit and build order](test-fit.md#the-order)) |
 | `sketch_overlay` | `feature`, `sketch` | What the second sketch [would bring into the first](reference-overlays.md#commands-and-view), as lines of its own and as a reference |
 | `part_shapes` | `feature`, `file`; optional `size`, `settings`, `inner` | [What a library part looks like](part-shapes.md#into-the-open-sketch) from the top, the front and the side, or why it has no shape from there |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
@@ -214,6 +216,8 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `add_drawers` | `cabinet`, `count`, `heights` (`even` or `graduated`), `fronts` (`overlay` or `inset`); optional `slides`, `choices`, `box`, `bottom`, `create` | Undo, the drawers |
 | `edit_drawers` | `feature`, and what changes of the same | Undo, the drawers |
 | `edit_panel` | `feature`, and `stock`, `offset` or both | Undo, the name of the panel |
+| `fix_fit` | `joint`: give the part that enters it [the length that closes it](test-fit.md#fix-fit-finds-the-length-by-trying) | Undo, the name of the joint |
+| `set_build_order` | `parts`: the member's [order of assembly](test-fit.md#the-order) | Undo Build order |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 | `add_plane` | `part`, `base` (`top`, `front` or `right`), `offset`; a datum plane | Undo Plane 1 |
@@ -278,6 +282,10 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `drawing` | `drawing/commands.cpp` with `dimension_commands.cpp`, `section_commands.cpp`, `hole_table_commands.cpp` ([Drawing sheets](drawings.md)) | `sheets`, `sheet_plan`, `sheet`, `sheet_edges`, `dimension_of`, `dimension_at`, `import_plan` | `tests/core/examples/drawing.h` |
 | `electronics` | `electronics/commands.cpp` ([The project netlist](electronics.md)) | `netlist` | `tests/core/examples/electronics.h` |
 | `library` | `library/insert_commands.cpp`: `insert_part`, `edit_part`, `update_part`; `library/sketch_shapes.cpp`: `add_part_shape`, `show_part_shape` ([Inserting library parts](inserting-parts.md), [The shape of a library part](part-shapes.md)) | `inserted_parts`, `part_matches`, `parts_list`, `part_template`, `machine_travel`, `part_shapes` | `tests/core/examples/library.h` |
+| `stock` | `stock/project.cpp`: `use_stock`, `change_stock`; `stock/cut.cpp`: `add_stock_cut`, `edit_stock_cut`; `stock/glue_up.cpp`: `add_glue_up`, `edit_glue_up` ([Lumber and sheet goods](stock.md), [Cutting parts from stock](stock-cuts.md)) | `stock`, `stock_cuts`, `glue_ups`, `glue_up_preview` | `tests/core/examples/stock.h` |
+| `joints` | `joints/commands.cpp`: `add_joint`, `edit_joint` ([Joinery](joinery.md)) | `joints/views.cpp`: `joints`, `joint_preview` | `tests/core/examples/joints.h` |
+| `cabinets` | `cabinets/commands.cpp`: `add_`/`edit_` `cabinet`, `drawers`, and `edit_panel` ([Cabinets, drawers and panels from boards](cabinets.md)) | `cabinets/views.cpp`: `cabinets`, `cabinet_preview` | `tests/core/examples/cabinets.h` |
+| `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart) | `tests/core/examples/assembly.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
@@ -324,7 +332,7 @@ must succeed, the reason of a refusal, the document of R-APP-001 TC-1, the membe
 **The random walk** makes 500 commands from seed 1, undoes them all, redoes them all and replays the log, comparing the document after each
 step, and fails when a registered command was never made, naming its module (`the walk of the module params leaves out the command move_parameter`);
 `every_module_has_a_walk` in `tests/core/schema_test.cpp` fails when a module with commands has no entry in `walks/all.h`, or an entry has no module (#225). `walks::Walker` (`tests/core/walks/walk.h`) makes one command a step from what
-each module offers in its file of `tests/core/walks/` (`project.h`, `extrude.h`, `attach.h`, `sketch.h`, `params.h`, listed in `walks/all.h`):
+each module offers in its file of `tests/core/walks/` (`project.h`, `extrude.h`, `attach.h`, `sketch.h`, `params.h` and one file for each of the other modules with commands, listed in `walks/all.h`):
 
 - changes of the document as a whole, taken one step in six (the parameters);
 - changes of a part on a wheel of places `0, 1, 2 …` that chance turns; a place is a change of the part (rename it, add a plane, a block, a
@@ -387,8 +395,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Views.** `hc_query` reads the views of the table above, 71 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 151 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Views.** `hc_query` reads the views of the table above, 81 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
+- **Commands without a tool.** The schema has 160 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

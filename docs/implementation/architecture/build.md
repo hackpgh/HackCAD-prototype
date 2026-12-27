@@ -177,3 +177,4 @@ program started without it looks at everything. A part prints one skipped row, "
 - `dependency_record` reads the licences of the libraries named in the manifest, not of those they pull in.
 - vcpkg's macOS and Linux triplets with shared libraries are community triplets: Microsoft does not test them with
   every library.
+- **Tests with a time limit can fail on a busy computer** (queued, #368): run the failed test alone before taking it for a fault.

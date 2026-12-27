@@ -5,7 +5,7 @@ title: Test fit and build order
 # Test fit and build order
 
 How HackCAD finds gaps and overlaps between the parts of a project, repairs them, and plays the order in which the parts go together, as the code on
-`main` is built (#78). It implements R-WOOD-011 and R-WOOD-012 on the screen SCR-WOOD-04, and the message after a joint on SCR-WOOD-03 (S3, I5). The
+`main` is built (#78). It implements R-WOOD-011 and R-WOOD-012, the work of A-WOOD-1 with A-REND-1 and A-UI-1, on the screen SCR-WOOD-04, and the message after a joint on SCR-WOOD-03 (S3, I5). The
 joints it looks at are those of [Joinery](joinery.md), also when [Cabinet or Drawers](cabinets.md) made them.
 
 ## What a member can do
@@ -100,9 +100,11 @@ proportion.
 - **Nothing tests without a joint.** In a project without joints the tool asks to join two parts first, also when two parts overlap.
 - **Reasons stay in English**, as with [Joinery](joinery.md#known-limits).
 - **Not tried in the shop:** nobody has glued anything up in an order from this tool yet.
+- **Queued:** tests for clauses that none covers (#375), one function to place the woodworking lines in the properties and less duplicated code (#374), and the hint row that the open panel covers at 200 % (#377).
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-27 | The page: test fit, its repair, and the build order (#78) |
+| 2 | 2026-12-27 | Queued work named (audit, #371) |

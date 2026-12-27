@@ -44,6 +44,8 @@ flowchart TD
 | `src/core/params/stock_sizes.h` | What a board is milled to, by a formula like any other, and the values that `stock.*` gives |
 | `src/core/hc_stock.cpp` | `hc_load_stock`, `hc_stock_text`, `hc_free_stock`, `hc_change_stock_library` |
 | `src/shell/stock_mode.h` | Joins the cards, the panel, the list, the view and the project |
+| `src/shell/stock_library.h`, `stock_facts.h` | Read the library beside the window, and keep what the window knows of a stock |
+| `src/shell/stock_picture.h` | The pictures of boards and sheets |
 
 ## The library
 
@@ -98,3 +100,4 @@ every step that uses them follows in the same undo step.
 | 1 | 2026-12-26 | The page: the stock library, the stock of a project, the panel and the list (#73) |
 | 2 | 2026-12-26 | Parts are cut from a stock on a [page of their own](stock-cuts.md) (#75) |
 | 3 | 2026-12-27 | [Joints](joinery.md) and [cabinets](cabinets.md) exist and use the stock (#77) |
+| 4 | 2026-12-27 | The shell files of the library and the pictures (audit, #371) |

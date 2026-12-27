@@ -6,7 +6,7 @@ title: Cabinets, drawers and panels from boards
 
 How a cabinet is made from its outside size, how it gets drawers, and how a wide panel is planned from boards, as the code on `main` is built (#77).
 It implements R-WOOD-008 and R-WOOD-009 on the screen DLG-WOOD-01, and R-WOOD-010 on SCR-WOOD-05, but for the cut list. The steps are features of
-M-FEAT-1 that A-EVAL-1 works out. The joints are those of [Joinery](joinery.md), and the sheets and boards come from [Lumber and sheet goods](stock.md).
+M-FEAT-1 that A-EVAL-1 works out. The slides are library parts (A-LIB-1). The joints are those of [Joinery](joinery.md), and the sheets and boards come from [Lumber and sheet goods](stock.md).
 
 ## What a member can do
 
@@ -44,6 +44,7 @@ flowchart TD
 | `src/core/stock/glue_up.h` | `add_glue_up`, `edit_glue_up`, the views `glue_ups` and `glue_up_preview` |
 | `src/shell/previewed_mode.h` | What the tools Joinery, Cabinet, Drawers and Panel from boards share: ask the core on every change, wait for the answer on Enter |
 | `src/shell/cabinet_facts.h` | The list of panels in the properties, and the panel that lights up |
+| `src/shell/cabinet_panel.h`, `drawers_panel.h`, `glue_up_panel.h` | The fields of the three tools; `stocked_panel.h` is what Cabinet and Panel from boards share to name their stock |
 | `src/shell/drawer_section.h`, `board_ends.h` | The drawings of the opening and of the board ends |
 
 ## One part leads, the others follow
@@ -112,3 +113,4 @@ length and thickness and each board with its width and the side of its rings. Af
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-27 | The page: cabinet, drawers and panels from boards (#77) |
+| 2 | 2026-12-27 | The panels of the three tools (audit, #371) |

@@ -132,6 +132,7 @@ A new palette reaches open windows only while the event loop runs. A test that c
 - The states preview and error of a face have no look yet, because nothing shows them (R-APP-026.C5).
 - The change of theme is tested only on a computer with a display.
 - Pictures are for people. Comparing them with earlier ones comes with R-APP-907.
+- **Queued:** an unticked tick box can hardly be seen in the dark theme (#352), and `appearance_test` uses a second window without checking that it opened (#359).
 
 ## How the registrations get into the tests
 

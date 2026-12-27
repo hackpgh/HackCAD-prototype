@@ -93,7 +93,7 @@ Snapping gives a place and no rule: the shape can be dragged afterwards, and a r
 | Test | What it checks |
 |---|---|
 | `side_shape.*` in `tests/core/library/side_shape_test.cpp` | A hex nut M3 from three sides (R-LIB-018 TC-1); a NEMA 17 without and with inner edges, and a part with no outline (TC-2); a point of the shape is dragged and the form stays; a leaning bar is held as one |
-| The test of every built-in part in the same file | 40 parts, smallest and largest size, three sides: the extent is that of the body within 0.01 mm, three freedoms (two for circles about one centre) and no repeated rule (TC-3) |
+| The test of every built-in part in the same file | 41 parts, smallest and largest size, three sides: the extent is that of the body within 0.01 mm, three freedoms (two for circles about one centre) and no repeated rule (TC-3) |
 | `tests/core/sketch_shape_rules_test.cpp` | `held_shape()` alone: a slot, circles about one centre, an ellipse; `independent()` |
 | `tests/core/hidden_lines_test.cpp` | The seam of a cone that was joined to a body is not a seen edge |
 

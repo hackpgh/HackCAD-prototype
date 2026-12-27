@@ -17,13 +17,19 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Shell and draft](architecture/shells.md)
 - [Split and two-part enclosure](architecture/splits.md)
 - [Fits and sockets](architecture/fits.md)
-- [Snap fits, living hinges and springs](architecture/print-features.md)
+- [Snap fits, living hinges, springs and diffusers](architecture/print-features.md)
 - [Printers and the bed check](architecture/printers.md)
 - [Colours and filaments](architecture/print-colours.md)
 - [Orient, supports and packing](architecture/print-preparation.md)
 - [Library parts and the Library rail](architecture/library.md)
 - [Inserting library parts](architecture/inserting-parts.md)
 - [The shape of a library part](architecture/part-shapes.md)
+- [Lumber and sheet goods](architecture/stock.md)
+- [Cutting parts from stock](architecture/stock-cuts.md)
+- [Joinery](architecture/joinery.md)
+- [Cabinets, drawers and panels from boards](architecture/cabinets.md)
+- [Test fit and build order](architecture/test-fit.md)
+- [How each body is made](architecture/processes.md)
 - [The space library and approval](architecture/space-library.md)
 - [Recent projects, templates and samples](architecture/start-screen.md)
 - [Export](architecture/export.md)
@@ -71,7 +77,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   `cmake --build --preset mac-arm64` ([where the libraries come from](architecture/build.md))
 - Test: `ctest --test-dir build`. **The tests need an optimised build.** The plain command sets no build type, so it builds without optimisation, and two speed tests
   (`manyShapesStayQuick` in `viewport_rules_test` and in `viewport_freedom_test`) fail. Add `-DCMAKE_BUILD_TYPE=RelWithDebInfo` to the plain command, or use a preset.
-- Faster, on your own computer: `python3 tools/run_tests.py` runs the tests of the preset side by side, on a Mac with 18 processors in about 27 minutes for the 1424 tests of 25 December 2026
+- Faster, on your own computer: `python3 tools/run_tests.py` runs the tests of the preset side by side, on a Mac with 18 processors in about 29 minutes for the 1527 tests of 27 December 2026
   ([which tests run alone](architecture/build.md#tests-side-by-side))
 - The plain command builds with the libraries that are installed on the computer. On a Mac none are (Homebrew's Open CASCADE is 7.9.3, too old), so it stops
   and names what is missing; the preset needs `VCPKG_ROOT` and Ninja, and without `VCPKG_ROOT` it stops and says so.
@@ -79,6 +85,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - Ninja is not part of macOS: install it (`brew install ninja`), or put the one of Qt's installer on the `PATH` (`~/Qt/Tools/Ninja`). Without it
   `cmake --preset mac-arm64` stops with "unable to find a build program corresponding to Ninja".
 - Qt 6.8 or newer that is installed is used when its folder is in `CMAKE_PREFIX_PATH`; otherwise vcpkg builds Qt too.
+  Building Qt needs a `python3` of 3.10 or newer on the `PATH`: with Apple's `/usr/bin/python3` (3.9) first, vcpkg stops at its tool meson
+  (seen on 27 December 2026).
 - Tools of the developer, linked into nothing: **clang-tidy** comes with LLVM (Apache 2.0 with LLVM exception). Install it with `brew install llvm`.
   Homebrew keeps LLVM off the PATH so that it does not shadow Apple's tools; add it with
   `echo 'export PATH="$(brew --prefix llvm)/bin:$PATH"' >> ~/.zshrc` and open a new terminal. The build on a Mac keeps Apple's compiler:
@@ -119,3 +127,4 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - Followed again on 21 December 2026 in a new clone of `main` at `f5501343`, in a temporary folder (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named the missing libraries (that `build` folder has to be deleted before the next try, as the message says; a preset run in it fails with "CMAKE_C_COMPILER not set"); with `VCPKG_ROOT`, Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`, in a clean folder: `cmake --preset mac-arm64` took 9 s, `cmake --build --preset mac-arm64` ran 938 steps in 99 s, and `python3 tools/run_tests.py --preset mac-arm64` ran 1004 tests: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). The tool chose one job at a time because the computer was busy with other work, so the run took 981 s. Nothing else needed correcting.
 - Followed again on 22 December 2026 in a new clone of `main` at `c9261c1b`, in a temporary folder (removed afterwards, with the package), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named the missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says (with "CMAKE_C_COMPILER not set" after it, since the clone's `build` folder is then half made; delete it before the next try). With `VCPKG_ROOT`, Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`, in a clean clone: `cmake --preset mac-arm64` took 10 s, `cmake --build --preset mac-arm64` ran 1041 steps in 2 min 49 s (the libraries came from vcpkg's cache), and `python3 tools/run_tests.py --preset mac-arm64` ran 1106 tests in 22 minutes: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). `python3 tools/package.py make build/mac-arm64` wrote `HackCAD-0.1.0-macos-arm64.zip` (37.1 MB, 108.9 MB unpacked), and `check` on it passed: the app started from the unpacked copy and loaded 626 libraries, none from outside the package and the system. Nothing needed correcting.
 - Followed again on 25 December 2026 in a new clone of `main` at `baec786d`, in a temporary folder (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` without `VCPKG_ROOT` stopped and named the missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says. With `VCPKG_ROOT`, Ninja from Qt's folder, Qt 6.12.1 in `CMAKE_PREFIX_PATH` and 9 build jobs: `cmake --preset mac-arm64` took 8 s, `cmake --build --preset mac-arm64` ran 1328 steps in 3 min 19 s (the libraries came from vcpkg's cache), and `python3 tools/run_tests.py --preset mac-arm64` ran 1424 tests in 1607 s: 1421 passed, none failed, and `clash_wishes.all_440`, `build.comment_report` and `screen_clauses` were skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). `tools/package.py make` and `check` passed: a 38.7 MB zip, 113.6 MB unpacked, which started and loaded 628 libraries. The plain command with `VCPKG_ROOT` set, which builds without optimisation, built the two speed tests, and both failed as the line about the build type now says (a change took 25 s where 2 s is the limit; the other test ran into Qt's limit of five minutes).
+- Followed again on 27 December 2026 in a new clone of `main` at `546eac00`, in a temporary folder (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` without `VCPKG_ROOT` stopped and named the missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` and without `CMAKE_PREFIX_PATH` it stopped after vcpkg failed to build meson with Apple's Python 3.9 (now said above), and then gave the message about Ninja. With `VCPKG_ROOT`, Ninja from Qt's folder, Qt 6.12.1 in `CMAKE_PREFIX_PATH` and 9 build jobs: `cmake --preset mac-arm64` took 8 s, `cmake --build --preset mac-arm64` ran 1435 steps in 3 min 35 s without a warning (the libraries came from vcpkg's cache), and `python3 tools/run_tests.py --preset mac-arm64 --jobs 9` ran 1527 tests in 1745 s: 1524 passed, none failed, and `clash_wishes.all_440`, `build.comment_report` and `screen_clauses` were skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). `tools/package.py make` and `check` passed: a 39.4 MB zip, 115.7 MB unpacked, which started and loaded 628 libraries. The plain command with `VCPKG_ROOT` set, which builds without optimisation, was not tried this time.

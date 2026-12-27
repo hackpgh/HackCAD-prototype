@@ -200,13 +200,14 @@ the Used by strip turns red.
 ## Known limits
 
 - **Not built from SCR-MODEL-02:** the tool icons of the steps (E1).
-- **Shell does not exist**, so the tests use pockets and patterns where the test cases name it.
+- **Older tests use pockets and patterns** where their test cases name a shell; they were written before [Shell](shells.md) was built.
+- **The view `history` is worked out again** for each part and each reader; once per change is queued as #372.
 - **Editing an earlier step (#34):** the model does not follow the panel while a step is open again; it changes at OK or Back to latest. A chip of the
   Used by strip finishes the sketch and opens it again after the panel, rather than keeping it open behind it. Hovering a red chip gives the reason as
   a tooltip, without Fix (SCR-MODEL-04 I4). A face in the left pane of Split view still only opens sketches.
 - **R-HIST-006:** a picked part is not checked to exist before the step, and while picking the view shows the whole model, not the part just before the step.
 - **R-HIST-010:** no search for a working value, no chamfer in place of a fillet; Edit in the card stays disabled.
-- **R-HIST-011:** there are no preview jobs yet, so C5 waits only for a rebuild. A sketch is read again for its picture after every change of the project,
+- **R-HIST-011:** the step pictures do not wait for [previews](rebuilding.md#previews), so C5 waits only for a rebuild. A sketch is read again for its picture after every change of the project,
   on the window's thread.
 - **R-HIST-012:** section and measure are not built in either pane (C6); a face in the left pane opens a sketch for editing, but another step is only
   shown where it is, as a double-click on it does (#34). SCR-MODEL-02 has no screen in the screens test, so its pictures are checked only by
@@ -227,3 +228,4 @@ the Used by strip turns red.
 | 7 | 2026-12-20 | A step off by its condition is grey with the Off mark, and Only when… on the menu opens its panel at the Condition row ([Conditions on features](conditions.md), #46) |
 | 8 | 2026-12-21 | `step_shapes` and `coach` share `stoppable_how`; nothing changed in what they do (#64, refactor) |
 | 9 | 2026-12-25 | The pointer and key handling of the timeline, with dragging, is in `timeline_input.cpp`; nothing changed in what it does (#356, refactor) |
+| 10 | 2026-12-27 | Shell exists; the queued refactor of the history view (audit, #371) |

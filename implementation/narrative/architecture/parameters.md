@@ -112,7 +112,7 @@ that profile. The commands for parameters refuse to change such a value and say 
 given any more shows the reason and keeps the last value beside it.
 
 !!! note "Who sends the values"
-    The printer picker sends `set_printer` ([Printers and the bed check](printers.md), #48). [Lumber and sheet goods](stock.md) are chosen with `use_stock` (#73); only tests
+    The printer picker sends `set_printer` with the nozzle and the gaps of the printer's profile ([Printers and the bed check](printers.md), #48). [Lumber and sheet goods](stock.md) are chosen with `use_stock` (#73); only tests
     send `set_stock`. Nothing is made up in their place: a formula with `printer.slip` in a project without a printer is an error that says so
     ("No printer is chosen"). The link "From ..." of a value of a stock opens that stock in the properties (R-PRM-010 C7).
 
@@ -186,12 +186,12 @@ only keeps that place out of the list of other uses; the host then calls `setFor
 
 ## Known limits
 
-- **No template values and no variants.** They wait for parts made from templates (R-PRM-009 C1) and for the Variants tab.
+- **No template values.** They wait for parts made from templates (R-PRM-009 C1). Variants are on a [page of their own](variants.md).
+- **No values from a filament:** `stock.` gives the sizes of the lumber or sheet of a part only (R-PRM-010 C2).
 - **The link from a value of the printer** to its profile is disabled (R-PRM-010 C7): a profile has no place of its own in the window. The
   printer is chosen in the printer picker. See [Values from outside](#values-from-outside).
-- **Only the extrude and the sizes of a sketch take formulas.** There are no dialogs for features yet, so a size of an extrude can be given a name
-  by a command only (R-PRM-006 TC-3). The number of sides of a polygon takes none. The test cases that name a shell (R-PRM-002 TC-3, R-PRM-003 TC-4, R-PRM-004 TC-1 and TC-2) run
-  with extrudes until there are shells.
+- **Not every number takes a formula.** The number of sides of a polygon takes none. The test cases that name a shell (R-PRM-002 TC-3, R-PRM-003 TC-4,
+  R-PRM-004 TC-1 and TC-2) run with extrudes, as they were written before [Shell](shells.md) was built.
 - **One refusal more.** Deleting with "its value now" is refused, with the reason, when a plain number is used as a number in one place
   and as a length in other units in another: no single text would keep every size.
 - **From the first changed step on** (R-PRM-003.C5) is the work of the [evaluator](rebuilding.md): a changed parameter computes only the steps whose values it changes, and those after them. TC-3 checks both with extrudes.

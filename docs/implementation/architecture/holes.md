@@ -59,7 +59,7 @@ again on it. The positions are in the panel as X and Y in millimetres and can be
 
 - Holes are placed by clicking on a flat face and typing X and Y; sketch points and "Centred on" an edge are not in the panel yet (the
   core takes an edge). A slot's direction is an angle, not a line or an edge.
-- Patterning the holes of a part (E8) waits for Pattern (#43).
+- The Hole panel does not offer a pattern of holes yet (E8); [Pattern](patterns.md) can repeat the step through the command.
 - A thread on a round shaft is in the kernel but not a step yet; the texture of a shown thread is not drawn yet (the view `threads` gives
   its data).
 
@@ -68,3 +68,4 @@ again on it. The positions are in the panel as X and Y in millimetres and can be
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-18 | The page: the Hole tool, its library, the thread cutter and the amber ghost (#42) |
+| 2 | 2026-12-27 | Pattern exists (audit, #371) |

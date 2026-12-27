@@ -31,7 +31,7 @@ A joint opened again in the history shows the same panel; a change can go to all
 | Dowels | 3/8 in holes, 1 in deep in both, 1 in from the edges, at most 6 in apart | Keeps its length |
 | Pocket holes | At 15°, spaced as dowels, with a screw for the thickness | Keeps its length; the screws are a bought body |
 
-In a part that is too thin for them, the depth of a dado and the length of a tenon start smaller. A size that somebody types is never changed without a
+In a part that is too thin for them, the depth of a dado and of a dowel hole and the length of a tenon start smaller. A size that somebody types is never changed without a
 word: it is refused, with the wood that must remain (1/16 in under a groove, 1/8 in around a tenon or a hole).
 
 ## How the parts fit together
@@ -120,6 +120,7 @@ The tools Cabinet and Drawers add their joints with the same step, so each can b
 - **Reasons stay in English.** Why a joint is refused, the warning and the notes on the parts are sentences the core finishes, so a translation of the
   window does not reach them yet (see [Languages and keys](languages-and-keys.md)).
 - **Not tried in the shop:** nobody has made a joint from these sizes yet.
+- **Clauses without an automated test** are queued as #375, and code that appears twice in the joint commands as #374.
 
 ## Revision history
 
@@ -128,3 +129,4 @@ The tools Cabinet and Drawers add their joints with the same step, so each can b
 | 1 | 2026-12-26 | The page: joints between two parts, and what got longer (#76) |
 | 2 | 2026-12-27 | Joints made by Cabinet and Drawers (#77) |
 | 3 | 2026-12-27 | What does not fit is found and repaired by Test fit (#78) |
+| 4 | 2026-12-27 | Queued work named (audit, #371) |

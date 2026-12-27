@@ -13,7 +13,7 @@ the rule UXR-LIB-001. The library is the work of A-LIB-1; a part's file is M-LIB
 
 ```mermaid
 flowchart TD
-  recipes["tests/core/library/recipes*.cpp<br/><small>each part drawn with the model's commands</small>"] -->|"library_maker"| shipped["data/library/*.json<br/><small>40 parts, built into the program</small>"]
+  recipes["tests/core/library/recipes*.cpp<br/><small>each part drawn with the model's commands</small>"] -->|"library_maker"| shipped["data/library/*.json<br/><small>41 parts, built into the program</small>"]
   shipped --> load["library::load_library()<br/><small>part.cpp</small>"]
   space["space folder/library/*.json"] --> load
   member["member's folder/library/*.json"] --> load
@@ -71,6 +71,7 @@ The starter set (R-LIB-003): socket, button and flat head cap screws, metric (M2
 hex nuts, nyloc nuts and flat washers for the same sizes; hex standoffs for M2.5 and M3; heat-set inserts for M2 to M5 and 1/4-20; a
 6 × 2 mm disc magnet (Hardware); the ball bearings 625, 608 and 688 (Motion). Each names its standard as its source. The shelf Machines holds
 the Shapeoko 3 XL, a [machine](inserting-parts.md) drawn from its maker's published sizes (#65).
+The side-mount drawer slide, in eleven lengths, came with the [drawers](cabinets.md#the-slides) (#77).
 
 ### Motion and Profiles (R-LIB-014)
 
@@ -197,6 +198,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 - **Threads, teeth and ball grooves are not drawn**, and a V-wheel kit is one body without its screw.
 - **Dimension tables** of M2 and M2.5 button and flat heads, nyloc nuts and inserts are from common maker tables; they are to be
   checked against the standards (R-LIB-003 V1).
+- **The details scroll sideways** at 200 % in the narrowest left panel (queued, #353).
 
 ## Revision history
 
@@ -213,3 +215,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 9 | 2026-12-25 | Site audit #354: the comparison of the motion sizes is queued (#349) |
 | 10 | 2026-12-25 | The declarations of the libraries are in `hc_library.h`, which `hc_api.h` includes (#355) |
 | 11 | 2026-12-26 | The shelves Lumber and Sheet goods have cards of their own (#73) |
+| 12 | 2026-12-27 | The details at 200 % (audit, #371) |

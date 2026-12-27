@@ -152,7 +152,7 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
 
 ## Known limits
 
-- `Model::linearise()`, which a drag step and `solve_patiently()` use, counts the derivative twice when one rule names the same number twice, such as a line tangent to an arc at the arc's own end. Steps are smaller there than they need be. With the plain derivative six of the drag fixtures turned shapes over, so it stays, and `independent()` uses `Model::slopes()` instead (#339).
+- `Model::linearise()`, which a drag step and `solve_patiently()` use, counts the derivative twice when one rule names the same number twice, such as a line tangent to an arc at the arc's own end. Steps are smaller there than they need be (queued, #358). With the plain derivative six of the drag fixtures turned shapes over, so it stays, and `independent()` uses `Model::slopes()` instead (#339).
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
 - A clash in a large, almost fully defined sketch can still take more than 0.5 s, and the window waits meanwhile: 21 of 261 clashes of `clash_wishes.h`, the worst 4.7 s, which is the whole `solve()` of the frame. #177 stays open for it.
 - In the iPadOS and WebAssembly [smoke builds](smoke-builds.md) PlaneGCS is a static library. The tests of the solver pass under Node.

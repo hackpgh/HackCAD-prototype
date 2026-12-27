@@ -103,8 +103,10 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 - **Wider than the stock** a part cannot be here; [Panel from boards](cabinets.md) makes a wide panel.
 - **Copies** made by a mirror or a pattern, and the halves of a split, are not in `stock_cuts`: it has the parts that start with a cut.
 - **At 200 % in a small window** (1280 × 800) the open panel covers the end of the hint row, as with every tool, and the grain choice has to be
-  scrolled to. The sizes card keeps off the panel.
+  scrolled to. The sizes card keeps off the panel. The covered hint row is queued as #377.
 - **Not tried in the shop:** nobody has cut a part from these sizes yet.
+- **The word "grain"** can stand in the corner of the view, away from its arrow (queued, #376).
+- **Clauses without an automated test** are queued as #375.
 
 ## Revision history
 
@@ -113,3 +115,4 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 | 1 | 2026-12-26 | The page: Cut from stock, the grain and the saw (#75) |
 | 2 | 2026-12-26 | The note of a part that a joint made longer (#76) |
 | 3 | 2026-12-27 | Panels from boards exist (#77) |
+| 4 | 2026-12-27 | Queued fixes and tests named (audit, #371) |

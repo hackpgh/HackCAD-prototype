@@ -141,7 +141,7 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 
 ## Known limits
 
-- **Pack variants** (R-PRT-008 C9) is grey: it comes with the variant table's quantities (#54).
+- **Pack variants** (R-PRT-008 C9) is still grey, although the [variant table](variants.md) is built: packing does not read its quantities yet.
 - **Checked by printing:** nothing yet. The finish words, the 45° limit and the tree suggestion are worth a print at the space.
 - The cards show the body from the front only; a body lying on a long side may be hard to read.
 - Times were measured on a fast Mac only.
@@ -154,3 +154,4 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 | 2 | 2026-12-23 | Export 3MF opens the export dialog (#52) |
 | 3 | 2026-12-25 | The process of a library part comes from its file (#66) |
 | 4 | 2026-12-26 | The process has its own page, and stays when the project type changes (#74) |
+| 5 | 2026-12-27 | Variants exist; Pack variants is still grey (audit, #371) |

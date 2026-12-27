@@ -79,6 +79,7 @@ Every change goes through `misfit()` first. Two corners may share all of a side 
 
 ## Known limits
 
+- **The line that names the corners** is cut off for a hexagon (queued, #350).
 - **Letters.** A group of corners and a set of equal sizes ([two styles](dimensions.md#two-styles)) may both have the letter A.
 - **Colours.** The sixth colour, dark red, is close to the red of a corner that does not fit.
 - **Badges** can touch the labels of the sizes near a corner; they do not move out of their way.

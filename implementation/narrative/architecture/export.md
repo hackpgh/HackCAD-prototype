@@ -185,6 +185,7 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 - **On Linux** an AppImage that is not on the `PATH` is not found: choose it once with **Choose the program…**.
 - **ASCII STL** is an option of the core without a control in the dialog.
 - **Export by process** is an entry of its own in the File menu ([How each body is made](processes.md#export-by-process)); the arrow beside Export is not built.
+- **A selected sketch is not offered as DXF or SVG** in the export dialog (R-XCH-003; queued, #361); it is exported for cutting from its own menu ([Files for the laser cutter](cutting.md)).
 
 ## Revision history
 
@@ -196,3 +197,4 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 | 4 | 2026-12-23 | 3MF with plates and colours for Bambu Studio and PrusaSlicer, and Save and open (#52) |
 | 5 | 2026-12-25 | PDF leads to the options for drawing sheets (#70) |
 | 6 | 2026-12-26 | Bought parts are left out like references, and one picked by hand is written (#74) |
+| 7 | 2026-12-27 | The sketch that the export dialog does not offer (audit, #371) |
