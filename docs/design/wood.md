@@ -972,7 +972,9 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
 
 One tool for six joints. Both parts change in the preview, because that is the thing to understand.
 
-**As built (#76).** The panel works like those of the other tools: its heading, its fields and "OK" are where they are elsewhere, and the "Joinery" button stands with the model's tools. The view does not pull the parts apart: they are drawn where they are, and the parts of the joint that the wood hides are drawn over them. The result line (E5) appears after OK, when the panel has closed; the mockup shows it below the panel only to give it a place. The state S3 and "Fix fit" (I5) come with F-WOOD-8.
+**As built (#76).** The panel works like those of the other tools: its heading, its fields and "OK" are where they are elsewhere, and the "Joinery" button stands with the model's tools. The view does not pull the parts apart: they are drawn where they are, and the parts of the joint that the wood hides are drawn over them. The result line (E5) appears after OK, when the panel has closed; the mockup shows it below the panel only to give it a place. 
+
+**As built (#78).** The state S3 shows only what the last joint left open: a place that was there when the project was opened is not announced, it stands in the list of Test fit (SCR-WOOD-04). The message goes when the joint fits, and can be closed. In a window so narrow that the properties are folded away, the message waits there, and only the outline with its size stands in the view.
 
 **Mockup.**
 
@@ -1036,7 +1038,7 @@ AppWindow(selected: "2 parts selected", hint: "Pick another joint or type the si
 
 - state needs parts: fewer than two parts selected → "Pick two parts that meet"
 - state cannot join: the parts do not meet → both are outlined in amber and the panel says how far apart they are, "The parts don't meet: they are 3/4 in apart"; a type does not suit them → it is grey with the reason, "A box joint needs two parts that meet at a corner"
-- state gap or overlap after the joint → amber outline with its size and "Fix fit"
+- state gap or overlap after the joint → outline in the view, amber for a gap, red and hatched for an overlap, and in the properties "The joint does not fit" with the largest place, its size and "Fix fit"; further places are counted, "2 more places: open Test fit"
 
 **Elements.**
 
@@ -1058,13 +1060,17 @@ AppWindow(selected: "2 parts selected", hint: "Pick another joint or type the si
 - choose a type → the ghost of both parts changes at once
 - "Swap" → the groove moves to the other part
 - Enter, in the panel or in the view, commits both parts in one step; one Undo removes the joint, or all that were made together
-- Fix fit → the part in the joint is resized to close the gap
+- Fix fit → the part in the joint is resized until it fits, in one undoable step; when a parameter sets its length the panel says which, and nothing changes
 
 ### SCR-WOOD-04 Test fit and build order { #scr-wood-04 }
 
 **Kind:** — · **Use cases:** [UC-WOOD-01](#uc-wood-01) · **Status:** draft
 
-**Purpose.** Report on one side, rehearsal on the other: both answer "will it go together?"
+**Purpose.**
+
+Report on one side, rehearsal on the other: both answer "will it go together?"
+
+> **As built (#78).** The tool is on the panel of the properties like every other tool, so its heading "Test fit" stands under "Properties". The places take room only while there are any. The outlines carry their size in the view, with a sign beside the word, so that a gap and an overlap can be told apart without colour. The first part takes its second of the play too. There is no button that brings back the proposed order; Undo does.
 
 **Mockup.**
 
@@ -1139,7 +1145,7 @@ AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build o
 
 **States.**
 
-- state nothing to check: no joints → "Join two parts to test the fit"
+- state nothing to check: no joints → "Join two parts to test the fit", without places and without a build order
 - state found: → each place is outlined in amber (gap) or red and hatched (overlap) in the view
 - state playing: the part of the current step moves in along its joint; the list marks the step
 
@@ -1149,19 +1155,19 @@ AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build o
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Result line | last check | "All joints fit" with a green check mark, or "2 places to look at" |
-| Places list | gaps and overlaps | "Gap 1/16 in · Shelf 2 in Left side", with "Fix fit" and "Show" |
-| Build order | steps | numbered list of parts; drag to reorder |
-| Explode slider | — | from together to apart; "Play" steps through the order |
-| Print order | — | adds the exploded sheet to the plans |
+| Result line | last check | "✓ All joints fit" in green, or "⚠ 2 places to look at"; "Testing the fit …" while it runs |
+| Places list | gaps and overlaps, largest first | "Gap 1/16 in · Shelf 2 in Left side", with "Fix fit" and "Show", in a frame that is amber for a gap and red and hatched for an overlap |
+| Build order | steps | numbered list of parts; drag to reorder, or Alt with the up and down arrows; a part that cannot go in at its step has a warning that names the parts in the way |
+| Explode slider | — | from together to apart; "▶ Play" steps through the order and turns into "❚❚ Pause" |
+| Print order | — | adds the exploded sheet to the plans; grey with the reason as long as the plans do not exist |
 
 </div>
 
 **Entry and exit.**
 
 - entry: "Test fit" in the toolbar; it also runs after every joint
-- click a place → the view zooms to it
-- Space → plays or pauses; left and right arrows step
+- click a place or its "Show" → the parts come together and the view zooms to it; closing the tool brings back the view as it was
+- Space → plays or pauses; left and right arrows step, also while the slider has the keyboard
 
 ### SCR-WOOD-05 Panel from boards { #scr-wood-05 }
 

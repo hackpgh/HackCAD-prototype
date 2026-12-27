@@ -116,7 +116,7 @@ The tools Cabinet and Drawers add their joints with the same step, so each can b
 - **One joint for a pair**, and rounded mortises, as a router leaves them, are not drawn.
 - **Mortises that meet** are a warning, not a refusal: shorten the tenons, or mitre their ends by hand.
 - **A formula that comes to 0** is refused for the gap and the shoulder; a typed 0 is fine.
-- **"Fix fit"** in the design comes with the test fit (R-WOOD-011).
+- **Parts that no longer fit after a change** are found by [Test fit](test-fit.md), which also repairs them; the joint itself only says that its parts do not meet.
 - **Reasons stay in English.** Why a joint is refused, the warning and the notes on the parts are sentences the core finishes, so a translation of the
   window does not reach them yet (see [Languages and keys](languages-and-keys.md)).
 - **Not tried in the shop:** nobody has made a joint from these sizes yet.
@@ -127,3 +127,4 @@ The tools Cabinet and Drawers add their joints with the same step, so each can b
 |---|---|---|
 | 1 | 2026-12-26 | The page: joints between two parts, and what got longer (#76) |
 | 2 | 2026-12-27 | Joints made by Cabinet and Drawers (#77) |
+| 3 | 2026-12-27 | What does not fit is found and repaired by Test fit (#78) |

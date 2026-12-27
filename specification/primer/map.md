@@ -414,7 +414,7 @@ R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
-R-TYPE-017 | requirements | active | pending r5 | REQ.TYPE | Common tools in every project type
+R-TYPE-017 | requirements | active | pending r6 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.21.0 r3 | REQ.VIEW | Highlight and select
@@ -443,8 +443,8 @@ R-WOOD-007 | requirements | active | pending r1 | REQ.WOOD | Point out parts tha
 R-WOOD-008 | requirements | active | pending r1 | REQ.WOOD | Cabinet from its outside size
 R-WOOD-009 | requirements | active | pending r1 | REQ.WOOD | Drawers for an opening
 R-WOOD-010 | requirements | active | pending r1 | REQ.WOOD | Panel from boards
-R-WOOD-011 | requirements | active | 0.2.0 r0 | REQ.WOOD | Test fit
-R-WOOD-012 | requirements | active | 0.2.0 r0 | REQ.WOOD | Build order in an exploded view
+R-WOOD-011 | requirements | active | pending r1 | REQ.WOOD | Test fit
+R-WOOD-012 | requirements | active | pending r1 | REQ.WOOD | Build order in an exploded view
 R-WOOD-013 | requirements | active | 0.2.0 r0 | REQ.WOOD | Turning profile and revolved leg
 R-WOOD-014 | requirements | active | 0.2.0 r0 | REQ.WOOD | Full-size turning template
 R-WOOD-015 | requirements | active | 0.2.0 r0 | REQ.WOOD | Inlay pocket and insert

@@ -198,7 +198,7 @@ SCR-SHELL-01 | screens | active | 0.17.1 r7 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
-SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-05 | screens | active | pending r13 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.16.7 r14 | - | View controls
 SCR-SHELL-07 | screens | active | 0.17.1 r4 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.17.1 r4 | - | Status block
@@ -214,8 +214,8 @@ SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
 SCR-WOOD-01 | screens | active | pending r2 | - | Lumber and sheet shelves, and the Stock list
 SCR-WOOD-02 | screens | active | pending r2 | - | Cut from stock
-SCR-WOOD-03 | screens | active | pending r2 | - | Joinery
-SCR-WOOD-04 | screens | active | 0.4.0 r1 | - | Test fit and build order
+SCR-WOOD-03 | screens | active | pending r3 | - | Joinery
+SCR-WOOD-04 | screens | active | pending r2 | - | Test fit and build order
 SCR-WOOD-05 | screens | active | pending r2 | - | Panel from boards
 SCR-WOOD-06 | screens | active | 0.4.0 r1 | - | Turning profile
 SCR-WOOD-07 | screens | active | 0.4.0 r1 | - | Inlay

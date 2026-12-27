@@ -185,6 +185,8 @@ Every size can be changed. "Apply to all" repeats a joint on every similar pair 
 
 **Requirement.** Test fit compares the parts as they stand. A space of more than 0.010 in where a joint should touch is a gap (a fit gap set on purpose does not count). Two bodies that share more than 0.001 in are an overlap. The list gives the two parts and the size, largest first, for example "Gap 1/16 in · Shelf 2 in Left side". Gaps are outlined in amber, overlaps in red and hatched; a click shows the place. It runs by itself after each joint, without holding up the window, and takes at most 2 seconds for 50 parts. Fix fit changes the length of the part that goes into the joint. If that length is set by a parameter, HackCAD names the parameter and leaves the choice to the member. When nothing is found, it says "All joints fit".
 
+**As built (#78).** The test runs after every change of a project that has joints, because a part can lose its fit without its joint being touched. What a new or changed joint leaves open is also told beside the view, with "Fix fit", while other tools are open. Faces more than 2 in apart count as parts that are no longer joined, and that is told by the joint itself. The length is changed where it was given: in the extrusion, in a dimension of the drawing, or by moving the end face when the drawing has no such size. The panel of a cabinet takes its size from the cabinet, so the repair says to change it there. A bought screw that was put in without a hole counts as an overlap.
+
 **Rationale.** SRC-16#p20 describes the automatic check and Fix fit. The limits are assumed: 0.010 in is about the thickness of two sheets of paper, and less than most saws can hold.
 
 **Verification.** GoogleTest with seeded faults, Qt Test for the list.
@@ -196,6 +198,8 @@ Every size can be changed. "Apply to all" repeats a joint on every similar pair 
 **Requires:** R-WOOD-005
 
 **Requirement.** The exploded view pulls the parts apart along the directions in which their joints come apart, and plays them back together one at a time. It starts with the part that has the most joints and adds neighbours in the order the joints were made. The member can drag the list into another order, which is kept in the project. If a part could not be put in because others already block its way, HackCAD says which ones. A slider goes from together to apart; Space plays, a second per step; the arrow keys step. With reduced motion turned on in the system, steps change without movement. None of this moves the parts in the model.
+
+**As built (#78).** The tool keeps the name `exploded_view` in the lists of tools; on the screen it is "Test fit", because both halves are on one panel. The first order follows the joints as they were made, also when that leads to a part that cannot go in; HackCAD then says so and leaves the order to the member. A part that no joint holds leaves along the axis on which it lies farthest from the middle.
 
 **Rationale.** Members rehearse the glue-up (SRC-15#p6). The rule for the first order and the distances are assumed.
 

@@ -1,0 +1,16 @@
+---
+requirement: R-WOOD-012
+title: Build order in an exploded view
+status: implemented
+version: 0.2.0
+date: 2026-12-27
+issue: 78
+---
+
+# R-WOOD-012 — Build order in an exploded view
+
+<!-- written by `vio-docs ledger record`; never edit -->
+
+| Version | Date | Status | Issue | Change in the code | Pages |
+|---|---|---|---|---|---|
+| 0.2.0 | 2026-12-27 | implemented | #78 | Built: the order follows the joints and can be dragged; slider, Play at one part a second and arrow keys pull copies apart in the view and put them together; a part that cannot go in is told with what is in its way; the model does not move; Print order waits for the plans | [Test fit and build order](../narrative/architecture/test-fit.md) |

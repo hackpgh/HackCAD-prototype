@@ -3,7 +3,7 @@ id: R-TYPE-017
 title: Common tools in every project type
 status: active
 version: pending
-rev: 5
+rev: 6
 page: REQ.TYPE
 slot: reqs
 order: 17
@@ -11,7 +11,7 @@ source: [F-TYPE-1.C6, F-TYPE-1.AC6, F-TYPE-1.C4, F-TYPE-1.N1, SRC-38, SRC-39]
 constrained_by: [A-PROF-1, A-UI-1]
 requires: [R-TYPE-001, R-TYPE-006, R-TYPE-007]
 design: [SCR-SHELL-05.E2, SCR-SHELL-05.S4, SCR-SHELL-05.I8, SCR-MODEL-01.E3]
-hash: 29c044c8961a
+hash: 38c8ffbfd1a1
 refs: [A-PROF-1, A-UI-1, R-TYPE-006]
 ---
 
