@@ -300,7 +300,7 @@
     "clauses": {
       "E1": "Outside size | — | \"Width\", \"Depth\", \"Height\"; any field takes a formula",
       "E2": "Joinery and Back | — | \"Dado and rabbet\"; \"1/4 in, in a groove\"; the line under them names the sheet, \"Made from 3/4 in birch plywood\"",
-      "E3": "Panel list | a part of the cabinet is selected, as after OK | \"Top\", \"Bottom\", \"Left side\", \"Right side\", \"Back\", each with \"Edit joint\" and \"Edit panel\"; under them \"Change size\" and \"Add drawers\"",
+      "E3": "Panel list | a part of the cabinet is selected, as after OK | \"Top\", \"Bottom\", \"Left side\", \"Right side\", \"Back\", each with \"Edit joint\" and \"Edit panel\"; under them \"Change size\" and \"Add drawers\"; a selected part of a drawer adds its own row, and the second button edits the drawers once the cabinet has them",
       "E4": "Drawers: Count and Heights | — | a number from 1 to 12; \"Even\" or \"Graduated\" as pictures; the tip of \"Graduated\" says that the smallest is on top",
       "E5": "Drawers: Slides | the project's slides and the Hardware shelf | \"Longest that fits: 24 in\", then each length, such as \"22 in, 1/2 in gap\"",
       "E6": "Drawers: Boxes and Fronts | — | \"1/2 in, rabbet joints\"; \"Overlay\" or \"Inset\" as pictures",
@@ -870,7 +870,7 @@
       "E1": "Result line | last check | \"✓ All joints fit\" in green, or \"⚠ 2 places to look at\"; \"Testing the fit …\" while it runs",
       "E2": "Places list | gaps and overlaps, largest first | \"Gap 1/16 in · Shelf 2 in Left side\", with \"Fix fit\" and \"Show\", in a frame that is amber for a gap and red and hatched for an overlap",
       "E3": "Build order | steps | numbered list of parts; drag to reorder, or Alt with the up and down arrows; a part that cannot go in at its step has a warning that names the parts in the way",
-      "E4": "Explode slider | — | from together to apart; \"▶ Play\" steps through the order and turns into \"❚❚ Pause\"",
+      "E4": "Explode slider | — | from together to apart; \"▶ Play\" steps through the order, one second a part, and turns into \"❚❚ Pause\"",
       "E5": "Print order | — | adds the exploded sheet to the plans; grey with the reason as long as the plans do not exist"
     },
     "not_in_mockup": []
