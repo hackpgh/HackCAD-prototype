@@ -100,7 +100,7 @@ proportion.
 - **Nothing tests without a joint.** In a project without joints the tool asks to join two parts first, also when two parts overlap.
 - **Reasons stay in English**, as with [Joinery](joinery.md#known-limits).
 - **Not tried in the shop:** nobody has glued anything up in an order from this tool yet.
-- **Queued:** tests for clauses that none covers (#375), one function to place the woodworking lines in the properties and less duplicated code (#374), and the hint row that the open panel covers at 200 % (#377).
+- **Queued:** tests for clauses that none covers (#375) and the hint row that the open panel covers at 200 % (#377).
 
 ## Revision history
 
@@ -108,3 +108,4 @@ proportion.
 |---|---|---|
 | 1 | 2026-12-27 | The page: test fit, its repair, and the build order (#78) |
 | 2 | 2026-12-27 | Queued work named (audit, #371) |
+| 3 | 2026-12-27 | The message is placed by the function that places the other woodworking lines (refactor, #374) |
