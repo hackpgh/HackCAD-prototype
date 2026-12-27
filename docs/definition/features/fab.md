@@ -1,8 +1,8 @@
 ---
 title: "Features: Fabrication process"
-def_version: 0.2.0
+def_version: 0.12.2
 status: draft
-updated: 2026-12-14
+updated: 2026-12-27
 page_id: FEAT.FAB
 ---
 
@@ -36,4 +36,6 @@ page_id: FEAT.FAB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.2 | 2026-12-27 | as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

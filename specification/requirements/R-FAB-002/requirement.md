@@ -2,7 +2,7 @@
 id: R-FAB-002
 title: Reference bodies stay out of everything that is made
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.FAB
 slot: reqs

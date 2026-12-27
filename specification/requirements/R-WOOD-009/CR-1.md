@@ -2,7 +2,7 @@
 id: R-WOOD-009.CR-1
 target: R-WOOD-009
 kind: revision
-version: pending
+version: 0.21.2
 date: 2026-12-27
 issue: "#77"
 summary: "as built (#77): cabinet, drawers and panel from boards"

@@ -2,7 +2,7 @@
 id: SCR-WOOD-02.CR-2
 target: SCR-WOOD-02
 kind: revision
-version: pending
+version: 0.17.2
 date: 2026-12-26
 issue: "#75"
 summary: "as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile"

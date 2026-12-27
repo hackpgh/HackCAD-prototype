@@ -2,7 +2,7 @@
 id: SCR-WOOD-01
 title: Lumber and sheet shelves, and the Stock list
 status: active
-version: pending
+version: 0.17.2
 rev: 2
 maturity: draft
 area: WOOD

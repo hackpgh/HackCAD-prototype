@@ -2,7 +2,7 @@
 id: R-WOOD-005
 title: Dado, rabbet and box joints
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.WOOD
 slot: reqs

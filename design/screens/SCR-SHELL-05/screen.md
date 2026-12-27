@@ -2,7 +2,7 @@
 id: SCR-SHELL-05
 title: "Toolbar: tool-set switcher and pictures"
 status: active
-version: pending
+version: 0.17.2
 rev: 13
 maturity: draft
 area: SHELL

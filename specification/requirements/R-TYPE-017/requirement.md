@@ -2,7 +2,7 @@
 id: R-TYPE-017
 title: Common tools in every project type
 status: active
-version: pending
+version: 0.21.2
 rev: 6
 page: REQ.TYPE
 slot: reqs

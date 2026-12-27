@@ -2,7 +2,7 @@
 id: M-BODY-1
 title: Body
 status: active
-version: pending
+version: 0.21.2
 rev: 2
 page: ARCH.2
 slot: entities

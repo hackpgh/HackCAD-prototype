@@ -2,7 +2,7 @@
 id: R-TYPE-001.CR-4
 target: R-TYPE-001
 kind: revision
-version: pending
+version: 0.21.2
 date: 2026-12-27
 issue: "#77"
 summary: "as built (#77): Woodworking has the tools Panel from boards, Cabinet and Drawers"

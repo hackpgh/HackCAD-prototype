@@ -2,7 +2,7 @@
 id: SCR-WOOD-03
 title: Joinery
 status: active
-version: pending
+version: 0.17.2
 rev: 3
 maturity: draft
 area: WOOD

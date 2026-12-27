@@ -2,7 +2,7 @@
 id: R-LIB-004.CR-1
 target: R-LIB-004
 kind: revision
-version: pending
+version: 0.21.2
 date: 2026-12-26
 issue: "#74"
 summary: "as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process"

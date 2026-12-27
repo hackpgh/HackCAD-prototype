@@ -2,7 +2,7 @@
 id: UC-WOOD-06
 title: One project, several shops
 status: active
-version: pending
+version: 0.17.2
 rev: 3
 maturity: draft
 area: WOOD

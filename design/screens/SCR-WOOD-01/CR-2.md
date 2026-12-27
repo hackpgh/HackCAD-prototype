@@ -2,7 +2,7 @@
 id: SCR-WOOD-01.CR-2
 target: SCR-WOOD-01
 kind: revision
-version: pending
+version: 0.17.2
 date: 2026-12-26
 issue: "#73"
 summary: "as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel"

@@ -2,7 +2,7 @@
 id: R-WOOD-004
 title: Grain direction and the space's saw
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.WOOD
 slot: reqs

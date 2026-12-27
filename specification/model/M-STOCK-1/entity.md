@@ -2,7 +2,7 @@
 id: M-STOCK-1
 title: Stock material
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: ARCH.2
 slot: entities

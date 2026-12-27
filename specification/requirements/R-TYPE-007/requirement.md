@@ -2,7 +2,7 @@
 id: R-TYPE-007
 title: Change the type, add tool sets, show all tools
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.TYPE
 slot: reqs

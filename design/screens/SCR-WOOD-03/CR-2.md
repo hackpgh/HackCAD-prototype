@@ -2,7 +2,7 @@
 id: SCR-WOOD-03.CR-2
 target: SCR-WOOD-03
 kind: revision
-version: pending
+version: 0.17.2
 date: 2026-12-26
 issue: "#76"
 summary: "as built (#76): joinery"

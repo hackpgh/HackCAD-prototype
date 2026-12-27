@@ -2,7 +2,7 @@
 id: R-FAB-003
 title: Export by process
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.FAB
 slot: reqs

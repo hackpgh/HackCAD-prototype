@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.21.2 | 2026-12-27 | `ARCH.1`, `ARCH.2`, `REQ.FAB`, `REQ.LIB`, `REQ.PRM`, `REQ.PRT`, `REQ.TYPE`, `REQ.WOOD`, `REQ.XCH` | The change records of #355 to #357, #364 and #73 to #78, as built (#371) |
 | 0.21.1 | 2026-12-25 | `ARCH.1`, `ARCH.2`, `REQ.APP`, `REQ.DRW`, `REQ.LIB`, `REQ.SKT`, `REQ.VIEW`, `REQ.XCH` | Specification audit: clauses as built for the offline sample gallery, part shapes, part references, the PDF options and the section view; stored entities for sheets, variants, print, layouts and space records; criteria linked and test cases filled (#354) |
 | 0.21.0 | 2026-12-25 | `ARCH.1`, `ARCH.2`, `REQ.APP`, `REQ.DRW`, `REQ.FEAT`, `REQ.LIB`, `REQ.PRM`, `REQ.PRT`, `REQ.SKT`, `REQ.VIEW`, `REQ.XCH` | The change records of the issues up to #341, and the specified work of #342 to #348 (#354) |
 | 0.20.18 | 2026-12-22 | `ARCH.1`, `REQ.APP`, `REQ.DRW`, `REQ.ELEC`, `REQ.FEAT`, `REQ.LIB`, `REQ.XCH` | audit (#320): clauses and test cases for the new definition criteria; A-API-1 lists the printer, library, cutting and circuit functions; suspects reviewed |

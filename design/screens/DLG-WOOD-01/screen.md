@@ -2,7 +2,7 @@
 id: DLG-WOOD-01
 title: Cabinet and Drawers
 status: active
-version: pending
+version: 0.17.2
 rev: 2
 maturity: draft
 area: WOOD

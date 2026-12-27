@@ -2,7 +2,7 @@
 id: R-WOOD-003.CR-1
 target: R-WOOD-003
 kind: revision
-version: pending
+version: 0.21.2
 date: 2026-12-26
 issue: "#75"
 summary: "as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile"

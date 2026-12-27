@@ -2,7 +2,7 @@
 id: R-WOOD-005.CR-1
 target: R-WOOD-005
 kind: revision
-version: pending
+version: 0.21.2
 date: 2026-12-26
 issue: "#76"
 summary: "as built (#76): joinery"

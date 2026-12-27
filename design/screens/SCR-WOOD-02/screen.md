@@ -2,7 +2,7 @@
 id: SCR-WOOD-02
 title: Cut from stock
 status: active
-version: pending
+version: 0.17.2
 rev: 2
 maturity: draft
 area: WOOD

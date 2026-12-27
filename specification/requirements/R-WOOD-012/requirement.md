@@ -2,7 +2,7 @@
 id: R-WOOD-012
 title: Build order in an exploded view
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.WOOD
 slot: reqs

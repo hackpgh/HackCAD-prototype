@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Woodworking"
-spec_version: 0.2.0
+spec_version: 0.21.2
 status: draft
-updated: 2026-12-14
+updated: 2026-12-27
 page_id: REQ.WOOD
 ---
 
@@ -302,4 +302,6 @@ Dimensions are fractions to 1/32 in. Parts with curves can have a full-size temp
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#76): joinery; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit; as built (#77): cabinet, drawers and panel from boards |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

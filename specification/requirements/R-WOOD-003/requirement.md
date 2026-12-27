@@ -2,7 +2,7 @@
 id: R-WOOD-003
 title: Cut a part from stock
 status: active
-version: pending
+version: 0.21.2
 rev: 2
 page: REQ.WOOD
 slot: reqs

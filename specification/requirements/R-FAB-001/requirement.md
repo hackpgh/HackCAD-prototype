@@ -2,7 +2,7 @@
 id: R-FAB-001
 title: A process on every body
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.FAB
 slot: reqs

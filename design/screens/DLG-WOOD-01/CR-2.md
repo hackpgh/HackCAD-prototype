@@ -2,7 +2,7 @@
 id: DLG-WOOD-01.CR-2
 target: DLG-WOOD-01
 kind: revision
-version: pending
+version: 0.17.2
 date: 2026-12-27
 issue: "#77"
 summary: "as built (#77): cabinet, drawers and panel from boards"

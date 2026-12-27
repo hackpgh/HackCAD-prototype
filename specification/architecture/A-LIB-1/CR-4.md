@@ -2,7 +2,7 @@
 id: A-LIB-1.CR-4
 target: A-LIB-1
 kind: revision
-version: pending
+version: 0.21.2
 date: 2026-12-26
 issue: "#73"
 summary: "as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel"

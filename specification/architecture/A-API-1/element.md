@@ -2,7 +2,7 @@
 id: A-API-1
 title: C interface
 status: active
-version: pending
+version: 0.21.2
 rev: 23
 page: ARCH.1
 slot: elements

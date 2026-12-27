@@ -2,7 +2,7 @@
 id: R-XCH-008
 title: Meshes as references
 status: active
-version: pending
+version: 0.21.2
 rev: 2
 page: REQ.XCH
 slot: reqs

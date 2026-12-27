@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Fabrication process"
-spec_version: 0.2.0
+spec_version: 0.21.2
 status: draft
-updated: 2026-12-14
+updated: 2026-12-27
 page_id: REQ.FAB
 ---
 
@@ -56,4 +56,6 @@ page_id: REQ.FAB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.2 | 2026-12-27 | as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

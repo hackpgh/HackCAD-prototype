@@ -2,7 +2,7 @@
 id: FL-WOOD-06
 title: One project, several shops
 status: active
-version: pending
+version: 0.17.2
 rev: 1
 maturity: draft
 area: WOOD

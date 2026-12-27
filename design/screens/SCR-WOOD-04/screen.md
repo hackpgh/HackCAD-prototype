@@ -2,7 +2,7 @@
 id: SCR-WOOD-04
 title: Test fit and build order
 status: active
-version: pending
+version: 0.17.2
 rev: 2
 maturity: draft
 area: WOOD

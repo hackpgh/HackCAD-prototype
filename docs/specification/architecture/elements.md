@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.21.1
+spec_version: 0.21.2
 status: draft
-updated: 2026-12-25
+updated: 2026-12-27
 page_id: ARCH.1
 ---
 
@@ -992,6 +992,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.2 | 2026-12-27 | as built (#357): one reader for a part that is saved, sent or published, and one way in FloatingCard for a card to stay off the corner of the view; no behaviour change; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; A shell includes hackcad/hc_api.h, which includes hackcad/hc_library.h with the declarations of the printer profiles, the libraries and the samples (#355); as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process; as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#356): the pointer and key handling of the history timeline, with the dragging of steps and of the rollback bar, is in timeline_input.cpp; no behaviour change |
 | 0.21.1 | 2026-12-25 | The space library and the shapes of parts (#354); Variants and parameter sets as text (#354) |
 | 0.21.0 | 2026-12-25 | as built (#70): the PDF options, the ways to them, and Qt's PDF writer |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
@@ -1038,6 +1039,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.1 | 2026-12-25 | The space library and the shapes of parts (#354); Variants and parameter sets as text (#354) |
 | 0.21.0 | 2026-12-25 | as built (#70): the PDF options, the ways to them, and Qt's PDF writer |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |

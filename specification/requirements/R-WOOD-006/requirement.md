@@ -2,7 +2,7 @@
 id: R-WOOD-006
 title: Mortise and tenon, dowels and pocket holes
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.WOOD
 slot: reqs

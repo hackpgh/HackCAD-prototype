@@ -2,7 +2,7 @@
 id: R-LIB-004
 title: Insert a part as Reference, Part or Footprint
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.LIB
 slot: reqs

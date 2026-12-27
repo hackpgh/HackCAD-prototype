@@ -2,7 +2,7 @@
 id: R-PRT-003
 title: Bed check
 status: active
-version: pending
+version: 0.21.2
 rev: 2
 page: REQ.PRT
 slot: reqs

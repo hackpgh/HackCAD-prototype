@@ -2,7 +2,7 @@
 id: SCR-WOOD-05
 title: Panel from boards
 status: active
-version: pending
+version: 0.17.2
 rev: 2
 maturity: draft
 area: WOOD

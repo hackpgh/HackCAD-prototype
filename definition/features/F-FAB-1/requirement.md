@@ -2,7 +2,7 @@
 id: F-FAB-1
 title: Fabrication process per part
 status: active
-version: pending
+version: 0.12.2
 rev: 1
 page: FEAT.FAB
 slot: features

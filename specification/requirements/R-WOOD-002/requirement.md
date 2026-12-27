@@ -2,7 +2,7 @@
 id: R-WOOD-002
 title: Use a stock in a project
 status: active
-version: pending
+version: 0.21.2
 rev: 1
 page: REQ.WOOD
 slot: reqs

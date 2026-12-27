@@ -2,7 +2,7 @@
 id: R-PRM-010
 title: Printer, material and library values
 status: active
-version: pending
+version: 0.21.2
 rev: 2
 page: REQ.PRM
 slot: reqs

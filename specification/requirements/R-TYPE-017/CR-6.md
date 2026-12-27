@@ -2,7 +2,7 @@
 id: R-TYPE-017.CR-6
 target: R-TYPE-017
 kind: correction
-version: pending
+version: 0.21.2
 date: 2026-12-27
 issue: "#78"
 summary: "as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit"
