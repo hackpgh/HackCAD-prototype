@@ -2,15 +2,15 @@
 id: SCR-WOOD-09
 title: Process chips
 status: active
-version: 0.17.2
-rev: 2
+version: 0.17.3
+rev: 3
 maturity: draft
 area: WOOD
 serves: [F-FAB-1]
-satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4]
+satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4, F-FAB-1.AC5]
 source: [SRC-18#p29, SRC-23#p17, SRC-15#p29]
-hash: a620da77c309
-pins: [definition@0.12.1]
+hash: e1620d76f8fd
+pins: [definition@0.12.3]
 ---
 
 E1: Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey
@@ -26,6 +26,7 @@ S5: state folder is there: → "There is a folder ‹name› already. Replace th
 S6: state working: → "Writing the files…"; "Cancel" stops it until the first file is written, then "Stopped; no file was written"
 S7: state done: → "‹n› files written into ‹folder›" with "Show in folder", and "Left out: ‹groups›" when some were; "Cancel" becomes "Close"
 S8: state nothing made: every body is ref or bought → "Nothing here is made: every body is a reference or is bought. Click the chip of a body in the model tree to change that."; "Export all" is disabled
+S9: state new body: → its chip starts with the process of the project type: cut for Woodworking, print for 3D print and Electronics, CNC for Machining; a library part inserted as a part has that of its library entry, and a split, pattern or mirrored body that of the body it came from
 I1: click a chip → the menu; choosing a process is one undoable step
 I2: several bodies selected → the change applies to all of them, but for references and footprints among them, which keep theirs; the chip of a body that is not selected changes that body alone
 I3: File ▸ "Export by process…" ▸ "Export all" → writes a folder per process; the command search finds it too

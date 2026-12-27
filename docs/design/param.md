@@ -28,7 +28,7 @@
 **Alternatives and exceptions.**
 
 - **2a** the formula loops back → the field stays open and names the loop: "a → b → a".
-- **3a** a printer or material value is clicked → it is read-only, with a link to the profile or stock where it can be changed.
+- **3a** a printer or material value is clicked → it is read-only; a stock value links to its stock, where it can be changed, and the link of a printer value is off for now.
 - **4a** a parameter in use is deleted → DLG-PARAM-02 asks what replaces it.
 - **3b** the new value breaks a feature → the value is kept, and that feature turns red in the history.
 
@@ -245,7 +245,7 @@ flowchart TD
   N9{"a parameter in use is deleted?"}
   N10(["The value is stored once, and every dimension, distance and count that names…"]):::done
   N11(["the field stays open and names the loop: 'a → b → a'"]):::done
-  N12(["it is read-only, with a link to the profile or stock where it can be changed"]):::done
+  N12(["it is read-only; a stock value links to its stock, the link of a printer value is off for now"]):::done
   N13(["the value is kept, and that feature turns red in the history"]):::done
   N14(["DLG-PARAM-02 asks what replaces it"]):::done
   N1 --> N2

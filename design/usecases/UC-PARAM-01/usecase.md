@@ -2,8 +2,8 @@
 id: UC-PARAM-01
 title: Change one value and let the model follow
 status: active
-version: 0.16.7
-rev: 1
+version: 0.17.3
+rev: 2
 area: PARAM
 serves: [F-PRM-1, F-PRM-2]
 realizes: [F-PRM-1.UC-1, F-PRM-2.UC-1]
@@ -13,8 +13,8 @@ screens: [SCR-PARAM-01, SCR-PARAM-02, DLG-PARAM-02]
 flow: FL-PARAM-02
 source: [SRC-15#p8 UC-02, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-25#p3, SRC-27#p3]
 maturity: draft
-hash: daa7f2aa1b6c
-pins: [definition@0.12.1, design@0.17.1]
+hash: f4ae91ce1e44
+pins: [definition@0.12.3, design@0.17.2]
 refs: [DLG-PARAM-02, SCR-PARAM-01]
 ---
 
@@ -26,7 +26,7 @@ S2: Add rail_len with the formula travel + 100. The row shows 600.
 S3: Later, change travel to 1000. Every use updates, and the status bar says how long the rebuild took.
 S4: Hover travel to see where it is used; click a use to go there.
 X1: S2 — the formula loops back → the field stays open and names the loop: "a → b → a".
-X2: S3 — a printer or material value is clicked → it is read-only, with a link to the profile or stock where it can be changed.
+X2: S3 — a printer or material value is clicked → it is read-only; a stock value links to its stock, where it can be changed, and the link of a printer value is off for now.
 X3: S4 — a parameter in use is deleted → DLG-PARAM-02 asks what replaces it.
 X4: S3 — the new value breaks a feature → the value is kept, and that feature turns red in the history.
 O1: The value is stored once, and every dimension, distance and count that names it has changed.

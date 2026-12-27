@@ -24,7 +24,7 @@ struct WoodTools: View {
   var active: String = ""
   var body: some View {
     HBoxLayout(spacing: 4) {
-      ForEach(["Sketch", "Push-pull", "Cut from stock", "Cabinet", "Panel from boards", "Joinery", "Test fit", "Hole", "Pattern", "Inlay", "Insert part", "Cut list", "Print plans"]) { t in
+      ForEach(["Sketch", "Push-pull", "Cut from stock", "Cabinet", "Drawers", "Panel from boards", "Joinery", "Test fit", "Hole", "Pattern", "Inlay", "Insert part", "Cut list", "Print plans"]) { t in
         ToolButton(t, checked: t == active)
       }
     }

@@ -10,7 +10,7 @@ serves: [F-LIB-2]
 satisfies: [F-LIB-2.AC1, F-LIB-2.AC2, F-LIB-2.AC4, F-LIB-2.AC5, F-LIB-2.AC6, F-LIB-2.AC7, F-LIB-2.AC8]
 source: [SRC-15#p37, SRC-15#p51, SRC-16#p14, SRC-16#p15, SRC-18#p40, SRC-23#p10]
 hash: 5724591ce635
-pins: [definition@0.12.1]
+pins: [definition@0.12.3, design@0.17.2]
 refs: [SCR-LIB-01]
 ---
 

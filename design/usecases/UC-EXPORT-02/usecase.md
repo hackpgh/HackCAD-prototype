@@ -14,7 +14,7 @@ screens: [DLG-EXPORT-01, DLG-EXPORT-02]
 flow: FL-EXPORT-02
 source: [SRC-15#p9, SRC-16#p19, SRC-23#p17]
 hash: f1243afc923f
-pins: [definition@0.12.1, design@0.17.1]
+pins: [definition@0.12.3, design@0.17.2]
 ---
 
 G1: Get a true-size file with closed outlines and with cuts and engraving kept apart.

@@ -11,7 +11,7 @@ over: SCR-PARAM-01
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
 hash: d415477ce3ac
-pins: [definition@0.11.2]
+pins: [definition@0.12.3, design@0.17.2]
 refs: [SCR-PARAM-01]
 ---
 

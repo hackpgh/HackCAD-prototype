@@ -9,7 +9,7 @@ area: WOOD
 serves: [F-FAB-1]
 realizes: [UC-WOOD-06]
 hash: 020ee9bfbd32
-pins: [definition@0.12.1]
+pins: [definition@0.12.3, design@0.17.3]
 refs: [SCR-WOOD-09]
 ---
 

@@ -14,7 +14,7 @@ flow: FL-PARAM-03
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
 hash: 3b008466eaf5
-pins: [definition@0.12.1]
+pins: [definition@0.12.3, design@0.17.2]
 refs: [DLG-PARAM-03]
 ---
 

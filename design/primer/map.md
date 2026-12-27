@@ -50,7 +50,7 @@ DLG-SKETCH-03 | screens | active | 0.16.7 r6 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.10.9 r2 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.17.0 r4 | - | Add or reference chooser
 DLG-SKETCH-06 | screens | active | 0.16.3 r1 | - | Sketch origin
-DLG-WOOD-01 | screens | active | 0.17.2 r2 | - | Cabinet and Drawers
+DLG-WOOD-01 | screens | active | 0.17.3 r3 | - | Cabinet and Drawers
 DLG-WOOD-02 | screens | active | 0.4.0 r1 | - | Turning template
 DLG-WOOD-03 | screens | active | 0.4.0 r1 | - | Plan set
 FL-ASM-01 | flows | active | 0.1.0 r0 | - | A dropped part proposes a joint
@@ -109,7 +109,7 @@ FL-MOTION-03 | flows | active | 0.16.7 r0 | - | Test and tune a mechanism
 FL-MOTION-04 | flows | active | 0.16.7 r0 | - | Design a linkage and mirror it
 FL-MOTION-05 | flows | active | 0.16.7 r0 | - | Check a lift against its spring
 FL-PARAM-01 | flows | active | 0.1.0 r0 | - | What typing a name in a value field does
-FL-PARAM-02 | flows | active | 0.16.7 r0 | - | Change one value and let the model follow
+FL-PARAM-02 | flows | active | 0.17.3 r1 | - | Change one value and let the model follow
 FL-PARAM-03 | flows | active | 0.16.7 r0 | - | Copy a set of parameters to another project
 FL-PARAM-04 | flows | active | 0.17.1 r1 | - | Build and export a family of sizes
 FL-PARAM-05 | flows | active | 0.16.7 r0 | - | Let a switch turn a feature on or off
@@ -134,7 +134,7 @@ FL-SKETCH-07 | flows | active | 0.16.7 r0 | - | Put words on a panel
 FL-SKETCH-08 | flows | active | 0.16.7 r0 | - | Measure a sketch from a point of my own
 FL-SKETCH-09 | flows | active | 0.17.1 r0 | - | Use a library part's shape for a cutout
 FL-WOOD-01 | flows | active | 0.1.0 r0 | - | Join, test, fix
-FL-WOOD-02 | flows | active | 0.16.7 r0 | - | Cabinet with drawers, and a wide top
+FL-WOOD-02 | flows | active | 0.17.3 r1 | - | Cabinet with drawers, and a wide top
 FL-WOOD-03 | flows | active | 0.16.7 r0 | - | Design a turned leg and print its template
 FL-WOOD-04 | flows | active | 0.16.7 r0 | - | Inlay a compass rose
 FL-WOOD-05 | flows | active | 0.16.7 r0 | - | Cut list, shopping and plans
@@ -212,15 +212,15 @@ SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
 SCR-SKETCH-06 | screens | active | 0.17.1 r5 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
-SCR-WOOD-01 | screens | active | 0.17.2 r2 | - | Lumber and sheet shelves, and the Stock list
-SCR-WOOD-02 | screens | active | 0.17.2 r2 | - | Cut from stock
-SCR-WOOD-03 | screens | active | 0.17.2 r3 | - | Joinery
-SCR-WOOD-04 | screens | active | 0.17.2 r2 | - | Test fit and build order
-SCR-WOOD-05 | screens | active | 0.17.2 r2 | - | Panel from boards
+SCR-WOOD-01 | screens | active | 0.17.3 r3 | - | Lumber and sheet shelves, and the Stock list
+SCR-WOOD-02 | screens | active | 0.17.3 r3 | - | Cut from stock
+SCR-WOOD-03 | screens | active | 0.17.3 r4 | - | Joinery
+SCR-WOOD-04 | screens | active | 0.17.3 r3 | - | Test fit and build order
+SCR-WOOD-05 | screens | active | 0.17.3 r3 | - | Panel from boards
 SCR-WOOD-06 | screens | active | 0.4.0 r1 | - | Turning profile
 SCR-WOOD-07 | screens | active | 0.4.0 r1 | - | Inlay
 SCR-WOOD-08 | screens | active | 0.4.0 r1 | - | Cut list, Lumber order and Sheet layout
-SCR-WOOD-09 | screens | active | 0.17.2 r2 | - | Process chips
+SCR-WOOD-09 | screens | active | 0.17.3 r3 | - | Process chips
 UC-ASM-01 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
 UC-ASM-02 | usecases | active | 0.16.7 r1 | - | Build and check a large assembly
 UC-ASM-03 | usecases | active | 0.16.7 r1 | - | Position whole parts with constraints
@@ -279,7 +279,7 @@ UC-MOTION-02 | usecases | active | 0.16.7 r1 | - | Lay out a belt drive
 UC-MOTION-03 | usecases | active | 0.16.7 r1 | - | Test and tune a mechanism
 UC-MOTION-04 | usecases | active | 0.16.7 r1 | - | Design a linkage and mirror it
 UC-MOTION-05 | usecases | active | 0.16.7 r1 | - | Check a lift against its spring
-UC-PARAM-01 | usecases | active | 0.16.7 r1 | - | Change one value and let the model follow
+UC-PARAM-01 | usecases | active | 0.17.3 r2 | - | Change one value and let the model follow
 UC-PARAM-02 | usecases | active | 0.1.0 r0 | - | Name a number while typing it
 UC-PARAM-03 | usecases | active | 0.17.1 r3 | - | Copy a set of parameters to another project
 UC-PARAM-04 | usecases | active | 0.17.1 r2 | - | Build and export a family of sizes
@@ -308,12 +308,12 @@ UC-SKETCH-08 | usecases | active | 0.17.1 r1 | - | Reuse a sketch, as a copy or 
 UC-SKETCH-09 | usecases | active | 0.1.0 r0 | - | Share a shape between parts
 UC-SKETCH-10 | usecases | active | 0.16.7 r2 | - | Measure a sketch from a point of my own
 UC-SKETCH-11 | usecases | active | 0.17.0 r0 | - | Use a library part's shape for a cutout
-UC-WOOD-01 | usecases | active | 0.8.11 r1 | - | From stock to a tested bookshelf
-UC-WOOD-02 | usecases | active | 0.16.7 r2 | - | Cabinet with drawers, and a wide top
+UC-WOOD-01 | usecases | active | 0.17.3 r2 | - | From stock to a tested bookshelf
+UC-WOOD-02 | usecases | active | 0.17.3 r3 | - | Cabinet with drawers, and a wide top
 UC-WOOD-03 | usecases | active | 0.16.7 r2 | - | Design a turned leg and print its template
 UC-WOOD-04 | usecases | active | 0.16.7 r2 | - | Inlay a compass rose
 UC-WOOD-05 | usecases | active | 0.16.7 r2 | - | Cut list, shopping and plans
-UC-WOOD-06 | usecases | active | 0.17.2 r3 | - | One project, several shops
+UC-WOOD-06 | usecases | active | 0.17.3 r4 | - | One project, several shops
 UXR-ASM-001 | requirements | active | 0.1.0 r0 | - | Placed, partly placed and free look different without colour
 UXR-CAM-001 | requirements | active | 0.1.0 r0 | - | The safe choice is the default
 UXR-CAM-002 | requirements | active | 0.1.0 r0 | - | Shop words are explained where they are used
@@ -338,7 +338,7 @@ UXR-PARAM-002 | requirements | active | 0.1.0 r0 | - | Values read in the projec
 UXR-PRINT-001 | requirements | active | 0.1.0 r0 | - | Gaps are shown with a number and a plain word
 UXR-SHELL-001 | requirements | active | 0.1.0 r0 | - | One cycle for every tool
 UXR-SHELL-002 | requirements | active | 0.1.0 r0 | - | Colour roles, never colour alone
-UXR-SHELL-003 | requirements | active | 0.2.0 r1 | - | Keyboard map
+UXR-SHELL-003 | requirements | active | 0.17.3 r2 | - | Keyboard map
 UXR-SHELL-004 | requirements | active | 0.6.4 r2 | - | Size, density and motion
 UXR-SHELL-005 | requirements | active | 0.1.0 r0 | - | Units and values in fields
 UXR-SHELL-006 | requirements | active | 0.1.0 r0 | - | Empty panels and recommendations explain themselves
@@ -348,4 +348,4 @@ UXR-SKETCH-002 | requirements | active | 0.1.0 r0 | - | Keys inside sketch mode
 UXR-SKETCH-003 | requirements | active | 0.8.4 r1 | - | Nothing in a sketch changes silently
 UXR-SKETCH-004 | requirements | active | 0.1.0 r0 | - | Plain names for sketch items and rules
 UXR-SKETCH-005 | requirements | active | 0.8.16 r1 | - | Linked values light up together
-UXR-WOOD-001 | requirements | active | 0.1.0 r0 | - | Shop words, true sizes
+UXR-WOOD-001 | requirements | active | 0.17.3 r1 | - | Shop words, true sizes

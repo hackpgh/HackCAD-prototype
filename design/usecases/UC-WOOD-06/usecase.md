@@ -2,24 +2,24 @@
 id: UC-WOOD-06
 title: One project, several shops
 status: active
-version: 0.17.2
-rev: 3
+version: 0.17.3
+rev: 4
 maturity: draft
 area: WOOD
 persona: all
 serves: [F-FAB-1]
 realizes: [F-FAB-1.UC-1, F-FAB-1.UC-2]
-satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4]
+satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4, F-FAB-1.AC5]
 screens: [SCR-WOOD-09]
 flow: FL-WOOD-06
 source: [SRC-23#p9, SRC-23#p17]
-hash: c38366fb3595
-pins: [definition@0.12.1]
+hash: 071fa6573dc5
+pins: [definition@0.12.3]
 refs: [SCR-WOOD-09]
 ---
 
 G1: Send each part to the machine that makes it.
-P1: The project has bodies made in different ways.
+P1: The project has bodies made in different ways; each got a process when it was made, from the project type, the library entry or the body it came from.
 T1: The member clicks the chip of a body.
 S1: On SCR-WOOD-09 the member chooses laser for the acrylic face.
 S2: The member filters the tree by print to check nothing is missing.

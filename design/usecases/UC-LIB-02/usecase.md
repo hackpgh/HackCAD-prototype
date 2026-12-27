@@ -14,7 +14,7 @@ screens: [SCR-LIB-01, SCR-LIB-02]
 flow: FL-LIB-01
 source: [SRC-15#p10 UC-03, SRC-16#p14, SRC-16#p15]
 hash: 49c90b403091
-pins: [definition@0.12.1]
+pins: [definition@0.12.3, design@0.17.2]
 refs: [SCR-LIB-01, SCR-LIB-02]
 ---
 

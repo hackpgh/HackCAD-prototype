@@ -2,15 +2,15 @@
 id: SCR-WOOD-05
 title: Panel from boards
 status: active
-version: 0.17.2
-rev: 2
+version: 0.17.3
+rev: 3
 maturity: draft
 area: WOOD
 serves: [F-WOOD-4]
 satisfies: [F-WOOD-4.AC4]
 source: [SRC-15#p27, SRC-26#p11]
-hash: 493503e70516
-pins: [definition@0.12.1]
+hash: 62ea2aa6535b
+pins: [definition@0.12.3]
 ---
 
 E1: Size and stock | — | "Length", "Width", and the line "Made from 1 × 8" with the lumber stock that is used

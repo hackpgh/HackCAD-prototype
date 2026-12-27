@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | All personas | — | — | [SCR-WOOD-01](#scr-wood-01), [SCR-WOOD-02](#scr-wood-02), [SCR-WOOD-03](#scr-wood-03), [SCR-WOOD-04](#scr-wood-04) | [FL-WOOD-01](#fl-wood-01) |
 
-**Serves.** [F-WOOD-1](../definition/features/wood.md#f-wood-1-stock-library), [F-WOOD-2](../definition/features/wood.md#f-wood-2-cut-parts-from-stock-with-grain), [F-WOOD-3](../definition/features/wood.md#f-wood-3-joinery), [F-WOOD-8](../definition/features/wood.md#f-wood-8-test-fit-and-exploded-build-order) · **Satisfies.** F-WOOD-1.AC1, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC5, F-WOOD-2.AC1, F-WOOD-2.AC2, F-WOOD-2.AC4, F-WOOD-3.AC1, F-WOOD-3.AC3, F-WOOD-3.AC4, F-WOOD-3.AC5, F-WOOD-8.AC1, F-WOOD-8.AC2, F-WOOD-8.AC3, F-WOOD-8.AC4
+**Serves.** [F-WOOD-1](../definition/features/wood.md#f-wood-1-stock-library), [F-WOOD-2](../definition/features/wood.md#f-wood-2-cut-parts-from-stock-with-grain), [F-WOOD-3](../definition/features/wood.md#f-wood-3-joinery), [F-WOOD-8](../definition/features/wood.md#f-wood-8-test-fit-and-exploded-build-order) · **Satisfies.** F-WOOD-1.AC1, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC5, F-WOOD-1.AC6, F-WOOD-2.AC1, F-WOOD-2.AC2, F-WOOD-2.AC4, F-WOOD-3.AC1, F-WOOD-3.AC3, F-WOOD-3.AC4, F-WOOD-3.AC5, F-WOOD-8.AC1, F-WOOD-8.AC2, F-WOOD-8.AC3, F-WOOD-8.AC4
 
 **Goal.** Build from real stock, with joints that fit (SRC-15#p9 UC-11, first half).
 
@@ -24,14 +24,15 @@
 2. On SCR-WOOD-02 the member cuts two sides and a shelf, typing sizes and choosing the grain.
 3. The member places the shelf between the sides, selects a side and the shelf, and opens SCR-WOOD-03.
 4. The member chooses Dado; both parts change in the preview; the member presses Enter.
-5. Test fit runs; SCR-WOOD-04 reads "All joints fit".
+5. The member opens Test fit, which has already run; SCR-WOOD-04 reads "All joints fit".
 6. The member plays the build order in the exploded view.
 
 **Alternatives and exceptions.**
 
 - **2a** the part is larger than the sheet → red outline with the sheet's size; the part is not made
-- **4a** the two parts do not meet → the type is grey with the reason
-- **5a** a gap or overlap is found → amber outline with its size; Fix fit closes it, or the member edits the part
+- **4a** the two parts do not meet → both are outlined in amber and the panel says how far apart they are
+- **5a** a gap or overlap is found → an outline with its size, amber for a gap, red and hatched for an overlap; Fix fit closes it, or the member edits the part
+- **1a** the sheet at hand measures otherwise → the member saves the measured size on SCR-WOOD-01, and Reset to library takes it back
 
 **Postconditions and record.** Parts with stock, grain and joints, and a build order, ready for the cut list.
 
@@ -47,7 +48,7 @@
 |---|---|---|---|---|
 | All personas | — | — | [DLG-WOOD-01](#dlg-wood-01), [SCR-WOOD-05](#scr-wood-05) | [FL-WOOD-02](#fl-wood-02) |
 
-**Serves.** [F-WOOD-4](../definition/features/wood.md#f-wood-4-cabinet-drawers-glue-up-mill-to) · **Satisfies.** F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC3, F-WOOD-4.AC4, F-WOOD-4.AC5
+**Serves.** [F-WOOD-4](../definition/features/wood.md#f-wood-4-cabinet-drawers-glue-up-mill-to) · **Satisfies.** F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC3, F-WOOD-4.AC4, F-WOOD-4.AC5, F-WOOD-4.AC6
 
 **Goal.** Get all panels of a cabinet, its drawers or a glued top from a few sizes.
 
@@ -61,13 +62,14 @@
 
 1. In DLG-WOOD-01 the member types width, depth and height, and clicks OK.
 2. The member hovers the panel list and sees each panel light up.
-3. The member clicks the front opening, then Drawers; sets 3, Graduated and the slides.
+3. With the cabinet selected the member clicks Add drawers (DLG-WOOD-01); sets 3, Graduated and the slides.
 4. The member clicks Panel from boards; in SCR-WOOD-05 sets 44 × 22 and boards about 5 1/2 in.
 
 **Alternatives and exceptions.**
 
 - **1a** a panel must differ → Edit panel changes only that one
 - **3a** the slides are too long → the next shorter one is offered
+- **1b** the size leaves no room inside → it is refused with the smallest size that works, and the member types another
 
 **Postconditions and record.** Panels, boxes, fronts and boards, each a part with its stock, follow the sizes given.
 
@@ -192,13 +194,13 @@
 |---|---|---|---|---|
 | All personas | — | — | [SCR-WOOD-09](#scr-wood-09) | [FL-WOOD-06](#fl-wood-06) |
 
-**Serves.** [F-FAB-1](../definition/features/fab.md#f-fab-1-fabrication-process-per-part) · **Satisfies.** F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4
+**Serves.** [F-FAB-1](../definition/features/fab.md#f-fab-1-fabrication-process-per-part) · **Satisfies.** F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4, F-FAB-1.AC5
 
 **Goal.** Send each part to the machine that makes it.
 
 **Preconditions.**
 
-1. The project has bodies made in different ways.
+1. The project has bodies made in different ways; each got a process when it was made, from the project type, the library entry or the body it came from.
 
 **Trigger.** The member clicks the chip of a body.
 
@@ -271,14 +273,16 @@ flowchart TD
   N2["In DLG-WOOD-01 the member types width, depth and height, and clicks OK"]
   N3{"a panel must differ?"}
   N4["The member hovers the panel list and sees each panel light up"]
-  N5["The member clicks the front opening, then Drawers; sets 3, Graduated and the…"]
+  N5["With the cabinet selected the member clicks Add drawers; sets 3, Graduated and the slides"]
   N6{"the slides are too long?"}
   N7["The member clicks Panel from boards; in SCR-WOOD-05 sets 44 × 22 and boards…"]
   N8(["Panels, boxes, fronts and boards, each a part with its stock, follow the…"]):::done
   N9(["Edit panel changes only that one"]):::done
   N10(["the next shorter one is offered"]):::done
+  N11{"no room inside?"}
+  N12["It is refused with the smallest size that works; the member types another"]
   N1 --> N2
-  N2 --> N3
+  N2 --> N11
   N3 -- "yes" --> N9
   N3 -- "no" --> N4
   N4 --> N5
@@ -286,6 +290,9 @@ flowchart TD
   N6 -- "yes" --> N10
   N6 -- "no" --> N7
   N7 --> N8
+  N11 -- "yes" --> N12
+  N11 -- "no" --> N3
+  N12 --> N2
   classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
   classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
   classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
@@ -517,6 +524,7 @@ HBoxLayout(spacing: 18) {
     Text("Top").bold()
     FormLayout {
       FormRow("Sheet") { ComboBox(items: ["3/4 in birch plywood"], currentText: "3/4 in birch plywood") }
+      FormRow("") { PushButton("Other sheets") }
       FormRow("Front edge") { LineEdit("0 in") }
       FormRow("Finished") { Label("20.08 in × 26 in × 0.71 in") }
     }
@@ -555,7 +563,7 @@ HBoxLayout(spacing: 18) {
 **States.**
 
 - state no sheet stock: → "Pick a sheet stock first" with a button to the shelf
-- state too small: the inside would be 0 or less → red field with the smallest possible size
+- state too small: the inside would be 0 or less → the field is red and the reason above "OK" gives the smallest size that works, such as "No room inside: the width must be more than 1.42 in"
 - state slides too long: → "22 in slides need 22 1/2 in inside; this cabinet has 20" and the next shorter slide is offered as a button, "Use 18 in slides"; like every refusal it stands above "OK", outside the part that scrolls
 
 **Elements.**
@@ -566,7 +574,7 @@ HBoxLayout(spacing: 18) {
 |---|---|---|
 | Outside size | — | "Width", "Depth", "Height"; any field takes a formula |
 | Joinery and Back | — | "Dado and rabbet"; "1/4 in, in a groove"; the line under them names the sheet, "Made from 3/4 in birch plywood" |
-| Panel list | a part of the cabinet is selected, as after OK | "Top", "Bottom", "Left side", "Right side", "Back", each with "Edit joint" and "Edit panel"; under them "Change size" and "Add drawers" |
+| Panel list | a part of the cabinet is selected, as after OK | "Top", "Bottom", "Left side", "Right side", "Back", each with "Edit joint" and "Edit panel"; under them "Change size" and "Add drawers"; a selected part of a drawer adds its own row, and the second button edits the drawers once the cabinet has them |
 | Drawers: Count and Heights | — | a number from 1 to 12; "Even" or "Graduated" as pictures; the tip of "Graduated" says that the smallest is on top |
 | Drawers: Slides | the project's slides and the Hardware shelf | "Longest that fits: 24 in", then each length, such as "22 in, 1/2 in gap" |
 | Drawers: Boxes and Fronts | — | "1/2 in, rabbet joints"; "Overlay" or "Inset" as pictures |
@@ -579,6 +587,7 @@ HBoxLayout(spacing: 18) {
 - entry: "Cabinet" in the toolbar; click a cabinet, or select it, ▸ "Drawers" in the toolbar, or "Add drawers" under E3
 - hover a row of E3 → that panel is highlighted in the view
 - Edit panel → opens the panel's sheet, front edge and finished size under the list; the cabinet keeps its other panels
+- "Change size", or the button for the drawers once there are some → opens the tool of that step with its values; every panel and drawer follows, and a change made to one panel is kept
 
 ### DLG-WOOD-02 Turning template { #dlg-wood-02 }
 
@@ -939,7 +948,7 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
 **States.**
 
 - state no stock: → the tool asks in the hint bar, "Pick a stock first", and opens the shelf
-- state too big: the rectangle leaves the stock → red outline and "Longer than the sheet (96 in)"
+- state too big: the rectangle leaves the stock → red outline and the side that is exceeded, "Longer than the sheet (96 in)" or "Wider than the sheet (48 in)"; a stock without grain may take the part either way until a direction is picked
 - state made: the finished part is selected → its arrow stays on it, and Properties names its stock, its finished size and its grain
 - state no grain: the stock is MDF or another material without grain → E3 reads "MDF has no grain" and still allows a direction
 
@@ -1039,6 +1048,7 @@ AppWindow(selected: "2 parts selected", hint: "Pick another joint or type the si
 - state needs parts: fewer than two parts selected → "Pick two parts that meet"
 - state cannot join: the parts do not meet → both are outlined in amber and the panel says how far apart they are, "The parts don't meet: they are 3/4 in apart"; a type does not suit them → it is grey with the reason, "A box joint needs two parts that meet at a corner"
 - state gap or overlap after the joint → outline in the view, amber for a gap, red and hatched for an overlap, and in the properties "The joint does not fit" with the largest place, its size and "Fix fit"; further places are counted, "2 more places: open Test fit"
+- state refused: the joint would leave too little wood, or the two parts are joined already → the panel says why, and "OK" is grey
 
 **Elements.**
 
@@ -1080,7 +1090,7 @@ import "hackcad/shell"
 import "hackcad/wood"
 @Screen(title: "bookshelf — HackCAD", id: "SCR-WOOD-04", device: .wide)
 
-AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build order · left and right arrows step") tools: {
+AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build order · left and right arrows step · Esc closes") tools: {
   WoodTools(active: "Test fit")
 } left: {
   Label("Model tree")
@@ -1103,8 +1113,9 @@ AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build o
 } viewport: {
   Viewport(picture: "SCR-WOOD-04/viewport.svg")
 } right: {
-  Label("Test fit")
+  Label("Properties")
   VBoxLayout(spacing: 10) {
+    Text("Test fit").font(.headline)
     HStack(spacing: 8) { Text("⚠ 2 places to look at").font(.headline).foregroundStyle(.orange).id("E1"); Callout(1) }
     HStack(spacing: 8) { Text("Places").bold(); Callout(2) }
     VStack(alignment: .leading, spacing: 8) {
@@ -1158,14 +1169,14 @@ AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build o
 | Result line | last check | "✓ All joints fit" in green, or "⚠ 2 places to look at"; "Testing the fit …" while it runs |
 | Places list | gaps and overlaps, largest first | "Gap 1/16 in · Shelf 2 in Left side", with "Fix fit" and "Show", in a frame that is amber for a gap and red and hatched for an overlap |
 | Build order | steps | numbered list of parts; drag to reorder, or Alt with the up and down arrows; a part that cannot go in at its step has a warning that names the parts in the way |
-| Explode slider | — | from together to apart; "▶ Play" steps through the order and turns into "❚❚ Pause" |
+| Explode slider | — | from together to apart; "▶ Play" steps through the order, one second a part, and turns into "❚❚ Pause" |
 | Print order | — | adds the exploded sheet to the plans; grey with the reason as long as the plans do not exist |
 
 </div>
 
 **Entry and exit.**
 
-- entry: "Test fit" in the toolbar; it also runs after every joint
+- entry: "Test fit" in the toolbar; it also runs by itself after each change of a project that has joints
 - click a place or its "Show" → the parts come together and the view zooms to it; closing the tool brings back the view as it was
 - Space → plays or pauses; left and right arrows step, also while the slider has the keyboard
 
@@ -1700,6 +1711,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 - state working: → "Writing the files…"; "Cancel" stops it until the first file is written, then "Stopped; no file was written"
 - state done: → "‹n› files written into ‹folder›" with "Show in folder", and "Left out: ‹groups›" when some were; "Cancel" becomes "Close"
 - state nothing made: every body is ref or bought → "Nothing here is made: every body is a reference or is bought. Click the chip of a body in the model tree to change that."; "Export all" is disabled
+- state new body: → its chip starts with the process of the project type: cut for Woodworking, print for 3D print and Electronics, CNC for Machining; a library part inserted as a part has that of its library entry, and a split, pattern or mirrored body that of the body it came from
 
 **Elements.**
 
@@ -1730,7 +1742,7 @@ Members speak in nominal sizes and cut in true ones. The screen must always show
 
 | | Statement |
 |---|---|
-| C1 | Lengths in woodworking projects MUST be shown as fractions to the nearest 1/32 in, with the exact decimal on hover. |
+| C1 | Lengths of a stock and of the parts cut from it MUST be shown as fractions of an inch where they are a whole number of 1/32 in, and with decimals where they are not, such as 0.71 in; a fraction of a stock shows its decimal on hover. |
 | C2 | Every stock MUST be shown with its name and its true thickness together. |
 | C3 | A workshop term that is also a setting, such as kerf, grain, dado or FAS, MUST have a one-line explanation on hover. |
 | V1 | A walk through the listed screens finds no nominal size without its true size and no listed term without its line. |

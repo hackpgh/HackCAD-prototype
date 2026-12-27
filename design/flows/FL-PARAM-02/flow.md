@@ -2,14 +2,15 @@
 id: FL-PARAM-02
 title: Change one value and let the model follow
 status: active
-version: 0.16.7
-rev: 0
+version: 0.17.3
+rev: 1
 maturity: draft
 area: PARAM
 serves: [F-PRM-1, F-PRM-2]
 realizes: [UC-PARAM-01]
-hash: 55eecc079edf
-pins: [definition@0.11.1]
+hash: 164162bff857
+pins: [definition@0.12.3]
+refs: [DLG-PARAM-02, SCR-PARAM-01]
 ---
 
 N1: start "The member clicks Parameters on the toolbar" [SCR-PARAM-01] → N2
@@ -23,6 +24,6 @@ N8: action "Hover travel to see where it is used; click a use to go there" → N
 N9: decision "a parameter in use is deleted?" → N14 "yes" | N10 "no"
 N10: end "The value is stored once, and every dimension, distance and count that names…"
 N11: end "the field stays open and names the loop: 'a → b → a'"
-N12: end "it is read-only, with a link to the profile or stock where it can be changed"
+N12: end "it is read-only; a stock value links to its stock, the link of a printer value is off for now"
 N13: end "the value is kept, and that feature turns red in the history"
 N14: end "DLG-PARAM-02 asks what replaces it"

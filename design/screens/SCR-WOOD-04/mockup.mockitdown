@@ -3,7 +3,7 @@ import "hackcad/shell"
 import "hackcad/wood"
 @Screen(title: "bookshelf — HackCAD", id: "SCR-WOOD-04", device: .wide)
 
-AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build order · left and right arrows step") tools: {
+AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build order · left and right arrows step · Esc closes") tools: {
   WoodTools(active: "Test fit")
 } left: {
   Label("Model tree")
@@ -26,8 +26,9 @@ AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build o
 } viewport: {
   Viewport(picture: "SCR-WOOD-04/viewport.svg")
 } right: {
-  Label("Test fit")
+  Label("Properties")
   VBoxLayout(spacing: 10) {
+    Text("Test fit").font(.headline)
     HStack(spacing: 8) { Text("⚠ 2 places to look at").font(.headline).foregroundStyle(.orange).id("E1"); Callout(1) }
     HStack(spacing: 8) { Text("Places").bold(); Callout(2) }
     VStack(alignment: .leading, spacing: 8) {

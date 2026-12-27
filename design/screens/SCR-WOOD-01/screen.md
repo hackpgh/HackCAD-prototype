@@ -2,15 +2,15 @@
 id: SCR-WOOD-01
 title: Lumber and sheet shelves, and the Stock list
 status: active
-version: 0.17.2
-rev: 2
+version: 0.17.3
+rev: 3
 maturity: draft
 area: WOOD
 serves: [F-WOOD-1]
-satisfies: [F-WOOD-1.AC1, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC4, F-WOOD-1.AC5]
+satisfies: [F-WOOD-1.AC1, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC4, F-WOOD-1.AC5, F-WOOD-1.AC6]
 source: [SRC-16#p20, SRC-20#p4, SRC-23#p5, SRC-26#p4]
-hash: 640570213b98
-pins: [definition@0.12.1]
+hash: 8a88288a22b7
+pins: [definition@0.12.3]
 refs: [SCR-PARAM-01]
 ---
 
