@@ -1,5 +1,6 @@
 #include "project.h"
 
+#include "timeline.h"
 #include "window_thread.h"
 
 #include <QDebug>
@@ -256,6 +257,17 @@ std::optional<QByteArray> Project::query(const QString &view, const QByteArray &
     return QByteArray(text);
 }
 
+std::shared_ptr<const QList<HistoryPart>> Project::history() const {
+    if (!m_history) {
+        ++m_historyReads;
+        const auto view = query(QStringLiteral("history"));
+        if (!view)
+            return std::make_shared<const QList<HistoryPart>>(); // not kept: asked again the next time
+        m_history = std::make_shared<const QList<HistoryPart>>(readHistory(*view));
+    }
+    return m_history;
+}
+
 std::shared_ptr<hc_apart> Project::queryApart(const QString &view, const QByteArray &arguments, QString *reason) const {
     Q_ASSERT(onWindowThread());
     hc_apart *apart = nullptr;
@@ -414,6 +426,7 @@ void Project::cancelPreview() { hc_cancel_preview(m_context); }
 /** Passes on which features are different. Every event says what can be undone after it, so there the last one counts. */
 void Project::readDocument(const QJsonArray &events) {
     Q_ASSERT(onWindowThread());
+    m_history.reset(); // before any signal of this change: who hears one reads the history anew
     const auto before = m_features;
     QSet<QString> different;
     bool another = false;

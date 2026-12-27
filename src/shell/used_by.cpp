@@ -118,7 +118,7 @@ void UsedByStrip::showFor(const QString &sketch) {
 }
 
 void UsedByStrip::read() {
-    const auto parts = readHistory(m_project.query(QStringLiteral("history")).value_or(QByteArray()));
+    const auto parts = m_sketch.isEmpty() ? QList<HistoryPart>() : *m_project.history(); // no sketch: nothing to read
     const auto steps = m_sketch.isEmpty() ? QStringList() : builtOn(parts, m_sketch);
     if (steps != this->steps()) {
         qDeleteAll(m_chips);

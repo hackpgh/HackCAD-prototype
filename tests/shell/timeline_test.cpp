@@ -2,6 +2,7 @@
 #include "model.h"
 #include "short_label.h"
 #include "start_window.h"
+#include "step_edit.h"
 #include "timeline.h"
 #include "workspace_frame.h"
 
@@ -100,6 +101,7 @@ private slots:
     void aFreeSketchHasADot();
     void theKeysOfTheBar();
     void theMenu();
+    void theViewIsReadOnceForEachChange();
 };
 
 // SCR-MODEL-02.S1
@@ -344,6 +346,35 @@ void TimelineTest::theMenu() {
     QTest::keyClick(field, Qt::Key_Return);
     QVERIFY(app.settle());
     QVERIFY2(app.step(u"extrude-1"_s)->text().startsWith(u"Base"_s), qPrintable(app.step(u"extrude-1"_s)->text()));
+}
+
+// The window reads the view `history` once for a change, however many places show it (#372): the timeline, the banner of a
+// step that is open and the strip of an open sketch share that read.
+void TimelineTest::theViewIsReadOnceForEachChange() {
+    App app;
+    QVERIFY(app.withSteps());
+    int before = app.project.historyReads();
+    QVERIFY(runCommand(app.project, "rename_feature", R"({"feature":"extrude-1","name":"Base"})"));
+    QVERIFY(app.settle());
+    QCOMPARE(app.project.historyReads(), before + 1);
+    QCOMPARE(app.project.history(), app.project.history()); // the same one until the next change
+    QCOMPARE(app.project.historyReads(), before + 1);
+
+    // A step that is open again has its banner, which reads the view too.
+    app.window.findChild<StepEdit *>()->opened(u"extrude-1"_s, {});
+    const auto *banner = app.window.findChild<EditBanner *>();
+    QVERIFY(banner && banner->isVisible());
+    before = app.project.historyReads();
+    QVERIFY(runCommand(app.project, "rename_feature", R"({"feature":"push_pull-1","name":"Top"})"));
+    QVERIFY(app.settle());
+    QCOMPARE(app.project.historyReads(), before + 1);
+    QCOMPARE(app.project.history()->first().steps.last().name, u"Top"_s);
+    QCOMPARE(app.step(u"push_pull-1"_s)->accessibleName().left(3), u"Top"_s);
+
+    app.project.undo(); // and an undo is a change like another
+    QVERIFY(app.settle());
+    QCOMPARE(app.project.historyReads(), before + 2);
+    QCOMPARE(app.project.history()->first().steps.last().name, u"Push-pull 1"_s);
 }
 
 QTEST_MAIN(TimelineTest)

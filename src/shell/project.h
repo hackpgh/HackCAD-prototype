@@ -22,6 +22,7 @@
 #include <utility>
 
 class QJsonArray;
+struct HistoryPart;
 
 /**
  * Holds the core's document, sends it commands and tells the windows what its events say.
@@ -250,6 +251,14 @@ public:
      */
     std::optional<QByteArray> query(const QString &view, const QByteArray &arguments = "{}", QString *reason = nullptr) const;
     /**
+     * The view `history`, read and parsed (timeline.h), once for each change of the document: the windows that show it share
+     * it. It is the history as the project is now, also in what hears the signals of a change. Keep the pointer while going
+     * through the list, as the next change drops it. Empty when the core refused.
+     */
+    std::shared_ptr<const QList<HistoryPart>> history() const;
+    /** How often history() has asked the core. For tests. */
+    int historyReads() const { return m_historyReads; }
+    /**
      * Takes what a view needs of the project as it is now, to read it beside the window with readApart(): `sketch_clash_ways`,
      * which takes seconds in a large sketch (R-SKT-023 C8). Like query() it changes nothing.
      * @return null when the core refused it; then `reason` says why
@@ -327,6 +336,8 @@ private:
 
     hc_context *m_context;
     std::function<QDateTime()> m_clock;
+    mutable std::shared_ptr<const QList<HistoryPart>> m_history; ///< Null until history() is asked after a change.
+    mutable int m_historyReads = 0;
     std::optional<Step> m_undo, m_redo;
     SaveState m_saveState;
     Units m_units;

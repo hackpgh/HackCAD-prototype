@@ -73,24 +73,6 @@ void scan(const json::Value &value, Found &found, const Types &types) {
     }
 }
 
-/** The steps of the plan by their ID, as if every step were built and switched on. */
-std::map<std::string, eval::Step> steps_of(const Model &model) {
-    Model all = model;
-    for (auto &part : all.parts)
-        replace(part, [](Part &changed) {
-            changed.marker.reset();
-            for (auto &feature : changed.features)
-                if (feature->suppressed)
-                    replace(feature, [](Feature &on) { on.suppressed = false; });
-        });
-    std::map<std::string, eval::Step> steps;
-    for (auto &body : eval::plan_of(all).bodies)
-        for (auto &step : body.steps)
-            if (!eval::is_added(step))
-                steps.emplace(step.id, std::move(step));
-    return steps;
-}
-
 /** What a step takes, in a sentence that names the step that made it. */
 std::string needed(const Need &need, const std::string &maker) {
     if (need.what == "face")
@@ -229,14 +211,32 @@ Outcome move_steps(const Model &before, const json::Value &args) {
 
 } // namespace
 
-std::map<std::string, std::vector<Need>> needs_of(const Model &model, const Part &part) {
+std::map<std::string, eval::Step> steps_of(const Model &model) {
+    Model all = model;
+    for (auto &part : all.parts)
+        replace(part, [](Part &changed) {
+            changed.marker.reset();
+            for (auto &feature : changed.features)
+                if (feature->suppressed)
+                    replace(feature, [](Feature &on) { on.suppressed = false; });
+        });
+    std::map<std::string, eval::Step> steps;
+    for (auto &body : eval::plan_of(all).bodies)
+        for (auto &step : body.steps)
+            if (!eval::is_added(step))
+                steps.emplace(step.id, std::move(step));
+    return steps;
+}
+
+std::map<std::string, std::vector<Need>> needs_of(const Model &model, const Part &part) { return needs_of(part, steps_of(model)); }
+
+std::map<std::string, std::vector<Need>> needs_of(const Part &part, const std::map<std::string, eval::Step> &steps) {
     std::set<std::string, std::less<>> ids;
     Types types;
     for (const auto &feature : part.features) {
         ids.insert(feature->id);
         types.emplace(feature->id, feature->type);
     }
-    const auto steps = steps_of(model);
     std::map<std::string, std::vector<Need>> result;
     for (const auto &feature : part.features) {
         Found found{.ids = ids, .self = feature->id, .needs = {}};

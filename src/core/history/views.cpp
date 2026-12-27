@@ -28,9 +28,10 @@ bool free_sketch(const Model &model, const Feature &feature) {
 /** The view `history`: the steps of every part, where the bar stands and what each step needs (R-HIST-008, R-HIST-009). */
 json::Value read_history(const Session &session, const json::Value &) {
     const auto model = session.document().snapshot();
+    const auto planned = steps_of(*model); // for all parts at once: it copies and plans the whole model
     json::Array parts;
     for (const auto &part : model->parts) {
-        const auto needs = needs_of(*model, *part);
+        const auto needs = needs_of(*part, planned);
         json::Array steps;
         for (const auto &feature : part->features) {
             json::Object step{{"id", {feature->id}}, {"type", {feature->type}}, {"name", {feature->name}}};

@@ -126,8 +126,8 @@ void StepEdit::onlyWhen(const QString &step) {
 void StepEdit::opened(const QString &step, std::function<void()> back) {
     m_edited = step;
     m_back = std::move(back);
-    const auto parts = readHistory(m_project.query(QStringLiteral("history")).value_or(QByteArray()));
-    for (const auto &part : parts)
+    const auto parts = m_project.history();
+    for (const auto &part : *parts)
         for (qsizetype i = 0; i < part.steps.size(); ++i)
             if (part.steps[i].id == step) {
                 if (i + 1 < part.steps.size()) { // the last step has no banner (C5)

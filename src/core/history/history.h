@@ -8,6 +8,7 @@
 #pragma once
 
 #include "core/commands.h"
+#include "core/eval/plan.h"
 #include "core/queries.h"
 
 #include <cstddef>
@@ -29,6 +30,12 @@ struct Need {
 
 /** What each step of a part needs from the other steps of the part, by the ID of the step; the same in any order of the steps. */
 std::map<std::string, std::vector<Need>> needs_of(const Model &model, const Part &part);
+
+/** The steps of the plan of the model by their ID, as if every step were built and switched on. */
+std::map<std::string, eval::Step> steps_of(const Model &model);
+
+/** The same as needs_of(model, part) with steps_of(model), which whoever asks about several parts works out once. */
+std::map<std::string, std::vector<Need>> needs_of(const Part &part, const std::map<std::string, eval::Step> &steps);
 
 /**
  * Why the features of a part cannot stand in the order `order`, such as "Push-pull 1 needs a face made by Extrude 1": the first

@@ -121,8 +121,7 @@ Timeline::~Timeline() = default;
 
 void Timeline::read() {
     m_refusal.clear();
-    const auto view = m_project.query(QStringLiteral("history"));
-    auto before = std::exchange(m_parts, view ? readHistory(*view) : QList<HistoryPart>{});
+    auto before = std::exchange(m_parts, *m_project.history());
     for (const auto &part : m_parts) { // a part that is new or has a new step is where the work goes on
         const auto old = std::ranges::find(before, part.id, &HistoryPart::id);
         if (old == before.end() ? !before.isEmpty() || m_part.isEmpty() : part.steps.size() > old->steps.size())
