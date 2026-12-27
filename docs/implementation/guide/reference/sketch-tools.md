@@ -30,5 +30,5 @@ Some sketch tools appear only with a project type or tool set:
 | Tool | Comes with | How | Notes |
 |---|---|---|---|
 | Linkage | Motion tool set | Click the crank pivot, then the rocker pivot; type four lengths | Names the linkage type live (crank–rocker, double-rocker) and the swing angle. Make links turns it into bars with pin holes |
-| Turning profile | Woodworking | Draw half the outline beside an axis | Revolve makes the part; Plans prints the profile 1:1 as a lathe template |
+| Turning profile | Woodworking | Draw half the outline beside the centre line of a square blank, with lines and arcs | Revolve leg makes the part, square above a station when you give one; Drawing ▸ Turning template prints the profile 1:1 for the lathe |
 | Align | Woodworking, Electronics | Select items, pick an edge or centre | Lines up controls or parts in a row with equal spacing |

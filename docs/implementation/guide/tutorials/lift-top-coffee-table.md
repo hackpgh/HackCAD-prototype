@@ -96,9 +96,9 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 ![Step 5: Draw the turning profile](img/lift-top-coffee-table/step-05.jpg)
 
 1. Click the blank's front face ▸ Sketch ▸ Turning profile. HackCAD draws the centre line and shows dimensions as diameters.
-2. Draw the outline of half the leg with Line and Arc: square to 5 below the top, a bead, a cove, then a taper to the foot.
+2. Draw the outline of half the leg with Line and Arc: square to 5 below the top, a bead, a cove, then a taper to the foot. Hold Alt for the taper: without it, a line that is almost parallel to the centre line becomes parallel.
 3. Dimension the diameters at each station: bead Ø2, cove Ø1 1/2, taper top Ø1 7/8, ankle Ø1 1/8, foot Ø1 3/8.
-4. Dimension each station's distance from the top.
+4. After each diameter, type the station's distance from the top in the field that follows.
 
 **Why:** a turner thinks in diameters at stations along the blank, measured with callipers. Turning profile mode dimensions half the shape but shows full diameters, so the numbers match what you'll set on the callipers.
 
@@ -119,10 +119,10 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 ![Step 7: Print a 1:1 turning template](img/lift-top-coffee-table/step-07.jpg)
 
-1. Select the leg ▸ Drawing ▸ Turning template.
-2. Set Scale 1:1 and Paper Letter, tiled.
+1. Open Drawing and click Turning template. The button is there once the project has a turned part; with several, select the leg first.
+2. Set Paper to Letter, tiled. The scale is always 1:1.
 3. Check the station table: each station's distance from the top and its diameter.
-4. Click Print.
+4. Click Print, then Continue, and choose Actual size in the print window.
 
 **Why:** at the lathe you hold a full-size template against the spinning blank to mark stations with a pencil, then cut to each diameter with a parting tool and callipers. Tiled pages tape together into one long template.
 

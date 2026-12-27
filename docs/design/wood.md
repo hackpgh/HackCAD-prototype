@@ -617,8 +617,8 @@ VBoxLayout(spacing: 14) {
     }
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) { Text("Stations").bold(); Callout(3) }
-      TableWidget(columns: ["Station", "From the top", "Diameter"],
-                  rows: [["Square ends", "5 in", "square"], ["Bead", "6 in", "Ø2"], ["Cove", "7 1/2 in", "Ø1 1/2"], ["Taper top", "8 1/2 in", "Ø1 7/8"], ["Ankle", "17 1/2 in", "Ø1 1/8"]])
+      TableWidget(columns: ["Station", "From the top, in", "Diameter, in"],
+                  rows: [["1", "5 1/2", "Ø2"], ["2", "6 1/2", "Ø1 1/2"], ["3", "7 1/2", "Ø1 7/8"], ["4", "17", "Ø1 1/8"], ["5", "18 1/4", "Ø1 3/8"]])
         .id("E3")
     }
     .frame(width: 270)
@@ -630,7 +630,8 @@ VBoxLayout(spacing: 14) {
 
 **States.**
 
-- state reminder: after Print → "In the print window choose Actual size, not Fit to page. Then measure the 1 in square." with "Continue"
+- state reminder: after Print → "In the print window choose Actual size, not Fit to page. Then measure the 1 in square." with "Continue" and "Cancel"; in a project in millimetres "25 mm square"
+- state too wide: the part does not fit across the paper → "This part is too wide for Letter paper. Choose Tabloid", and Print and Save PDF are off
 
 **Elements.**
 
@@ -640,7 +641,7 @@ VBoxLayout(spacing: 14) {
 |---|---|---|
 | Scale | — | fixed at "1:1" |
 | Paper | — | "Letter, tiled", "Tabloid, tiled"; the line "2 pages" |
-| Station table | the profile | distance from the top and diameter of each station |
+| Station table | the profile | number, distance from the top and diameter of each station; "Station", "From the top, in", "Diameter, in" |
 | Page preview | — | pages with overlap marks and the check square |
 | Print and Save PDF | — | buttons |
 
@@ -648,7 +649,7 @@ VBoxLayout(spacing: 14) {
 
 **Entry and exit.**
 
-- entry: select the turned part ▸ "Drawing" ▸ "Turning template"
+- entry: select the turned part ▸ "Drawing" ▸ "Turning template", which is in the toolbar while there is a turned part; with one turned part nothing has to be selected
 - Continue → opens the system's print window
 
 ### DLG-WOOD-03 Plan set { #dlg-wood-03 }
@@ -1271,7 +1272,7 @@ AppWindow(selected: "1 body", hint: "Drag a joint between two boards to change t
 
 **Kind:** — · **Use cases:** [UC-WOOD-03](#uc-wood-03) · **Status:** draft
 
-**Purpose.** A sketch with a lathe's habits: an axis, diameters and stations.
+**Purpose.** A sketch with a lathe's habits: an axis, diameters and stations. As built (#79) it is the usual sketch with a section Turning profile in Properties, and the first hint says how to begin, with Alt for a slight taper.
 
 **Mockup.**
 
@@ -1328,6 +1329,7 @@ AppWindow(selected: "Fully defined", hint: "D, then a point of the outline, sets
 - state open outline: → "Close the outline at the centre line" with the gap marked
 - state too thick: a diameter is larger than the blank → red dimension and "The blank is 2 1/4 in"
 - state crosses the axis: → the crossing part is red, "Stay on one side of the centre line"
+- state no way to turn it: the outline begins below the square top, the square top is as long as the blank, or a curve is no line or arc → the sentence that says what to change, such as "The outline starts 5 in from the top. Draw it up to 4 in, or keep the blank square down to 5 in"; all sentences of S1 to S4 that hold stand above Revolve leg, which is off
 
 **Elements.**
 
@@ -1345,9 +1347,9 @@ AppWindow(selected: "Fully defined", hint: "D, then a point of the outline, sets
 
 **Entry and exit.**
 
-- entry: click a face of the blank ▸ "Sketch" ▸ "Turning profile"
-- D, then a point of the outline → a diameter and its station
-- Revolve leg → commits and returns to 3D
+- entry: click a face of the blank ▸ "Sketch" ▸ "Turning profile", or the tool "Turning profile" in the woodworking toolbar, which asks for a long side of a square blank; opening the step of a turned part opens the sketch again
+- D, then a point of the outline → a diameter, and then the field for its station, which Esc leaves out
+- Revolve leg → commits and returns to 3D; for a part that is turned already only the field changes it, at once
 
 ### SCR-WOOD-07 Inlay { #scr-wood-07 }
 

@@ -17,8 +17,8 @@ VBoxLayout(spacing: 14) {
     }
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) { Text("Stations").bold(); Callout(3) }
-      TableWidget(columns: ["Station", "From the top", "Diameter"],
-                  rows: [["Square ends", "5 in", "square"], ["Bead", "6 in", "Ø2"], ["Cove", "7 1/2 in", "Ø1 1/2"], ["Taper top", "8 1/2 in", "Ø1 7/8"], ["Ankle", "17 1/2 in", "Ø1 1/8"]])
+      TableWidget(columns: ["Station", "From the top, in", "Diameter, in"],
+                  rows: [["1", "5 1/2", "Ø2"], ["2", "6 1/2", "Ø1 1/2"], ["3", "7 1/2", "Ø1 7/8"], ["4", "17", "Ø1 1/8"], ["5", "18 1/4", "Ø1 3/8"]])
         .id("E3")
     }
     .frame(width: 270)

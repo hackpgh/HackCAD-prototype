@@ -208,6 +208,7 @@ So what is seen is what is printed. All widths, dashes and heights of words are 
 | `sheet_drawing.h`, `.cpp` | The frame, the title block, the views, the dimensions and the hole tables of a sheet, on any painter |
 | `sheet_pdf.h`, `.cpp` | `sheetsToPdf()`: sheets to the bytes of a file, one page each, as large as the paper |
 | `pdf_dialog.h`, `.cpp` | `PdfDialog`, DLG-EXPORT-03: which sheets, the pages, the notes, writing the file |
+| `page_preview.h`, `pdf_saving.h` | The preview of pages, and asking for a file and writing it; the [turning template](turning.md) uses them too |
 | `export_mode.cpp` | The ways in: Export PDF on the toolbar and in the command search, PDF in the Export dialog, and Ctrl/Cmd+E while Drawing is open |
 
 The file comes from Qt's PDF writer, which embeds the part of each font that is used and writes lines as lines. Four things are done

@@ -1,1 +1,1 @@
-A sketch with a lathe's habits: an axis, diameters and stations.
+A sketch with a lathe's habits: an axis, diameters and stations. As built (#79) it is the usual sketch with a section Turning profile in Properties, and the first hint says how to begin, with Alt for a slight taper.

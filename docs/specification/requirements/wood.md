@@ -217,6 +217,8 @@ A project without any joint is not tested, even where parts overlap: the tool sa
 
 **Requirement.** Turning profile opens a sketch on a plane through the middle of a square blank, with a fixed centre line. The member draws half the outline; the other half appears as a faint dashed ghost. Dimensions are diameters, measured across the full leg, and stations, measured from the top. Revolve leg turns the outline around the line and keeps only what is inside the blank. With a station in Keep square above, the blank stays square above it and is round below. A diameter larger than the blank, an outline that crosses the line, or one that is not closed is marked, and has to be repaired first. The leg remains a part cut from its blank, so the cut list shows the blank's size.
 
+**As built (#79).** The tool stands in the woodworking toolbar and in the menu of a face of a square blank, under Sketch. Each side of the centre line may be drawn on, as long as the outline stays on one. After a diameter the field on the label asks for its distance from the top; Esc leaves that out. Before the part is turned, the station of the square top is kept with the open sketch only, not in the project. Without a square top the part begins where the outline begins, so an outline that starts 5 in down gives a shorter part. Lines and arcs can be turned, ellipses and splines not yet. A line within 3° of the centre line's direction becomes vertical, as in every sketch (R-SKT-010), so a slight taper is drawn with Alt held; the hint says so. When a turned part has later cuts, they stay in the steps after it.
+
 **Rationale.** A turner works with callipers and stations (SRC-26#p6). Before UF-48, members had to think of an intersection themselves.
 
 **Verification.** GoogleTest for the shape, Qt Test for the sketch.
@@ -228,6 +230,8 @@ A project without any joint is not tested, even where parts overlap: the tool sa
 **Requires:** R-WOOD-013, R-DRW-001
 
 **Requirement.** The template is the whole profile at full size, with its centre line and a numbered mark at each station, and a table with every station's distance from the top and its diameter. It is spread over Letter or Tabloid pages with a 1/2 in margin. Pages overlap by 1/2 in and have cross marks for taping them together. Every page has a square marked "This square is 1 in" (25 mm in metric projects). Before the print window opens, a reminder asks the member to choose Actual size and to measure the square afterwards. The PDF is the same drawing.
+
+**As built (#79).** The template opens from the Drawing toolbar, which shows Turning template while the project has a turned part. The pages lie across, so that the leg runs from page to page; its length decides how many there are, and the leg of 18 1/4 in needs two on both papers. Stations are the points with a diameter, numbered from the top; the square top has no row of its own. The drawing shows the turned shape, not cuts that were made after it, such as mortises. Only Letter and Tabloid can be chosen, also in a project in millimetres. The reminder has Continue and Cancel. Letter is 8 1/2 by 11 in and Tabloid 11 by 17 in (ANSI/ASME Y14.1, sizes A and B).
 
 **Rationale.** A leg of 18 1/4 in needs two Letter pages, as in SRC-26#p8. A printer that fits the page shrinks by a few percent, which ruins a template (UF-54). Margin and overlap are assumed.
 
