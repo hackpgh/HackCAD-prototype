@@ -322,6 +322,35 @@ File track() {
 }
 
 /**
+ * One slide of a pair that carries a drawer at its sides (R-WOOD-009 C2), as a bar: a box of drawers takes its length, its
+ * travel and the room it needs on each side of the box from here.
+ */
+File drawer_slide() {
+    Drawing drawing("slide");
+    drawing.setting("length", "22 in");
+    drawing.setting("gap", "0.5 in");
+    drawing.setting("height", "1.79 in");
+    drawing.setting("travel", "22 in");
+    drawing.block("gap", "length", "height");
+    Facts facts{.id = "drawer-slide-side-mount",
+                .name = "Drawer slide, side mount",
+                .shelf = "hardware",
+                .source = "Knape & Vogt 8400 full extension slide, catalogue OL3289 page 9 (knapeandvogt.com, checked 2026-12-27); "
+                          "the travel is about the length",
+                .standard = {},
+                .bom = "Drawer slide",
+                .tags = {"drawer slide", "slide", "drawer", "cabinet", "woodworking", "inch"},
+                .exposed = {},
+                .rows = {},
+                .footprint = {}};
+    for (int inches = 8; inches <= 28; inches += 2) {
+        const auto length = std::to_string(inches) + " in";
+        facts.rows.push_back({length, {{"length", length}, {"travel", length}, {"gap", "0.5 in"}, {"height", "1.79 in"}}});
+    }
+    return file(facts, drawing);
+}
+
+/**
  * The Shapeoko 3 XL router, simplified (R-LIB-012 C5): the outside 45 x 24 x 16 in of the maker's page and the bed board
  * 1041.4 x 580 mm of the maker's drawing S3XLWB; the travel 812 x 406 x 76 mm of the specification (R-CAM-004). Nobody publishes
  * where the travel lies, how high the bed is and where the feet are: the travel is over the middle of the bed, and the bed and
@@ -389,6 +418,7 @@ std::vector<File> all() {
     files.push_back(pressed(false));
     files.push_back(pressed(true));
     files.push_back(track());
+    files.push_back(drawer_slide());
     files.push_back(shapeoko());
     for (auto &one : motion_and_profiles())
         files.push_back(std::move(one));

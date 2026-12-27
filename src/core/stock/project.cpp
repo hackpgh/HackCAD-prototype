@@ -6,6 +6,7 @@
 #include "core/params/stock_sizes.h"
 #include "core/session.h"
 #include "core/stock/cut.h"
+#include "core/stock/glue_up.h"
 #include "core/stock/library.h"
 #include "core/units.h"
 
@@ -38,14 +39,6 @@ std::string words(const json::Value *value) {
     return text ? *text : std::string();
 }
 
-/** The copy that the project has of a stock; null when it has none. */
-Copy copy_in(const core::Model &model, std::string_view id) {
-    for (const auto &one : core::params::stocks_of(model))
-        if (one->id == id)
-            return one;
-    return nullptr;
-}
-
 /** Chooses a stock, or none, for the project, for parts, for the parts drawn next or as the board at the origin (R-WOOD-002 C2, C6, C7). */
 Outcome use_stock(const core::Model &before, const json::Value &args) {
     const auto *listed = args.member("parts") ? args.member("parts")->as<json::Array>() : nullptr;
@@ -65,7 +58,7 @@ Outcome use_stock(const core::Model &before, const json::Value &args) {
     if (const auto *given = args.member("stock")) {
         chosen = core::read_source(*given);
         // A stock has one size in a project: the copy that is there counts, with what was changed in it.
-        if (auto own = copy_in(before, chosen->id))
+        if (auto own = own_copy(before, chosen->id))
             chosen = std::move(own);
         result.name = chosen->name;
     }
@@ -114,7 +107,7 @@ std::optional<core::Refusal> mill(core::Model &model, core::Source &source, cons
 
 /** Changes the sizes that a stock has in the project, or what it is milled to; every part that uses it follows (R-WOOD-002 C4, C5). */
 Outcome change_stock(const core::Model &before, const json::Value &args) {
-    const auto old = copy_in(before, words(args.member("id")));
+    const auto old = own_copy(before, words(args.member("id")));
     if (!old)
         return core::Refusal{"The project does not use this stock."};
     core::Applied result{before, old->name};
@@ -174,8 +167,17 @@ json::Value milled_json(const core::params::Names &names, const core::Source &so
 
 } // namespace
 
+std::shared_ptr<const core::Source> own_copy(const core::Model &model, std::string_view id) {
+    for (const auto &one : core::params::stocks_of(model))
+        if (one->id == id)
+            return one;
+    return nullptr;
+}
+
 std::vector<core::Command> commands() {
     std::vector<core::Command> all{{"use_stock", &use_stock}, {"change_stock", &change_stock}};
+    for (auto &one : glue_up_commands())
+        all.push_back(std::move(one));
     for (auto &one : cut_commands())
         all.push_back(std::move(one));
     return all;
@@ -226,9 +228,12 @@ json::Value project_json(const core::Model &model) {
 std::vector<core::NamedView> views() {
     std::vector<core::NamedView> all{
         {"stock", [](const core::Session &session, const json::Value &) { return project_json(*session.document().snapshot()); }}};
+    for (auto &one : glue_up_views())
+        all.push_back(std::move(one));
     for (auto &one : cut_views())
         all.push_back(std::move(one));
     return all;
 }
+std::vector<core::ApartView> apart_views() { return glue_up_apart_views(); }
 
 } // namespace stock

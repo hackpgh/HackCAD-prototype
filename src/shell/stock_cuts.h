@@ -47,6 +47,7 @@ struct StockCut {
     QString length, width, thickness; ///< Of the finished part, with their unit; empty while it is not built.
     QString exact; ///< The three with decimals.
     QString note;  ///< What joints added to it, as "+1 in tenon, 2 ends" (R-WOOD-007 C3); empty for nothing.
+    QString boards; ///< Of a panel glued up from boards, as "4 boards, 5 1/2 in each"; else empty.
     std::optional<GrainArrow> arrow;
 };
 

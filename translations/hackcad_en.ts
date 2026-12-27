@@ -281,6 +281,32 @@
     </message>
 </context>
 <context>
+    <name>BoardEnds</name>
+    <message>
+        <source>Board ends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board ends: one board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Board ends: %n boards, their rings up and down in turn</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>up</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BodiesButton</name>
     <message>
         <source>Show bodies</source>
@@ -326,6 +352,159 @@
     </message>
     <message>
         <source>BACK</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CabinetMode</name>
+    <message>
+        <source>Type the outside size · Enter makes the five panels with their joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the width, the depth and the height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added: five panels with their joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CabinetPanel</name>
+    <message>
+        <source>Outside size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cabinet width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the outer face of one side to that of the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cabinet depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the front edge to the rear edge, without the drawer fronts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cabinet height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the lower to the upper end of the sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joinery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dado and rabbet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bottom sits in a groove across the sides, the top in a step at their upper ends, both 1/4 in deep. Each joint can be changed on its own afterwards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1/4 in, in a groove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The back sits in a groove 1/4 in from the rear edges, which keeps the cabinet square</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CabinetSection</name>
+    <message>
+        <source>Panels of the cabinet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet of this panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the shelf Sheet goods. Use this stock there gives one to the selected panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>front edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far this panel comes forward from its place; a length below 0 sets it back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finished</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the outside size of the cabinet; panels and drawers follow it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit joint of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit panel %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add drawers</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -946,6 +1125,143 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Pick a second corner or an edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawerSection</name>
+    <message>
+        <source>Section of a drawer in its cabinet: %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawer box</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawersMode</name>
+    <message>
+        <source>Click a cabinet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the drawers · Enter adds them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the cabinet that gets the drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawersPanel</name>
+    <message>
+        <source>Number of drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 to 12 drawers, one above the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Even</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graduated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All fronts have the same height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graduated: the smallest on top, each lower one a step higher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fronts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overlay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1/2 in, rabbet joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The boxes are 1/2 in plywood with rabbet joints and a 1/4 in bottom in a groove. Each part can get another sheet afterwards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Boxes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the cabinet that gets the drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Longest that fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2 gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use %1 slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Longest that fits: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fronts %1 high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fronts from the top: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 slide gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 overlay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 inside the sides</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2482,6 +2798,80 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>drawn %1:1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GlueUpMode</name>
+    <message>
+        <source>Drag a joint between two boards to change their widths</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size of the panel · Enter makes it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the length, the width and the width of a board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GlueUpPanel</name>
+    <message>
+        <source>Size of the panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>panel length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along the boards, which is the way of the grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>panel width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Across the boards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Boards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>board width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No board gets wider than this. All get the same width, as few as it takes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board ends</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11695,6 +12085,29 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>StockedPanel</name>
+    <message>
+        <source>Show the sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the lumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the shelf Sheet goods, where Use this stock picks a sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the shelf Lumber, where Use this stock picks a board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StyleToggle</name>
     <message>
         <source>Dimensions</source>
@@ -12259,6 +12672,42 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>joint, dado, rabbet, dowel, tenon, mortise, biscuit, pocket screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glue boards side by side to a wide panel, such as a table top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glue boards into a panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>glue, boards, table top, wide panel, edge joint, rings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a cabinet of five panels from its outside size, with its joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a cabinet from sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cabinet, carcass, box, cupboard, plywood, dado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill a cabinet with drawers: fronts, boxes and slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add drawers to a cabinet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>drawer, slides, fronts, runners, chest</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

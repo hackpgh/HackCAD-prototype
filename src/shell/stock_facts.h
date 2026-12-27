@@ -96,8 +96,13 @@ struct ProjectStocks {
 /** Reads the stocks of a project. */
 ProjectStocks readStocks(const Project &project);
 
+/** The stock that a new part is made of: the one for the parts drawn next, else that of the project, if it is a sheet or a board as asked. */
+const ProjectStock *stockFor(const ProjectStocks &stocks, bool sheet);
+
 /** Whether the project shows its lengths in millimetres. */
 bool usesMillimetres(const Project &project);
+/** A length as the project shows it, with its unit. */
+QString lengthWords(const Project &project, double millimetres);
 
 /** The true size, which stands under every name: "actual 23/32 in · 48 × 96" (R-WOOD-001 C7, UXR-WOOD-001 C2). */
 QString actualLine(const StockTexts &texts);

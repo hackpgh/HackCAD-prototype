@@ -4,10 +4,9 @@
  */
 #pragma once
 
-#include "apart_reader.h"
 #include "joint_ghost.h"
 #include "joint_panel.h"
-#include "model_operation_mode.h"
+#include "previewed_mode.h"
 
 #include <QJsonObject>
 #include <QPointF>
@@ -31,7 +30,7 @@ struct Image;
  * place like it, as one step of undo (I4), and LongerParts tells which parts got longer. A joint that is opened again shows its
  * settings, and what changes goes to all that were made with it.
  */
-class JointMode : public ModelOperationMode {
+class JointMode : public PreviewedMode {
     Q_OBJECT
 public:
     /** Joins the list of the host, and makes the tool work; `longer` tells of the joints it makes and must live longer. */
@@ -41,22 +40,13 @@ public:
     JointPanel &panel() const { return *m_panel; }
     /** The parts that are picked. */
     const QStringList &picked() const { return m_picked; }
-    /** The last answer of `joint_preview`; empty while two parts are missing. */
-    const QJsonObject &answer() const { return m_answer; }
-    /** Whether the answer is for what the panel shows now. */
-    bool isCurrent() const { return isOn() && !m_reader.isRunning() && !m_retry; }
-
-    bool key(QKeyEvent &event) override;
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
 
 private:
-    MODEL_OPERATION_STEP_OVERRIDES
-    bool load(const QJsonObject &step) override;
+    PREVIEWED_MODE_OVERRIDES
     void added(const QString &step) override;
-    void useBody(const QString &body);
-    void ask();
-    void take(const QJsonObject &answer);
+    void useBody(const QString &body) override;
     void drawSizes(render::View &view);
     QStringList joints() const;
 
@@ -66,12 +56,8 @@ private:
     bool m_swapped = false; ///< Somebody decided which part gets the groove.
     QString m_first, m_second, m_group;
     QStringList m_before; ///< The joints there were when the tool started.
-    QJsonObject m_answer;
-    bool m_retry = false;  ///< The core refused to read, as it was rebuilding.
-    bool m_commits = false; ///< Enter came before the answer.
     JointGhost m_ghost;
     QStringList m_sizes;
     double m_ratio = 0;
     std::vector<std::shared_ptr<render::Image>> m_labels; ///< The pictures of m_sizes, at m_ratio.
-    ApartReader m_reader; ///< Last: it stops before the rest goes.
 };

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "attach.h"
+#include "cabinets.h"
 #include "drawing.h"
 #include "electronics.h"
 #include "edge_profiles.h"
@@ -30,6 +31,6 @@
 
 namespace walks {
 
-inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), exchange(), drawing(), electronics(), print(), variants(), library(), stock(), joints()}; }
+inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), exchange(), drawing(), electronics(), print(), variants(), library(), stock(), joints(), cabinets()}; }
 
 } // namespace walks

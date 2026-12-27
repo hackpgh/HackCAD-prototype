@@ -118,6 +118,8 @@ std::optional<core::Refusal> refuse_space(const std::string &space_folder);
 
 /** A length with its unit as a shop writes it: a fraction when it is one of 32nds, else up to three decimals. */
 std::string length_text(double length, core::Units units);
+/** A length as a member reads it: `text`, a fraction in inches, and `exact` with decimals (UXR-WOOD-001 C1; `length_texts` in the schema). */
+json::Value shown_length(double length, core::Units units);
 
 /** The sizes as cards and lists show them: `cross`, `rest`, `exact`, `thickness`, `width` and `length` (`stock_texts` in the schema). */
 json::Value texts(std::string_view form, const Sizes &sizes, core::Units units);

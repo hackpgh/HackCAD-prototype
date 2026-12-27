@@ -203,6 +203,12 @@ TEST(names, every_step_names_every_face) {
     const std::map<std::string, std::vector<eval::Step>> parts{
         {"extrude", {{"extrude-1", "Extrude 1", "extrude", {{"width", 80}, {"depth", 40}, {"distance", 10}}, {}}}},
         {"stock_cut", {{"stock_cut-1", "Cut from stock 1", "stock_cut", {{"length", 80}, {"width", 40}, {"thickness", 18}, {"angle", 30}}, {}}}},
+        {"glue_up", {{"glue_up-1", "Panel from boards 1", "glue_up", {{"length", 80}, {"width", 40}, {"thickness", 18}, {"angle", 30}}, {}}}},
+        // The parts of a cabinet and its drawers (#77) are boards that stand as their role says; the slides are two boxes of one body.
+        {"cabinet", {{"cabinet-1", "Cabinet 1", "cabinet", {{"length", 80}, {"width", 40}, {"thickness", 18}}, {{"along", "z"}, {"up", "x"}}}}},
+        {"panel", {{"panel-1", "Top", "panel", {{"length", 80}, {"width", 40}, {"thickness", 18}}, {{"along", "x"}, {"up", "z"}}}}},
+        {"drawers", {{"drawers-1", "Drawers 1", "drawers", {{"length", 80}, {"width", 40}, {"thickness", 18}}, {{"along", "x"}, {"up", "y"}}}}},
+        {"slides", {{"slides-1", "Slides 1", "slides", {{"length", 80}, {"width", 40}, {"thickness", 12}, {"x2", 100}}, {{"along", "y"}, {"up", "x"}}}}},
         {"outline", {plate(), steps::outline(2, steps::rounded(10, 10, 20, 20, 4), 5, 10, "join", {steps::circle(20, 20, 2)})}},
         {"hole", {plate(), steps::hole(2, 20, 20, 10, 3, 4)}},
         {"fillet", {plate(), steps::picking("fillet", 2, {round, steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)}},

@@ -2,9 +2,11 @@
 
 #include "drawing.h"
 #include "ghosts.h"
+#include "renderer.h"
 
 #include <hackcad/hc_library.h>
 
+#include <QColor>
 #include <QJsonObject>
 #include <QJsonValue>
 
@@ -13,6 +15,7 @@
 #include <cstdint>
 #include <memory>
 #include <numbers>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -115,4 +118,30 @@ JointGhost jointGhost(const QJsonArray &pieces) {
     if (!removed.edges.empty())
         ghost.removedEdges = render::dashes(removed.edges, 2.4, 1.6);
     return ghost;
+}
+
+JointGhost boardGhost(const QJsonArray &boards) {
+    QJsonArray pieces;
+    for (const auto &board : boards) {
+        const auto low = vectorOf(board["low"_L1]), high = vectorOf(board["high"_L1]);
+        const double x = (low.x + high.x) / 2, y = (low.y + high.y) / 2;
+        pieces.append(QJsonObject{{u"adds"_s, true},
+                                  {u"from"_s, QJsonArray{x, y, low.z}},
+                                  {u"to"_s, QJsonArray{x, y, high.z}},
+                                  {u"u"_s, QJsonArray{1, 0, 0}},
+                                  {u"v"_s, QJsonArray{0, 1, 0}},
+                                  {u"wide"_s, high.x - low.x},
+                                  {u"high"_s, high.y - low.y}});
+    }
+    return jointGhost(pieces);
+}
+
+void addGhost(render::View &view, const JointGhost &ghost, const QColor &tint) {
+    const auto colour = [&](float alpha) { return render::Colour{tint.redF(), tint.greenF(), tint.blueF(), alpha}; };
+    for (const auto &[faces, edges, alpha] : {std::tuple{ghost.removed, ghost.removedEdges, 0.18F}, std::tuple{ghost.added, ghost.addedEdges, 0.4F}}) {
+        if (faces)
+            view.layers.push_back({.body = faces, .fill = colour(alpha), .line = {}, .width = 1, .over = true, .through = true});
+        if (edges)
+            view.layers.push_back({.body = edges, .fill = {}, .line = colour(1), .width = 1.5, .over = true});
+    }
 }

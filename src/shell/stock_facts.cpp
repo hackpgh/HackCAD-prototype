@@ -8,6 +8,8 @@
 
 #include <algorithm>
 
+using namespace Qt::StringLiterals;
+
 namespace {
 
 QString textIn(const QJsonObject &read, QLatin1StringView field) { return read[field].toString(); }
@@ -96,6 +98,17 @@ ProjectStocks readStocks(const Project &project) {
     for (const auto &one : read[QLatin1StringView("stocks")].toArray())
         stocks.all << ProjectStock::from(one.toObject());
     return stocks;
+}
+
+const ProjectStock *stockFor(const ProjectStocks &stocks, bool sheet) {
+    for (const auto &id : {stocks.next, stocks.project})
+        if (const auto *stock = stocks.find(id); stock && (stock->form == "sheet"_L1) == sheet)
+            return stock;
+    return nullptr;
+}
+
+QString lengthWords(const Project &project, double millimetres) {
+    return project.show(millimetres).text + (usesMillimetres(project) ? u" mm"_s : u" in"_s);
 }
 
 bool usesMillimetres(const Project &project) { return project.units().id == QLatin1StringView("mm"); }

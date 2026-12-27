@@ -431,6 +431,11 @@ std::optional<core::Refusal> refuse_space(const std::string &space_folder) {
 
 std::string length_text(double length, core::Units units) { return plain(length, units) + std::string(unit_text(units)); }
 
+json::Value shown_length(double length, core::Units units) {
+    return {json::Object{{"text", {length_text(length, units)}},
+                         {"exact", {length_text(length, units == core::Units::mm ? units : core::Units::inch_decimals)}}}};
+}
+
 json::Value texts(std::string_view form, const Sizes &sizes, core::Units units) {
     const std::string by = " \xC3\x97 "; // a multiplication sign
     const auto thickness = plain(sizes.thickness, units), width = plain(sizes.width, units), length = plain(sizes.length, units);

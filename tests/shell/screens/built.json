@@ -1334,6 +1334,31 @@
       }
     }
   },
+  "SCR-WOOD-05": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "except": {
+        "up": "drawn in the picture; viewport_cabinet_test checks it",
+        "down": "drawn in the picture; viewport_cabinet_test checks it"
+      }
+    }
+  },
+  "DLG-WOOD-01": {
+    "E1": {},
+    "E2": {},
+    "E3": { "state": "panels" },
+    "E4": { "state": "drawers" },
+    "E5": { "state": "drawers" },
+    "E6": { "state": "drawers" },
+    "E7": {
+      "state": "drawers",
+      "except": {
+        "1/2 in slide gap": "drawn in the picture; viewport_cabinet_test checks it",
+        "3/8 in overlay": "drawn in the picture; viewport_cabinet_test checks it"
+      }
+    }
+  },
   "SCR-WOOD-09": {
     "E1": {
       "except": {

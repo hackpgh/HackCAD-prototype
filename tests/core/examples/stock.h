@@ -1,6 +1,6 @@
 // The module stock (src/core/stock/): a rough board for the project, for a part, for what is drawn next and at the origin, milled
 // to a square, then with another width, and a leg cut
-// from it.
+// from it, and a panel glued up from boards of it.
 #pragma once
 
 #include "example.h"
@@ -17,7 +17,9 @@ inline Set stock() {
                                       {"change_stock", R"({"id":"maple-12-4","actual":{"width":160}})"},
                                       {"add_stock_cut", R"({"length":508,"grain":"length","at":[25,0],"name":"Leg",)"
                                                         R"("saw":{"id":"table-saw","name":"Table saw","kerf":3.175,"keepGrain":true}})"},
-                                      {"edit_stock_cut", R"({"feature":"stock_cut-1","width":50,"angle":90})"}})};
+                                      {"edit_stock_cut", R"({"feature":"stock_cut-1","width":50,"angle":90})"},
+                                      {"add_glue_up", R"({"length":600,"width":"400 mm","board":140,"at":[400,0],"name":"Top"})"},
+                                      {"edit_glue_up", R"({"feature":"glue_up-1","moved":[20,0]})"}})};
 }
 
 } // namespace examples

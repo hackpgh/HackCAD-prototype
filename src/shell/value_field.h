@@ -73,6 +73,8 @@ public:
     const QString &problem() const { return m_problem; }
     /** Shows why the project did not take the formula of the last formulaChanged(), and uses the one before it again. */
     void refuse(const QString &reason);
+    /** Gives the field the red border for a value that is one but does not work with the others, which the panel explains. */
+    void showUnfit(bool unfit);
 
     /** Where the text is typed. */
     QLineEdit *line() const;

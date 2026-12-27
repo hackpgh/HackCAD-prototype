@@ -1,6 +1,7 @@
 #include "operation_panel_parts.h"
 
 #include "interface_scale.h"
+#include "pictures.h"
 #include "screen_part.h"
 #include "theme.h"
 
@@ -43,6 +44,28 @@ QFormLayout *formOf(QWidget &fields) {
     form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     return form;
+}
+
+QLabel *headingOf(const QString &text) {
+    auto *heading = new QLabel(text);
+    heading->setWordWrap(true);
+    auto font = heading->font();
+    font.setBold(true);
+    heading->setFont(font);
+    return heading;
+}
+
+QToolButton *pictureChoice(const QString &words, const QString &picture, const QSize &size) {
+    auto *button = new QToolButton;
+    button->setCheckable(true);
+    button->setAutoRaise(true);
+    button->setText(words);
+    button->setAccessibleName(words);
+    button->setIcon(pictureIcon(picture));
+    whenScaled(*button, [button, size] { button->setIconSize(scaled(size)); });
+    button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    return button;
 }
 
 QWidget *rowOf(QWidget *field, QWidget *beside) {
@@ -98,6 +121,12 @@ void addScrolled(QVBoxLayout &layout, QWidget *fields) {
     held->addStretch(1);
     scroll->setWidget(holder);
     layout.addWidget(scroll, 1);
+}
+
+QFormLayout *addFoot(QVBoxLayout &layout) {
+    auto *foot = new QWidget;
+    layout.addWidget(foot);
+    return formOf(*foot);
 }
 
 OkCancel addOkCancel(QVBoxLayout &layout, QLatin1StringView prefix) {

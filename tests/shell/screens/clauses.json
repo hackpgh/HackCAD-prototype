@@ -295,6 +295,19 @@
     },
     "not_in_mockup": []
   },
+  "DLG-WOOD-01": {
+    "title": "Cabinet and Drawers",
+    "clauses": {
+      "E1": "Outside size | — | \"Width\", \"Depth\", \"Height\"; any field takes a formula",
+      "E2": "Joinery and Back | — | \"Dado and rabbet\"; \"1/4 in, in a groove\"; the line under them names the sheet, \"Made from 3/4 in birch plywood\"",
+      "E3": "Panel list | a part of the cabinet is selected, as after OK | \"Top\", \"Bottom\", \"Left side\", \"Right side\", \"Back\", each with \"Edit joint\" and \"Edit panel\"; under them \"Change size\" and \"Add drawers\"",
+      "E4": "Drawers: Count and Heights | — | a number from 1 to 12; \"Even\" or \"Graduated\" as pictures; the tip of \"Graduated\" says that the smallest is on top",
+      "E5": "Drawers: Slides | the project's slides and the Hardware shelf | \"Longest that fits: 24 in\", then each length, such as \"22 in, 1/2 in gap\"",
+      "E6": "Drawers: Boxes and Fronts | — | \"1/2 in, rabbet joints\"; \"Overlay\" or \"Inset\" as pictures",
+      "E7": "Section picture | the opening, seen from above | always drawn, each gap labelled, such as \"1/2 in slide gap\" and \"3/8 in overlay\"; it shows the fronts under the pointer, or else the chosen ones"
+    },
+    "not_in_mockup": []
+  },
   "SCR-DRAW-01": {
     "title": "Drawing workspace",
     "clauses": {
@@ -848,6 +861,15 @@
       "E3": "Sizes | defaults from the parts' thickness | the fields of the chosen type, such as \"Tenon thickness\" 1/4 in, \"Length\" 1 in, \"Shoulders all round\" 1/4 in and \"Gap for glue\"; the main sizes also stand beside the joint in the view",
       "E4": "Apply to all | similar pairs found | \"Apply to all 8 places like this\"",
       "E5": "Result line | after OK, until the next action | \"✓ 8 joints · 4 parts got longer\" in the properties, or at the bottom of the view when those are folded away; the parts are highlighted, each with its note, such as \"+1 in tenon, 2 ends\""
+    },
+    "not_in_mockup": []
+  },
+  "SCR-WOOD-05": {
+    "title": "Panel from boards",
+    "clauses": {
+      "E1": "Size and stock | — | \"Length\", \"Width\", and the line \"Made from 1 × 8\" with the lumber stock that is used",
+      "E2": "Board width | — | the widest a board may get, 5 1/2 in at first; the line under it says \"4 boards, 5 1/2 in each\"",
+      "E3": "End-grain picture | the boards | board ends with rings curving up and down in turn, \"up\" and \"down\" under them, and the line \"Alternating rings keep the top flatter\""
     },
     "not_in_mockup": []
   },

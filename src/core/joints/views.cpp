@@ -39,11 +39,6 @@ using features::joint::Layout;
 
 constexpr std::array<Kind, 6> KINDS{Kind::dado, Kind::rabbet, Kind::tenon, Kind::dowel, Kind::pocket, Kind::box};
 
-json::Value shown(double length, core::Units units) {
-    return {json::Object{{"text", {stock::length_text(length, units)}},
-                         {"exact", {stock::length_text(length, units == core::Units::mm ? units : core::Units::inch_decimals)}}}};
-}
-
 std::string name_of(const Model &model, const eval::Plan &plan, const std::string &id) {
     const auto *body = eval::body_in(plan, id);
     return body ? core::body_name(model, id, body->name, body->part) : id;
@@ -58,7 +53,7 @@ json::Array longer_json(const Model &model, const std::map<std::string, Longer> 
                                          {"name", {name_of(model, plan, body.id)}},
                                          {"note", {found->second.note}},
                                          {"mm", {found->second.length}},
-                                         {"length", shown(found->second.length, model.units)}}});
+                                         {"length", stock::shown_length(found->second.length, model.units)}}});
     return list;
 }
 

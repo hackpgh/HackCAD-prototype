@@ -39,12 +39,17 @@ public:
         mark();
         update();
     }
+    /** The same border for a value that can be read but does not work, whatever is typed. */
+    void setUnfit(bool unfit) {
+        m_unfit = unfit;
+        update();
+    }
     qsizetype markedAt() const { return m_wrong ? m_at : -1; }
 
 protected:
     void paintEvent(QPaintEvent *event) override {
         QLineEdit::paintEvent(event);
-        if (!m_wrong)
+        if (!m_wrong && !m_unfit)
             return;
         QPainter painter(this);
         painter.setPen(QPen(wrongColour(palette()), scaled(2)));
@@ -72,7 +77,7 @@ private:
         QLineEdit::inputMethodEvent(&event);
     }
 
-    bool m_wrong = false;
+    bool m_wrong = false, m_unfit = false;
     qsizetype m_at = -1;
 };
 
@@ -198,6 +203,8 @@ void ValueField::restore() {
     m_line->setAccessibleDescription(result.shown);
     showResult(result);
 }
+
+void ValueField::showUnfit(bool unfit) { m_line->setUnfit(unfit); }
 
 /** Shows the value as it is when nobody edits it: "wall = 2 mm" in purple, "20 + 5 = 25 mm", or "3/4 in". */
 void ValueField::showRest() {

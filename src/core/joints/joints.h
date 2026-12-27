@@ -15,6 +15,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace joints {
@@ -60,6 +61,9 @@ struct Draft {
     std::vector<std::string> joints;
 };
 std::variant<Draft, core::Refusal> added(const core::Model &before, const json::Value &args);
+/** The same for pairs of any place that the caller knows, with the settings it gives: one group, such as the joints of a cabinet, unless
+ * the settings name a `group` that they go into. */
+std::variant<Draft, core::Refusal> of_kind(const core::Model &before, features::joint::Kind kind, const std::vector<Pair> &pairs, json::Object settings);
 std::variant<Draft, core::Refusal> edited(const core::Model &before, const json::Value &args);
 /** Why one of the joints cannot be made; nothing when all can. */
 std::optional<core::Refusal> unbuilt(const core::Model &model, const std::vector<std::string> &joints);

@@ -41,6 +41,7 @@ render::Vec3 vectorOf(const QJsonValue &value) { return {value[0].toDouble(), va
 QList<StockCut> readStockCuts(const Project &project) {
     QList<StockCut> cuts;
     const auto read = QJsonDocument::fromJson(project.query(u"stock_cuts"_s).value_or(QByteArray())).object()["cuts"_L1].toArray();
+    const auto panels = QJsonDocument::fromJson(project.query(u"glue_ups"_s).value_or(QByteArray())).object()["panels"_L1].toArray();
     for (const auto &one : read) {
         StockCut cut;
         cut.body = one["body"_L1].toString();
@@ -58,8 +59,11 @@ QList<StockCut> readStockCuts(const Project &project) {
         }
         if (const auto arrow = one["arrow"_L1]; arrow.isObject()) {
             const auto direction = vectorOf(arrow["direction"_L1]);
-            cut.arrow = GrainArrow{vectorOf(arrow["at"_L1]), direction, render::cross({0, 0, 1}, direction), arrow["length"_L1].toDouble()};
+            cut.arrow = GrainArrow{vectorOf(arrow["at"_L1]), direction, vectorOf(arrow["aside"_L1]), arrow["length"_L1].toDouble()};
         }
+        const auto panel = std::ranges::find_if(panels, [&](const auto &made) { return made["body"_L1].toString() == cut.body; });
+        if (panel != panels.end())
+            cut.boards = (*panel)["text"_L1].toString();
         cuts << cut;
     }
     return cuts;
@@ -190,6 +194,8 @@ void StockCutFacts::show() {
         auto text = cut->stockName;
         if (!cut->length.isEmpty())
             text += u'\n' + tr("Finished %1 × %2 × %3").arg(cut->length, cut->width, cut->thickness);
+        if (!cut->boards.isEmpty())
+            text += u'\n' + cut->boards;
         if (!cut->note.isEmpty())
             text += u'\n' + cut->note;
         if (!cut->grain.isEmpty())

@@ -117,6 +117,13 @@
         { "$ref": "#/$defs/command:change_stock" },
         { "$ref": "#/$defs/command:add_stock_cut" },
         { "$ref": "#/$defs/command:edit_stock_cut" },
+        { "$ref": "#/$defs/command:add_glue_up" },
+        { "$ref": "#/$defs/command:edit_glue_up" },
+        { "$ref": "#/$defs/command:add_cabinet" },
+        { "$ref": "#/$defs/command:edit_cabinet" },
+        { "$ref": "#/$defs/command:add_drawers" },
+        { "$ref": "#/$defs/command:edit_drawers" },
+        { "$ref": "#/$defs/command:edit_panel" },
         { "$ref": "#/$defs/command:add_joint" },
         { "$ref": "#/$defs/command:edit_joint" },
         { "$ref": "#/$defs/command:set_slot" },
@@ -2682,6 +2689,151 @@
         }
       }
     },
+    "command:add_glue_up": {
+      "description": "Glues a panel up from boards (R-WOOD-010): makes a part called `name`, or `Panel 1` and so on, from the lumber for the parts drawn next, else from that of the project, with glue_up-1, glue_up-2 and so on as its first step. It is one body as thick as the stock; its boards are in the view `glue_ups`. Refused without a lumber stock, when it is longer than the boards, and when a board gets narrower than 1 in or wider than the stock.",
+      "properties": {
+        "type": { "const": "add_glue_up" },
+        "args": {
+          "type": "object",
+          "required": ["length", "width"],
+          "additionalProperties": false,
+          "properties": {
+            "length": { "description": "Along the grain and along X, in mm or as a formula.", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Across the boards.", "$ref": "#/$defs/length_or_formula" },
+            "board": { "description": "The width that no board is to go over (R-WOOD-010 C1); that of the stock when missing.", "$ref": "#/$defs/length_or_formula" },
+            "moved": { "description": "How far each joint between two boards is moved, in mm, from the first joint on (C3); one that is for another number of boards does not count.", "type": "array", "items": { "type": "number" } },
+            "at": { "description": "The corner that both sides start from, in mm; beside everything that is there when missing.", "$ref": "#/$defs/stock_place" },
+            "name": { "description": "Of the part; one that is taken gets a number.", "type": "string" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_glue_up": {
+      "description": "Changes the settings of a panel from boards that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_glue_up" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "length": { "description": "Along the grain and along X, in mm or as a formula.", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Across the boards.", "$ref": "#/$defs/length_or_formula" },
+            "board": { "description": "The width that no board is to go over (R-WOOD-010 C1); that of the stock when missing.", "$ref": "#/$defs/length_or_formula" },
+            "moved": { "description": "How far each joint between two boards is moved, in mm, from the first joint on (C3); one that is for another number of boards does not count.", "type": "array", "items": { "type": "number" } },
+            "at": { "description": "The corner that both sides start from, in mm; beside everything that is there when missing.", "$ref": "#/$defs/stock_place" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_cabinet": {
+      "description": "Makes a cabinet from its outside sizes (R-WOOD-008): five parts, each with its stock, from the sheet for the parts drawn next, else from that of the project, and a thinner back. The left side has the step cabinet-1 with the settings, each other part a step `panel` that names it. The parts are joined with dados, rabbets and grooves, all steps of the type `joint`, in one entry of the undo list. Refused without a sheet stock, and when nothing is left inside, naming the smallest size.",
+      "properties": {
+        "type": { "const": "add_cabinet" },
+        "args": {
+          "type": "object",
+          "required": ["width", "depth", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "description": "The outside, along X, in mm or as a formula.", "$ref": "#/$defs/length_or_formula" },
+            "depth": { "description": "The outside, along Y; the front is at the low end.", "$ref": "#/$defs/length_or_formula" },
+            "height": { "description": "The outside, along Z.", "$ref": "#/$defs/length_or_formula" },
+            "at": { "description": "The front left corner, in mm; beside everything that is there when missing.", "$ref": "#/$defs/stock_place" },
+            "back": { "description": "The stock of the back when the project has no copy of it yet; 1/4 in plywood when missing.", "$ref": "#/$defs/source" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_cabinet": {
+      "description": "Changes the sizes of a cabinet that are given and keeps the others; all its parts follow.",
+      "properties": {
+        "type": { "const": "edit_cabinet" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "width": { "description": "The outside, along X, in mm or as a formula.", "$ref": "#/$defs/length_or_formula" },
+            "depth": { "description": "The outside, along Y; the front is at the low end.", "$ref": "#/$defs/length_or_formula" },
+            "height": { "description": "The outside, along Z.", "$ref": "#/$defs/length_or_formula" },
+            "at": { "description": "The front left corner, in mm; beside everything that is there when missing.", "$ref": "#/$defs/stock_place" },
+            "offset": { "description": "Of the left side: how far the front edge comes forward, or below 0 goes back; for the back how far it comes forward from its place.", "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_drawers": {
+      "description": "Fills the opening of a cabinet with drawers (R-WOOD-009): for each a front, a box of five parts and a pair of slides that is bought. The front of the first one has the step drawers-1 with the settings; the parts follow the cabinet. Refused for a cabinet that has drawers, and for slides that do not fit, naming the longest that does.",
+      "properties": {
+        "type": { "const": "add_drawers" },
+        "args": {
+          "type": "object",
+          "required": ["cabinet", "count", "heights", "fronts"],
+          "additionalProperties": false,
+          "properties": {
+            "cabinet": { "description": "Its step, such as cabinet-1.", "$ref": "#/$defs/id" },
+            "count": { "description": "How many, one above the other (R-WOOD-009 C3).", "type": "integer", "minimum": 1, "maximum": 12 },
+            "heights": { "description": "Of the fronts: all as high, or smallest on top, growing by the same step.", "enum": ["even", "graduated"] },
+            "fronts": { "description": "Over the edges of the opening, or inside it (C4).", "enum": ["overlay", "inset"] },
+            "slides": { "description": "A copy of a size from the library; the longest built-in one that fits when missing.", "$ref": "#/$defs/drawer_slide" },
+            "choices": { "description": "The slides that can be named when these are too long (C7); the built-in ones when missing. Not kept.", "type": "array", "items": { "$ref": "#/$defs/drawer_slide" } },
+            "box": { "description": "The stock of the boxes when the project has no copy of it yet; 1/2 in plywood when missing (C5).", "$ref": "#/$defs/source" },
+            "bottom": { "description": "The same for their bottoms; 1/4 in plywood when missing.", "$ref": "#/$defs/source" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_drawers": {
+      "description": "Changes the settings of drawers that are given and keeps the others. More drawers get the stocks and the joints of the first one; for fewer, the lowest go.",
+      "properties": {
+        "type": { "const": "edit_drawers" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "cabinet": { "$ref": "#/$defs/id" },
+            "count": { "description": "How many, one above the other (R-WOOD-009 C3).", "type": "integer", "minimum": 1, "maximum": 12 },
+            "heights": { "description": "Of the fronts: all as high, or smallest on top, growing by the same step.", "enum": ["even", "graduated"] },
+            "fronts": { "description": "Over the edges of the opening, or inside it (C4).", "enum": ["overlay", "inset"] },
+            "slides": { "description": "A copy of a size from the library.", "$ref": "#/$defs/drawer_slide" },
+            "choices": { "description": "The slides that can be named when these are too long (C7); the built-in ones when missing. Not kept.", "type": "array", "items": { "$ref": "#/$defs/drawer_slide" } },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_panel": {
+      "description": "Changes one part of a cabinet, whatever the others have (R-WOOD-008 C5): its stock, its offset or both, in one entry of the undo list. The part of a drawer has a stock but no offset.",
+      "properties": {
+        "type": { "const": "edit_panel" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "description": "Its step: `cabinet`, `drawers` or `panel`.", "$ref": "#/$defs/id" },
+            "of": { "$ref": "#/$defs/id" },
+            "role": { "type": "string" },
+            "stock": { "description": "The stock; the copy that the project has of it counts.", "$ref": "#/$defs/source" },
+            "offset": { "description": "For a side, the top or the bottom, how far the front edge comes forward, or below 0 goes back; for the back how far it comes forward from its place.", "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:add_stock_cut": {
       "description": "Cuts a part from a stock (R-WOOD-003): makes a part called `name`, or `Part 1`, `Part 2` and so on, from the stock for the parts drawn next, else that of the project, with a rectangle as thick as the stock as its first step, stock_cut-1, stock_cut-2 and so on. Refused without a stock, and for a part that is longer or wider than the stock the way its grain runs, naming that size.",
       "properties": {
@@ -4107,6 +4259,82 @@
         }
       }
     },
+    "feature:glue_up": {
+      "properties": {
+        "type": { "const": "glue_up" },
+        "params": {
+          "type": "object",
+          "required": ["length", "width"],
+          "properties": {
+            "length": { "$ref": "#/$defs/length" },
+            "width": { "$ref": "#/$defs/length" },
+            "board": { "$ref": "#/$defs/length" },
+            "moved": { "type": "array", "items": { "type": "number" } },
+            "at": { "$ref": "#/$defs/stock_place" },
+            "grain": { "enum": ["length", "width"] }
+          }
+        }
+      }
+    },
+    "feature:cabinet": {
+      "properties": {
+        "type": { "const": "cabinet" },
+        "params": {
+          "type": "object",
+          "required": ["width", "depth", "height"],
+          "properties": {
+            "width": { "$ref": "#/$defs/length" },
+            "depth": { "$ref": "#/$defs/length" },
+            "height": { "$ref": "#/$defs/length" },
+            "offset": { "type": "number" },
+            "at": { "$ref": "#/$defs/stock_place" }
+          }
+        }
+      }
+    },
+    "feature:panel": {
+      "properties": {
+        "type": { "const": "panel" },
+        "params": {
+          "type": "object",
+          "required": ["of", "role"],
+          "properties": {
+            "of": { "$ref": "#/$defs/id" },
+            "role": { "type": "string" },
+            "offset": { "type": "number" }
+          }
+        }
+      }
+    },
+    "feature:drawers": {
+      "properties": {
+        "type": { "const": "drawers" },
+        "params": {
+          "type": "object",
+          "required": ["cabinet", "count", "heights", "fronts"],
+          "properties": {
+            "cabinet": { "$ref": "#/$defs/id" },
+            "count": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "heights": { "enum": ["even", "graduated"] },
+            "fronts": { "enum": ["overlay", "inset"] },
+            "slides": { "$ref": "#/$defs/drawer_slide" }
+          }
+        }
+      }
+    },
+    "feature:slides": {
+      "properties": {
+        "type": { "const": "slides" },
+        "params": {
+          "type": "object",
+          "required": ["of", "drawer"],
+          "properties": {
+            "of": { "$ref": "#/$defs/id" },
+            "drawer": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
     "feature:stock_cut": {
       "properties": {
         "type": { "const": "stock_cut" },
@@ -4743,6 +4971,25 @@
     "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:parameters": { "description": "The arguments of the view `parameters` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:stock": { "description": "The arguments of the view `stock` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:glue_ups": { "description": "The arguments of the view `glue_ups` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:glue_up_preview": {
+      "description": "The arguments of the view `glue_up_preview` of hc_query(): `args` as add_glue_up takes them, or with a `feature` as edit_glue_up does.",
+      "type": "object",
+      "required": ["args"],
+      "additionalProperties": false,
+      "properties": { "args": { "type": "object" } }
+    },
+    "query:cabinets": { "description": "The arguments of the view `cabinets` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:cabinet_preview": {
+      "description": "The arguments of the view `cabinet_preview` of hc_query(): one of the commands and its `args`.",
+      "type": "object",
+      "required": ["command", "args"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "enum": ["add_cabinet", "edit_cabinet", "add_drawers", "edit_drawers", "edit_panel"] },
+        "args": { "type": "object" }
+      }
+    },
     "query:stock_cuts": { "description": "The arguments of the view `stock_cuts` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:joints": { "description": "The arguments of the view `joints` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:joint_preview": {
@@ -7594,6 +7841,183 @@
         }
       }
     },
+    "view:glue_ups": {
+      "description": "What hc_query() gives for `glue_ups` (R-WOOD-010): the panels glued up from boards and the pieces they were split into, in history order, each with its boards. A cut list lists these boards in place of the body (A-WOOD-1): each is as long and as thick as the panel.",
+      "type": "object",
+      "required": ["panels"],
+      "additionalProperties": false,
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "part", "feature", "name", "length", "thickness", "boards", "text", "hint"],
+            "additionalProperties": false,
+            "properties": {
+              "body": { "$ref": "#/$defs/id" },
+              "part": { "$ref": "#/$defs/id" },
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "length": { "type": "number" },
+              "thickness": { "type": "number" },
+              "boards": { "$ref": "#/$defs/glued_boards" },
+              "text": { "type": "string" },
+              "hint": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "view:glue_up_preview": {
+      "description": "What hc_query() gives for `glue_up_preview` (SCR-WOOD-05): the corner and the sizes in mm of the panel that the command would make, its boards, what they are in one line, such as `4 boards, 5 1/2 in each`, and what the picture of their ends says; or only `problem`, why it cannot be made, with `field` when the project has no lumber for it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "field": { "enum": ["stock"] },
+        "at": { "$ref": "#/$defs/stock_place" },
+        "length": { "type": "number" },
+        "width": { "type": "number" },
+        "thickness": { "type": "number" },
+        "boards": { "$ref": "#/$defs/glued_boards" },
+        "text": { "type": "string" },
+        "hint": { "type": "string" }
+      }
+    },
+    "glued_boards": {
+      "description": "The boards of a panel from its corner on, their widths in mm, and which way the rings of their ends curve.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["width", "shown", "rings"],
+        "additionalProperties": false,
+        "properties": { "width": { "type": "number" }, "shown": { "$ref": "#/$defs/length_texts" }, "rings": { "enum": ["up", "down"] } }
+      }
+    },
+    "drawer_slide": {
+      "description": "A pair of drawer slides, copied from a size of a library part with the tag `drawer slide`: its ID, the size and its name, and in mm its `length`, the `gap` that it needs on each side, how far it pulls out (`travel`) and its `height` (R-WOOD-009 C2).",
+      "type": "object",
+      "required": ["id", "size", "name", "length", "gap"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "size": { "type": "string" },
+        "name": { "type": "string" },
+        "length": { "$ref": "#/$defs/length" },
+        "gap": { "$ref": "#/$defs/length" },
+        "travel": { "$ref": "#/$defs/length" },
+        "height": { "$ref": "#/$defs/length" }
+      }
+    },
+    "cabinet_part": {
+      "description": "A part of a cabinet or of a drawer: its role, such as `top` or `2.front`, the step with its settings, its body, part and stock, the joint that it lies in, and its size after all its steps, both missing when there is none; `problem` says why it cannot be made.",
+      "type": "object",
+      "required": ["role", "name", "feature", "body", "part", "offset"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string" },
+        "name": { "type": "string" },
+        "feature": { "$ref": "#/$defs/id" },
+        "body": { "$ref": "#/$defs/id" },
+        "part": { "$ref": "#/$defs/id" },
+        "offset": { "type": "number" },
+        "stock": {
+          "type": "object",
+          "required": ["id", "name"],
+          "additionalProperties": false,
+          "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+        },
+        "joint": { "$ref": "#/$defs/id" },
+        "problem": { "type": "string" },
+        "finished": { "$ref": "#/$defs/stock_sizes" },
+        "shown": {
+          "type": "object",
+          "required": ["length", "width", "thickness"],
+          "additionalProperties": false,
+          "properties": { "length": { "$ref": "#/$defs/length_texts" }, "width": { "$ref": "#/$defs/length_texts" }, "thickness": { "$ref": "#/$defs/length_texts" } }
+        }
+      }
+    },
+    "view:cabinets": {
+      "description": "What hc_query() gives for `cabinets` (DLG-WOOD-01): each cabinet with its outside sizes, its panels in the order top, bottom, left side, right side, back, and its drawers with their parts from the top and their slides.",
+      "type": "object",
+      "required": ["cabinets"],
+      "additionalProperties": false,
+      "properties": {
+        "cabinets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "panels", "shown"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "problem": { "type": "string" },
+              "panels": { "type": "array", "items": { "$ref": "#/$defs/cabinet_part" } },
+              "shown": {
+                "type": "object",
+                "required": ["width", "depth", "height"],
+                "additionalProperties": false,
+                "properties": { "width": { "$ref": "#/$defs/length_texts" }, "depth": { "$ref": "#/$defs/length_texts" }, "height": { "$ref": "#/$defs/length_texts" } }
+              },
+              "drawers": {
+                "type": "object",
+                "required": ["feature", "name", "count", "heights", "fronts", "slide", "parts", "slides"],
+                "additionalProperties": false,
+                "properties": {
+                  "feature": { "$ref": "#/$defs/id" },
+                  "name": { "type": "string" },
+                  "problem": { "type": "string" },
+                  "count": { "type": "integer" },
+                  "heights": { "type": "string" },
+                  "fronts": { "type": "string" },
+                  "slide": { "type": "string" },
+                  "parts": { "type": "array", "items": { "$ref": "#/$defs/cabinet_part" } },
+                  "slides": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["body", "part", "drawer", "name"],
+                      "additionalProperties": false,
+                      "properties": { "body": { "$ref": "#/$defs/id" }, "part": { "$ref": "#/$defs/id" }, "drawer": { "type": "integer" }, "name": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "view:cabinet_preview": {
+      "description": "What hc_query() gives for `cabinet_preview` (DLG-WOOD-01): the parts that the command would make as boxes in mm, before their joints, and for drawers the heights of their fronts from the top, the slides and the gap beside the box. When it cannot be made, only `problem`, the setting to blame in `field`, what it must be more than in `smallest`, and in `shorter` the longest slides that fit.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "field": { "type": "string" },
+        "smallest": { "$ref": "#/$defs/length_texts" },
+        "shorter": { "$ref": "#/$defs/drawer_slide" },
+        "boards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["role", "name", "low", "high"],
+            "additionalProperties": false,
+            "properties": {
+              "role": { "type": "string" },
+              "name": { "type": "string" },
+              "low": { "type": "array", "items": { "type": "number" } },
+              "high": { "type": "array", "items": { "type": "number" } }
+            }
+          }
+        },
+        "fronts": { "type": "array", "items": { "$ref": "#/$defs/length_texts" } },
+        "slide": { "type": "string" },
+        "gap": { "$ref": "#/$defs/length_texts" }
+      }
+    },
     "view:stock_cuts": {
       "description": "What hc_query() gives for `stock_cuts` (R-WOOD-003, R-WOOD-004): the parts cut from a stock, in history order. `grain` is the side that the grain runs along, missing for none, and `arrow` where it is drawn; `finished` is the size in mm along the sides of the part after all its steps, and `shown` its texts, both missing while the part cannot be computed; `saw` is what the project kept of the saw.",
       "type": "object",
@@ -7614,13 +8038,14 @@
               "stock": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } } },
               "grain": { "enum": ["length", "width"] },
               "arrow": {
-                "description": "The middle of the top of the rectangle, the direction of the grain, and the length of the sides along it and across it.",
+                "description": "The middle of the top of the rectangle, the direction of the grain, the other way in that face (`aside`), and the length of the sides along it and across it.",
                 "type": "object",
-                "required": ["at", "direction", "length", "across"],
+                "required": ["at", "direction", "aside", "length", "across"],
                 "additionalProperties": false,
                 "properties": {
                   "at": { "type": "array", "items": { "type": "number" } },
                   "direction": { "type": "array", "items": { "type": "number" } },
+                  "aside": { "type": "array", "items": { "type": "number" } },
                   "length": { "type": "number" },
                   "across": { "type": "number" }
                 }

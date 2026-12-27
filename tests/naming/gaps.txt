@@ -1,3 +1,9 @@
+cabinet: resize
+cabinet: divide
+cabinet: merge
+cabinet: draw again
+cabinet: reorder
+cabinet: suppress
 chamfer: draw again
 combine: resize
 combine: divide
@@ -17,6 +23,12 @@ draft: merge
 draft: draw again
 draft: reorder
 draft: suppress
+drawers: resize
+drawers: divide
+drawers: merge
+drawers: draw again
+drawers: reorder
+drawers: suppress
 edge_profile: resize
 edge_profile: divide
 edge_profile: merge
@@ -46,6 +58,12 @@ footprint_copies: merge
 footprint_copies: draw again
 footprint_copies: reorder
 footprint_copies: suppress
+glue_up: resize
+glue_up: divide
+glue_up: merge
+glue_up: draw again
+glue_up: reorder
+glue_up: suppress
 hole: merge
 hole: draw again
 idler_end: resize
@@ -90,6 +108,12 @@ mirror: merge
 mirror: draw again
 mirror: reorder
 mirror: suppress
+panel: resize
+panel: divide
+panel: merge
+panel: draw again
+panel: reorder
+panel: suppress
 pattern: draw again
 push_pull: resize
 push_pull: divide
@@ -103,6 +127,12 @@ shell: merge
 shell: draw again
 shell: reorder
 shell: suppress
+slides: resize
+slides: divide
+slides: merge
+slides: draw again
+slides: reorder
+slides: suppress
 snap_fit: resize
 snap_fit: divide
 snap_fit: merge

@@ -224,18 +224,25 @@ std::variant<Draft, Refusal> added(const Model &before, const json::Value &args)
             if (start.length)
                 given.try_emplace("length", json::Value{*start.length});
         }
+    auto draft = of_kind(before, *kind, wants_all(args) ? like(before, pair) : std::vector<Pair>{pair}, std::move(given));
+    if (auto *made = std::get_if<Draft>(&draft); made && made->joints.size() > 1)
+        made->applied.name = std::to_string(made->joints.size()) + " joints";
+    return draft;
+}
+
+std::variant<Draft, Refusal> of_kind(const Model &before, Kind kind, const std::vector<Pair> &pairs, json::Object settings) {
+    const auto plan = eval::plan_of(before);
     Draft draft{{before, {}}, {}};
-    for (const auto &one : wants_all(args) ? like(before, pair) : std::vector<Pair>{pair}) {
-        auto its = given;
-        its.insert_or_assign("part", json::Value{later_part(before, plan, one)});
-        its.insert_or_assign("first", json::Value{one.first});
-        its.insert_or_assign("second", json::Value{one.second});
-        if (!draft.joints.empty())
-            its.erase("create"); // the new parameters are there since the first one
-        const auto name = free_name(draft.applied.model, features::joint::called(*kind));
-        auto outcome = core::shape_commands::add_step(draft.applied.model, json::Value{std::move(its)}, TYPE, "Joint", &any);
+    for (const auto &one : pairs) {
+        settings.insert_or_assign("part", json::Value{later_part(before, plan, one)});
+        settings.insert_or_assign("kind", json::Value{std::string(features::joint::name_of(kind))});
+        settings.insert_or_assign("first", json::Value{one.first});
+        settings.insert_or_assign("second", json::Value{one.second});
+        const auto name = free_name(draft.applied.model, features::joint::called(kind));
+        auto outcome = core::shape_commands::add_step(draft.applied.model, json::Value{settings}, TYPE, "Joint", &any);
         if (const auto *refusal = std::get_if<Refusal>(&outcome))
             return *refusal;
+        settings.erase("create"); // the new parameters are there since the first one
         draft.applied.model = std::move(std::get<Applied>(outcome).model);
         const auto id = std::string(TYPE) + "-" + std::to_string(draft.applied.model.last_numbers.at(TYPE));
         change(draft.applied.model, id, [&](Feature &feature) {
@@ -246,11 +253,9 @@ std::variant<Draft, Refusal> added(const Model &before, const json::Value &args)
         if (draft.joints.size() == 1)
             draft.applied.name = name;
     }
-    if (draft.joints.size() > 1) {
-        draft.applied.name = std::to_string(draft.joints.size()) + " joints";
+    if (draft.joints.size() > 1 && !settings.contains("group"))
         for (const auto &id : draft.joints)
             change(draft.applied.model, id, [&](Feature &feature) { feature.params.insert_or_assign("group", json::Value{draft.joints.front()}); });
-    }
     return draft;
 }
 

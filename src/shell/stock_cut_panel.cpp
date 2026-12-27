@@ -34,15 +34,6 @@ QLabel *lineOf(const QString &name, const QString &text = {}) {
     return label;
 }
 
-/** The name of a group of fields, in bold. */
-QLabel *headingOf(const QString &text) {
-    auto *label = lineOf({}, text);
-    auto font = label->font();
-    font.setBold(true);
-    label->setFont(font);
-    return label;
-}
-
 } // namespace
 
 StockCutPanel::StockCutPanel(const Project &project, QWidget *parent)

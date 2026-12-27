@@ -7,8 +7,15 @@
 #pragma once
 
 #include "core/commands.h"
+#include "core/eval/plan.h"
+#include "core/model.h"
 #include "core/queries.h"
+#include "core/stock/library.h"
 
+#include <memory>
+#include <optional>
+#include <string>
+#include <variant>
 #include <vector>
 
 namespace stock {
@@ -19,7 +26,27 @@ std::vector<core::Command> cut_commands();
 /** The view `stock_cuts`. */
 std::vector<core::NamedView> cut_views();
 
-/** `view:stock_cuts` in the schema: the bodies that start with a stock_cut, in history order. */
+/** What a sort of part from a stock is called: the type of its step, the name of the step and that of a part without a name. */
+struct CutType {
+    std::string type, step, part;
+};
+/** A part from a stock with its first step: one entry in the undo list (R-WOOD-003 C1, C3, C6). `args` has the settings of the step and `name`. */
+std::variant<core::Applied, core::Refusal> add_cut(const core::Model &before, const json::Value &args, const CutType &called,
+                                                   std::shared_ptr<const core::Source> stock);
+/** Changes the settings of such a step; refused when the stock cannot give the part. */
+std::variant<core::Applied, core::Refusal> edit_cut(const core::Model &before, const json::Value &args, const std::string &type);
+/** Why a step cannot be made, as the plan of the model says it (R-WOOD-003 C4). */
+std::optional<core::Refusal> refused(const core::Model &model, const std::string &id);
+
+/** The step that cut a body from its stock, that of the whole for a piece split off; null when the body is not from a stock. */
+const eval::Step *cut_step(const eval::Plan &plan, const eval::Body &body);
+/** The size of a body along the sides that its step gave it, after all its steps (C5). */
+std::optional<Sizes> finished_size(const core::Model &model, const std::string &body, const eval::Step &step);
+
+/** Where a new thing stands, as `at`: at the origin in an empty project, else to the right of everything, on a whole inch or 10 mm. */
+json::Value free_place(const core::Model &model);
+
+/** `view:stock_cuts` in the schema: the bodies cut from a stock, with the parts of cabinets and glued-up panels, in history order. */
 json::Value read_cuts(const core::Session &session, const json::Value &args);
 
 } // namespace stock

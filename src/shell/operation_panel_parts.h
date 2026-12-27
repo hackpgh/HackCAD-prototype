@@ -16,6 +16,7 @@ class QFormLayout;
 class QLabel;
 class QObject;
 class QPushButton;
+class QSize;
 class QToolButton;
 class QVBoxLayout;
 class QWidget;
@@ -28,8 +29,14 @@ QVBoxLayout *panelLayout(QWidget &panel);
 /** The form of the fields: no margins, the fields as wide as the panel, the names on the left. */
 QFormLayout *formOf(QWidget &fields);
 
+/** The name of a group of fields, in bold. */
+QLabel *headingOf(const QString &text);
+
 /** A row of a field and what stands beside it. */
 QWidget *rowOf(QWidget *field, QWidget *beside = nullptr);
+
+/** A choice shown as a picture over its words, which stays down while it is chosen; `size` is that of the picture at 100 %. */
+QToolButton *pictureChoice(const QString &words, const QString &picture, const QSize &size);
 
 /** A small cross that takes away what a row picked; `words` are its tip and its spoken name. */
 QToolButton *crossOf(const QString &words);
@@ -48,6 +55,9 @@ void fillOperations(QComboBox &operation);
 
 /** The fields of a panel in a scroll area that takes the rest of its height, so that they scroll when the window is low. */
 void addScrolled(QVBoxLayout &layout, QWidget *fields);
+
+/** Adds a form below the scrolled fields that always stays in sight, for why the step cannot be made and what helps. */
+QFormLayout *addFoot(QVBoxLayout &layout);
 
 /** OK and Cancel at the bottom of a panel, named `<prefix>Ok` and `<prefix>Cancel`. */
 struct OkCancel {

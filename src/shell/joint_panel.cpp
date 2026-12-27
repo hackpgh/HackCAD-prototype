@@ -2,7 +2,6 @@
 
 #include "interface_scale.h"
 #include "parameters.h"
-#include "pictures.h"
 #include "project.h"
 #include "screen_part.h"
 #include "step_edit.h"
@@ -49,15 +48,6 @@ constexpr Type TYPES[] = {
     {"pocket"_L1, "joint-pocket"_L1, QT_TRANSLATE_NOOP("JointPanel", "Pocket hole")},
     {"box"_L1, "joint-box"_L1, QT_TRANSLATE_NOOP("JointPanel", "Box joint")},
 };
-
-/** The name of a group of fields, in bold. */
-QLabel *headingOf(const QString &text) {
-    auto *heading = new QLabel(text);
-    auto font = heading->font();
-    font.setBold(true);
-    heading->setFont(font);
-    return heading;
-}
 
 } // namespace
 
@@ -162,15 +152,7 @@ QWidget *JointPanel::pictures() {
     setScaledSpacing(*grid, 4);
     for (std::size_t i = 0; i < std::size(TYPES); ++i) {
         const auto &type = TYPES[i];
-        auto *button = new QToolButton;
-        button->setCheckable(true);
-        button->setAutoRaise(true);
-        button->setText(tr(type.words));
-        button->setAccessibleName(tr(type.words));
-        button->setIcon(pictureIcon(type.picture));
-        whenScaled(*button, [button] { button->setIconSize(scaled(QSize(76, 48))); });
-        button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        auto *button = pictureChoice(tr(type.words), type.picture, {76, 48});
         button->setProperty("kind", QString(type.kind));
         m_kinds->addButton(button, int(i));
         grid->addWidget(button, int(i) / 2, int(i) % 2);

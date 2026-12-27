@@ -3,23 +3,20 @@
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bed_line.h"
 #include "bottom_view.h"
+#include "cabinet_facts.h"
+#include "cabinet_mode.h"
 #include "circuit_export_mode.h"
+#include "drawers_mode.h"
 #include "drawing_mode.h"
+#include "edge_profile_mode.h"
+#include "edges_mode.h"
 #include "export_mode.h"
 #include "extrude_mode.h"
-#include "edge_profile_mode.h"
 #include "fit_mode.h"
-#include "edges_mode.h"
+#include "glue_up_mode.h"
 #include "ground_grid.h"
-#include "hole_mode.h"
-#include "shape_mode.h"
-#include "shell_mode.h"
-#include "print_colours.h"
-#include "print_prep.h"
-#include "print_feature_mode.h"
-#include "reference_status.h"
-#include "split_mode.h"
 #include "history_mode.h"
+#include "hole_mode.h"
 #include "import_mode.h"
 #include "joint_mode.h"
 #include "library_placing.h"
@@ -28,19 +25,26 @@
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
 #include "pattern_mode.h"
+#include "print_colours.h"
+#include "print_feature_mode.h"
+#include "print_prep.h"
 #include "properties_name.h"
 #include "rebuild_mode.h"
+#include "reference_status.h"
 #include "repair_mode.h"
 #include "section_mode.h"
+#include "shape_mode.h"
+#include "shell_mode.h"
 #include "sketch_copy_mode.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
+#include "split_mode.h"
 #include "status_block.h"
+#include "step_edit.h"
+#include "step_views.h"
 #include "stock_cut_mode.h"
 #include "stock_cuts.h"
 #include "stock_mode.h"
-#include "step_edit.h"
-#include "step_views.h"
 #include "travel_envelope.h"
 #include "workspace_frame.h"
 
@@ -86,6 +90,10 @@ void buildModes(const ModeHost &host) {
     new StockCutMode(host); // after StockMode, whose sheet it draws on
     new StockCutFacts(host);
     new JointMode(host, *new LongerParts(host));
+    new CabinetMode(host);
+    new DrawersMode(host);
+    new CabinetFacts(host); // after StockCutFacts, under whose line its list stands
+    new GlueUpMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

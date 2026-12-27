@@ -15,7 +15,7 @@ namespace walks {
 inline Walk stock() {
     Walk walk{.module = "stock", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
-        static constexpr std::array<std::size_t, 7> STEPS = {451, 453, 455, 457, 458, 460, 461};
+        static constexpr std::array<std::size_t, 9> STEPS = {451, 453, 455, 457, 458, 459, 460, 461, 462};
         const auto at = std::find(STEPS.begin(), STEPS.end(), step.number);
         if (at == STEPS.end())
             return std::nullopt;
@@ -32,6 +32,10 @@ inline Walk stock() {
         case 4:
             return commands::make("edit_stock_cut", R"({"feature":"stock_cut-1","width":32,"grain":"length"})");
         case 5:
+            return commands::make("add_glue_up", R"({"length":600,"width":400,"at":[0,3000]})");
+        case 6:
+            return commands::make("edit_glue_up", R"({"feature":"glue_up-1","width":300,"moved":[10]})");
+        case 7:
             return commands::make("change_stock", R"({"id":"walked","reset":true,"milled":{"kind":"none"}})");
         default:
             return commands::make("use_stock", R"({"project":true,"laid":true})");

@@ -2,6 +2,7 @@
   "toolbar": {
     "arrange": "Arrange",
     "board": "Board",
+    "cabinet": "Cabinet",
     "casting_states": "Finished, pattern, as cast",
     "chamfer": "Chamfer",
     "colour": "Colour",
@@ -9,6 +10,7 @@
     "cut_from_stock": "Cut from stock",
     "design_check": "Design check",
     "draft": "Draft",
+    "drawers": "Drawers",
     "drive": "Drive",
     "edge_profile": "Edge profile",
     "edges": "Fillet and chamfer",
@@ -16,6 +18,7 @@
     "exploded_view": "Exploded view",
     "extrude": "Extrude",
     "fits": "Fits",
+    "glue_up": "Panel from boards",
     "hole": "Hole",
     "hole_wizard": "Hole wizard",
     "job_setup": "Job setup",

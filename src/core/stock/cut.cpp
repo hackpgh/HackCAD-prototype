@@ -14,6 +14,7 @@
 #include "core/units.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -34,7 +35,37 @@ using core::Refusal;
 
 constexpr const char *TYPE = "stock_cut";
 
-/** Why the step cannot be made, as the plan of the model says it (R-WOOD-003 C4). */
+/** The first of `Part 1`, `Part 2` and so on that no part has. */
+std::string free_name(const Model &model, const std::string &base) {
+    for (std::size_t number = 1;; ++number) {
+        auto name = base + " " + std::to_string(number);
+        if (std::ranges::none_of(model.parts, [&](const auto &part) { return part->name == name; }))
+            return name;
+    }
+}
+
+Outcome add_stock_cut(const Model &before, const json::Value &args) {
+    return add_cut(before, args, {.type = TYPE, .step = "Cut from stock", .part = "Part"}, before.next_stock ? before.next_stock : before.stock);
+}
+
+Outcome edit_stock_cut(const Model &before, const json::Value &args) { return edit_cut(before, args, TYPE); }
+
+/** The arrow of the grain: the middle of the top of the box, the direction and the length of the side it runs along, and the way across. */
+json::Value arrow(const eval::Step &step, bool along_length) {
+    using eval::model_steps::numbers;
+    const double length = eval::model_steps::value(step, "length"), width = eval::model_steps::value(step, "width");
+    const auto lying = eval::model_stock::lying(step);
+    const auto middle = eval::model_stock::point_in(lying, length / 2, width / 2, eval::model_steps::value(step, "thickness"));
+    const auto &way = along_length ? lying.along : lying.across, &aside = along_length ? lying.across : lying.along;
+    return {json::Object{{"at", numbers({middle.x, middle.y, middle.z})},
+                         {"direction", numbers({way.x, way.y, way.z})},
+                         {"aside", numbers({aside.x, aside.y, aside.z})},
+                         {"length", {along_length ? length : width}},
+                         {"across", {along_length ? width : length}}}};
+}
+
+} // namespace
+
 std::optional<Refusal> refused(const Model &model, const std::string &id) {
     for (const auto &body : eval::plan_of(model, id).bodies)
         for (const auto &step : body.steps)
@@ -43,39 +74,28 @@ std::optional<Refusal> refused(const Model &model, const std::string &id) {
     return std::nullopt;
 }
 
-/** The first of `Part 1`, `Part 2` and so on that no part has. */
-std::string free_name(const Model &model) {
-    for (std::size_t number = 1;; ++number) {
-        auto name = "Part " + std::to_string(number);
-        if (std::ranges::none_of(model.parts, [&](const auto &part) { return part->name == name; }))
-            return name;
-    }
-}
-
-/** A part from the stock that new parts are made from, with the rectangle as its first step: one entry in the undo list (C1, C3, C6). */
-Outcome add_stock_cut(const Model &before, const json::Value &args) {
-    const auto stock = before.next_stock ? before.next_stock : before.stock;
+Outcome add_cut(const Model &before, const json::Value &args, const CutType &called, std::shared_ptr<const core::Source> stock) {
     if (!stock)
         return Refusal{eval::model_stock::NO_STOCK};
     Applied result{before, {}};
     auto &model = result.model;
     const auto *wanted = args.member("name") ? args.member("name")->as<std::string>() : nullptr;
     const bool named = wanted && wanted->find_first_not_of(" \t\r\n") != std::string::npos;
-    result.name = named ? core::project_commands::PartNames(before).take(*wanted) : free_name(before);
+    result.name = named ? core::project_commands::PartNames(before).take(*wanted) : free_name(before, called.part);
 
     const auto part_id = "part-" + next_number(model, "part");
-    const auto number = next_number(model, TYPE);
-    Feature feature{std::string(TYPE) + "-" + number, TYPE, "Cut from stock " + number, {}};
+    const auto number = next_number(model, called.type);
+    Feature feature{called.type + "-" + number, called.type, called.step + " " + number, {}};
     take_params(feature.params, args, "name");
     feature.params.erase("create");
     Part part{part_id, result.name, {}};
     part.stock = stock;
     model.parts.push_back(std::make_shared<const Part>(std::move(part)));
 
-    const auto &how = step_type(TYPE);
+    const auto &how = step_type(called.type);
     if (auto refusal = core::params::take_formulas(model, part_id, feature, args, how.sizes, how.either_way))
         return *refusal;
-    // The direction is kept as it is now, whatever stock the part gets later (C3).
+    // The direction is kept as it is now, whatever stock the part gets later (R-WOOD-004 C3).
     if (const auto grain = eval::model_stock::grain_of(feature, stock.get()); !grain.empty())
         feature.params.insert_or_assign("grain", json::Value{grain});
     const auto id = feature.id;
@@ -85,50 +105,62 @@ Outcome add_stock_cut(const Model &before, const json::Value &args) {
     return result;
 }
 
-Outcome edit_stock_cut(const Model &before, const json::Value &args) {
+Outcome edit_cut(const Model &before, const json::Value &args, const std::string &type) {
     auto outcome = core::shape_commands::edit_step(
-        before, args, TYPE, [](const Model &, const std::string &, const json::Object &) -> std::optional<Refusal> { return std::nullopt; });
+        before, args, type, [](const Model &, const std::string &, const json::Object &) -> std::optional<Refusal> { return std::nullopt; });
     if (const auto *done = std::get_if<Applied>(&outcome))
         if (auto refusal = refused(done->model, text(args, "feature")))
             return *refusal;
     return outcome;
 }
 
-/** A length as a member reads it: `text`, a fraction in inches, and `exact` with decimals (UXR-WOOD-001 C1). */
-json::Value shown(double length, core::Units units) {
-    return {json::Object{{"text", {length_text(length, units)}},
-                         {"exact", {length_text(length, units == core::Units::mm ? units : core::Units::inch_decimals)}}}};
+const eval::Step *cut_step(const eval::Plan &plan, const eval::Body &body) {
+    const auto *at = &body;
+    for (std::size_t i = 0; i <= plan.bodies.size() && at && !at->steps.empty(); ++i) {
+        const auto &step = at->steps.front();
+        if (eval::model_stock::is_cut(step.type))
+            return &step;
+        if (step.type != "split")
+            return nullptr;
+        at = eval::body_in(plan, eval::model_steps::reference(step, "original")); // a piece that was split off
+    }
+    return nullptr;
 }
 
-/** The size of the body along the sides of the part, after all its steps (C5). */
 std::optional<Sizes> finished_size(const Model &model, const std::string &body, const eval::Step &step) {
+    using kernel::Vec3;
     const auto shape = core::shape(model, body);
     if (!shape || !*shape)
         return std::nullopt;
-    // The part turned back, so that its length lies along X.
-    const auto level = kernel::placed(**shape, kernel::turned({.origin = {}, .direction = {0, 0, 1}}, -eval::model_steps::value(step, "angle")));
+    // The part turned back, so that its sides lie along the axes.
+    const auto back = kernel::turned({.origin = {}, .direction = {0, 0, 1}}, -eval::model_steps::value(step, "angle"));
+    const auto level = kernel::placed(**shape, back);
     if (!level)
         return std::nullopt;
     const auto box = kernel::bounding_box(level->shape);
     if (!box)
         return std::nullopt;
-    return Sizes{.thickness = box->high.z - box->low.z, .width = box->high.y - box->low.y, .length = box->high.x - box->low.x};
+    const auto lying = eval::model_stock::lying(step);
+    const auto along = [&](const Vec3 &way) {
+        const auto axis = kernel::turned_by(back, way);
+        return std::abs(axis.x) * (box->high.x - box->low.x) + std::abs(axis.y) * (box->high.y - box->low.y) + std::abs(axis.z) * (box->high.z - box->low.z);
+    };
+    return Sizes{.thickness = along(lying.up), .width = along(lying.across), .length = along(lying.along)};
 }
 
-/** The arrow of the grain: the middle of the top of the rectangle, the direction and the length of the side it runs along. */
-json::Value arrow(const eval::Step &step, bool along_length) {
-    using eval::model_steps::value;
-    const double length = value(step, "length"), width = value(step, "width");
-    const auto turn = kernel::turned({.origin = {}, .direction = {0, 0, 1}}, value(step, "angle"));
-    const auto middle = kernel::turned_by(turn, {length / 2, width / 2, 0});
-    const auto way = kernel::turned_by(turn, along_length ? kernel::Vec3{1, 0, 0} : kernel::Vec3{0, 1, 0});
-    return {json::Object{{"at", eval::model_steps::numbers({value(step, "x") + middle.x, value(step, "y") + middle.y, value(step, "thickness")})},
-                         {"direction", eval::model_steps::numbers({way.x, way.y, way.z})},
-                         {"length", {along_length ? length : width}},
-                         {"across", {along_length ? width : length}}}};
+json::Value free_place(const Model &model) {
+    constexpr double GAP = 4 * 25.4;
+    std::optional<double> right;
+    for (const auto &body : eval::plan_of(model).bodies) {
+        const auto shape = body.merged_into.empty() ? core::shape(model, body.id) : std::nullopt;
+        if (!shape || !*shape)
+            continue;
+        if (const auto box = kernel::bounding_box(**shape))
+            right = std::max(right.value_or(box->high.x), box->high.x);
+    }
+    const double step = model.units == core::Units::mm ? 10 : 25.4;
+    return eval::model_steps::numbers({right ? std::ceil((*right + GAP) / step) * step : 0, 0});
 }
-
-} // namespace
 
 std::vector<core::Command> cut_commands() { return {{"add_stock_cut", &add_stock_cut}, {"edit_stock_cut", &edit_stock_cut}}; }
 
@@ -138,14 +170,15 @@ json::Value read_cuts(const core::Session &session, const json::Value & /*args*/
     const auto longer = joints::longer_parts(*model, joints::worked(*model));
     json::Array list;
     for (const auto &body : plan.bodies) {
-        if (!body.merged_into.empty() || body.steps.empty() || body.steps.front().type != TYPE)
+        const auto *from = body.merged_into.empty() ? cut_step(plan, body) : nullptr;
+        if (!from)
             continue;
         const auto part = std::ranges::find_if(model->parts, [&](const auto &one) { return one->id == body.part; });
-        const auto feature = core::attach::feature_of(*model, body.id);
+        const auto feature = core::attach::feature_of(*model, from->id);
         if (part == model->parts.end() || !(*part)->stock || !feature)
             continue;
         const auto &stock = *(*part)->stock;
-        const auto &step = body.steps.front();
+        const auto &step = *from;
         json::Object one{{"body", {body.id}},
                          {"part", {body.part}},
                          {"name", {core::body_name(*model, body.id, body.name, body.part)}},
@@ -153,14 +186,14 @@ json::Value read_cuts(const core::Session &session, const json::Value & /*args*/
                          {"stock", {json::Object{{"id", {stock.id}}, {"name", {stock.name}}}}}};
         if (const auto grain = eval::model_stock::grain_of(*feature, &stock); !grain.empty()) {
             one.emplace("grain", json::Value{grain});
-            if (!step.problem)
+            if (!step.problem && step.because.empty() && step.id == body.id) // a piece split off has its own middle
                 one.emplace("arrow", arrow(step, grain == "length"));
         }
         if (const auto size = finished_size(*model, body.id, step)) {
             one.emplace("finished", to_json(*size));
-            one.emplace("shown", json::Value{json::Object{{"length", shown(size->length, model->units)},
-                                                          {"width", shown(size->width, model->units)},
-                                                          {"thickness", shown(size->thickness, model->units)}}});
+            one.emplace("shown", json::Value{json::Object{{"length", shown_length(size->length, model->units)},
+                                                          {"width", shown_length(size->width, model->units)},
+                                                          {"thickness", shown_length(size->thickness, model->units)}}});
         }
         if (const auto saw = feature->params.find("saw"); saw != feature->params.end())
             one.emplace("saw", saw->second);

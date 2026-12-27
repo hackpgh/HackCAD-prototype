@@ -100,9 +100,7 @@ bool StockCutMode::givesWidth() const { return stock() && stock()->form != "shee
 /** The side that the grain runs along: the one chosen, else that of the stock (R-WOOD-004 C3); empty without a grain. */
 QString StockCutMode::grain() const { return !m_picked.isEmpty() ? m_picked : stock() && stock()->grain ? u"length"_s : QString(); }
 
-QString StockCutMode::text(double millimetres) const {
-    return m_project.show(millimetres).text + (usesMillimetres(m_project) ? u" mm"_s : u" in"_s);
-}
+QString StockCutMode::text(double millimetres) const { return lengthWords(m_project, millimetres); }
 
 /** "Part 1", or the first number that no part has. */
 QString StockCutMode::nextName() const {

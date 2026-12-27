@@ -5,7 +5,6 @@
 #include "longer_parts.h"
 #include "place_beside.h"
 #include "project.h"
-#include "region_pick.h"
 #include "render_image.h"
 #include "renderer.h"
 #include "selection.h"
@@ -17,36 +16,19 @@
 #include <QBoxLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
-#include <QKeyEvent>
 
 #include <array>
 #include <cstddef>
 #include <optional>
-#include <tuple>
 #include <utility>
 
 using namespace Qt::StringLiterals;
 
-namespace {
-
-render::Colour colour(const QColor &c, float alpha) { return {c.redF(), c.greenF(), c.blueF(), alpha}; }
-
-} // namespace
-
 JointMode::JointMode(const ModeHost &host, LongerParts &longer)
-    : ModelOperationMode(host), m_longer(longer), m_panel(new JointPanel(host.project, host.properties.parentWidget())),
-      m_reader(host.project, u"joint_preview"_s, [this](const QJsonObject &answer) { take(answer); }) {
+    : PreviewedMode(host, u"joint_preview"_s), m_longer(longer), m_panel(new JointPanel(host.project, host.properties.parentWidget())) {
     setUp(u"joinery"_s, *m_panel, host);
     opens(u"joint"_s, u"joinery"_s); // R-HIST-013
-    connect(m_panel, &JointPanel::accepted, this, [this] {
-        if (isOn() && !isCurrent()) {
-            m_commits = m_panel->read();
-            return;
-        }
-        commit();
-    });
-    connect(m_panel, &JointPanel::cancelled, this, [this] { m_tools.endActive(); });
-    connect(m_panel, &JointPanel::edited, this, &JointMode::ask);
+    listen(*m_panel);
     connect(m_panel, &JointPanel::clearWanted, this, [this] {
         if (!edited().isEmpty())
             return;
@@ -59,10 +41,6 @@ JointMode::JointMode(const ModeHost &host, LongerParts &longer)
         m_swapped = true;
         ask();
     });
-    connect(&m_project, &Project::bodiesChanged, this, [this] {
-        if (isOn() && std::exchange(m_retry, false))
-            ask();
-    });
     join(host.modes);
 }
 
@@ -74,9 +52,9 @@ void JointMode::begin() {
     m_first.clear();
     m_second.clear();
     m_group.clear();
-    m_answer = {};
+    forgetAnswer();
     m_ghost = {};
-    m_swapped = m_retry = m_commits = false;
+    m_swapped = false;
     m_before = joints();
     m_panel->nameParts(true);
     m_panel->show();
@@ -87,13 +65,11 @@ void JointMode::begin() {
 }
 
 void JointMode::forget() {
-    m_reader.cancel();
+    forgetAnswer();
     m_panel->nameParts(false);
-    m_answer = {};
     m_ghost = {};
     m_sizes.clear();
     m_labels.clear();
-    m_retry = m_commits = false;
 }
 
 bool JointMode::load(const QJsonObject &step) {
@@ -119,44 +95,20 @@ void JointMode::useBody(const QString &body) {
     m_swapped = false;
 }
 
-bool JointMode::click(const QPointF &at) {
-    if (!isOn())
-        return false;
-    if (const auto hit = faceAt(m_viewport, at))
-        useBody(QString::fromStdString(hit->item.body));
-    show();
-    return true;
-}
-
-/** I4: Enter in the view does what it does in the panel, as parts that were selected first need no other touch of the panel. */
-bool JointMode::key(QKeyEvent &event) {
-    if (!isOn() || m_picked.size() < 2 || (event.key() != Qt::Key_Return && event.key() != Qt::Key_Enter) || event.modifiers() & ~Qt::KeypadModifier)
-        return ModelOperationMode::key(event);
-    if (event.type() == QEvent::ShortcutOverride)
-        event.accept();
-    else if (event.type() == QEvent::KeyPress && !event.isAutoRepeat())
-        emit m_panel->accepted();
-    return true;
-}
+bool JointMode::click(const QPointF &at) { return clickBody(at); }
 
 void JointMode::show() {
     if (!isOn())
         return;
+    setConditionPart(partOf(m_picked.isEmpty() ? QString() : m_picked.last()));
     present(m_picked.size() > 1, [this] { m_panel->enter(); });
     ask();
 }
 
-/** Asks what the joint would do; without two parts there is nothing to ask. */
-void JointMode::ask() {
-    if (!isOn())
-        return;
-    setConditionPart(partOf(m_picked.isEmpty() ? QString() : m_picked.last()));
-    m_retry = false;
-    if (m_picked.size() < 2) {
-        m_reader.cancel();
-        take({});
-        return;
-    }
+/** Without two parts there is nothing to ask. */
+QJsonObject JointMode::wish() const {
+    if (m_picked.size() < 2)
+        return {};
     auto args = m_panel->arguments();
     if (m_swapped) {
         args.insert(u"first"_s, m_first);
@@ -168,13 +120,10 @@ void JointMode::ask() {
         args.insert(u"feature"_s, edited());
     if (!m_group.isEmpty())
         args.insert(u"group"_s, m_group);
-    m_retry = !m_reader.read(args);
+    return args;
 }
 
 void JointMode::take(const QJsonObject &answer) {
-    if (!isOn())
-        return;
-    m_answer = answer;
     if (!m_swapped) {
         m_first = answer["first"_L1].toString();
         m_second = answer["second"_L1].toString();
@@ -187,33 +136,25 @@ void JointMode::take(const QJsonObject &answer) {
     m_ghost = jointGhost(answer["pieces"_L1].toArray());
     m_sizes = m_ghost.added || m_ghost.removed ? m_panel->viewSizes() : QStringList();
     m_labels.clear();
-    announce();
-    m_viewport.update();
-    if (std::exchange(m_commits, false))
-        commit();
 }
 
 void JointMode::draw(render::View &view, const ViewColours &colours) {
     if (!isOn())
         return;
-    const bool apart = m_picked.size() > 1 && !m_answer.isEmpty() && m_first.isEmpty(); // S3
-    const bool failed = !m_answer.value("problem"_L1).toString().isEmpty();
+    const bool apart = m_picked.size() > 1 && !answer().isEmpty() && m_first.isEmpty(); // S3
+    const bool failed = !answer().value("problem"_L1).toString().isEmpty();
     render::Drawing lines(render::Plane{});
     for (const auto &body : m_first.isEmpty() ? m_picked : QStringList{m_first, m_second})
         if (const auto *shape = m_viewport.scene().find(body.toStdString()))
             for (const auto &piece : shape->segments)
                 lines.line_in_space({{piece.from[0], piece.from[1], piece.from[2]}, {piece.to[0], piece.to[1], piece.to[2]}});
+    const auto &line = apart ? colours.ghostCheck : colours.accent;
     if (auto outline = lines.body())
-        view.layers.push_back({.body = std::move(outline), .fill = {}, .line = colour(apart ? colours.ghostCheck : colours.accent, 1), .width = apart ? 3.0 : 2.0, .over = true});
+        view.layers.push_back({.body = std::move(outline), .fill = {}, .line = {line.redF(), line.greenF(), line.blueF(), 1}, .width = apart ? 3.0 : 2.0, .over = true});
     if (!conditionIsMet())
         return; // it would be off: the parts stay as they are (R-PRM-013 C3)
     const auto &tint = failed ? colours.ghostFailed : m_panel->warning().isEmpty() ? colours.ghost : colours.ghostCheck;
-    for (const auto &[faces, edges, alpha] : {std::tuple{m_ghost.removed, m_ghost.removedEdges, 0.18F}, std::tuple{m_ghost.added, m_ghost.addedEdges, 0.4F}}) {
-        if (faces) // inside the parts, so it is seen through them
-            view.layers.push_back({.body = faces, .fill = colour(tint, alpha), .line = {}, .width = 1, .over = true, .through = true});
-        if (edges)
-            view.layers.push_back({.body = edges, .fill = {}, .line = colour(tint, 1), .width = 1.5, .over = true});
-    }
+    addGhost(view, m_ghost, tint);
     drawSizes(view);
 }
 

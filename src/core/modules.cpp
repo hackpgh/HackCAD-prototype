@@ -2,6 +2,7 @@
 
 #include "core/attach/commands.h"
 #include "core/attach/views.h"
+#include "core/cabinets/cabinets.h"
 #include "core/drawing/views.h"
 #include "core/electronics/module.h"
 #include "core/exchange/import_commands.h"
@@ -75,7 +76,8 @@ const std::vector<Module> &modules() {
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},
-        {"stock", stock::commands(), stock::views(), {}},
+        {"stock", stock::commands(), stock::views(), stock::apart_views()},
+        {"cabinets", cabinets::commands(), cabinets::views(), cabinets::apart_views()},
         {"joints", joints::commands(), joints::views(), joints::apart_views()},
         {"variants", params::variant_commands(), params::variant_views(), params::variant_apart_views()},
         {"history", history::commands(), history::views(), history::apart_views()},

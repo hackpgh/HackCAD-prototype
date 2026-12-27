@@ -146,6 +146,27 @@ constexpr Shape SHAPES[] = {
     {"tool-sweep", "M6 31C6 34 15 34 15 31C15 28 6 28 6 31z", 0x7fb0e4, LINE},
     {"tool-sweep", "O38 13 5", 0xb5d5f7, LINE},
     {"tool-sweep", "M10.5 37V31C10.5 18 22 13 38 13H50M47 10l3 3-3 3", NONE, 0xe8590c},
+    {"drawer-even", "M24 5h48v54H24z", 0xd8cdb8, 0x6b7278},
+    {"drawer-even", "M27 8h42v15H27zM27 24.5h42v15H27zM27 41h42v15H27z", 0xf3ead6, 0x6b7278},
+    {"drawer-even", "M42 15.5h12M42 32h12M42 48.5h12", NONE, 0x444444},
+    {"drawer-graduated", "M24 5h48v54H24z", 0xd8cdb8, 0x6b7278},
+    {"drawer-graduated", "M27 8h42v10H27zM27 19.5h42v15H27zM27 36h42v20H27z", 0xf3ead6, 0x6b7278},
+    {"drawer-graduated", "M42 13h12M42 27h12M42 46h12", NONE, 0x444444},
+    {"drawer-inset", "M14 8h8v36h-8zM74 8h8v36h-8zM22 8h52v4H22z", 0xd8cdb8, 0x6b7278},
+    {"drawer-inset", "M24 36h48v8H24z", 0x8db9ec, 0x1f6fd0},
+    {"drawer-overlay", "M14 8h8v36h-8zM74 8h8v36h-8zM22 8h52v4H22z", 0xd8cdb8, 0x6b7278},
+    {"drawer-overlay", "M17 46h62v8H17z", 0x8db9ec, 0x1f6fd0},
+    {"tool-cabinet", "M10 5h36v30H10z", 0xe5d8bf, LINE},
+    {"tool-cabinet", "M14 9h28v22H14z", 0x9cc3ee, LINE},
+    {"tool-cabinet", "M10 9h36M10 31h36", NONE, LINE},
+    {"tool-drawers", "M10 5h36v30H10z", 0xe5d8bf, LINE},
+    {"tool-drawers", "M13 8h30v7H13zM13 16.5h30v7H13z", 0xf3ead6, LINE},
+    {"tool-drawers", "M8 25h40v8H8z", 0x9cc3ee, LINE},
+    {"tool-drawers", "M25 11.5h6M25 20h6M24 29h8", NONE, 0xe8590c},
+    {"tool-glue_up", "M5 14 16 8 26 13.8 15 19.8z", 0xe5d8bf, LINE},
+    {"tool-glue_up", "M15 19.8 26 13.8 36 19.6 25 25.6z", 0x9cc3ee, LINE},
+    {"tool-glue_up", "M25 25.6 36 19.6 46 25.4 35 31.4z", 0xe5d8bf, LINE},
+    {"tool-glue_up", "M5 14v3L35 34.4v-3zM35 31.4 46 25.4v3L35 34.4z", 0xcdb88f, LINE},
     {"joint-box", "M12 10h40v9H40v9h12v9H40v9h12v10H12z", 0xe5d8bf, LINE},
     {"joint-box", "M94 10H66v9H54v9h12v9H54v9h12v10h28z", 0xcbb894, LINE},
     {"joint-dado", "M14 12h20v12h10v14H34v16H14z", 0xe5d8bf, LINE},
@@ -314,7 +335,7 @@ void drawToolPicture(QPainter &painter, const QRectF &into, const QString &pictu
 QIcon pictureIcon(const QString &name) { return QIcon(new PictureEngine(name)); }
 
 void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
-    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-")), joint = name.startsWith(QLatin1String("joint-"));
+    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-")), joint = name.startsWith(QLatin1String("joint-")), drawer = name.startsWith(QLatin1String("drawer-"));
     QSizeF sheet(112, 72);
     if (tool)
         sheet = QSizeF(56, 40);
@@ -322,10 +343,12 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
         sheet = QSizeF(36, 24);
     else if (joint)
         sheet = QSizeF(106, 66);
+    else if (drawer)
+        sheet = QSizeF(96, 64);
     else if (name.startsWith(QLatin1String("type-")))
         sheet = QSizeF(280, 110);
     double width = 2;
-    if (tool || joint)
+    if (tool || joint || drawer)
         width = 1.3;
     else if (hole)
         width = 1;

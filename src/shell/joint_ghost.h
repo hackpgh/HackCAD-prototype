@@ -1,6 +1,7 @@
 /**
  * @file
- * The ghost of a joint before it is made (SCR-WOOD-03 I2): the wood that a part gains and what is cut out of both.
+ * The ghost of woodwork before it is made: the wood that a part gains by a joint and what is cut out of both (SCR-WOOD-03 I2), and the
+ * boards of a cabinet, its drawers or a panel (DLG-WOOD-01, SCR-WOOD-05).
  */
 #pragma once
 
@@ -9,6 +10,12 @@
 #include <QJsonArray>
 
 #include <memory>
+
+class QColor;
+
+namespace render {
+struct View;
+}
 
 /** The shapes of a ghost, for layers of the view; null for one that has nothing. */
 struct JointGhost {
@@ -19,3 +26,7 @@ struct JointGhost {
 
 /** Makes the ghost of the `pieces` that the view `joint_preview` gives: straight boxes and round bars. */
 JointGhost jointGhost(const QJsonArray &pieces);
+/** Makes the ghost of straight boards, each with its `low` and its `high` corner. */
+JointGhost boardGhost(const QJsonArray &boards);
+/** Puts a ghost into the picture; it is seen through the parts, as most of it lies inside them. */
+void addGhost(render::View &view, const JointGhost &ghost, const QColor &tint);
