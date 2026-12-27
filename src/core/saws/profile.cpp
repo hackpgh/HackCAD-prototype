@@ -1,13 +1,10 @@
 #include "core/saws/profile.h"
 
+#include "core/profile_layers.h"
 #include "core/schema.h"
 
-#include <algorithm>
 #include <chrono>
-#include <functional>
-#include <map>
 #include <optional>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <variant>
@@ -33,41 +30,18 @@ std::variant<SawProfile, std::string> read_profile(const ProfileFile &file) {
                       .kerf = *content.member("kerf")->as<double>(),
                       .keep_grain = *content.member("keepGrain")->as<bool>(),
                       .space = false,
-                      .file = file.name};
+                      .file = {}};
 }
 
 /** Puts the files into the profiles; an ID that is there already is replaced. */
 void add_files(SawProfiles &profiles, const std::vector<ProfileFile> &files, bool space) {
-    std::map<std::string, std::string, std::less<>> file_of;
-    for (const auto &file : files) {
-        auto read = read_profile(file);
-        if (auto *problem = std::get_if<std::string>(&read)) {
-            profiles.faulty.push_back({.file = file.name, .reason = std::move(*problem)});
-            continue;
-        }
-        auto saw = std::get<SawProfile>(std::move(read));
-        if (const auto other = file_of.find(saw.id); other != file_of.end()) {
-            profiles.faulty.push_back({.file = file.name, .reason = "`id` is " + saw.id + ", which " + other->second + " has too."});
-            continue;
-        }
-        file_of.emplace(saw.id, file.name);
-        saw.space = space;
-        const auto known = std::ranges::find(profiles.profiles, saw.id, &SawProfile::id);
-        if (known != profiles.profiles.end())
-            *known = std::move(saw);
-        else
-            profiles.profiles.push_back(std::move(saw));
-    }
+    add_profile_layer(profiles.profiles, profiles.faulty, files, read_profile, &SawProfile::space, space);
 }
 
 const SawProfiles &built_in() {
-    static const SawProfiles loaded = [] {
-        SawProfiles result;
-        add_files(result, embedded_files({BYTES, sizeof BYTES}), false);
-        if (!result.faulty.empty())
-            throw std::logic_error("The built-in saw cannot be used: " + result.faulty.front().reason);
-        return result;
-    }();
+    static const auto loaded = built_in_profiles<SawProfiles>(
+        {BYTES, sizeof BYTES}, "The built-in saw cannot be used: ",
+        [](SawProfiles &result, const std::vector<ProfileFile> &files) { add_files(result, files, false); });
     return loaded;
 }
 

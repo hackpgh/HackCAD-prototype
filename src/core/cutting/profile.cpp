@@ -1,14 +1,12 @@
 #include "core/cutting/profile.h"
 
+#include "core/profile_layers.h"
 #include "core/schema.h"
 
 #include <algorithm>
 #include <cctype>
 #include <chrono>
-#include <functional>
-#include <map>
 #include <optional>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -49,7 +47,7 @@ std::variant<CutProfile, std::string> read_profile(const ProfileFile &file) {
                       .engrave = {},
                       .kerf = *content.member("kerf")->as<double>(),
                       .space = false,
-                      .file = file.name};
+                      .file = {}};
     for (const auto &[name, member] : LAYERS) {
         const auto &given = *content.member("layers")->member(name);
         Layer layer{.name = word(given, "name"), .colour = word(given, "colour"), .width = *given.member("width")->as<double>()};
@@ -64,36 +62,13 @@ std::variant<CutProfile, std::string> read_profile(const ProfileFile &file) {
 
 /** Puts the files into the profiles; an ID that is there already is replaced. */
 void add_files(CutProfiles &profiles, const std::vector<ProfileFile> &files, bool space) {
-    std::map<std::string, std::string, std::less<>> file_of;
-    for (const auto &file : files) {
-        auto read = read_profile(file);
-        if (auto *problem = std::get_if<std::string>(&read)) {
-            profiles.faulty.push_back({.file = file.name, .reason = std::move(*problem)});
-            continue;
-        }
-        auto profile = std::get<CutProfile>(std::move(read));
-        if (const auto other = file_of.find(profile.id); other != file_of.end()) {
-            profiles.faulty.push_back({.file = file.name, .reason = "`id` is " + profile.id + ", which " + other->second + " has too."});
-            continue;
-        }
-        file_of.emplace(profile.id, file.name);
-        profile.space = space;
-        const auto known = std::find_if(profiles.profiles.begin(), profiles.profiles.end(), [&](const CutProfile &one) { return one.id == profile.id; });
-        if (known != profiles.profiles.end())
-            *known = std::move(profile);
-        else
-            profiles.profiles.push_back(std::move(profile));
-    }
+    add_profile_layer(profiles.profiles, profiles.faulty, files, read_profile, &CutProfile::space, space);
 }
 
 const CutProfiles &built_in() {
-    static const CutProfiles loaded = [] {
-        CutProfiles result;
-        add_files(result, embedded_files({BYTES, sizeof BYTES}), false);
-        if (!result.faulty.empty())
-            throw std::logic_error("A built-in cutting profile cannot be used: " + result.faulty.front().reason);
-        return result;
-    }();
+    static const auto loaded = built_in_profiles<CutProfiles>(
+        {BYTES, sizeof BYTES}, "A built-in cutting profile cannot be used: ",
+        [](CutProfiles &result, const std::vector<ProfileFile> &files) { add_files(result, files, false); });
     return loaded;
 }
 

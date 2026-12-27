@@ -1,6 +1,7 @@
 #include "core/printers.h"
 
 #include "core/disk.h"
+#include "core/profile_layers.h"
 
 #include <algorithm>
 #include <chrono>
@@ -9,7 +10,6 @@
 #include <functional>
 #include <map>
 #include <optional>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -134,39 +134,14 @@ std::variant<Printer, std::string> read_printer(const ProfileFile &file) {
 
 /** Puts the files of one layer into the printers; an ID that is there already is replaced. */
 void add_layer(Printers &printers, const std::vector<ProfileFile> &files, PrinterOwner owner) {
-    std::map<std::string, std::string, std::less<>> file_of; // by the ID in it
-    for (const auto &file : files) {
-        auto read = read_printer(file);
-        if (auto *problem = std::get_if<std::string>(&read)) {
-            printers.faulty.push_back({.file = file.name, .reason = std::move(*problem)});
-            continue;
-        }
-        auto printer = std::get<Printer>(std::move(read));
-        if (const auto other = file_of.find(printer.id); other != file_of.end()) {
-            printers.faulty.push_back({.file = file.name, .reason = "`id` is " + printer.id + ", which " + other->second + " has too."});
-            continue;
-        }
-        file_of.emplace(printer.id, file.name);
-        printer.owner = owner;
-        printer.file = file.name;
-        const auto known = std::find_if(printers.printers.begin(), printers.printers.end(),
-                                        [&](const Printer &one) { return one.id == printer.id; });
-        if (known != printers.printers.end())
-            *known = std::move(printer);
-        else
-            printers.printers.push_back(std::move(printer));
-    }
+    add_profile_layer(printers.printers, printers.faulty, files, read_printer, &Printer::owner, owner);
 }
 
-/** The shipped printers. The tests check them, so a fault here is one of the build. */
+/** The shipped printers. */
 const Printers &only_built_in() {
-    static const Printers loaded = [] {
-        Printers result;
-        add_layer(result, embedded_files({BYTES, sizeof BYTES}), PrinterOwner::built_in);
-        if (!result.faulty.empty())
-            throw std::logic_error("A built-in printer profile cannot be used: " + result.faulty.front().reason);
-        return result;
-    }();
+    static const auto loaded = built_in_profiles<Printers>(
+        {BYTES, sizeof BYTES}, "A built-in printer profile cannot be used: ",
+        [](Printers &result, const std::vector<ProfileFile> &files) { add_layer(result, files, PrinterOwner::built_in); });
     return loaded;
 }
 
