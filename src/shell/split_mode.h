@@ -39,7 +39,7 @@ public:
 private:
     MODEL_OPERATION_STEP_OVERRIDES
     bool load(const QJsonObject &step) override;
-    void useBody(const QString &body);
+    void useBody(const QString &body) override;
     void placeMiddle();
     void readSplits();
     void useLipBody(const QString &body);

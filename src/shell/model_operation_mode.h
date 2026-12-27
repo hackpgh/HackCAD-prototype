@@ -129,6 +129,10 @@ protected:
     }
     /** Opens the properties over a narrow window when something is picked; true when it did, so that the fields take the keys. */
     bool openOver(bool picked);
+    /** Takes the body that clickBody() hit. */
+    virtual void useBody(const QString & /*body*/) {}
+    /** What click() does in a tool that works on bodies: the one at `at` is used, and the tool shows what it has now. */
+    bool clickBody(const QPointF &at);
 
     /** Puts what was typed in the fields to use; false, with the focus on the field, when one has no value. */
     virtual bool readFields() = 0;

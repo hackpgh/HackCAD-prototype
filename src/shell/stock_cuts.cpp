@@ -5,6 +5,7 @@
 #include "model_tree.h"
 #include "place_beside.h"
 #include "project.h"
+#include "properties_name.h"
 #include "render_image.h"
 #include "scene.h"
 #include "screen_part.h"
@@ -140,17 +141,9 @@ void GrainMark::draw(render::View &view, const ViewColours &colours, const rende
 StockCutFacts::StockCutFacts(const ModeHost &host)
     : m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport), m_tree(host.tree), m_line(new QLabel) {
     setParent(&host.owner);
-    m_line->setObjectName(u"stockOfBody"_s);
-    m_line->setAccessibleName(tr("Stock, finished size and grain"));
-    m_line->setWordWrap(true);
     m_line->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     showsWordsFrom(*m_line, WordsFrom::data);
-    m_line->hide();
-    whenScaled(*m_line, [line = m_line.data()] { line->setContentsMargins(scaled(8), 0, scaled(8), scaled(4)); });
-    int row = 0; // under the process of the body (PropertiesName)
-    while (row < host.properties.count() && !(host.properties.itemAt(row)->widget() && host.properties.itemAt(row)->widget()->objectName() == "processOfBody"_L1))
-        ++row;
-    host.properties.insertWidget(std::min(row + 1, host.properties.count()), m_line);
+    putUnderProcess(host.properties, *m_line, u"stockOfBody"_s, tr("Stock, finished size and grain"));
     m_viewport.addLayer(*this, Rank::ModelTool);
     m_viewport.keep(*this);
     for (const auto changed : {&Project::changed, &Project::opened, &Project::unitsChanged})

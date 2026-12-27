@@ -8,17 +8,27 @@
 #include <QPointer>
 #include <QString>
 
+#include <QStringView>
+
 #include <functional>
 #include <utility>
 
 class ModelTree;
 class NameField;
+class QBoxLayout;
+class QLabel;
+class QWidget;
 class ProcessChip;
 class Project;
 class Selection;
 class SketchMode;
 class ToolRegister;
 struct ModeHost;
+
+/** Puts `widget` into the properties under the widget named `above`, at the end while there is none of that name. */
+void insertUnder(QBoxLayout &properties, QStringView above, QWidget &widget);
+/** Sets up `line` as a line about a body, hidden until it has words, and puts it under the process of the body (PropertiesName). */
+void putUnderProcess(QBoxLayout &properties, QLabel &line, const QString &name, const QString &accessibleName);
 
 /**
  * Puts a NameField at the top of the properties panel (SCR-MODEL-01.E6, SCR-SKETCH-02.E7) and shows it while one sketch, part or

@@ -5,6 +5,7 @@
 #include "preview_ghost.h"
 #include "project.h"
 #include "rebuild_state.h"
+#include "region_pick.h"
 #include "selection.h"
 #include "sketch_command.h"
 #include "step_edit.h"
@@ -163,6 +164,15 @@ bool ModelOperationMode::openOver(bool picked) {
     if (!picked || !m_openProperties(true))
         return false;
     m_opened = true;
+    return true;
+}
+
+bool ModelOperationMode::clickBody(const QPointF &at) {
+    if (!isOn())
+        return false;
+    if (const auto hit = faceAt(m_viewport, at))
+        useBody(QString::fromStdString(hit->item.body));
+    show();
     return true;
 }
 

@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "place_beside.h"
 #include "project.h"
+#include "properties_name.h"
 #include "render_image.h"
 #include "renderer.h"
 #include "selection.h"
@@ -21,7 +22,6 @@
 #include <QLabel>
 #include <QTimer>
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <utility>
@@ -31,15 +31,7 @@ using namespace Qt::StringLiterals;
 
 LongerParts::LongerParts(const ModeHost &host) : m_project(host.project), m_viewport(host.viewport), m_line(new QLabel) {
     setParent(&host.owner);
-    m_line->setObjectName(u"SCR-WOOD-03.E5"_s);
-    m_line->setAccessibleName(tr("Joints made"));
-    m_line->setWordWrap(true);
-    m_line->hide();
-    whenScaled(*m_line, [line = m_line.data()] { line->setContentsMargins(scaled(8), 0, scaled(8), scaled(4)); });
-    int row = 0; // under the process of the body (PropertiesName)
-    while (row < host.properties.count() && !(host.properties.itemAt(row)->widget() && host.properties.itemAt(row)->widget()->objectName() == "processOfBody"_L1))
-        ++row;
-    host.properties.insertWidget(std::min(row + 1, host.properties.count()), m_line);
+    putUnderProcess(host.properties, *m_line, u"SCR-WOOD-03.E5"_s, tr("Joints made"));
     m_viewport.addLayer(*this, Rank::ModelTool);
     m_viewport.keep(*this);
     connect(&host.selection, &Selection::changed, this, &LongerParts::acted);

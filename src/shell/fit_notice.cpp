@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "operation_panel_parts.h"
 #include "project.h"
+#include "properties_name.h"
 #include "screen_part.h"
 #include "theme.h"
 #include "tool_register.h"
@@ -40,11 +41,7 @@ FitNotice::FitNotice(const ModeHost &host, FitTest &test)
     column->addWidget(m_problem);
     whenScaled(*m_box, [box = m_box.data()] { box->layout()->setContentsMargins(scaled(8), scaled(4), scaled(8), scaled(4)); });
     m_box->hide();
-    int row = 0; // under what LongerParts says of the joints
-    while (row < host.properties.count() &&
-           !(host.properties.itemAt(row)->widget() && host.properties.itemAt(row)->widget()->objectName() == "SCR-WOOD-03.E5"_L1))
-        ++row;
-    host.properties.insertWidget(std::min(row + 1, host.properties.count()), m_box);
+    insertUnder(host.properties, u"SCR-WOOD-03.E5", *m_box); // what LongerParts says of the joints
     host.viewport.addLayer(*this, Rank::ModelTool);
     host.viewport.keep(*this);
     connect(&host.project, &Project::opened, this, [this] {

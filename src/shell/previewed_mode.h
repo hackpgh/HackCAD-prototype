@@ -45,10 +45,6 @@ protected:
     virtual QJsonObject wish() const = 0;
     /** Shows an answer, which answer() has too; an empty one when there was nothing to ask. */
     virtual void take(const QJsonObject &answer) = 0;
-    /** Takes the body that clickBody() hit. */
-    virtual void useBody(const QString & /*body*/) {}
-    /** What click() does in a tool that works on bodies: the one at `at` is used, and the tool shows what it has now. */
-    bool clickBody(const QPointF &at);
 
 private:
     void receive(const QJsonObject &answer);

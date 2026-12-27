@@ -2,7 +2,6 @@
 
 #include "project.h"
 #include "selection.h"
-#include "region_pick.h"
 #include "sketch_command.h"
 #include "tool_register.h"
 #include "viewport.h"
@@ -79,14 +78,7 @@ void FitMode::useBody(const QString &body) {
     m_saved.clear();
 }
 
-bool FitMode::click(const QPointF &at) {
-    if (!isOn())
-        return false;
-    if (const auto hit = faceAt(m_viewport, at))
-        useBody(QString::fromStdString(hit->item.body));
-    show();
-    return true;
-}
+bool FitMode::click(const QPointF &at) { return clickBody(at); }
 
 /** The view `fit` of the part that goes in and the fit chosen; empty while there is no part or it cannot be read. */
 QJsonObject FitMode::fitView() const {

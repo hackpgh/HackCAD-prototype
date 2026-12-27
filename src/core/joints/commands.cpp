@@ -120,8 +120,8 @@ void take_settings(Feature &feature, const Feature &from) {
     feature.params.insert_or_assign("second", second);
 }
 
-Outcome add_joint(const Model &before, const json::Value &args) {
-    auto draft = added(before, args);
+/** What a change of joints ends with: what was drafted, or why it cannot be built. */
+Outcome finished(std::variant<Draft, Refusal> draft) {
     if (const auto *refusal = std::get_if<Refusal>(&draft))
         return *refusal;
     auto &made = std::get<Draft>(draft);
@@ -130,15 +130,9 @@ Outcome add_joint(const Model &before, const json::Value &args) {
     return std::move(made.applied);
 }
 
-Outcome edit_joint(const Model &before, const json::Value &args) {
-    auto draft = edited(before, args);
-    if (const auto *refusal = std::get_if<Refusal>(&draft))
-        return *refusal;
-    auto &made = std::get<Draft>(draft);
-    if (auto refusal = unbuilt(made.applied.model, made.joints))
-        return *refusal;
-    return std::move(made.applied);
-}
+Outcome add_joint(const Model &before, const json::Value &args) { return finished(added(before, args)); }
+
+Outcome edit_joint(const Model &before, const json::Value &args) { return finished(edited(before, args)); }
 
 } // namespace
 

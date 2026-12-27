@@ -5,6 +5,7 @@
 #include "model_tree.h"
 #include "operation_panel_parts.h"
 #include "project.h"
+#include "properties_name.h"
 #include "scene.h"
 #include "selection.h"
 #include "sketch_command.h"
@@ -239,10 +240,7 @@ CabinetFacts::CabinetFacts(const ModeHost &host)
       m_section(new CabinetSection(host.project)) {
     setParent(&host.owner);
     m_section->hide();
-    int row = 0; // under the stock of the body (StockCutFacts)
-    while (row < host.properties.count() && !(host.properties.itemAt(row)->widget() && host.properties.itemAt(row)->widget()->objectName() == "stockOfBody"_L1))
-        ++row;
-    host.properties.insertWidget(std::min(row + 1, host.properties.count()), m_section);
+    insertUnder(host.properties, u"stockOfBody", *m_section); // the line of StockCutFacts
     m_viewport.addLayer(*this, Rank::ModelTool);
     m_viewport.keep(*this);
     for (const auto changed : {&Project::changed, &Project::opened, &Project::unitsChanged})

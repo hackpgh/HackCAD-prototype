@@ -1,7 +1,6 @@
 #include "previewed_mode.h"
 
 #include "project.h"
-#include "region_pick.h"
 #include "tool_panel.h"
 #include "tool_register.h"
 #include "viewport.h"
@@ -70,15 +69,6 @@ void PreviewedMode::forgetAnswer() {
     m_reader.cancel();
     m_answer = {};
     m_retry = m_commits = false;
-}
-
-bool PreviewedMode::clickBody(const QPointF &at) {
-    if (!isOn())
-        return false;
-    if (const auto hit = faceAt(m_viewport, at))
-        useBody(QString::fromStdString(hit->item.body));
-    show();
-    return true;
 }
 
 bool PreviewedMode::key(QKeyEvent &event) {

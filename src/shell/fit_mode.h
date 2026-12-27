@@ -34,7 +34,7 @@ public:
 
 private:
     MODEL_OPERATION_STEP_OVERRIDES
-    void useBody(const QString &body);
+    void useBody(const QString &body) override;
     QJsonObject fitView() const;
     QList<double> testSizes(const QJsonObject &fit) const;
     void save(double gap);
