@@ -1,0 +1,119 @@
+/**
+ * @file
+ * The table of the module `assembly`, and its views as JSON.
+ */
+#include "core/assembly/assembly.h"
+
+#include "core/assembly/build_order.h"
+#include "core/assembly/scene.h"
+#include "core/assembly/test_fit.h"
+#include "core/eval/model_steps.h"
+#include "core/session.h"
+#include "core/stock/library.h"
+
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace assembly {
+namespace {
+
+using core::Model;
+
+json::Value numbers(const Vec3 &at) { return eval::model_steps::numbers({at.x, at.y, at.z}); }
+
+std::string name_in(const Scene &scene, const std::string &id) {
+    const auto *item = scene.item(id);
+    return item ? item->name : id;
+}
+
+/** An apart view that was stopped gives null, which nobody reads. */
+json::Value test_fit(const Model &model, const json::Value & /*args*/, const std::function<bool()> &stop) {
+    const auto scene = scene_of(model, stop);
+    const auto places = scene ? places_of(*scene, model.units, stop) : std::nullopt;
+    if (!places)
+        return {};
+    json::Array list;
+    for (const auto &one : *places) {
+        json::Object its{{"kind", {std::string(one.overlap ? "overlap" : "gap")}},
+                         {"first", {one.first}},
+                         {"second", {one.second}},
+                         {"firstName", {name_in(*scene, one.first)}},
+                         {"secondName", {name_in(*scene, one.second)}},
+                         {"mm", {one.size}},
+                         {"size", stock::shown_length(one.size, model.units)},
+                         {"at", numbers(add({}, add(one.block.from, one.block.to), 0.5))},
+                         {"block", {json::Object{{"from", numbers(one.block.from)},
+                                                 {"to", numbers(one.block.to)},
+                                                 {"u", numbers(one.block.u)},
+                                                 {"v", numbers(one.block.v)},
+                                                 {"wide", {one.block.wide}},
+                                                 {"high", {one.block.high}}}}},
+                         {"fix", {!one.joint.empty() && one.reason.empty()}}};
+        if (!one.joint.empty()) {
+            its.emplace("joint", json::Value{one.joint});
+            its.emplace("jointName", json::Value{one.joint_name});
+        }
+        if (!one.reason.empty())
+            its.emplace("reason", json::Value{one.reason});
+        list.push_back({std::move(its)});
+    }
+    return {json::Object{{"joints", {static_cast<double>(scene->joints.size())}}, {"places", {std::move(list)}}}};
+}
+
+/** Such as `Left side, Front and Back`. */
+std::string listed(const Scene &scene, const std::vector<std::string> &bodies) {
+    std::string all;
+    for (std::size_t i = 0; i < bodies.size(); ++i)
+        all += (i == 0 ? "" : i + 1 == bodies.size() ? " and " : ", ") + name_in(scene, bodies[i]);
+    return all;
+}
+
+json::Value build_order(const Model &model, const json::Value & /*args*/, const std::function<bool()> &stop) {
+    const auto scene = scene_of(model, stop);
+    const auto steps = scene ? order_of(*scene, model, stop) : std::nullopt;
+    if (!steps)
+        return {};
+    json::Array list;
+    for (const auto &one : *steps) {
+        json::Object its{{"body", {one.body}},
+                         {"name", {name_in(*scene, one.body)}},
+                         {"way", numbers(one.way)},
+                         {"own", numbers(one.own)},
+                         {"offset", numbers(one.offset)}};
+        if (!one.onto.empty()) {
+            its.emplace("onto", json::Value{name_in(*scene, one.onto)});
+            its.emplace("joint", json::Value{one.joint});
+        }
+        json::Array with;
+        for (const auto &item : scene->items) // the screws of its joints, which come with the part that they go through
+            for (const auto &joint : scene->joints)
+                if (item.owner == joint.id && joint.second == one.body)
+                    with.push_back({item.id});
+        if (!with.empty())
+            its.emplace("with", json::Value{std::move(with)});
+        if (!one.blocked.empty())
+            its.emplace("warning", json::Value{name_in(*scene, one.body) + " does not go in: " + listed(*scene, one.blocked) +
+                                               (one.blocked.size() == 1 ? " is" : " are") + " in the way."});
+        list.push_back({std::move(its)});
+    }
+    return {json::Object{{"changed", {!model.build_order.empty()}}, {"steps", {std::move(list)}}}};
+}
+
+bool never() { return false; }
+
+} // namespace
+
+std::vector<core::Command> commands() { return {{"fix_fit", &fix_fit, &core::always_needs_bodies}, {"set_build_order", &set_order}}; }
+
+std::vector<core::NamedView> views() {
+    return {{"test_fit", [](const core::Session &session, const json::Value &args) { return test_fit(*session.document().snapshot(), args, &never); }, true},
+            {"build_order", [](const core::Session &session, const json::Value &args) { return build_order(*session.document().snapshot(), args, &never); }, true}};
+}
+
+std::vector<core::ApartView> apart_views() { return {{"test_fit", &test_fit}, {"build_order", &build_order}}; }
+
+} // namespace assembly

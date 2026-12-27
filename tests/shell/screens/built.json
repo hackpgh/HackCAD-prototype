@@ -1334,6 +1334,27 @@
       }
     }
   },
+  "SCR-WOOD-04": {
+    "E1": {
+      "except": {
+        "⚠ 2 places to look at": "the state found; viewport_test_fit_test checks the words with 1 place",
+        "Testing the fit …": "only while the test runs"
+      }
+    },
+    "E2": {
+      "state": "found",
+      "except": {
+        "Gap 1/16 in · Shelf 2 in Left side": "the parts of another project; viewport_test_fit_test checks such a line"
+      }
+    },
+    "E3": {},
+    "E4": {
+      "except": {
+        "❚❚ Pause": "only while it plays; viewport_test_fit_test checks the word"
+      }
+    },
+    "E5": {}
+  },
   "SCR-WOOD-05": {
     "E1": {},
     "E2": {},

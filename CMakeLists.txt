@@ -44,7 +44,8 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat
 set_target_properties(hackcad_kernel PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 
 # The core: no Qt. Shells see include/ only.
-add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
+add_library(hackcad_core STATIC src/core/assembly/build_order.cpp src/core/assembly/fix_fit.cpp src/core/assembly/scene.cpp src/core/assembly/test_fit.cpp src/core/assembly/views.cpp
+    src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
     src/core/attach/commands.cpp src/core/attach/copies.cpp src/core/attach/corner.cpp src/core/attach/named_features.cpp src/core/attach/follow.cpp src/core/attach/overlays.cpp src/core/attach/overlay_commands.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp src/core/attach/sketch_faces.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/cutting/contours.cpp src/core/cutting/dxf.cpp src/core/cutting/kerf.cpp src/core/cutting/layout.cpp
@@ -165,6 +166,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/stock_cut_panel.h src/shell/stock_cuts.cpp src/shell/stock_cuts.h
         src/shell/joint_ghost.cpp src/shell/joint_ghost.h src/shell/joint_mode.cpp src/shell/joint_mode.h src/shell/joint_panel.cpp src/shell/joint_panel.h src/shell/longer_parts.cpp src/shell/longer_parts.h src/shell/previewed_mode.cpp src/shell/previewed_mode.h
         src/shell/length_fields.cpp src/shell/length_fields.h src/shell/cabinets.cpp src/shell/cabinets.h src/shell/stocked_panel.cpp src/shell/stocked_panel.h
+        src/shell/fit_places.cpp src/shell/fit_places.h src/shell/fit_test.cpp src/shell/fit_test.h src/shell/fit_notice.cpp src/shell/fit_notice.h
+        src/shell/exploded_view.cpp src/shell/exploded_view.h src/shell/test_fit_panel.cpp src/shell/test_fit_panel.h src/shell/test_fit_mode.cpp src/shell/test_fit_mode.h
         src/shell/cabinet_panel.cpp src/shell/cabinet_panel.h src/shell/cabinet_mode.cpp src/shell/cabinet_mode.h src/shell/cabinet_facts.cpp src/shell/cabinet_facts.h
         src/shell/drawer_section.cpp src/shell/drawer_section.h src/shell/drawers_panel.cpp src/shell/drawers_panel.h src/shell/drawers_mode.cpp src/shell/drawers_mode.h
         src/shell/board_ends.cpp src/shell/board_ends.h src/shell/glue_up_panel.cpp src/shell/glue_up_panel.h src/shell/glue_up_mode.cpp src/shell/glue_up_mode.h

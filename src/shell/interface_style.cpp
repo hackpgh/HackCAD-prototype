@@ -79,4 +79,10 @@ void InterfaceStyle::drawComplexControl(ComplexControl control, const QStyleOpti
         painter->fillRect(slider.adjusted(scaled(3), scaled(3), -scaled(3), -scaled(3)), option->palette.color(QPalette::WindowText));
         drawOutline(*painter, *option, option->rect, 0);
     }
+    if (control == CC_Slider) {
+        const auto groove = proxy()->subControlRect(CC_Slider, option, SC_SliderGroove, widget);
+        const auto handle = proxy()->subControlRect(CC_Slider, option, SC_SliderHandle, widget);
+        drawOutline(*painter, *option, QRect(groove.left(), groove.center().y() - scaled(3), groove.width(), scaled(6)));
+        painter->fillRect(handle.adjusted(scaled(2), scaled(2), -scaled(2), -scaled(2)), option->palette.color(QPalette::WindowText));
+    }
 }

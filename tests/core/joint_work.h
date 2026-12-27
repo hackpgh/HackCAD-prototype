@@ -49,7 +49,7 @@ struct Shop : core::Session {
         for (std::size_t i = 0; i < 4; ++i)
             lines.push_back({json::Object{{"id", {"line-" + std::to_string(i + 1)}}, {"kind", {std::string("line")}},
                                           {"start", corners[i]}, {"end", corners[(i + 1) % 4]}}});
-        const std::string part = "part-" + number;
+        const std::string part = document().snapshot()->parts.back()->id;
         params_fixtures::run(*this, command("add_sketch", {{"part", {part}}, {"entities", {std::move(lines)}}, {"constraints", {json::Array{}}},
                                                            {"attachment", {json::Object{{"plane", {plane}}, {"offset", {low[up] * INCH}}}}}}));
         params_fixtures::run(*this, command("add_extrude", {{"part", {part}}, {"sketch", {"sketch-" + number}},

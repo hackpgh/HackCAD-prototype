@@ -1,11 +1,14 @@
 // The tool Joinery (SCR-WOOD-03), in the whole window: the tenons of a table frame as the mockup has them, no parts yet (S1), a shelf
-// in a side where some joints do not fit (S2), two parts that do not meet (S3), pocket holes, and the frame when it is joined (E5).
+// in a side where some joints do not fit (S2), two parts that do not meet, pocket holes, the frame when it
+// is joined (E5), and a part that was made too short for its joint (S3).
 #include "screen_states.h"
 
+#include "fit_notice.h"
 #include "joinery_table.h"
 #include "joint_mode.h"
 #include "joint_panel.h"
 #include "project.h"
+#include "rack.h"
 #include "selection.h"
 #include "settings.h"
 #include "start_window.h"
@@ -23,9 +26,13 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 using joinery_table::board;
 
-const QString NO_PARTS = u"no parts"_s, DADO = u"dado"_s, APART = u"apart"_s, POCKET = u"pocket holes"_s, JOINED = u"joined"_s;
+const QString NO_PARTS = u"no parts"_s, DADO = u"dado"_s, APART = u"apart"_s, POCKET = u"pocket holes"_s, JOINED = u"joined"_s, GAP = u"gap"_s;
+
+void openGap(Opened &opened);
 
 void openJoinery(Opened &opened, const QString &state) {
+    if (state == GAP)
+        return openGap(opened);
     opened.folder = std::make_unique<QTemporaryDir>(); // the member's own library: none
     opened.settings->setProfileFolder(opened.folder->path());
     auto &project = *opened.project;
@@ -66,11 +73,24 @@ void openJoinery(Opened &opened, const QString &state) {
     opened.window = std::move(window);
 }
 
+void openGap(Opened &opened) {
+    opened.folder = std::make_unique<QTemporaryDir>(); // the member's own library: none
+    opened.settings->setProfileFolder(opened.folder->path());
+    auto window = rack::open(*opened.project, *opened.settings);
+    if (!window || !rack::make(*opened.project, u"extrude-5"_s, 19.9375))
+        return;
+    auto *notice = window->findChild<FitNotice *>();
+    if (!QTest::qWaitFor([&] { return !notice->told()->isHidden(); }, 20000))
+        return;
+    settleLayout();
+    opened.window = std::move(window);
+}
+
 const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-WOOD-03"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{NO_PARTS, DADO, APART, POCKET, JOINED};
+    screen.states = QStringList{NO_PARTS, DADO, APART, POCKET, JOINED, GAP};
     screen.pictureStates = screen.states;
     screen.open = openJoinery;
     return screen;

@@ -194,6 +194,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `cabinets`: the cabinets with their panels, their drawers and the slides of those.
  * - `cabinet_preview`: a cabinet or its drawers worked out before they are made, or why they cannot be made. Can be read apart.
  * - `joints`: the joints of woodworking with the parts that got longer by them and the dowels and screws they need.
+ * - `test_fit`: the gaps and overlaps between the parts, the largest first. Can be read apart.
+ * - `build_order`: the parts in the order they go together, and how far apart each lies in the exploded view. Can be read apart.
  * - `joint_preview`: a joint worked out before it is made: what it would change, and why it cannot be made. Can be read apart.
  * - `sheets`: the drawing sheets of the project, with their parts.
  * - `sheet_plan`: the sheet that New sheet would make: its paper, scale and views, or why it cannot be made. It builds what is not

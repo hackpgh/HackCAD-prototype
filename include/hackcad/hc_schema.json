@@ -126,6 +126,8 @@
         { "$ref": "#/$defs/command:edit_panel" },
         { "$ref": "#/$defs/command:add_joint" },
         { "$ref": "#/$defs/command:edit_joint" },
+        { "$ref": "#/$defs/command:fix_fit" },
+        { "$ref": "#/$defs/command:set_build_order" },
         { "$ref": "#/$defs/command:set_slot" },
         { "$ref": "#/$defs/command:set_filament" },
         { "$ref": "#/$defs/command:set_quantity" },
@@ -2908,6 +2910,30 @@
         }
       }
     },
+    "command:fix_fit": {
+      "description": "Gives the second part of a joint another length, at the end that is in the joint, so that the gap or the overlap is gone (R-WOOD-011 C5). Refused when a parameter sets the length, and when the joint fits.",
+      "properties": {
+        "type": { "const": "fix_fit" },
+        "args": {
+          "type": "object",
+          "required": ["joint"],
+          "additionalProperties": false,
+          "properties": { "joint": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:set_build_order": {
+      "description": "The order in which the parts are put together (R-WOOD-012 C3), as the IDs of their bodies. Those that are left out follow as HackCAD would put them; an empty list gives that order back for all.",
+      "properties": {
+        "type": { "const": "set_build_order" },
+        "args": {
+          "type": "object",
+          "required": ["bodies"],
+          "additionalProperties": false,
+          "properties": { "bodies": { "$ref": "#/$defs/ids" } }
+        }
+      }
+    },
     "command:edit_joint": {
       "description": "Changes the settings of a joint that are given and keeps the others; with `all` those that were made with it get the same settings.",
       "properties": {
@@ -3924,7 +3950,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock` or `laidStock` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock` or `buildOrder` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -3982,6 +4008,7 @@
         "laidStock": { "description": "The sheet or board that lies at the origin and is no part (R-WOOD-002 C7). Missing when there is none.", "$ref": "#/$defs/source" },
         "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
         "print": { "description": "The slot map (R-PRT-004, R-PRT-005). Missing when nobody chose a slot, a filament or a quantity.", "$ref": "#/$defs/print_setup" },
+        "buildOrder": { "description": "The order in which the parts are put together, as the IDs of their bodies, once a member changed it (R-WOOD-012 C3). Parts that are not in it follow; an ID of a deleted part is passed over. Missing when HackCAD works the order out.", "$ref": "#/$defs/ids" },
         "variants": { "description": "The table of variants (R-PRM-014). Missing when no parameter varies and there is no row.", "$ref": "#/$defs/variant_table" },
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
@@ -4992,6 +5019,8 @@
     },
     "query:stock_cuts": { "description": "The arguments of the view `stock_cuts` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:joints": { "description": "The arguments of the view `joints` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:test_fit": { "description": "The arguments of the view `test_fit` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:build_order": { "description": "The arguments of the view `build_order` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:joint_preview": {
       "description": "The arguments of the view `joint_preview` of hc_query(): the settings of add_joint, or those of edit_joint with its `feature`. Without `first` and `second` the first two of `parts` that meet are taken.",
       "type": "object",
@@ -7795,6 +7824,71 @@
           }
         },
         "parts": { "type": "array", "items": { "$ref": "#/$defs/joint_longer" } }
+      }
+    },
+    "view:test_fit": {
+      "description": "What hc_query() gives for `test_fit` (R-WOOD-011): how many joints there are, and the places with a gap or an overlap, the largest first. `first` and `second` are bodies; `joint` is the one between them, missing when there is none; `fix` says whether fix_fit has something to do there, and `reason` why not; `block` is a box to draw, from the middle of one end to that of the other, `wide` along `u` and `high` along `v`.",
+      "type": "object",
+      "required": ["joints", "places"],
+      "additionalProperties": false,
+      "properties": {
+        "joints": { "type": "integer" },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "first", "second", "firstName", "secondName", "mm", "size", "at", "block", "fix"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["gap", "overlap"] },
+              "first": { "$ref": "#/$defs/id" },
+              "second": { "$ref": "#/$defs/id" },
+              "firstName": { "type": "string" },
+              "secondName": { "type": "string" },
+              "joint": { "$ref": "#/$defs/id" },
+              "jointName": { "type": "string" },
+              "mm": { "type": "number" },
+              "size": { "$ref": "#/$defs/length_texts" },
+              "at": { "$ref": "#/$defs/vector" },
+              "block": {
+                "type": "object",
+                "required": ["from", "to", "u", "v", "wide", "high"],
+                "additionalProperties": false,
+                "properties": { "from": { "$ref": "#/$defs/vector" }, "to": { "$ref": "#/$defs/vector" }, "u": { "$ref": "#/$defs/vector" }, "v": { "$ref": "#/$defs/vector" }, "wide": { "type": "number" }, "high": { "type": "number" } }
+              },
+              "fix": { "type": "boolean" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "view:build_order": {
+      "description": "What hc_query() gives for `build_order` (R-WOOD-012): whether a member changed the order, and the parts in it. `onto` is the name of the part before it that `joint` holds it to, missing for the first part and one without a joint; `way` is the direction it comes apart, `own` how far it lies from the part before it in the exploded view and `offset` how far from its place, in mm; `with` are the screws that go along with it; `warning` says which parts are in the way when it does not go in.",
+      "type": "object",
+      "required": ["changed", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "changed": { "type": "boolean" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "name", "way", "own", "offset"],
+            "additionalProperties": false,
+            "properties": {
+              "body": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "onto": { "type": "string" },
+              "joint": { "$ref": "#/$defs/id" },
+              "way": { "$ref": "#/$defs/vector" },
+              "own": { "$ref": "#/$defs/vector" },
+              "offset": { "$ref": "#/$defs/vector" },
+              "with": { "$ref": "#/$defs/ids" },
+              "warning": { "type": "string" }
+            }
+          }
+        }
       }
     },
     "view:joint_preview": {

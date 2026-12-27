@@ -30,6 +30,8 @@ public:
     static bool systemWantsNoMotion();
     /** Asks this instead whether less motion is wanted; for tests. */
     void setWantsNoMotion(std::function<bool()> wants) { m_wantsNoMotion = std::move(wants); }
+    /** Whether less motion is wanted. */
+    bool wantsNoMotion() const { return m_wantsNoMotion(); }
 
     /** Whether the camera is on its way. */
     bool isRunning() const { return m_steps.state() == QAbstractAnimation::Running; }

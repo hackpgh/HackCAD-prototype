@@ -130,10 +130,11 @@ struct Model {
     std::shared_ptr<const Source> laid_stock = {}; ///< The sheet or board that lies at the origin and is no part (R-WOOD-002 C7); null for none.
     /** The table of variants (R-PRM-014): `variant_table` in the schema, read by core/params/variants.h; null when there is none. */
     std::shared_ptr<const json::Object> variants = {};
+    std::vector<std::string> build_order = {}; ///< The bodies in the order somebody gave them (R-WOOD-012 C3); empty for the one worked out.
 };
 
 /** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
- * `laidStock` and `variants`, as events name them. */
+ * `laidStock`, `variants` and `buildOrder`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout` or `setting`.
     std::string id;

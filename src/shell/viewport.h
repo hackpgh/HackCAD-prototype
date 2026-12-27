@@ -131,6 +131,8 @@ public:
     static constexpr int SETTLE_MS = 250;
     /** Asks this instead of the system whether less motion is wanted; for tests. */
     void setWantsNoMotion(std::function<bool()> wants) { m_turn.setWantsNoMotion(std::move(wants)); }
+    /** Whether less motion is wanted: nothing in the view then moves by itself, it jumps. */
+    bool wantsNoMotion() const { return m_turn.wantsNoMotion(); }
     /** What the pointer is on. */
     const std::optional<render::Item> &hovered() const { return m_hovered; }
     /** What was clicked last, with the point of it; nothing after the bodies have changed. */

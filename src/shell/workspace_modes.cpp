@@ -13,6 +13,9 @@
 #include "export_mode.h"
 #include "extrude_mode.h"
 #include "fit_mode.h"
+#include "fit_notice.h"
+#include "fit_places.h"
+#include "fit_test.h"
 #include "glue_up_mode.h"
 #include "ground_grid.h"
 #include "history_mode.h"
@@ -45,6 +48,8 @@
 #include "stock_cut_mode.h"
 #include "stock_cuts.h"
 #include "stock_mode.h"
+#include "test_fit_mode.h"
+#include "tool_register.h"
 #include "travel_envelope.h"
 #include "workspace_frame.h"
 
@@ -90,6 +95,12 @@ void buildModes(const ModeHost &host) {
     new StockCutMode(host); // after StockMode, whose sheet it draws on
     new StockCutFacts(host);
     new JointMode(host, *new LongerParts(host));
+    auto *fit = new FitTest(host.project, &host.owner);
+    auto *testFit = new TestFitMode(host, *fit);
+    QObject::connect(new FitNotice(host, *fit), &FitNotice::showWanted, testFit, [testFit, &tools = host.tools](const FitPlace &place) {
+        tools.start(QStringLiteral("exploded_view"));
+        testFit->showPlace(place);
+    });
     new CabinetMode(host);
     new DrawersMode(host);
     new CabinetFacts(host); // after StockCutFacts, under whose line its list stands

@@ -1,6 +1,7 @@
 // The examples of every module of the core (core::modules()). A new module adds its file here, and nothing else.
 #pragma once
 
+#include "assembly.h"
 #include "attach.h"
 #include "cabinets.h"
 #include "drawing.h"
@@ -32,6 +33,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly()}; }
 
 } // namespace examples

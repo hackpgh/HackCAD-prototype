@@ -1,5 +1,6 @@
 #include "core/modules.h"
 
+#include "core/assembly/assembly.h"
 #include "core/attach/commands.h"
 #include "core/attach/views.h"
 #include "core/cabinets/cabinets.h"
@@ -79,6 +80,7 @@ const std::vector<Module> &modules() {
         {"stock", stock::commands(), stock::views(), stock::apart_views()},
         {"cabinets", cabinets::commands(), cabinets::views(), cabinets::apart_views()},
         {"joints", joints::commands(), joints::views(), joints::apart_views()},
+        {"assembly", assembly::commands(), assembly::views(), assembly::apart_views()},
         {"variants", params::variant_commands(), params::variant_views(), params::variant_apart_views()},
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},

@@ -356,6 +356,25 @@
     </message>
 </context>
 <context>
+    <name>BuildOrderList</name>
+    <message>
+        <source>Drag a part to another place in the order, or press Alt and an arrow key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes on %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1, %2. %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CabinetMode</name>
     <message>
         <source>Type the outside size · Enter makes the five panels with their joints</source>
@@ -2645,6 +2664,37 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>FitCard</name>
+    <message>
+        <source>Fix fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measured: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix fit: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes the length of %1 so that the joint fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zooms the view to this place</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FitMode</name>
     <message>
         <source>1 place updated</source>
@@ -2668,6 +2718,25 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Test fit added: five pieces as a part of their own · print them, then pick the one that fitted</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FitNotice</name>
+    <message>
+        <source>The joint does not fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close this message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 more place: open Test fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 more places: open Test fit</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2787,6 +2856,25 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Save %1 mm as the gap of this fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FitPlace</name>
+    <message>
+        <source>Overlap %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%2 in %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12131,6 +12219,104 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>TestFitMode</name>
+    <message>
+        <source>Step %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join two parts to test the fit · Esc closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space plays or pauses the build order · left and right arrows step · Esc closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TestFitPanel</name>
+    <message>
+        <source>Places</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>▶ Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result of the test fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places to look at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far apart the parts are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulls the parts apart; the model stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the parts together one by one (Space)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comes with the plans of the project, which do not exist yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join two parts to test the fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Testing the fit …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The fit could not be tested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ All joints fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>⚠ 1 place to look at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>⚠ %1 places to look at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>❚❚ Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TesterReportsPage</name>
     <message>
         <source>A token is saved on this computer</source>
@@ -12723,15 +12909,15 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pull the parts apart to show how they go together</source>
+        <source>Find gaps and overlaps in the joints, and pull the parts apart to show how they go together</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pull the parts apart</source>
+        <source>Check joints and build order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>explode, assembly instructions</source>
+        <source>gap, overlap, clash, exploded view, explode, build order, assembly instructions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

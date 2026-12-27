@@ -491,7 +491,7 @@ double screw_for(double thickness) {
     return INCH * 2.5;
 }
 
-Result<Contact> contact(const Shape &first, const Shape &second, core::Units units) {
+Result<Contact> contact(const Shape &first, const Shape &second, core::Units units, double reach) {
     const auto text = [&](double length) { return stock::length_text(length, units); };
     const auto ones = flats(first), others = flats(second);
     const auto box = kernel::bounding_box(second), around = kernel::bounding_box(first);
@@ -505,7 +505,7 @@ Result<Contact> contact(const Shape &first, const Shape &second, core::Units uni
     for (const auto &face : *ones)
         for (const auto &end : *others) {
             const double apart = dot(add(end.centre, face.centre, -1), face.normal);
-            if (dot(face.normal, end.normal) > -1 + 1e-9 || std::abs(apart) > MEETS + NEAR || face.corners.empty())
+            if (dot(face.normal, end.normal) > -1 + 1e-9 || std::abs(apart) > reach + NEAR || face.corners.empty())
                 continue;
             const auto shape = rectangle(end);
             // Where the faces overlap, by the boxes around them in the frame of the end.
@@ -529,7 +529,8 @@ Result<Contact> contact(const Shape &first, const Shape &second, core::Units uni
                 continue;
             }
             const auto middle = add(add({}, add(around->low, around->high), 0.5), centre, -1);
-            if (best && wide * high < most + NEAR)
+            const bool nearer = reach > MEETS && best && std::abs(std::abs(apart) - std::abs(best->apart)) > NEAR;
+            if (best && (nearer ? std::abs(apart) > std::abs(best->apart) : wide * high < most + NEAR))
                 continue;
             most = wide * high;
             best = Contact{.centre = add(centre, face.normal, -apart), .n = face.normal, .u = u, .v = v, .width = shape->width,

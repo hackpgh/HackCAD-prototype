@@ -69,8 +69,11 @@ struct Contact {
     kernel::Vec3 at(double du, double dv, double dn) const;
 };
 
-/** Finds where the second part meets the first; a failure tells why it does not. */
-kernel::Result<Contact> contact(const kernel::Shape &first, const kernel::Shape &second, core::Units units);
+/**
+ * Finds where the second part meets the first; a failure tells why it does not. With a larger `reach` parts that far from each other,
+ * or in each other, count as well, and of several places the one with the least between the faces is taken.
+ */
+kernel::Result<Contact> contact(const kernel::Shape &first, const kernel::Shape &second, core::Units units, double reach = MEETS);
 /** How long a part is along a direction of length 1, from its corners; 0 when it has none. */
 double long_along(const kernel::Shape &part, const kernel::Vec3 &way);
 /** Whether the second part lies at the end of the first, as a rabbet and a box joint need: -1 or 1 along v, 0 for neither. */
