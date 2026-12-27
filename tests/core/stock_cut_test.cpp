@@ -7,6 +7,7 @@
 #include "core/stock/cut.h"
 #include "core/stock/library.h"
 #include "hackcad/hc_library.h"
+#include "joint_work.h"
 #include "params_fixtures.h"
 #include "temporary.h"
 
@@ -102,22 +103,6 @@ std::vector<double> direction(const json::Value &one) {
     return numbers;
 }
 
-/** A rectangle drawn in a part, extruded; in inches. */
-void block(core::Session &session, double x, double y, double wide, double deep, double high, const std::string &operation, int number) {
-    const auto at = [](double u, double v) { return json::Value{json::Array{json::Value{u * INCH}, json::Value{v * INCH}}}; };
-    const std::vector<json::Value> corners{at(x, y), at(x + wide, y), at(x + wide, y + deep), at(x, y + deep)};
-    json::Array lines;
-    for (std::size_t i = 0; i < 4; ++i)
-        lines.push_back({json::Object{{"id", {"line-" + std::to_string(i + 1)}}, {"kind", {std::string("line")}},
-                                      {"start", corners[i]}, {"end", corners[(i + 1) % 4]}}});
-    run(session, command("add_sketch", {{"part", {std::string("part-1")}}, {"entities", {std::move(lines)}}, {"constraints", {json::Array{}}}}));
-    run(session, command("add_extrude", {{"part", {std::string("part-1")}},
-                                         {"sketch", {"sketch-" + std::to_string(number)}},
-                                         {"regions", {json::Array{json::Value{std::string("line-1+line-2+line-3+line-4")}}}},
-                                         {"distance", {high * INCH}},
-                                         {"operation", {operation}}}));
-}
-
 } // namespace
 
 // R-WOOD-003 TC-1, its core half: C1, C3 and one undo.
@@ -188,15 +173,21 @@ TEST(stock_cut, a_part_that_the_sheet_cannot_give_is_refused) {
 
 // R-WOOD-003 TC-4, C5
 TEST(stock_cut, the_finished_size_counts_what_later_steps_do) {
-    auto session = with_stock("mdf-3-4");
-    run(session, cut("20 in", {{"width", {std::string("14 in")}}}));
-    block(session, 5, 5, 6, 4, 0.375, "cut", 1);
-    expect_size(first(session), 20, 14, 0.75);
-    block(session, 20, 2, 1, 10, 0.25, "join", 2);
-    const auto one = first(session);
+    joint_work::Shop shop;
+    const auto divider = shop.board("Divider", {5, 0, 0.75}, {0.75, 14, 6});
+    const auto leg = shop.board("Leg", {20, 0, -2}, {2.25, 14, 4});
+    run(shop, command("use_stock", {{"stock", stock::source_json(*stock::find(stock::builtin_library(), "mdf-3-4"))}, {"project", {true}}}));
+    run(shop, cut("20 in", {{"width", {std::string("14 in")}}}));
+    const std::string top = "stock_cut-1";
+    run(shop, joint_work::Shop::join("dado", top, divider, {{"depth", {std::string("3/8 in")}}}));
+    expect_size(first(shop), 20, 14, 0.75);
+    EXPECT_FALSE(first(shop).member("note"));
+    run(shop, joint_work::Shop::join("tenon", leg, top, {{"length", {std::string("1 in")}}}));
+    const auto one = first(shop);
     expect_size(one, 21, 14, 0.75);
+    EXPECT_EQ(word(one, "note"), "+1 in tenon");
     EXPECT_EQ(word(*one.member("stock"), "id"), "mdf-3-4");
-    EXPECT_EQ(cuts(session).member("cuts")->as<json::Array>()->size(), 1U);
+    EXPECT_EQ(cuts(shop).member("cuts")->as<json::Array>()->size(), 1U);
 }
 
 // R-WOOD-004 TC-2, C3

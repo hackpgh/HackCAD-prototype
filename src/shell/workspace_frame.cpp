@@ -152,6 +152,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     connect(&m_viewport->modes(), &ViewModes::changed, this, &WorkspaceFrame::showSelection);
     connect(m_area, &PanelArea::panelsChanged, this, &WorkspaceFrame::showSelection);
     connect(m_area, &PanelArea::panelsChanged, this, &WorkspaceFrame::arrangeFocus); // panels that change place leave the chain
+    connect(m_area, &PanelArea::panelsChanged, m_viewport, qOverload<>(&QWidget::update)); // the words on the parts keep off an open panel
     connect(&selection, &Selection::changed, this, &WorkspaceFrame::showSelection);
     connect(&tools, &ToolRegister::changed, this, &WorkspaceFrame::showSelection);
     connect(&project, &Project::changed, this, &WorkspaceFrame::showProject);

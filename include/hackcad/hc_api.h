@@ -189,6 +189,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  *   between centres or axes and the angle, worked out on the exact shapes.
  * - `stock`: the lumber and sheet goods of the project, with their sizes.
  * - `stock_cuts`: the parts cut from a stock, with their finished size and the way their grain runs.
+ * - `joints`: the joints of woodworking with the parts that got longer by them and the dowels and screws they need.
+ * - `joint_preview`: a joint worked out before it is made: what it would change, and why it cannot be made. Can be read apart.
  * - `sheets`: the drawing sheets of the project, with their parts.
  * - `sheet_plan`: the sheet that New sheet would make: its paper, scale and views, or why it cannot be made. It builds what is not
  *   built yet and may find hidden lines: read it with hc_query_apart().

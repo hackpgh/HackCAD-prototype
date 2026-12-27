@@ -18,6 +18,7 @@
 #include "core/features/shell_commands.h"
 #include "core/features/split_commands.h"
 #include "core/history/history.h"
+#include "core/joints/joints.h"
 #include "core/library/insert_commands.h"
 #include "core/library/machines.h"
 #include "core/measure_views.h"
@@ -75,6 +76,7 @@ const std::vector<Module> &modules() {
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},
         {"stock", stock::commands(), stock::views(), {}},
+        {"joints", joints::commands(), joints::views(), joints::apart_views()},
         {"variants", params::variant_commands(), params::variant_views(), params::variant_apart_views()},
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},

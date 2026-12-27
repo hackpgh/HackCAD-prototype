@@ -11,6 +11,7 @@
 #include "core/eval/model_holes.h"
 #include "core/eval/model_imports.h"
 #include "core/eval/model_footprints.h"
+#include "core/eval/model_joints.h"
 #include "core/eval/model_library.h"
 #include "core/eval/model_openings.h"
 #include "core/eval/model_patterns.h"
@@ -169,6 +170,14 @@ const Registry &registry() {
           .read = &model_flex::read_snap_fit,
           .either_way = {},
           .numbers = {"number", "strain"}}},
+        {"joint",
+         {.version = 1,
+          .evaluate = &model_joints::joint,
+          .sizes = {"depth", "length", "thickness", "shoulder", "diameter", "edge", "spacing", "screw", "gap"},
+          .place = &model_joints::place_joint,
+          .read = &model_joints::read_joint,
+          .either_way = {},
+          .numbers = {"fingers"}}},
         {"living_hinge",
          {.version = 1,
           .evaluate = &model_flex::living_hinge,

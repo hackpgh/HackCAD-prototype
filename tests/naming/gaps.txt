@@ -60,6 +60,12 @@ import: merge
 import: draw again
 import: reorder
 import: suppress
+joint: resize
+joint: divide
+joint: merge
+joint: draw again
+joint: reorder
+joint: suppress
 library_part: resize
 library_part: divide
 library_part: merge

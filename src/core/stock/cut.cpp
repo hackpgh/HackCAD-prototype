@@ -6,6 +6,7 @@
 #include "core/eval/model_steps.h"
 #include "core/eval/plan.h"
 #include "core/features/shape_commands.h"
+#include "core/joints/joints.h"
 #include "core/kernel/motion.h"
 #include "core/params/commands.h"
 #include "core/print/process.h"
@@ -134,6 +135,7 @@ std::vector<core::Command> cut_commands() { return {{"add_stock_cut", &add_stock
 json::Value read_cuts(const core::Session &session, const json::Value & /*args*/) {
     const auto model = session.document().snapshot();
     const auto plan = eval::plan_of(*model);
+    const auto longer = joints::longer_parts(*model, joints::worked(*model));
     json::Array list;
     for (const auto &body : plan.bodies) {
         if (!body.merged_into.empty() || body.steps.empty() || body.steps.front().type != TYPE)
@@ -162,6 +164,8 @@ json::Value read_cuts(const core::Session &session, const json::Value & /*args*/
         }
         if (const auto saw = feature->params.find("saw"); saw != feature->params.end())
             one.emplace("saw", saw->second);
+        if (const auto its = longer.find(body.id); its != longer.end())
+            one.emplace("note", json::Value{its->second.note});
         list.push_back({std::move(one)});
     }
     return {json::Object{{"cuts", {std::move(list)}}}};

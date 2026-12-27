@@ -88,6 +88,10 @@ protected:
     void commit();
     /** Asks for a ghost of the step as the values are now, or takes it away while there is no step to add. Call it on every change. */
     void preview();
+    /** The part whose configurations the Condition row offers; for a tool whose command does not name its part. */
+    void setConditionPart(const QString &part);
+    /** Whether the step would be on with the condition that is chosen now (R-PRM-013 C3). */
+    bool conditionIsMet() const;
     /** Adds the ghost to the picture. */
     void drawGhost(render::View &view, const ViewColours &colours) const;
     /**

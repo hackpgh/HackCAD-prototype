@@ -30,7 +30,7 @@ class Run {
                 return {};
         waiting_ = false; // what still waits for a body is not built
         for (const auto &wait : waits_)
-            if (!one(*wait.first))
+            if (!one(*wait.body))
                 return {};
         std::map<std::string, std::size_t, std::less<>> order;
         for (const auto &body : plan_.bodies)
@@ -73,19 +73,26 @@ class Run {
     std::map<std::string, Built> after_;
     /**
      * Bodies that came to a step which names, in Step::after, a step of a body later in the plan: a lip on two bodies
-     * (R-FEAT-034) reads each of them as it was before the lip. Each is computed again once that body is, from the cache up
-     * to that step; by the ID of the body it waits for.
+     * (R-FEAT-034) reads each of them as it was before the lip. Each is computed again, from the cache up to that step, once
+     * the step it waits for is built, though its body may wait for another one in turn: in a frame of four legs and four rails
+     * every part waits for its neighbours (R-WOOD-006). Steps never wait in a ring, as each names only steps of features
+     * before its own.
      */
-    std::vector<std::pair<const Body *, std::string>> waits_;
+    struct Wait {
+        const Body *body;
+        std::string later; ///< The ID of the body it waits for.
+        std::string step;  ///< The step of that body, as in Step::after; empty when it needs the whole body.
+    };
+    std::vector<Wait> waits_;
     bool waiting_ = true; ///< Whether a body may still wait for a later one.
 
-    /** Computes again the bodies that waited for one that is now computed; false when the run was stopped. */
+    /** Computes again the bodies that waited for a body or a step that is now computed; false when the run was stopped. */
     bool retried() {
         for (bool again = true; again;) {
             again = false;
             for (auto one_of = waits_.begin(); one_of != waits_.end(); ++one_of)
-                if (results_.body(one_of->second)) {
-                    const auto *body = one_of->first;
+                if (results_.body(one_of->later) || after_.contains(one_of->step)) {
+                    const auto *body = one_of->body;
                     waits_.erase(one_of);
                     if (!one(*body))
                         return false;
@@ -124,6 +131,7 @@ class Run {
         std::string outdated;                   ///< The step that failed in one of them.
         bool missing = false;                   ///< One has no shape at all.
         std::string later;                      ///< The body, not computed yet, of a step of Step::after.
+        std::string awaited;                    ///< That step; empty when it is the whole body.
         std::optional<kernel::Failure> unknown; ///< One does not exist.
 
         /** What the key of the step takes from them: the keys of `solids`, then those of `left`. */
@@ -137,7 +145,7 @@ class Run {
 
     /** Whether a body waits for a later one. */
     bool waits_for_later(const std::string &id) const {
-        return std::any_of(waits_.begin(), waits_.end(), [&](const auto &wait) { return wait.first->id == id; });
+        return std::any_of(waits_.begin(), waits_.end(), [&](const auto &wait) { return wait.body->id == id; });
     }
 
     Others others_of(const Step &step) const {
@@ -173,6 +181,7 @@ class Run {
             if (found == after_.end()) {
                 others.missing = true;
                 others.later = later_body(id);
+                others.awaited = id;
                 if (others.outdated.empty())
                     others.outdated = name_of(id.substr(0, id.find('@')));
                 return others;
@@ -392,7 +401,7 @@ class Run {
                 gone_[step.id] = std::move(root);
             } else if (const auto others = others_of(step); others.missing) {
                 if (waiting_ && !others.later.empty() && others.later != body.id) {
-                    waits_.emplace_back(&body, others.later);
+                    waits_.push_back({&body, others.later, others.awaited});
                     return true;
                 }
                 fail(others.outdated);

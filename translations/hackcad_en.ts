@@ -2969,6 +2969,268 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>JointMode</name>
+    <message>
+        <source>Pick two parts that meet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the part that meets it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick another joint or type the sizes · Enter makes the joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part that meets the first one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>JointPanel</name>
+    <message>
+        <source>Dado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rabbet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mortise and tenon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dowel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pocket hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tenon thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>tenon thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the tenon is; by itself a third of the part, to the nearest 1/16 in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>tenon length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the tenon goes into the other part, which gets longer by it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shoulders all round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>shoulder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much of the part stays outside the mortise beside the narrow sides of the tenon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dowel diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>dowel diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the dowels are, and so the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>joint depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the groove is, or a dowel hole in each of the two parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>screw length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How long the pocket-hole screws are; by itself what fits the thickness of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>distance from the edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the outer ones are from the edges of the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At most apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The widest that two of them may be apart; there are as many as that takes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap for glue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much wider the groove is than what goes in: 0 to 1/16 in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pockets on the other face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joint type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many fingers the two parts have together: an odd number, so that both corners look the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the pockets on the face where they are not seen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joins every two parts that have the same stock and the same sizes and meet in the same way, in one step of undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick other parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth in each part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick two parts that meet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 gets the mortise · %2 goes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 gets the rabbet · %2 goes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has the outer fingers · %2 goes between them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 both get holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%2 gets the pockets · its screws go into %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 gets the groove · %2 goes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The two parts change places</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply to all %1 places like this</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part gets longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts get longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LastGoodBanner</name>
     <message>
         <source>A step needs attention</source>
@@ -3519,6 +3781,33 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Write a reply first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LongerParts</name>
+    <message>
+        <source>Joints made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part got longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts got longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

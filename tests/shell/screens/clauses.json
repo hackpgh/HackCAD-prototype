@@ -840,6 +840,17 @@
     },
     "not_in_mockup": []
   },
+  "SCR-WOOD-03": {
+    "title": "Joinery",
+    "clauses": {
+      "E1": "Joint type | — | picture list: \"Dado\", \"Rabbet\", \"Mortise and tenon\", \"Dowel\", \"Pocket hole\", \"Box joint\"",
+      "E2": "Parts | the selection | \"Side gets the groove · Shelf goes in\", with the button \"Swap\", which is grey with the reason where the parts cannot be exchanged, and a cross to pick other parts",
+      "E3": "Sizes | defaults from the parts' thickness | the fields of the chosen type, such as \"Tenon thickness\" 1/4 in, \"Length\" 1 in, \"Shoulders all round\" 1/4 in and \"Gap for glue\"; the main sizes also stand beside the joint in the view",
+      "E4": "Apply to all | similar pairs found | \"Apply to all 8 places like this\"",
+      "E5": "Result line | after OK, until the next action | \"✓ 8 joints · 4 parts got longer\" in the properties, or at the bottom of the view when those are folded away; the parts are highlighted, each with its note, such as \"+1 in tenon, 2 ends\""
+    },
+    "not_in_mockup": []
+  },
   "SCR-WOOD-09": {
     "title": "Process chips",
     "clauses": {

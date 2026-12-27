@@ -75,7 +75,7 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "lumber, board, panel, plywood, stock"), 0, "tool-cut_from_stock", NOTHING},
     {"joinery", QT_TRANSLATE_NOOP("ToolWords", "Join boards with dowels, dadoes or tenons"),
      QT_TRANSLATE_NOOP("ToolWords", "Join boards together"),
-     QT_TRANSLATE_NOOP("ToolWords", "joint, dado, rabbet, dowel, tenon, mortise, biscuit, pocket screw")},
+     QT_TRANSLATE_NOOP("ToolWords", "joint, dado, rabbet, dowel, tenon, mortise, biscuit, pocket screw"), 0, "tool-joinery", NOTHING | FACE | ToolRegister::Body},
     {"arrange", QT_TRANSLATE_NOOP("ToolWords", "Move parts to where they belong"),
      QT_TRANSLATE_NOOP("ToolWords", "Move parts into place"),
      QT_TRANSLATE_NOOP("ToolWords", "move, place, align, position")},

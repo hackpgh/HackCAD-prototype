@@ -5,6 +5,7 @@
 #include "core/library/space.h"
 #include "core/stock/project.h"
 #include "hackcad/hc_api.h"
+#include "joint_work.h"
 #include "params_fixtures.h"
 #include "temporary.h"
 
@@ -319,7 +320,29 @@ TEST(stock, a_board_is_milled_by_a_number_or_an_expression_and_never_thicker) {
     EXPECT_NE(refusal(document, mill("mdf-3-4", "thickness", "1/2")), "");
 }
 
-// R-WOOD-002 TC-3: C1, C5. The dado is a plain step whose width reads the stock; the joints of R-WOOD-004 come later.
+// R-WOOD-002 TC-3: C1, C5.
+TEST(stock, a_shelf_in_a_dado_follows_a_new_thickness_without_the_library) {
+    joint_work::Shop shop;
+    const auto side = shop.board("Side", {24, 0, 0}, {0, 11.25, 30}, "3/4 in", "right");
+    run(shop, use(shipped("plywood-3-4"), {{"project", {true}}, {"parts", parts({"part-1"})}}));
+    const auto shelf = shop.board("Shelf", {0, 0, 12}, {24, 11.25, 0}, "stock.thickness");
+    run(shop, joint_work::Shop::join("dado", side, shelf));
+    auto read = core::read(core::write(*shop.document().snapshot()));
+    ASSERT_TRUE(std::holds_alternative<core::Model>(read)) << std::get<core::Refusal>(read).reason;
+    joint_work::Shop opened(std::get<core::Model>(std::move(read)));
+    const auto groove = [&] { return (0.75 * 11.25 * 30 - opened.volume(side)) / (0.25 * 11.25); };
+    EXPECT_NEAR(opened.size(shelf)[2], 23.0 / 32, NEAR);
+    EXPECT_NEAR(groove(), 23.0 / 32, NEAR);
+    run(opened, resize("plywood-3-4", "thickness", 0.70));
+    EXPECT_NEAR(opened.size(shelf)[2], 0.70, NEAR);
+    EXPECT_NEAR(groove(), 0.70, NEAR);
+    EXPECT_NEAR(opened.size(shelf)[0], 24.25, NEAR);
+    const auto all = joints::worked(*opened.document().snapshot());
+    ASSERT_EQ(all.size(), 1U);
+    EXPECT_EQ(all.front().problem, "");
+}
+
+// R-WOOD-002 TC-3 and C3, C4: the sizes that a formula takes from the stock, and back to those of the library.
 TEST(stock, a_saved_project_opens_without_the_library_and_follows_a_new_thickness) {
     auto document = inches();
     run(document, commands::part("Side"));

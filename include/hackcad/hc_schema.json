@@ -117,6 +117,8 @@
         { "$ref": "#/$defs/command:change_stock" },
         { "$ref": "#/$defs/command:add_stock_cut" },
         { "$ref": "#/$defs/command:edit_stock_cut" },
+        { "$ref": "#/$defs/command:add_joint" },
+        { "$ref": "#/$defs/command:edit_joint" },
         { "$ref": "#/$defs/command:set_slot" },
         { "$ref": "#/$defs/command:set_filament" },
         { "$ref": "#/$defs/command:set_quantity" },
@@ -2723,6 +2725,69 @@
         }
       }
     },
+    "joint_kind": { "description": "A joint of woodworking.", "enum": ["dado", "rabbet", "box", "tenon", "dowel", "pocket"] },
+    "joint_room": { "description": "Millimetres, which may be 0, or a formula that gives a length.", "type": ["number", "string"], "minimum": 0, "maximum": 1000000, "minLength": 1 },
+    "command:add_joint": {
+      "description": "Joins two bodies that meet (R-WOOD-005, R-WOOD-006): one step, joint-1, joint-2 and so on, that changes both. What is missing follows the real thickness of the parts. With `all` every pair that meets as these two do, of the same stock and size, gets the same joint in the same step of the undo list, and they keep a common `group`. Refused when the parts do not meet or too little wood would remain, with the reason.",
+      "properties": {
+        "type": { "const": "add_joint" },
+        "args": {
+          "type": "object",
+          "required": ["kind", "first", "second"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "$ref": "#/$defs/joint_kind" },
+            "first": { "description": "The body that gets the groove, the step, the mortise or the holes.", "$ref": "#/$defs/id" },
+            "second": { "description": "The body that meets it with an end or an edge and goes in.", "$ref": "#/$defs/id" },
+            "depth": { "description": "Of a dado, a rabbet or a dowel hole; half the thickness of the first part for a rabbet when missing.", "$ref": "#/$defs/length_or_formula" },
+            "length": { "description": "Of a tenon.", "$ref": "#/$defs/length_or_formula" },
+            "thickness": { "description": "Of a tenon; a third of the part, to 1/16 in, when missing.", "$ref": "#/$defs/length_or_formula" },
+            "shoulder": { "description": "Of a tenon, at both ends of its width; 1/4 in when missing, 0 for none.", "$ref": "#/$defs/joint_room" },
+            "diameter": { "description": "Of the dowels; 3/8 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "edge": { "description": "From the edges of the part to the first and the last dowel or pocket hole; 1 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "spacing": { "description": "The largest distance between two dowels or pocket holes; 6 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "screw": { "description": "The length of a pocket-hole screw; by the thickness of the part when missing.", "$ref": "#/$defs/length_or_formula" },
+            "gap": { "description": "The room for glue between both parts, half on each side; 0 when missing, at most 1/16 in (R-WOOD-005 C5).", "$ref": "#/$defs/joint_room" },
+            "fingers": { "description": "Of a box joint, both parts together: an odd number; as many as are no narrower than the thinner part when missing.", "$ref": "#/$defs/number_or_formula" },
+            "otherFace": { "description": "The pocket holes go into the other broad face.", "type": "boolean" },
+            "all": { "description": "Joins every pair like this one too (R-WOOD-006 C7).", "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_joint": {
+      "description": "Changes the settings of a joint that are given and keeps the others; with `all` those that were made with it get the same settings.",
+      "properties": {
+        "type": { "const": "edit_joint" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "kind": { "$ref": "#/$defs/joint_kind" },
+            "first": { "description": "The body that gets the groove, the step, the mortise or the holes.", "$ref": "#/$defs/id" },
+            "second": { "description": "The body that meets it with an end or an edge and goes in.", "$ref": "#/$defs/id" },
+            "depth": { "description": "Of a dado, a rabbet or a dowel hole; half the thickness of the first part for a rabbet when missing.", "$ref": "#/$defs/length_or_formula" },
+            "length": { "description": "Of a tenon.", "$ref": "#/$defs/length_or_formula" },
+            "thickness": { "description": "Of a tenon; a third of the part, to 1/16 in, when missing.", "$ref": "#/$defs/length_or_formula" },
+            "shoulder": { "description": "Of a tenon, at both ends of its width; 1/4 in when missing, 0 for none.", "$ref": "#/$defs/joint_room" },
+            "diameter": { "description": "Of the dowels; 3/8 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "edge": { "description": "From the edges of the part to the first and the last dowel or pocket hole; 1 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "spacing": { "description": "The largest distance between two dowels or pocket holes; 6 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "screw": { "description": "The length of a pocket-hole screw; by the thickness of the part when missing.", "$ref": "#/$defs/length_or_formula" },
+            "gap": { "description": "The room for glue between both parts, half on each side; 0 when missing, at most 1/16 in (R-WOOD-005 C5).", "$ref": "#/$defs/joint_room" },
+            "fingers": { "description": "Of a box joint, both parts together: an odd number; as many as are no narrower than the thinner part when missing.", "$ref": "#/$defs/number_or_formula" },
+            "otherFace": { "description": "The pocket holes go into the other broad face.", "type": "boolean" },
+            "group": { "description": "The first joint of those that were made together.", "$ref": "#/$defs/id" },
+            "all": { "description": "Changes every joint of the group.", "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "stock_place": { "description": "A place on a sheet: X and Y in mm.", "type": "array", "items": { "type": "number" } },
     "stock_saw": {
       "description": "The saw that a part is cut with, as its profile was then: the project's own copy (R-WOOD-004 C5).",
@@ -4059,6 +4124,32 @@
         }
       }
     },
+    "feature:joint": {
+      "properties": {
+        "type": { "const": "joint" },
+        "params": {
+          "type": "object",
+          "required": ["kind", "first", "second"],
+          "properties": {
+            "kind": { "$ref": "#/$defs/joint_kind" },
+            "first": { "description": "The body that gets the groove, the step, the mortise or the holes.", "$ref": "#/$defs/id" },
+            "second": { "description": "The body that meets it with an end or an edge and goes in.", "$ref": "#/$defs/id" },
+            "depth": { "description": "Of a dado, a rabbet or a dowel hole; half the thickness of the first part for a rabbet when missing.", "$ref": "#/$defs/length" },
+            "length": { "description": "Of a tenon.", "$ref": "#/$defs/length" },
+            "thickness": { "description": "Of a tenon; a third of the part, to 1/16 in, when missing.", "$ref": "#/$defs/length" },
+            "shoulder": { "description": "Of a tenon, at both ends of its width; 1/4 in when missing, 0 for none.", "$ref": "#/$defs/joint_room" },
+            "diameter": { "description": "Of the dowels; 3/8 in when missing.", "$ref": "#/$defs/length" },
+            "edge": { "description": "From the edges of the part to the first and the last dowel or pocket hole; 1 in when missing.", "$ref": "#/$defs/length" },
+            "spacing": { "description": "The largest distance between two dowels or pocket holes; 6 in when missing.", "$ref": "#/$defs/length" },
+            "screw": { "description": "The length of a pocket-hole screw; by the thickness of the part when missing.", "$ref": "#/$defs/length" },
+            "gap": { "description": "The room for glue between both parts, half on each side; 0 when missing, at most 1/16 in (R-WOOD-005 C5).", "$ref": "#/$defs/joint_room" },
+            "fingers": { "description": "Of a box joint, both parts together: an odd number; as many as are no narrower than the thinner part when missing.", "type": "number" },
+            "otherFace": { "description": "The pocket holes go into the other broad face.", "type": "boolean" },
+            "group": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
     "feature:sweep": {
       "properties": {
         "type": { "const": "sweep" },
@@ -4653,6 +4744,33 @@
     "query:parameters": { "description": "The arguments of the view `parameters` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:stock": { "description": "The arguments of the view `stock` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:stock_cuts": { "description": "The arguments of the view `stock_cuts` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:joints": { "description": "The arguments of the view `joints` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:joint_preview": {
+      "description": "The arguments of the view `joint_preview` of hc_query(): the settings of add_joint, or those of edit_joint with its `feature`. Without `first` and `second` the first two of `parts` that meet are taken.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "kind": { "$ref": "#/$defs/joint_kind" },
+        "first": { "description": "The body that gets the groove, the step, the mortise or the holes.", "$ref": "#/$defs/id" },
+        "second": { "description": "The body that meets it with an end or an edge and goes in.", "$ref": "#/$defs/id" },
+        "depth": { "description": "Of a dado, a rabbet or a dowel hole; half the thickness of the first part for a rabbet when missing.", "$ref": "#/$defs/length_or_formula" },
+        "length": { "description": "Of a tenon.", "$ref": "#/$defs/length_or_formula" },
+        "thickness": { "description": "Of a tenon; a third of the part, to 1/16 in, when missing.", "$ref": "#/$defs/length_or_formula" },
+        "shoulder": { "description": "Of a tenon, at both ends of its width; 1/4 in when missing, 0 for none.", "$ref": "#/$defs/joint_room" },
+        "diameter": { "description": "Of the dowels; 3/8 in when missing.", "$ref": "#/$defs/length_or_formula" },
+        "edge": { "description": "From the edges of the part to the first and the last dowel or pocket hole; 1 in when missing.", "$ref": "#/$defs/length_or_formula" },
+        "spacing": { "description": "The largest distance between two dowels or pocket holes; 6 in when missing.", "$ref": "#/$defs/length_or_formula" },
+        "screw": { "description": "The length of a pocket-hole screw; by the thickness of the part when missing.", "$ref": "#/$defs/length_or_formula" },
+        "gap": { "description": "The room for glue between both parts, half on each side; 0 when missing, at most 1/16 in (R-WOOD-005 C5).", "$ref": "#/$defs/joint_room" },
+        "fingers": { "description": "Of a box joint, both parts together: an odd number; as many as are no narrower than the thinner part when missing.", "$ref": "#/$defs/number_or_formula" },
+        "otherFace": { "description": "The pocket holes go into the other broad face.", "type": "boolean" },
+        "group": { "$ref": "#/$defs/id" },
+        "all": { "type": "boolean" },
+        "create": { "$ref": "#/$defs/create" }
+      }
+    },
     "query:expression": {
       "description": "The arguments of the view `expression` of hc_query(): a formula that somebody is typing, its plain numbers in the units of the project.",
       "type": "object",
@@ -7397,6 +7515,85 @@
         }
       }
     },
+    "joint_longer": {
+      "description": "A part that got longer by joints: `note` as the row of a cut list says it, such as `+1 in tenon, 2 ends`, and `length`, the whole part along the joint, to cut.",
+      "type": "object",
+      "required": ["body", "name", "note", "length"],
+      "additionalProperties": false,
+      "properties": { "body": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "note": { "type": "string" }, "mm": { "type": "number" }, "length": { "$ref": "#/$defs/length_texts" } }
+    },
+    "view:joints": {
+      "description": "What hc_query() gives for `joints` (R-WOOD-005 to R-WOOD-007): the joints that are on, in history order, and the parts that got longer by them. `longer` is what the second part of a joint gained at that end, `hardware` what is bought for it, `problem` why it cannot be made and `check` what to look at.",
+      "type": "object",
+      "required": ["joints", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "joints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "kind", "first", "second"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "kind": { "$ref": "#/$defs/joint_kind" },
+              "first": { "$ref": "#/$defs/id" },
+              "second": { "$ref": "#/$defs/id" },
+              "problem": { "type": "string" },
+              "check": { "type": "string" },
+              "longer": { "type": "object", "required": ["mm", "text", "into"], "additionalProperties": false, "properties": { "mm": { "type": "number" }, "text": { "type": "string" }, "into": { "type": "string" } } },
+              "hardware": { "description": "`dowel` or `screw`, how many, and their size in mm.", "type": "object", "required": ["what", "count", "length", "diameter"], "additionalProperties": false, "properties": { "what": { "enum": ["dowel", "screw"] }, "count": { "type": "integer" }, "length": { "type": "number" }, "diameter": { "type": "number" } } }
+            }
+          }
+        },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/joint_longer" } }
+      }
+    },
+    "view:joint_preview": {
+      "description": "What hc_query() gives for `joint_preview` (SCR-WOOD-03): the two parts, or none when none meet; for each kind why these parts cannot have it; how many places are `like` this one, itself included; the sizes in mm that the joint gets; how many joints it makes and the parts that get longer; its pieces, to draw; and `problem`, why it cannot be made, or `check`, what to look at.",
+      "type": "object",
+      "required": ["kinds", "like", "sizes", "joints", "parts", "pieces"],
+      "additionalProperties": false,
+      "properties": {
+        "first": { "$ref": "#/$defs/id" },
+        "second": { "$ref": "#/$defs/id" },
+        "firstName": { "type": "string" },
+        "secondName": { "type": "string" },
+        "kind": { "$ref": "#/$defs/joint_kind" },
+        "swap": { "description": "Why the parts cannot change places; missing when they can.", "type": "string" },
+        "kinds": {
+          "type": "array",
+          "items": { "type": "object", "required": ["kind", "name"], "additionalProperties": false, "properties": { "kind": { "$ref": "#/$defs/joint_kind" }, "name": { "type": "string" }, "reason": { "type": "string" } } }
+        },
+        "like": { "type": "integer" },
+        "sizes": { "type": "object", "additionalProperties": { "type": "number" } },
+        "joints": { "type": "integer" },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/joint_longer" } },
+        "problem": { "type": "string" },
+        "check": { "type": "string" },
+        "pieces": {
+          "description": "Straight boxes and round bars, from the middle of one end to that of the other, `wide` along `u` and `high` along `v`; `adds` for wood that a part gains.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "adds", "round", "from", "to", "u", "v", "wide", "high"],
+            "additionalProperties": false,
+            "properties": {
+              "body": { "$ref": "#/$defs/id" },
+              "adds": { "type": "boolean" },
+              "round": { "type": "boolean" },
+              "from": { "type": "array", "items": { "type": "number" } },
+              "to": { "type": "array", "items": { "type": "number" } },
+              "u": { "type": "array", "items": { "type": "number" } },
+              "v": { "type": "array", "items": { "type": "number" } },
+              "wide": { "type": "number" },
+              "high": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
     "view:stock_cuts": {
       "description": "What hc_query() gives for `stock_cuts` (R-WOOD-003, R-WOOD-004): the parts cut from a stock, in history order. `grain` is the side that the grain runs along, missing for none, and `arrow` where it is drawn; `finished` is the size in mm along the sides of the part after all its steps, and `shown` its texts, both missing while the part cannot be computed; `saw` is what the project kept of the saw.",
       "type": "object",
@@ -7435,7 +7632,8 @@
                 "additionalProperties": false,
                 "properties": { "length": { "$ref": "#/$defs/length_texts" }, "width": { "$ref": "#/$defs/length_texts" }, "thickness": { "$ref": "#/$defs/length_texts" } }
               },
-              "saw": { "$ref": "#/$defs/stock_saw" }
+              "saw": { "$ref": "#/$defs/stock_saw" },
+              "note": { "description": "What it gained by joints, such as `+1 in tenon, 2 ends` (R-WOOD-007 C3); missing for none.", "type": "string" }
             }
           }
         }

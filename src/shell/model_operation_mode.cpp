@@ -32,12 +32,12 @@ using namespace Qt::StringLiterals;
 
 namespace {
 
-/** The IDs of the features of a project. */
-QSet<QString> featureIds(const Project &project) {
-    QSet<QString> ids;
+/** The IDs of the features of a project, in their order. */
+QStringList featureIds(const Project &project) {
+    QStringList ids;
     for (const auto &part : project.parts())
         for (const auto &feature : part.features)
-            ids.insert(feature.id);
+            ids << feature.id;
     return ids;
 }
 
@@ -185,17 +185,19 @@ void ModelOperationMode::commit() {
     const auto group = condition ? newId() : QString(); // the step and its condition are one step of undo
     if (!run(step->type, step->args, group))
         return;
-    QString added;
+    QStringList added; // more than one for a tool that repeats its step, as Joinery does; in the order of the history
     for (const auto &id : featureIds(m_project))
         if (!before.contains(id))
-            added = id;
-    if (condition && !added.isEmpty() && !run(u"set_condition"_s, conditionArgs(added, condition), group)) {
-        const auto reason = m_project.problem();
-        m_project.undo();
-        refuse(reason);
-        return;
+            added << id;
+    for (const auto &id : std::as_const(added)) {
+        if (condition && !run(u"set_condition"_s, conditionArgs(id, condition), group)) {
+            const auto reason = m_project.problem();
+            m_project.undo();
+            refuse(reason);
+            return;
+        }
     }
-    waitFor(added);
+    waitFor(added.value(0));
 }
 
 /** The command the panel shows, or none with the reason in the panel. */
@@ -238,6 +240,10 @@ void ModelOperationMode::preview() {
     else if (m_preview->body() || m_preview->isFailed())
         m_preview->clear();
 }
+
+void ModelOperationMode::setConditionPart(const QString &part) { m_condition->setPart(part); }
+
+bool ModelOperationMode::conditionIsMet() const { return m_condition->isMet(); }
 
 void ModelOperationMode::drawGhost(render::View &view, const ViewColours &colours) const {
     if (m_on && m_waiting.isEmpty())

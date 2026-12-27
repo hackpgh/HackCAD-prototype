@@ -76,7 +76,10 @@ json::Value read_history_move(const Session &session, const json::Value &args) {
 json::Value key_value(const Feature &feature) {
     static constexpr std::array names{"distance", "radius", "size", "thickness", "width"};
     static constexpr std::array of_cuts{"length", "width"}; // a part cut from a stock goes by its length (R-WOOD-003)
-    const auto wanted = feature.type == "stock_cut" ? std::span<const char *const>(of_cuts) : std::span<const char *const>(names);
+    static constexpr std::array of_joints{"depth", "length", "diameter"}; // a groove by its depth, a tenon by its length (R-WOOD-005)
+    const auto wanted = feature.type == "stock_cut" ? std::span<const char *const>(of_cuts)
+                        : feature.type == "joint"   ? std::span<const char *const>(of_joints)
+                                                    : std::span<const char *const>(names);
     for (const auto *name : wanted) {
         const auto found = feature.params.find(name);
         if (found == feature.params.end() || !found->second.as<double>())

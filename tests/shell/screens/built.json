@@ -1317,6 +1317,23 @@
     },
     "E5": {}
   },
+  "SCR-WOOD-03": {
+    "E1": {},
+    "E2": {
+      "state": "dado",
+      "except": {
+        "Swap": "the button under the line; viewport_joinery_test presses it"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {
+      "state": "joined",
+      "except": {
+        "+1 in tenon, 2 ends": "drawn on the part in the view; viewport_joinery_test checks it"
+      }
+    }
+  },
   "SCR-WOOD-09": {
     "E1": {
       "except": {

@@ -4,6 +4,9 @@
 #include "view_corner.h"
 
 #include <QPoint>
+#include <QPointF>
+#include <QRectF>
+#include <QSizeF>
 #include <QWidget>
 
 #include <algorithm>
@@ -65,5 +68,17 @@ QList<QRect> pressedOver(const QWidget &view, const QWidget &except) {
     for (const auto *child : view.findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
         if (child != &except && child->isVisible() && (!child->testAttribute(Qt::WA_TransparentForMouseEvents) || qobject_cast<const ViewCorner *>(child)))
             found << child->geometry();
+    return found;
+}
+
+QList<QRect> lyingOver(const QWidget &view, double ratio) {
+    auto found = pressedOver(view, view);
+    for (const auto *inside = &view; inside->parentWidget() && !inside->isWindow(); inside = inside->parentWidget())
+        for (const auto *other : inside->parentWidget()->findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
+            if (other != inside && other->isVisible() && !other->isWindow())
+                if (const auto over = QRect(view.mapFromGlobal(other->mapToGlobal(QPoint())), other->size()) & view.rect(); !over.isEmpty())
+                    found << over;
+    for (auto &one : found)
+        one = QRectF(QPointF(one.topLeft()) * ratio, QSizeF(one.size()) * ratio).toAlignedRect();
     return found;
 }

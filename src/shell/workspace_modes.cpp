@@ -21,7 +21,9 @@
 #include "split_mode.h"
 #include "history_mode.h"
 #include "import_mode.h"
+#include "joint_mode.h"
 #include "library_placing.h"
+#include "longer_parts.h"
 #include "measure_mode.h"
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
@@ -83,6 +85,7 @@ void buildModes(const ModeHost &host) {
     QObject::connect(stock, &StockMode::shownChanged, named, &PropertiesName::refresh);
     new StockCutMode(host); // after StockMode, whose sheet it draws on
     new StockCutFacts(host);
+    new JointMode(host, *new LongerParts(host));
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

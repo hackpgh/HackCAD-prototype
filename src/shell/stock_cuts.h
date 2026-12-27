@@ -5,12 +5,14 @@
  */
 #pragma once
 
+#include "camera.h"
 #include "vec.h"
 #include "view_layer.h"
 
 #include <QList>
 #include <QObject>
 #include <QPointer>
+#include <QRect>
 #include <QString>
 
 #include <memory>
@@ -44,6 +46,7 @@ struct StockCut {
     QString grain; ///< `length`, `width`, or empty for none.
     QString length, width, thickness; ///< Of the finished part, with their unit; empty while it is not built.
     QString exact; ///< The three with decimals.
+    QString note;  ///< What joints added to it, as "+1 in tenon, 2 ends" (R-WOOD-007 C3); empty for nothing.
     std::optional<GrainArrow> arrow;
 };
 
@@ -53,8 +56,16 @@ QList<StockCut> readStockCuts(const Project &project);
 /** "along the 20 in side", or "along the length" when the two sides are as long as each other (R-WOOD-004 C2). */
 QString grainWords(bool alongLength, const QString &length, const QString &width);
 
-/** Puts a picture of a text on the view, its middle at the first of the places (in pixels of the screen) where it covers no other text. */
-void addLabel(render::View &view, const std::shared_ptr<render::Image> &image, std::span<const render::Vec2> places);
+/** Whether a place in the view, both in the same unit, is in it at all. */
+inline bool isInside(const render::Vec2 &at, const render::Size &view) { return at.x >= 0 && at.y >= 0 && at.x <= view.width && at.y <= view.height; }
+
+/**
+ * Puts a picture of a text on the view, its middle at the first of the places (in pixels of the screen) where it covers no other text.
+ * With the size of the view, in the same pixels, the text is moved so that none of it is cut off by the edge, and it keeps off what is
+ * `taken`, as lyingOver() gives it: where no place is free of that, it goes beside the first one.
+ */
+void addLabel(render::View &view, const std::shared_ptr<render::Image> &image, std::span<const render::Vec2> places, const render::Size &within = {},
+              const QList<QRect> &taken = {});
 
 /** Draws the arrow with the word "grain" beside it, always over the model. It keeps the picture of the word. */
 class GrainMark {

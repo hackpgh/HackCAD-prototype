@@ -3,6 +3,7 @@
 #include "drawing.h"
 #include "interface_scale.h"
 #include "model_tree.h"
+#include "place_beside.h"
 #include "project.h"
 #include "render_image.h"
 #include "scene.h"
@@ -47,6 +48,7 @@ QList<StockCut> readStockCuts(const Project &project) {
         cut.stock = one["stock"_L1]["id"_L1].toString();
         cut.stockName = one["stock"_L1]["name"_L1].toString();
         cut.grain = one["grain"_L1].toString();
+        cut.note = one["note"_L1].toString();
         if (const auto shown = one["shown"_L1]; shown.isObject()) {
             cut.length = shown["length"_L1]["text"_L1].toString();
             cut.width = shown["width"_L1]["text"_L1].toString();
@@ -69,18 +71,32 @@ QString grainWords(bool alongLength, const QString &length, const QString &width
     return StockCutFacts::tr("along the %1 side").arg(alongLength ? length : width);
 }
 
-void addLabel(render::View &view, const std::shared_ptr<render::Image> &image, std::span<const render::Vec2> places) {
+void addLabel(render::View &view, const std::shared_ptr<render::Image> &image, std::span<const render::Vec2> places, const render::Size &within,
+              const QList<QRect> &taken) {
+    const auto inside = [](double corner, double size, double room) { return room > 0 ? std::max(0.0, std::min(corner, room - size)) : corner; };
     const auto cornerOf = [&](const render::Vec2 &middle) {
-        return render::Vec2{std::round(middle.x - image->width / 2.0), std::round(middle.y - image->height / 2.0)};
+        return render::Vec2{std::round(inside(middle.x - image->width / 2.0, image->width, within.width)),
+                            std::round(inside(middle.y - image->height / 2.0, image->height, within.height))};
     };
     const auto isFree = [&](const render::Vec2 &middle) {
         const auto at = cornerOf(middle);
+        if (const QRect all(int(at.x), int(at.y), image->width, image->height); std::ranges::any_of(taken, [&](const auto &one) { return one.intersects(all); }))
+            return false;
         return std::ranges::none_of(view.labels, [&](const auto &other) {
             return at.x < other.at.x + other.image->width && other.at.x < at.x + image->width && at.y < other.at.y + other.image->height &&
                    other.at.y < at.y + image->height;
         });
     };
     const auto place = std::ranges::find_if(places, isFree);
+    if (place == places.end() && !taken.isEmpty() && within.width > 0) {
+        auto busy = taken;
+        for (const auto &other : view.labels)
+            busy << QRect(int(other.at.x), int(other.at.y), other.image->width, other.image->height);
+        const QRect about(int(places.front().x), int(places.front().y), 1, 1);
+        const auto beside = placeBeside(about, {int(image->width), int(image->height)}, {int(within.width), int(within.height)}, busy);
+        view.labels.push_back({{double(beside.x()), double(beside.y())}, image});
+        return;
+    }
     view.labels.push_back({cornerOf(place == places.end() ? places.front() : *place), image});
 }
 
@@ -174,6 +190,8 @@ void StockCutFacts::show() {
         auto text = cut->stockName;
         if (!cut->length.isEmpty())
             text += u'\n' + tr("Finished %1 × %2 × %3").arg(cut->length, cut->width, cut->thickness);
+        if (!cut->note.isEmpty())
+            text += u'\n' + cut->note;
         if (!cut->grain.isEmpty())
             text += u'\n' + tr("Grain %1").arg(grainWords(cut->grain == "length"_L1, cut->length, cut->width));
         m_line->setText(text);

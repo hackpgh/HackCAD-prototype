@@ -305,6 +305,14 @@ TEST(names, every_step_names_every_face) {
              spring.uses = {"extrude-2"};
              return spring;
          }()}},
+        // The tenon of a rail that ends on a post (#76); the names of the mortise and of the other joints are in joint_test.
+        {"joint", {plate(), [] {
+             auto tenon = steps::picking("joint", 3, {});
+             tenon.references = {{"kind", "tenon"}, {"side", "second"}, {"first", "extrude-2"}, {"second", "extrude-1"}, {"body", "extrude-1"}};
+             tenon.values = {{"length", 15}, {"shoulder", 4}};
+             tenon.uses = {"extrude-2"};
+             return tenon;
+         }()}},
         // The diffuser of a round window in a thin plate, a body of its own (#137); the plate is the other body, built below.
         // Its faces by an opening of another shape are in diffuser_test.
         {"diffuser", {[] {
@@ -334,6 +342,7 @@ TEST(names, every_step_names_every_face) {
     const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},
                                                    {"living_hinge", steps::outline(2, steps::rectangle(85, 0, 40, 40), 0, 10)},
                                                    {"spring", steps::outline(2, steps::rectangle(25, 10, 30, 20), 40, 5)},
+                                                   {"joint", steps::outline(2, steps::rectangle(80, 0, 40, 40), -40, 80)},
                                                    {"diffuser", steps::outline(2, steps::rectangle(0, 0, 60, 40), 0, 2, "new", {steps::circle(30, 20, 8)})}};
     for (const auto &[type, code] : steps::types()) {
         if (type == "teststep")

@@ -146,6 +146,31 @@ constexpr Shape SHAPES[] = {
     {"tool-sweep", "M6 31C6 34 15 34 15 31C15 28 6 28 6 31z", 0x7fb0e4, LINE},
     {"tool-sweep", "O38 13 5", 0xb5d5f7, LINE},
     {"tool-sweep", "M10.5 37V31C10.5 18 22 13 38 13H50M47 10l3 3-3 3", NONE, 0xe8590c},
+    {"joint-box", "M12 10h40v9H40v9h12v9H40v9h12v10H12z", 0xe5d8bf, LINE},
+    {"joint-box", "M94 10H66v9H54v9h12v9H54v9h12v10h28z", 0xcbb894, LINE},
+    {"joint-dado", "M14 12h20v12h10v14H34v16H14z", 0xe5d8bf, LINE},
+    {"joint-dado", "M36 25h56v12H36z", 0xcbb894, LINE},
+    {"joint-dado", "M34 24h-7v14h7", 0xf1f3f5, LINE},
+    {"joint-dowel", "M12 10h26v46H12z", 0xe5d8bf, LINE},
+    {"joint-dowel", "M64 10h28v46H64z", 0xcbb894, LINE},
+    {"joint-dowel", "M44 20h14v6H44zM44 40h14v6H44z", 0xb89a78, LINE},
+    {"joint-dowel", "O32 23 3.5", 0x8f7f60, LINE},
+    {"joint-dowel", "O32 43 3.5", 0x8f7f60, LINE},
+    {"joint-pocket", "M12 10h16v46H12z", 0xe5d8bf, LINE},
+    {"joint-pocket", "M28 20h64v26H28z", 0xcbb894, LINE},
+    {"joint-pocket", "M62 20h16L40 37l-5-3z", 0xf1f3f5, LINE},
+    {"joint-pocket", "M70 22L20 38", NONE, 0x343a40},
+    {"joint-rabbet", "M14 54V14h10v12h10v28z", 0xe5d8bf, LINE},
+    {"joint-rabbet", "M28 12h64v12H28z", 0xcbb894, LINE},
+    {"joint-tenon", "M12 8h24v50H12z", 0xe5d8bf, LINE},
+    {"joint-tenon", "M22 24h14v18H22z", 0x8f7f60, LINE},
+    {"joint-tenon", "M60 16h34v34H60z", 0xcbb894, LINE},
+    {"joint-tenon", "M44 25h16v16H44z", 0xe8c9a0, LINE},
+    {"tool-joinery", "M5 6h14v28H5z", 0xe5d8bf, LINE},
+    {"tool-joinery", "M12 15h7v10h-7z", 0x8f7f60, LINE},
+    {"tool-joinery", "M36 11h15v18H36z", 0xcdb88f, LINE},
+    {"tool-joinery", "M27 15h9v10h-9z", 0x9cc3ee, LINE},
+    {"tool-joinery", "M30 33h-9M24 30l-3 3 3 3", NONE, 0xe8590c},
     {"tool-testfit", "M5 13 14.5 18.5 24.1 13 14.5 7.5z", 0xb5d5f7, LINE},
     {"tool-testfit", "M5 24 14.5 29.5 14.5 18.5 5 13z", 0x9cc3ee, LINE},
     {"tool-testfit", "M14.5 29.5 24.1 24 24.1 13 14.5 18.5z", 0x7fb0e4, LINE},
@@ -289,16 +314,18 @@ void drawToolPicture(QPainter &painter, const QRectF &into, const QString &pictu
 QIcon pictureIcon(const QString &name) { return QIcon(new PictureEngine(name)); }
 
 void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
-    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-"));
+    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-")), joint = name.startsWith(QLatin1String("joint-"));
     QSizeF sheet(112, 72);
     if (tool)
         sheet = QSizeF(56, 40);
     else if (hole)
         sheet = QSizeF(36, 24);
+    else if (joint)
+        sheet = QSizeF(106, 66);
     else if (name.startsWith(QLatin1String("type-")))
         sheet = QSizeF(280, 110);
     double width = 2;
-    if (tool)
+    if (tool || joint)
         width = 1.3;
     else if (hole)
         width = 1;

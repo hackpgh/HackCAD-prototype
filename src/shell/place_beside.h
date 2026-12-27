@@ -23,3 +23,9 @@ QRect placeBeside(const QRect &about, const QSize &size, const QSize &room, cons
 
 /** What lies over a view and can be pressed, except one widget. */
 QList<QRect> pressedOver(const QWidget &view, const QWidget &except);
+
+/**
+ * All that covers a part of a view: what can be pressed over it, and the parts of the window that are open over it, as a side panel of a
+ * narrow window. In pixels of the screen, `ratio` of them for one of the view.
+ */
+QList<QRect> lyingOver(const QWidget &view, double ratio);
