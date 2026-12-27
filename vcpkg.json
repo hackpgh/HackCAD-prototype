@@ -54,6 +54,10 @@
           "default-features": false,
           "features": [
             {
+              "name": "cups",
+              "platform": "osx"
+            },
+            {
               "name": "dbus",
               "platform": "linux"
             },

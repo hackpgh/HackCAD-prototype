@@ -90,8 +90,9 @@ json::Value read_repair(const Session &session, const json::Value &args) {
     json::Array missing;
     const auto attachment = feature->params.find("attachment");
     if (feature->params.contains("lastPlane") && attachment != feature->params.end()) {
-        if (const auto *datum = attachment->second.member("datum"); datum && datum->as<std::string>()) {
-            const auto plane = step_name(*model, *datum->as<std::string>());
+        const auto *whole = attachment->second.member("datum") ? attachment->second.member("datum") : attachment->second.member("blank");
+        if (whole && whole->as<std::string>()) {
+            const auto plane = step_name(*model, *whole->as<std::string>());
             missing.push_back({json::Object{{"kind", {"face"}}, {"what", {plane}}, {"maker", {plane}}, {"state", {"lost"}},
                                             {"reason", {plane + " was deleted"}}, {"candidates", {json::Array{}}}}});
         }

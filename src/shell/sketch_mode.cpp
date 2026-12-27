@@ -3,6 +3,7 @@
 #include "sketch_command.h"
 #include "sketch_targets.h"
 #include "sketch_tool.h"
+#include "sketch_turning.h"
 #include "sketch_values.h"
 #include "theme.h"
 
@@ -17,7 +18,7 @@
 #include <vector>
 
 SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport)
-    : m_project(project), m_selection(selection), m_tools(tools), m_rules(new SketchRules(project, this)),
+    : m_project(project), m_selection(selection), m_tools(tools), m_rules(new SketchRules(project, this)), m_turning(new SketchTurning(project, this)),
       m_helpers(new SketchHelpers(project, *m_rules, viewport, this)),
       m_placement(new SketchPlacement(project, selection, tools, m_canvas, m_note, viewport, m_helpers)) {
     viewport.addLayer(*this, Rank::Sketch);
@@ -85,6 +86,12 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     connect(m_helpers, &QObject::destroyed, this, [this] { // the view is going; nobody is told, as a whole window may go with it
         m_sketch.reset();
     });
+    connect(m_turning, &SketchTurning::changed, this, [this] {
+        m_canvas.setTurningFaults(m_turning->faults());
+        if (m_helpers)
+            m_helpers->view.update();
+        emit changed();
+    });
     share();
 }
 
@@ -145,8 +152,21 @@ QString SketchMode::shapesHint() const {
         return conflict;
     if (const auto lost = lostHint(); !lost.isEmpty())
         return lost;
+    if (m_turning->isOpen())
+        return turningHint();
     return m_sketch->entities.isEmpty() ? tr("Press L and click where a line starts, or pick another tool")
                                         : tr("Click selects, a drag moves what the rules let move · Enter or Esc finishes the sketch");
+}
+
+QString SketchMode::turningProblem() const { return m_turning->isEmpty() ? QString() : m_turning->problem(); }
+
+/** What comes next in a turning profile, after what is wrong with it (SCR-WOOD-06.I2, S1 to S3). */
+QString SketchMode::turningHint() const {
+    if (m_turning->isEmpty())
+        return tr("Press L and draw half of the outline, on one side of the centre line · Hold Alt for a slight taper");
+    const auto next = tr("D, then a point of the outline, sets a diameter and its station");
+    const auto wrong = turningProblem();
+    return wrong.isEmpty() ? next : tr("%1 · %2").arg(wrong, next);
 }
 
 /** Whether an outline crosses itself and nobody is in the middle of the next shape. */
@@ -341,6 +361,7 @@ void SketchMode::open(const QString &sketch) {
     for (auto *family : m_helpers->tools())
         family->setSketch(m_sketch);
     share();
+    m_turning->setSketch(m_sketch);
     m_helpers->enter.setEnabled(true);
     m_helpers->view.setFocus();
     look();
@@ -358,7 +379,8 @@ void SketchMode::finish() {
     if (!m_sketch)
         return;
     const auto before = std::exchange(m_before, {});
-    const auto unused = m_sketch->entities.isEmpty() && m_sketch->overlays.empty() ? m_sketch->id : QString();
+    const bool hasNothing = m_turning->isOpen() ? m_turning->isEmpty() : m_sketch->entities.isEmpty(); // a turning profile has its centre line
+    const auto unused = hasNothing && m_sketch->overlays.empty() ? m_sketch->id : QString();
     const auto left = m_sketch->id;
     leave();
     if (!unused.isEmpty())
@@ -383,6 +405,7 @@ void SketchMode::leave() {
     m_rules->read({});
     share();
     m_canvas.show({});
+    m_turning->setSketch({});
     m_helpers->enter.setEnabled(false);
     m_tools.hold({});
     m_tools.endActive();
@@ -442,6 +465,7 @@ void SketchMode::read() {
     for (auto *family : m_helpers->tools())
         family->setSketch(m_sketch);
     share();
+    m_turning->setSketch(m_sketch);
     if (moved)
         look();
     m_helpers->view.update();

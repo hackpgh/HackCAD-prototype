@@ -130,9 +130,7 @@ void LibraryPlacing::cancel() {
 QString LibraryPlacing::faceName(const render::Item &face) {
     const auto [known, isNew] = m_names.try_emplace({face.body, face.number});
     if (isNew) {
-        const QJsonObject args{{u"body"_s, QString::fromStdString(face.body)}, {u"face"_s, double(face.number)}};
-        const auto text = m_project.query(u"face_name"_s, QJsonDocument(args).toJson(QJsonDocument::Compact));
-        const auto answer = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
+        const auto answer = nameOfFace(m_project, face);
         const auto name = answer[QLatin1String("face")].toObject();
         if (answer[QLatin1String("flat")].toBool() && !name.isEmpty())
             known->second = name[QLatin1String("path")].toString();

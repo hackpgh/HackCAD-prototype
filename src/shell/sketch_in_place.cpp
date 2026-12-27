@@ -124,6 +124,8 @@ QString SketchInPlace::labelOf(const SketchState &sketch) const {
     }
     if (const auto datum = attachment[QLatin1String("datum")].toString(); !datum.isEmpty())
         return tr("%1 · on %2").arg(sketch.name, nameOf(m_project, datum));
+    if (const auto blank = attachment[QLatin1String("blank")].toString(); !blank.isEmpty())
+        return tr("%1 · on the axis of %2").arg(sketch.name, nameOf(m_project, blank));
     const auto id = attachment[QLatin1String("plane")].toString();
     const auto plane = id == QLatin1String("front") ? tr("Front plane") : id == QLatin1String("right") ? tr("Right plane") : tr("Top plane");
     return attachment[QLatin1String("offset")].toDouble() == 0 ? tr("%1 · on %2").arg(sketch.name, plane)

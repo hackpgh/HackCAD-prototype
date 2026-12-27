@@ -10,6 +10,7 @@
 #include "hole_tool.h"
 #include "section_tool.h"
 #include "sheet_import.h"
+#include "turning_template_dialog.h"
 #include "workspace_mode.h"
 
 #include <QJsonValue>
@@ -17,6 +18,8 @@
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
+
+#include <utility>
 
 class Project;
 class QCheckBox;
@@ -31,7 +34,7 @@ class WorkspaceSwitch;
  * Import model dims (SheetImport) and Hole table (HoleTool).
  * A dimension whose edge is gone asks for another edge in the hint bar (S3), and a sheet that does not show how deep a pocket is
  * offers a section there (E5). New sheet opens DLG-DRAW-01 with the parts selected in
- * Model chosen already.
+ * Model chosen already. Turning template opens DLG-WOOD-02 for the turned part that is selected, or for the only one.
  */
 class DrawingMode : public QObject, public WorkspaceMode {
     Q_OBJECT
@@ -67,6 +70,10 @@ public:
     SheetImport *sheetImport() const { return m_import; }
     /** Opens New sheet over the window; the sheet it adds is opened. */
     void newSheet();
+    /** Opens the full-size template of a turned part, or says which part to select. */
+    void openTemplate();
+    /** For tests: what the template dialog has others do. */
+    void setTemplateWork(TurningTemplateDialog::Work work) { m_templateWork = std::move(work); }
     /** Goes to a sheet and chooses a dimension on it, as soon as the sheet is read. */
     void showDimension(const QString &sheet, const QString &dimension);
 
@@ -95,6 +102,7 @@ private:
     QPointer<SectionTool> m_sections; ///< The page's.
     QPointer<HoleTool> m_holes;      ///< The page's.
     QPointer<SheetImport> m_import;  ///< The page's.
+    TurningTemplateDialog::Work m_templateWork = TurningTemplateDialog::systemWork();
     DrawingBar *m_bar = nullptr;
     QString m_problem; ///< Why the project refused what was last done on the sheet; until something else is chosen.
     QWidget *m_properties = nullptr;

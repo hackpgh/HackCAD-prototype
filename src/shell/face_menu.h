@@ -45,6 +45,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    void addTurning(const render::Item &face);
     void light(std::vector<render::Item> faces);
 
     Project &m_project;

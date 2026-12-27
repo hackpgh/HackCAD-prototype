@@ -22,6 +22,7 @@
 #include "core/eval/model_splits.h"
 #include "core/eval/model_steps.h"
 #include "core/eval/model_stock.h"
+#include "core/eval/model_turning.h"
 
 #include <exception>
 #include <string>
@@ -60,6 +61,13 @@ const Registry &registry() {
           .sizes = {},
           .place = &model_steps::place_extrude,
           .read = &model_shapes::read_revolve,
+          .either_way = {}}},
+        {"turning",
+         {.version = 1,
+          .evaluate = &model_turning::turn,
+          .sizes = {"square"},
+          .place = &model_steps::place_extrude,
+          .read = &model_turning::read_turning,
           .either_way = {}}},
         {"stock_cut",
          {.version = 1,

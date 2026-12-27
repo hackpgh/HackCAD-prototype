@@ -28,6 +28,12 @@ constexpr double EMPTY = 100;    ///< What a sketch on a plane shows at first, i
 
 render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }
 
+/** The red of what is wrong, that can be seen on the background of a view. */
+render::Colour warningOver(const render::View &view) {
+    const bool dark = view.style.background.red + view.style.background.green + view.style.background.blue < 1.5F;
+    return colour(QColor(dark ? 0xff8a80 : 0xc62828));
+}
+
 /** Adds a shape as lines, with dashes of a length in millimetres unless that is 0. */
 void add(render::Drawing &drawing, const QJsonObject &entity, double dash) {
     if (entity[QLatin1String("kind")].toString() == QLatin1String("point")) { // a small cross
@@ -231,6 +237,7 @@ void SketchCanvas::show(std::optional<SketchState> sketch) {
     m_outline.reset();
     m_crossings.reset();
     m_grid.reset();
+    m_turning.reset();
     if (!m_sketch)
         m_rulers = {};
 }
@@ -269,7 +276,12 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, const Pr
         m_rulers.draw(view, colours, project, m_sketch->place, m_step, m_sketch->originAt());
         const double pixel = view.camera.pixel(m_sketch->place.origin, view.size) * view.scale;
         m_mark.draw(view, colours, m_sketch->place, m_sketch->origin);
+        const bool isTurning = TurningPicture::isFor(*m_sketch);
+        if (isTurning)
+            m_turning.drawUnder(view, *m_sketch, colour(colours.sketchFree), pixel);
         drawShapes(view, colours, pixel, dimmed);
+        if (isTurning)
+            m_turning.drawFaults(view, *m_sketch, warningOver(view), pixel);
         if (m_outline)
             view.layers.push_back({.body = m_outline, .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
         if (!m_sketch->crossings.isEmpty())
@@ -302,6 +314,7 @@ render::Vec2 SketchCanvas::crossingNear(const render::Vec2 &point) const {
 /** Adds the shapes by how they are held, R-SKT-016, and the handles over them. */
 void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, double pixel, bool dimmed) {
     constexpr ShapeState STATES[] = {ShapeState::Reference, ShapeState::Lost, ShapeState::Projected, ShapeState::Free, ShapeState::Defined, ShapeState::Conflict};
+    const bool isTurning = TurningPicture::isFor(*m_sketch);
     if (m_shapes.empty() || pixel != m_shapesPixel) { // dashes are as long at every zoom
         m_shapesPixel = pixel;
         m_shapes.clear();
@@ -314,6 +327,8 @@ void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, do
                 render::Drawing drawing(m_sketch->place);
                 for (const auto &value : std::as_const(m_sketch->entities)) {
                     const auto entity = value.toObject();
+                    if (isTurning && TurningPicture::isCentreLine(entity))
+                        continue; // drawn as an axis
                     const bool isReference = !overlayOf(entity).isEmpty(); // violet, even when the other sketch is gone (R-SKT-041 C1)
                     const bool isOfState = isReference ? state == ShapeState::Reference : m_stateOf(entity[QLatin1String("id")].toString()) == state;
                     if (isOfState && (entity[QLatin1String("construction")].toBool() && !isReference) == isThin)
@@ -356,8 +371,7 @@ void SketchCanvas::drawCrossings(render::View &view, double pixel) {
             circles.arc(readPoint(crossing[QLatin1String("at")]), {CROSSING * pixel, 0}, CROSSING * pixel, 0, 2 * std::numbers::pi);
         m_crossings = circles.body();
     }
-    const bool dark = view.style.background.red + view.style.background.green + view.style.background.blue < 1.5F;
-    view.layers.push_back({.body = m_crossings, .fill = {}, .line = colour(QColor(dark ? 0xff8a80 : 0xc62828)), .width = 2.5, .over = true});
+    view.layers.push_back({.body = m_crossings, .fill = {}, .line = warningOver(view), .width = 2.5, .over = true});
 }
 
 /** Adds the lines that the view can show, as far apart as the zoom asks for. */

@@ -50,6 +50,9 @@ GCS::Constraint *major_diameter(const GCS::Ellipse &ellipse, double *value);
 /** How far a point is to the left of a line that runs on at both ends; below 0 on its right. */
 GCS::Constraint *to_left(const GCS::Line &line, const GCS::Point &point, double *value);
 
+/** Twice the distance of a point from a centre line, on the side of it where the point was drawn (R-WOOD-013 C2). */
+GCS::Constraint *across_the_axis(const GCS::Line &axis, const GCS::Point &point, double *value);
+
 /**
  * Two points with nothing between them along a line: what joins them is square to it. They may be the same point, which
  * PlaneGCS's own rule cannot start from.

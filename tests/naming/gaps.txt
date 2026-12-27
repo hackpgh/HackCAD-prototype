@@ -163,3 +163,9 @@ stock_cut: merge
 stock_cut: draw again
 stock_cut: reorder
 stock_cut: suppress
+turning: resize
+turning: divide
+turning: merge
+turning: draw again
+turning: reorder
+turning: suppress

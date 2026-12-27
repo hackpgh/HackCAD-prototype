@@ -306,6 +306,8 @@ inline double miss(const Sketch &s, const Constraint &c) {
         return std::abs(radius(0) - v);
     if (c.type == "diameter")
         return std::abs(2 * radius(0) - v);
+    if (c.type == "turning_diameter")
+        return std::abs(2 * distance_to_line(at(s, r[0]), entity(s, r[1])) - v);
     if (c.type == "overall_length")
         return std::abs(norm(centre(0) - centre(1)) + radius(0) + radius(1) - v);
     if (c.type == "minor_diameter")

@@ -196,6 +196,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `joints`: the joints of woodworking with the parts that got longer by them and the dowels and screws they need.
  * - `test_fit`: the gaps and overlaps between the parts, the largest first. Can be read apart.
  * - `build_order`: the parts in the order they go together, and how far apart each lies in the exploded view. Can be read apart.
+ * - `turning`: the profile of a turned part: its diameters, and what is wrong with it.
+ * - `turning_template`: the drawing of a turned part at full size, in pages. Can be read apart.
  * - `joint_preview`: a joint worked out before it is made: what it would change, and why it cannot be made. Can be read apart.
  * - `sheets`: the drawing sheets of the project, with their parts.
  * - `sheet_plan`: the sheet that New sheet would make: its paper, scale and views, or why it cannot be made. It builds what is not
@@ -220,7 +222,7 @@ typedef struct hc_apart hc_apart;
 
 /**
  * Takes what a view needs of the document as it is now, so that hc_read_apart() can read it on another thread while the
- * context goes on. Only `sketch_clash`, `sketch_clash_ways`, `step_shapes`, `sheet_plan`, `sheet`, `variant_shapes`, `part_template` and `part_shapes` can be read so. Errors are those of hc_query().
+ * context goes on. Only `sketch_clash`, `sketch_clash_ways`, `step_shapes`, `sheet_plan`, `sheet`, `variant_shapes`, `part_template`, `turning_template` and `part_shapes` can be read so. Errors are those of hc_query().
  * @param apart receives the view to read, or null when the call fails; free it with hc_free_apart()
  */
 hc_status hc_query_apart(hc_context *context, const char *view, const char *arguments, hc_apart **apart);

@@ -32,9 +32,7 @@ constexpr QUuid UNNAMED(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
 /** An ID as it stands in a PDF. */
 QByteArray written(const QUuid &id) { return id.toByteArray(QUuid::WithoutBraces).toHex(); }
 
-QPageSize pageOf(const QJsonObject &sheet) {
-    return QPageSize(paperSize(sheet), QPageSize::Millimeter, sheet[u"size"].toString(), QPageSize::ExactMatch);
-}
+QPageSize sizeOf(const PaperPage &page) { return QPageSize(page.size, QPageSize::Millimeter, page.name, QPageSize::ExactMatch); }
 
 /** What programs read about the file. Qt's own has the time in it. */
 QByteArray describe(const QString &title) {
@@ -93,7 +91,7 @@ struct SteadyOrder {
     SteadyOrder &operator=(const SteadyOrder &) = delete;
 };
 
-QByteArray draw(const QList<QJsonObject> &sheets, const QString &title) {
+QByteArray written(const QList<PaperPage> &pages, const QString &title) {
     const SteadyOrder steady;
     QBuffer file;
     file.open(QIODevice::WriteOnly);
@@ -105,15 +103,15 @@ QByteArray draw(const QList<QJsonObject> &sheets, const QString &title) {
         writer.setDocumentXmpMetadata(describe(title));
         writer.setDocumentId(UNNAMED);
         writer.setResolution(PER_INCH);
-        writer.setPageLayout(QPageLayout(pageOf(sheets.first()), QPageLayout::Portrait, QMarginsF(), QPageLayout::Millimeter));
+        writer.setPageLayout(QPageLayout(sizeOf(pages.first()), QPageLayout::Portrait, QMarginsF(), QPageLayout::Millimeter));
         QPainter painter(&writer);
-        for (qsizetype i = 0; i < sheets.size(); ++i) {
+        for (qsizetype i = 0; i < pages.size(); ++i) {
             if (i > 0) {
-                writer.setPageSize(pageOf(sheets[i]));
+                writer.setPageSize(sizeOf(pages[i]));
                 writer.newPage();
             }
             painter.save();
-            drawSheet(painter, sheets[i], PER_MM);
+            pages[i].draw(painter, PER_MM);
             painter.restore();
         }
     }
@@ -124,8 +122,19 @@ QByteArray draw(const QList<QJsonObject> &sheets, const QString &title) {
 
 } // namespace
 
+PaperPage pageOf(const QJsonObject &sheet) {
+    return {.size = paperSize(sheet), .name = sheet[u"size"].toString(), .draw = [sheet](QPainter &painter, double perMm) { drawSheet(painter, sheet, perMm); }};
+}
+
 QByteArray sheetsToPdf(const QList<QJsonObject> &sheets, const QString &title) {
-    auto pdf = draw(sheets, title);
+    QList<PaperPage> pages;
+    for (const auto &sheet : sheets)
+        pages << pageOf(sheet);
+    return pagesToPdf(pages, title);
+}
+
+QByteArray pagesToPdf(const QList<PaperPage> &pages, const QString &title) {
+    auto pdf = written(pages, title);
     const auto hash = QCryptographicHash::hash(pdf, QCryptographicHash::Sha256);
     pdf.replace(written(UNNAMED), written(QUuid::fromRfc4122(QByteArrayView(hash).first(16))));
     nameSpaces(pdf);

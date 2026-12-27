@@ -13,6 +13,7 @@
 
 #include "core/eval/plan.h"
 #include "core/eval/steps.h"
+#include "core/features/extrude.h"
 #include "core/json.h"
 #include "core/kernel/history.h"
 
@@ -21,6 +22,8 @@
 
 namespace eval::model_shapes {
 
+/** The solid that a revolve gives, by itself: before it is joined to a body, cut from it or kept of it. */
+kernel::Result<features::Named> revolved(const Inputs &inputs);
 /** Revolve: regions of a sketch turned about a line of it, or about its x or y axis. */
 kernel::Result<Solid> revolve(const Inputs &inputs);
 /** Takes the regions, the plane, the axis, the angle and the bodies of a revolve from its feature. */

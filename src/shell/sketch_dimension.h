@@ -90,6 +90,8 @@ private:
     void act();
     void take(const Pick &pick);
     void place();
+    void askSize();
+    void askStation(const Pick &point);
     void clear();
     void end();
     bool isRound() const;
@@ -106,7 +108,7 @@ private:
     std::optional<SketchState> m_sketch;
     bool m_on = false;
     QList<Pick> m_picks;
-    QString m_want;       ///< `angle` or `arc_length` when a key asked for it.
+    QString m_want;       ///< `angle` or `arc_length` when a key asked for it, `station` after a diameter of a turning profile.
     bool m_other = false; ///< The radius of a circle, or the diameter of an arc.
     std::optional<QPointF> m_pointer, m_pressed;
     Qt::MouseButton m_button = Qt::NoButton;
@@ -115,6 +117,7 @@ private:
     std::optional<render::Vec2> m_place; ///< Where the label stands, from the click on.
     QJsonObject m_offer;        ///< What the core would make of it; empty when nothing.
     QString m_hint;             ///< What to click instead.
+    std::optional<Pick> m_next; ///< The point of a turning profile that just got its diameter, whose station comes next (SCR-WOOD-06.I2).
     QString m_lit;              ///< The size that is there, which a click would change, lit (R-SKT-049 C1).
     std::vector<SketchSign> m_signs;
 };

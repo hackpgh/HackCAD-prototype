@@ -7,7 +7,10 @@
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "step_edit.h"
+#include "stock_cuts.h"
 #include "tool_register.h"
+#include "turned_parts.h"
+#include "turning_mode.h"
 #include "viewport.h"
 
 #include <QContextMenuEvent>
@@ -16,6 +19,7 @@
 #include <QJsonObject>
 #include <QMenu>
 
+#include <algorithm>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -58,6 +62,7 @@ bool FaceMenu::showFor(const render::Item &face, const QPoint &at) {
         if (auto *exporting = m_modes.find<ExportMode>())
             exporting->openCutting(QJsonDocument(args).toJson(QJsonDocument::Compact));
     });
+    addTurning(face);
     if (steps.isEmpty()) {
         m_menu->popup(m_viewport.mapToGlobal(at));
         return true;
@@ -88,6 +93,24 @@ bool FaceMenu::showFor(const render::Item &face, const QPoint &at) {
     connect(m_menu, &QMenu::aboutToHide, this, [this] { light({}); });
     m_menu->popup(m_viewport.mapToGlobal(at));
     return true;
+}
+
+/** Sketch ▸ Turning profile, on a part of a square stock that is not turned yet (SCR-WOOD-06.I1). */
+void FaceMenu::addTurning(const render::Item &face) {
+    const auto body = QString::fromStdString(face.body);
+    const auto cuts = readStockCuts(m_project);
+    const auto cut = std::ranges::find(cuts, body, &StockCut::body);
+    if (cut == cuts.end() || cut->width != cut->thickness || turned_parts::bodies(m_project).contains(body))
+        return;
+    auto *sketches = m_menu->addMenu(tr("Sketch"));
+    sketches->setObjectName(QStringLiteral("faceSketch"));
+    auto *turning = sketches->addAction(tr("Turning profile"));
+    turning->setObjectName(QStringLiteral("turningProfile"));
+    turning->setToolTip(tr("Draw half of the outline of a turned part, such as a table leg"));
+    connect(turning, &QAction::triggered, this, [this, face] {
+        if (auto *mode = m_modes.find<TurningMode>())
+            mode->startOn(face);
+    });
 }
 
 void FaceMenu::light(std::vector<render::Item> faces) {

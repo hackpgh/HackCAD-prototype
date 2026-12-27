@@ -6,6 +6,7 @@
 #include "core/sketch/dimensions.h"
 #include "core/sketch/fits.h"
 #include "core/sketch/words.h"
+#include "core/turning/profile.h"
 #include "core/units.h"
 
 #include <algorithm>
@@ -119,7 +120,7 @@ json::Object written(const sketch::Measure &measure) {
 std::string label_of(const sketch::Constraint &rule, const Display &display) {
     const double size = std::abs(*rule.value);
     auto text = rule.type == "angle" ? sketch::degrees(size) : show_length(size, display).text;
-    text = (rule.type == "diameter" ? "\xC3\x98" : rule.type == "radius" ? "R" : "") + text;
+    text = (rule.type == "diameter" || rule.type == "turning_diameter" ? "\xC3\x98" : rule.type == "radius" ? "R" : "") + text;
     return rule.driving ? text : sketch::fill(sketch::english(), "reference", {{"size", text}});
 }
 
@@ -237,7 +238,10 @@ json::Value read_dimension(const Session &session, const json::Value &args) {
         pointing.origin = *origin->as<bool>();
     if (const auto *want = args.member("want"))
         pointing.want = *want->as<std::string>();
-    const auto face = attach::place_of(*model, *attach::feature_of(*model, text(args, "feature"))).face;
+    const auto feature = attach::feature_of(*model, text(args, "feature"));
+    if (attach::is_turning(*feature) && turning::has_centre_line(sketch))
+        pointing.turning = turning::CENTRE_LINE;
+    const auto face = attach::place_of(*model, *feature).face;
     pointing.face = {face.width, face.height};
 
     auto found = sketch::offered(sketch, pointing);

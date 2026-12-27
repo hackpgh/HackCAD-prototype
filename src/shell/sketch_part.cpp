@@ -19,6 +19,7 @@
 #include "sketch_mode.h"
 #include "sketch_shelf.h"
 #include "tool_register.h"
+#include "turning_panel.h"
 #include "viewport.h"
 
 #include <QBoxLayout>
@@ -54,6 +55,9 @@ SketchPart::SketchPart(const ModeHost &host)
     host.properties.insertWidget(host.properties.indexOf(m_rules), m_corners); // above the rules, SCR-SKETCH-03
     m_polygon = new PolygonPanel(host.project, m_mode->rules(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_corners), m_polygon); // below the Name field, SCR-SKETCH-02.E8
+    m_turning = new TurningPanel(host.project, m_mode->turning(), host.properties.parentWidget());
+    host.properties.insertWidget(host.properties.indexOf(m_polygon), m_turning); // below the Name field, SCR-WOOD-06.E4, E5
+    connect(m_turning, &TurningPanel::done, m_mode, &SketchMode::finish);
     m_overlays = new OverlayPanel(m_mode->overlays(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_rules), m_overlays); // SCR-SKETCH-02.E9
     auto &overlays = m_mode->overlays();
@@ -155,6 +159,7 @@ SketchPart::~SketchPart() {
     delete m_bodies.data();
     delete m_rules.data();
     delete m_corners.data();
+    delete m_turning.data();
     delete m_polygon.data();
     delete m_overlays.data();
 }

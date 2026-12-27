@@ -205,7 +205,7 @@ TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
                                                 "add_split", "add_sweep", "attach_sketch", "copy_sketch", "edit_chamfer", "edit_diffuser", "edit_draft", "edit_edge_profile",
                                                 "edit_extrude", "edit_fillet", "edit_hole", "edit_mirror",
                                                 "edit_push_pull", "edit_shell", "edit_socket", "edit_split", "edit_sweep",
-                                                "project_edges", "relink_edge"}));
+                                                "project_edges", "relink_edge", "start_turning"}));
 
     for (const auto &[name, view] : core::views()) {
         if (!names_faces_or_edges(schema::definition("view:" + name)))

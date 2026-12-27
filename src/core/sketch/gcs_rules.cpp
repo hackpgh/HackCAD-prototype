@@ -48,6 +48,19 @@ class Rule : public GCS::Constraint {
     Error error_;
 };
 
+/**
+ * How far a point is to the left of a line, from the numbers of the line, the point and a value to compare with; the value has the
+ * slope -1. Nothing for a line without a length.
+ */
+std::optional<double> away_from(const std::vector<double> &n, std::vector<double> &slopes) {
+    const double x = n[2] - n[0], y = n[3] - n[1], size = std::hypot(x, y), u = n[4] - n[0], v = n[5] - n[1];
+    if (!(size > 0))
+        return {};
+    const double along = (x * u + y * v) / (size * size); // how far along the line the point is, of 1
+    slopes = {(1 - along) * y / size, (along - 1) * x / size, along * y / size, -along * x / size, -y / size, x / size, -1};
+    return (x * v - y * u) / size;
+}
+
 } // namespace
 
 bool left_of(const GCS::Line &line, const GCS::Point &point) {
@@ -102,15 +115,21 @@ GCS::Constraint *arc_length(const GCS::Arc &arc, double *value) {
 
 GCS::Constraint *to_left(const GCS::Line &line, const GCS::Point &point, double *value) {
     return new Rule({line.p1.x, line.p1.y, line.p2.x, line.p2.y, point.x, point.y, value},
-                    [](const std::vector<double> &n, std::vector<double> &slopes) {
-                        const double x = n[2] - n[0], y = n[3] - n[1], size = std::hypot(x, y), u = n[4] - n[0], v = n[5] - n[1];
-                        if (!(size > 0))
+                    [](const std::vector<double> &n, std::vector<double> &slopes) { return away_from(n, slopes).value_or(0) - n[6]; });
+}
+
+// trace: R-WOOD-013.C2
+GCS::Constraint *across_the_axis(const GCS::Line &axis, const GCS::Point &point, double *value) {
+    const double side = left_of(axis, point) ? 1 : -1; // it stays where it was drawn
+    return new Rule({axis.p1.x, axis.p1.y, axis.p2.x, axis.p2.y, point.x, point.y, value},
+                    [side](const std::vector<double> &n, std::vector<double> &slopes) {
+                        const auto away = away_from(n, slopes);
+                        if (!away)
                             return -n[6];
-                        const double away = (x * v - y * u) / size;
-                        const double along = (x * u + y * v) / (size * size); // how far along the line the point is, of 1
-                        slopes = {(1 - along) * y / size, (along - 1) * x / size, along * y / size, -along * x / size,
-                                  -y / size, x / size, -1};
-                        return away - n[6];
+                        for (double &slope : slopes)
+                            slope *= 2 * side;
+                        slopes[6] = -1;
+                        return 2 * side * *away - n[6];
                     });
 }
 
@@ -155,7 +174,7 @@ namespace {
 enum class Type {
     coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, symmetric, midpoint, concentric,
     collinear, on, lock, length, horizontal_distance, vertical_distance, distance, radius, diameter, angle,
-    overall_length, major_diameter, minor_diameter, offset, arc_length,
+    overall_length, major_diameter, minor_diameter, offset, arc_length, turning_diameter,
     last_ // not a type: the count
 };
 
@@ -173,7 +192,7 @@ constexpr TypeName names[]{
     {"vertical_distance", Type::vertical_distance}, {"distance", Type::distance}, {"radius", Type::radius},
     {"diameter", Type::diameter}, {"angle", Type::angle}, {"overall_length", Type::overall_length},
     {"major_diameter", Type::major_diameter}, {"minor_diameter", Type::minor_diameter}, {"offset", Type::offset},
-    {"arc_length", Type::arc_length},
+    {"arc_length", Type::arc_length}, {"turning_diameter", Type::turning_diameter},
 };
 static_assert(std::size(names) == static_cast<std::size_t>(Type::last_), "every constraint type has a name");
 
@@ -219,6 +238,7 @@ class Translation {
         case Type::overall_length: rule(overall_length(m_.circle(refs_[0]), m_.circle(refs_[1]), value_)); break;
         case Type::major_diameter: rule(major_diameter(m_.ellipse(refs_[0]), value_)); break;
         case Type::minor_diameter: equal(m_.ellipse(refs_[0]).radmin, value_, 0.5); break;
+        case Type::turning_diameter: rule(across_the_axis(m_.line(refs_[1]), m_.point_of(refs_[0]), value_)); break;
         case Type::arc_length: rule(arc_length(m_.arc(refs_[0]), value_)); break;
         case Type::offset: offset(); break;
         case Type::last_: break;

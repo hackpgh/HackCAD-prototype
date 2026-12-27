@@ -17,6 +17,8 @@
 #include "sheet_paper.h"
 #include "sketch_canvas.h"
 #include "step_edit.h"
+#include "turned_parts.h"
+#include "turning_template_dialog.h"
 #include "viewport.h"
 #include "workspace_tabs.h"
 
@@ -48,6 +50,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     connect(&host.workspaces, &WorkspaceSwitch::shown, this, [this](WorkspaceSwitch::Workspace workspace) {
         if (m_page)
             m_page->showPage(workspace == WorkspaceSwitch::Drawing);
+        showTools();
         showProperties();
         announce();
     });
@@ -63,6 +66,8 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
         if (auto *exporting = m_host.modes.find<ExportMode>())
             exporting->openPdf();
     });
+    connect(m_bar, &DrawingBar::templateWanted, this, &DrawingMode::openTemplate);
+    connect(&host.project, &Project::changed, this, &DrawingMode::showTools);
     connect(&m_page->paper(), &SheetPaper::removeWanted, this, &DrawingMode::remove);
     connect(&m_page->paper(), &SheetPaper::openWanted, this, &DrawingMode::openSource);
     const auto show = [this] {
@@ -149,7 +154,7 @@ QWidget *DrawingMode::bar() const { return m_bar; }
 
 void DrawingMode::showTools() {
     if (m_page)
-        m_bar->showTools(!m_page->sheet().isEmpty(), toolOn(), m_import->isRunning());
+        m_bar->showTools(!m_page->sheet().isEmpty(), toolOn(), m_import->isRunning(), turned_parts::any(m_project));
 }
 
 DrawingBar::Tool DrawingMode::toolOn() const {
@@ -191,7 +196,7 @@ void DrawingMode::useTool(DrawingBar::Tool tool) {
 std::optional<QString> DrawingMode::hint() const {
     if (!isOpen() || !m_page)
         return {};
-    if (m_page->sheetCount() == 0)
+    if (m_page->sheetCount() == 0 && m_problem.isEmpty())
         return tr("No drawings yet · Click New sheet to draw a part");
     if (m_tool->isOn())
         return m_tool->hint();
@@ -334,7 +339,7 @@ void DrawingMode::escape() {
         m_sections->stepBack();
 }
 
-QList<SearchEntry> DrawingMode::searchEntries() const { return m_bar->searchEntries(isOpen() && m_page && !m_page->sheet().isEmpty()); }
+QList<SearchEntry> DrawingMode::searchEntries() const { return m_bar->searchEntries(isOpen() && m_page && !m_page->sheet().isEmpty(), turned_parts::any(m_project)); }
 
 bool DrawingMode::useEntry(const QString &entry) { return m_bar->use(entry); }
 
@@ -429,4 +434,24 @@ void DrawingMode::newSheet() {
             m_page->openSheet(dialog->created());
     });
     dialog->open();
+}
+
+void DrawingMode::openTemplate() {
+    if (!m_page)
+        return;
+    m_problem.clear();
+    stopTools();
+    const auto turned = turned_parts::bodies(m_project);
+    QString body = turned.size() == 1 ? turned.first() : QString();
+    for (const auto &item : m_selection.items())
+        if (const auto id = QString::fromStdString(item.body); turned.contains(id))
+            body = id;
+    if (body.isEmpty()) {
+        m_problem = turned.isEmpty() ? tr("There is no turned part yet: draw one with Turning profile in Model")
+                                     : tr("Select the turned part in Model, then choose Turning template again");
+        m_workspaces.go(WorkspaceSwitch::Drawing); // where it is said
+        return announce();
+    }
+    announce();
+    TurningTemplateDialog(m_project, m_host.settings, body, m_templateWork, m_page->window()).exec();
 }

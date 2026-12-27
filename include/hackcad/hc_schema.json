@@ -128,6 +128,9 @@
         { "$ref": "#/$defs/command:edit_joint" },
         { "$ref": "#/$defs/command:fix_fit" },
         { "$ref": "#/$defs/command:set_build_order" },
+        { "$ref": "#/$defs/command:start_turning" },
+        { "$ref": "#/$defs/command:add_turning" },
+        { "$ref": "#/$defs/command:edit_turning" },
         { "$ref": "#/$defs/command:set_slot" },
         { "$ref": "#/$defs/command:set_filament" },
         { "$ref": "#/$defs/command:set_quantity" },
@@ -2922,6 +2925,52 @@
         }
       }
     },
+    "command:start_turning": {
+      "description": "Adds the sketch of a turning profile to the part of a square blank (R-WOOD-013 C1): on the plane through the axis of the blank that lies along `face`, with the axis as a fixed centre line, 0,0 at the top end and the part along minus Y. Refused for a body that was not cut square from a stock, for a glued one and for one that is turned already.",
+      "properties": {
+        "type": { "const": "start_turning" },
+        "args": {
+          "type": "object",
+          "required": ["face"],
+          "additionalProperties": false,
+          "properties": { "face": { "description": "A side of the blank.", "$ref": "#/$defs/face_name" } }
+        }
+      }
+    },
+    "command:add_turning": {
+      "description": "Turns a blank to the profile of a sketch of start_turning (R-WOOD-013 C4, C5): takes off all that is outside of it. Its ID is turning-1, turning-2 and so on. Refused with what is wrong with the profile, as in the view `turning`.",
+      "properties": {
+        "type": { "const": "add_turning" },
+        "args": {
+          "type": "object",
+          "required": ["sketch"],
+          "additionalProperties": false,
+          "properties": {
+            "sketch": { "$ref": "#/$defs/id" },
+            "square": { "description": "How far from the top end the blank stays square; missing when it is round all over.", "$ref": "#/$defs/length_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_turning": {
+      "description": "Changes how much of a turned part stays square: down to `square`, or with `round` nothing, so that it is round all over.",
+      "properties": {
+        "type": { "const": "edit_turning" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "square": { "$ref": "#/$defs/length_or_formula" },
+            "round": { "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:set_build_order": {
       "description": "The order in which the parts are put together (R-WOOD-012 C3), as the IDs of their bodies. Those that are left out follow as HackCAD would put them; an empty list gives that order back for all.",
       "properties": {
@@ -4672,7 +4721,7 @@
       }
     },
     "attachment": {
-      "description": "What a sketch lies on: an origin plane, moved by `offset` mm along its normal; a datum plane; or a flat face. With `at`, the plane that touches the face at the point closest to there.",
+      "description": "What a sketch lies on: an origin plane, moved by `offset` mm along its normal; a datum plane; or a flat face. With `at`, the plane that touches the face at the point closest to there. Or the axis of a square `blank`, on the plane through it that is seen from the side `facing`, for a turning profile (R-WOOD-013).",
       "oneOf": [
         {
           "type": "object",
@@ -4691,6 +4740,12 @@
           "required": ["face"],
           "additionalProperties": false,
           "properties": { "face": { "$ref": "#/$defs/face_name" }, "at": { "$ref": "#/$defs/coordinates" } }
+        },
+        {
+          "type": "object",
+          "required": ["blank", "facing"],
+          "additionalProperties": false,
+          "properties": { "blank": { "$ref": "#/$defs/id" }, "facing": { "enum": ["up", "down", "left", "right"] } }
         }
       ]
     },
@@ -4924,7 +4979,7 @@
       "properties": {
         "feature": { "$ref": "#/$defs/id" },
         "type": { "enum": ["coincident", "horizontal", "vertical", "parallel", "perpendicular", "tangent", "equal", "symmetric", "midpoint", "concentric", "collinear", "on", "lock",
-          "length", "horizontal_distance", "vertical_distance", "distance", "radius", "diameter", "angle", "overall_length", "major_diameter", "minor_diameter", "arc_length"] },
+          "length", "horizontal_distance", "vertical_distance", "distance", "radius", "diameter", "angle", "overall_length", "major_diameter", "minor_diameter", "arc_length", "turning_diameter"] },
         "items": { "$ref": "#/$defs/measured_items" },
         "value": { "$ref": "#/$defs/number_or_formula" },
         "turned": { "enum": [1, 2, 3] },
@@ -5021,6 +5076,20 @@
     "query:joints": { "description": "The arguments of the view `joints` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:test_fit": { "description": "The arguments of the view `test_fit` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:build_order": { "description": "The arguments of the view `build_order` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:turning": {
+      "description": "The arguments of the view `turning` of hc_query(): the sketch of a turning profile, and with `square` how much would stay square, 0 for nothing, instead of what the part has.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" }, "square": { "type": "number", "minimum": 0 } }
+    },
+    "query:turning_template": {
+      "description": "The arguments of the view `turning_template` of hc_query(): a turned part and the paper.",
+      "type": "object",
+      "required": ["body", "paper"],
+      "additionalProperties": false,
+      "properties": { "body": { "$ref": "#/$defs/id" }, "paper": { "enum": ["Letter", "Tabloid"] } }
+    },
     "query:joint_preview": {
       "description": "The arguments of the view `joint_preview` of hc_query(): the settings of add_joint, or those of edit_joint with its `feature`. Without `first` and `second` the first two of `parts` that meet are taken.",
       "type": "object",
@@ -6766,7 +6835,7 @@
         "at": { "$ref": "#/$defs/coordinates" },
         "origin": { "type": "boolean" },
         "other": { "type": "boolean" },
-        "want": { "enum": ["angle", "arc_length"] }
+        "want": { "enum": ["angle", "arc_length", "station"] }
       }
     },
     "view:sketch_polygon": {
@@ -7858,6 +7927,119 @@
               },
               "fix": { "type": "boolean" },
               "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "turning_stations": {
+      "description": "The diameters of a turning profile and how far each is from the top end, in mm and as text without a unit, from the top end down.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fromTop", "diameter", "fromTopText", "diameterText"],
+        "additionalProperties": false,
+        "properties": {
+          "fromTop": { "type": "number" },
+          "diameter": { "type": "number" },
+          "fromTopText": { "$ref": "#/$defs/length_texts" },
+          "diameterText": { "$ref": "#/$defs/length_texts" }
+        }
+      }
+    },
+    "view:turning": {
+      "description": "What hc_query() gives for `turning` (R-WOOD-013): the blank with its `side` and `length` in mm, the stations, the `step` that turns the part when there is one, how much stays `square`, and the `faults` to repair before it is `ready` to be turned. A fault says what is wrong, names the entities and rules to mark, and gives places `at` on the sketch. Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "body": { "$ref": "#/$defs/id" },
+        "side": { "type": "number" },
+        "length": { "type": "number" },
+        "stations": { "$ref": "#/$defs/turning_stations" },
+        "step": { "$ref": "#/$defs/id" },
+        "square": { "type": "number" },
+        "ready": { "type": "boolean" },
+        "faults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "says", "entities", "rules", "at"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["open", "thick", "crossing", "curve", "gap", "square"] },
+              "says": { "type": "string" },
+              "entities": { "$ref": "#/$defs/ids" },
+              "rules": { "$ref": "#/$defs/ids" },
+              "at": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+            }
+          }
+        }
+      }
+    },
+    "view:turning_template": {
+      "description": "What hc_query() gives for `turning_template` (R-WOOD-014): a turned part at full size, in pages with its axis along them and the top end on the left. All in mm of the page, x to the right and y up from its lower left corner. Each page shows the part `from` to `to`, measured from the top end. `marks` are lines (x, y, x, y), circles (centre, radius) and arcs (centre, radius, two angles counter-clockwise in radians); `tags` the numbers of the stations, counted from 1; `tapes` where to write that the pages are taped; `rows` pieces of the table of the stations, by their upper left corner, the first station from 0 and how many, below a heading as high as a row. `check` is the check square on every page, `styles` how each style and the check square are drawn, as in `sheet`. Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "name": { "type": "string" },
+        "unit": { "enum": ["in", "mm"] },
+        "size": { "type": "string" },
+        "paper": { "type": "object", "required": ["width", "height"], "additionalProperties": false, "properties": { "width": { "type": "number" }, "height": { "type": "number" } } },
+        "styles": { "type": "object" },
+        "margin": { "type": "number" },
+        "overlap": { "type": "number" },
+        "check": {
+          "type": "object",
+          "required": ["x", "y", "side", "text"],
+          "additionalProperties": false,
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "side": { "type": "number" }, "text": { "type": "string" } }
+        },
+        "rowHeight": { "type": "number" },
+        "rowWidth": { "type": "number" },
+        "stations": { "$ref": "#/$defs/turning_stations" },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "marks", "tags", "tapes", "rows"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "number" },
+              "to": { "type": "number" },
+              "marks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["style", "form", "numbers"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "style": { "enum": ["outline", "centre", "square", "station", "cross"] },
+                    "form": { "enum": ["line", "arc", "circle"] },
+                    "numbers": { "type": "array", "items": { "type": "number" } }
+                  }
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["station", "at"],
+                  "additionalProperties": false,
+                  "properties": { "station": { "type": "integer", "minimum": 1 }, "at": { "$ref": "#/$defs/coordinates" } }
+                }
+              },
+              "tapes": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["at", "first", "count"],
+                  "additionalProperties": false,
+                  "properties": { "at": { "$ref": "#/$defs/coordinates" }, "first": { "type": "integer", "minimum": 0 }, "count": { "type": "integer", "minimum": 1 } }
+                }
+              }
             }
           }
         }

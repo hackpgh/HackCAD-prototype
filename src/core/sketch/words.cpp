@@ -45,7 +45,7 @@ bool is_round(const Entity &entity) { return entity.kind == Kind::circle || enti
 std::vector<Ref> in_order(const Constraint &rule, const Sketch &sketch) {
     auto refs = rule.refs;
     const auto is_point = [&](const Ref &ref) { return shape_of(sketch, ref) == Shape::point; };
-    if (rule.type == "midpoint" || rule.type == "on" || rule.type == "distance")
+    if (rule.type == "midpoint" || rule.type == "on" || rule.type == "distance" || rule.type == "turning_diameter")
         std::stable_partition(refs.begin(), refs.end(), is_point);
     if (rule.type == "symmetric" && std::any_of(refs.begin(), refs.end(), [&](const Ref &ref) { return !is_point(ref); }))
         std::stable_partition(refs.begin(), refs.end(), [&](const Ref &ref) { return shape_of(sketch, ref) != Shape::line; });
@@ -249,6 +249,7 @@ const Words &english() {
         {"overall_length", "{A} and {b} are {size} long over both"},
         {"major_diameter", "{A} is {size} long"},
         {"minor_diameter", "{A} is {size} wide"},
+        {"turning_diameter", "The part has a diameter of {size} at {a}"},
         {"offset", "{B} is {size} beside {a}"},
 
         {"and", "{a} and {b}"},
@@ -459,6 +460,8 @@ std::map<std::string, Label, std::less<>> labels(const Sketch &sketch, const Wor
             return edge == edges.end() ? "size.length" : edge->second;
         if (rule.type == "radius")
             return names.is_corner(rule.refs.front().entity) ? "size.corner" : "size.radius";
+        if (rule.type == "turning_diameter")
+            return "size.diameter";
         if (rule.type == "diameter" || rule.type == "angle" || rule.type == "offset")
             return "size." + rule.type;
         if (rule.type == "overall_length" || rule.type == "major_diameter" || rule.type == "arc_length")
@@ -522,7 +525,7 @@ std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &le
         row.driving = corners.empty() ? rule.driving : row.driving;
         if (rule.value && !locks && sized) {
             const auto size = rule.type == "angle" ? degrees(*rule.value) : length(std::abs(*rule.value));
-            const auto shown = rule.type == "diameter" ? "Ø" + size : rule.type == "radius" ? "R" + size : size;
+            const auto shown = rule.type == "diameter" || rule.type == "turning_diameter" ? "Ø" + size : rule.type == "radius" ? "R" + size : size;
             row.size = rule.driving ? shown : fill(words, "reference", {{"size", shown}});
         }
         std::size_t front = 0; // the arc of a group's dimension comes first, as its rule does

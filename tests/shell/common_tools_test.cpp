@@ -114,7 +114,7 @@ void CommonToolsTest::aNarrowWindowKeepsThem() {
     QVERIFY(app.settings.showsPictures());
     const auto own = app.tools.tools({}).mid(common.size());
     // The type's own, then those the app adds to the Model set, as Parameters.
-    QCOMPARE(own.first(8), QStringList({u"cut_from_stock"_s, u"glue_up"_s, u"joinery"_s, u"cabinet"_s, u"drawers"_s, u"arrange"_s, u"exploded_view"_s, u"text"_s}));
+    QCOMPARE(own.first(9), QStringList({u"cut_from_stock"_s, u"glue_up"_s, u"joinery"_s, u"cabinet"_s, u"drawers"_s, u"turning"_s, u"arrange"_s, u"exploded_view"_s, u"text"_s}));
     app.window.resize(2600, 1000);
     QApplication::processEvents();
     QVERIFY2(app.more().isEmpty(), qPrintable(app.more().join(u", "_s)));

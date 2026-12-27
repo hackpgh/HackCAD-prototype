@@ -7,12 +7,12 @@ target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
-    core/document_work.h core/examples/assembly.h core/walks/assembly.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
+    core/document_work.h core/examples/assembly.h core/examples/turning.h core/walks/assembly.h core/walks/turning.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp core/messages_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/dimension_test.cpp core/dimension_import_test.cpp core/section_test.cpp core/hole_table_test.cpp core/drawing_work.h core/drawing_parts.h core/sheet_work.h core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
-    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/variants_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/stock_test.cpp core/stock_cut_test.cpp core/cabinet_test.cpp core/cabinet_work.h core/glue_up_test.cpp core/joint_test.cpp core/joint_work.h core/assembly_work.h core/build_order_test.cpp core/test_fit_test.cpp core/bed_check_test.cpp core/print_slots_test.cpp core/slot_work.h core/three_mf_test.cpp core/print_orient_test.cpp core/print_shapes.h core/print_pack_test.cpp core/print_process_test.cpp core/cutting_test.cpp core/cutting_files_test.cpp core/cutting_readers.h core/export_test.cpp core/import_test.cpp core/import_work.h core/kept_shape_test.cpp core/damage.h core/stl_reader.h core/process.cpp
+    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/variants_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/stock_test.cpp core/stock_cut_test.cpp core/cabinet_test.cpp core/cabinet_work.h core/glue_up_test.cpp core/joint_test.cpp core/joint_work.h core/assembly_work.h core/build_order_test.cpp core/test_fit_test.cpp core/turning_test.cpp core/turning_work.h core/bed_check_test.cpp core/print_slots_test.cpp core/slot_work.h core/three_mf_test.cpp core/print_orient_test.cpp core/print_shapes.h core/print_pack_test.cpp core/print_process_test.cpp core/cutting_test.cpp core/cutting_files_test.cpp core/cutting_readers.h core/export_test.cpp core/import_test.cpp core/import_work.h core/kept_shape_test.cpp core/damage.h core/stl_reader.h core/process.cpp
     core/profile_files_test.cpp core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
     core/examples/exchange.h core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/print.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
@@ -264,12 +264,13 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(frame_texts_test shell/model.h shell/viewport_fixture.h shell/frame_texts_test.cpp)
     target_link_libraries(frame_texts_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(frame_texts_test)
-foreach(name drawing_sheets_test sheet_dimensions_test sheet_sections_test sheet_holes_test sheet_pdf_test)
+foreach(name drawing_sheets_test sheet_dimensions_test sheet_sections_test sheet_holes_test sheet_pdf_test turning_template_test)
     add_executable(${name} shell/app_window.h shell/drawing_window.h shell/model.h core/drawing_parts.h shell/${name}.cpp)
     target_link_libraries(${name} PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(${name})
 endforeach()
 target_sources(sheet_pdf_test PRIVATE shell/dialogs.h shell/pdf_reader.h)
+target_sources(turning_template_test PRIVATE shell/cabinet_table.h shell/dialogs.h shell/joinery_table.h shell/pdf_reader.h shell/table_leg.h)
 add_executable(circuit_export_mode_test shell/app_window.h shell/left_behind.h shell/circuit_export_mode_test.cpp)
 target_link_libraries(circuit_export_mode_test PRIVATE hackcad_shell hackcad_warnings)
 hackcad_add_shell_test(circuit_export_mode_test)
@@ -408,6 +409,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_cabinet_test)
     add_test(NAME shell.viewport_cabinet_test_at_200_percent COMMAND viewport_cabinet_test)
     hackcad_set_shell_environment(shell.viewport_cabinet_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_turning_test shell/app_window.h shell/cabinet_table.h shell/graphics.h shell/joinery_table.h shell/table_leg.h shell/viewport_fixture.h shell/waiting.h shell/viewport_turning_test.cpp)
+    target_compile_definitions(viewport_turning_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(viewport_turning_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_turning_test)
+    add_test(NAME shell.viewport_turning_test_at_200_percent COMMAND viewport_turning_test)
+    hackcad_set_shell_environment(shell.viewport_turning_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_test_fit_test shell/app_window.h shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/viewport_test_fit_test.cpp)
     target_compile_definitions(viewport_test_fit_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(viewport_test_fit_test PRIVATE hackcad_shell hackcad_warnings)

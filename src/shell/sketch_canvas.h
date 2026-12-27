@@ -11,6 +11,7 @@
 #include "sketch_origin_mark.h"
 #include "sketch_rulers.h"
 #include "sketch_rules.h"
+#include "turning_picture.h"
 
 #include <QHash>
 #include <QJsonArray>
@@ -119,6 +120,8 @@ public:
     void hover(std::optional<std::size_t> region);
     /** Adds them to a picture; dimmed while the pointer is on a rule, but for the shapes in conflict (R-SKT-050 C3). */
     void draw(render::View &view, const ViewColours &colours, const Project &project, bool dimmed = false);
+    /** Marks what is wrong with a turning profile, as the view `turning` of the core gives it; none for another sketch. */
+    void setTurningFaults(const QJsonArray &faults) { m_turning.setFaults(faults); }
     /** What the edges of the view say, SCR-SKETCH-01.E17. */
     const SketchRulers &rulers() const { return m_rulers; }
     /** The mark at the origin, SCR-SKETCH-01.E18. */
@@ -138,6 +141,7 @@ private:
     SketchAxes m_axes;
     SketchRulers m_rulers;
     SketchOriginMark m_mark;
+    TurningPicture m_turning;
     /** Lines of one state, or the handles of one. */
     struct Shapes {
         ShapeState state;

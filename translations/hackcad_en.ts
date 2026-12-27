@@ -1329,6 +1329,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Turning template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cuts the part along a line and shows it from inside: click two points across a view, then click where the section goes.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1349,6 +1353,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Prints a turned part at full size, to check the work on the lathe against it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 on a drawing</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1358,6 +1366,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Open a drawing sheet first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn a part first: Turning profile in Model</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1453,6 +1465,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>The %1, in the %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no turned part yet: draw one with Turning profile in Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the turned part in Model, then choose Turning template again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2555,6 +2575,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Opens %1 again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turning profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw half of the outline of a turned part, such as a table leg</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6119,14 +6151,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Save the PDF</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>PDF files (*.pdf)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>PDF options</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6208,6 +6232,17 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 dimensions need a look</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PdfSaving</name>
+    <message>
+        <source>Save the PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10017,6 +10052,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>From the top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Angle</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10194,6 +10233,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 · on the axis of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Front plane</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10269,6 +10312,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Click selects, a drag moves what the rules let move · Enter or Esc finishes the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press L and draw half of the outline, on one side of the centre line · Hold Alt for a slight taper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>D, then a point of the outline, sets a diameter and its station</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10475,6 +10526,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>On %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the axis of %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10802,6 +10857,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source> degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2 at %3 from the top</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12897,6 +12956,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Draw half of the outline of a table leg, and turn a square blank to it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape a leg for turning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>lathe, table leg, spindle, turned, round leg, bead, cove, taper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Move parts to where they belong</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13261,6 +13332,174 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     <name>TravelEnvelope</name>
     <message>
         <source>In the travel box: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TurningMode</name>
+    <message>
+        <source>Click a long side of a square blank to draw its turning profile · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a face of a part that was cut from a stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TurningPanel</name>
+    <message>
+        <source>Revolve leg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turning profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep square above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>keep square above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far from the top the blank keeps its square section, for aprons and joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>empty means round all over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The leg follows the profile already. This goes back to the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns the blank to this profile and goes back to the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TurningTemplateDialog</name>
+    <message>
+        <source>Turning template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print or save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale 1:1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A template is always as large as the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1:1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter, tiled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tabloid, tiled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template could not be drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template is still being drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 turning template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the print window choose Actual size, not Fit to page. Then measure the %1 square.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The printer did not take the template. Save it as a PDF and print that</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TurningTemplateDrawing</name>
+    <message>
+        <source>Station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>page %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>tape here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · turning template 1:1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This square is %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

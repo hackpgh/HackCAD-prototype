@@ -11,9 +11,10 @@
 #include <QWidget>
 
 class QAction;
+class ToolStrip;
 
 /** The tools of a drawing sheet that are built: Section, Detail, Dimension and Import model dims, which work while a sheet is
- *  open, and Export PDF. */
+ *  open, and Export PDF. Turning template (DLG-WOOD-02) is there while the project has a turned part; the command search always has it. */
 class DrawingBar : public QWidget {
     Q_OBJECT
 public:
@@ -23,10 +24,10 @@ public:
     enum class Tool { None, Section, Detail, Dimension, HoleTable };
 
     /** Shows whether a sheet is open, which tool is on, and whether the sizes of the model are being placed. */
-    void showTools(bool hasSheet, Tool on, bool isImporting);
+    void showTools(bool hasSheet, Tool on, bool isImporting, bool hasTurned);
 
-    /** The tools for the command search; they can be used while `isOpen`. */
-    QList<SearchEntry> searchEntries(bool isOpen) const;
+    /** The tools for the command search; those of a sheet can be used while `isOpen`, the template while there `hasTurned` a part. */
+    QList<SearchEntry> searchEntries(bool isOpen, bool hasTurned) const;
     /** Does what one of these entries stands for; false when it is none of them. */
     bool use(const QString &entry);
 
@@ -37,10 +38,16 @@ signals:
     void importWanted();
     /** Export PDF was chosen. */
     void exportWanted();
+    /** Turning template was chosen. */
+    void templateWanted();
 
 private:
+    void showStrip();
     /** Those that need a sheet; Export PDF is found with ExportMode. */
     QList<QAction *> sheetTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes}; }
+    QList<QAction *> searchTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes, m_template}; }
 
-    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_holes, *m_export;
+    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_holes, *m_export, *m_template;
+    ToolStrip *m_strip;
+    bool m_hasTemplate = false; ///< Whether the button of the template is there.
 };

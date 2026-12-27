@@ -1,8 +1,13 @@
 #include "core/attach/attachment.h"
 
+#include "core/attach/follow.h"
 #include "core/attach/overlays.h"
 #include "core/attach/projection.h"
 #include "core/bodies.h"
+#include "core/eval/model_turning.h"
+#include "core/sketch/commands.h"
+#include "core/sketch/sketch.h"
+#include "core/turning/profile.h"
 
 #include <algorithm>
 #include <array>
@@ -59,6 +64,8 @@ std::variant<kernel::FlatFace, std::string> on_face(const Found &found, const js
 std::string source_of(const json::Value &attachment) {
     if (const auto *datum = text(attachment, "datum"))
         return *datum;
+    if (const auto *blank = text(attachment, "blank")) // the body has the ID of its first step, which gives it its sizes
+        return *blank;
     if (const auto *face = attachment.member("face"))
         if (const auto *feature = text(*face, "feature"))
             return *feature;
@@ -121,6 +128,19 @@ std::shared_ptr<const Feature> feature_of(const Model &model, std::string_view i
     return nullptr;
 }
 
+bool is_turning(const Feature &sketch) {
+    const auto attachment = sketch.params.find("attachment");
+    return sketch.type == "sketch" && attachment != sketch.params.end() && attachment->second.member("blank");
+}
+
+std::variant<kernel::FlatFace, std::string> on_blank(const eval::Plan &plan, const json::Value &attachment) {
+    const auto *facing = text(attachment, "facing");
+    const auto blank = eval::model_turning::blank_of(plan, *text(attachment, "blank"), facing ? *facing : "up");
+    if (const auto *why = std::get_if<std::string>(&blank))
+        return *why;
+    return kernel::FlatFace{std::get<eval::model_turning::Blank>(blank).plane, 0, 0};
+}
+
 std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const json::Value &attachment) {
     const auto offset_of = [](const json::Value &value) {
         const auto *offset = value.member("offset");
@@ -136,6 +156,8 @@ std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const js
         const json::Value settings{feature->params};
         return kernel::FlatFace{origin_plane(*text(settings, "base"), offset_of(settings)), 0, 0};
     }
+    if (const auto *blank = text(attachment, "blank"))
+        return on_blank(eval::plan_of(model, *blank), attachment);
     return on_face(find_face(model, attachment), attachment.member("at"));
 }
 
@@ -198,6 +220,20 @@ std::optional<json::Value> noted(const json::Value &attachment, const Found &fou
     return json::Value{std::move(changed)};
 }
 
+/** A turning profile with its centre line as long as the blank is now, and what is drawn on it (R-WOOD-013 C1); nothing when it is so already. */
+std::optional<Feature> on_new_length(const Model &model, const Feature &profile, const json::Value &attachment) {
+    const auto &body = *text(attachment, "blank");
+    const auto blank = eval::model_turning::blank_of(eval::plan_of(model, body), body, *text(attachment, "facing"));
+    const auto *there = std::get_if<eval::model_turning::Blank>(&blank);
+    const auto read = sketch::from_json(profile.params);
+    const auto *was = std::get_if<sketch::Sketch>(&read);
+    if (!there || !was || !turning::has_centre_line(*was) || std::abs(was->find(turning::CENTRE_LINE)->numbers[3] + there->length) < 1e-9)
+        return {};
+    auto now = *was;
+    *std::ranges::find(now.entities, std::string(turning::CENTRE_LINE), &sketch::Entity::id) = turning::centre_line(there->length);
+    return sketch_commands::with_drawing(profile, follow(*was, now).value_or(now));
+}
+
 /** A sketch after a change of the model; null when nothing in it changes. */
 std::shared_ptr<const Feature> settled(const Model &before, const Model &after, const std::shared_ptr<const Feature> &sketch) {
     const auto attachment = sketch->params.find("attachment");
@@ -234,6 +270,11 @@ std::shared_ptr<const Feature> settled(const Model &before, const Model &after, 
             copy->params.insert_or_assign("attachment", std::move(*with));
             changed = true;
         }
+        if (is_turning(*copy))
+            if (auto longer = on_new_length(now_cut, *copy, attachment->second)) {
+                *copy = std::move(*longer);
+                changed = true;
+            }
     }
     return changed ? copy : nullptr;
 }

@@ -23,6 +23,7 @@ class RuleList;
 class SketchBar;
 class SketchInPlace;
 class SketchMode;
+class TurningPanel;
 
 /**
  * Puts a SketchMode into the window, SCR-SKETCH-01: the sketch toolbar in place of the toolbar, the banner for a lost face, the
@@ -72,6 +73,7 @@ private:
     QPointer<RuleList> m_rules;
     QPointer<CornersPanel> m_corners;
     QPointer<PolygonPanel> m_polygon; ///< SCR-SKETCH-02.E8
+    QPointer<TurningPanel> m_turning; ///< SCR-WOOD-06
     QPointer<OverlayPanel> m_overlays; ///< SCR-SKETCH-02.E9
     QPointer<LibraryRail> m_library;
     ToolRegister &m_tools;

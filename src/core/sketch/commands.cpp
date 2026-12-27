@@ -1,5 +1,6 @@
 #include "core/sketch/commands.h"
 
+#include "core/attach/attachment.h"
 #include "core/attach/overlays.h"
 #include "core/attach/projection.h"
 #include "core/sketch/args.h"
@@ -12,6 +13,7 @@
 #include "core/sketch/polygon_turn.h"
 #include "core/sketch/polygons.h"
 #include "core/sketch/solver.h"
+#include "core/turning/profile.h"
 #include "core/units.h"
 
 #include <algorithm>
@@ -219,6 +221,8 @@ Outcome with_sketch(const Model &before, const json::Value &args, const std::fun
     auto made = with_corners(std::get<sketch::Sketch>(was), change, change(std::get<sketch::Sketch>(was)), corner_step(display_of(before)));
     if (auto *refused = std::get_if<Refusal>(&made))
         return std::move(*refused);
+    if (const auto found = attach::feature_of(before, id); attach::is_turning(*found) && !turning::has_centre_line(std::get<sketch::Sketch>(made)))
+        return Refusal{"The centre line is the axis of the blank: it stays."};
     sketch::measure(std::get<sketch::Sketch>(made)); // what only measures follows every change
     Applied result{before, {}};
     for (auto &part : result.model.parts)

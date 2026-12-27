@@ -196,7 +196,8 @@ void take_plane(Step &step, const core::Model &model, const Plan &plan, const co
         }
         return;
     }
-    const auto now = core::attach::resolve(model, attachment->second);
+    // The axis of a blank (R-WOOD-013 C1) from the plan so far, which asks for no other plan.
+    const auto now = attachment->second.member("blank") ? core::attach::on_blank(plan, attachment->second) : core::attach::resolve(model, attachment->second);
     if (const auto *flat = std::get_if<kernel::FlatFace>(&now))
         step.references["plane"] = json::write(core::attach::to_json(flat->plane));
     else if (!step.references.contains("plane"))

@@ -107,7 +107,7 @@ kernel::Path path_on(const std::string &text, const kernel::Plane &plane) {
     return path;
 }
 
-kernel::Result<Solid> revolve(const Inputs &inputs) {
+kernel::Result<features::Named> revolved(const Inputs &inputs) {
     const auto &step = inputs.step;
     const auto regions = regions_of(inputs, "regions", "");
     if (!regions)
@@ -126,7 +126,11 @@ kernel::Result<Solid> revolve(const Inputs &inputs) {
         return Failure{Error::bad_input, "It has no axis."};
     }
     const double angle = value(step, "angle", 360);
-    const auto tool = joined(*regions, step.id, [&](const kernel::Profile &profile) { return kernel::revolve_traced(profile, axis, angle); });
+    return joined(*regions, step.id, [&](const kernel::Profile &profile) { return kernel::revolve_traced(profile, axis, angle); });
+}
+
+kernel::Result<Solid> revolve(const Inputs &inputs) {
+    const auto tool = revolved(inputs);
     if (!tool)
         return tool.failure();
     return model_steps::combined(inputs, *tool);

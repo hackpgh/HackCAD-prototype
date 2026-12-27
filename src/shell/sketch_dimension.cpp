@@ -13,6 +13,7 @@
 #include "viewport.h"
 
 #include <QApplication>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QKeyEvent>
 #include <QLineF>
@@ -39,10 +40,13 @@ SketchDimension::SketchDimension(Project &project, SketchRules &rules, SketchMar
     viewport.addLayer(*this, Rank::SketchTools);
     connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_pressed.reset(); });
     connect(&field, &ValueInPlace::closed, this, [this](bool used) {
+        const auto next = std::exchange(m_next, {});
+        if (used && next && m_on && !m_rules.question()) // once the field has closed, which it is about to
+            QMetaObject::invokeMethod(this, [this, point = *next] { askStation(point); }, Qt::QueuedConnection);
         if (!m_place)
             return look(); // it was about a size that is there
         m_place.reset();
-        if (used)
+        if (used || m_want == QLatin1String("station")) // which Esc leaves out
             clear(); // the next one
         else
             look();
@@ -163,6 +167,8 @@ QString SketchDimension::name() const {
     const auto type = m_offer[QLatin1String("type")].toString();
     return type == QLatin1String("radius")                ? tr("Radius")
            : type == QLatin1String("diameter")            ? tr("Diameter")
+           : type == QLatin1String("turning_diameter")    ? tr("Diameter")
+           : m_want == QLatin1String("station")           ? tr("From the top")
            : type == QLatin1String("angle")               ? tr("Angle")
            : type == QLatin1String("arc_length")          ? tr("Length of the arc")
            : type == QLatin1String("horizontal_distance") ? tr("Width, left to right")
@@ -395,8 +401,38 @@ void SketchDimension::place() {
         return showThere();
     }
     m_place = sight().under(m_pointer.value_or(QRectF(m_viewport.rect()).center()));
-    if (!m_place)
+    if (m_place)
+        askSize();
+}
+
+/**
+ * Asks how far from the top the point of a turning profile is that just got its diameter, unless that is known. The label goes to the
+ * other side of the centre line, each one further out than the ones before.
+ */
+void SketchDimension::askStation(const Pick &point) {
+    const auto at = m_on && m_sketch && m_picks.isEmpty() && !m_field.isOpen() ? spotOf(point) : std::nullopt;
+    if (!at)
         return;
+    double widest = 0;
+    for (const auto &entity : m_sketch->entities)
+        for (const auto &spot : outlineOf(entity.toObject()))
+            widest = std::max(widest, std::abs(spot.x));
+    const auto &rows = m_rules.rows();
+    const auto before = std::ranges::count_if(rows, [](const SketchRow &row) { return row.type == QLatin1String("vertical_distance"); });
+    const double away = widest + double(before + 1) * scaled(34.0) * sight().pixel(*at);
+    m_picks = {point};
+    m_want = QStringLiteral("station");
+    m_place = Vec2{at->x < 0 ? away : -away, at->y / 2};
+    look();
+    if (m_offer.isEmpty() || m_offer.contains(QLatin1String("there")) || m_offer.value(QLatin1String("measure")).toBool())
+        clear();
+    else
+        askSize();
+    emit changed();
+}
+
+/** Opens the field on the label for the size that is offered. */
+void SketchDimension::askSize() {
     ValueToChange value;
     value.title = name();
     value.formula = m_offer[QLatin1String("said")].toString();
@@ -413,6 +449,9 @@ void SketchDimension::place() {
             m_offer = offer;
         } else {
             clear();
+            const auto point = offer[QLatin1String("items")].toArray().at(0);
+            if (offer[QLatin1String("type")] == QLatin1String("turning_diameter"))
+                m_next = Pick{.item = {.entity = point[QLatin1String("entity")].toString(), .at = point[QLatin1String("at")].toString()}};
             emit changed();
         }
         return why;

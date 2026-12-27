@@ -319,6 +319,14 @@ TEST(names, every_step_names_every_face) {
              tenon.uses = {"extrude-2"};
              return tenon;
          }()}},
+        // A leg of 40 from a square blank, square down to 10 and round below (#79).
+        {"turning", {steps::outline(1, steps::rectangle(-10, -10, 20, 20), -40, 40), [] {
+             auto turned = steps::revolve(2, steps::rectangle(0, -40, 8, 30), 360, "intersect");
+             turned.type = "turning";
+             turned.id = "turning-2";
+             turned.values = {{"side", 20}, {"square", 10}};
+             return turned;
+         }()}},
         // The diffuser of a round window in a thin plate, a body of its own (#137); the plate is the other body, built below.
         // Its faces by an opening of another shape are in diffuser_test.
         {"diffuser", {[] {

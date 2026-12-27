@@ -60,9 +60,10 @@ struct Pointing {
     std::vector<Picked> picks;
     Vec at;                ///< Where the pointer is.
     bool other = false;    ///< The radius of a circle, or the diameter of an arc (R-SKT-028 C4).
-    std::string want = {}; ///< `angle` or `arc_length` when that was asked for (R-SKT-028 C3).
+    std::string want = {}; ///< `angle` or `arc_length` when that was asked for (R-SKT-028 C3), `station` of a turned part.
     bool origin = false;   ///< The sketch's origin is one of the picks (R-SKT-056 C6).
     Vec face = {};         ///< The width and height of the face that it lies on; 0 without one.
+    std::string turning = {}; ///< The centre line of a turning sketch, to which a point has a diameter (R-WOOD-013 C2).
 };
 
 /** An item of a new dimension. */

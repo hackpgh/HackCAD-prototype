@@ -15,10 +15,10 @@ using Qt::StringLiterals::operator""_s;
 DrawingBar::DrawingBar(QWidget *parent)
     : QWidget(parent), m_section(new QAction(tr("Section"), this)), m_detail(new QAction(tr("Detail"), this)),
       m_dimension(new QAction(tr("Dimension"), this)), m_import(new QAction(tr("Import model dims"), this)),
-      m_holes(new QAction(tr("Hole table"), this)), m_export(new QAction(tr("Export PDF"), this)) {
+      m_holes(new QAction(tr("Hole table"), this)), m_export(new QAction(tr("Export PDF"), this)),
+      m_template(new QAction(tr("Turning template"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-DRAW-01.E4"), tr("Drawing toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
-    auto *strip = new ToolStrip;
     m_section->setObjectName(u"drawing-section"_s);
     m_section->setToolTip(tr("%1\n%2").arg(m_section->text(), tr("Cuts the part along a line and shows it from inside: click two points across a view, then click "
                                                                 "where the section goes.")));
@@ -38,11 +38,13 @@ DrawingBar::DrawingBar(QWidget *parent)
     m_export->setObjectName(u"drawing-export"_s);
     m_export->setToolTip(tr("%1 (%2)\n%3").arg(m_export->text(), QKeySequence(Qt::CTRL | Qt::Key_E).toString(QKeySequence::NativeText),
                                                tr("Saves the sheets as a PDF, to print at their scale."))); // the key is that of File ▸ Export…
+    m_template->setObjectName(u"drawing-turning-template"_s);
+    m_template->setToolTip(tr("%1\n%2").arg(m_template->text(), tr("Prints a turned part at full size, to check the work on the lathe against it.")));
     addAction(m_dimension); // so that the key works while the button is behind "More"
-    strip->setTools({{.title = {}, .actions = sheetTools()}, {.title = {}, .actions = {m_export}}}, nullptr);
+    showStrip();
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 6, 0, 6, 0);
-    layout->addWidget(strip, 1);
+    layout->addWidget(m_strip, 1);
     for (const auto &[action, tool] : {std::pair{m_section, Tool::Section}, std::pair{m_detail, Tool::Detail}, std::pair{m_dimension, Tool::Dimension},
                                         std::pair{m_holes, Tool::HoleTable}}) {
         action->setCheckable(true);
@@ -50,10 +52,17 @@ DrawingBar::DrawingBar(QWidget *parent)
     }
     connect(m_import, &QAction::triggered, this, &DrawingBar::importWanted);
     connect(m_export, &QAction::triggered, this, &DrawingBar::exportWanted);
-    showTools(false, Tool::None, false);
+    connect(m_template, &QAction::triggered, this, &DrawingBar::templateWanted);
+    showTools(false, Tool::None, false, false);
 }
 
-void DrawingBar::showTools(bool hasSheet, Tool on, bool isImporting) {
+void DrawingBar::showStrip() {
+    m_strip->setTools({{.title = {}, .actions = sheetTools()},
+                       {.title = {}, .actions = m_hasTemplate ? QList<QAction *>{m_export, m_template} : QList<QAction *>{m_export}}},
+                      nullptr);
+}
+
+void DrawingBar::showTools(bool hasSheet, Tool on, bool isImporting, bool hasTurned) {
     for (auto *action : {m_section, m_detail, m_dimension, m_holes})
         action->setEnabled(hasSheet);
     m_section->setChecked(on == Tool::Section);
@@ -61,28 +70,32 @@ void DrawingBar::showTools(bool hasSheet, Tool on, bool isImporting) {
     m_dimension->setChecked(on == Tool::Dimension);
     m_holes->setChecked(on == Tool::HoleTable);
     m_import->setEnabled(hasSheet && !isImporting);
+    if (std::exchange(m_hasTemplate, hasTurned) != hasTurned)
+        showStrip();
 }
 
-QList<SearchEntry> DrawingBar::searchEntries(bool isOpen) const {
+QList<SearchEntry> DrawingBar::searchEntries(bool isOpen, bool hasTurned) const {
     QList<SearchEntry> entries;
-    for (const auto *action : sheetTools()) {
+    for (const auto *action : searchTools()) {
+        const bool ofPart = action == m_template;
+        const bool isHere = ofPart ? hasTurned : isOpen;
         SearchEntry entry;
         entry.id = action->objectName();
-        entry.name = isOpen ? action->text() : tr("%1 on a drawing").arg(action->text());
+        entry.name = isOpen || ofPart ? action->text() : tr("%1 on a drawing").arg(action->text());
         entry.line = action->toolTip().section(u'\n', 1);
         entry.key = action->shortcut().toString(QKeySequence::NativeText);
-        entry.isHere = isOpen;
-        if (isOpen)
+        entry.isHere = isHere;
+        if (isHere)
             entry.place = tr("Drawing");
         else
-            entry.reason = tr("Open a drawing sheet first");
+            entry.reason = ofPart ? tr("Turn a part first: Turning profile in Model") : tr("Open a drawing sheet first");
         entries << entry;
     }
     return entries;
 }
 
 bool DrawingBar::use(const QString &entry) {
-    for (auto *action : sheetTools())
+    for (auto *action : searchTools())
         if (action->objectName() == entry) {
             action->trigger();
             return true;

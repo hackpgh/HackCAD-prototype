@@ -1,10 +1,11 @@
 /**
  * @file
- * What a sketch lies on (R-SKT-005, R-SKT-006). The settings of a sketch have it as `attachment`, in one of three forms:
+ * What a sketch lies on (R-SKT-005, R-SKT-006). The settings of a sketch have it as `attachment`, in one of four forms:
  *
  *     {"plane": "top", "offset": 25}                                     an origin plane, moved along its normal
  *     {"datum": "plane-1"}                                               a datum plane
  *     {"face": {"feature": "extrude-1", "path": "extrude-1/line-2/side"}} a flat face of any body
+ *     {"blank": "stock_cut-1", "facing": "up"}                           through the axis of a square blank (eval/model_turning.h)
  *
  * The face has what it looked like last beside its path, as `seen` (naming/stored.h), once settle() has noted it. It may
  * be in several pieces that lie in one plane. A face may have `"at": [x, y, z]`: then the sketch lies on the plane that touches it at the point closest to there, as
@@ -13,6 +14,7 @@
 #pragma once
 
 #include "core/attach/body.h"
+#include "core/eval/plan.h"
 #include "core/kernel/face.h"
 #include "core/model.h"
 
@@ -44,6 +46,11 @@ std::optional<kernel::Vec3> vector_from(const json::Value *value);
 
 /** A plane as the settings of a lost sketch and the views have it: `origin`, `x` and `normal`. */
 json::Value to_json(const kernel::Plane &plane);
+
+/** Whether a sketch is the half profile of a turned part, on a plane through the axis of its blank (R-WOOD-013). */
+bool is_turning(const Feature &sketch);
+/** The plane of an attachment to a blank, or why there is none. */
+std::variant<kernel::FlatFace, std::string> on_blank(const eval::Plan &plan, const json::Value &attachment);
 
 /** Where an attachment is, or why it is nowhere. */
 std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const json::Value &attachment);

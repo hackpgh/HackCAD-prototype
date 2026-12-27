@@ -4,9 +4,11 @@
  */
 #include "region_pick.h"
 
+#include "project.h"
 #include "sketch_geometry.h"
 #include "viewport.h"
 
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QStringList>
 
@@ -116,6 +118,12 @@ std::optional<RegionHit> regionAt(const Viewport &viewport, const std::vector<Sk
         }
     }
     return best;
+}
+
+QJsonObject nameOfFace(const Project &project, const render::Item &face, QString *why) {
+    const QJsonObject args{{QStringLiteral("body"), QString::fromStdString(face.body)}, {QStringLiteral("face"), double(face.number)}};
+    const auto text = project.query(QStringLiteral("face_name"), QJsonDocument(args).toJson(QJsonDocument::Compact), why);
+    return QJsonDocument::fromJson(text.value_or(QByteArray())).object();
 }
 
 std::optional<render::Hit> faceAt(const Viewport &viewport, const QPointF &at) {

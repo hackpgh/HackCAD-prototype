@@ -270,7 +270,8 @@ TEST(sketch_clash, measures_every_kind_of_size) {
         {"distance", {start("line-1"), whole("point-2")}}, {"distance", {whole("point-2"), whole("line-1")}}, {"distance", {whole("circle-3"), whole("point-2")}},
         {"radius", {whole("arc-4")}}, {"diameter", {whole("circle-3")}}, {"angle", {whole("line-1"), whole("line-6")}}, {"angle", {whole("line-6")}},
         {"angle", {whole("point-2"), end("line-1")}}, {"angle", {whole("ellipse-5")}}, {"overall_length", {whole("arc-4"), whole("arc-7")}},
-        {"major_diameter", {whole("ellipse-5")}}, {"minor_diameter", {whole("ellipse-5")}}};
+        {"major_diameter", {whole("ellipse-5")}}, {"minor_diameter", {whole("ellipse-5")}},
+        {"turning_diameter", {whole("point-2"), whole("line-1")}}};
     for (const auto &[type, refs] : all) {
         auto with = s;
         rule(with, type, refs, 1);

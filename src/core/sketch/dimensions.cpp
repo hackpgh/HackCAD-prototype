@@ -235,6 +235,8 @@ class Chooser {
 
     void one(const Picked &pick) {
         const auto &it = entity(pick.item);
+        if (const auto point = turned(pick))
+            return pointing_.want == "station" ? take("vertical_distance", {{*point}, {{pointing_.turning, Spot::start}}}) : take("turning_diameter", {{*point}, {{pointing_.turning}}});
         switch (shape(pick.item)) {
         case Shape::point:
             return say("dimension.second");
@@ -256,6 +258,18 @@ class Chooser {
             break;
         }
         say("dimension.none");
+    }
+
+    /** In a turning sketch, the point that has a diameter: the one picked, or the nearer end of a line along the centre line. */
+    std::optional<Ref> turned(const Picked &pick) const {
+        if (pointing_.turning.empty() || pick.item.entity == pointing_.turning)
+            return {};
+        if (shape(pick.item) == Shape::point)
+            return pick.item;
+        const auto &line = entity(pick.item), &axis = *sketch_.find(pointing_.turning);
+        if (shape(pick.item) != Shape::line || std::abs(cross(unit(end_of(line) - start_of(line)), unit(end_of(axis) - start_of(axis)))) >= PARALLEL)
+            return {};
+        return Ref{line.id, length(pointing_.at - start_of(line)) <= length(pointing_.at - end_of(line)) ? Spot::start : Spot::end};
     }
 
     /** From the sketch's origin to a point, a centre or a line (R-SKT-056 C6). */
@@ -292,6 +306,9 @@ class Chooser {
     void two(const Picked &first, const Picked &second) {
         if (first.item == second.item)
             return one(first);
+        for (const auto &[pick, other] : {std::pair{&first, &second}, std::pair{&second, &first}})
+            if (!pointing_.turning.empty() && other->item == Ref{pointing_.turning} && turned(*pick))
+                return one(*pick);
         auto a = meant(first, second), b = meant(second, first);
         Sketch with = sketch_;
         const auto refs = with_middles(with, {a, b});
@@ -354,6 +371,10 @@ std::optional<Measure> measure_of(const Sketch &sketch, const Constraint &rule) 
         const auto way = type == "major_diameter" ? unit(focus) : left(unit(focus));
         const double half = type == "major_diameter" ? std::hypot(length(focus), oval.numbers[4]) : oval.numbers[4];
         return straight(middle_of(oval) - way * half, middle_of(oval) + way * half, way);
+    }
+    if (type == "turning_diameter") {
+        const auto ends = *span(sketch, rule);
+        return straight(ends.first, ends.second, ends.second - ends.first);
     }
     if (type == "offset") {
         const auto &a = entity(0), &b = entity(1);

@@ -47,6 +47,13 @@ double angle_of(const Sketch &sketch, const Constraint &rule) {
 
 std::optional<std::pair<Vec, Vec>> span(const Sketch &sketch, const Constraint &rule) {
     const bool sideways = rule.type == "horizontal_distance", up = rule.type == "vertical_distance";
+    if (rule.type == "turning_diameter") { // from the other side of the centre line, straight across it (R-WOOD-013 C2)
+        const bool first = shape_of(sketch, rule.refs[0]) == Shape::point;
+        const auto point = at(sketch, rule.refs[first ? 0 : 1]);
+        const auto &axis = *sketch.find(rule.refs[first ? 1 : 0].entity);
+        const auto along = unit(end_of(axis) - start_of(axis)), foot = start_of(axis) + along * dot(point - start_of(axis), along);
+        return std::pair{foot + foot - point, point};
+    }
     if (rule.type != "length" && rule.type != "distance" && !sideways && !up)
         return {};
     const auto &refs = rule.refs;

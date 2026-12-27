@@ -46,7 +46,8 @@
     "text": "Text",
     "thread": "Thread",
     "tolerance": "Tolerance",
-    "toolpaths": "Toolpaths"
+    "toolpaths": "Toolpaths",
+    "turning": "Turning profile"
   },
   "shelves": {
     "boards": "Boards",

@@ -27,12 +27,13 @@
 #include "stock.h"
 #include "shapes.h"
 #include "sketch.h"
+#include "turning.h"
 #include "variants.h"
 
 #include <vector>
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning()}; }
 
 } // namespace examples

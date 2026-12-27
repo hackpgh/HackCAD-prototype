@@ -20,6 +20,8 @@
 
 #include <optional>
 
+class SketchTurning;
+
 /**
  * The sketch mode of the Model workspace, SCR-SKETCH-01: the sketch that is open in the 3D view, with its tools. Where a new sketch
  * lies, or another face for the open one (FL-SKETCH-01), is asked by its SketchPlacement.
@@ -45,7 +47,7 @@ public:
     QString hint() const;
     /** Whether the hint is for everybody, as it says how to go on or what is wrong. */
     bool hintIsNeeded() const {
-        return isPicking() || !m_note.text().isEmpty() || m_rules->question() || isCrossing() || !lostHint().isEmpty() || isLarge();
+        return isPicking() || !m_note.text().isEmpty() || m_rules->question() || isCrossing() || !lostHint().isEmpty() || isLarge() || !turningProblem().isEmpty();
     }
     /** The drawing tool that is on; empty for none. */
     QString tool() const;
@@ -66,6 +68,8 @@ public:
     SketchOverlays &overlays() const { return m_helpers->overlays; }
     /** The shape of a library part on its way into the sketch, R-LIB-019. */
     ShapePlacing &shapes() const { return m_helpers->shapes; }
+    /** The open sketch as the profile of a turned part, SCR-WOOD-06. */
+    SketchTurning &turning() const { return *m_turning; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
     QString whereItLies() const;
     /** The part that gets the next sketch; nothing happens for an unknown one. */
@@ -122,6 +126,9 @@ private:
     QString shapesHint() const;
     QString lostHint() const;
     QString linkHint() const;
+    QString turningHint() const;
+    /** What is wrong with the turning profile, once something of it is drawn. */
+    QString turningProblem() const;
     void say(const QString &note);
 
     Project &m_project;
@@ -133,6 +140,7 @@ private:
     std::optional<render::Vec3> m_clicked; ///< The point that the plane of the open sketch was put through, so that it is in sight.
     SketchNote m_note{this};
     SketchRules *m_rules;
+    SketchTurning *m_turning;
     QPointer<SketchHelpers> m_helpers; ///< The only way to the view. Null once that is gone, and then no sketch is open.
     QPointer<SketchPlacement> m_placement; ///< A child of the helpers, which goes with them.
     QString m_last; ///< The tool that was on last, for Space.

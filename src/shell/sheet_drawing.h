@@ -14,6 +14,8 @@
 
 class QJsonObject;
 class QPainter;
+class QPen;
+class QString;
 
 namespace sheet_colours {
 inline constexpr QColor INK(0x1a, 0x1a, 0x1a), GONE(0x9a, 0x9a, 0x9a), AMBER(0xb2, 0x6a, 0x00);
@@ -30,6 +32,12 @@ QRectF viewBox(const QJsonObject &view);
 
 /** Where a rectangle on paper in mm, y up, is on the screen. */
 QRectF rectOnScreen(const QRectF &paper, const PaperToScreen &at);
+
+/** The pen of a style of a drawing at the size the paper is shown, with its width and dashes in mm. @param styles by name, as the core gives them */
+QPen paperPen(const QJsonObject &styles, const QString &style, double perMm, const QColor &colour);
+
+/** Draws a line, circle, arc, ellipse or curve of a drawing on paper with the pen of the painter. @param line its `form` and `numbers` */
+void drawPaperLine(QPainter &painter, const QJsonObject &line, const PaperToScreen &at, double perMm);
 
 /** Draws the border and the title block of a sheet. @param perMm how many pixels a mm of paper takes */
 void drawSheetFrame(QPainter &painter, const QJsonObject &sheet, const PaperToScreen &at, double perMm);

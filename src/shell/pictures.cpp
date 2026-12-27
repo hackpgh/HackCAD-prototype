@@ -191,6 +191,8 @@ constexpr Shape SHAPES[] = {
     {"tool-exploded_view", "M44 5h9v30h-9z", 0xe5d8bf, LINE},
     {"tool-exploded_view", "M21 16h15v8H21z", 0x9cc3ee, LINE},
     {"tool-exploded_view", "M20 9h-5M17.5 6.5l-2.5 2.5 2.5 2.5M37 9h5M39.5 6.5l2.5 2.5-2.5 2.5", NONE, 0xe8590c},
+    {"tool-turning", "M20 3h12v9c-1 2 2 4 1 7c-2 5 1 9-2 13h-4c-3-4 0-8-2-13c-1-3 2-5 1-7H20z", 0xe5d8bf, LINE},
+    {"tool-turning", "M26 1v35", NONE, 0xe8590c},
     {"tool-joinery", "M5 6h14v28H5z", 0xe5d8bf, LINE},
     {"tool-joinery", "M12 15h7v10h-7z", 0x8f7f60, LINE},
     {"tool-joinery", "M36 11h15v18H36z", 0xcdb88f, LINE},

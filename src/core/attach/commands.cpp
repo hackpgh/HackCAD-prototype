@@ -27,6 +27,8 @@ std::optional<Refusal> attachment_problem(const Model &model, const json::Value 
         return Refusal{std::string("`args.") + name + "` cannot carry a sketch: " + why};
     };
     if (const auto *attachment = args.member("attachment")) {
+        if (attachment->member("blank"))
+            return refused("attachment", "A turning profile is made with start_turning.");
         const auto place = resolve(model, *attachment);
         if (const auto *why = std::get_if<std::string>(&place))
             return refused("attachment", *why);
@@ -82,6 +84,8 @@ Outcome attach_sketch(const Model &before, const json::Value &args) {
     const auto sketch = feature_of(before, text(args, "feature"));
     if (sketch && sketch->type != "sketch")
         return Refusal{"`args.feature` is not a sketch: " + sketch->id};
+    if (sketch && (is_turning(*sketch) || args.member("attachment")->member("blank")))
+        return Refusal{"A turning profile stays on the axis of its blank."};
     if (auto refused = attachment_problem(before, args))
         return *refused;
     return with_feature(before, text(args, "feature"), [&](Applied &, auto &features, std::size_t i) {

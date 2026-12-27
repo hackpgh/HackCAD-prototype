@@ -21,7 +21,7 @@ hackcad_find(OpenCASCADE 8.0 "Open CASCADE")
 hackcad_find(Eigen3 5.0 "Eigen")
 hackcad_find(unofficial-planegcs 26.3 "PlaneGCS")
 if(HACKCAD_BUILD_SHELL)
-    hackcad_find(Qt6 6.8 "Qt" COMPONENTS Widgets Network)
+    hackcad_find(Qt6 6.8 "Qt" COMPONENTS Widgets Network PrintSupport)
     hackcad_find(Dawn 0 "Dawn") # its package carries no version
 endif()
 if(BUILD_TESTING)

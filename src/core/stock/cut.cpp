@@ -4,6 +4,7 @@
 #include "core/command_support.h"
 #include "core/eval/model_stock.h"
 #include "core/eval/model_steps.h"
+#include "core/eval/model_turning.h"
 #include "core/eval/plan.h"
 #include "core/features/shape_commands.h"
 #include "core/joints/joints.h"
@@ -165,6 +166,7 @@ json::Value free_place(const Model &model) {
 std::vector<core::Command> cut_commands() { return {{"add_stock_cut", &add_stock_cut}, {"edit_stock_cut", &edit_stock_cut}}; }
 
 json::Value read_cuts(const core::Session &session, const json::Value & /*args*/) {
+    using eval::model_steps::value;
     const auto model = session.document().snapshot();
     const auto plan = eval::plan_of(*model);
     const auto longer = joints::longer_parts(*model, joints::worked(*model));
@@ -189,7 +191,10 @@ json::Value read_cuts(const core::Session &session, const json::Value & /*args*/
             if (!step.problem && step.because.empty() && step.id == body.id) // a piece split off has its own middle
                 one.emplace("arrow", arrow(step, grain == "length"));
         }
-        if (const auto size = finished_size(*model, body.id, step)) {
+        // A turned part is bought and sawn as its blank (R-WOOD-013 C7).
+        const bool turned = std::ranges::any_of(body.steps, [](const auto &made) { return made.type == eval::model_turning::TYPE; });
+        const auto blank = [&] { return std::optional<Sizes>({.thickness = value(step, "thickness"), .width = value(step, "width"), .length = value(step, "length")}); };
+        if (const auto size = turned ? blank() : finished_size(*model, body.id, step)) {
             one.emplace("finished", to_json(*size));
             one.emplace("shown", json::Value{json::Object{{"length", shown_length(size->length, model->units)},
                                                           {"width", shown_length(size->width, model->units)},

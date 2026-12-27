@@ -147,11 +147,9 @@ void ModelOperationMode::end() {
 }
 
 std::optional<QJsonObject> ModelOperationMode::faceName(const render::Item &face, QString *why, bool flat) const {
-    const QJsonObject args{{QStringLiteral("body"), QString::fromStdString(face.body)}, {QStringLiteral("face"), double(face.number)}};
-    const auto text = m_project.query(QStringLiteral("face_name"), QJsonDocument(args).toJson(), why);
-    if (!text)
+    const auto answer = nameOfFace(m_project, face, why);
+    if (answer.isEmpty())
         return {};
-    const auto answer = QJsonDocument::fromJson(*text).object();
     if (flat && !answer[QLatin1String("flat")].toBool()) {
         *why = tr("This face is not flat. Click a flat one");
         return {};

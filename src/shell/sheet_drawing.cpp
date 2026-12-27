@@ -25,8 +25,9 @@ using sheet_colours::AMBER, sheet_colours::GONE, sheet_colours::INK;
 constexpr double LABEL = 2.2; ///< The height of the words of a title cell's label, in mm.
 constexpr double TEXT = 3.5;  ///< That of its text.
 
-/** The pen of a style of the sheet at the size the paper is shown, with its dashes in mm. */
-QPen penOf(const QJsonObject &styles, const QString &style, double k, const QColor &colour) {
+} // namespace
+
+QPen paperPen(const QJsonObject &styles, const QString &style, double k, const QColor &colour) {
     const auto look = styles[style].toObject();
     const double width = std::max(0.6, look[u"width"].toDouble(0.5) * k);
     QPen pen(colour, width, Qt::SolidLine, Qt::FlatCap, Qt::RoundJoin);
@@ -40,7 +41,39 @@ QPen penOf(const QJsonObject &styles, const QString &style, double k, const QCol
     return pen;
 }
 
-} // namespace
+void drawPaperLine(QPainter &painter, const QJsonObject &line, const PaperToScreen &toScreen, double k) {
+    const auto at = [&](double x, double y) { return toScreen({x, y}); };
+    const auto n = numbersIn(line[u"numbers"]);
+    const auto form = line[u"form"].toString();
+    if (form == u"line"_s && n.size() >= 4) {
+        painter.drawLine(at(n[0], n[1]), at(n[2], n[3]));
+    } else if (form == u"circle"_s && n.size() >= 3) {
+        painter.drawEllipse(at(n[0], n[1]), n[2] * k, n[2] * k);
+    } else if (form == u"arc"_s && n.size() >= 5) {
+        const auto middle = at(n[0], n[1]);
+        const double r = n[2] * k;
+        double sweep = n[4] - n[3];
+        while (sweep <= 0)
+            sweep += 2 * std::numbers::pi;
+        QPainterPath path;
+        const QRectF round(middle.x() - r, middle.y() - r, 2 * r, 2 * r);
+        path.arcMoveTo(round, n[3] * 180 / std::numbers::pi);
+        path.arcTo(round, n[3] * 180 / std::numbers::pi, sweep * 180 / std::numbers::pi);
+        painter.drawPath(path);
+    } else if (form == u"ellipse"_s && n.size() >= 5) {
+        const double c = std::hypot(n[2] - n[0], n[3] - n[1]), b = n[4], a = std::hypot(b, c);
+        painter.save();
+        painter.translate(at(n[0], n[1]));
+        painter.rotate(-std::atan2(n[3] - n[1], n[2] - n[0]) * 180 / std::numbers::pi);
+        painter.drawEllipse(QPointF(), a * k, b * k);
+        painter.restore();
+    } else if (n.size() >= 4) { // a curve through points
+        QPolygonF points;
+        for (qsizetype i = 0; i + 1 < n.size(); i += 2)
+            points << at(n[i], n[i + 1]);
+        painter.drawPolyline(points);
+    }
+}
 
 ViewLines viewLines(const QJsonObject &view) {
     return {view[u"lines"].toArray(), view[u"centres"].toArray(), view[u"cuts"].toArray(), view[u"cuttings"].toArray(), view[u"threads"].toArray()};
@@ -88,44 +121,15 @@ void drawSheetView(QPainter &painter, const QJsonObject &sheet, const QJsonObjec
     const auto state = view[u"state"].toString();
     const auto colour = state == u"deleted"_s ? GONE : INK;
     const auto styles = sheet[u"styles"].toObject();
-    drawHatching(painter, drawn.cuts, toScreen, penOf(styles, u"hatch"_s, k, colour)); // under the lines
+    drawHatching(painter, drawn.cuts, toScreen, paperPen(styles, u"hatch"_s, k, colour)); // under the lines
     const auto drawLine = [&](const QJsonObject &line) {
-        const auto n = numbersIn(line[u"numbers"]);
-        painter.setPen(penOf(styles, line[u"style"].toString(), k, colour));
-        const auto form = line[u"form"].toString();
-        if (form == u"line"_s && n.size() >= 4) {
-            painter.drawLine(at(n[0], n[1]), at(n[2], n[3]));
-        } else if (form == u"circle"_s && n.size() >= 3) {
-            painter.drawEllipse(at(n[0], n[1]), n[2] * k, n[2] * k);
-        } else if (form == u"arc"_s && n.size() >= 5) {
-            const auto middle = at(n[0], n[1]);
-            const double r = n[2] * k;
-            double sweep = n[4] - n[3];
-            while (sweep <= 0)
-                sweep += 2 * std::numbers::pi;
-            QPainterPath path;
-            const QRectF round(middle.x() - r, middle.y() - r, 2 * r, 2 * r);
-            path.arcMoveTo(round, n[3] * 180 / std::numbers::pi);
-            path.arcTo(round, n[3] * 180 / std::numbers::pi, sweep * 180 / std::numbers::pi);
-            painter.drawPath(path);
-        } else if (form == u"ellipse"_s && n.size() >= 5) {
-            const double c = std::hypot(n[2] - n[0], n[3] - n[1]), b = n[4], a = std::hypot(b, c);
-            painter.save();
-            painter.translate(at(n[0], n[1]));
-            painter.rotate(-std::atan2(n[3] - n[1], n[2] - n[0]) * 180 / std::numbers::pi);
-            painter.drawEllipse(QPointF(), a * k, b * k);
-            painter.restore();
-        } else if (n.size() >= 4) { // a curve through points
-            QPolygonF points;
-            for (qsizetype i = 0; i + 1 < n.size(); i += 2)
-                points << at(n[i], n[i + 1]);
-            painter.drawPolyline(points);
-        }
+        painter.setPen(paperPen(styles, line[u"style"].toString(), k, colour));
+        drawPaperLine(painter, line, toScreen, k);
     };
     for (const auto &lines : {drawn.lines, drawn.threads}) // the simplified threads over the lines of their holes (R-DRW-009 C4)
         for (const auto &line : lines)
             drawLine(line.toObject());
-    painter.setPen(penOf(styles, u"centre"_s, k, colour));
+    painter.setPen(paperPen(styles, u"centre"_s, k, colour));
     for (const auto &value : drawn.centres) {
         const auto n = numbersIn(value.toObject()[u"numbers"]);
         if (value.toObject()[u"form"].toString() == u"mark"_s && n.size() >= 3) {
@@ -136,7 +140,7 @@ void drawSheetView(QPainter &painter, const QJsonObject &sheet, const QJsonObjec
         }
     }
     for (const auto &cutting : drawn.cuttings)
-        drawCutting(painter, cutting.toObject(), toScreen, k, penOf(styles, u"cutting"_s, k, colour));
+        drawCutting(painter, cutting.toObject(), toScreen, k, paperPen(styles, u"cutting"_s, k, colour));
     const auto onScreen = rectOnScreen(viewBox(view), toScreen);
     painter.setBrush(Qt::NoBrush);
     setPaperFont(painter, TEXT, k);
@@ -144,7 +148,7 @@ void drawSheetView(QPainter &painter, const QJsonObject &sheet, const QJsonObjec
     if (kind.startsWith(u"section-"))
         under << viewName(kind);
     if (kind.startsWith(u"detail-")) {
-        painter.setPen(penOf(styles, u"hatch"_s, k, colour)); // thin: where it was cut out of its view
+        painter.setPen(paperPen(styles, u"hatch"_s, k, colour)); // thin: where it was cut out of its view
         painter.drawEllipse(onScreen);
         under << view[u"title"].toString(); // with its scale
     } else if (view.contains(u"scaleText")) {

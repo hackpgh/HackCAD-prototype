@@ -106,7 +106,8 @@ struct Ref {
  * and the line. `offset` names pairs of a line, circle or arc and its copy, at the value's distance (R-SKT-013):
  * above 0 outside, below 0 inside. The order in a pair says which side that is: with a value above 0 the second one is on the
  * left of the first, which runs the same way, or it is the larger circle or arc. It also names ends of them in the same order,
- * which stay beside each other: those that no corner holds.
+ * which stay beside each other: those that no corner holds. `turning_diameter` is of a point and the centre line of a turned
+ * part: twice the distance between them (R-WOOD-013).
  */
 struct Constraint {
     std::string id;

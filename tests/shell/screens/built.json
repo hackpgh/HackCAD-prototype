@@ -1151,7 +1151,8 @@
         "Tolerance": "not built yet",
         "Finish symbol": "not built yet",
         "Note": "not built yet",
-        "Cut list": "not built yet"
+        "Cut list": "not built yet",
+        "Turning template": "only with a turned part; turning_template_test checks it"
       }
     },
     "E6": {
@@ -1379,6 +1380,27 @@
         "3/8 in overlay": "drawn in the picture; viewport_cabinet_test checks it"
       }
     }
+  },
+  "SCR-WOOD-06": {
+    "E4": {
+      "except": {
+        "5": "the text in the field, not a label; viewport_turning_test checks it"
+      }
+    },
+    "E5": {}
+  },
+  "DLG-WOOD-02": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "except": {
+        "Station": "in the heading of the table; turning_template_test checks it",
+        "From the top, in": "in the heading of the table; turning_template_test checks it",
+        "Diameter, in": "in the heading of the table; turning_template_test checks it"
+      }
+    },
+    "E4": {},
+    "E5": {}
   },
   "SCR-WOOD-09": {
     "E1": {

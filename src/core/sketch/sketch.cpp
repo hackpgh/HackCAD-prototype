@@ -140,6 +140,7 @@ const std::vector<Type> &types() {
         {"overall_length", "two arcs", {"AA"}, Value::positive},
         {"major_diameter", "an ellipse", {"E"}, Value::positive},
         {"minor_diameter", "an ellipse", {"E"}, Value::positive},
+        {"turning_diameter", "a point and the centre line of a turned part", {"LP"}, Value::positive},
         {"offset", "lines, circles or arcs, each with its copy", {}, Value::any},
     };
     return all;

@@ -51,6 +51,7 @@
 #include "test_fit_mode.h"
 #include "tool_register.h"
 #include "travel_envelope.h"
+#include "turning_mode.h"
 #include "workspace_frame.h"
 
 void buildModes(const ModeHost &host) {
@@ -105,6 +106,7 @@ void buildModes(const ModeHost &host) {
     new DrawersMode(host);
     new CabinetFacts(host); // after StockCutFacts, under whose line its list stands
     new GlueUpMode(host);
+    new TurningMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

@@ -5,14 +5,13 @@
 #pragma once
 
 #include "apart_reader.h"
+#include "pdf_saving.h"
 
 #include <QDialog>
 #include <QJsonObject>
 #include <QList>
 #include <QSize>
 #include <QString>
-
-#include <functional>
 
 class PagePreview;
 class Project;
@@ -35,7 +34,7 @@ public:
     /** What the dialog has others do; tests put their own here. */
     struct Work {
         /** The file to write, suggested as it is; empty is Cancel. */
-        std::function<QString(QWidget &over, const QString &suggested)> askFile;
+        PdfSaving::AskFile askFile;
     };
     /** The file dialog of the system. */
     static Work systemWork();

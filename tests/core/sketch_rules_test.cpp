@@ -145,6 +145,7 @@ TEST(sketch_rules, every_type_reaches_the_solver) {
         {"major_diameter", {{spot("ellipse-8")}, 12}},
         {"minor_diameter", {{spot("ellipse-8")}, 8}},
         {"offset", {{spot("line-1"), spot("line-10")}, -5}},
+        {"turning_diameter", {{spot("point-9"), spot("line-1")}, 6}},
     };
     for (const auto name : sketch::rule_types()) {
         const auto found = examples.find(name);

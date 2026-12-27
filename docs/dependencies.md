@@ -113,6 +113,10 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   Qt Network hands it to each system's own TLS, so no TLS code of ours and none of a further library.
   Since issue 70 also the PDF writer in Qt Gui, for drawing sheets (R-XCH-009): it embeds the fonts, which is the hard part of a
   PDF, and needs no further library.
+  Since issue 79 also Qt Print Support, for turning templates (R-WOOD-014): each system's own print window and its
+  printers. It is part of qtbase, takes the same drawing as the PDF writer and needs no further library: on macOS it uses the
+  CUPS that belongs to the system (the `cups` feature of the vcpkg port, macOS only), on Windows the system's printing. On Linux
+  the vcpkg build has no CUPS, so its print window offers a PDF file only.
 - **Stability:** Developed by The Qt Company and the Qt Project, with a new minor version about every six
   months. 6.12 is a long-term version, released on 30 September 2026
   ([announcement](https://www.qt.io/blog/qt-6.12-released)); 6.12.1 followed on 23 November
@@ -146,7 +150,7 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   `hackcad_translations` runs `lupdate` to write the English source `translations/hackcad_en.ts`; a tool, never linked.
 - **Licence:** `LGPL-3.0-only`, the choice we take from Qt's
   [licences](https://doc.qt.io/qt-6/licensing.html); the bill of materials shipped with 6.12.1 offers it for Core, Gui,
-  Widgets, Network and Test. Must be a shared library. Used by the desktop app only, never by the core.
+  Widgets, Network, Print Support and Test. Must be a shared library. Used by the desktop app only, never by the core.
 - **Version:** 6.12.1
   from vcpkg. A Qt found on the computer is used instead when there is one (6.8 or newer).
 

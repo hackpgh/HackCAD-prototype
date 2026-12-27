@@ -183,6 +183,8 @@ std::vector<Vec2> SketchMarks::placesOf(const SketchRow &row) const {
         return {placeOfItem(items[0])};
     if (row.type == QLatin1String("tangent"))
         return {meetingOf(shape(items[0]), shape(items[1]))};
+    if (row.type == QLatin1String("turning_diameter")) // at the outline, not halfway to the centre line
+        return {placeOfItem(items[0])};
     if (row.isDimension() && items.size() == 2 && !(items[0].at.isEmpty() && items[1].at.isEmpty()))
         return {between(placeOfItem(items[0]), placeOfItem(items[1]))};
     if (row.type == QLatin1String("concentric"))

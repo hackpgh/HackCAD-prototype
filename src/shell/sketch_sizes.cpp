@@ -44,14 +44,34 @@ void refuse(QAction &action, const QString &why) {
         action.setText(QString(action.text()).remove(QChar(0x2026)) + QStringLiteral(" · ") + escaped(why));
 }
 
-/** A size in whole words, such as "Width, 105 millimetres, from parameter height" (SCR-SKETCH-04.A1). */
-QString spokenSize(const SketchRow &size) {
+QString withWholeUnits(QString value) {
+    return value.replace(QStringLiteral(" mm"), SketchSizes::tr(" millimetres")).replace(QStringLiteral(" in"), SketchSizes::tr(" inches")).replace(QChar(0xB0), SketchSizes::tr(" degrees"));
+}
+
+/** How far from the top end of a turned part a diameter is, with its unit; empty for another size. */
+QString stationOf(const Project &project, const QString &sketch, const SketchRow &size) {
+    if (size.type != QLatin1String("turning_diameter") || size.items.isEmpty())
+        return {};
+    const auto drawn = readSketch(project, sketch);
+    const auto at = drawn ? placeOf(drawn->entities, size.items[0].entity, size.items[0].at) : std::nullopt;
+    if (!at)
+        return {};
+    const auto unit = project.units().id == QLatin1String("mm") ? QStringLiteral("%1 mm") : QStringLiteral("%1 in");
+    return unit.arg(project.show(-at->y).text); // the top end is at 0, the part along minus Y
+}
+
+/**
+ * A size in whole words, such as "Width, 105 millimetres, from parameter height" (SCR-SKETCH-04.A1), or with the station of a turned
+ * part "Diameter 1 1/2 inches at 6 inches from the top" (SCR-WOOD-06.A1).
+ */
+QString spokenSize(const SketchRow &size, const QString &station) {
     auto name = size.label;
     if (!name.isEmpty())
         name[0] = name[0].toUpper();
-    auto value = size.size;
-    value.replace(QStringLiteral(" mm"), SketchSizes::tr(" millimetres")).replace(QStringLiteral(" in"), SketchSizes::tr(" inches")).replace(QChar(0xB0), SketchSizes::tr(" degrees"));
+    const auto value = withWholeUnits(size.size);
     QStringList all{name, value};
+    if (!station.isEmpty())
+        all = {SketchSizes::tr("%1 %2 at %3 from the top").arg(name, QString(value).remove(QChar(0xD8)), withWholeUnits(station))};
     if (!onlyName(size).isEmpty())
         all << SketchSizes::tr("from parameter %1").arg(size.formula);
     else if (!size.names.isEmpty())
@@ -236,7 +256,7 @@ void SketchSizes::say(const QString &rule) {
     const auto *size = m_rules.row(rule);
     if (!size || !QAccessible::isActive())
         return;
-    QAccessibleAnnouncementEvent event(&m_viewport, spokenSize(*size));
+    QAccessibleAnnouncementEvent event(&m_viewport, spokenSize(*size, stationOf(m_project, m_rules.sketch(), *size)));
     QAccessible::updateAccessibility(&event);
 }
 

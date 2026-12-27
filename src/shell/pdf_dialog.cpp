@@ -3,28 +3,23 @@
 #include "cards.h"
 #include "form_rows.h"
 #include "interface_scale.h"
+#include "page_preview.h"
 #include "project.h"
-#include "project_files.h"
 #include "screen_part.h"
 #include "scroll_dialog.h"
 #include "settings.h"
-#include "sheet_drawing.h"
 #include "sheet_pdf.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
-#include <QFileDialog>
-#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLabel>
-#include <QPainter>
 #include <QPushButton>
 #include <QRadioButton>
-#include <QSaveFile>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -36,44 +31,7 @@ namespace {
 QString cannotDraw() { return PdfDialog::tr("A sheet could not be drawn. Look at it in Drawing"); }
 } // namespace
 
-/** A page of the PDF, drawn as the PDF is, as large as there is room for. */
-class PagePreview : public QWidget {
-public:
-    PagePreview() { setScaledMinimumSize(*this, {504, 396}); }
-
-    void setSheet(const QJsonObject &sheet) {
-        m_sheet = sheet;
-        update();
-    }
-
-protected:
-    void paintEvent(QPaintEvent *) override {
-        QPainter painter(this);
-        painter.fillRect(rect(), palette().color(QPalette::Mid));
-        if (m_sheet.isEmpty())
-            return;
-        painter.setRenderHint(QPainter::Antialiasing);
-        const auto paper = paperSize(m_sheet);
-        const double around = scaled(10.0);
-        const auto perMm = std::min((width() - 2 * around) / paper.width(), (height() - 2 * around) / paper.height());
-        const auto page = paper * perMm;
-        painter.translate((width() - page.width()) / 2, (height() - page.height()) / 2);
-        painter.fillRect(QRectF(QPointF(), page), Qt::white);
-        // Drawn large and made smaller, so that each word breaks and ends where it does on paper.
-        constexpr double FINE = 100;
-        painter.scale(perMm / FINE, perMm / FINE);
-        drawSheet(painter, m_sheet, FINE);
-    }
-
-private:
-    QJsonObject m_sheet;
-};
-
-PdfDialog::Work PdfDialog::systemWork() {
-    return {.askFile = [](QWidget &over, const QString &suggested) {
-        return QFileDialog::getSaveFileName(&over, tr("Save the PDF"), suggested, tr("PDF files (*.pdf)"));
-    }};
-}
+PdfDialog::Work PdfDialog::systemWork() { return {.askFile = &PdfSaving::askSystem}; }
 
 PdfDialog::PdfDialog(Project &project, Settings &settings, const QString &open, Work work, QWidget *parent)
     : QDialog(parent), m_project(project), m_settings(settings), m_work(std::move(work)),
@@ -289,7 +247,7 @@ void PdfDialog::showPage() {
     }
     const auto all = pages();
     const auto &shown = all[m_page]->read;
-    m_preview->setSheet(shown);
+    m_preview->setPages(shown.isEmpty() ? QList<PaperPage>() : QList{pageOf(shown)});
     m_preview->setAccessibleName(all[m_page]->name);
     m_number->setText(tr("Page %1 of %2").arg(m_page + 1).arg(all.size()));
     m_scale->setText(shown.isEmpty() ? QString() : tr("%1 on %2").arg(shown[u"scaleText"].toString(), shown[u"size"].toString()));
@@ -336,28 +294,21 @@ void PdfDialog::showMe() {
         }
 }
 
-/** Asks where and writes the file, all of it or nothing (A-XCH-1 K1). */
+/** Asks where and writes the file. */
 void PdfDialog::exportFile() {
     const auto all = pages();
-    const auto last = m_settings.lastExport(m_project.path()).value_or(Settings::Export{});
     const auto part = all.size() < m_sheets.size() ? all.first()->name : QString();
-    const auto path = ProjectFiles::withEnding(m_work.askFile(*this, ProjectFiles::suggestedPath(m_project, m_settings, last.folder, part, u"pdf"_s)), u"pdf"_s);
-    if (path.isEmpty())
-        return;
-    QList<QJsonObject> sheets;
-    for (const auto *sheet : all)
-        sheets << sheet->read;
-    const QFileInfo target(path);
-    QSaveFile file(path);
-    const auto bytes = sheetsToPdf(sheets, part.isEmpty() ? m_project.name() : part);
-    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
-        m_problem->setText(QFileInfo(target.path()).isWritable()
-                               ? tr("Close %1 in the other program, or save under another name").arg(target.fileName())
-                               : tr("Nothing can be saved in %1. Choose another folder").arg(QFileInfo(target.path()).fileName()));
-        showNote(*m_problem, m_problem->text());
-        return;
+    const auto saved = PdfSaving::save(*this, m_project, m_settings, m_work.askFile, part, [&] {
+        QList<QJsonObject> sheets;
+        for (const auto *sheet : all)
+            sheets << sheet->read;
+        return sheetsToPdf(sheets, part.isEmpty() ? m_project.name() : part);
+    });
+    if (!saved.problem.isEmpty()) {
+        m_problem->setText(saved.problem);
+        showNote(*m_problem, saved.problem);
+    } else if (!saved.path.isEmpty()) {
+        m_written = saved.path;
+        accept();
     }
-    m_written = path;
-    m_settings.setLastExport(m_project.path(), {.format = last.format, .quality = last.quality, .folder = target.absolutePath()});
-    accept();
 }

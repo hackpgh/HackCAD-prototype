@@ -319,6 +319,8 @@ bool ValueField::accept(bool entered) {
         restore();
         return true;
     }
+    if (text.isEmpty() && m_mayBeEmpty)
+        return clear();
     auto result = read(text);
     if (result.reason.isEmpty())
         return use(text, {});
@@ -358,6 +360,17 @@ bool ValueField::use(const QString &text, const QList<NewParameter> &create) {
     showProblem(read(text, create), false);
     const QPointer<ValueField> here(this);
     emit formulaChanged(text); // whoever gets it may call refuse()
+    return here && m_problem.isEmpty();
+}
+
+/** Takes the value away. */
+bool ValueField::clear() {
+    m_former = std::exchange(m_formula, {});
+    m_create.clear();
+    m_reason->hide();
+    restore();
+    const QPointer<ValueField> here(this);
+    emit formulaChanged({}); // whoever gets it may call refuse()
     return here && m_problem.isEmpty();
 }
 

@@ -54,6 +54,8 @@ public:
     void setLabel(const QString &label);
     /** Whether it asks for the values of new names and makes parameters; a field in the question itself does not. */
     void setAsking(bool asks) { m_asks = asks; }
+    /** Whether the member may take the value away, which emits formulaChanged() with an empty text; it needs one otherwise. */
+    void setMayBeEmpty(bool may) { m_mayBeEmpty = may; }
     /** Shows a value that HackCAD recommends, with its one-line reason under it, until somebody uses another (UXR-SHELL-006 C2). */
     void recommend(const QString &formula, const QString &reason);
     /** Shows a size that only measures, grey and in brackets, which nobody can change here. */
@@ -97,6 +99,7 @@ private:
     void typed();
     bool accept(bool entered);
     bool ask(const QString &text, const FormulaResult &result);
+    bool clear();
     bool use(const QString &text, const QList<NewParameter> &create);
     void restore();
     void follow();
@@ -112,7 +115,7 @@ private:
     Project &m_project;
     QString m_kind, m_owner, m_field, m_label, m_formula, m_former, m_problem;
     QList<NewParameter> m_create;
-    bool m_editing = false, m_edited = false, m_asks = true;
+    bool m_editing = false, m_edited = false, m_asks = true, m_mayBeEmpty = false;
     bool m_fromRest = false, m_gotFocus = false; ///< Whether the last press found the value at rest.
     Line *m_line;
     QLabel *m_below;

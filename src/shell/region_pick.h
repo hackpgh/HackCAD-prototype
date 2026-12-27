@@ -42,6 +42,11 @@ void addOutlines(render::Drawing &drawing, const SketchState::Region &region);
 std::optional<RegionHit> regionAt(const Viewport &viewport, const std::vector<SketchState> &sketches, const QPointF &at);
 /** The face of the model under a point of the view. */
 std::optional<render::Hit> faceAt(const Viewport &viewport, const QPointF &at);
+/**
+ * The core's view `face_name` of a face, with its name as `face` and whether it is `flat`; empty when it has none.
+ * @param why gets the reason then, when not null
+ */
+QJsonObject nameOfFace(const Project &project, const render::Item &face, QString *why = nullptr);
 /** Which way a face of the model looks, away from its body, when it is flat; nothing for a curved one and one that is not there. */
 std::optional<render::Vec3> flatNormal(const render::Scene &scene, const render::Item &face);
 /** Whether a face of the model lies in front of a point of a sketch `along` mm from the eye, under a point of the view. */

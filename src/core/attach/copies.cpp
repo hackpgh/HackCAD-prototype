@@ -97,7 +97,7 @@ Outcome copy_sketch(const Model &before, const json::Value &args) {
     auto source = sketch::without_overlays(std::get<sketch::Sketch>(read)); // a reference stays with the sketch it helps in
     std::vector<std::string> projected; // they become ordinary locked shapes (C8)
     for (const auto &entity : source.entities)
-        if (entity.reference && entity.source)
+        if (entity.reference && (entity.source || entity.kind == sketch::Kind::line)) // a centre line has no source
             projected.push_back(entity.id);
     if (!projected.empty()) {
         auto broken = break_link(source, projected);
