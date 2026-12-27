@@ -944,7 +944,11 @@ AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on
 
 **Kind:** — · **Use cases:** [UC-WOOD-01](#uc-wood-01) · **Status:** draft
 
-**Purpose.** One tool for six joints. Both parts change in the preview, because that is the thing to understand.
+**Purpose.**
+
+One tool for six joints. Both parts change in the preview, because that is the thing to understand.
+
+**As built (#76).** The panel works like those of the other tools: its heading, its fields and "OK" are where they are elsewhere, and the "Joinery" button stands with the model's tools. The view does not pull the parts apart: they are drawn where they are, and the parts of the joint that the wood hides are drawn over them. The result line (E5) appears after OK, when the panel has closed; the mockup shows it below the panel only to give it a place. The state S3 and "Fix fit" (I5) come with F-WOOD-8.
 
 **Mockup.**
 
@@ -954,16 +958,17 @@ import "hackcad/shell"
 import "hackcad/wood"
 @Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-03", device: .wide)
 
-AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see the tenon") tools: {
+AppWindow(selected: "2 parts selected", hint: "Pick another joint or type the sizes · Enter makes the joint") tools: {
   WoodTools(active: "Joinery")
 } left: {
   Label("Model tree")
   TabWidget(selection: "Parts") {
     Tab("Parts") {
       TreeWidget {
-        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut", on: true) }.selected()
-        TreeWidgetItem("Long apron × 2") { WoodChip(process: "cut", on: true) }.selected()
-        TreeWidgetItem("Short apron × 2") { WoodChip(process: "cut") }
+        TreeWidgetItem("Leg 1") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Leg 2") { WoodChip(process: "cut") }
+        TreeWidgetItem("Apron, front") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Apron, back") { WoodChip(process: "cut") }
       }
     }
     Tab("Sketches") { Label("") }
@@ -983,15 +988,16 @@ AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see 
     }
     .id("E1")
     HStack(spacing: 8) { Text("Parts").bold(); Callout(2) }
-    HStack(spacing: 8) { Text("Leg gets the mortise · Apron goes in"); Spacer(); PushButton("Swap") }.id("E2")
+    VStack(alignment: .leading, spacing: 6) { Text("Leg 1 gets the mortise · Apron, front goes in"); HStack(spacing: 8) { PushButton("Swap").disabled(); Text("×") } }.id("E2")
     HStack(spacing: 8) { Text("Sizes").bold(); Callout(3) }
     FormLayout {
-      FormRow("Tenon thickness:") { LineEdit("1/4").state(.focused) }
-      FormRow("Length:") { LineEdit("1") }
-      FormRow("Shoulders:") { ComboBox(items: ["all round"], currentText: "all round") }
+      FormRow("Tenon thickness") { LineEdit("1/4 in").state(.focused) }
+      FormRow("Length") { LineEdit("1 in") }
+      FormRow("Shoulders all round") { LineEdit("1/4 in") }
+      FormRow("Gap for glue") { LineEdit("0 in") }
     }
     .id("E3")
-    HStack(spacing: 8) { CheckBox("Apply to all 4 aprons", checked: true).id("E4"); Callout(4) }
+    HStack(spacing: 8) { CheckBox("Apply to all 8 places like this", checked: true).id("E4"); Callout(4) }
     HStack(spacing: 8) { Text("✓ 8 joints · 4 parts got longer").foregroundStyle(.green).id("E5"); Callout(5) }
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
@@ -1005,7 +1011,7 @@ AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see 
 **States.**
 
 - state needs parts: fewer than two parts selected → "Pick two parts that meet"
-- state cannot join: the parts do not meet, or the type does not suit them → the type is grey with the reason, "A box joint needs two parts that meet at a corner"
+- state cannot join: the parts do not meet → both are outlined in amber and the panel says how far apart they are, "The parts don't meet: they are 3/4 in apart"; a type does not suit them → it is grey with the reason, "A box joint needs two parts that meet at a corner"
 - state gap or overlap after the joint → amber outline with its size and "Fix fit"
 
 **Elements.**
@@ -1015,10 +1021,10 @@ AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see 
 | Element | Content source | Behaviour |
 |---|---|---|
 | Joint type | — | picture list: "Dado", "Rabbet", "Mortise and tenon", "Dowel", "Pocket hole", "Box joint" |
-| Parts | the selection | "Side gets the groove · Shelf goes in", with "Swap" |
-| Sizes | defaults from the parts' thickness | the fields of the chosen type, such as "Tenon thickness 1/4", "Length 1", "Shoulders all round" |
-| Apply to all | similar pairs found | "Apply to all 4 aprons" |
-| Result line | after OK | "8 joints · 4 parts got longer", and the parts are highlighted |
+| Parts | the selection | "Side gets the groove · Shelf goes in", with the button "Swap", which is grey with the reason where the parts cannot be exchanged, and a cross to pick other parts |
+| Sizes | defaults from the parts' thickness | the fields of the chosen type, such as "Tenon thickness" 1/4 in, "Length" 1 in, "Shoulders all round" 1/4 in and "Gap for glue"; the main sizes also stand beside the joint in the view |
+| Apply to all | similar pairs found | "Apply to all 8 places like this" |
+| Result line | after OK, until the next action | "✓ 8 joints · 4 parts got longer" in the properties, or at the bottom of the view when those are folded away; the parts are highlighted, each with its note, such as "+1 in tenon, 2 ends" |
 
 </div>
 
@@ -1027,7 +1033,7 @@ AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see 
 - entry: select two or more parts ▸ "Joinery"
 - choose a type → the ghost of both parts changes at once
 - "Swap" → the groove moves to the other part
-- Enter commits both parts in one step; one Undo removes the joint
+- Enter, in the panel or in the view, commits both parts in one step; one Undo removes the joint, or all that were made together
 - Fix fit → the part in the joint is resized to close the gap
 
 ### SCR-WOOD-04 Test fit and build order { #scr-wood-04 }

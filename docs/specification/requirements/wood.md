@@ -67,7 +67,7 @@ The stock chosen for the parts drawn next stays until another is chosen; choosin
 
 **As built (#75).** The step is `stock_cut` (M-FEAT-1): `length` and `width` accept formulas, the corner and the angle are plain numbers. The thickness is not kept on it, so a stock that is measured again changes the part. The view `stock_cuts` gives the finished size, from the bounding box along the part's own directions. Panels glued from boards come with R-WOOD-010; until then every part is limited to the width of its stock. A part whose grain would run past the sheet is refused, not turned without a word.
 
-**Verification.** GoogleTest for the feature, Qt Test for the drag. The tenon of TC-4 is an extrude until joints exist.
+**Verification.** GoogleTest for the feature, Qt Test for the drag. The tenon of TC-4 is a joint of R-WOOD-006.
 
 ---
 
@@ -95,9 +95,11 @@ The stock chosen for the parts drawn next stays until another is chosen; choosin
 - **Rabbet:** a step at the end of one part, as wide as the other part is thick and half its own thickness deep. The other part gets longer to fill it.
 - **Box joint:** matching fingers along a corner. There are as many equal fingers as fit, always an odd number, with none narrower than the thinner part is thick.
 
-All these sizes can be changed. A fit gap from 0 to 1/16 in can be added for a looser joint; it starts at 0. When the stock or a part changes, the joint is worked out again. Parts must meet (within 1/64 in), and at least 1/16 in of wood must remain below a groove.
+All these sizes can be changed. A fit gap from 0 to 1/16 in can be added for a looser joint; it starts at 0. When the stock or a part changes, the joint is worked out again. Parts must meet (within 1/64 in), and at least 1/16 in of wood must remain below a groove. Two parts have one joint between them.
 
 **Rationale.** Width from the real thickness is from SRC-23#p6. The depths, the finger rule and the limits are assumed, from common shop practice, and can be changed in the panel.
+
+**As built (#76).** The step is `joint` (M-FEAT-1): it names both parts, the first with the groove, and the kind. It is worked out from both parts as they were before it, so neither half waits for the other. The parts may lie in different parts of the project; the step then stands in the later one. Sizes that follow from a thickness are not kept, so a stock that is measured again changes the joint. A dado in a thin part starts shallower than 1/4 in; a depth that was typed is refused instead. At a box joint the first part keeps the outer fingers and the slots are half the gap wider on each side. The view `joint_preview` gives the wood that is added and cut before the joint is made.
 
 **Verification.** GoogleTest on volumes and contact.
 
@@ -109,11 +111,13 @@ All these sizes can be changed. A fit gap from 0 to 1/16 in can be added for a l
 
 **Requirement.** - **Mortise and tenon:** a tongue on one part and a matching pocket in the other. The tenon is centred, a third of the part's thickness, 1 in long, with a 1/4 in shoulder all round; the mortise is the same size and as deep as the tenon is long. The part grows by the tenon's length, so the visible length between joints stays the same. If two mortises meet inside a leg, HackCAD says which ones.
 - **Dowel:** matching 3/8 in holes, 1 in deep in each part, two or more: 1 in from the edges and no more than 6 in apart.
-- **Pocket hole:** holes at 15° from the back of one part into the other, spaced the same way. The screws are added to the shopping list.
+- **Pocket hole:** holes at 15° from the back of one part into the other, spaced the same way, on the side where they are least seen: under a level part, inside a frame. The other face can be chosen. The screws are added to the project as a bought body, for the shopping list.
 
 Every size can be changed. "Apply to all" repeats a joint on every similar pair in one step, such as all four aprons of a table. At least 1/8 in of wood must remain.
 
-**Rationale.** The tenon of 1/4 in by 1 in with shoulders all round is from SRC-26#p10: 1/4 is a third of 3/4. The 15° angle is that of common pocket-hole jigs. Shoulder width, dowel sizes, spacing and the wood that must remain are assumed.
+**Rationale.** The tenon of 1/4 in by 1 in with shoulders all round is from SRC-26#p10: 1/4 is a third of 3/4. A third of the thickness is also the common rule for a mortise and tenon (Wikipedia, "Mortise and tenon"), and 15° the usual angle of a pocket hole (Wikipedia, "Pocket-hole joinery"). The length of a screw follows the chart in the manuals of the maker Kreg: 1 in for 1/2 in boards, 1 1/4 in for 3/4 in, 1 1/2 in up to 1 1/2 in and 2 1/2 in for 1 1/2 in. A 3/8 in dowel is a common size (Dowelmax). All checked on 2026-12-26. Shoulder width, the depth and spacing of dowels, the sizes of the pocket and the wood that must remain are assumed.
+
+**As built (#76).** "Apply to all" makes one step for each pair, in one undo step and with a common `group`, so a change of one can go to all. Pairs are alike when their stock, the size of their contact and the way they meet are the same, also mirrored. Mortises that meet are a warning on both joints, not a refusal, as the tenons can still be shortened or mitred. The screws have the process `bought`; the view `joints` gives their number and length. They need no hole in the first part, as pocket screws cut their own.
 
 **Verification.** GoogleTest on the coffee table's frame and on single joints.
 
@@ -126,6 +130,8 @@ Every size can be changed. "Apply to all" repeats a joint on every similar pair 
 **Requirement.** When a joint makes a part longer, the part is highlighted and the panel says, for example, "8 joints · 4 parts got longer". The part's row in the cut list shows the full length to cut, and a note that says why: "+1 in tenon, 2 ends" for an apron with a tenon at each end, or "+1/4 in dado".
 
 **Rationale.** Members did not notice that tenons had changed their cut list (UF-49, SRC-26#p20). The sources write only "+1 in tenon"; the words "2 ends" are added because an apron with two tenons grows by 2 in.
+
+**As built (#76).** The note and the full length come from the core: the view `joints` gives them for every part that got longer, and `stock_cuts` gives the note beside the finished size. The cut list itself (R-WOOD-016) does not exist yet and will show both; until then the note is written on the part in the view. Where the panel at the side is folded away, the line "8 joints · 4 parts got longer" stands at the bottom of the view.
 
 **Verification.** GoogleTest for the notes, Qt Test for the highlight.
 

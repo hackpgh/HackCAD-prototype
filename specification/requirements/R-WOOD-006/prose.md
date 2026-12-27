@@ -1,9 +1,11 @@
 **Requirement.** - **Mortise and tenon:** a tongue on one part and a matching pocket in the other. The tenon is centred, a third of the part's thickness, 1 in long, with a 1/4 in shoulder all round; the mortise is the same size and as deep as the tenon is long. The part grows by the tenon's length, so the visible length between joints stays the same. If two mortises meet inside a leg, HackCAD says which ones.
 - **Dowel:** matching 3/8 in holes, 1 in deep in each part, two or more: 1 in from the edges and no more than 6 in apart.
-- **Pocket hole:** holes at 15° from the back of one part into the other, spaced the same way. The screws are added to the shopping list.
+- **Pocket hole:** holes at 15° from the back of one part into the other, spaced the same way, on the side where they are least seen: under a level part, inside a frame. The other face can be chosen. The screws are added to the project as a bought body, for the shopping list.
 
 Every size can be changed. "Apply to all" repeats a joint on every similar pair in one step, such as all four aprons of a table. At least 1/8 in of wood must remain.
 
-**Rationale.** The tenon of 1/4 in by 1 in with shoulders all round is from SRC-26#p10: 1/4 is a third of 3/4. The 15° angle is that of common pocket-hole jigs. Shoulder width, dowel sizes, spacing and the wood that must remain are assumed.
+**Rationale.** The tenon of 1/4 in by 1 in with shoulders all round is from SRC-26#p10: 1/4 is a third of 3/4. A third of the thickness is also the common rule for a mortise and tenon (Wikipedia, "Mortise and tenon"), and 15° the usual angle of a pocket hole (Wikipedia, "Pocket-hole joinery"). The length of a screw follows the chart in the manuals of the maker Kreg: 1 in for 1/2 in boards, 1 1/4 in for 3/4 in, 1 1/2 in up to 1 1/2 in and 2 1/2 in for 1 1/2 in. A 3/8 in dowel is a common size (Dowelmax). All checked on 2026-12-26. Shoulder width, the depth and spacing of dowels, the sizes of the pocket and the wood that must remain are assumed.
+
+**As built (#76).** "Apply to all" makes one step for each pair, in one undo step and with a common `group`, so a change of one can go to all. Pairs are alike when their stock, the size of their contact and the way they meet are the same, also mirrored. Mortises that meet are a warning on both joints, not a refusal, as the tenons can still be shortened or mitred. The screws have the process `bought`; the view `joints` gives their number and length. They need no hole in the first part, as pocket screws cut their own.
 
 **Verification.** GoogleTest on the coffee table's frame and on single joints.

@@ -214,7 +214,7 @@ SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
 SCR-WOOD-01 | screens | active | pending r2 | - | Lumber and sheet shelves, and the Stock list
 SCR-WOOD-02 | screens | active | pending r2 | - | Cut from stock
-SCR-WOOD-03 | screens | active | 0.4.0 r1 | - | Joinery
+SCR-WOOD-03 | screens | active | pending r2 | - | Joinery
 SCR-WOOD-04 | screens | active | 0.4.0 r1 | - | Test fit and build order
 SCR-WOOD-05 | screens | active | 0.4.0 r1 | - | Panel from boards
 SCR-WOOD-06 | screens | active | 0.4.0 r1 | - | Turning profile

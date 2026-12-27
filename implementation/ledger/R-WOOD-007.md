@@ -1,0 +1,16 @@
+---
+requirement: R-WOOD-007
+title: Point out parts that a joint made longer
+status: partial
+version: 0.2.0
+date: 2026-12-26
+issue: 76
+---
+
+# R-WOOD-007 — Point out parts that a joint made longer
+
+<!-- written by `vio-docs ledger record`; never edit -->
+
+| Version | Date | Status | Issue | Change in the code | Pages |
+|---|---|---|---|---|---|
+| 0.2.0 | 2026-12-26 | partial | #76 | C1 and C2 are built: each joint reports the parts that got longer with the amount at each end, and the panel and the view point them out until the next action. The note and the full length to cut of C3 and C4 are worked out in the core views joints and stock_cuts, but the row of the cut list that shows them comes with the cut list (#81) | [Joinery](../narrative/architecture/joinery.md) |

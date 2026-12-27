@@ -65,7 +65,9 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `shared_size` | `places`: each a `feature` and a `field` | Why [one parameter cannot give these sizes](parameters.md#from-a-typed-text-to-a-body); nothing when it can |
 | `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
 | `stock` | `{}` | The [stocks of the project](stock.md#in-a-project) with their sizes as text, the parts made of each, and what each is used for |
-| `stock_cuts` | `{}` | The [parts cut from a stock](stock-cuts.md#what-is-kept-and-where): stock, finished size, grain and saw of each |
+| `stock_cuts` | `{}` | The [parts cut from a stock](stock-cuts.md#what-is-kept-and-where): stock, finished size, grain and saw of each, and the note of a part that a [joint](joinery.md) made longer |
+| `joints` | `{}` | The [joints](joinery.md#what-is-kept-and-where) with their parts, warnings and hardware, and the note and full length of each part that got longer |
+| `joint_preview` | `parts`, or `first` and `second`; optional `feature` and what `add_joint` takes | What a joint of two parts [would add and cut](joinery.md#how-the-parts-fit-together), the kinds that fit, the sizes, and why it cannot be made |
 | `sketch_overlay` | `feature`, `sketch` | What the second sketch [would bring into the first](reference-overlays.md#commands-and-view), as lines of its own and as a reference |
 | `part_shapes` | `feature`, `file`; optional `size`, `settings`, `inner` | [What a library part looks like](part-shapes.md#into-the-open-sketch) from the top, the front and the side, or why it has no shape from there |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
@@ -199,6 +201,8 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `change_stock` | `id`, and `actual`, `reset` or `milled` | Undo Change Stock |
 | `add_stock_cut` | `length`; optional `width`, `grain`, `at`, `angle`, `saw`, `name`, `create`: [a new part cut from the stock](stock-cuts.md) | Undo, the name of the part |
 | `edit_stock_cut` | `feature`, and what changes of the same | Undo, the name of the step |
+| `add_joint` | `kind`, `first`, `second`; optional `depth`, `length`, `thickness`, `shoulder`, `diameter`, `edge`, `spacing`, `screw`, `gap`, `fingers`, `otherFace`, `all`, `create`: [a joint of two parts](joinery.md), or of every pair like it | Undo, the kind of joint |
+| `edit_joint` | `feature`, and what changes of the same; `all` for those made with it | Undo, the name of the step |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 | `add_plane` | `part`, `base` (`top`, `front` or `right`), `offset`; a datum plane | Undo Plane 1 |
@@ -373,7 +377,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 ## Known limits
 
 - **Views.** `hc_query` reads the views of the table above, 71 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 149 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Commands without a tool.** The schema has 151 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

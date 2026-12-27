@@ -1,1 +1,3 @@
 One tool for six joints. Both parts change in the preview, because that is the thing to understand.
+
+**As built (#76).** The panel works like those of the other tools: its heading, its fields and "OK" are where they are elsewhere, and the "Joinery" button stands with the model's tools. The view does not pull the parts apart: they are drawn where they are, and the parts of the joint that the wood hides are drawn over them. The result line (E5) appears after OK, when the panel has closed; the mockup shows it below the panel only to give it a place. The state S3 and "Fix fit" (I5) come with F-WOOD-8.

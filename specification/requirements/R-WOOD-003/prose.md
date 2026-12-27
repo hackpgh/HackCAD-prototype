@@ -4,4 +4,4 @@
 
 **As built (#75).** The step is `stock_cut` (M-FEAT-1): `length` and `width` accept formulas, the corner and the angle are plain numbers. The thickness is not kept on it, so a stock that is measured again changes the part. The view `stock_cuts` gives the finished size, from the bounding box along the part's own directions. Panels glued from boards come with R-WOOD-010; until then every part is limited to the width of its stock. A part whose grain would run past the sheet is refused, not turned without a word.
 
-**Verification.** GoogleTest for the feature, Qt Test for the drag. The tenon of TC-4 is an extrude until joints exist.
+**Verification.** GoogleTest for the feature, Qt Test for the drag. The tenon of TC-4 is a joint of R-WOOD-006.

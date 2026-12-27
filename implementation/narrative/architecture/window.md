@@ -528,6 +528,6 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Letters twice as wide:** the sketch's hint bar (SCR-SKETCH-01) loses words, and at 175 % the label of the left side of the split panel (SCR-MODEL-03).
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
-- **Toolbar:** 28 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
+- **Toolbar:** 27 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
 - **Printer and bed check** (SCR-SHELL-04.E5) is built ([Printers and the bed check](printers.md)); its "Orient" button is disabled ("Comes in a later version").
 - **Some tools cannot be used yet.** Each comes with its own issue; until then "Show all tools" lists it as one that is coming.

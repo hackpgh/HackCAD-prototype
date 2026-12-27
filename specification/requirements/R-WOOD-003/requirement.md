@@ -3,7 +3,7 @@ id: R-WOOD-003
 title: Cut a part from stock
 status: active
 version: pending
-rev: 1
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 3
@@ -11,7 +11,7 @@ source: [F-WOOD-2.C1, F-WOOD-2.AC1, F-WOOD-2.AC3, F-WOOD-2.AC4]
 constrained_by: [A-EVAL-1, A-DOC-1, A-UI-1, M-STOCK-1, M-PART-1]
 design: [SCR-WOOD-02.E1, SCR-WOOD-02.E4, SCR-WOOD-02.S1, SCR-WOOD-02.S2, SCR-WOOD-02.I1, SCR-WOOD-02.I2, SCR-WOOD-02.I3]
 requires: [R-WOOD-002, R-FAB-001]
-hash: a5be5558815e
+hash: d554a0cddb7a
 pins: [specification@0.20.9]
 refs: [A-DOC-1, A-EVAL-1, A-UI-1]
 ---

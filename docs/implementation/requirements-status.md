@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (81)
+## Partly implemented (82)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
 | R-SKT-024 | Three ways out of a clash | 0.12.6 | 0.12.6 | 2026-12-18 | #220 |
 | R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
-| R-SKT-037 | Pick a part's named features to project | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
+| R-SKT-037 | Pick a part's named features to project | 0.17.2 | 0.17.2 | 2026-12-26 | #364 |
 | R-SKT-038 | The Sketches panel lists every sketch | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-26 | #74 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
@@ -85,12 +85,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-005 | Status block | 0.21.1 | 0.21.1 | 2026-12-25 | #63 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
+| R-WOOD-007 | Point out parts that a joint made longer | 0.2.0 | 0.2.0 | 2026-12-26 | #76 |
 | R-XCH-004 | Write 3MF with colours and slots | 0.21.1 | 0.21.1 | 2026-12-25 | #52 |
 | R-XCH-005 | 3MF plates and opening the slicer | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (164)
+## Not started (161)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -243,9 +244,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
-| R-WOOD-005 | Dado, rabbet and box joints | — | 0.2.0 |  |  |
-| R-WOOD-006 | Mortise and tenon, dowels and pocket holes | — | 0.2.0 |  |  |
-| R-WOOD-007 | Point out parts that a joint made longer | — | 0.2.0 |  |  |
 | R-WOOD-008 | Cabinet from its outside size | — | 0.2.0 |  |  |
 | R-WOOD-009 | Drawers for an opening | — | 0.2.0 |  |  |
 | R-WOOD-010 | Panel from boards | — | 0.2.0 |  |  |
@@ -259,7 +257,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 
-## Implemented (164)
+## Implemented (166)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -418,6 +416,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-002 | Use a stock in a project | 0.2.0 | 0.2.0 | 2026-12-26 | #73 |
 | R-WOOD-003 | Cut a part from stock | 0.2.0 | 0.2.0 | 2026-12-26 | #75 |
 | R-WOOD-004 | Grain direction and the space's saw | 0.2.0 | 0.2.0 | 2026-12-26 | #75 |
+| R-WOOD-005 | Dado, rabbet and box joints | 0.2.0 | 0.2.0 | 2026-12-26 | #76 |
+| R-WOOD-006 | Mortise and tenon, dowels and pocket holes | 0.2.0 | 0.2.0 | 2026-12-26 | #76 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |

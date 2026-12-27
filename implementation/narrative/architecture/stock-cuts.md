@@ -58,7 +58,7 @@ flowchart TD
 - **On the step:** `length`, `width`, the corner `at`, the `angle` about it, the `grain` and a copy of the `saw`. The
   thickness is not kept: it is that of the stock, so a stock that is measured again changes the part.
 - **Nowhere: the finished size.** The view `stock_cuts` works it out from the body as it is after all its steps, along the part's own directions. A
-  tenon makes the part longer, a pocket changes nothing. The cut list (#81) and the sheet layout (#82) are meant to read this view.
+  tenon makes the part longer, a pocket changes nothing; a part that a [joint](joinery.md) made longer has a note that says so. The cut list (#81) and the sheet layout (#82) are meant to read this view.
 
 The grain is `length` or `width`, one of the part's own directions, so it turns with the part. When nobody picked one, the step is made with that of the
 stock; a material without grain gets none.
@@ -111,3 +111,4 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-26 | The page: Cut from stock, the grain and the saw (#75) |
+| 2 | 2026-12-26 | The note of a part that a joint made longer (#76) |

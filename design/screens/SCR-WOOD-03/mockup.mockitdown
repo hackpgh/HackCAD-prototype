@@ -3,16 +3,17 @@ import "hackcad/shell"
 import "hackcad/wood"
 @Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-03", device: .wide)
 
-AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see the tenon") tools: {
+AppWindow(selected: "2 parts selected", hint: "Pick another joint or type the sizes · Enter makes the joint") tools: {
   WoodTools(active: "Joinery")
 } left: {
   Label("Model tree")
   TabWidget(selection: "Parts") {
     Tab("Parts") {
       TreeWidget {
-        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut", on: true) }.selected()
-        TreeWidgetItem("Long apron × 2") { WoodChip(process: "cut", on: true) }.selected()
-        TreeWidgetItem("Short apron × 2") { WoodChip(process: "cut") }
+        TreeWidgetItem("Leg 1") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Leg 2") { WoodChip(process: "cut") }
+        TreeWidgetItem("Apron, front") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Apron, back") { WoodChip(process: "cut") }
       }
     }
     Tab("Sketches") { Label("") }
@@ -32,15 +33,16 @@ AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see 
     }
     .id("E1")
     HStack(spacing: 8) { Text("Parts").bold(); Callout(2) }
-    HStack(spacing: 8) { Text("Leg gets the mortise · Apron goes in"); Spacer(); PushButton("Swap") }.id("E2")
+    VStack(alignment: .leading, spacing: 6) { Text("Leg 1 gets the mortise · Apron, front goes in"); HStack(spacing: 8) { PushButton("Swap").disabled(); Text("×") } }.id("E2")
     HStack(spacing: 8) { Text("Sizes").bold(); Callout(3) }
     FormLayout {
-      FormRow("Tenon thickness:") { LineEdit("1/4").state(.focused) }
-      FormRow("Length:") { LineEdit("1") }
-      FormRow("Shoulders:") { ComboBox(items: ["all round"], currentText: "all round") }
+      FormRow("Tenon thickness") { LineEdit("1/4 in").state(.focused) }
+      FormRow("Length") { LineEdit("1 in") }
+      FormRow("Shoulders all round") { LineEdit("1/4 in") }
+      FormRow("Gap for glue") { LineEdit("0 in") }
     }
     .id("E3")
-    HStack(spacing: 8) { CheckBox("Apply to all 4 aprons", checked: true).id("E4"); Callout(4) }
+    HStack(spacing: 8) { CheckBox("Apply to all 8 places like this", checked: true).id("E4"); Callout(4) }
     HStack(spacing: 8) { Text("✓ 8 joints · 4 parts got longer").foregroundStyle(.green).id("E5"); Callout(5) }
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }

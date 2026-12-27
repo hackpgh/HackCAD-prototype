@@ -435,11 +435,11 @@ R-VIEW-017 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring a chosen step 
 R-VIEW-018 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring into view on demand, and turn the automatic move off
 R-WOOD-001 | requirements | active | pending r1 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | pending r1 | REQ.WOOD | Use a stock in a project
-R-WOOD-003 | requirements | active | pending r1 | REQ.WOOD | Cut a part from stock
+R-WOOD-003 | requirements | active | pending r2 | REQ.WOOD | Cut a part from stock
 R-WOOD-004 | requirements | active | pending r1 | REQ.WOOD | Grain direction and the space's saw
-R-WOOD-005 | requirements | active | 0.2.0 r0 | REQ.WOOD | Dado, rabbet and box joints
-R-WOOD-006 | requirements | active | 0.2.0 r0 | REQ.WOOD | Mortise and tenon, dowels and pocket holes
-R-WOOD-007 | requirements | active | 0.2.0 r0 | REQ.WOOD | Point out parts that a joint made longer
+R-WOOD-005 | requirements | active | pending r1 | REQ.WOOD | Dado, rabbet and box joints
+R-WOOD-006 | requirements | active | pending r1 | REQ.WOOD | Mortise and tenon, dowels and pocket holes
+R-WOOD-007 | requirements | active | pending r1 | REQ.WOOD | Point out parts that a joint made longer
 R-WOOD-008 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cabinet from its outside size
 R-WOOD-009 | requirements | active | 0.2.0 r0 | REQ.WOOD | Drawers for an opening
 R-WOOD-010 | requirements | active | 0.2.0 r0 | REQ.WOOD | Panel from boards
