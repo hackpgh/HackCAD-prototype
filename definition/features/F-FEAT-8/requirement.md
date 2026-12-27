@@ -10,7 +10,7 @@ order: 8
 requires: [F-FEAT-1, F-FEAT-5, F-PRM-2]
 source: [SRC-15#p19, SRC-15#p21, SRC-15#p24, SRC-18#p25, SRC-18#p26, SRC-25#p7, SRC-27#p7, SRC-27#p15]
 hash: f46120428f9f
-pins: [definition@0.8.0]
+pins: [definition@0.12.3]
 refs: [UC-1, UC-2]
 ---
 

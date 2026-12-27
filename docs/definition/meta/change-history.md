@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.12.3 | 2026-12-27 | `FEAT.FAB`, `FEAT.LIB`, `FEAT.PRM`, `FEAT.WOOD` | definition audit: woodworking, process-per-part and stock criteria made measurable as built (#371) |
 | 0.12.2 | 2026-12-27 | `FEAT.FAB` | The change records of #355 to #357, #364 and #73 to #78, as built (#371) |
 | 0.12.1 | 2026-12-25 | `FEAT.APP`, `FEAT.ASM`, `FEAT.CAM`, `FEAT.DRW`, `FEAT.LIB`, `FEAT.PRM`, `FEAT.PRT`, `FEAT.SKT`, `FEAT.VIEW`, `FEAT.XCH` | definition audit: measurable bars, built behaviour of the print, library, drawing, section and sketch work, missing requires (#354) |
 | 0.12.0 | 2026-12-25 | `FEAT.APP`, `FEAT.DRW`, `FEAT.LIB`, `FEAT.SKT` | The change records of the issues up to #341, and the specified work of #342 to #348 (#354) |

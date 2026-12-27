@@ -33,7 +33,7 @@ F-ELEC-6 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Wiring list, pin map a
 F-ELEC-7 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Electronics part checks, cables and helpers
 F-ELEC-8 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Printable build sheet
 F-ELEC-9 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Modules and measured boards on a mounting plate
-F-FAB-1 | requirements | active | 0.12.2 r1 | FEAT.FAB | Fabrication process per part
+F-FAB-1 | requirements | active | 0.12.3 r2 | FEAT.FAB | Fabrication process per part
 F-FEAT-1 | requirements | active | 0.7.1 r3 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
 F-FEAT-11 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Decoration: import, emboss, engrave, scales
 F-FEAT-12 | requirements | active | 0.11.2 r1 | FEAT.FEAT | Print features: snap fit, living hinge, diffuser, lip
@@ -51,7 +51,7 @@ F-HIST-3 | requirements | active | 0.5.1 r1 | FEAT.HIST | Step pictures and Spli
 F-HIST-4 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editing an earlier step
 F-HIST-5 | requirements | active | 0.10.2 r3 | FEAT.HIST | Final result while sketching
 F-LIB-1 | requirements | active | 0.11.2 r1 | FEAT.LIB | Built-in library and templates
-F-LIB-2 | requirements | active | 0.12.1 r1 | FEAT.LIB | Insert as Reference, Part or Footprint
+F-LIB-2 | requirements | active | 0.12.3 r2 | FEAT.LIB | Insert as Reference, Part or Footprint
 F-LIB-3 | requirements | active | 0.12.1 r2 | FEAT.LIB | Publishing, sample gallery, space library
 F-MACH-1 | requirements | active | 0.2.0 r0 | FEAT.MACH | Metal stock library
 F-MACH-2 | requirements | active | 0.2.0 r0 | FEAT.MACH | Tolerances and ISO 286 fits
@@ -63,7 +63,7 @@ F-MOT-2 | requirements | active | 0.2.0 r0 | FEAT.MOT | Drag-to-test and motion 
 F-MOT-3 | requirements | active | 0.2.0 r0 | FEAT.MOT | Linkages and mechanism mirroring
 F-MOT-4 | requirements | active | 0.2.0 r0 | FEAT.MOT | Spring and lift hardware check
 F-PRM-1 | requirements | active | 0.2.0 r0 | FEAT.PRM | Named parameters and =name fields
-F-PRM-2 | requirements | active | 0.2.0 r0 | FEAT.PRM | Parameter scopes and sets
+F-PRM-2 | requirements | active | 0.12.3 r1 | FEAT.PRM | Parameter scopes and sets
 F-PRM-3 | requirements | active | 0.12.1 r1 | FEAT.PRM | Design tables, variants and configurator
 F-PRM-4 | requirements | active | 0.10.2 r1 | FEAT.PRM | Conditional features
 F-PRT-1 | requirements | active | 0.11.1 r1 | FEAT.PRT | Printer profiles, clearances, bed check
@@ -94,14 +94,14 @@ F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders
 F-VIEW-5 | requirements | active | 0.12.1 r1 | FEAT.VIEW | Status block
 F-VIEW-6 | requirements | active | 0.11.2 r4 | FEAT.VIEW | Appearance materials
 F-VIEW-7 | requirements | active | 0.8.1 r1 | FEAT.VIEW | Measure
-F-WOOD-1 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Stock library
-F-WOOD-2 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Cut parts from stock with grain
-F-WOOD-3 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Joinery
-F-WOOD-4 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Cabinet, drawers, glue-up, mill-to
+F-WOOD-1 | requirements | active | 0.12.3 r1 | FEAT.WOOD | Stock library
+F-WOOD-2 | requirements | active | 0.12.3 r1 | FEAT.WOOD | Cut parts from stock with grain
+F-WOOD-3 | requirements | active | 0.12.3 r1 | FEAT.WOOD | Joinery
+F-WOOD-4 | requirements | active | 0.12.3 r1 | FEAT.WOOD | Cabinet, drawers, glue-up, mill-to
 F-WOOD-5 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Turning profile and 1:1 template
 F-WOOD-6 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Inlay
 F-WOOD-7 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Plans, cut list, lumber order, sheet layout
-F-WOOD-8 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Test fit and exploded build order
+F-WOOD-8 | requirements | active | 0.12.3 r1 | FEAT.WOOD | Test fit and exploded build order
 F-XCH-1 | requirements | active | 0.11.1 r1 | FEAT.XCH | STL export
 F-XCH-2 | requirements | active | 0.12.1 r1 | FEAT.XCH | 3MF with colours and plates
 F-XCH-3 | requirements | active | 0.11.1 r1 | FEAT.XCH | STEP import/export; mesh references

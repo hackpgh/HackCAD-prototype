@@ -11,6 +11,7 @@ source: [SRC-15#p17, SRC-15#p20, SRC-15#p21, SRC-15#p45, SRC-15#p47, SRC-22#p16]
 requires: [F-LIB-2]
 hash: 3507b0702d39
 refs: [UC-1, UC-2]
+pins: [definition@0.12.3]
 ---
 
 G1: A member can put many parts together, use the same part many times, and still work quickly.

@@ -1,8 +1,8 @@
 ---
 title: "Features: Woodworking"
-def_version: 0.2.0
+def_version: 0.12.3
 status: draft
-updated: 2026-12-14
+updated: 2026-12-27
 page_id: FEAT.WOOD
 ---
 
@@ -34,7 +34,7 @@ page_id: FEAT.WOOD
 
 ### F-WOOD-2 — Cut parts from stock with grain
 
-**Requires:** F-WOOD-1, F-FEAT-1
+**Requires:** F-WOOD-1, F-FEAT-1, F-FAB-1
 
 **Problem.** "Grain: along width" means nothing before the part exists, and a box with the right size still does not say what it is made of.
 
@@ -78,7 +78,7 @@ page_id: FEAT.WOOD
 
 **Problem.** Five panels, three boxes of five parts each, three fronts, and every size depends on the plywood's thickness and the slides' gap. That is where hand-drawn cabinets fail.
 
-**Change.** The member gives a cabinet's outside size and gets five panels with their joints. A list shows every panel, with a way to edit each one or its joint. Click the opening for drawers: say how many, choose even or graduated heights and the slides, and the boxes come out the right width. Wide tops are made from boards with their rings alternating, and the app says why. Everything follows when a size changes.
+**Change.** The member gives a cabinet's outside size and gets five panels with their joints. The properties of the cabinet list every panel, with a way to edit each one or its joint. Add drawers, say how many, choose even or graduated heights and the slides, and the boxes come out the right width. Wide tops are made from boards with their rings alternating, and the app says why. Everything follows when a size changes.
 
 **F-WOOD-4.UC-1 — Build a cabinet from its outside size**
 
@@ -182,7 +182,7 @@ page_id: FEAT.WOOD
 
 **Problem.** Parts that look right on screen can be a sixteenth short, and glue does not wait while you work out which side goes on first.
 
-**Change.** Test fit looks at every joint and every pair of parts and reports gaps and overlaps with their size and place. It runs by itself after each joint, and offers to fix what it finds. The exploded view plays the build order step by step, so the member can try the glue-up before opening the bottle.
+**Change.** Test fit looks at every joint and every pair of parts and reports gaps and overlaps with their size and place. It runs by itself after each change of a project that has joints, and offers to fix what it finds. The exploded view plays the build order step by step, so the member can try the glue-up before opening the bottle.
 
 **F-WOOD-8.UC-1 — Check that the joints fit**
 
@@ -204,4 +204,6 @@ page_id: FEAT.WOOD
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.3 | 2026-12-27 | definition audit (#371): requires F-FAB-1 for the cut process; refusal of a too large part made measurable; definition audit (#371): cabinet panels, their list, drawer proportions, boards and refusals stated as built; definition audit (#371): dado depth, meeting tolerance and refusals of a joint made measurable as built; definition audit (#371): plain and birch plywood thickness named, a criterion for measured sizes and opening without the library; definition audit (#371): gap and overlap limits and the played order made measurable; test fit includes bought and reference bodies |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

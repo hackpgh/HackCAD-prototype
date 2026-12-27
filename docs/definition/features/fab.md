@@ -1,6 +1,6 @@
 ---
 title: "Features: Fabrication process"
-def_version: 0.12.2
+def_version: 0.12.3
 status: draft
 updated: 2026-12-27
 page_id: FEAT.FAB
@@ -36,6 +36,8 @@ page_id: FEAT.FAB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.3 | 2026-12-27 | definition audit (#371): process of new, inserted and copied bodies, and bought bodies out of exports, as built |
 | 0.12.2 | 2026-12-27 | as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.2 | 2026-12-27 | as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.2.0 | 2026-12-14 | Page created |

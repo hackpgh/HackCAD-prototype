@@ -1,8 +1,8 @@
 ---
 title: "Features: Component library"
-def_version: 0.12.1
+def_version: 0.12.3
 status: draft
-updated: 2026-12-25
+updated: 2026-12-27
 page_id: FEAT.LIB
 ---
 
@@ -106,10 +106,12 @@ page_id: FEAT.LIB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.3 | 2026-12-27 | definition audit (#371): a reference part's single-body export, as F-FAB-1 says |
 | 0.12.1 | 2026-12-25 | AC6 measurable, AC8 from the built footprint; requires the fits a footprint cuts with (#354); AC7: the start screen with the space drive unreachable (SRC-45), as built (#354) |
 | 0.12.0 | 2026-12-25 | approval for the space library is off until a space turns it on, in Settings (#341, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.1 | 2026-12-25 | AC6 measurable, AC8 from the built footprint; requires the fits a footprint cuts with (#354); AC7: the start screen with the space drive unreachable (SRC-45), as built (#354) |
 | 0.12.0 | 2026-12-25 | approval for the space library is off until a space turns it on, in Settings (#341, SRC-45) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.2.0 | 2026-12-14 | Page created |

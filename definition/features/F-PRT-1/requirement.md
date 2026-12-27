@@ -11,6 +11,7 @@ source: [SRC-15#p7, SRC-15#p19, SRC-15#p39, SRC-15#p50, SRC-24#p22, SRC-25#p6, S
 requires: [F-PRM-2]
 hash: cb7bd7d541d2
 refs: [F-FEAT-7, F-FEAT-8, UC-1, UC-2]
+pins: [definition@0.12.3]
 ---
 
 G1: Members find out that a part is too big for the bed, or too tight to fit, only after printing it; the chosen printer should tell them while they design.

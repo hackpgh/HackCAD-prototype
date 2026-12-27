@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p8, SRC-15#p20, SRC-15#p50, SRC-16#p24]
 requires: [F-WOOD-1]
 hash: 4788e9105d4d
+pins: [definition@0.12.3]
 ---
 
 G1: Metal comes in fixed sizes, and a bracket drawn to a size nobody sells costs hours of extra machining.

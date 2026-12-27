@@ -1,8 +1,8 @@
 ---
 title: "Features: Parameters and variants"
-def_version: 0.12.1
+def_version: 0.12.3
 status: draft
-updated: 2026-12-25
+updated: 2026-12-27
 page_id: FEAT.PRM
 ---
 
@@ -122,8 +122,10 @@ A switched-off feature stays in the history, greyed, and shows its condition, so
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.3 | 2026-12-27 | definition audit (#371): 0.71 in is birch plywood; plain 3/4 in plywood is 23/32 in |
 | 0.12.1 | 2026-12-25 | requires the STL and 3MF writers used by the batch export (#354) |
 | 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.1 | 2026-12-25 | requires the STL and 3MF writers used by the batch export (#354) |
 | 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292) |
 | 0.2.0 | 2026-12-14 | Page created |

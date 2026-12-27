@@ -10,6 +10,7 @@ order: 6
 source: [SRC-15#p27, SRC-26#p15]
 requires: [F-WOOD-2]
 hash: 98c5ea33081c
+pins: [definition@0.12.3]
 ---
 
 G1: An inlay is two parts that must match closely, and a round bit cannot cut the sharp corners of most artwork.

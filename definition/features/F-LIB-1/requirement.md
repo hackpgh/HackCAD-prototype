@@ -10,7 +10,7 @@ order: 1
 requires: [F-TYPE-2, F-TYPE-3, F-PRM-2]
 source: [SRC-15#p2, SRC-15#p17, SRC-15#p18, SRC-15#p21, SRC-15#p25, SRC-15#p48, SRC-15#p49, SRC-15#p50, SRC-15#p51, SRC-15#p57, SRC-16#p14, SRC-20#p11, SRC-22#p5, SRC-27#p4, SRC-27#p19]
 hash: 120c1f03f229
-pins: [definition@0.3.1]
+pins: [definition@0.12.3]
 refs: [F-MACH-1, F-PRT-1, F-WOOD-1, UC-1, UC-2]
 ---
 
