@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-API-1]
 design: [DLG-SHELL-03.E1, DLG-SHELL-03.S2]
 requires: [R-TYPE-004]
 hash: dc540c050849
-pins: [specification@0.20.18]
+pins: [specification@0.21.3]
 refs: [A-API-1, A-UI-1]
 ---
 

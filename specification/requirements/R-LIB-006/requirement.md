@@ -12,7 +12,7 @@ source: [F-LIB-2.AC1, F-LIB-2.AC2, F-LIB-2.AC3, F-LIB-2.AC7, F-LIB-2.AC8]
 constrained_by: [A-LIB-1, A-EVAL-1, A-KERN-1, A-NAME-1, A-PRM-1, M-LIB-1, A-UI-1]
 design: [SCR-LIB-02.E7, SCR-LIB-02.S3, SCR-LIB-02.I4]
 hash: 08f45d4c9533
-pins: [specification@0.20.18]
+pins: [specification@0.21.3]
 refs: [A-EVAL-1, A-LIB-1, A-UI-1]
 ---
 

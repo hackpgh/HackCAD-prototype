@@ -12,7 +12,7 @@ source: [SRC-45, F-LIB-3.AC7, F-LIB-3.AC4, F-LIB-3.C3]
 constrained_by: [A-LIB-1, A-FILE-1, A-UI-1, A-DOC-1]
 design: [DLG-LIB-02, SCR-LIB-03.E1, SCR-LIB-03.E2, SCR-LIB-03.E3, SCR-LIB-03.S1, SCR-LIB-03.S2, SCR-LIB-03.I1, SCR-LIB-03.I2]
 hash: 76880089b4a1
-pins: [specification@0.20.18]
+pins: [specification@0.21.3]
 refs: [A-DOC-1, A-FILE-1, A-LIB-1, A-UI-1, R-LIB-008]
 ---
 

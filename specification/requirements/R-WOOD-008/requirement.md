@@ -2,16 +2,16 @@
 id: R-WOOD-008
 title: Cabinet from its outside size
 status: active
-version: 0.21.2
-rev: 1
+version: 0.21.3
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 8
-source: [F-WOOD-4.C1, F-WOOD-4.C2, F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC5]
+source: [F-WOOD-4.C1, F-WOOD-4.C2, F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC5, F-WOOD-4.AC6]
 constrained_by: [A-EVAL-1, A-UI-1, M-FEAT-1]
 design: [DLG-WOOD-01.E1, DLG-WOOD-01.E2, DLG-WOOD-01.E3, DLG-WOOD-01.S1, DLG-WOOD-01.S2, DLG-WOOD-01.I2, DLG-WOOD-01.I3, DLG-WOOD-01.I1, DLG-WOOD-01.A1]
 requires: [R-WOOD-005]
-hash: f1fb12f4fa52
+hash: 555459d8055b
 pins: [specification@0.19.16]
 refs: [A-EVAL-1, A-UI-1]
 ---

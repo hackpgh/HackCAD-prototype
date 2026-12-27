@@ -2,16 +2,16 @@
 id: R-WOOD-002
 title: Use a stock in a project
 status: active
-version: 0.21.2
-rev: 1
+version: 0.21.3
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 2
-source: [F-WOOD-1.C3, F-WOOD-1.C4, F-WOOD-1.C5, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC4, F-WOOD-1.AC5]
+source: [F-WOOD-1.C3, F-WOOD-1.C4, F-WOOD-1.C5, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC4, F-WOOD-1.AC5, F-WOOD-1.AC6]
 constrained_by: [A-DOC-1, A-PRM-1, A-EVAL-1, A-UI-1, M-STOCK-1]
 design: [SCR-WOOD-01.E2, SCR-WOOD-01.E3, SCR-WOOD-01.E4, SCR-WOOD-01.E5, SCR-WOOD-01.E6, SCR-WOOD-01.S1, SCR-WOOD-01.S4, SCR-WOOD-01.I1, SCR-WOOD-01.I2, SCR-WOOD-01.I4, SCR-WOOD-01.I5]
 requires: [R-WOOD-001]
-hash: 29b901c08930
+hash: d80b29b086fc
 pins: [specification@0.21.1]
 refs: [A-DOC-1, A-EVAL-1, A-PRM-1, A-UI-1]
 ---

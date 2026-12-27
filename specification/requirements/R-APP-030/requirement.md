@@ -12,6 +12,7 @@ source: [SRC-45, F-APP-2.AC5]
 constrained_by: [A-DOC-1, A-UI-1]
 design: [SCR-SHELL-01.S5]
 requires: [R-APP-007, R-APP-008]
+pins: [specification@0.21.3]
 ---
 
 C1: A-UI-1 MUST offer "Open last autosave" beside the reason when a project file cannot be read and a recovery copy of that file is there, however the file was chosen, and MUST NOT offer it otherwise.

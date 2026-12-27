@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.21.2
+spec_version: 0.21.3
 status: draft
 updated: 2026-12-27
 page_id: ARCH.2
@@ -102,6 +102,10 @@ erDiagram
     map_string geometry
     map machine
     map print
+    map stock
+    map nextStock
+    map laidStock
+    list_id_ buildOrder
   }
   Drawingsheet {
     string id PK
@@ -156,6 +160,8 @@ erDiagram
     bool suppressed
     object condition
     MachiningIntent machining
+    id group
+    id of
   }
   Librarycomponent {
     string id PK
@@ -321,6 +327,10 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F13 | geometry: map<string, string> · optional — the shapes and meshes that came from files, each as text under the SHA-256 of its content and kept once however many steps use it; only those a step still names are saved, and a step that names one that is not there or cannot be read says so (R-XCH-006 C8) |
 | F14 | machine: map · optional — the machine that parts of a machining project are made on, with a copy of its values |
 | F15 | print: map · optional — the filament of each slot, per body its slot, face slots, quantity, process and orientation, and the packed plates |
+| F16 | stock: map · optional — the stock of the project, a copy with its ID, name and values (M-STOCK-1), from which new parts are made |
+| F17 | nextStock: map · optional — what the parts drawn next are made from instead of the stock of the project |
+| F18 | laidStock: map · optional — the sheet or board that lies at the origin and is no part |
+| F19 | buildOrder: list<id> · optional — the bodies in the order in which they are put together, once a member changed it; an ID of a deleted body is passed over |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
 | R2 | variants: → M-PRM-2 (0..1) — the table of variants |
 | R3 | parts: → M-PART-1 (0..*) — every part made in the project |
@@ -400,6 +410,8 @@ One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores 
 | F6 | suppressed: bool — switched off by the user |
 | F7 | condition: object · optional — the ID of a yes/no parameter and the wanted value, yes or no; the feature runs only while the parameter has that value, and a parameter with no value does not meet it |
 | F8 | machining: MachiningIntent · optional — operation, tool, depth and side; also the marked-as-machined flag |
+| F9 | group: id · optional — in `params` of a `joint`, the ID of the first of the joints that were made together and change together |
+| F10 | of: id and role or drawer — in `params` of a `panel` or `slides`, the cabinet or drawers that the step belongs to and which part of them it is |
 | R1 | sketches: → M-SKT-1 (0..*) — profiles it consumes |
 | I1 | A suppressed feature, or one whose condition is not met, MUST pass its input through unchanged |
 | I2 | An input MUST be stored as a persistent reference, never as an index into a shape |
@@ -826,6 +838,7 @@ What a space and a member keep beside the parts themselves: the approval setting
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.21.1 | 2026-12-25 | Parts and nets as stored (#354); The document holds the machine, the print settings and one variant table (#354); New M-LIB-2: Space library records; Only the table of variants is stored; sets travel as text (#354); Layouts as stored (#354); Fields of a sheet as stored (#354); Overlays may show a library part; polygons are stored (#354); Printer profile and packed plates as stored (#354); Print settings of a body as stored (#354) |
 | 0.21.0 | 2026-12-25 | as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box; as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length; as built (#339): a part may say that its top is below, no rule holds the shape to the axes, circles about one centre have two free motions, the middle of the extent from the front and the side |
@@ -842,6 +855,7 @@ What a space and a member keep beside the parts themselves: the approval setting
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.21.1 | 2026-12-25 | Parts and nets as stored (#354); The document holds the machine, the print settings and one variant table (#354); New M-LIB-2: Space library records; Only the table of variants is stored; sets travel as text (#354); Layouts as stored (#354); Fields of a sheet as stored (#354); Overlays may show a library part; polygons are stored (#354); Printer profile and packed plates as stored (#354); Print settings of a body as stored (#354) |
 | 0.21.0 | 2026-12-25 | as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box; as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length; as built (#339): a part may say that its top is below, no rule holds the shape to the axes, circles about one centre have two free motions, the middle of the extent from the front and the side |
 | 0.20.11 | 2026-12-21 | as built (#55): details are a page of the rail with the source as plain text; cards show the middle size; shelves follow the chosen tool set; the file's shelf, origin, connectors, footprint cuts, metadata, format and name as read; the C API; test cases as run (NEMA 17 from a member folder, the insert's footprint, no network watch, the kept template) |

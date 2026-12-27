@@ -11,7 +11,7 @@ source: [F-APP-5.AC2, F-APP-5.C2, SRC-15#p57]
 constrained_by: [A-UI-1, A-RPT-1]
 design: [DLG-SHELL-03.E6]
 hash: 3ed760e15409
-pins: [specification@0.12.6]
+pins: [specification@0.21.3]
 refs: [A-RPT-1, A-UI-1]
 ---
 

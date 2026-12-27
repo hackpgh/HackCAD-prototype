@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.21.2
+spec_version: 0.21.3
 status: draft
 updated: 2026-12-27
 page_id: ARCH.1
@@ -37,7 +37,7 @@ flowchart LR
   A_SOLV_1["Sketch solver<br/><small>A-SOLV-1 · component</small>"]
   A_TEST_1["Acceptance test harness<br/><small>A-TEST-1 · component</small>"]
   A_UI_1["Qt desktop shell<br/><small>A-UI-1 · container</small>"]
-  A_WOOD_1["Cut list and sheet layout<br/><small>A-WOOD-1 · component</small>"]
+  A_WOOD_1["Woodworking<br/><small>A-WOOD-1 · component</small>"]
   A_XCH_1["Importers and exporters<br/><small>A-XCH-1 · component</small>"]
   A_API_1 -->|"runs commands, undo and redo on the…"| A_DOC_1
   A_API_1 -->|"starts rebuild and preview jobs and…"| A_EVAL_1
@@ -128,8 +128,9 @@ flowchart LR
   A_WOOD_1 -->|"registers woodworking commands"| A_DOC_1
   A_WOOD_1 -->|"lumber and sheet stock with actual sizes"| A_LIB_1
   A_WOOD_1 -->|"saw kerf and grain defaults, and waste…"| A_PROF_1
-  A_WOOD_1 -->|"quantities, gaps and interference for…"| A_ASM_1
+  A_WOOD_1 -->|"quantities of placed parts"| A_ASM_1
   A_WOOD_1 -->|"plan pages and 1:1 templates"| A_DRW_1
+  A_WOOD_1 -->|"overlaps, distances and the shapes of…"| A_KERN_1
   A_XCH_1 -->|"tessellation, STEP and face outlines"| A_KERN_1
   A_XCH_1 -->|"sheets as flat graphics"| A_DRW_1
   A_XCH_1 -->|"plates, placement and filament slots…"| A_PRT_1
@@ -201,6 +202,9 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P28 | provides: `hc_load_stock`, `hc_stock_text`, `hc_free_stock` and `hc_change_stock_library` — read the lumber and sheet goods of the app, the space and the member as JSON and free them, and keep other sizes or a new stock in the library of the member or the space; they belong to no context |
 | P29 | provides: `hc_take_process_export`, `hc_plan_process_export`, `hc_write_process_export` and `hc_free_process_export` — take the bodies that are made, grouped by process, and then on any thread without the context tell the groups with their files and what cannot be written, and write them into a folder per process, with a way to stop |
 | P30 | provides: `hc_load_saw_profiles`, `hc_saw_profiles_text` and `hc_free_saw_profiles` — read the saw profiles of the app and the space as JSON, on any thread, and free them; they belong to no context |
+| P31 | provides: `hc_read_library`, `hc_request_library`, `hc_change_space_library` and `hc_space_library_answer` — the space library with its requests and earlier versions, and changes to it; they belong to no context |
+| P32 | provides: `hc_read_samples`, `hc_change_samples`, `hc_publish_sample`, `hc_sample_offer`, `hc_new_from_sample` and `hc_new_from_starter` — the sample projects and templates: list, approve, publish and open them |
+| P33 | provides: `hc_messages` — the texts that answers carry by ID, with their values, as the source of the translations |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
 | K3 | The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON |
@@ -272,6 +276,7 @@ The built-in feature types live here: sketch-based solids, fillets, holes, patte
 | K3 | A newer job for the same document MUST cancel an older unfinished one, and a cancelled job MUST NOT publish results |
 | K4 | A kernel error MUST be caught per feature and reported on that feature; it MUST NOT end the rebuild job or the app |
 | K5 | Preview of a typical edit SHOULD finish in under 100 ms, and a full rebuild of a 50-feature part in under 1 s |
+| K6 | A step that reads another body later in the plan MUST be built once the step of that body that it names is built, whether or not that body is finished |
 
 ---
 
@@ -566,7 +571,7 @@ Slicing stays in the member's own slicer. HackCAD's job ends with a 3MF that ope
 
 ---
 
-#### A-WOOD-1 — Cut list and sheet layout
+#### A-WOOD-1 — Woodworking
 
 The woodworking module. It registers the features a woodworker needs (cut from stock, dado, rabbet, mortise and tenon, dowel, pocket hole, box joint, cabinet, drawers, glue-up, turning profile, inlay) and derives what the shop needs from them: cut list, board feet, sheet count, sheet layout and lumber order (SRC-15#p6, SRC-15#p19).
 
@@ -574,21 +579,29 @@ Each part remembers the stock it was cut from, its grain direction and its cuts,
 
 Printed plans are built here from drawing sheets: an overview, one page per part with fractional dimensions, the cut list and optional 1:1 templates.
 
+The code is in the core modules `stock`, `joints`, `cabinets` and `assembly`, with the saw profiles in `saws` (A-PROF-1). Cabinets use the joints of the module `joints` and drawer slides from the library. Built so far: stocks, cut from stock, panels from boards, joints, cabinets, drawers, test fit and build order; the cut list, the layout, the order and the plans are not built yet.
+
 **Level.** component · **Realizes.** F-WOOD-1, F-WOOD-2, F-WOOD-3, F-WOOD-4, F-WOOD-5, F-WOOD-6, F-WOOD-7, F-WOOD-8
 
 | | Statement |
 |---|---|
-| P1 | provides: woodworking feature types — cut from stock, joinery, cabinet, drawers, glue-up, turning and inlay |
+| P1 | provides: woodworking feature types as history steps — cut from stock (`stock_cut`), panel from boards (`glue_up`), joint (`joint`), cabinet (`cabinet`, `panel`), drawers (`drawers`, `slides`); turning and inlay later |
 | P2 | provides: `cut_list(snapshot)` — part, quantity, stock, finished size, grain and notes such as added tenon length |
 | P3 | provides: sheet layout — parts placed on sheets with kerf and grain respected |
 | P4 | provides: lumber order — board feet by species and grade with a waste factor |
 | P5 | provides: plan set — the pages of a printed plan in order |
+| P6 | provides: stocks of a project — the commands `use_stock`, `change_stock`, `add_stock_cut` and `edit_stock_cut` and the views `stock` and `stock_cuts`; the project keeps a copy of each stock |
+| P7 | provides: panels from boards — `add_glue_up`, `edit_glue_up` and the views `glue_ups` and `glue_up_preview` |
+| P8 | provides: joints — `add_joint`, `edit_joint`, the views `joints` and `joint_preview`, and the parts that got longer |
+| P9 | provides: cabinets and drawers — `add_cabinet`, `edit_cabinet`, `add_drawers`, `edit_drawers`, `edit_panel`, the view `cabinets` and `cabinet_preview` |
+| P10 | provides: test fit and build order — the views `test_fit` and `build_order` and the commands `fix_fit` and `set_build_order` |
 | U1 | uses A-EVAL-1 — registers and evaluates woodworking features |
 | U2 | uses A-DOC-1 — registers woodworking commands |
 | U3 | uses A-LIB-1 — lumber and sheet stock with actual sizes |
 | U4 | uses A-PROF-1 — saw kerf and grain defaults, and waste factors |
-| U5 | uses A-ASM-1 — quantities, gaps and interference for the test fit |
+| U5 | uses A-ASM-1 — quantities of placed parts |
 | U6 | uses A-DRW-1 — plan pages and 1:1 templates |
+| U7 | uses A-KERN-1 — overlaps, distances and the shapes of parts before and after a joint |
 | K1 | The cut list MUST be computed from the model on demand and MUST NOT be stored in the document |
 | K2 | Sizes MUST come from the stock's actual dimensions, not its nominal ones |
 | K3 | A layout MUST keep the saw kerf between parts and MUST NOT turn a part against its grain |
@@ -992,6 +1005,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#357): one reader for a part that is saved, sent or published, and one way in FloatingCard for a card to stay off the corner of the view; no behaviour change; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; A shell includes hackcad/hc_api.h, which includes hackcad/hc_library.h with the declarations of the printer profiles, the libraries and the samples (#355); as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process; as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#356): the pointer and key handling of the history timeline, with the dragging of steps and of the rollback bar, is in timeline_input.cpp; no behaviour change |
 | 0.21.1 | 2026-12-25 | The space library and the shapes of parts (#354); Variants and parameter sets as text (#354) |
 | 0.21.0 | 2026-12-25 | as built (#70): the PDF options, the ways to them, and Qt's PDF writer |
@@ -1039,6 +1053,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.2 | 2026-12-27 | as built (#357): one reader for a part that is saved, sent or published, and one way in FloatingCard for a card to stay off the corner of the view; no behaviour change; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; A shell includes hackcad/hc_api.h, which includes hackcad/hc_library.h with the declarations of the printer profiles, the libraries and the samples (#355); as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process; as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#356): the pointer and key handling of the history timeline, with the dragging of steps and of the rollback bar, is in timeline_input.cpp; no behaviour change |
 | 0.21.1 | 2026-12-25 | The space library and the shapes of parts (#354); Variants and parameter sets as text (#354) |
 | 0.21.0 | 2026-12-25 | as built (#70): the PDF options, the ways to them, and Qt's PDF writer |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |

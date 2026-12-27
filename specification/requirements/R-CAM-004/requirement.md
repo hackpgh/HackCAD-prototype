@@ -13,6 +13,7 @@ design: [DLG-CAM-01.E1, DLG-CAM-01.S3, DLG-CAM-03.E1]
 requires: [R-CAM-001]
 hash: c976810f37a0
 refs: [A-PROF-1]
+pins: [specification@0.21.3]
 ---
 
 C1: A-PROF-1 MUST hold, for each machine, its travel in X, Y and Z, the maximum feed in X/Y and in Z, the lowest and highest spindle speed, who starts the spindle (the G-code or the member by hand), the output units, the file mode, the way Z is measured again after a bit change, bitsetter, probe and tapping support, axis directions and scales, a dialect template, and where each value came from (measured, published or not set).

@@ -2,15 +2,15 @@
 id: M-DOC-1
 title: Document
 status: active
-version: 0.21.1
-rev: 6
+version: 0.21.3
+rev: 7
 page: ARCH.2
 slot: entities
 order: 1
 level: entity
 realizes: [F-APP-1, F-TYPE-1, F-TYPE-3]
-hash: 5bbac461cace
-refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2, R-XCH-006]
+hash: a6134097b4e0
+refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2, M-STOCK-1, R-XCH-006]
 ---
 
 F1: id: string · key — stable for the life of the project
@@ -28,6 +28,10 @@ F12: namingVersion: int — the version of the rules by which faces and edges ar
 F13: geometry: map<string, string> · optional — the shapes and meshes that came from files, each as text under the SHA-256 of its content and kept once however many steps use it; only those a step still names are saved, and a step that names one that is not there or cannot be read says so (R-XCH-006 C8)
 F14: machine: map · optional — the machine that parts of a machining project are made on, with a copy of its values
 F15: print: map · optional — the filament of each slot, per body its slot, face slots, quantity, process and orientation, and the packed plates
+F16: stock: map · optional — the stock of the project, a copy with its ID, name and values (M-STOCK-1), from which new parts are made
+F17: nextStock: map · optional — what the parts drawn next are made from instead of the stock of the project
+F18: laidStock: map · optional — the sheet or board that lies at the origin and is no part
+F19: buildOrder: list<id> · optional — the bodies in the order in which they are put together, once a member changed it; an ID of a deleted body is passed over
 R1: parameters: → M-PRM-1 (0..*) — project-scope named values
 R2: variants: → M-PRM-2 (0..1) — the table of variants
 R3: parts: → M-PART-1 (0..*) — every part made in the project

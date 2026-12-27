@@ -13,6 +13,8 @@
 
 A space or a member can correct a size to match their supplier, or add a stock; the value below stays available, so Reset returns to it. The order is: built in, then the space, then the member's own. What is entered for the space goes in at once, unless the space has turned approval on; then only somebody who may approve can change it, and others keep the size in their own library. While the shared folder is away, the last copy of the space's sizes serves. Sizes must be above zero. Cards always show the true size under the name.
 
+A size is written as a fraction only when it is one: 23/32 in, but 0.71 in.
+
 **Rationale.** The sizes were checked on 2026-12-25 against the published standards, and each entry names its own:
 
 | Stock | Checked against | Result |

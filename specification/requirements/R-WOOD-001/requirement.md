@@ -2,15 +2,15 @@
 id: R-WOOD-001
 title: Lumber and sheet stock with true sizes
 status: active
-version: 0.21.2
-rev: 1
+version: 0.21.3
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 1
-source: [F-WOOD-1.C1, F-WOOD-1.C2, F-WOOD-1.AC1]
+source: [F-WOOD-1.C1, F-WOOD-1.C2, F-WOOD-1.AC1, F-WOOD-1.AC6]
 constrained_by: [A-LIB-1, A-UI-1, M-STOCK-1]
 design: [SCR-WOOD-01.E1, SCR-WOOD-01.E6, SCR-WOOD-01.E7, SCR-WOOD-01.E8, SCR-WOOD-01.S2, SCR-WOOD-01.S3, SCR-WOOD-01.I3, SCR-WOOD-01.A1, UXR-WOOD-001]
-hash: 07cdd43808c3
+hash: e677328b9f49
 pins: [specification@0.21.1]
 refs: [A-LIB-1, A-UI-1]
 ---
@@ -26,4 +26,5 @@ C8: A-LIB-1 MUST serve the space's entries from a local copy while the space fol
 C9: A-LIB-1 MUST refuse a change of the space's entries, with the reason, when the space asks for approval and the member cannot give it, or the folder is away or cannot be written to.
 C10: A-LIB-1 MUST ignore a file with a faulty entry and name the file and the field.
 C11: A-UI-1 MUST read and write the stock library in the background, so that the window never waits for a folder.
+C12: A-UI-1 MUST write a size of a stock as a fraction of an inch where it is a whole number of 1/32 in and with decimals where it is not, and show the decimal of a fraction on hover.
 V1: The shipped table matches its reference values, and overrides are kept apart from it.

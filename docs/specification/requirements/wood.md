@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Woodworking"
-spec_version: 0.21.2
+spec_version: 0.21.3
 status: draft
 updated: 2026-12-27
 page_id: REQ.WOOD
@@ -24,6 +24,8 @@ page_id: REQ.WOOD
 | 3/4 in MDF | 0.75 in thick | ANSI A208.2 |
 
 A space or a member can correct a size to match their supplier, or add a stock; the value below stays available, so Reset returns to it. The order is: built in, then the space, then the member's own. What is entered for the space goes in at once, unless the space has turned approval on; then only somebody who may approve can change it, and others keep the size in their own library. While the shared folder is away, the last copy of the space's sizes serves. Sizes must be above zero. Cards always show the true size under the name.
+
+A size is written as a fraction only when it is one: 23/32 in, but 0.71 in.
 
 **Rationale.** The sizes were checked on 2026-12-25 against the published standards, and each entry names its own:
 
@@ -183,9 +185,11 @@ Every size can be changed. "Apply to all" repeats a joint on every similar pair 
 
 **Requires:** R-WOOD-005, R-WOOD-006
 
-**Requirement.** Test fit compares the parts as they stand. A space of more than 0.010 in where a joint should touch is a gap (a fit gap set on purpose does not count). Two bodies that share more than 0.001 in are an overlap. The list gives the two parts and the size, largest first, for example "Gap 1/16 in · Shelf 2 in Left side". Gaps are outlined in amber, overlaps in red and hatched; a click shows the place. It runs by itself after each joint, without holding up the window, and takes at most 2 seconds for 50 parts. Fix fit changes the length of the part that goes into the joint. If that length is set by a parameter, HackCAD names the parameter and leaves the choice to the member. When nothing is found, it says "All joints fit".
+**Requirement.** Test fit compares the parts as they stand. A space of more than 0.010 in where a joint should touch is a gap (a fit gap set on purpose does not count). Two bodies that share more than 0.001 in are an overlap. The list gives the two parts and the size, largest first, for example "Gap 1/16 in · Shelf 2 in Left side". Gaps are outlined in amber, overlaps in red and hatched; a click shows the place. It runs by itself after each change of a project with joints, without holding up the window, and takes at most 2 seconds for 50 parts. Fix fit changes the length of the part that goes into the joint. If that length is set by a parameter, HackCAD names the parameter and leaves the choice to the member. When nothing is found, it says "All joints fit".
 
 **As built (#78).** The test runs after every change of a project that has joints, because a part can lose its fit without its joint being touched. What a new or changed joint leaves open is also told beside the view, with "Fix fit", while other tools are open. Faces more than 2 in apart count as parts that are no longer joined, and that is told by the joint itself. The length is changed where it was given: in the extrusion, in a dimension of the drawing, or by moving the end face when the drawing has no such size. The panel of a cabinet takes its size from the cabinet, so the repair says to change it there. A bought screw that was put in without a hole counts as an overlap.
+
+A project without any joint is not tested, even where parts overlap: the tool says to join two parts. Bought bodies count like any other; only the screws of a joint, and a part in the hole its footprint cuts, are meant to be inside another part.
 
 **Rationale.** SRC-16#p20 describes the automatic check and Fix fit. The limits are assumed: 0.010 in is about the thickness of two sheets of paper, and less than most saws can hold.
 
@@ -302,6 +306,8 @@ Dimensions are fractions to 1/32 in. Parts with curves can have a full-size temp
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#76): joinery; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit; as built (#77): cabinet, drawers and panel from boards |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#76): joinery; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit; as built (#77): cabinet, drawers and panel from boards |
 | 0.2.0 | 2026-12-14 | Page created |

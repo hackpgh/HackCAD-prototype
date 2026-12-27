@@ -2,8 +2,8 @@
 id: R-FAB-003
 title: Export by process
 status: active
-version: 0.21.2
-rev: 1
+version: 0.21.3
+rev: 2
 page: REQ.FAB
 slot: reqs
 order: 3
@@ -11,7 +11,7 @@ source: [F-FAB-1.C3, F-FAB-1.AC2, F-FAB-1.AC3]
 constrained_by: [A-XCH-1, A-UI-1, M-BODY-1]
 design: [SCR-WOOD-09.E4, SCR-WOOD-09.E5, SCR-WOOD-09.S3, SCR-WOOD-09.S5, SCR-WOOD-09.S6, SCR-WOOD-09.S7, SCR-WOOD-09.S8, SCR-WOOD-09.I3, SCR-WOOD-09.I4]
 requires: [R-FAB-002]
-hash: 32d22b9f003d
+hash: 89537c73a654
 pins: [specification@0.21.1]
 refs: [A-UI-1, A-XCH-1]
 ---

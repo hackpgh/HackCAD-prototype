@@ -13,6 +13,7 @@ requires: [R-APP-028]
 design: [SCR-MODEL-01.E6, SCR-SKETCH-02.E7, SCR-SKETCH-02.I3]
 hash: a8fb6a2b9b84
 refs: [A-UI-1, R-APP-028]
+pins: [specification@0.21.3]
 ---
 
 C1: A-UI-1 MUST show a field labelled "Name" at the top of the Properties panel with the name of the one part, sketch or step selected in the Model workspace, and none when several or none are selected.

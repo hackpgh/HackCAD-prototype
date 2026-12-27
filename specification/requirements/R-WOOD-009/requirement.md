@@ -2,16 +2,16 @@
 id: R-WOOD-009
 title: Drawers for an opening
 status: active
-version: 0.21.2
-rev: 1
+version: 0.21.3
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 9
-source: [F-WOOD-4.C3, F-WOOD-4.C4, F-WOOD-4.AC3, F-WOOD-4.AC5]
+source: [F-WOOD-4.C3, F-WOOD-4.C4, F-WOOD-4.AC3, F-WOOD-4.AC5, F-WOOD-4.AC6]
 constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1, M-FEAT-1]
 design: [DLG-WOOD-01.E4, DLG-WOOD-01.E5, DLG-WOOD-01.E6, DLG-WOOD-01.E7, DLG-WOOD-01.S3]
 requires: [R-WOOD-008]
-hash: ccc21acb35c4
+hash: f9c9de1c37b3
 pins: [specification@0.21.1]
 refs: [A-EVAL-1, A-LIB-1, A-UI-1]
 ---

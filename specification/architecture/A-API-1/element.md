@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.21.2
-rev: 23
+version: 0.21.3
+rev: 24
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: 0b43028e2536
+hash: 6d7da254b3e8
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -63,6 +63,9 @@ P27: provides: `hc_export_circuit` — write the project's circuit as a JSON fil
 P28: provides: `hc_load_stock`, `hc_stock_text`, `hc_free_stock` and `hc_change_stock_library` — read the lumber and sheet goods of the app, the space and the member as JSON and free them, and keep other sizes or a new stock in the library of the member or the space; they belong to no context
 P29: provides: `hc_take_process_export`, `hc_plan_process_export`, `hc_write_process_export` and `hc_free_process_export` — take the bodies that are made, grouped by process, and then on any thread without the context tell the groups with their files and what cannot be written, and write them into a folder per process, with a way to stop
 P30: provides: `hc_load_saw_profiles`, `hc_saw_profiles_text` and `hc_free_saw_profiles` — read the saw profiles of the app and the space as JSON, on any thread, and free them; they belong to no context
+P31: provides: `hc_read_library`, `hc_request_library`, `hc_change_space_library` and `hc_space_library_answer` — the space library with its requests and earlier versions, and changes to it; they belong to no context
+P32: provides: `hc_read_samples`, `hc_change_samples`, `hc_publish_sample`, `hc_sample_offer`, `hc_new_from_sample` and `hc_new_from_starter` — the sample projects and templates: list, approve, publish and open them
+P33: provides: `hc_messages` — the texts that answers carry by ID, with their values, as the source of the translations
 K1: Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface
 K2: A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message
 K3: The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON

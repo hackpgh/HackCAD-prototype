@@ -12,7 +12,7 @@ constrained_by: [A-HELP-1, A-EVAL-1, A-UI-1]
 design: [SCR-HELP-03, FL-HELP-03, UXR-HELP-002]
 requires: [R-APP-016]
 hash: f052726e481e
-pins: [specification@0.20.18]
+pins: [specification@0.21.3]
 refs: [A-HELP-1, A-UI-1]
 ---
 

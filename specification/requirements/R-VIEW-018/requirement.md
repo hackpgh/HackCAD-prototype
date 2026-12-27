@@ -12,6 +12,7 @@ constrained_by: [A-UI-1]
 requires: [R-VIEW-017]
 design: [SCR-SHELL-06.E14, SCR-SHELL-06.I7, SCR-SHELL-06.I18, DLG-SHELL-03.E7]
 hash: 099d06a385e9
+pins: [specification@0.21.3]
 ---
 
 C1: A-UI-1 MUST offer View ▸ "Bring into view", right after "Zoom to fit", with the key Shift+F, which moves the camera as R-VIEW-017 C5 to C7 say, also where R-VIEW-017 C4 would leave it, to the area of interest of the chosen steps (R-VIEW-017 C2, C3) when the selection is one or more steps, else to the points of what is selected, else to the whole model.

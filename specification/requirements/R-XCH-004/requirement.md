@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, M-BODY-1, M-PRT-1]
 design: [DLG-EXPORT-01.E2, UC-EXPORT-03]
 requires: [R-XCH-002]
 hash: 265a4fac6bbe
-pins: [specification@0.20.9]
+pins: [specification@0.21.3]
 refs: [A-XCH-1]
 ---
 

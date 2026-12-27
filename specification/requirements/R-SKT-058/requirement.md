@@ -13,6 +13,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-052]
 design: [SCR-SKETCH-02.E8, SCR-SKETCH-02.S8, SCR-SKETCH-02.S9, SCR-SKETCH-02.I7]
 refs: [A-DOC-1, A-SOLV-1, A-UI-1, R-SKT-052]
+pins: [specification@0.21.3]
 ---
 
 C1: A-UI-1 MUST show in "Angle", below "Width" in the Polygon section of R-SKT-052, the angle of the polygon's first corner about its centre, from the sketch's x axis and anticlockwise, from 0° up to but not including 360°, and accept there a number, a parameter or a formula as other angle fields do.

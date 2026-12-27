@@ -10,4 +10,4 @@ verifies: [C6]
 
 **When** Space is pressed in each state.
 
-**Then** the first switches the view, and the second repeats the last tool.
+**Then** the first plays or reverses the explosion, and the second repeats the last tool.

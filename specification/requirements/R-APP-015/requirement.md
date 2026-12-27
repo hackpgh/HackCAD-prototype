@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-PROF-1]
 design: [SCR-SHELL-01.E6, SCR-SHELL-01.E8, SCR-SHELL-01.S1, SCR-SHELL-01.S4, SCR-SHELL-01.I4]
 requires: [R-TYPE-003]
 hash: 8227fb0fc062
-pins: [specification@0.12.6]
+pins: [specification@0.21.3]
 refs: [A-PROF-1, A-UI-1]
 ---
 

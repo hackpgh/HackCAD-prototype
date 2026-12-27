@@ -12,7 +12,7 @@ constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-01, UXR-SHELL-006, UXR-SHELL-001.C2]
 requires: [R-TYPE-004]
 hash: c755057faddc
-pins: [specification@0.12.6]
+pins: [specification@0.21.3]
 refs: [A-HELP-1, A-UI-1]
 ---
 

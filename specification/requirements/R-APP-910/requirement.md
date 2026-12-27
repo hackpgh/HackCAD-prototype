@@ -11,7 +11,7 @@ source: [A-BLD-1.P5, ADR-5.C2, SRC-29#p2, SRC-29#p8, F-APP-5.AC8]
 constrained_by: [A-BLD-1, A-UI-1]
 requires: [R-APP-904]
 hash: 93dbfceb5718
-pins: [specification@0.12.7]
+pins: [specification@0.21.3]
 refs: [A-BLD-1, A-UI-1]
 ---
 

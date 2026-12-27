@@ -2,8 +2,8 @@
 id: R-WOOD-005
 title: Dado, rabbet and box joints
 status: active
-version: 0.21.2
-rev: 1
+version: 0.21.3
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 5
@@ -11,7 +11,7 @@ source: [F-WOOD-3.C1, F-WOOD-3.C2, F-WOOD-3.AC1, F-WOOD-3.AC4, F-WOOD-3.AC5]
 constrained_by: [A-EVAL-1, A-KERN-1, M-FEAT-1]
 design: [SCR-WOOD-03.E1, SCR-WOOD-03.E2, SCR-WOOD-03.E3, SCR-WOOD-03.S1, SCR-WOOD-03.S2, SCR-WOOD-03.I2, SCR-WOOD-03.I3, SCR-WOOD-03.I4, SCR-WOOD-03.I1]
 requires: [R-WOOD-003]
-hash: a9640c9fa170
+hash: c474fe94994e
 pins: [specification@0.20.9]
 refs: [A-EVAL-1]
 ---

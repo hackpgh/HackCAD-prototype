@@ -13,6 +13,7 @@ design: [DLG-CAM-03.E1, DLG-CAM-03.E2, DLG-CAM-04.E5, DLG-CAM-04.E6, DLG-CAM-04.
 requires: [R-CAM-024, R-CAM-025]
 hash: d39edfc2fe85
 refs: [A-CAM-3, A-PROF-1]
+pins: [specification@0.21.3]
 ---
 
 C1: A-CAM-3 MUST write one file per setup, with the bit changes inside it, for a profile in the mode "one file per setup", and one file per bit in running order, numbered from 01, for a profile in the mode "one file per bit".

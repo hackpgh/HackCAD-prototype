@@ -1,28 +1,35 @@
 ---
 id: A-WOOD-1
-title: Cut list and sheet layout
+title: Woodworking
 status: active
-version: 0.2.0
-rev: 0
+version: 0.21.3
+rev: 1
 page: ARCH.1
 slot: elements
 order: 14
 level: component
 realizes: [F-WOOD-1, F-WOOD-2, F-WOOD-3, F-WOOD-4, F-WOOD-5, F-WOOD-6, F-WOOD-7, F-WOOD-8]
-hash: 650606402db1
+hash: 234afcc47aa3
+refs: [A-ASM-1, A-DOC-1, A-DRW-1, A-EVAL-1, A-KERN-1, A-LIB-1, A-PROF-1]
 ---
 
-P1: provides: woodworking feature types — cut from stock, joinery, cabinet, drawers, glue-up, turning and inlay
+P1: provides: woodworking feature types as history steps — cut from stock (`stock_cut`), panel from boards (`glue_up`), joint (`joint`), cabinet (`cabinet`, `panel`), drawers (`drawers`, `slides`); turning and inlay later
 P2: provides: `cut_list(snapshot)` — part, quantity, stock, finished size, grain and notes such as added tenon length
 P3: provides: sheet layout — parts placed on sheets with kerf and grain respected
 P4: provides: lumber order — board feet by species and grade with a waste factor
 P5: provides: plan set — the pages of a printed plan in order
+P6: provides: stocks of a project — the commands `use_stock`, `change_stock`, `add_stock_cut` and `edit_stock_cut` and the views `stock` and `stock_cuts`; the project keeps a copy of each stock
+P7: provides: panels from boards — `add_glue_up`, `edit_glue_up` and the views `glue_ups` and `glue_up_preview`
+P8: provides: joints — `add_joint`, `edit_joint`, the views `joints` and `joint_preview`, and the parts that got longer
+P9: provides: cabinets and drawers — `add_cabinet`, `edit_cabinet`, `add_drawers`, `edit_drawers`, `edit_panel`, the view `cabinets` and `cabinet_preview`
+P10: provides: test fit and build order — the views `test_fit` and `build_order` and the commands `fix_fit` and `set_build_order`
 U1: uses A-EVAL-1 — registers and evaluates woodworking features
 U2: uses A-DOC-1 — registers woodworking commands
 U3: uses A-LIB-1 — lumber and sheet stock with actual sizes
 U4: uses A-PROF-1 — saw kerf and grain defaults, and waste factors
-U5: uses A-ASM-1 — quantities, gaps and interference for the test fit
+U5: uses A-ASM-1 — quantities of placed parts
 U6: uses A-DRW-1 — plan pages and 1:1 templates
+U7: uses A-KERN-1 — overlaps, distances and the shapes of parts before and after a joint
 K1: The cut list MUST be computed from the model on demand and MUST NOT be stored in the document
 K2: Sizes MUST come from the stock's actual dimensions, not its nominal ones
 K3: A layout MUST keep the saw kerf between parts and MUST NOT turn a part against its grain

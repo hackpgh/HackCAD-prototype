@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Parameters and variants"
-spec_version: 0.21.2
+spec_version: 0.21.3
 status: draft
 updated: 2026-12-27
 page_id: REQ.PRM
@@ -360,6 +360,7 @@ Other parts of the project, such as the baseplate, can be ticked to go along onc
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel |
 | 0.21.0 | 2026-12-25 | as built (#54): a clicked row brings the model to its sizes at once, without animation |
 | 0.19.14 | 2026-12-20 | as built (#46): the condition sits on the Magnet holes cut that a pattern of steps repeats; replacement by another parameter; Only when on the history menu, disabled with a reason where no panel exists; Off at the moment above the row |
@@ -370,6 +371,7 @@ Other parts of the project, such as the baseplate, can be ticked to go along onc
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.2 | 2026-12-27 | as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel |
 | 0.21.0 | 2026-12-25 | as built (#54): a clicked row brings the model to its sizes at once, without animation |
 | 0.19.14 | 2026-12-20 | as built (#46): the condition sits on the Magnet holes cut that a pattern of steps repeats; replacement by another parameter; Only when on the history menu, disabled with a reason where no panel exists; Off at the moment above the row |
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
