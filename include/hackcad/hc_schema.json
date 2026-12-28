@@ -132,6 +132,7 @@
         { "$ref": "#/$defs/command:fix_fit" },
         { "$ref": "#/$defs/command:set_build_order" },
         { "$ref": "#/$defs/command:set_cut_list" },
+        { "$ref": "#/$defs/command:set_plan_set" },
         { "$ref": "#/$defs/command:start_turning" },
         { "$ref": "#/$defs/command:add_artwork" },
         { "$ref": "#/$defs/command:edit_artwork" },
@@ -3213,6 +3214,23 @@
       "additionalProperties": false,
       "properties": { "waste": { "type": "number" }, "kerf": { "type": "number" }, "keepGrain": { "type": "boolean" } }
     },
+    "command:set_plan_set": {
+      "description": "What the printed plans contain (R-WOOD-019 C6, C7). What is left out stays as it is.",
+      "properties": {
+        "type": { "const": "set_plan_set" },
+        "args": { "$ref": "#/$defs/plan_set_kept" }
+      }
+    },
+    "plan_set_kept": {
+      "description": "What a member chose for the plans, as keys of sheets: `overall`, `exploded`, `part:<body>`, `joinery`, `cut_list`, `sheet_layout` or `template:<body>`: `order`, in which they come, and `leftOut`; and the `paper`. Of equal parts the key names any one.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paper": { "enum": ["Letter", "Tabloid"] },
+        "order": { "type": "array", "items": { "type": "string" } },
+        "leftOut": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "command:edit_joint": {
       "description": "Changes the settings of a joint that are given and keeps the others; with `all` those that were made with it get the same settings.",
       "properties": {
@@ -4257,7 +4275,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder` or `cutList` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList` or `planSet` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -4316,6 +4334,7 @@
         "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
         "print": { "description": "The slot map (R-PRT-004, R-PRT-005). Missing when nobody chose a slot, a filament or a quantity.", "$ref": "#/$defs/print_setup" },
         "buildOrder": { "description": "The order in which the parts are put together, as the IDs of their bodies, once a member changed it (R-WOOD-012 C3). Parts that are not in it follow; an ID of a deleted part is passed over. Missing when HackCAD works the order out.", "$ref": "#/$defs/ids" },
+        "planSet": { "description": "What the printed plans contain, once a member chose something (R-WOOD-019 C6). Missing for all sheets in their usual order on Letter.", "$ref": "#/$defs/plan_set_kept" },
         "cutList": { "description": "How the cut list counts, once a member chose something (R-WOOD-017 C3, R-WOOD-018 C2). Missing for a waste of 20 percent, the kerf of the saw and parts that keep their grain.", "$ref": "#/$defs/cut_list_kept" },
         "variants": { "description": "The table of variants (R-PRM-014). Missing when no parameter varies and there is no row.", "$ref": "#/$defs/variant_table" },
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
@@ -5350,6 +5369,12 @@
       }
     },
     "query:stock_cuts": { "description": "The arguments of the view `stock_cuts` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:plan_set": {
+      "description": "The arguments of the view `plan_set` of hc_query(): a `choice` that counts instead of the kept one, the name of the `project` for the title blocks, and `counted` to get the choice of sheets without their pages.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "choice": { "$ref": "#/$defs/plan_set_kept" }, "project": { "type": "string" }, "counted": { "type": "boolean" } }
+    },
     "query:cut_list": {
       "description": "The arguments of the view `cut_list` of hc_query(): `rough` for rough boards as they are bought, 1/4 in thicker and 1 in longer (R-WOOD-016 C4).",
       "type": "object",
@@ -8762,6 +8787,69 @@
             }
           }
         }
+      }
+    },
+    "view:plan_set": {
+      "description": "What hc_query() gives for `plan_set` (R-WOOD-019): the sheets of the printed plans in their order and, unless `counted` was asked, every chosen page as it is drawn, in mm on paper with x to the right and y up. `problem` says why there is nothing to print. Only `stopped` when a read was stopped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "problem": { "type": "string" },
+        "paper": { "enum": ["Letter", "Tabloid"] },
+        "places": { "type": "integer", "minimum": 0, "description": "How many places Test fit reports as open or clashing (C7)." },
+        "unfinished": { "type": "array", "items": { "type": "string" }, "description": "The names of the parts that cannot be computed: they have no page of their own and are not in the cut list." },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "kind", "title", "pages", "chosen"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "type": "string" },
+              "kind": { "enum": ["overall", "exploded", "part", "joinery", "cut_list", "sheet_layout", "template"] },
+              "title": { "type": "string" },
+              "pages": { "type": "integer", "minimum": 0 },
+              "chosen": { "type": "boolean" },
+              "count": { "type": "integer", "minimum": 1, "description": "How often a part is made." },
+              "problem": { "type": "string", "description": "Why the sheet cannot be made." }
+            }
+          }
+        },
+        "pages": {
+          "type": "array",
+          "description": "`drawing` is drawn as a sheet with `texts`, `leaders` (lines) and `rings`; `tile` is a page of a template at full size, whose views end at `clip`; `table` has the rows of the cut list; `layout` is a sheet of a stock in `layout`; `turning` is a page of the template of a body in `turned`.",
+          "items": {
+            "type": "object",
+            "required": ["key", "title", "form", "sheet", "of"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "type": "string" },
+              "title": { "type": "string" },
+              "form": { "enum": ["drawing", "tile", "table", "layout", "turning"] },
+              "sheet": { "type": "integer", "minimum": 1 },
+              "of": { "type": "integer", "minimum": 1 },
+              "paper": { "type": "object", "required": ["width", "height"], "additionalProperties": false, "properties": { "width": { "type": "number" }, "height": { "type": "number" } } },
+              "border": { "type": "object" },
+              "titleBlock": { "type": "object" },
+              "clip": { "type": "object" },
+              "styles": { "type": "object" },
+              "views": { "type": "array", "items": { "type": "object" } },
+              "dimensions": { "type": "array", "items": { "type": "object" } },
+              "texts": { "type": "array", "items": { "type": "object" } },
+              "leaders": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+              "rings": { "type": "array", "items": { "type": "object" } },
+              "heads": { "type": "array", "items": { "type": "string" } },
+              "shares": { "type": "array", "items": { "type": "number" } },
+              "rows": { "type": "array", "items": { "type": "object" } },
+              "stock": { "type": "integer", "minimum": 0 },
+              "index": { "type": "integer", "minimum": 0 },
+              "body": { "$ref": "#/$defs/id" }
+            }
+          }
+        },
+        "layout": { "type": "object", "description": "As `sheet_layout` gives it, when there are sheet parts." },
+        "turned": { "type": "object", "description": "By body, as `turning_template` gives it." }
       }
     },
     "view:cut_list": {

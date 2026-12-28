@@ -37,8 +37,6 @@ namespace {
 
 constexpr const char *NOTHING = "Nothing to draw yet · Make a part in Model first";
 constexpr const char *DELETED = "The part was deleted";
-/** How far a centre mark or a centre line reaches past its circle or its cylinder, on paper (mm). */
-constexpr double CENTRE_PAST = 2;
 /** How far inside the outline of a view a line has to be to count as a feature (mm of the part). */
 constexpr double INSIDE = 0.01;
 
@@ -126,27 +124,6 @@ json::Value plan_json(const SheetWish &wish, const std::string &layout, const Sh
                          {"next", text(plan.next)}}};
 }
 
-/** The centre marks and centre lines of a view (R-DRW-002 C4), the lines this far past what they go through, in mm on paper. */
-json::Array centres_json(const ViewLines &lines, const OnPaper &paper, double past) {
-    json::Array centres;
-    for (const auto &axis : lines.axes) {
-        if (axis.end_on) {
-            const auto c = paper.at(axis.centre.x, axis.centre.y);
-            centres.push_back({json::Object{{"form", text("mark")},
-                                            {"numbers", {numbers_json({c.x, c.y, axis.radius * paper.scale + CENTRE_PAST})}}}});
-            continue;
-        }
-        auto from = paper.at(axis.from.x, axis.from.y), to = paper.at(axis.to.x, axis.to.y);
-        const double length = std::hypot(to.x - from.x, to.y - from.y);
-        if (length <= 0)
-            continue;
-        const double dx = (to.x - from.x) / length * past, dy = (to.y - from.y) / length * past;
-        centres.push_back({json::Object{
-            {"form", text("line")}, {"numbers", {numbers_json({from.x - dx, from.y - dy, to.x + dx, to.y + dy})}}}});
-    }
-    return centres;
-}
-
 /** A view of a sheet with its lines on paper. */
 json::Value view_json(const Evaluated &bodies, const Sheet &sheet, const SheetView &view) {
     const double scale = view.scale > 0 ? view.scale : sheet.scale;
@@ -200,38 +177,6 @@ json::Value view_json(const Evaluated &bodies, const Sheet &sheet, const SheetVi
     if (auto cuttings = cuttings_json(bodies, sheet, view.kind, *place); !cuttings.empty())
         result["cuttings"] = json::Value{std::move(cuttings)};
     return {std::move(result)};
-}
-
-/** How the lines are drawn on paper at every scale (R-DRW-002 C2). */
-json::Value styles_json() {
-    return {json::Object{
-        {"visible", {json::Object{{"width", number(0.5)}}}},
-        {"hidden", {json::Object{{"width", number(0.25)}, {"dash", number(3)}, {"gap", number(1.5)}}}},
-        {"centre", {json::Object{{"width", number(0.25)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}},
-        {"thread", {json::Object{{"width", number(0.25)}}}},
-        {"hatch", {json::Object{{"width", number(0.18)}}}},
-        {"cutting", {json::Object{{"width", number(0.5)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}}}};
-}
-
-json::Value title_json(const Model &model, const Sheet &sheet, const kernel::Point2 &paper) {
-    const auto block = title_block_of(paper);
-    const auto cells = title_cells(model, sheet);
-    json::Array list;
-    const std::size_t across = 4;
-    const double height = block.height / 2;
-    const std::vector<double> widths{60, 50, 30, 30};
-    for (std::size_t i = 0; i < cells.size(); ++i) {
-        double x = block.x;
-        for (std::size_t j = 0; j < i % across; ++j)
-            x += widths[j];
-        const double y = block.y + (i < across ? height : 0);
-        list.push_back({json::Object{{"cell", text(cells[i].cell)},
-                                     {"label", text(cells[i].label)},
-                                     {"text", text(cells[i].text)},
-                                     {"typed", {cells[i].typed}},
-                                     {"rect", rect_json({.x = x, .y = y, .width = widths[i % across], .height = height})}}});
-    }
-    return {json::Object{{"rect", rect_json(block)}, {"cells", {std::move(list)}}}};
 }
 
 json::Value read_sheets(const Session &session, const json::Value & /*args*/) {
@@ -345,7 +290,7 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
                          {"border", rect_json(border_of(paper))},
                          {"scale", number(sheet->scale)},
                          {"scaleText", text(scale_text(sheet->scale))},
-                         {"titleBlock", title_json(model, *sheet, paper)},
+                         {"titleBlock", title_json(title_cells(model, *sheet), paper)},
                          {"views", {std::move(views)}},
                          {"dimensions", {std::move(dimensions->drawn)}},
                          {"holeTables", {std::move(tables)}},

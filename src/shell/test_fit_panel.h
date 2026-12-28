@@ -71,6 +71,8 @@ signals:
     void playWanted();
     void stepWanted(int way);
     void rowMoved(int from, int to);
+    /** The build order is wanted on paper (E5). */
+    void printWanted();
 
 protected:
     /** Space, left and right work wherever the panel has the keyboard (I3), but for the buttons that Space presses. */
@@ -87,5 +89,5 @@ private:
     QWidget *m_build; ///< All about the build order, which needs a joint.
     BuildOrderList *m_order;
     QSlider *m_slider;
-    QPushButton *m_play;
+    QPushButton *m_play, *m_print;
 };

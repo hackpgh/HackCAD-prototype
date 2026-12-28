@@ -46,6 +46,13 @@ target_include_directories(cut_list_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "$
 target_link_libraries(cut_list_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(cut_list_tests)
 
+# The printed plans (R-WOOD-019).
+add_executable(plans_tests core/plans/plans_test.cpp core/plans/plans_work.h)
+target_compile_definitions(plans_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(plans_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(plans_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(plans_tests)
+
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
 add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h)
@@ -279,12 +286,13 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(frame_texts_test shell/model.h shell/viewport_fixture.h shell/frame_texts_test.cpp)
     target_link_libraries(frame_texts_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(frame_texts_test)
-foreach(name drawing_sheets_test sheet_dimensions_test sheet_sections_test sheet_holes_test sheet_pdf_test turning_template_test)
+foreach(name drawing_sheets_test sheet_dimensions_test sheet_sections_test sheet_holes_test sheet_pdf_test turning_template_test plan_set_test)
     add_executable(${name} shell/app_window.h shell/drawing_window.h shell/model.h core/drawing_parts.h shell/${name}.cpp)
     target_link_libraries(${name} PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(${name})
 endforeach()
 target_sources(sheet_pdf_test PRIVATE shell/dialogs.h shell/pdf_reader.h)
+target_sources(plan_set_test PRIVATE shell/bookshelf.h shell/cabinet_table.h shell/dialogs.h shell/joinery_table.h shell/pdf_reader.h)
 target_sources(turning_template_test PRIVATE shell/cabinet_table.h shell/dialogs.h shell/joinery_table.h shell/pdf_reader.h shell/table_leg.h)
 add_executable(circuit_export_mode_test shell/app_window.h shell/left_behind.h shell/circuit_export_mode_test.cpp)
 target_link_libraries(circuit_export_mode_test PRIVATE hackcad_shell hackcad_warnings)

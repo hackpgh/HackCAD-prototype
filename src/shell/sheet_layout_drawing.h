@@ -25,6 +25,12 @@ public:
         double line = 1;                     ///< The width of an edge, in steps of the painter.
     };
 
+    /** What a page is printed on. */
+    struct Paper {
+        QSizeF size; ///< In mm.
+        QString name;
+    };
+
     /** "Plywood, 3/4 in (birch) · sheet 1 of 2 · 81 % used". */
     static QString heading(const QJsonObject &stock, qsizetype sheet);
     /** The parts of a sheet as a list: "1 · Side panel · 60 × 11 1/4 in · grain along the sheet". */
@@ -34,6 +40,8 @@ public:
      * these do not fit, the grain, and the first three cuts with a number.
      */
     static void paint(QPainter &painter, const QRectF &into, const QJsonObject &stock, qsizetype sheet, const Look &look);
+    /** The page of a sheet. @param kerf what a cut takes, in words @param project words in the upper right corner */
+    static PaperPage page(const QJsonObject &stock, qsizetype sheet, const QString &kerf, const QString &project, const Paper &paper);
     /** A page for each sheet, the drawing above the list of its parts. @param onLetter Letter paper, else A4; both on their side */
     static QList<PaperPage> pages(const QJsonObject &layout, const QString &project, bool onLetter);
     /** The paper of the pages. */

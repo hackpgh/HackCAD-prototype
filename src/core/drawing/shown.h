@@ -5,7 +5,9 @@
 #pragma once
 
 #include "core/drawing/layout.h"
+#include "core/drawing/lines.h"
 #include "core/drawing/sheet.h"
+#include "core/drawing/title_block.h"
 #include "core/eval/evaluator.h"
 #include "core/json.h"
 #include "core/kernel/kernel.h"
@@ -61,5 +63,14 @@ const std::string *text_member(const json::Value &args, std::string_view name);
 std::vector<double> numbers_on_paper(const kernel::Shadow &shape, const OnPaper &paper);
 /** The name of its form as views have it. */
 std::string form_name(kernel::Shadow::Form form);
+
+/** How far centre lines go past what they go through, in mm on paper. */
+inline constexpr double CENTRE_PAST = 2;
+/** The centre marks and centre lines of a view (R-DRW-002 C4), the lines this far past what they go through, in mm on paper. */
+json::Array centres_json(const ViewLines &lines, const OnPaper &paper, double past);
+/** How the lines are drawn on paper at every scale (R-DRW-002 C2). */
+json::Value styles_json();
+/** The title block of a sheet of that size with these cells, four in a row, the upper row first. */
+json::Value title_json(const std::vector<TitleCell> &cells, const kernel::Point2 &paper);
 
 } // namespace core::drawing

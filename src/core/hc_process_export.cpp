@@ -9,7 +9,9 @@
 #include "core/exchange/shapes.h"
 #include "core/hc_support.h"
 #include "core/json.h"
+#include "core/plans/plans.h"
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <utility>
@@ -102,6 +104,30 @@ hc_status hc_write_process_export(hc_process_export *taken, const char *options,
             return fail(HC_BAD_FILE, "The folder is there already.");
         taken->report = json::write(exchange::to_json(taken->job, end.groups));
         *groups = taken->report.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_process_export_plans(hc_process_export *taken, hc_stop stop, void *user, const char **plans) {
+    if (plans)
+        *plans = nullptr;
+    if (!taken || !plans)
+        return fail(HC_BAD_ARGUMENT, "hc_process_export_plans needs what hc_take_process_export() took and a place for the answer.");
+    return run([&] {
+        const auto read = plans::apart_views().front().read(*taken->job.model, {json::Object{{"project", {taken->job.project}}}}, asking(stop, user));
+        if (read.member("stopped"))
+            return fail(HC_STOPPED, "The export was not wanted any more.");
+        taken->report = json::write(read);
+        *plans = taken->report.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_give_process_export_plans(hc_process_export *taken, const void *bytes, size_t size) {
+    if (!taken || (!bytes && size > 0))
+        return fail(HC_BAD_ARGUMENT, "hc_give_process_export_plans needs what hc_take_process_export() took, and the bytes.");
+    return run([&] {
+        *taken->job.plans = size > 0 ? std::string(static_cast<const char *>(bytes), size) : std::string();
         return HC_OK;
     });
 }

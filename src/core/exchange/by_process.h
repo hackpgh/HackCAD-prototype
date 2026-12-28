@@ -22,6 +22,9 @@
 
 namespace core::exchange {
 
+/** The file with the plans, which the window draws (R-WOOD-019 C5). */
+inline constexpr const char *PLANS = "plans.pdf";
+
 /** The name of the group for the wiring list; the others have the name of their process. */
 inline constexpr const char *ELECTRONICS = "electronics";
 
@@ -45,6 +48,7 @@ struct ProcessJob {
     std::string project;              ///< The name for the folder and the files.
     Quality quality{};
     Slicer slicer = Slicer::prusa;
+    std::shared_ptr<std::string> plans = std::make_shared<std::string>(); ///< The bytes of PLANS, empty until they are drawn.
 };
 
 /** Asked now and then; true stops the work. */

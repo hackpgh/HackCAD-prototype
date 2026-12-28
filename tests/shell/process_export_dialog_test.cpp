@@ -3,6 +3,7 @@
 #include "export_mode.h"
 #include "left_behind.h"
 #include "mill_stand.h"
+#include "pdf_reader.h"
 #include "process_export_dialog.h"
 #include "selection.h"
 #include "settings.h"
@@ -94,7 +95,7 @@ void ProcessExportDialogTest::theMillStand() {
         QStringList names;
         for (const auto *row : rows)
             names << row->accessibleName();
-        QCOMPARE(names, (QStringList{u"Cut · 12 parts · cut-list.csv"_s, u"Laser · 1 part · 1-8 in acrylic.dxf"_s,
+        QCOMPARE(names, (QStringList{u"Cut · 12 parts · cut-list.csv, plans.pdf"_s, u"Laser · 1 part · 1-8 in acrylic.dxf"_s,
                                      u"3D print · 3 parts · mill-stand.3mf"_s, u"Electronics · 1 list · wiring-list.csv"_s}));
         QVERIFY2(rows[0]->accessibleDescription().contains(u"Board × 12"_s), qPrintable(rows[0]->accessibleDescription()));
         QVERIFY(rows[2]->accessibleDescription().contains(u"Bracket × 3"_s));
@@ -106,8 +107,14 @@ void ProcessExportDialogTest::theMillStand() {
 
         in<QPushButton>(dialog, u"processExportAll"_s).click();
         QVERIFY(finished(dialog));
-        QCOMPARE(shop.files(), (QStringList{u"mill-stand/cut/cut-list.csv"_s, u"mill-stand/laser/1-8 in acrylic.dxf"_s, u"mill-stand/print/mill-stand.3mf"_s}));
-        QVERIFY2(dialog.outcome().contains(u"3 files written"_s), qPrintable(dialog.outcome()));
+        QCOMPARE(shop.files(), (QStringList{u"mill-stand/cut/cut-list.csv"_s, u"mill-stand/cut/plans.pdf"_s, u"mill-stand/laser/1-8 in acrylic.dxf"_s, u"mill-stand/print/mill-stand.3mf"_s}));
+        QVERIFY2(dialog.outcome().contains(u"4 files written"_s), qPrintable(dialog.outcome()));
+        QFile written(shop.out() + u"/mill-stand/cut/plans.pdf"_s);
+        QVERIFY(written.open(QIODevice::ReadOnly));
+        const pdf::File plans(written.readAll()); // R-WOOD-019: the same pages as from Print plans
+        QCOMPARE(plans.problems, QStringList());
+        QVERIFY(plans.pages.size() >= 4);
+        QVERIFY(plans.pages[0].words.contains(u"Sheet 1 of %1"_s.arg(plans.pages.size())));
         dialog.reject();
     }));
 }
@@ -134,7 +141,7 @@ void ProcessExportDialogTest::askedBeforeReplacing() {
         QTRY_VERIFY(question.isVisible());
         in<QPushButton>(dialog, u"processReplace"_s).click();
         QVERIFY(finished(dialog));
-        QCOMPARE(shop.files().size(), 4);
+        QCOMPARE(shop.files().size(), 5);
         QVERIFY(shop.files().contains(u"mill-stand/notes.txt"_s));
         dialog.reject();
     }));

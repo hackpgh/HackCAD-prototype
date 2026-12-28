@@ -25,6 +25,8 @@ public:
 
     /** Shows whether a sheet is open, which tool is on, and whether the sizes of the model are being placed. */
     void showTools(bool hasSheet, Tool on, bool isImporting, bool hasTurned);
+    /** Shows Plan set or takes it away; a project has it when its type has the tool. */
+    void showPlans(bool hasPlans);
 
     /** The tools for the command search; those of a sheet can be used while `isOpen`, the template while there `hasTurned` a part. */
     QList<SearchEntry> searchEntries(bool isOpen, bool hasTurned) const;
@@ -40,6 +42,8 @@ signals:
     void exportWanted();
     /** Turning template was chosen. */
     void templateWanted();
+    /** Plan set was chosen. */
+    void plansWanted();
 
 private:
     void showStrip();
@@ -47,7 +51,8 @@ private:
     QList<QAction *> sheetTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes}; }
     QList<QAction *> searchTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes, m_template}; }
 
-    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_holes, *m_export, *m_template;
+    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_holes, *m_export, *m_template, *m_plans;
     ToolStrip *m_strip;
+    bool m_hasPlans = false;    ///< Whether the button of the plans is there.
     bool m_hasTemplate = false; ///< Whether the button of the template is there.
 };

@@ -16,6 +16,7 @@
 /** What to do with an export by process that the core took. */
 struct ProcessExportJob {
     std::shared_ptr<hc_process_export> taken;
+    QString project;       ///< Its name, for the printed plans.
     bool writes = false;   ///< Writes the files; otherwise it only tells of them.
     QString folder;        ///< In which the folder of the project goes.
     bool replaces = false; ///< Goes on when the folder of the project is there already.

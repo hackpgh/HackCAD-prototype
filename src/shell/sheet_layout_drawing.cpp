@@ -179,43 +179,46 @@ void SheetLayoutDrawing::paint(QPainter &painter, const QRectF &into, const QJso
     drawNumbers(painter, cuts, words, look);
 }
 
-// trace: R-WOOD-018.C8
+// trace: R-WOOD-018.C8, R-WOOD-019.C1
+PaperPage SheetLayoutDrawing::page(const QJsonObject &stock, qsizetype sheet, const QString &kerf, const QString &project, const Paper &paper) {
+    const auto size = paper.size;
+    return {.size = size, .name = paper.name, .draw = [=](QPainter &painter, double perMm) {
+        const QRectF page(MARGIN * perMm, MARGIN * perMm, (size.width() - 2 * MARGIN) * perMm, (size.height() - 2 * MARGIN) * perMm);
+        const Look look{.ink = sheet_colours::INK, .quiet = QColor(0xb8, 0xb8, 0xb8), .sheet = Qt::white, .part = QColor(0xf1, 0xe9, 0xdb), .cut = QColor(0xc0, 0x39, 0x1b), .line = 0.25 * perMm};
+        const auto write = [&](const QRectF &where, Qt::Alignment way, const QString &words) {
+            painter.setPen(look.ink);
+            painter.drawText(where, int(way) | Qt::AlignVCenter | Qt::TextSingleLine,
+                             QFontMetricsF(painter.font(), painter.device()).elidedText(words, Qt::ElideMiddle, where.width()));
+        };
+        setPaperFont(painter, NAME, perMm);
+        write({page.left(), page.top(), page.width() * 0.7, HEAD * perMm}, Qt::AlignLeft, heading(stock, sheet));
+        write({page.left() + page.width() * 0.72, page.top(), page.width() * 0.28, HEAD * perMm}, Qt::AlignRight, project);
+
+        const auto list = parts(stock, sheet);
+        const auto rows = (list.size() + COLUMNS - 1) / COLUMNS;
+        const double line = std::min(LINE * perMm, (page.height() - (HEAD + LINE + LEAST_DRAWING) * perMm) / double(std::max<qsizetype>(rows, 1)));
+        const double top = page.bottom() - line * double(rows);
+        setPaperFont(painter, TEXT * line / (LINE * perMm), perMm);
+        for (qsizetype i = 0; i < list.size(); ++i) {
+            const double column = page.width() / COLUMNS;
+            write({page.left() + column * double(i / rows), top + line * double(i % rows), column - 2 * perMm, line}, Qt::AlignLeft, list[i]);
+        }
+        setPaperFont(painter, TEXT, perMm);
+        const double legend = top - LINE * perMm;
+        write({page.left(), legend, page.width(), LINE * perMm}, Qt::AlignLeft,
+              tr("Sheet %1 × %2 · the cuts take %3 each · dashed lines: make these cuts first, in the order of their numbers")
+                  .arg(stock["shown"_L1]["length"_L1]["text"_L1].toString(), stock["shown"_L1]["width"_L1]["text"_L1].toString(), kerf));
+        paint(painter, {page.left(), page.top() + HEAD * perMm, page.width(), legend - page.top() - (HEAD + 2) * perMm}, stock, sheet, look);
+    }};
+}
+
 QList<PaperPage> SheetLayoutDrawing::pages(const QJsonObject &layout, const QString &project, bool onLetter) {
-    const auto size = paperSize(onLetter);
     const auto kerf = layout["settings"_L1]["kerfShown"_L1]["text"_L1].toString();
     QList<PaperPage> pages;
     for (const auto &value : layout["stocks"_L1].toArray()) {
         const auto stock = value.toObject();
-        const auto count = stock["sheets"_L1].toArray().size();
-        for (qsizetype sheet = 0; sheet < count; ++sheet)
-            pages << PaperPage{.size = size, .name = paperName(onLetter), .draw = [=](QPainter &painter, double perMm) {
-                const QRectF page(MARGIN * perMm, MARGIN * perMm, (size.width() - 2 * MARGIN) * perMm, (size.height() - 2 * MARGIN) * perMm);
-                const Look look{.ink = sheet_colours::INK, .quiet = QColor(0xb8, 0xb8, 0xb8), .sheet = Qt::white, .part = QColor(0xf1, 0xe9, 0xdb), .cut = QColor(0xc0, 0x39, 0x1b), .line = 0.25 * perMm};
-                const auto write = [&](const QRectF &where, Qt::Alignment way, const QString &words) {
-                    painter.setPen(look.ink);
-                    painter.drawText(where, int(way) | Qt::AlignVCenter | Qt::TextSingleLine,
-                                     QFontMetricsF(painter.font(), painter.device()).elidedText(words, Qt::ElideMiddle, where.width()));
-                };
-                setPaperFont(painter, NAME, perMm);
-                write({page.left(), page.top(), page.width() * 0.7, HEAD * perMm}, Qt::AlignLeft, heading(stock, sheet));
-                write({page.left() + page.width() * 0.72, page.top(), page.width() * 0.28, HEAD * perMm}, Qt::AlignRight, project);
-
-                const auto list = parts(stock, sheet);
-                const auto rows = (list.size() + COLUMNS - 1) / COLUMNS;
-                const double line = std::min(LINE * perMm, (page.height() - (HEAD + LINE + LEAST_DRAWING) * perMm) / double(std::max<qsizetype>(rows, 1)));
-                const double top = page.bottom() - line * double(rows);
-                setPaperFont(painter, TEXT * line / (LINE * perMm), perMm);
-                for (qsizetype i = 0; i < list.size(); ++i) {
-                    const double column = page.width() / COLUMNS;
-                    write({page.left() + column * double(i / rows), top + line * double(i % rows), column - 2 * perMm, line}, Qt::AlignLeft, list[i]);
-                }
-                setPaperFont(painter, TEXT, perMm);
-                const double legend = top - LINE * perMm;
-                write({page.left(), legend, page.width(), LINE * perMm}, Qt::AlignLeft,
-                      tr("Sheet %1 × %2 · the cuts take %3 each · dashed lines: make these cuts first, in the order of their numbers")
-                          .arg(stock["shown"_L1]["length"_L1]["text"_L1].toString(), stock["shown"_L1]["width"_L1]["text"_L1].toString(), kerf));
-                paint(painter, {page.left(), page.top() + HEAD * perMm, page.width(), legend - page.top() - (HEAD + 2) * perMm}, stock, sheet, look);
-            }};
+        for (qsizetype sheet = 0; sheet < stock["sheets"_L1].toArray().size(); ++sheet)
+            pages << page(stock, sheet, kerf, project, {paperSize(onLetter), paperName(onLetter)});
     }
     return pages;
 }

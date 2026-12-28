@@ -16,6 +16,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <mutex>
 
 using Qt::StringLiterals::operator""_s;
 
@@ -92,6 +93,8 @@ struct SteadyOrder {
 };
 
 QByteArray written(const QList<PaperPage> &pages, const QString &title) {
+    static std::mutex one; // the order is that of the whole app, and files are made beside the window too
+    const std::scoped_lock lock(one);
     const SteadyOrder steady;
     QBuffer file;
     file.open(QIODevice::WriteOnly);

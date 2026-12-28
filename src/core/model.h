@@ -133,10 +133,12 @@ struct Model {
     std::vector<std::string> build_order = {}; ///< The bodies in the order somebody gave them (R-WOOD-012 C3); empty for the one worked out.
     /** What a member set for cutting (M-DOC-1): `cut_list_kept` in the schema, read by core/stock/cut_list.h; null when nobody did. */
     std::shared_ptr<const json::Object> cut_list = {};
+    /** What a member chose for the printed plans: `plan_set_kept` in the schema, read by core/plans/choice.h; null when nobody did. */
+    std::shared_ptr<const json::Object> plan_set = {};
 };
 
 /** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
- * `laidStock`, `variants`, `buildOrder` and `cutList`, as events name them. */
+ * `laidStock`, `variants`, `buildOrder`, `cutList` and `planSet`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout` or `setting`.
     std::string id;

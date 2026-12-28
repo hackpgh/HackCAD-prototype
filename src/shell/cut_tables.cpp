@@ -19,11 +19,7 @@ namespace {
 
 constexpr double MARGIN = 12, HEAD = 9, ROW = 5.6, TITLE = 4.2, TEXT = 3.1; ///< Of a printed page, in mm.
 
-/** A line of a printed table. */
-struct Line {
-    QStringList cells; ///< One when it goes over the whole width.
-    bool isBold = false;
-};
+using Line = CutTables::Line;
 
 QList<Line> linesOf(const QTableWidget &table, const QStringList &below) {
     QList<Line> lines;
@@ -109,29 +105,31 @@ bool CutTables::isHeading(const QTableWidget &table, int row) { return table.col
 
 QList<PaperPage> CutTables::pages(const QTableWidget &table, const QString &title, const QList<double> &shares, const QStringList &below, bool onLetter) {
     const auto size = SheetLayoutDrawing::paperSize(onLetter);
-    Line heads;
-    heads.isBold = true;
+    QStringList heads;
     for (int column = 0; column < table.columnCount(); ++column)
-        heads.cells << table.horizontalHeaderItem(column)->text();
+        heads << table.horizontalHeaderItem(column)->text();
     const auto lines = linesOf(table, below);
     const auto each = qsizetype((size.height() - 2 * MARGIN - HEAD) / ROW) - 1;
     const auto count = std::max<qsizetype>(1, (lines.size() + each - 1) / each);
     QList<PaperPage> pages;
-    for (qsizetype i = 0; i < count; ++i)
-        pages << PaperPage{.size = size, .name = SheetLayoutDrawing::paperName(onLetter), .draw = [=](QPainter &painter, double perMm) {
-            const double left = MARGIN * perMm, wide = (size.width() - 2 * MARGIN) * perMm, row = ROW * perMm;
-            painter.setPen(sheet_colours::INK);
-            setPaperFont(painter, TITLE, perMm);
-            const QRectF head(left, MARGIN * perMm, wide, HEAD * perMm);
-            painter.drawText(head, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, title);
-            if (count > 1)
-                painter.drawText(head, Qt::AlignRight | Qt::AlignVCenter | Qt::TextSingleLine, tr("page %1 of %2").arg(i + 1).arg(count));
-            double top = head.bottom();
-            drawLine(painter, {left, top, wide, row}, heads, shares, perMm);
-            painter.setPen(QPen(sheet_colours::INK, 0.3 * perMm));
-            painter.drawLine(QPointF(left, top + row), QPointF(left + wide, top + row));
-            for (const auto &line : lines.mid(i * each, each))
-                drawLine(painter, {left, top += row, wide, row}, line, shares, perMm);
-        }};
+    for (qsizetype i = 0; i < count; ++i) {
+        const Page page{.size = size, .title = title, .corner = count > 1 ? tr("page %1 of %2").arg(i + 1).arg(count) : QString(), .heads = heads, .shares = shares, .lines = lines.mid(i * each, each)};
+        pages << PaperPage{.size = size, .name = SheetLayoutDrawing::paperName(onLetter), .draw = [page](QPainter &painter, double perMm) { draw(painter, page, perMm); }};
+    }
     return pages;
+}
+
+void CutTables::draw(QPainter &painter, const Page &page, double perMm) {
+    const double left = MARGIN * perMm, wide = (page.size.width() - 2 * MARGIN) * perMm, row = ROW * perMm;
+    painter.setPen(sheet_colours::INK);
+    setPaperFont(painter, TITLE, perMm);
+    const QRectF head(left, MARGIN * perMm, wide, HEAD * perMm);
+    painter.drawText(head, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, page.title);
+    painter.drawText(head, Qt::AlignRight | Qt::AlignVCenter | Qt::TextSingleLine, page.corner);
+    double top = head.bottom();
+    drawLine(painter, {left, top, wide, row}, {.cells = page.heads, .isBold = true}, page.shares, perMm);
+    painter.setPen(QPen(sheet_colours::INK, 0.3 * perMm));
+    painter.drawLine(QPointF(left, top + row), QPointF(left + wide, top + row));
+    for (const auto &line : page.lines)
+        drawLine(painter, {left, top += row, wide, row}, line, page.shares, perMm);
 }

@@ -183,6 +183,7 @@ TEST(process_export, a_group_without_a_maker) {
     const auto plan = plan_by_process(job, built_in_makers());
     ASSERT_TRUE(plan);
     EXPECT_FALSE(plan->front().later) << "the cut list (R-WOOD-016 C6)";
+    *job.plans = "%PDF drawn by the window";
     EXPECT_TRUE(plan->back().later);
     EXPECT_EQ(id_of(plan->back().problem), "process files later");
     ASSERT_EQ(plan->back().files.size(), 1U);
@@ -192,7 +193,21 @@ TEST(process_export, a_group_without_a_maker) {
     EXPECT_TRUE(end.groups.back().files.empty());
     EXPECT_EQ(folders(place.folder() / "mill-stand"), (std::vector<std::string>{"cut", "laser", "print"}));
     EXPECT_EQ(bytes_of(place.path("mill-stand/cut/cut-list.csv")).rfind("Part,Quantity,Stock", 0), 0U);
+    EXPECT_EQ(bytes_of(place.path("mill-stand/cut/plans.pdf")), *job.plans);
     EXPECT_EQ(stand.job(false).groups.size(), 3U) << "no wiring, no group for it";
+}
+
+// R-WOOD-019 C5, R-FAB-003 C4: without the plans, nothing of the group is written.
+TEST(process_export, cut_parts_need_their_plans) {
+    const MillStand stand;
+    const auto job = stand.job(false);
+    const auto plan = plan_by_process(job, built_in_makers());
+    ASSERT_TRUE(plan);
+    Temporary place;
+    const auto end = write_by_process(job, *plan, disk::utf8(place.folder()), false);
+    EXPECT_EQ(id_of(end.groups.front().problem), "process not written");
+    EXPECT_EQ(words_of(end.groups.front().problem, "reason"), "The plan set has no pages");
+    EXPECT_EQ(folders(place.folder() / "mill-stand"), (std::vector<std::string>{"laser", "print"}));
 }
 
 // R-FAB-003 C3: a STEP file for each part, a DXF for each sheet, and the thickness as the name where no stock is chosen.

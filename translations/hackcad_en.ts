@@ -1774,6 +1774,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Plan set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cuts the part along a line and shows it from inside: click two points across a view, then click where the section goes.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1795,6 +1799,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Prints a turned part at full size, to check the work on the lathe against it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prints plans to build from: every part with its sizes, the joints, the cut list and templates at full size.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7119,6 +7127,144 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlanPages</name>
+    <message>
+        <source>%1 plans</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlanSetDialog</name>
+    <message>
+        <source>1 page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plan set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1:1 templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tabloid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit of the parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closes this window and opens Test fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pages could not be drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not possible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adds 1 page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adds %1 pages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Template of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 place doesn&apos;t fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 places don&apos;t fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot be computed, no page and not in the cut list: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pages are being drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The PDF is being made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick a sheet first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plans</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlanThumbnails</name>
+    <message>
+        <source>%1
+Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13384,10 +13530,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Comes with the plans of the project, which do not exist yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Join two parts to test the fit</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13409,6 +13551,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>⚠ %1 places to look at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the plans with the exploded sheet, which numbers the parts in this order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join two parts first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14021,6 +14171,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>cut list, parts list, board feet, lumber order, shopping list, sheet layout, nesting, kerf, CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print plans to build from: every part with its sizes, the joints, the cut list and templates at full size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print plans to build from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plan set, plans, PDF, blueprint, part drawings, shop drawings, dimensions, template, instructions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

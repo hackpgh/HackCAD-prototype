@@ -8,15 +8,31 @@
 
 #include <QCoreApplication>
 #include <QList>
+#include <QSizeF>
 #include <QString>
 #include <QStringList>
 
+class QPainter;
 class QTableWidget;
 
 /** Tables of words that nobody edits, in which a row is chosen as a whole. */
 class CutTables {
     Q_DECLARE_TR_FUNCTIONS(CutTables)
 public:
+    /** A line of a printed table. */
+    struct Line {
+        QStringList cells; ///< One when it goes over the whole width.
+        bool isBold = false;
+    };
+    /** A page with a table: its title, words on the right of it, the headers, and as many lines as have room. */
+    struct Page {
+        QSizeF size; ///< In mm.
+        QString title, corner;
+        QStringList heads;
+        QList<double> shares; ///< Of the width for each column.
+        QList<Line> lines;
+    };
+
     /** An empty table with these headers, named for tests and screen readers. */
     static QTableWidget *make(const QString &name, const QString &accessibleName, const QStringList &heads);
     /** Adds a row of cells; its number. */
@@ -33,4 +49,6 @@ public:
      * @param below lines under the table
      */
     static QList<PaperPage> pages(const QTableWidget &table, const QString &title, const QList<double> &shares, const QStringList &below, bool onLetter);
+    /** Draws such a page with its upper left corner at 0, 0. */
+    static void draw(QPainter &painter, const Page &page, double perMm);
 };

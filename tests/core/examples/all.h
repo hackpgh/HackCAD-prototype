@@ -21,6 +21,7 @@
 #include "measure.h"
 #include "params.h"
 #include "patterns.h"
+#include "plans.h"
 #include "print.h"
 #include "project.h"
 #include "rounds.h"
@@ -36,6 +37,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), artwork(), inlay()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), artwork(), inlay(), plans()}; }
 
 } // namespace examples

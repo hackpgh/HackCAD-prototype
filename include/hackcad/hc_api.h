@@ -189,6 +189,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  *   between centres or axes and the angle, worked out on the exact shapes.
  * - `stock`: the lumber and sheet goods of the project, with their sizes.
  * - `stock_cuts`: the parts cut from a stock, with their finished size and the way their grain runs.
+ * - `plan_set`: the sheets that printed plans can have, and the pages of those chosen, drawn in mm on paper (R-WOOD-019). Can be read apart.
  * - `cut_list`: the parts that are cut, below their stock, equal ones in one row (R-WOOD-016). Can be read apart, as the next three.
  * - `cut_list_csv`: the same as the text of a CSV file.
  * - `lumber_order`: what to buy of each stock: board feet, pieces, lengths or sheets.
@@ -501,6 +502,18 @@ hc_status hc_take_process_export(hc_context *context, const char *request, hc_pr
  * @param groups receives JSON as `process_export`. It belongs to the export until the next call
  */
 hc_status hc_plan_process_export(hc_process_export *taken, hc_stop stop, void *user, const char **groups);
+
+/**
+ * Tells what is on the pages of the plans, which belong to the parts that are cut; the caller draws them as a PDF file.
+ * @param plans receives JSON as `view:plan_set`. It belongs to the export until the next call
+ */
+hc_status hc_process_export_plans(hc_process_export *taken, hc_stop stop, void *user, const char **plans);
+
+/**
+ * Gives the PDF file with the plans, which hc_write_process_export() writes beside the cut list. Without it, or with no bytes, the group
+ * `cut` has a problem and nothing of it is written.
+ */
+hc_status hc_give_process_export_plans(hc_process_export *taken, const void *bytes, size_t size);
 
 /**
  * Writes the files of each group into a folder of its own, in a folder with the name of the project. A group that cannot be written does

@@ -319,13 +319,24 @@
     },
     "not_in_mockup": []
   },
+  "DLG-WOOD-03": {
+    "title": "Plan set",
+    "clauses": {
+      "E1": "Sheets | — | tick list: \"Overall\", \"Exploded\", one per part that is cut, \"Joinery details\" when there are joints, \"Cut list\", and \"Sheet layout\" when there are sheet parts, each with its number of pages; ticked ones are made; equal parts share one sheet",
+      "E2": "Paper | — | \"Letter\" or \"Tabloid\"",
+      "E3": "1:1 templates | curved parts | tick per part, \"adds 2 pages\"; ticked at first; there only when a part has a curved edge",
+      "E4": "Preview | — | thumbnails in order, each with the number and the name of its sheet, and the number of pages beside \"Preview\", such as \"9 pages\"",
+      "E5": "Export PDF | — | default button; asks where to save, and is grey with \"Tick a sheet first\" while nothing is ticked"
+    },
+    "not_in_mockup": []
+  },
   "SCR-DRAW-01": {
     "title": "Drawing workspace",
     "clauses": {
       "E1": "Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours",
       "E2": "Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; \"New sheet\" at the end; a sheet's menu has \"Delete sheet\"",
       "E3": "Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it",
-      "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Fit\", \"Tolerance\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export PDF\"; and \"Turning template\" (DLG-WOOD-02) while the project has a turned part",
+      "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Fit\", \"Tolerance\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export PDF\"; \"Plan set\" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and \"Turning template\" (DLG-WOOD-02) while the project has a turned part",
       "E5": "Suggestion line | hint bar | \"This part has hidden depths\" with the buttons \"Add a section\", which starts Section with a line through the largest of them, and \"Not on this sheet\", after which the sheet does not say it again",
       "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\", with the tag of each row beside its hole and \"0,0\" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says \"No holes face this view\"",
       "E7": "Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance",
@@ -911,7 +922,7 @@
       "E2": "Places list | gaps and overlaps, largest first | \"Gap 1/16 in · Shelf 2 in Left side\", with \"Fix fit\" and \"Show\", in a frame that is amber for a gap and red and hatched for an overlap",
       "E3": "Build order | steps | numbered list of parts; drag to reorder, or Alt with the up and down arrows; a part that cannot go in at its step has a warning that names the parts in the way",
       "E4": "Explode slider | — | from together to apart; \"▶ Play\" steps through the order, one second a part, and turns into \"❚❚ Pause\"",
-      "E5": "Print order | — | adds the exploded sheet to the plans; grey with the reason as long as the plans do not exist"
+      "E5": "Print order | — | opens the plans (DLG-WOOD-03) with the exploded sheet ticked, where the parts have the numbers of this order; grey with \"Join two parts first\" without joints"
     },
     "not_in_mockup": []
   },
@@ -970,7 +981,7 @@
       "E1": "Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: \"print\" blue, \"cut\" amber, \"laser\" red, \"CNC\" orange, \"cast\" slate, \"bought\" pink, \"ref\" grey",
       "E2": "Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: \"Reference only: checked, never made\"; the one that the body has is marked; \"Process\" in the context menu of a body opens the same menu",
       "E3": "Process filter | top of the model tree | \"All\" and the processes in use; it is there once the project has a body",
-      "E4": "By process | export window, a window of its own | one row per process with its bodies and its files: \"Cut · ‹n› parts · cut-list.csv\", \"Laser · 1 part · ‹stock›.dxf\", \"3D print · ‹n› parts · ‹project›.3mf\"; a project with a circuit or a board also has \"Electronics · 1 list · wiring-list.csv\"; the names of the bodies stand under the title",
+      "E4": "By process | export window, a window of its own | one row per process with its bodies and its files: \"Cut · ‹n› parts · cut-list.csv, plans.pdf\", \"Laser · 1 part · ‹stock›.dxf\", \"3D print · ‹n› parts · ‹project›.3mf\"; a project with a circuit or a board also has \"Electronics · 1 list · wiring-list.csv\"; the names of the bodies stand under the title",
       "E5": "Folder | — | \"Save to\" with the folder the member exported to last, else the folder of the project, and \"Browse…\""
     },
     "not_in_mockup": []

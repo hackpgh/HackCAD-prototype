@@ -248,7 +248,7 @@ void ProcessExportDialog::take() {
     if (m_taken) {
         m_message->hide();
         m_working->setText(tr("Looking at what can be written…"));
-        m_job.start({.taken = m_taken, .writes = false, .folder = {}, .replaces = false});
+        m_job.start({.taken = m_taken, .project = {}, .writes = false, .folder = {}, .replaces = false});
     } else if (m_project.rebuild().isRunning || m_project.rebuildWaits()) {
         m_working->setText(tr("Waiting for the model to be rebuilt…"));
     } else {
@@ -372,7 +372,7 @@ void ProcessExportDialog::write(bool replaces) {
     m_outcome.clear();
     m_stop = std::make_shared<std::atomic<bool>>(false);
     m_working->setText(tr("Writing the files…"));
-    m_job.start({.taken = m_taken, .writes = true, .folder = folder(), .replaces = replaces, .stop = m_stop});
+    m_job.start({.taken = m_taken, .project = m_project.name(), .writes = true, .folder = folder(), .replaces = replaces, .stop = m_stop});
     showState();
     m_cancel->setFocus();
 }

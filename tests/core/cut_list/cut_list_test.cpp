@@ -261,7 +261,7 @@ TEST(cut_list, the_export_by_process_has_the_file) {
     const core::exchange::ProcessJob job{.model = model, .groups = {{.process = "cut", .bodies = {}}}, .project = "table"};
     const auto plan = core::exchange::plan_by_process(job, makers);
     ASSERT_TRUE(plan);
-    ASSERT_EQ(plan->front().files.size(), 1U);
+    ASSERT_EQ(plan->front().files.size(), 2U);
     EXPECT_EQ(plan->front().files.front().name, "cut-list.csv");
     EXPECT_EQ(std::get<std::string>(plan->front().files.front().bytes({})), stock::csv_text(*model));
 }

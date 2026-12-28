@@ -29,6 +29,7 @@
 #include "core/params/commands.h"
 #include "core/params/variants.h"
 #include "core/params/views.h"
+#include "core/plans/plans.h"
 #include "core/print/bed_check.h"
 #include "core/print/slots.h"
 #include "core/project_commands.h"
@@ -91,6 +92,7 @@ const std::vector<Module> &modules() {
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},
         {"print", print::commands(), print::views(), print::apart_views()},
+        {"plans", plans::commands(), plans::views(), plans::apart_views()},
         {"exchange", exchange::commands(), exchange::views(), {}},
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), {}},

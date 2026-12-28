@@ -16,7 +16,8 @@ DrawingBar::DrawingBar(QWidget *parent)
     : QWidget(parent), m_section(new QAction(tr("Section"), this)), m_detail(new QAction(tr("Detail"), this)),
       m_dimension(new QAction(tr("Dimension"), this)), m_import(new QAction(tr("Import model dims"), this)),
       m_holes(new QAction(tr("Hole table"), this)), m_export(new QAction(tr("Export PDF"), this)),
-      m_template(new QAction(tr("Turning template"), this)), m_strip(new ToolStrip) {
+      m_template(new QAction(tr("Turning template"), this)),
+      m_plans(new QAction(tr("Plan set"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-DRAW-01.E4"), tr("Drawing toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
     m_section->setObjectName(u"drawing-section"_s);
@@ -40,6 +41,8 @@ DrawingBar::DrawingBar(QWidget *parent)
                                                tr("Saves the sheets as a PDF, to print at their scale."))); // the key is that of File ▸ Export…
     m_template->setObjectName(u"drawing-turning-template"_s);
     m_template->setToolTip(tr("%1\n%2").arg(m_template->text(), tr("Prints a turned part at full size, to check the work on the lathe against it.")));
+    m_plans->setObjectName(u"drawing-plan-set"_s);
+    m_plans->setToolTip(tr("%1\n%2").arg(m_plans->text(), tr("Prints plans to build from: every part with its sizes, the joints, the cut list and templates at full size.")));
     addAction(m_dimension); // so that the key works while the button is behind "More"
     showStrip();
     auto *layout = new QHBoxLayout(this);
@@ -53,13 +56,22 @@ DrawingBar::DrawingBar(QWidget *parent)
     connect(m_import, &QAction::triggered, this, &DrawingBar::importWanted);
     connect(m_export, &QAction::triggered, this, &DrawingBar::exportWanted);
     connect(m_template, &QAction::triggered, this, &DrawingBar::templateWanted);
+    connect(m_plans, &QAction::triggered, this, &DrawingBar::plansWanted);
     showTools(false, Tool::None, false, false);
 }
 
 void DrawingBar::showStrip() {
-    m_strip->setTools({{.title = {}, .actions = sheetTools()},
-                       {.title = {}, .actions = m_hasTemplate ? QList<QAction *>{m_export, m_template} : QList<QAction *>{m_export}}},
-                      nullptr);
+    QList<QAction *> files{m_export};
+    if (m_hasPlans)
+        files << m_plans;
+    if (m_hasTemplate)
+        files << m_template;
+    m_strip->setTools({{.title = {}, .actions = sheetTools()}, {.title = {}, .actions = files}}, nullptr);
+}
+
+void DrawingBar::showPlans(bool hasPlans) {
+    if (std::exchange(m_hasPlans, hasPlans) != hasPlans)
+        showStrip();
 }
 
 void DrawingBar::showTools(bool hasSheet, Tool on, bool isImporting, bool hasTurned) {

@@ -131,6 +131,9 @@ void ViewportTestFitTest::says_what_it_needs_without_joints() {
     QVERIFY(shop.panel().cards().isEmpty());
     QVERIFY(!shop.panel().order().isVisible());
     QVERIFY(!shop.panel().play().isVisible());
+    const auto *print = shop.panel().findChild<QPushButton *>(u"SCR-WOOD-04.E5"_s);
+    QVERIFY(print && !print->isEnabled());
+    QCOMPARE(print->toolTip(), u"Join two parts first"_s);
 }
 
 // R-WOOD-011: TC-4 (C6, C7), C3, C5; SCR-WOOD-04: I1, I2

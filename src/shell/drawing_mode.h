@@ -10,6 +10,7 @@
 #include "hole_tool.h"
 #include "section_tool.h"
 #include "sheet_import.h"
+#include "file_saving.h"
 #include "turning_template_dialog.h"
 #include "workspace_mode.h"
 
@@ -72,6 +73,10 @@ public:
     void newSheet();
     /** Opens the full-size template of a turned part, or says which part to select. */
     void openTemplate();
+    /** Opens Plan set over the window (DLG-WOOD-03). @param sheet is ticked, also when the project has it left out */
+    void openPlans(const QString &sheet = {});
+    /** For tests: asks where to save the plans. */
+    void setPlansFile(FileSaving::AskFile askFile) { m_askPlansFile = std::move(askFile); }
     /** For tests: what the template dialog has others do. */
     void setTemplateWork(TurningTemplateDialog::Work work) { m_templateWork = std::move(work); }
     /** Goes to a sheet and chooses a dimension on it, as soon as the sheet is read. */
@@ -81,6 +86,7 @@ private:
     QWidget *makeProperties();
     void showProperties();
     void showTools();
+    bool hasPlans() const;
     void useTool(DrawingBar::Tool tool);
     DrawingBar::Tool toolOn() const;
     bool toolIsOn() const;
@@ -103,6 +109,7 @@ private:
     QPointer<HoleTool> m_holes;      ///< The page's.
     QPointer<SheetImport> m_import;  ///< The page's.
     TurningTemplateDialog::Work m_templateWork = TurningTemplateDialog::systemWork();
+    FileSaving::AskFile m_askPlansFile = &FileSaving::askSystem;
     DrawingBar *m_bar = nullptr;
     QString m_problem; ///< Why the project refused what was last done on the sheet; until something else is chosen.
     QWidget *m_properties = nullptr;

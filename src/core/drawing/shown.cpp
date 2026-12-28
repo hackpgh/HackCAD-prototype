@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <optional>
@@ -145,6 +146,56 @@ const Sheet *sheet_named(const Model &model, const std::string &id) {
 
 OnPaper paper_of(const Sheet &sheet, const SheetView &view, const kernel::Look &look, const Gathered &gathered) {
     return {.x = view.x, .y = view.y, .scale = view.scale > 0 ? view.scale : sheet.scale, .middle = seen_at(look, middle(gathered))};
+}
+
+json::Array centres_json(const ViewLines &lines, const OnPaper &paper, double past) {
+    json::Array centres;
+    for (const auto &axis : lines.axes) {
+        if (axis.end_on) {
+            const auto c = paper.at(axis.centre.x, axis.centre.y);
+            centres.push_back({json::Object{{"form", text("mark")},
+                                            {"numbers", {numbers_json({c.x, c.y, axis.radius * paper.scale + CENTRE_PAST})}}}});
+            continue;
+        }
+        auto from = paper.at(axis.from.x, axis.from.y), to = paper.at(axis.to.x, axis.to.y);
+        const double length = std::hypot(to.x - from.x, to.y - from.y);
+        if (length <= 0)
+            continue;
+        const double dx = (to.x - from.x) / length * past, dy = (to.y - from.y) / length * past;
+        centres.push_back({json::Object{
+            {"form", text("line")}, {"numbers", {numbers_json({from.x - dx, from.y - dy, to.x + dx, to.y + dy})}}}});
+    }
+    return centres;
+}
+
+json::Value styles_json() {
+    return {json::Object{
+        {"visible", {json::Object{{"width", number(0.5)}}}},
+        {"hidden", {json::Object{{"width", number(0.25)}, {"dash", number(3)}, {"gap", number(1.5)}}}},
+        {"centre", {json::Object{{"width", number(0.25)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}},
+        {"thread", {json::Object{{"width", number(0.25)}}}},
+        {"hatch", {json::Object{{"width", number(0.18)}}}},
+        {"cutting", {json::Object{{"width", number(0.5)}, {"dash", number(12)}, {"gap", number(3)}, {"dot", number(2)}}}}}};
+}
+
+json::Value title_json(const std::vector<TitleCell> &cells, const kernel::Point2 &paper) {
+    const auto block = title_block_of(paper);
+    json::Array list;
+    const std::size_t across = 4;
+    const double height = block.height / 2;
+    const std::vector<double> widths{60, 50, 30, 30};
+    for (std::size_t i = 0; i < cells.size(); ++i) {
+        double x = block.x;
+        for (std::size_t j = 0; j < i % across; ++j)
+            x += widths[j];
+        const double y = block.y + (i < across ? height : 0);
+        list.push_back({json::Object{{"cell", text(cells[i].cell)},
+                                     {"label", text(cells[i].label)},
+                                     {"text", text(cells[i].text)},
+                                     {"typed", {cells[i].typed}},
+                                     {"rect", rect_json({.x = x, .y = y, .width = widths[i % across], .height = height})}}});
+    }
+    return {json::Object{{"rect", rect_json(block)}, {"cells", {std::move(list)}}}};
 }
 
 } // namespace core::drawing

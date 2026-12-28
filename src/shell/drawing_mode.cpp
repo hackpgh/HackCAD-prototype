@@ -7,7 +7,9 @@
 #include "hole_tool.h"
 #include "interface_scale.h"
 #include "new_sheet_dialog.h"
+#include "plan_set_dialog.h"
 #include "project.h"
+#include "project_types.h"
 #include "screen_part.h"
 #include "section_tool.h"
 #include "selection.h"
@@ -17,6 +19,7 @@
 #include "sheet_paper.h"
 #include "sketch_canvas.h"
 #include "step_edit.h"
+#include "tool_register.h"
 #include "turned_parts.h"
 #include "turning_template_dialog.h"
 #include "viewport.h"
@@ -30,6 +33,7 @@
 #include <QJsonValue>
 #include <QLabel>
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 
@@ -67,6 +71,11 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
             exporting->openPdf();
     });
     connect(m_bar, &DrawingBar::templateWanted, this, &DrawingMode::openTemplate);
+    connect(m_bar, &DrawingBar::plansWanted, this, [this] { openPlans(); });
+    host.tools.build(u"print_plans"_s, [this, &tools = host.tools] {
+        tools.endActive(); // it is done with the dialog
+        openPlans();
+    }, [] {}, this);
     connect(&host.project, &Project::changed, this, &DrawingMode::showTools);
     connect(&m_page->paper(), &SheetPaper::removeWanted, this, &DrawingMode::remove);
     connect(&m_page->paper(), &SheetPaper::openWanted, this, &DrawingMode::openSource);
@@ -153,8 +162,10 @@ QWidget *DrawingMode::overView() const { return m_page; }
 QWidget *DrawingMode::bar() const { return m_bar; }
 
 void DrawingMode::showTools() {
-    if (m_page)
+    if (m_page) {
+        m_bar->showPlans(hasPlans());
         m_bar->showTools(!m_page->sheet().isEmpty(), toolOn(), m_import->isRunning(), turned_parts::any(m_project));
+    }
 }
 
 DrawingBar::Tool DrawingMode::toolOn() const {
@@ -433,6 +444,31 @@ void DrawingMode::newSheet() {
         if (m_page)
             m_page->openSheet(dialog->created());
     });
+    dialog->open();
+}
+
+/** Whether the type of the project, or a tool set that was added to it, has the plans. */
+bool DrawingMode::hasPlans() const {
+    const auto has = [](const auto *offers) {
+        return offers && std::ranges::any_of(offers->tools, [](const ProjectTypes::Named &tool) { return tool.id == u"print_plans"_s; });
+    };
+    const auto &types = m_host.types;
+    return has(types.type(m_project.usedType(types.profiles()))) ||
+           std::ranges::any_of(m_project.toolSets(), [&](const QString &set) { return has(types.toolSet(set)); });
+}
+
+// trace: R-WOOD-019.C7
+void DrawingMode::openPlans(const QString &sheet) {
+    if (!m_page)
+        return;
+    stopTools();
+    auto *dialog = new PlanSetDialog(m_project, m_host.settings, m_askPlansFile, m_page->window());
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->want(sheet);
+    connect(dialog, &PlanSetDialog::testFitWanted, this, [this] {
+        m_workspaces.go(WorkspaceSwitch::Model);
+        m_host.tools.start(u"exploded_view"_s);
+    }, Qt::QueuedConnection); // when the dialog is gone
     dialog->open();
 }
 

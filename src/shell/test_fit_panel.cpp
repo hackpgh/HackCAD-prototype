@@ -179,11 +179,10 @@ TestFitPanel::TestFitPanel(QWidget *parent)
     column->addStretch(1);
     operation_panel::addScrolled(*layout, fields);
 
-    auto *print = new QPushButton(tr("Print order"));
-    nameScreenPart(*print, "SCR-WOOD-04.E5"_L1, tr("Print order"));
-    print->setEnabled(false);
-    print->setToolTip(tr("Comes with the plans of the project, which do not exist yet"));
-    layout->addWidget(print);
+    m_print = new QPushButton(tr("Print order"));
+    nameScreenPart(*m_print, "SCR-WOOD-04.E5"_L1, tr("Print order"));
+    connect(m_print, &QPushButton::clicked, this, &TestFitPanel::printWanted);
+    layout->addWidget(m_print);
 
     for (QWidget *part : {static_cast<QWidget *>(m_order), static_cast<QWidget *>(m_slider), static_cast<QWidget *>(m_play)})
         part->installEventFilter(this);
@@ -208,7 +207,10 @@ void TestFitPanel::showFound(const Found &found) {
                         : count == 1                                                           ? tr("⚠ 1 place to look at")
                                                                                                : tr("⚠ %1 places to look at").arg(count));
     colourHeadline();
-    m_build->setVisible(found.joints > 0 || !found.isCurrent);
+    const bool hasOrder = found.joints > 0 || !found.isCurrent;
+    m_build->setVisible(hasOrder);
+    m_print->setEnabled(hasOrder);
+    m_print->setToolTip(hasOrder ? tr("Opens the plans with the exploded sheet, which numbers the parts in this order") : tr("Join two parts first"));
     m_placesHeading->setVisible(count > 0);
     if (same)
         return;

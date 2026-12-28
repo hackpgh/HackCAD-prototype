@@ -1152,6 +1152,7 @@
         "Finish symbol": "not built yet",
         "Note": "not built yet",
         "Cut list": "not built yet",
+        "Plan set": "only in a project that has the plans; plan_set_test checks it",
         "Turning template": "only with a turned part; turning_template_test checks it"
       }
     },
@@ -1354,7 +1355,11 @@
         "❚❚ Pause": "only while it plays; viewport_test_fit_test checks the word"
       }
     },
-    "E5": {}
+    "E5": {
+      "except": {
+        "Join two parts first": "as a tooltip while there is no order; viewport_test_fit_test checks it"
+      }
+    }
   },
   "SCR-WOOD-05": {
     "E1": {},
@@ -1401,6 +1406,25 @@
     },
     "E4": {},
     "E5": {}
+  },
+  "DLG-WOOD-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "except": {
+        "adds 2 pages": "with the leg of the test; plan_set_test checks it"
+      }
+    },
+    "E4": {
+      "except": {
+        "9 pages": "the bookshelf of the test has another number; plan_set_test checks the count"
+      }
+    },
+    "E5": {
+      "except": {
+        "Tick a sheet first": "as a tooltip while no sheet is ticked; plan_set_test checks it"
+      }
+    }
   },
   "SCR-WOOD-08": {
     "E1": {

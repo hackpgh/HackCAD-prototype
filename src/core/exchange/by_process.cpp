@@ -274,9 +274,14 @@ ProcessPlan plan_cnc(const ProcessGroup &group) {
     return plan;
 }
 
-/** The cut list of the project (R-WOOD-016 C6). */
+/** The cut list of the project (R-WOOD-016 C6), and its plans as they were drawn (R-WOOD-019 C5). */
 ProcessPlan plan_cut(const ProcessJob &job, const ProcessGroup &group) {
-    return {.files = {{.name = "cut-list.csv", .bytes = [model = job.model](const Stopped &) { return Bytes{stock::csv_text(*model)}; }}},
+    return {.files = {{.name = "cut-list.csv", .bytes = [model = job.model](const Stopped &) { return Bytes{stock::csv_text(*model)}; }},
+                      {.name = PLANS,
+                       .bytes =
+                           [plans = job.plans](const Stopped &) {
+                               return !plans->empty() ? Bytes{*plans} : Bytes{about("process not written", {PLANS}, "The plan set has no pages")};
+                           }}},
             .problem = not_ready(group)};
 }
 

@@ -1,5 +1,6 @@
 #include "test_fit_mode.h"
 
+#include "drawing_mode.h"
 #include "fit_test.h"
 #include "project.h"
 #include "render_image.h"
@@ -62,6 +63,10 @@ TestFitMode::TestFitMode(const ModeHost &host, FitTest &test)
     connect(m_panel, &TestFitPanel::playWanted, m_exploded, &ExplodedView::playOrPause);
     connect(m_panel, &TestFitPanel::stepWanted, m_exploded, &ExplodedView::step);
     connect(m_panel, &TestFitPanel::rowMoved, this, &TestFitMode::moveRow);
+    connect(m_panel, &TestFitPanel::printWanted, this, [this] {
+        if (auto *drawing = m_host.modes.find<DrawingMode>())
+            drawing->openPlans(u"exploded"_s);
+    });
     join(host.modes);
 }
 
