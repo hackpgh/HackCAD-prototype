@@ -117,14 +117,18 @@ TEST(stock, the_shipped_sizes_are_right_and_name_a_source) {
             EXPECT_FALSE(board.note.empty()) << "its width is not a standard one";
             ++rough;
         }
-    EXPECT_EQ(stock::builtin_library().entries.size(), boards.size() + sheets.size() + rough);
+    std::size_t wood = 0;
     for (const auto &one : stock::builtin_library().entries) {
+        if (stock::is_metal(one.form)) // see metal_stock_test.cpp
+            continue;
+        ++wood;
         EXPECT_FALSE(one.source.empty()) << one.id;
         EXPECT_FALSE(one.material.empty()) << one.id;
         EXPECT_GT(one.nominal.thickness, 0) << one.id;
         EXPECT_GT(one.nominal.width, 0) << one.id;
         EXPECT_FALSE(one.sold.empty()) << one.id;
     }
+    EXPECT_EQ(wood, boards.size() + sheets.size() + rough);
     // What no standard confirms says so.
     for (const auto *id : {"plywood-1-4", "plywood-birch-3-4"})
         EXPECT_NE(shipped(id).note.find("Not confirmed"), std::string::npos) << id;

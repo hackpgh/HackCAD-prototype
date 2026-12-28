@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <memory>
 #include <span>
 
@@ -74,6 +75,18 @@ QString grainWords(bool alongLength, const QString &length, const QString &width
     if (length.isEmpty() || width.isEmpty() || length == width)
         return alongLength ? StockCutFacts::tr("along the length") : StockCutFacts::tr("along the width");
     return StockCutFacts::tr("along the %1 side").arg(alongLength ? length : width);
+}
+
+void addLabelBeside(render::View &view, const std::shared_ptr<render::Image> &image, const render::Vec2 &at, const render::Vec2 &middle, double first,
+                    const render::Size &within) {
+    const render::Vec2 out{at.x - middle.x, at.y - middle.y};
+    const double reach = std::max(std::hypot(out.x, out.y), 1e-6);
+    std::array<render::Vec2, 5> places;
+    for (std::size_t i = 0; i < places.size(); ++i) {
+        const double away = (first + double(i)) * image->height;
+        places[i] = {at.x + out.x / reach * away, at.y + out.y / reach * away};
+    }
+    addLabel(view, image, places, within);
 }
 
 void addLabel(render::View &view, const std::shared_ptr<render::Image> &image, std::span<const render::Vec2> places, const render::Size &within,

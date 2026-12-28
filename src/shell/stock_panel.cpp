@@ -46,7 +46,7 @@ QFrame *line() {
     return line;
 }
 
-/** What another size says that this one does not: its thickness and width, else the rest. */
+/** What another size says that this one does not: its thickness and width, or the section of a metal, else the rest. */
 QString difference(const StockTexts &other, const StockTexts &from) {
     if (other.cross != from.cross)
         return other.cross;
@@ -156,17 +156,16 @@ QWidget *StockPanel::makeSizes() {
     auto *layout = new QVBoxLayout(sizes);
     layout->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*layout, 6);
-    auto *heading = textLabel("sizesHeading", false);
-    heading->setText(tr("Edit sizes"));
-    heading->setToolTip(tr("Measure your board with calipers: shops sell it a little thinner than its name says"));
-    makeBold(*heading, 0);
-    layout->addWidget(heading);
-    auto *form = new QFormLayout;
+    m_sizesHeading = textLabel("sizesHeading", false);
+    m_sizesHeading->setText(tr("Edit sizes"));
+    makeBold(*m_sizesHeading, 0);
+    layout->addWidget(m_sizesHeading);
+    auto *form = m_sizes = new QFormLayout;
     form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     form->setRowWrapPolicy(QFormLayout::WrapLongRows);
     setScaledSpacing(*form, 4);
     for (const auto &[field, name, label] :
-         {std::tuple{&m_thickness, "stockThickness", tr("Actual thickness")}, {&m_width, "stockWidth", tr("Width")}, {&m_length, "stockLength", tr("Length")}}) {
+         {std::tuple{&m_thickness, "stockThickness", tr("Actual thickness")}, {&m_width, "stockWidth", tr("Width")}, {&m_wall, "stockWall", tr("Wall")}, {&m_length, "stockLength", tr("Length")}}) {
         *field = new LengthField(m_project);
         (*field)->setObjectName(QLatin1StringView(name));
         (*field)->setAccessibleName(label);
@@ -270,6 +269,8 @@ void StockPanel::refresh() {
         showFacts(*used, used->rough, known ? known->link : QString());
     else
         showFacts(*known, known->texts(m_project), known->link);
+    if (!used)
+        m_name->setText(known->wanted(m_id)["name"_L1].toString()); // of a metal with its alloy
     const bool isProjectStock = stocks.project == m_id;
     m_projectStock->setEnabled(!isProjectStock);
     m_projectStock->setToolTip(isProjectStock ? tr("It is the project stock: new parts start with it") : tr("New parts start with it, and stock.thickness in a formula is its thickness"));
@@ -290,9 +291,10 @@ void StockPanel::refresh() {
 
 void StockPanel::showFacts(const StockFacts &stock, const StockTexts &texts, const QString &link) {
     m_name->setText(stock.name);
-    m_actual->setText(actualLine(texts));
+    m_actual->setText(actualLine(stock, texts));
     m_actual->setToolTip(texts.exact);
     m_sold->setText(soldAs(stock, texts));
+    m_grain->setVisible(!stock.isMetal());
     m_grain->setText(stock.grain ? tr("Has grain, along its length") : tr("No grain"));
     m_grain->setToolTip(stock.grain ? tr("Grain is the direction in which the wood grew: a part is strongest along it, and it shows on the surface")
                                     : tr("Without grain a part can be cut in any direction"));
@@ -302,6 +304,12 @@ void StockPanel::showFacts(const StockFacts &stock, const StockTexts &texts, con
     m_source->setText(source);
     m_note->setText(stock.note);
     m_note->setVisible(!stock.note.isEmpty());
+    m_sizesHeading->setToolTip(stock.isMetal() ? tr("Measure your bar with calipers: rolled steel can differ a little from its name")
+                                               : tr("Measure your board with calipers: shops sell it a little thinner than its name says"));
+    m_sizes->setRowVisible(m_width, stock.hasWidth());
+    m_sizes->setRowVisible(m_length, !stock.isMetal());
+    m_sizes->setRowVisible(m_wall, stock.isTube());
+    m_use->setVisible(!stock.isMetal() || m_inProject); // a metal of the library is used on its shelf, with its alloy and length
 }
 
 void StockPanel::showMill() {
@@ -351,6 +359,7 @@ void StockPanel::showSizes(bool again) {
         m_thickness->setLength(actual.thickness);
         m_width->setLength(actual.width);
         m_length->setLength(actual.length);
+        m_wall->setLength(actual.wall);
         m_refusal->hide();
     }
     QString before; // S2
@@ -378,9 +387,9 @@ StockLibrary::Whose StockPanel::whose() const { return keepIn() == "space"_L1 ? 
 
 /** What is in the fields, also in the one that has the keys. */
 StockSize StockPanel::typed() {
-    for (auto *field : {m_thickness, m_width, m_length})
+    for (auto *field : {m_thickness, m_width, m_length, m_wall})
         field->read();
-    return {.thickness = m_thickness->length(), .width = m_width->length(), .length = m_length->length()};
+    return {.thickness = m_thickness->length(), .width = m_width->length(), .length = m_length->length(), .wall = m_wall->length()};
 }
 
 void StockPanel::refuse(const QString &reason) {
@@ -404,26 +413,26 @@ bool StockPanel::change(const QJsonObject &what) {
 
 void StockPanel::save() {
     const auto size = typed();
-    for (const auto *field : {m_thickness, m_width, m_length})
-        if (!field->problem().isEmpty())
+    for (auto *field : {m_thickness, m_width, m_length, m_wall})
+        if (m_sizes->isRowVisible(field) && !field->problem().isEmpty())
             return refuse(tr("%1: %2").arg(field->accessibleName(), field->problem()));
     if (keepIn() == "project"_L1) {
-        change({{u"actual"_s, size.wish()}});
+        change({{u"actual"_s, shown().wish(size)}});
         return;
     }
     if (m_inProject) // the board in hand is the one of this project too
         m_afterwards = [this, id = m_id, size] {
             if (id == m_id)
-                change({{u"actual"_s, size.wish()}});
+                change({{u"actual"_s, shown().wish(size)}});
         };
     m_refusal->hide();
-    m_library.saveSizes(whose(), m_inLibrary ? static_cast<const StockFacts &>(*m_inLibrary) : *m_inProject, size);
+    m_library.saveSizes(whose(), shown(), size);
 }
 
 void StockPanel::reset() {
     if (keepIn() == "project"_L1) {
         if (m_inLibrary && m_inProject && !(m_inLibrary->actual == m_inProject->original))
-            change({{u"actual"_s, m_inLibrary->actual.wish()}}); // the library changed since the project took it
+            change({{u"actual"_s, m_inLibrary->wish(m_inLibrary->actual)}}); // the library changed since the project took it
         else
             change({{u"reset"_s, true}});
         return;
@@ -431,13 +440,25 @@ void StockPanel::reset() {
     if (m_inProject && m_inLibrary && m_inLibrary->below && m_inProject->actual == m_inLibrary->actual)
         m_afterwards = [this, id = m_id, size = m_inLibrary->below->actual] {
             if (id == m_id)
-                change({{u"actual"_s, size.wish()}});
+                change({{u"actual"_s, shown().wish(size)}});
         };
-    m_library.remove(whose(), m_id);
+    m_library.remove(whose(), m_inLibrary ? m_inLibrary->id : m_id);
 }
 
 void StockPanel::add() {
     const auto size = typed();
     m_refusal->hide();
-    m_library.add(whose(), m_newName->text().trimmed(), m_inLibrary ? static_cast<const StockFacts &>(*m_inLibrary) : *m_inProject, size);
+    m_library.add(whose(), m_newName->text().trimmed(), shown(), size, !usesMillimetres(m_project));
+}
+
+const StockFacts &StockPanel::shown() const {
+    if (m_inLibrary)
+        return *m_inLibrary;
+    return *m_inProject;
+}
+
+void StockPanel::startNew(const QString &name) {
+    m_newName->setText(name);
+    m_thickness->setFocus(Qt::OtherFocusReason);
+    m_thickness->selectAll();
 }

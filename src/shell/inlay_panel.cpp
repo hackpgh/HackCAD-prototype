@@ -262,10 +262,10 @@ void InlayPanel::offerStocks() {
     if (!m_kept.isEmpty()) // the step keeps the stock as it is in it
         offers.append({m_kept["values"_L1].toObject()["thickness"_L1].toDouble(), m_kept["id"_L1].toString(), m_kept["name"_L1].toString(), m_kept});
     for (const auto &stock : readStocks(m_project).all) // its own first: they may have other sizes than in the library
-        if (canBeCut(stock))
+        if (canBeCut(stock) && !stock.isMetal())
             offer(stock);
     for (const auto &stock : m_library.stocks())
-        if (!stock.isRough())
+        if (!stock.isRough() && !stock.isMetal())
             offer(stock);
     std::ranges::stable_sort(offers, {}, &Offer::thickness);
 

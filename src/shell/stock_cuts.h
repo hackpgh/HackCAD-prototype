@@ -68,6 +68,13 @@ inline bool isInside(const render::Vec2 &at, const render::Size &view) { return 
 void addLabel(render::View &view, const std::shared_ptr<render::Image> &image, std::span<const render::Vec2> places, const render::Size &within = {},
               const QList<QRect> &taken = {});
 
+/**
+ * Puts a picture of a text on the view beside a place, on the side away from `middle`: `first` heights of the picture off it, and farther
+ * out where it would cover another text. Places are in pixels of the screen; `within` as for addLabel().
+ */
+void addLabelBeside(render::View &view, const std::shared_ptr<render::Image> &image, const render::Vec2 &at, const render::Vec2 &middle, double first = 0,
+                    const render::Size &within = {});
+
 /** Draws the arrow with the word "grain" beside it, always over the model. It keeps the picture of the word. */
 class GrainMark {
 public:

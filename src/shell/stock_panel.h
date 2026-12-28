@@ -39,6 +39,8 @@ public:
     const QString &stock() const { return m_id; }
     /** Reads the stock again. */
     void refresh();
+    /** Gets ready to add another stock like the one that is shown: its name is filled in and the sizes wait to be typed. */
+    void startNew(const QString &name);
 
 signals:
     /** Use this stock. */
@@ -63,6 +65,8 @@ private:
     /** Executes change_stock; false with the reason under the fields. */
     bool change(const QJsonObject &what);
     StockSize typed();
+    /** The stock as the library knows it, else as the project does. */
+    const StockFacts &shown() const;
     QString keepIn() const;
     StockLibrary::Whose whose() const;
 
@@ -80,7 +84,9 @@ private:
     QLabel *m_millNote;
     QRadioButton *m_millNone, *m_millThickness, *m_millSquare;
     ValueField *m_milled;
-    LengthField *m_thickness, *m_width, *m_length;
+    QLabel *m_sizesHeading;
+    QFormLayout *m_sizes; ///< The rows of the sizes: those that the form of the stock has are seen.
+    LengthField *m_thickness, *m_width, *m_length, *m_wall;
     QComboBox *m_keepIn;
     QLabel *m_edited, *m_refusal;
     QPushButton *m_save, *m_reset, *m_add;

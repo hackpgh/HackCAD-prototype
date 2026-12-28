@@ -67,7 +67,7 @@ hc_status hc_change_stock_library(const char *change) {
         if (text_of(*given, "do") == "remove") {
             refused = stock::remove(folder, id);
         } else {
-            stock::Change wanted{.id = id, .name = text_of(*given, "name")};
+            stock::Change wanted{.id = id, .name = text_of(*given, "name"), .unit = text_of(*given, "unit")};
             if (const auto *like = given->member("like"))
                 wanted.base = stock::entry_of(*core::read_source(*like));
             if (const auto *actual = given->member("actual"))

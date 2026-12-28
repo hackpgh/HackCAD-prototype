@@ -32,6 +32,8 @@ class SentenceButton;
 class QTreeWidget;
 class LibrarySpace;
 class Settings;
+class MetalShelf;
+class SteadyScrollArea;
 class StockCards;
 class StockLibrary;
 
@@ -51,8 +53,11 @@ public:
     void setSketch(const QString &sketch) { m_details->setSketch(sketch); }
     /** Lists the shelves of the project type and its tool sets, and of this tool set when it is not one of them. */
     void showShelves(const QString &toolSet);
-    /** Chooses this shelf and empties the search, as somebody would do it; "All shelves" when it is not listed. */
-    void openShelf(const QString &shelf);
+    /**
+     * Chooses this shelf and empties the search, as somebody would do it; "All shelves" when it is not listed. The metal stock opens in
+     * every project, with these words to look for.
+     */
+    void openShelf(const QString &shelf, const QString &words = {});
     /** Whether the library is still being read, or the space library changed. */
     bool isReading() const;
     /** Reads the library again. */
@@ -78,6 +83,8 @@ public:
     StockLibrary &stocks() const { return *m_stocks; }
     /** Their cards, on the shelves Lumber and Sheet goods (SCR-WOOD-01 E1). */
     StockCards &stockCards() const { return *m_stockCards; }
+    /** The metal stock, on a shelf of its own kind (SCR-MACH-01). */
+    MetalShelf &metalShelf() const { return *m_metalShelf; }
 
 signals:
     /** "Import STEP" was chosen where a search found nothing. */
@@ -149,6 +156,10 @@ private:
     LibrarySpace *m_space;
     StockLibrary *m_stocks;
     StockCards *m_stockCards;
+    SteadyScrollArea *m_metalPlace;
+    MetalShelf *m_metalShelf;
+    SentenceButton *m_metals;    ///< How many metal sizes there are here, and the way to them.
+    bool m_opensMetal = false; ///< Whether the metal stock was opened where the project has no shelf for it.
     QLabel *m_refusal; ///< Why the last change of the space library was refused.
     QPointer<LibraryReview> m_review;
     LatestJob<Wanted, QImage> m_drawing;  // after what it shows

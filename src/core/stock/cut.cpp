@@ -12,6 +12,7 @@
 #include "core/params/commands.h"
 #include "core/print/process.h"
 #include "core/stock/library.h"
+#include "core/stock/project.h"
 #include "core/units.h"
 
 #include <algorithm>
@@ -50,6 +51,46 @@ Outcome add_stock_cut(const Model &before, const json::Value &args) {
 }
 
 Outcome edit_stock_cut(const Model &before, const json::Value &args) { return edit_cut(before, args, TYPE); }
+
+/** The settings of a bar without the stock, which its part has; a refusal when a width is given that comes from the stock. */
+std::variant<json::Object, Refusal> bar_settings(const json::Value &args, const core::Source *stock) {
+    auto settings = *args.as<json::Object>();
+    settings.erase("stock");
+    if (settings.contains("width") && stock && entry_of(*stock).form != "plate")
+        return Refusal{"Only a part from a plate takes a width. That of " + stock->name + " comes from its stock."};
+    return settings;
+}
+
+/** A length of metal (R-MACH-001 C3): from the stock given, else from the one for what is drawn next or that of the project. */
+Outcome add_stock_bar(const Model &before, const json::Value &args) {
+    auto stock = before.next_stock ? before.next_stock : before.stock;
+    if (const auto *given = args.member("stock")) {
+        stock = core::read_source(*given);
+        if (auto own = own_copy(before, stock->id))
+            stock = std::move(own);
+    }
+    const auto form = stock ? entry_of(*stock).form : std::string();
+    if (!is_metal(form))
+        return Refusal{eval::model_stock::NO_METAL};
+    auto settings = bar_settings(args, stock.get());
+    if (auto *refusal = std::get_if<Refusal>(&settings))
+        return std::move(*refusal);
+    auto &wanted = std::get<json::Object>(settings);
+    if (!wanted.contains("at"))
+        wanted.emplace("at", free_place(before));
+    return add_cut(before, json::Value{std::move(wanted)}, {.type = eval::model_stock::BAR, .step = shape_name(form), .part = "Part"}, stock);
+}
+
+Outcome edit_stock_bar(const Model &before, const json::Value &args) {
+    const auto id = text(args, "feature");
+    for (const auto &part : before.parts)
+        if (std::ranges::any_of(part->features, [&](const auto &one) { return one->id == id; })) {
+            const auto settings = bar_settings(args, part->stock.get());
+            if (const auto *refusal = std::get_if<Refusal>(&settings))
+                return *refusal;
+        }
+    return edit_cut(before, args, eval::model_stock::BAR);
+}
 
 /** The arrow of the grain: the middle of the top of the box, the direction and the length of the side it runs along, and the way across. */
 json::Value arrow(const eval::Step &step, bool along_length) {
@@ -172,7 +213,10 @@ json::Value free_place(const Model &model) {
     return eval::model_steps::numbers({right ? std::ceil((*right + GAP) / step) * step : 0, 0});
 }
 
-std::vector<core::Command> cut_commands() { return {{"add_stock_cut", &add_stock_cut}, {"edit_stock_cut", &edit_stock_cut}}; }
+std::vector<core::Command> cut_commands() {
+    return {{"add_stock_cut", &add_stock_cut}, {"edit_stock_cut", &edit_stock_cut},
+            {"add_stock_bar", &add_stock_bar}, {"edit_stock_bar", &edit_stock_bar}};
+}
 
 json::Value read_cuts(const core::Session &session, const json::Value & /*args*/) {
     const auto model = session.document().snapshot();

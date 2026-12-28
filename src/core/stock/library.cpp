@@ -40,9 +40,41 @@ struct Field {
     double Sizes::*member;
     const char *said;
 };
-constexpr std::array<Field, 3> FIELDS{{{"thickness", &Sizes::thickness, "actual thickness"},
+constexpr std::array<Field, 4> FIELDS{{{"thickness", &Sizes::thickness, "actual thickness"},
                                        {"width", &Sizes::width, "actual width"},
-                                       {"length", &Sizes::length, "length"}}};
+                                       {"length", &Sizes::length, "length"},
+                                       {"wall", &Sizes::wall, "wall"}}};
+
+/** A form of metal: its name in files, what people call it, whether it is as thick as it is wide, and whether it has a wall. */
+struct Shape {
+    std::string_view form, name;
+    bool even, tube;
+};
+constexpr std::array<Shape, 7> SHAPES{{{"bar", "Flat bar", false, false},
+                                       {"plate", "Plate", false, false},
+                                       {"round", "Round bar", true, false},
+                                       {"square", "Square bar", true, false},
+                                       {"round_tube", "Round tube", true, true},
+                                       {"square_tube", "Square tube", true, true},
+                                       {"angle", "Angle", false, false}}};
+constexpr std::string_view PLATE = "plate";
+constexpr const char *ANY_METAL = "Metal"; ///< The material of a metal in no alloy yet.
+
+/** The shape of a metal; null for wood. */
+const Shape *shape_of(std::string_view form) {
+    const auto found = std::ranges::find(SHAPES, form, &Shape::form);
+    return found == SHAPES.end() ? nullptr : &*found;
+}
+
+/** Whether a stock of a form must have a size. */
+bool needs(std::string_view form, const Field &field) {
+    const auto *shape = shape_of(form);
+    if (field.member == &Sizes::wall)
+        return shape && shape->tube;
+    if (field.member == &Sizes::length)
+        return !shape;
+    return field.member == &Sizes::thickness || form != PLATE;
+}
 
 const std::string *text(const json::Value &value, std::string_view name) {
     const auto *member = value.member(name);
@@ -63,7 +95,7 @@ std::optional<std::string> read_sizes(const json::Value *given, double unit, boo
     if (!given)
         return std::nullopt;
     if (!given->as<json::Object>())
-        return std::string(actual ? "`actual`" : "`nominal`") + " must be an object with thickness, width and length.";
+        return std::string(actual ? "`actual`" : "`nominal`") + " must be an object with thickness, width, length and wall.";
     for (const auto &field : FIELDS) {
         const auto *value = given->member(field.name);
         if (!value)
@@ -77,6 +109,21 @@ std::optional<std::string> read_sizes(const json::Value *given, double unit, boo
         sizes.*field.member = *number * unit;
     }
     return std::nullopt;
+}
+
+/** `1/4 × 2 in` of a flat bar, `1 in, wall 1/8 in` of a tube, `1 × 1 × 1/8 in` of an angle: the section as a shop writes it. */
+std::string cross_text(std::string_view form, const Sizes &sizes, core::Units units) {
+    const std::string by = " \xC3\x97 "; // a multiplication sign
+    const auto thickness = plain_length(sizes.thickness, units), width = plain_length(sizes.width, units);
+    const auto unit = units == core::Units::mm ? std::string(" mm") : std::string(" in");
+    const auto *shape = shape_of(form);
+    if (form == "board" || form == "bar")
+        return thickness + by + width + unit;
+    if (form == "angle")
+        return width + by + width + by + thickness + unit;
+    if (shape && shape->tube)
+        return width + unit + ", wall " + plain_length(sizes.wall, units) + unit;
+    return (shape && shape->even ? width : thickness) + unit;
 }
 
 /** A stock from its JSON, on top of what is known of it; the reason when it cannot be used. */
@@ -103,29 +150,51 @@ std::variant<Entry, std::string> read_entry(const json::Value &value, const Entr
             return std::string("`grain` must be true or false.");
         entry.grain = *grain->as<bool>();
     }
+    if (const auto *alloys = value.member("alloys")) {
+        const auto *list = alloys->as<json::Array>();
+        if (!list || std::ranges::any_of(*list, [](const auto &one) { return !one.template as<std::string>() || one.template as<std::string>()->empty(); }))
+            return std::string("`alloys` must be a list of texts.");
+        entry.alloys.clear();
+        for (const auto &one : *list)
+            entry.alloys.push_back(*one.as<std::string>());
+    }
     const auto *unit = text(value, "unit");
     if (value.member("unit") && (!unit || (*unit != "in" && *unit != "mm")))
         return std::string("`unit` must be mm or in.");
     const double scale = unit && *unit == "in" ? INCH : 1;
+    if (unit)
+        entry.unit = *unit;
     if (auto problem = read_sizes(value.member("nominal"), scale, false, entry.nominal))
         return *problem;
     if (auto problem = read_sizes(value.member("actual"), scale, true, entry.actual))
         return *problem;
     if (entry.name.empty())
         return std::string("`name` is missing.");
-    if (entry.form != "board" && entry.form != "sheet" && entry.form != "rough")
-        return std::string("`form` must be board, sheet or rough.");
+    if (entry.form != "board" && entry.form != "sheet" && entry.form != "rough" && !is_metal(entry.form))
+        return std::string("`form` must be board, sheet, rough, bar, plate, round, square, round_tube, square_tube or angle.");
+    if (const auto *shape = shape_of(entry.form); shape && shape->even) { // one size says both
+        const auto *actual = value.member("actual");
+        const bool thick = actual && actual->member("thickness"), wide = actual && actual->member("width");
+        if (thick != wide)
+            (thick ? entry.actual.width : entry.actual.thickness) = thick ? entry.actual.thickness : entry.actual.width;
+    }
     for (const auto &field : FIELDS)
-        if (!(entry.actual.*field.member > 0))
+        if (needs(entry.form, field) && !(entry.actual.*field.member > 0))
             return "The " + std::string(field.said) + " is missing.";
+    if (auto problem = section_problem(entry.form, entry.actual))
+        return *problem + ".";
+    if (is_metal(entry.form) && entry.material.empty())
+        entry.material = ANY_METAL;
     if (entry.source.empty())
         return std::string("`source` is missing: it says where the sizes come from.");
     if (!(entry.nominal.thickness > 0))
         entry.nominal.thickness = entry.actual.thickness;
     if (!(entry.nominal.width > 0))
         entry.nominal.width = entry.actual.width;
-    if (entry.sold.empty())
-        entry.sold = length_text(entry.nominal.thickness, scale == INCH ? core::Units::inch_fractions : core::Units::mm);
+    if (entry.sold.empty()) {
+        const auto units = scale == INCH ? core::Units::inch_fractions : core::Units::mm;
+        entry.sold = is_metal(entry.form) ? cross_text(entry.form, entry.actual, units) : length_text(entry.nominal.thickness, units);
+    }
     if (known)
         entry.below = known->actual;
     return entry;
@@ -252,8 +321,20 @@ core::Refusal in_a_list(const Found &found) {
     return core::Refusal{"This stock is in the file " + found.file + " with others. Change it there."};
 }
 
-/** A new stock as its file has it. */
-json::Object new_entry(const Entry &base, const std::string &name) {
+/** A new stock as its file has it. A metal is sold as what its sizes say, in any alloy. */
+json::Object new_entry(const Entry &base, const std::string &name, const std::string &unit) {
+    if (is_metal(base.form)) {
+        json::Object actual;
+        const auto in_mm = to_json(base.actual);
+        for (const auto &[size, value] : *in_mm.as<json::Object>())
+            actual.emplace(size, json::Value{*value.as<double>() / (unit == "in" ? INCH : 1)});
+        return {{"name", {name}},
+                {"form", {base.form}},
+                {"material", {std::string(ANY_METAL)}},
+                {"unit", {unit.empty() ? std::string("mm") : unit}},
+                {"actual", {std::move(actual)}},
+                {"source", {std::string(BY_HAND)}}};
+    }
     return {{"name", {name}},
             {"form", {base.form}},
             {"material", {base.material}},
@@ -265,6 +346,63 @@ json::Object new_entry(const Entry &base, const std::string &name) {
 }
 
 } // namespace
+
+bool is_metal(std::string_view form) { return shape_of(form) != nullptr; }
+
+std::string shape_name(std::string_view form) {
+    const auto *shape = shape_of(form);
+    return shape ? std::string(shape->name) : std::string();
+}
+
+std::optional<std::string> section_problem(std::string_view form, const Sizes &sizes) {
+    const auto *shape = shape_of(form);
+    if (!shape)
+        return std::nullopt;
+    if (shape->even && std::abs(sizes.thickness - sizes.width) > core::params::SHORTEST)
+        return "The thickness and the width of this stock must be the same";
+    if (shape->tube && !(sizes.wall < sizes.width / 2))
+        return "The wall must be less than half the width of the tube";
+    if (form == "angle" && !(sizes.thickness < sizes.width))
+        return "The thickness must be less than the leg of the angle";
+    return std::nullopt;
+}
+
+void even_out(std::string_view form, std::map<std::string, double, std::less<>> &actual) {
+    const auto *shape = shape_of(form);
+    if (!shape || !shape->even)
+        return;
+    const auto thickness = actual.find("thickness"), width = actual.find("width");
+    if (thickness == actual.end() && width != actual.end())
+        actual.emplace("thickness", width->second);
+    else if (width == actual.end() && thickness != actual.end())
+        actual.emplace("width", thickness->second);
+}
+
+std::vector<std::string> alloys_of(const Entry &entry) {
+    if (!is_metal(entry.form))
+        return {};
+    if (!entry.alloys.empty())
+        return entry.alloys;
+    if (!entry.material.empty() && entry.material != ANY_METAL)
+        return {entry.material};
+    static const std::vector<std::string> known = [] {
+        std::vector<std::string> all;
+        for (const auto &one : builtin_library().entries)
+            for (const auto &alloy : one.alloys)
+                if (std::ranges::find(all, alloy) == all.end())
+                    all.push_back(alloy);
+        return all;
+    }();
+    return known;
+}
+
+Entry in_alloy(const Entry &entry, const std::string &alloy) {
+    auto result = entry;
+    result.id += "-" + id_from(alloy);
+    result.name += ", " + alloy;
+    result.material = alloy;
+    return result;
+}
 
 std::string decimals(double value) {
     char digits[48];
@@ -353,6 +491,17 @@ std::optional<core::Refusal> save(const std::string &folder, const Change &chang
     const auto files = files_in(folder).value_or(std::vector<core::ProfileFile>{});
     auto known = builtin_library();
     add_layer(known, files, Owner::member);
+    auto sizes = change.actual;
+    const auto *of = change.id.empty() && change.base ? &*change.base : find(known, change.id.empty() ? change.like : change.id);
+    if (of) {
+        even_out(of->form, sizes);
+        auto together = of->actual;
+        for (const auto &field : FIELDS)
+            if (const auto given = sizes.find(field.name); given != sizes.end())
+                together.*field.member = given->second;
+        if (auto problem = section_problem(of->form, together))
+            return core::Refusal{*problem};
+    }
     std::string own_id = change.id, file;
     json::Object content;
     if (own_id.empty()) {
@@ -368,7 +517,7 @@ std::optional<core::Refusal> save(const std::string &folder, const Change &chang
         own_id = wanted;
         for (int number = 2; find(known, own_id); ++number)
             own_id = wanted + "-" + std::to_string(number);
-        content = new_entry(*like, name);
+        content = new_entry(*like, name, change.unit);
         file = own_id + ".json";
     } else if (auto found = file_with(files, own_id)) {
         if (!found->alone)
@@ -382,7 +531,7 @@ std::optional<core::Refusal> save(const std::string &folder, const Change &chang
     const auto unit = content.contains("unit") && content["unit"].as<std::string>() && *content["unit"].as<std::string>() == "in" ? INCH : 1.0;
     const auto *before = content.contains("actual") ? content["actual"].as<json::Object>() : nullptr;
     auto actual = before ? *before : json::Object{};
-    for (const auto &[name, value] : change.actual)
+    for (const auto &[name, value] : sizes)
         actual[name] = {value / unit};
     content["actual"] = {std::move(actual)};
     if (id)
@@ -436,19 +585,21 @@ json::Value shown_length(double length, core::Units units) {
 
 json::Value texts(std::string_view form, const Sizes &sizes, core::Units units) {
     const std::string by = " \xC3\x97 "; // a multiplication sign
-    const auto thickness = plain_length(sizes.thickness, units), width = plain_length(sizes.width, units), length = plain_length(sizes.length, units);
+    const auto width = plain_length(sizes.width, units), length = plain_length(sizes.length, units);
     const auto unit = std::string(unit_text(units));
-    const bool board = form == "board";
+    const auto each = [&](double size) { return is_metal(form) && !(size > 0) ? std::string() : length_text(size, units); };
     // The same with decimals, for a fraction that the pointer rests on (UXR-WOOD-001 C1).
     const auto exact_units = units == core::Units::mm ? units : core::Units::inch_decimals;
-    const auto exact = plain_length(sizes.thickness, exact_units) + (board ? by + plain_length(sizes.width, exact_units) : "") + unit;
-    const auto cross = thickness + (board ? by + width : "") + unit;
-    return {json::Object{{"cross", {cross}},
-                         {"rest", {form == "sheet" ? width + by + length : form == "board" ? length + unit : std::string()}},
-                         {"exact", {exact == cross ? std::string() : exact}},
-                         {"thickness", {thickness + unit}},
-                         {"width", {width + unit}},
-                         {"length", {length + unit}}}};
+    const auto exact = cross_text(form, sizes, exact_units), cross = cross_text(form, sizes, units);
+    json::Object result{{"cross", {cross}},
+                        {"rest", {form == "sheet" ? width + by + length : form == "board" ? length + unit : std::string()}},
+                        {"exact", {exact == cross ? std::string() : exact}},
+                        {"thickness", {each(sizes.thickness)}},
+                        {"width", {each(sizes.width)}},
+                        {"length", {each(sizes.length)}}};
+    if (sizes.wall > 0)
+        result.emplace("wall", json::Value{each(sizes.wall)});
+    return {std::move(result)};
 }
 
 json::Value to_json(const Sizes &sizes) {
@@ -514,6 +665,7 @@ json::Value to_json(const Library &library) {
                          {"source", {entry.source}},
                          {"link", {entry.link}},
                          {"note", {entry.note}},
+                         {"unit", {entry.unit}},
                          {"owner", {std::string(entry.owner == Owner::built_in ? "builtIn" : entry.owner == Owner::space ? "space" : "mine")}},
                          {"nominal", to_json(entry.nominal)},
                          {"actual", to_json(entry.actual)},
@@ -524,6 +676,13 @@ json::Value to_json(const Library &library) {
             one.emplace("below", json::Value{json::Object{{"actual", to_json(*entry.below)},
                                                           {"mm", texts(entry.form, *entry.below, core::Units::mm)},
                                                           {"in", texts(entry.form, *entry.below, core::Units::inch_fractions)}}});
+        json::Array alloys;
+        for (const auto &alloy : alloys_of(entry)) {
+            const auto chosen = in_alloy(entry, alloy);
+            alloys.push_back({json::Object{{"id", {chosen.id}}, {"name", {chosen.name}}, {"material", {alloy}}}});
+        }
+        if (!alloys.empty())
+            one.emplace("alloys", json::Value{std::move(alloys)});
         list.push_back({std::move(one)});
     }
     for (const auto &faulty : library.faulty)

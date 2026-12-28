@@ -92,11 +92,11 @@ void StockCards::showStocks(const QList<LibraryStock> &stocks) {
 
 void StockCards::addCard(const LibraryStock &stock) {
     const auto &texts = stock.texts(m_project);
-    const auto line = actualLine(texts);
+    const auto line = actualLine(stock, texts);
     auto shown = texts; // on a narrow shelf the unit stays with its number
     if (stock.shelf() == QLatin1StringView("lumber"))
         shown.rest.replace(u' ', QChar::Nbsp);
-    auto *card = new QListWidgetItem(stock.name + u'\n' + actualLine(shown), this);
+    auto *card = new QListWidgetItem(stock.name + u'\n' + actualLine(stock, shown), this);
     card->setData(STOCK, stock.id);
     card->setData(Qt::AccessibleTextRole, tr("%1, %2").arg(stock.name, line));
     card->setToolTip(soldAs(stock, texts));

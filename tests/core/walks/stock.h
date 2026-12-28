@@ -1,5 +1,5 @@
 // The changes of the module stock in the random walk: a rough board for the project and what is drawn next, milled, a rail cut from it, given another width,
-// and taken away again, in turn, near the end, where they change no step that another module counts on.
+// and taken away again, then a length of tube, in turn, near the end, where they change no step that another module counts on.
 #pragma once
 
 #include "walk.h"
@@ -15,7 +15,7 @@ namespace walks {
 inline Walk stock() {
     Walk walk{.module = "stock", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
-        static constexpr std::array<std::size_t, 10> STEPS = {451, 453, 455, 457, 458, 459, 460, 461, 462, 495};
+        static constexpr std::array<std::size_t, 12> STEPS = {451, 453, 455, 457, 458, 459, 460, 461, 462, 464, 466, 495};
         const auto at = std::find(STEPS.begin(), STEPS.end(), step.number);
         if (at == STEPS.end())
             return std::nullopt;
@@ -39,6 +39,11 @@ inline Walk stock() {
             return commands::make("change_stock", R"({"id":"walked","reset":true,"milled":{"kind":"none"}})");
         case 8:
             return commands::make("use_stock", R"({"project":true,"laid":true})");
+        case 9:
+            return commands::make("add_stock_bar", R"({"stock":{"id":"walked-tube","name":"Tube 30 × 2 mm","values":{"thickness":30,"width":30,"wall":2},)"
+                                                   R"("actual":{"thickness":30,"width":30,"wall":2},"form":"square_tube"},"length":300,"at":[0,4000]})");
+        case 10:
+            return commands::make("edit_stock_bar", R"({"feature":"stock_bar-1","length":200})");
         default:
             return commands::make("set_cut_list", R"({"waste":25,"kerf":3})");
         }

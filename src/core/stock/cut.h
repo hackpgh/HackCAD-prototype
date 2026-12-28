@@ -20,7 +20,7 @@
 
 namespace stock {
 
-/** add_stock_cut and edit_stock_cut. */
+/** add_stock_cut, edit_stock_cut, and add_stock_bar and edit_stock_bar for metal (R-MACH-001). */
 std::vector<core::Command> cut_commands();
 
 /** The view `stock_cuts`. */

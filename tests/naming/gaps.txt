@@ -169,6 +169,12 @@ spring: merge
 spring: draw again
 spring: reorder
 spring: suppress
+stock_bar: resize
+stock_bar: divide
+stock_bar: merge
+stock_bar: draw again
+stock_bar: reorder
+stock_bar: suppress
 stock_cut: resize
 stock_cut: divide
 stock_cut: merge

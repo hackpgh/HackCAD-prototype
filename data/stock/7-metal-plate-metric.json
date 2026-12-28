@@ -1,0 +1,21 @@
+{
+  "unit": "mm",
+  "form": "plate",
+  "material": "Metal",
+  "source": "Parker Steel, 2026 Metric Metals Reference Guide, pages 24 and 25; checked 2026-12-28",
+  "link": "https://www.metricmetal.com/wp-content/uploads/2026/05/MetricMetal_ReferenceGuide-With-TOC-Links2026_05182026.pdf",
+  "note": "Plate is cut to the width and length you ask for. Steel is A-36 and brass 272 here, not 1018 and 360. The guide names the alloys for the shape, not for each size: ask before you count on one. These are the sizes it is sold by, and the mill lets it differ a little: measure your piece before a fit depends on it.",
+  "entries": [
+    {"id": "metal-plate-3-mm", "name": "Plate 3 mm", "sold": "3 mm", "actual": {"thickness": 3}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-4-mm", "name": "Plate 4 mm", "sold": "4 mm", "actual": {"thickness": 4}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-5-mm", "name": "Plate 5 mm", "sold": "5 mm", "actual": {"thickness": 5}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-6-mm", "name": "Plate 6 mm", "sold": "6 mm", "actual": {"thickness": 6}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-8-mm", "name": "Plate 8 mm", "sold": "8 mm", "actual": {"thickness": 8}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-10-mm", "name": "Plate 10 mm", "sold": "10 mm", "actual": {"thickness": 10}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-12-mm", "name": "Plate 12 mm", "sold": "12 mm", "actual": {"thickness": 12}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-15-mm", "name": "Plate 15 mm", "sold": "15 mm", "actual": {"thickness": 15}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-16-mm", "name": "Plate 16 mm", "sold": "16 mm", "actual": {"thickness": 16}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-20-mm", "name": "Plate 20 mm", "sold": "20 mm", "actual": {"thickness": 20}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]},
+    {"id": "metal-plate-25-mm", "name": "Plate 25 mm", "sold": "25 mm", "actual": {"thickness": 25}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 272"]}
+  ]
+}

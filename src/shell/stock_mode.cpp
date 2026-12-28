@@ -3,6 +3,7 @@
 #include "drawing.h"
 #include "ghosts.h"
 #include "library_rail.h"
+#include "metal_shelf.h"
 #include "model_tree.h"
 #include "print_meshes.h"
 #include "project.h"
@@ -71,6 +72,16 @@ StockMode::StockMode(const ModeHost &host)
     connect(&cards, &StockCards::projectWanted, this, &StockMode::setProjectStock);
     connect(&cards, &StockCards::placeWanted, this, [this](const QString &id) { apply(id, true); });
     connect(&cards, &StockCards::sightChanged, this, [this] { announce(); });
+    auto &metals = m_library.metalShelf();
+    connect(&metals, &MetalShelf::shownWanted, this, [this](const QString &id) { showStock(id, false); });
+    connect(&metals, &MetalShelf::useWanted, this, &StockMode::use);
+    connect(&metals, &MetalShelf::barWanted, this, &StockMode::barWanted);
+    connect(&metals, &MetalShelf::ownWanted, this, [this](const QString &id, const QString &name) {
+        showStock(id);
+        if (m_panel)
+            m_panel->startNew(name);
+    });
+    connect(&metals, &MetalShelf::sightChanged, this, [this] { announce(); });
     connect(m_panel, &StockPanel::useWanted, this, &StockMode::use);
     connect(m_panel, &StockPanel::projectWanted, this, &StockMode::setProjectStock);
     connect(m_panel, &StockPanel::gone, this, [this] {
@@ -121,8 +132,18 @@ QStringList StockMode::chosenParts() const {
     return chosen;
 }
 
+bool StockMode::isMetal(const QString &id) const {
+    const auto *known = m_library.stocks().find(id);
+    const auto *used = m_stocks.find(id);
+    return known ? known->isMetal() : used && used->isMetal();
+}
+
 void StockMode::apply(const QString &id, bool lay) {
     const auto parts = isCutting() ? QStringList() : chosenParts(); // the part that is being cut is the next one
+    if (isMetal(id) && (lay || parts.isEmpty())) {
+        emit barWanted(id);
+        return;
+    }
     QJsonObject args;
     if (parts.isEmpty())
         args.insert(u"next"_s, true);
@@ -151,7 +172,7 @@ void StockMode::execute(const QString &id, QJsonObject args) {
         const auto *used = m_stocks.find(id);
         if (!known && !used)
             return; // it went away meanwhile
-        args.insert(u"stock"_s, known ? known->stock : used->stock);
+        args.insert(u"stock"_s, known ? known->wanted(id) : used->stock);
     }
     if (!m_project.execute(commandText(u"use_stock"_s, args, newId())))
         QToolTip::showText(QCursor::pos(), m_project.problem(), &m_viewport);
@@ -160,7 +181,7 @@ void StockMode::execute(const QString &id, QJsonObject args) {
 }
 
 void StockMode::showStock(const QString &id, bool opens) {
-    if (!m_panel || m_project.isClosed() || isCutting()) // the fields of the cut are there then
+    if (!m_panel || m_project.isClosed() || isCutting() || m_tools.active() == "metal_bar"_L1) // their fields are there then
         return;
     const bool another = m_panel->stock() != id;
     m_panel->showStock(id);
@@ -185,9 +206,12 @@ void StockMode::closePanel() {
 }
 
 std::optional<QString> StockMode::hint() const {
-    if (!m_library.stockCards().isVisible() || m_workspaces.workspace() != WorkspaceSwitch::Model || !m_tools.active().isEmpty() ||
+    const bool hasMetal = m_library.metalShelf().isVisible();
+    if ((!hasMetal && !m_library.stockCards().isVisible()) || m_workspaces.workspace() != WorkspaceSwitch::Model || !m_tools.active().isEmpty() ||
         !m_tools.held().isEmpty() || !m_selection.items().empty())
         return {};
+    if (hasMetal)
+        return tr("Double-click a size, or drag it into the view, to make a part of it");
     return tr("Double-click a card to use its stock, or drag it into the view");
 }
 
@@ -306,8 +330,8 @@ bool StockMode::eventFilter(QObject *watched, QEvent *event) {
         return true;
     if (!isCutting())
         m_tools.endActive();
-    apply(id, true);
     m_viewport.window()->activateWindow();
     m_viewport.setFocus();
+    apply(id, true); // a metal bar takes the keys for its length
     return true;
 }

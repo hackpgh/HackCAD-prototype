@@ -1,14 +1,19 @@
 /**
  * @file
- * The stock library (R-WOOD-001, A-LIB-1): lumber and sheet goods with the sizes they really have. The built-in ones are in
+ * The stock library (R-WOOD-001, R-MACH-001, A-LIB-1): lumber, sheet goods and metal with the sizes they really have. The built-in ones are in
  * `data/stock`. A space changes them and adds more with files in `stock` of its shared folder, and a member with files in
  * `stock` of their own folder; what is said there again replaces what was said before, in that order, and the sizes before
  * stay known, so that a member can go back to them. Files are only ever read, never run.
  *
  * File: one stock, or `entries` with several that share what is written beside them. A stock has `id`, `name`, `form`
- * (`board`, `sheet` or `rough` for a rough board), `material`, `sold` (what the shop calls its size), `nominal` and `actual`
- * sizes (`thickness`, `width`, `length`), `grain`, `source` with an optional `link`, and `note`. Sizes are in mm unless `unit`
- * is `in`. A file for a stock that is known needs only its `id` and what is different.
+ * (`board`, `sheet` or `rough` for a rough board; of metal `bar`, `plate`, `round`, `square`, `round_tube`, `square_tube` or
+ * `angle`), `material`, `sold` (what the shop calls its size), `nominal` and `actual` sizes (`thickness`, `width`, `length`),
+ * `grain`, `source` with an optional `link`, and `note`. Sizes are in mm unless `unit` is `in`. A file for a stock that is
+ * known needs only its `id` and what is different.
+ *
+ * Metal has no `length`: a bar is as long as its part. A plate has only a `thickness`. `width` is the outside of a round, square or
+ * tube, which is as thick as it is wide, and the leg of an angle, whose `thickness` is that of its metal; a tube has a `wall`
+ * too. `alloys` lists what it is sold in; without it the `material` counts, and when that is `Metal` any alloy can be chosen.
  */
 #pragma once
 
@@ -28,9 +33,10 @@
 
 namespace stock {
 
-/** The sizes of a board or sheet in mm; 0 for one that is not known. */
+/** The sizes of a stock in mm; 0 for one that is not known. */
 struct Sizes {
     double thickness = 0, width = 0, length = 0;
+    double wall = 0; ///< Of a tube.
 };
 
 /** Whose word counts for a stock. */
@@ -40,7 +46,7 @@ enum class Owner { built_in, space, member };
 struct Entry {
     std::string id;
     std::string name;
-    std::string form;     ///< `board`, `sheet` or `rough`.
+    std::string form;     ///< As the file has it, see above.
     std::string material;
     std::string sold;     ///< What the shop calls its size, such as `3/4 in`, `2×4` or `4/4`.
     Sizes nominal;        ///< What it is sold as; its length is not used.
@@ -51,6 +57,8 @@ struct Entry {
     std::string note;     ///< What a member should know before relying on the sizes; empty for nothing.
     Owner owner = Owner::built_in;
     std::string file = {}; ///< Its name without the folder; empty for a built-in one.
+    std::string unit = "mm"; ///< `in` or `mm`: the one that it is sold by.
+    std::vector<std::string> alloys = {}; ///< Of a metal: those that its source names; empty when nobody said.
     std::optional<Sizes> below = {}; ///< The sizes of the library below, which a space or member replaced; nothing when there are none.
 };
 
@@ -83,6 +91,24 @@ struct Reading {
     std::chrono::milliseconds patience = std::chrono::seconds(2);
 };
 
+/** Whether a stock is a bar, plate, tube or angle of metal (R-MACH-001): it has no grain, no length and no board feet. */
+bool is_metal(std::string_view form);
+
+/** What people call a form of metal, such as `Flat bar`; empty for another form. */
+std::string shape_name(std::string_view form);
+
+/** Why a stock of metal cannot have these sizes, such as a wall that fills its tube (R-MACH-001 C4); nothing when it can. */
+std::optional<std::string> section_problem(std::string_view form, const Sizes &sizes);
+
+/** Gives a round, square or tube the same thickness and width when only one of them was said. */
+void even_out(std::string_view form, std::map<std::string, double, std::less<>> &actual);
+
+/** The alloys that a metal can be chosen in (R-MACH-001 C1); empty for other stocks. */
+std::vector<std::string> alloys_of(const Entry &entry);
+
+/** The stock as a project keeps it in one alloy: called after both, with the alloy as its material. */
+Entry in_alloy(const Entry &entry, const std::string &alloy);
+
 /** The built-in stocks alone, made once. */
 const Library &builtin_library();
 
@@ -98,7 +124,8 @@ struct Change {
     std::string name = {}; ///< Of a new one.
     std::string like = {}; ///< For a new one: the ID of a built-in stock, or one in the same folder, whose other fields it takes.
     std::optional<Entry> base = {}; ///< The same for one that is somewhere else.
-    std::map<std::string, double, std::less<>> actual = {}; ///< In mm by `thickness`, `width` and `length`; others stay.
+    std::map<std::string, double, std::less<>> actual = {}; ///< In mm by `thickness`, `width`, `length` and `wall`; others stay.
+    std::string unit = {}; ///< Of a new metal: `in` or `mm`, the one that it is sold by; mm when empty.
 };
 
 /** Why sizes cannot be those of a stock, naming the field (R-WOOD-001 C6); nothing when they can. */

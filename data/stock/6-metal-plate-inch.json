@@ -1,0 +1,23 @@
+{
+  "unit": "in",
+  "form": "plate",
+  "material": "Metal",
+  "source": "Speedy Metals, size lists for plate in 6061, A-36, 304 and 260; checked 2026-12-28",
+  "link": "https://www.speedymetals.com/c-8360-category.aspx",
+  "note": "Plate is cut to the width and length you ask for. Steel plate is A-36 and brass plate 260 here: the list has no plate in 1018 or 360. Aluminium from 1/4 in is sold as 6061-T651: T6, stretched flat. These are the sizes it is sold by, and the mill lets it differ a little: measure your piece before a fit depends on it.",
+  "entries": [
+    {"id": "metal-plate-1-8", "name": "Plate 1/8 in", "sold": "1/8 in", "actual": {"thickness": 0.125}, "alloys": ["Aluminium 6061-T6", "Brass 260"]},
+    {"id": "metal-plate-3-16", "name": "Plate 3/16 in", "sold": "3/16 in", "actual": {"thickness": 0.1875}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 260"]},
+    {"id": "metal-plate-1-4", "name": "Plate 1/4 in", "sold": "1/4 in", "actual": {"thickness": 0.25}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 260"]},
+    {"id": "metal-plate-5-16", "name": "Plate 5/16 in", "sold": "5/16 in", "actual": {"thickness": 0.3125}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]},
+    {"id": "metal-plate-3-8", "name": "Plate 3/8 in", "sold": "3/8 in", "actual": {"thickness": 0.375}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 260"]},
+    {"id": "metal-plate-1-2", "name": "Plate 1/2 in", "sold": "1/2 in", "actual": {"thickness": 0.5}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36", "Brass 260"]},
+    {"id": "metal-plate-5-8", "name": "Plate 5/8 in", "sold": "5/8 in", "actual": {"thickness": 0.625}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]},
+    {"id": "metal-plate-3-4", "name": "Plate 3/4 in", "sold": "3/4 in", "actual": {"thickness": 0.75}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]},
+    {"id": "metal-plate-7-8", "name": "Plate 7/8 in", "sold": "7/8 in", "actual": {"thickness": 0.875}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]},
+    {"id": "metal-plate-1", "name": "Plate 1 in", "sold": "1 in", "actual": {"thickness": 1}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]},
+    {"id": "metal-plate-1-1-4", "name": "Plate 1-1/4 in", "sold": "1-1/4 in", "actual": {"thickness": 1.25}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]},
+    {"id": "metal-plate-1-1-2", "name": "Plate 1-1/2 in", "sold": "1-1/2 in", "actual": {"thickness": 1.5}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]},
+    {"id": "metal-plate-2", "name": "Plate 2 in", "sold": "2 in", "actual": {"thickness": 2}, "alloys": ["Aluminium 6061-T6", "Stainless 304", "Steel A-36"]}
+  ]
+}

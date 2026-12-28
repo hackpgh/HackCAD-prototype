@@ -46,6 +46,15 @@ void read_stock_cut(Step &step, const core::Feature &feature, const core::Model 
 /** Takes the sizes of a panel glued up from boards, how many it needs and how wide each is (R-WOOD-010 C1, C3). */
 void read_glue_up(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
 
+/** The type of the step of a part from a bar, plate, tube or angle of metal (R-MACH-001). */
+inline constexpr const char *BAR = "stock_bar";
+
+/** Takes the section of the metal that the part is from; a plate has the width that was typed (R-MACH-001 C3, C4). */
+void read_stock_bar(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+
+/** The metal as long as its part: its exact section along X, from the corner at `at` upwards. Corners are sharp and tubes are open. */
+kernel::Result<Solid> stock_bar(const Inputs &inputs);
+
 /** The widths of the boards of a glue-up step, in mm, from its corner on. */
 std::vector<double> boards_of(const Step &step);
 /** The boards for a width: as few as there can be of one width that is not more than `board` (C1). */
@@ -59,6 +68,9 @@ inline constexpr const char *NO_STOCK = "Pick a stock first";
 /** The same for a cabinet (R-WOOD-008), and for a panel from boards (R-WOOD-010). */
 inline constexpr const char *NO_SHEET = "Pick a sheet stock first";
 inline constexpr const char *NO_LUMBER = "Pick a lumber stock first";
+/** The same for a part from metal (R-MACH-001), and for a part cut from a board or sheet while the stock is metal. */
+inline constexpr const char *NO_METAL = "Pick a metal stock first";
+inline constexpr const char *NOT_WOOD = "This stock is metal. Pick lumber or a sheet to cut from, or take a length of metal from the metal stock";
 /** The least width of a board in a panel, in mm (R-WOOD-010 C3). */
 inline constexpr double LEAST_BOARD = 25.4;
 

@@ -6,12 +6,14 @@
 #include "library_details.h"
 #include "library_review.h"
 #include "library_space.h"
+#include "metal_shelf.h"
 #include "project.h"
 #include "project_types.h"
 #include "screen_part.h"
 #include "sentence_button.h"
 #include "settings.h"
 #include "space_approval.h"
+#include "steady_scroll_area.h"
 #include "stock_cards.h"
 #include "stock_library.h"
 #include "translations.h"
@@ -45,6 +47,7 @@ constexpr int SHELF = Qt::UserRole;
 /** The part of a card, and the key of its picture. */
 constexpr int PART = Qt::UserRole, KEY = Qt::UserRole + 1;
 const QString ALL = QStringLiteral("*");
+const QString METAL = QStringLiteral("metal_stock"); ///< The shelf of the metal stock, which every project can open.
 
 /** The colour of the parts in their pictures: a light steel, in both themes. */
 const QColor STEEL(182, 190, 198);
@@ -64,7 +67,8 @@ LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Sett
       m_pages(new QStackedWidget), m_results(new QListWidget), m_note(new QLabel), m_noMatchText(new QLabel), m_problems(new QLabel),
       m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_measure(new SentenceButton),
       m_details(new LibraryDetails(project)), m_space(new LibrarySpace),
-      m_stocks(new StockLibrary(settings, this)), m_stockCards(new StockCards(project)), m_refusal(new QLabel),
+      m_stocks(new StockLibrary(settings, this)), m_stockCards(new StockCards(project)), m_metalPlace(new SteadyScrollArea), m_metalShelf(new MetalShelf(project)),
+      m_metals(new SentenceButton), m_refusal(new QLabel),
       m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, wanted.colour); },
                 [](const Wanted &) { return true; }, // a picture is kept for whenever it is shown
                 [this](const Wanted &wanted, QImage picture) {
@@ -101,6 +105,8 @@ LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Sett
         else if (m_pages->currentIndex() == 0 && m_stockCards->isVisible()) {
             m_stockCards->setCurrentRow(0);
             m_stockCards->setFocus();
+        } else if (m_metals->isVisible()) {
+            m_metals->click();
         }
     });
     layout->addWidget(m_search);
@@ -120,6 +126,7 @@ LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Sett
     m_shelves->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
     m_shelves->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     connect(m_shelves, &QTreeWidget::currentItemChanged, this, [this] {
+        m_opensMetal = false;
         m_pages->setCurrentIndex(0);
         showResults();
     });
@@ -205,6 +212,11 @@ QWidget *LibraryRail::makeListPage() {
         [this](const QPoint &at) { return m_results->itemAt(at)->icon().pixmap(m_results->iconSize(), devicePixelRatioF()); });
     layout->addWidget(m_results, 1);
     layout->addWidget(m_stockCards, 1);
+    m_metalPlace->setWidget(m_metalShelf); // in a low window with large letters the shelf is higher than the room
+    layout->addWidget(m_metalPlace, 1);
+    m_metals->setObjectName(QStringLiteral("metalSizes"));
+    connect(m_metals, &QPushButton::clicked, this, [this] { openShelf(METAL, m_search->text().trimmed()); });
+    layout->addWidget(m_metals);
 
     nameScreenPart(*m_measure, QLatin1StringView("SCR-LIB-01.E7"), tr("Measure from my plate"));
     m_measure->setText(tr("Measure from my plate")); // in two lines when the letters are wide, as a wide button would widen the rail
@@ -377,7 +389,7 @@ void LibraryRail::showProblems() {
     m_problems->setToolTip(lines.join(u'\n'));
 }
 
-void LibraryRail::openShelf(const QString &shelf) {
+void LibraryRail::openShelf(const QString &shelf, const QString &words) {
     m_search->clear();
     auto *found = m_shelves->topLevelItem(m_shelves->topLevelItemCount() - 1);
     for (int i = 0; i < m_shelves->topLevelItemCount(); ++i)
@@ -385,6 +397,12 @@ void LibraryRail::openShelf(const QString &shelf) {
             found = m_shelves->topLevelItem(i);
     if (found)
         m_shelves->setCurrentItem(found);
+    if (shelf != METAL)
+        return;
+    m_opensMetal = true;
+    m_pages->setCurrentIndex(0);
+    showResults();
+    m_metalShelf->lookFor(words);
 }
 
 void LibraryRail::showShelves(const QString &toolSet) {
@@ -444,7 +462,7 @@ QString LibraryRail::shelfName(const QString &id) const {
 void LibraryRail::showResults() {
     const auto text = m_search->text().trimmed();
     const auto *item = m_shelves->currentItem();
-    const auto shelf = item ? item->data(0, SHELF).toString() : QString();
+    const auto shelf = m_opensMetal && text.isEmpty() ? METAL : item ? item->data(0, SHELF).toString() : QString();
     QStringList found;
     if (m_parts && !text.isEmpty())
         found = m_parts->search(text, shownShelves());
@@ -486,20 +504,27 @@ void LibraryRail::showResults() {
     wantPictures();
 }
 
-/** Shows the lumber and sheet goods of a shelf, or those that a search finds on any; false when there are none. */
+/**
+ * Shows the stock of a shelf, or that a search finds on any; false when there is none. The metal has its own shelf, as there are hundreds
+ * of sizes: elsewhere a button says how many match and opens it.
+ */
 bool LibraryRail::showStocks(const QString &text, const QString &shelf) {
-    const auto words = text.split(u' ', Qt::SkipEmptyParts);
-    QList<LibraryStock> shown;
+    QList<LibraryStock> shown, metals;
     for (const auto &stock : m_stocks->stocks()) {
-        const auto said = QStringList{stock.name, stock.sold, stock.material, shelfName(stock.shelf())}.join(u' ');
-        const bool found = words.isEmpty() ? shelf == ALL || shelf == stock.shelf()
-                                           : std::ranges::all_of(words, [&](const auto &word) { return said.contains(word, Qt::CaseInsensitive); });
-        if (found && m_space->shows(stock.owner == QLatin1StringView("mine") ? QStringLiteral("member") : stock.owner))
-            shown << stock;
+        if (!m_space->shows(stock.owner == QLatin1StringView("mine") ? QStringLiteral("member") : stock.owner))
+            continue;
+        if (text.isEmpty() ? shelf == ALL || shelf == stock.shelf() : stock.hasWords(text, shelfName(stock.shelf())))
+            (stock.isMetal() ? metals : shown) << stock;
     }
     m_stockCards->showStocks(shown);
     m_stockCards->setVisible(!shown.isEmpty());
-    return !shown.isEmpty();
+    const bool isMetal = text.isEmpty() && shelf == METAL;
+    if (isMetal)
+        m_metalShelf->showStocks(metals);
+    m_metalPlace->setVisible(isMetal);
+    m_metals->setText(metals.size() == 1 ? tr("1 metal size · Show it") : tr("%n metal sizes · Show them", nullptr, int(metals.size())));
+    m_metals->setVisible(!isMetal && !metals.isEmpty());
+    return isMetal || !shown.isEmpty() || !metals.isEmpty();
 }
 
 void LibraryRail::openPart(const QString &id) {

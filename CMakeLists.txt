@@ -168,7 +168,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/workspace_tabs.cpp src/shell/workspace_tabs.h src/shell/top_row.cpp src/shell/top_row.h src/shell/type_chip.cpp src/shell/type_chip.h src/shell/library_rail.cpp src/shell/library_rail.h src/shell/library_insert.cpp src/shell/library_insert.h
         src/shell/library_drag.cpp src/shell/library_drag.h src/shell/library_placing.cpp src/shell/library_placing.h src/shell/travel_envelope.cpp src/shell/travel_envelope.h
         src/shell/stock_cards.cpp src/shell/stock_cards.h src/shell/stock_facts.cpp src/shell/stock_facts.h src/shell/stock_library.cpp src/shell/stock_library.h
-        src/shell/saw_library.cpp src/shell/saw_library.h src/shell/stock_cut_mode.cpp src/shell/stock_cut_mode.h src/shell/stock_cut_panel.cpp
+        src/shell/saw_library.cpp src/shell/saw_library.h src/shell/metal_bar_mode.cpp src/shell/metal_bar_mode.h src/shell/metal_bar_panel.cpp
+        src/shell/metal_bar_panel.h src/shell/metal_shelf.cpp src/shell/metal_shelf.h src/shell/stock_cut_mode.cpp src/shell/stock_cut_mode.h src/shell/stock_cut_panel.cpp
         src/shell/stock_cut_panel.h src/shell/stock_cuts.cpp src/shell/stock_cuts.h
         src/shell/joint_ghost.cpp src/shell/joint_ghost.h src/shell/joint_mode.cpp src/shell/joint_mode.h src/shell/joint_panel.cpp src/shell/joint_panel.h src/shell/longer_parts.cpp src/shell/longer_parts.h src/shell/previewed_mode.cpp src/shell/previewed_mode.h
         src/shell/length_fields.cpp src/shell/length_fields.h src/shell/cabinets.cpp src/shell/cabinets.h src/shell/stocked_panel.cpp src/shell/stocked_panel.h

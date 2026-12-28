@@ -40,7 +40,7 @@ struct Piece {
 struct Pieces {
     std::vector<Piece> all;              ///< In history order.
     std::vector<std::string> unfinished; ///< The names of parts that have no shape now.
-    std::vector<std::string> other;      ///< The names of parts with a stock that are made in another way, such as by a CNC router.
+    std::vector<std::string> other;      ///< The names of parts with a stock that are made in another way, such as by a CNC router, and of those from metal.
 };
 Pieces pieces_of(const core::Model &model);
 
@@ -67,7 +67,7 @@ std::string csv_text(const core::Model &model, bool rough = false);
 /** A text that stays the same while nothing changes that a sheet layout depends on (R-WOOD-018 C9). */
 std::string layout_key(const Pieces &pieces, const CutSettings &settings);
 
-/** `form` of a stock: `board`, `sheet` or `rough`. */
+/** `form` of a stock, as its file has it (library.h). */
 std::string form_of(const core::Source &stock);
 /** The sizes that count of a stock. */
 Sizes values_of(const core::Source &stock);

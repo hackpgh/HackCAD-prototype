@@ -105,7 +105,7 @@ void StockList::showStocks(const ProjectStocks &stocks) {
         for (int column = 0; column < cells.size(); ++column) {
             auto *cell = new QTableWidgetItem(cells[column]);
             cell->setData(Qt::UserRole, stock.id);
-            cell->setToolTip(stock.milledProblem.isEmpty() ? actualLine(stock.rough) + (stock.rough.exact.isEmpty() ? QString() : u'\n' + stock.rough.exact)
+            cell->setToolTip(stock.milledProblem.isEmpty() ? actualLine(stock, stock.rough) + (stock.rough.exact.isEmpty() ? QString() : u'\n' + stock.rough.exact)
                                                            : stock.milledProblem);
             m_table->setItem(row, column, cell);
         }

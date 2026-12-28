@@ -218,6 +218,7 @@ TEST(names, every_step_names_every_face) {
     const std::map<std::string, std::vector<eval::Step>> parts{
         {"extrude", {{"extrude-1", "Extrude 1", "extrude", {{"width", 80}, {"depth", 40}, {"distance", 10}}, {}}}},
         {"stock_cut", {{"stock_cut-1", "Cut from stock 1", "stock_cut", {{"length", 80}, {"width", 40}, {"thickness", 18}, {"angle", 30}}, {}}}},
+        {"stock_bar", {{"stock_bar-1", "Square tube 1", "stock_bar", {{"length", 80}, {"width", 40}, {"thickness", 40}, {"wall", 3}}, {{"form", "square_tube"}}}}},
         {"glue_up", {{"glue_up-1", "Panel from boards 1", "glue_up", {{"length", 80}, {"width", 40}, {"thickness", 18}, {"angle", 30}}, {}}}},
         // The parts of a cabinet and its drawers (#77) are boards that stand as their role says; the slides are two boxes of one body.
         {"cabinet", {{"cabinet-1", "Cabinet 1", "cabinet", {{"length", 80}, {"width", 40}, {"thickness", 18}}, {{"along", "z"}, {"up", "x"}}}}},

@@ -128,11 +128,15 @@ Outcome change_stock(const core::Model &before, const json::Value &args) {
             wanted.emplace(name, *value.as<double>());
         if (auto problem = size_problem(wanted))
             return core::Refusal{*problem};
+        const auto form = entry_of(*old).form;
+        even_out(form, wanted);
         changed.unknown.emplace("library", changed.unknown.at("actual")); // the first change keeps what was there
         auto actual = *changed.unknown.at("actual").as<json::Object>();
         for (const auto &[name, value] : wanted)
             actual[name] = {value};
         changed.unknown["actual"] = {std::move(actual)};
+        if (auto problem = section_problem(form, sizes_of(&changed.unknown.at("actual"))))
+            return core::Refusal{*problem};
         if (json::write(changed.unknown.at("actual")) == json::write(changed.unknown.at("library")))
             changed.unknown.erase("library");
     }
@@ -192,10 +196,7 @@ json::Value project_json(const core::Model &model) {
     json::Array list;
     for (const auto &source : core::params::stocks_of(model)) {
         const auto entry = entry_of(*source);
-        Sizes effective;
-        for (const auto &[name, member] : {std::pair("thickness", &Sizes::thickness), {"width", &Sizes::width}, {"length", &Sizes::length}})
-            if (const auto found = source->values.find(name); found != source->values.end())
-                effective.*member = found->second;
+        const auto effective = values_of(*source);
         json::Array parts;
         for (const auto &part : model.parts)
             if (part->stock && part->stock->id == source->id)

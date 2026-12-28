@@ -71,6 +71,8 @@ public:
     void draw(render::View &view, const ViewColours &colours) override;
 
 signals:
+    /** A part of a metal is to be made, (SCR-MACH-01.I1): a metal does not lie at the origin. */
+    void barWanted(const QString &stock);
     /** Another stock is shown in the properties, or none. */
     void shownChanged();
 
@@ -79,6 +81,7 @@ protected:
 
 private:
     void apply(const QString &id, bool lay);
+    bool isMetal(const QString &id) const;
     void execute(const QString &id, QJsonObject args);
     QStringList chosenParts() const;
     bool isCutting() const;

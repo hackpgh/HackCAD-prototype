@@ -143,7 +143,13 @@ void StockCutMode::forget() {
 void StockCutMode::readStock() {
     m_stocks = readStocks(m_project);
     if (edited().isEmpty())
-        takeStock(m_stocks.next.isEmpty() ? m_stocks.project : m_stocks.next);
+        for (const auto &id : {m_stocks.next, m_stocks.project, QString()}) { // a metal is no board: it has the tool Metal bar
+            const auto *found = m_stocks.find(id);
+            if (id.isEmpty() || (found && !found->isMetal())) {
+                takeStock(id);
+                break;
+            }
+        }
 }
 
 void StockCutMode::takeStock(const QString &id) {
@@ -518,13 +524,6 @@ void StockCutMode::drawSides(render::View &view, const ViewColours &colours, con
         if (view.camera.perspective && (seen.depth <= 0 || centre.depth <= 0))
             continue;
         // On its side, or farther out where the rectangle is too small on the screen for its texts.
-        const render::Vec2 out{seen.at.x - centre.at.x, seen.at.y - centre.at.y};
-        const double reach = std::max(std::hypot(out.x, out.y), 1e-6);
-        std::array<render::Vec2, 5> places;
-        for (std::size_t i = 0; i < places.size(); ++i) {
-            const double away = double(i) * label->height;
-            places[i] = {seen.at.x * ratio + out.x / reach * away, seen.at.y * ratio + out.y / reach * away};
-        }
-        addLabel(view, label, places);
+        addLabelBeside(view, label, seen.at * ratio, centre.at * ratio);
     }
 }

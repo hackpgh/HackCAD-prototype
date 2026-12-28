@@ -4875,6 +4875,17 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <source>No match for &apos;%1&apos;</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>1 metal size · Show it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n metal sizes · Show them</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>LibraryReview</name>
@@ -5704,6 +5715,187 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>My router plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MetalBarMode</name>
+    <message>
+        <source>Type the length, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-click a size in the library to begin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a metal stock first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MetalBarPanel</name>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How long the part is; a formula such as =leg works too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide a piece you cut from the plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No metal stock yet · Pick a size in the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a width</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MetalShelf</name>
+    <message>
+        <source>Flat bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round tube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square tube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> by </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 inch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, wall %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Metal stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shapes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search metal sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-click a size, or drag it into the view, to make a part of it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No such size · Add your own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alloy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the selected part of this metal; with nothing selected it makes a new part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Metric</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13212,11 +13404,19 @@ Drag it to another place, or press Alt and an arrow key</source>
 <context>
     <name>Stock</name>
     <message>
+        <source>actual %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>actual %1 · %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>rough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sold as %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -13505,6 +13705,10 @@ Drag it to another place, or press Alt and an arrow key</source>
 <context>
     <name>StockMode</name>
     <message>
+        <source>Double-click a size, or drag it into the view, to make a part of it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Double-click a card to use its stock, or drag it into the view</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13589,6 +13793,10 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -13677,6 +13885,10 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Sizes from: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure your bar with calipers: rolled steel can differ a little from its name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14481,6 +14693,18 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>lumber, board, panel, plywood, stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a part of a metal bar, plate, tube or angle in a size you can buy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take metal from stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>metal, aluminium, aluminum, steel, stainless, brass, flat bar, plate, round, tube, angle, stock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

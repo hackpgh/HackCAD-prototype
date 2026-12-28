@@ -65,7 +65,7 @@ StockLibrary::Shelf StockLibrary::readShelf(const Reading &reading) {
 }
 
 const LibraryStock *StockLibrary::find(const QString &id) const {
-    const auto at = std::ranges::find(m_shelf.stocks, id, &LibraryStock::id);
+    const auto at = std::ranges::find_if(m_shelf.stocks, [&](const LibraryStock &stock) { return stock.isKnownAs(id); });
     return at == m_shelf.stocks.end() ? nullptr : &*at;
 }
 
@@ -81,14 +81,15 @@ void StockLibrary::saveSizes(Whose whose, const StockFacts &stock, const StockSi
     start(whose, {{QStringLiteral("do"), QStringLiteral("save")},
                   {QStringLiteral("id"), stock.id},
                   {QStringLiteral("like"), stock.stock},
-                  {QStringLiteral("actual"), actual.wish()}});
+                  {QStringLiteral("actual"), stock.wish(actual)}});
 }
 
-void StockLibrary::add(Whose whose, const QString &name, const StockFacts &like, const StockSize &actual) {
+void StockLibrary::add(Whose whose, const QString &name, const StockFacts &like, const StockSize &actual, bool inInches) {
     start(whose, {{QStringLiteral("do"), QStringLiteral("save")},
                   {QStringLiteral("name"), name},
                   {QStringLiteral("like"), like.stock},
-                  {QStringLiteral("actual"), actual.wish()}});
+                  {QStringLiteral("unit"), inInches ? QStringLiteral("in") : QStringLiteral("mm")},
+                  {QStringLiteral("actual"), like.wish(actual)}});
 }
 
 void StockLibrary::remove(Whose whose, const QString &id) {

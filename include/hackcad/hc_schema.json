@@ -120,6 +120,8 @@
         { "$ref": "#/$defs/command:change_stock" },
         { "$ref": "#/$defs/command:add_stock_cut" },
         { "$ref": "#/$defs/command:edit_stock_cut" },
+        { "$ref": "#/$defs/command:add_stock_bar" },
+        { "$ref": "#/$defs/command:edit_stock_bar" },
         { "$ref": "#/$defs/command:add_glue_up" },
         { "$ref": "#/$defs/command:edit_glue_up" },
         { "$ref": "#/$defs/command:add_cabinet" },
@@ -2948,6 +2950,44 @@
         }
       }
     },
+    "command:add_stock_bar": {
+      "description": "Makes a part from a length of metal (R-MACH-001): called `name`, or `Part 1`, `Part 2` and so on, from the `stock`, else from the one for the parts drawn next or that of the project, with its exact section along X as its first step, stock_bar-1, stock_bar-2 and so on. Without a place it goes to the origin of an empty project, else to the right of everything. Refused without a stock of metal, for a length that is not above 0, and for a wall that fills its tube.",
+      "properties": {
+        "type": { "const": "add_stock_bar" },
+        "args": {
+          "type": "object",
+          "required": ["length"],
+          "additionalProperties": false,
+          "properties": {
+            "length": { "description": "How much of it, in mm or as a formula.", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Of a part from a plate; the other shapes have their own.", "$ref": "#/$defs/length_or_formula" },
+            "at": { "description": "The lower corner that it starts from, in mm.", "$ref": "#/$defs/stock_place" },
+            "stock": { "description": "The metal; the copy that the project has of it counts.", "$ref": "#/$defs/source" },
+            "name": { "description": "Of the part; one that is taken gets a number.", "type": "string" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_stock_bar": {
+      "description": "Changes the settings of a part from metal that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_stock_bar" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "length": { "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Of a part from a plate.", "$ref": "#/$defs/length_or_formula" },
+            "at": { "$ref": "#/$defs/stock_place" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "joint_kind": { "description": "A joint of woodworking.", "enum": ["dado", "rabbet", "box", "tenon", "dowel", "pocket"] },
     "joint_room": { "description": "Millimetres, which may be 0, or a formula that gives a length.", "type": ["number", "string"], "minimum": 0, "maximum": 1000000, "minLength": 1 },
     "command:add_joint": {
@@ -3275,13 +3315,13 @@
       "description": "Sizes of a stock in mm as somebody typed them; the core refuses one that is not above 0, naming it (R-WOOD-001 C6).",
       "type": "object",
       "additionalProperties": false,
-      "properties": { "thickness": { "type": "number" }, "width": { "type": "number" }, "length": { "type": "number" } }
+      "properties": { "thickness": { "type": "number" }, "width": { "type": "number" }, "length": { "type": "number" }, "wall": { "type": "number" } }
     },
     "stock_sizes": {
       "description": "The sizes of a stock in mm that are known.",
       "type": "object",
       "additionalProperties": false,
-      "properties": { "thickness": { "$ref": "#/$defs/length" }, "width": { "$ref": "#/$defs/length" }, "length": { "$ref": "#/$defs/length" } }
+      "properties": { "thickness": { "$ref": "#/$defs/length" }, "width": { "$ref": "#/$defs/length" }, "length": { "$ref": "#/$defs/length" }, "wall": { "description": "Of a tube.", "$ref": "#/$defs/length" } }
     },
     "command:add_sheet": {
       "description": "Adds a drawing sheet of parts (R-DRW-001, M-DRW-1) with its views where the view `sheet_plan` placed them: `x` and `y` are the middle of a view on paper, in mm from the lower left corner. `scale` is how many mm on paper one mm of the part takes. Isometric views start without hidden lines (R-DRW-002 C3). `date` becomes the date in the title block, `drawnBy` the member who drew it.",
@@ -4000,7 +4040,7 @@
         }
       }
     },
-    "stock_form": { "description": "`rough` is a rough board, which is milled before it is used.", "enum": ["board", "sheet", "rough"] },
+    "stock_form": { "description": "`rough` is a rough board, which is milled before it is used; those after it are of metal, `bar` a flat one.", "enum": ["board", "sheet", "rough", "bar", "plate", "round", "square", "round_tube", "square_tube", "angle"] },
     "build_volume": {
       "description": "What a printer can make, in mm.",
       "type": "object",
@@ -4703,6 +4743,16 @@
             "angle": { "type": "number" },
             "saw": { "$ref": "#/$defs/stock_saw" }
           }
+        }
+      }
+    },
+    "feature:stock_bar": {
+      "properties": {
+        "type": { "const": "stock_bar" },
+        "params": {
+          "type": "object",
+          "required": ["length"],
+          "properties": { "length": { "$ref": "#/$defs/length" }, "width": { "$ref": "#/$defs/length" }, "at": { "$ref": "#/$defs/stock_place" } }
         }
       }
     },
@@ -9040,14 +9090,14 @@
       "properties": { "text": { "type": "string" }, "exact": { "type": "string" } }
     },
     "stock_texts": {
-      "description": "The sizes of a stock as people read them: `cross`, the thickness, of a board with the width; `rest`, the other sizes, empty for a rough board; `exact`, `cross` with decimals when that says more; and each size alone.",
+      "description": "The sizes of a stock as people read them: `cross`, the thickness, of a board with the width, of a metal the section; `rest`, the other sizes, empty for a rough board; `exact`, `cross` with decimals when that says more; and each size alone.",
       "type": "object",
       "required": ["cross", "rest", "exact", "thickness", "width", "length"],
       "additionalProperties": false,
-      "properties": { "cross": { "type": "string" }, "rest": { "type": "string" }, "exact": { "type": "string" }, "thickness": { "type": "string" }, "width": { "type": "string" }, "length": { "type": "string" } }
+      "properties": { "cross": { "type": "string" }, "rest": { "type": "string" }, "exact": { "type": "string" }, "thickness": { "type": "string" }, "width": { "type": "string" }, "length": { "type": "string" }, "wall": { "description": "Of a tube.", "type": "string" } }
     },
     "stock_library": {
-      "description": "What hc_load_stock() gives (R-WOOD-001): the built-in lumber and sheet goods, changed and extended by those of the space and then by the member's own, and the files that were ignored.",
+      "description": "What hc_load_stock() gives (R-WOOD-001): the built-in lumber, sheet goods and metal, changed and extended by those of the space and then by the member's own, and the files that were ignored.",
       "type": "object",
       "required": ["stocks", "problems", "state", "refused"],
       "additionalProperties": false,
@@ -9056,7 +9106,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "form", "material", "sold", "grain", "source", "link", "note", "owner", "nominal", "actual", "mm", "in", "stock"],
+            "required": ["id", "name", "form", "material", "sold", "grain", "source", "link", "note", "unit", "owner", "nominal", "actual", "mm", "in", "stock"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
@@ -9068,6 +9118,17 @@
               "source": { "description": "Where the sizes come from (A-LIB-1 K4).", "type": "string" },
               "link": { "description": "A page with the source; empty for none.", "type": "string" },
               "note": { "description": "What to know before relying on the sizes; empty for nothing.", "type": "string" },
+              "unit": { "description": "What it is sold by.", "enum": ["in", "mm"] },
+              "alloys": {
+                "description": "Of a metal: the alloys it can be chosen in, each with the `id` and `name` that the project's copy gets in the place of those of `stock`, and its `material` (R-MACH-001 C1).",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "name", "material"],
+                  "additionalProperties": false,
+                  "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "material": { "$ref": "#/$defs/name" } }
+                }
+              },
               "owner": { "description": "Whose word counts for the sizes.", "enum": ["builtIn", "space", "mine"] },
               "nominal": { "$ref": "#/$defs/stock_sizes" },
               "actual": { "$ref": "#/$defs/stock_sizes" },
@@ -9120,6 +9181,7 @@
         "id": { "type": "string" },
         "name": { "type": "string" },
         "like": { "$ref": "#/$defs/source" },
+        "unit": { "description": "Of a new metal: what it is sold by.", "enum": ["in", "mm"] },
         "actual": { "$ref": "#/$defs/stock_wish" }
       }
     },

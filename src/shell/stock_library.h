@@ -1,6 +1,6 @@
 /**
  * @file
- * The lumber and sheet goods of the library, read and changed beside the window (R-WOOD-001).
+ * The lumber, sheet goods and metal of the library, read and changed beside the window (R-WOOD-001).
  */
 #pragma once
 
@@ -30,7 +30,7 @@ public:
     bool isReading() const { return m_reading.isRunning() || m_changing.isRunning(); }
     /** The stocks as read last. */
     const QList<LibraryStock> &stocks() const { return m_shelf.stocks; }
-    /** The stock with this ID; null for none. */
+    /** The stock with this ID, which may also name one of the alloys of a metal; null for none. */
     const LibraryStock *find(const QString &id) const;
     /** The files that were ignored, with the reason. */
     const QStringList &problems() const { return m_shelf.problems; }
@@ -43,8 +43,8 @@ public:
     bool has(Whose whose) const { return !folder(whose).isEmpty(); }
     /** Keeps other sizes of a stock in a library; changed() tells how it went. */
     void saveSizes(Whose whose, const StockFacts &stock, const StockSize &actual);
-    /** Adds a stock with another name and these sizes, otherwise like one that is there. */
-    void add(Whose whose, const QString &name, const StockFacts &like, const StockSize &actual);
+    /** Adds a stock with another name and these sizes, otherwise like one that is there; `inInches` groups a metal. */
+    void add(Whose whose, const QString &name, const StockFacts &like, const StockSize &actual, bool inInches);
     /** Takes away what a library says about a stock, so that the sizes before count again. */
     void remove(Whose whose, const QString &id);
 

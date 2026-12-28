@@ -28,6 +28,7 @@
 #include "library_placing.h"
 #include "longer_parts.h"
 #include "measure_mode.h"
+#include "metal_bar_mode.h"
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
 #include "pattern_mode.h"
@@ -97,6 +98,8 @@ void buildModes(const ModeHost &host) {
     named->giveWayWhile([stock] { return stock->name().has_value(); });
     QObject::connect(stock, &StockMode::shownChanged, named, &PropertiesName::refresh);
     new StockCutMode(host); // after StockMode, whose sheet it draws on
+    auto *bars = new MetalBarMode(host);
+    QObject::connect(stock, &StockMode::barWanted, bars, &MetalBarMode::startWith);
     new StockCutFacts(host);
     new JointMode(host, *new LongerParts(host));
     auto *fit = new FitTest(host.project, &host.owner);

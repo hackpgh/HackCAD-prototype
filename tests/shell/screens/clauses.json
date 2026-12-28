@@ -408,6 +408,16 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MACH-01": {
+    "title": "Metal stock shelf",
+    "clauses": {
+      "E1": "Shape buttons | — | \"Flat bar\", \"Plate\", \"Round\", \"Square\", \"Tube\", \"Angle\" with pictures",
+      "E2": "Size list | the shape's sizes | inch and metric groups, each in one block; the units of the project first; a ✓ after the one in use",
+      "E3": "Alloy | what the source of the size sells | such as \"Aluminium 6061-T6\", \"Steel 1018\", \"Stainless 304\", \"Brass 360\"; every known alloy for a size of the space or of one's own",
+      "E4": "Length | — | in the properties of the tool Metal bar: a field that takes a formula; under it Width, for a plate only"
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-01": {
     "title": "Model workspace",
     "clauses": {

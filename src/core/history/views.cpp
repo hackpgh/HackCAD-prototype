@@ -78,7 +78,7 @@ json::Value key_value(const Feature &feature) {
     static constexpr std::array names{"distance", "radius", "size", "thickness", "width"};
     static constexpr std::array of_cuts{"length", "width"}; // a part cut from a stock goes by its length (R-WOOD-003)
     static constexpr std::array of_joints{"depth", "length", "diameter"}; // a groove by its depth, a tenon by its length (R-WOOD-005)
-    const auto wanted = feature.type == "stock_cut" || feature.type == "glue_up" ? std::span<const char *const>(of_cuts)
+    const auto wanted = feature.type == "stock_cut" || feature.type == "stock_bar" || feature.type == "glue_up" ? std::span<const char *const>(of_cuts)
                         : feature.type == "joint"                                ? std::span<const char *const>(of_joints)
                                                                                  : std::span<const char *const>(names);
     for (const auto *name : wanted) {

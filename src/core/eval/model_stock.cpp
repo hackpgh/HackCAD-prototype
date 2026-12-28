@@ -4,6 +4,7 @@
 #include "core/features/extrude.h"
 #include "core/json.h"
 #include "core/naming/names.h"
+#include "core/stock/cut_list.h"
 #include "core/stock/library.h"
 
 #include <algorithm>
@@ -12,6 +13,7 @@
 #include <numbers>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace eval::model_stock {
@@ -25,7 +27,7 @@ constexpr double SAME = 0.001; // mm: a part as long as its stock
 
 /** What people call a piece of a form of stock. */
 std::string piece_of(const std::string &form) {
-    if (form == "sheet" || form == "plate" || form == "bar")
+    if (form == "sheet")
         return form;
     return form == "board" || form == "rough" ? "board" : "stock";
 }
@@ -134,6 +136,8 @@ void read_stock_cut(Step &step, const core::Feature &feature, const core::Model 
     if (!stock)
         return;
     const auto form = ::stock::entry_of(*stock).form;
+    if (::stock::is_metal(form))
+        return model_steps::refuse(step, Error::bad_input, NOT_WOOD);
     if (!step.values.contains("width") && !step.problem) {
         const auto width = stock->values.find("width");
         if (!gives_width(form) || width == stock->values.end() || !(width->second > 0))
@@ -206,6 +210,83 @@ void read_glue_up(Step &step, const core::Feature &feature, const core::Model &m
                                    "Each board must stay at least " + ::stock::length_text(LEAST_BOARD, model.units) + " wide");
     if (widest > 0 && *std::ranges::max_element(widths) > widest + SAME)
         return model_steps::refuse(step, Error::bad_input, "A board would be wider than the stock (" + ::stock::length_text(widest, model.units) + ")");
+}
+
+void read_stock_bar(Step &step, const core::Feature &feature, const core::Model &model, const Plan & /*plan*/, std::string_view part) {
+    step.references["process"] = "cnc"; // C5; R-FAB-001 asks the first step of a body
+    if (!take_place(step, feature) || step.problem)
+        return;
+    const auto *stock = stock_of(model, part);
+    const auto form = stock ? ::stock::entry_of(*stock).form : std::string();
+    if (!::stock::is_metal(form))
+        return model_steps::refuse(step, Error::bad_input, NO_METAL);
+    if (!take_stock(step, model, part, NO_METAL))
+        return;
+    const auto sizes = ::stock::values_of(*stock);
+    if (form != "plate")
+        step.values["width"] = sizes.width;
+    if (!(model_steps::value(step, "width") > 0))
+        return model_steps::refuse(step, Error::bad_input, form == "plate" ? "Enter a width" : stock->name + " has no width");
+    if (!(model_steps::value(step, "length") > 0))
+        return model_steps::refuse(step, Error::bad_input, "Enter a length");
+    if (sizes.wall > 0)
+        step.values["wall"] = sizes.wall;
+    if (auto problem = ::stock::section_problem(form, sizes))
+        return model_steps::refuse(step, Error::bad_input, *problem);
+    step.references["form"] = form;
+}
+
+namespace {
+
+/** An outline through corners, in order. */
+kernel::Outline through(const std::vector<kernel::Point2> &corners) {
+    kernel::Outline outline;
+    for (std::size_t i = 0; i < corners.size(); ++i)
+        outline.push_back(kernel::Line{corners[i], corners[(i + 1) % corners.size()]});
+    return outline;
+}
+
+/** The section of a metal in the plane across it: its lower corner at 0, its width along X and its height along Y. */
+kernel::Profile section(const std::string &form, double width, double thickness, double wall) {
+    const kernel::Point2 middle{width / 2, width / 2};
+    if (form == "round" || form == "round_tube") {
+        kernel::Profile round{.outer = {kernel::Circle{middle, width / 2}}, .holes = {}, .plane = {}};
+        if (form == "round_tube")
+            round.holes.push_back({kernel::Circle{middle, width / 2 - wall}});
+        return round;
+    }
+    if (form == "angle")
+        return {.outer = through({{0, 0}, {width, 0}, {width, thickness}, {thickness, thickness}, {thickness, width}, {0, width}}), .holes = {}, .plane = {}};
+    kernel::Profile flat{.outer = through({{0, 0}, {width, 0}, {width, thickness}, {0, thickness}}), .holes = {}, .plane = {}};
+    if (form == "square_tube") {
+        const double inner = width - wall;
+        flat.holes.push_back(through({{wall, wall}, {inner, wall}, {inner, inner}, {wall, inner}}));
+    }
+    return flat;
+}
+
+} // namespace
+
+kernel::Result<Solid> stock_bar(const Inputs &inputs) {
+    const auto &step = inputs.step;
+    const double length = model_steps::value(step, "length"), width = model_steps::value(step, "width");
+    auto profile = section(model_steps::reference(step, "form"), width, model_steps::value(step, "thickness"), model_steps::value(step, "wall"));
+    profile.plane = {.origin = {model_steps::value(step, "x"), model_steps::value(step, "y"), 0}, .x_axis = {0, 1, 0}, .normal = {1, 0, 0}};
+    // The pieces are numbered from 1 on, the outside first.
+    std::vector<std::vector<std::string>> pieces;
+    std::size_t number = 0;
+    const auto call = [&](const kernel::Outline &outline) {
+        auto &names = pieces.emplace_back();
+        for (const auto &piece : outline)
+            names.push_back((std::holds_alternative<kernel::Circle>(piece) ? "circle-" : "line-") + std::to_string(++number));
+    };
+    call(profile.outer);
+    for (const auto &hole : profile.holes)
+        call(hole);
+    const auto made = features::evaluate({profile}, {length});
+    if (!made)
+        return made.failure();
+    return Solid{made->shape, features::names(*made, step.id, naming::region(pieces.front()), pieces)};
 }
 
 kernel::Result<Solid> stock_cut(const Inputs &inputs) {

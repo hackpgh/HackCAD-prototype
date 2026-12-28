@@ -1,6 +1,6 @@
 // The module stock (src/core/stock/): a rough board for the project, for a part, for what is drawn next and at the origin, milled
 // to a square, then with another width, and a leg cut
-// from it, and a panel glued up from boards of it.
+// from it, a panel glued up from boards of it, and a length of flat bar.
 #pragma once
 
 #include "example.h"
@@ -20,6 +20,10 @@ inline Set stock() {
                                       {"edit_stock_cut", R"({"feature":"stock_cut-1","width":50,"angle":90})"},
                                       {"add_glue_up", R"({"length":600,"width":"400 mm","board":140,"at":[400,0],"name":"Top"})"},
                                       {"edit_glue_up", R"({"feature":"glue_up-1","moved":[20,0]})"},
+                                      {"add_stock_bar", R"({"stock":{"id":"metal-flat-6x50-mm-steel-1018","name":"Flat bar 6 × 50 mm, Steel 1018",)"
+                                                        R"("values":{"thickness":6,"width":50},"actual":{"thickness":6,"width":50},)"
+                                                        R"("form":"bar","material":"Steel 1018"},"length":300,"at":[800,0],"name":"Rail"})"},
+                                      {"edit_stock_bar", R"({"feature":"stock_bar-1","length":"250 mm"})"},
                                       {"set_cut_list", R"({"waste":30,"kerf":2.4,"keepGrain":false})"}})};
 }
 

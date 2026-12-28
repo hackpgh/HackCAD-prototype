@@ -1,0 +1,24 @@
+{
+  "unit": "in",
+  "form": "square",
+  "material": "Metal",
+  "source": "Speedy Metals, size lists for squares in 6061, 1018, 304 and 360; checked 2026-12-28",
+  "link": "https://www.speedymetals.com/c-8378-category.aspx",
+  "note": "Extruded aluminium is sold as 6061-T6511: T6, stretched straight. These are the sizes it is sold by, and the mill lets it differ a little: measure your piece before a fit depends on it.",
+  "entries": [
+    {"id": "metal-square-1-8", "name": "Square bar 1/8 in", "sold": "1/8 in", "actual": {"thickness": 0.125, "width": 0.125}, "alloys": ["Steel 1018"]},
+    {"id": "metal-square-3-16", "name": "Square bar 3/16 in", "sold": "3/16 in", "actual": {"thickness": 0.1875, "width": 0.1875}, "alloys": ["Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-1-4", "name": "Square bar 1/4 in", "sold": "1/4 in", "actual": {"thickness": 0.25, "width": 0.25}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-5-16", "name": "Square bar 5/16 in", "sold": "5/16 in", "actual": {"thickness": 0.3125, "width": 0.3125}, "alloys": ["Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-3-8", "name": "Square bar 3/8 in", "sold": "3/8 in", "actual": {"thickness": 0.375, "width": 0.375}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-1-2", "name": "Square bar 1/2 in", "sold": "1/2 in", "actual": {"thickness": 0.5, "width": 0.5}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-5-8", "name": "Square bar 5/8 in", "sold": "5/8 in", "actual": {"thickness": 0.625, "width": 0.625}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-3-4", "name": "Square bar 3/4 in", "sold": "3/4 in", "actual": {"thickness": 0.75, "width": 0.75}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-7-8", "name": "Square bar 7/8 in", "sold": "7/8 in", "actual": {"thickness": 0.875, "width": 0.875}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-1", "name": "Square bar 1 in", "sold": "1 in", "actual": {"thickness": 1, "width": 1}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-1-1-4", "name": "Square bar 1-1/4 in", "sold": "1-1/4 in", "actual": {"thickness": 1.25, "width": 1.25}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-1-1-2", "name": "Square bar 1-1/2 in", "sold": "1-1/2 in", "actual": {"thickness": 1.5, "width": 1.5}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]},
+    {"id": "metal-square-1-3-4", "name": "Square bar 1-3/4 in", "sold": "1-3/4 in", "actual": {"thickness": 1.75, "width": 1.75}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304"]},
+    {"id": "metal-square-2", "name": "Square bar 2 in", "sold": "2 in", "actual": {"thickness": 2, "width": 2}, "alloys": ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"]}
+  ]
+}

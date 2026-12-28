@@ -1,0 +1,20 @@
+{
+  "unit": "mm",
+  "form": "square",
+  "material": "Metal",
+  "source": "Parker Steel, 2026 Metric Metals Reference Guide, page 7; checked 2026-12-28",
+  "link": "https://www.metricmetal.com/wp-content/uploads/2026/05/MetricMetal_ReferenceGuide-With-TOC-Links2026_05182026.pdf",
+  "note": "Aluminium is 6060-T6 and brass 385 here, not 6061 and 360. The guide names the alloys for the shape, not for each size: ask before you count on one. These are the sizes it is sold by, and the mill lets it differ a little: measure your piece before a fit depends on it.",
+  "entries": [
+    {"id": "metal-square-6-mm", "name": "Square bar 6 mm", "sold": "6 mm", "actual": {"thickness": 6, "width": 6}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-8-mm", "name": "Square bar 8 mm", "sold": "8 mm", "actual": {"thickness": 8, "width": 8}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-10-mm", "name": "Square bar 10 mm", "sold": "10 mm", "actual": {"thickness": 10, "width": 10}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-12-mm", "name": "Square bar 12 mm", "sold": "12 mm", "actual": {"thickness": 12, "width": 12}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-16-mm", "name": "Square bar 16 mm", "sold": "16 mm", "actual": {"thickness": 16, "width": 16}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-20-mm", "name": "Square bar 20 mm", "sold": "20 mm", "actual": {"thickness": 20, "width": 20}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-25-mm", "name": "Square bar 25 mm", "sold": "25 mm", "actual": {"thickness": 25, "width": 25}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-30-mm", "name": "Square bar 30 mm", "sold": "30 mm", "actual": {"thickness": 30, "width": 30}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-40-mm", "name": "Square bar 40 mm", "sold": "40 mm", "actual": {"thickness": 40, "width": 40}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]},
+    {"id": "metal-square-50-mm", "name": "Square bar 50 mm", "sold": "50 mm", "actual": {"thickness": 50, "width": 50}, "alloys": ["Steel 1018", "Stainless 304", "Aluminium 6060-T6", "Brass 385"]}
+  ]
+}

@@ -331,7 +331,7 @@ Pieces pieces_of(const Model &model) {
             continue;
         const auto name = core::body_name(model, body.id, body.name, body.part);
         const auto stock = stock_of(model, body);
-        if (!cut.contains(body.id)) {
+        if (!cut.contains(body.id) || (stock && is_metal(form_of(*stock)))) { // metal has no board feet, grain or sheets (R-MACH-001)
             if (const auto process = core::print::process_of(model, measuring.plan(), body); stock && process != "ref" && process != "bought")
                 result.other.push_back(name);
             continue;
@@ -424,7 +424,7 @@ Sizes values_of(const core::Source &stock) {
         const auto found = stock.values.find(name);
         return found == stock.values.end() ? 0 : found->second;
     };
-    return {.thickness = value("thickness"), .width = value("width"), .length = value("length")};
+    return {.thickness = value("thickness"), .width = value("width"), .length = value("length"), .wall = value("wall")};
 }
 
 json::Value stock_json(const core::Source &stock) { return {json::Object{{"id", {stock.id}}, {"name", {stock.name}}, {"form", {form_of(stock)}}}}; }

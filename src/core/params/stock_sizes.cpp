@@ -113,7 +113,7 @@ Result milled_size(const Names &names, const Source &source) {
 std::shared_ptr<const Source> with_values(const Names &names, const std::shared_ptr<const Source> &source) {
     auto values = source->values;
     if (source->unknown.contains("actual"))
-        for (const auto *name : {"thickness", "width", "length"})
+        for (const auto *name : {"thickness", "width", "length", "wall"})
             if (const auto size = bought(*source, name); size && (!milled(*source) || std::string_view(name) == "length" ||
                                                                   (std::string_view(name) == "width" && !milled_square(*source))))
                 values[name] = *size;
