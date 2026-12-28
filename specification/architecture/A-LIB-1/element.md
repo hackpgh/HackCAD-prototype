@@ -2,14 +2,14 @@
 id: A-LIB-1
 title: Component library
 status: active
-version: 0.21.2
-rev: 4
+version: pending
+rev: 5
 page: ARCH.1
 slot: elements
 order: 10
 level: component
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9]
-hash: 8e0570cfcc10
+hash: 41979a273523
 refs: [A-DOC-1, A-EVAL-1, A-FILE-1, A-KERN-1, A-PROF-1]
 ---
 
@@ -20,6 +20,7 @@ P7: provides: `hc_load_library` — the built-in parts, then those of the space'
 P8: provides: `hc_library_mesh` — a part at one of its sizes as triangles, for its picture
 P9: provides: the space library — the shared parts read in the background with a local copy, requests and approval, earlier versions, suggestions and samples
 P10: provides: shapes — the outline of a part seen from the top, the front or the side, with its rules, for a sketch
+P11: provides: `hc_measured_plate` — what is known of a plate that a member measures: the measure that comes next, what cannot be, its holes, and the finished part for My library
 P4: provides: footprints — the cut a part makes in its host
 P5: provides: publish — turn a part into a template with chosen parameters exposed and the rest locked
 P6: provides: stock items — lumber and sheet goods with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library`; bar and tube later

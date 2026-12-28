@@ -570,7 +570,11 @@ VBoxLayout(alignment: .leading, spacing: 14) {
 
 **Kind:** — · **Use cases:** [UC-LIB-05](#uc-lib-05) · **Status:** draft
 
-**Purpose.** A short guided form: which shape, which sizes, where the holes are. The result goes to My library as a normal part.
+**Purpose.**
+
+A short guided form: which shape, which sizes, where the holes are. The result goes to My library as a normal part, whose footprint cuts its screw holes and its opening.
+
+The middle of a hole cannot be touched with calipers, so the member may measure from outer edge to outer edge of two opposite holes; the program takes off one hole and shows the bolt circle it worked out.
 
 **Mockup.**
 
@@ -589,9 +593,11 @@ VBoxLayout(alignment: .leading, spacing: 14) {
       VStack(alignment: .leading, spacing: 8) {
         HStack(spacing: 8) { Label("Number:").frame(width: 120); SpinBox(value: 4).frame(width: 130) }
         HStack(spacing: 8) { Label("3  Hole size:").frame(width: 120); LineEdit("3/16 in").frame(width: 130) }
-        HStack(spacing: 8) { Label("4  Bolt circle:").frame(width: 120); LineEdit("5 1/2 in").state(.focused).frame(width: 130) }
-        HStack(spacing: 8) { Label("").frame(width: 120); CheckBox("Edge to edge") }
+        HStack(spacing: 8) { Label("").frame(width: 120); HStack(spacing: 12) { RadioButton("On a bolt circle", checked: true); RadioButton("By X and Y") } }
+        HStack(spacing: 8) { Label("4  Bolt circle:").frame(width: 120); LineEdit("5 11/16 in").state(.focused).frame(width: 130) }
+        HStack(spacing: 8) { Label("").frame(width: 120); CheckBox("Edge to edge", checked: true) }
         Text("Measure from edge to edge of opposite holes").font(.caption).foregroundStyle(.secondary)
+        Text("Bolt circle: 5 1/2 in").font(.caption).foregroundStyle(.secondary)
       }
       .id("E4")
       HStack(spacing: 8) { HStack(spacing: 8) { Label("5  Centre opening:").frame(width: 120); LineEdit("1 1/4 in").frame(width: 130) }.id("E5"); Callout(5) }
@@ -600,15 +606,17 @@ VBoxLayout(alignment: .leading, spacing: 14) {
     .frame(width: 340)
     HStack(alignment: .top, spacing: 8) { Image("DLG-LIB-03/plate.svg").resizable().frame(width: 400, height: 336).border(.separator).id("E7"); Callout(7) }
   }
-  HStack(spacing: 8) { Spacer(); PushButton("Save", default: true) }
+  Text("Everything is measured · Save puts the plate into My library")
+  HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Save", default: true) }
 }
 .padding(16).frame(width: 830)
 ```
 
 **States.**
 
-- incomplete: Save is off and the missing measure is named.
-- holes outside the plate: the holes are red, "This hole is outside the plate".
+- incomplete: Save is off and a line under the form names the first missing measure and how to take it, "Next: 3 Hole size · …".
+- holes outside the plate: the holes are red in the picture, "This hole is outside the plate", and Save is off.
+- name taken: "The library already has a part with this name · Choose another one", and Save is off.
 
 **Elements.**
 
@@ -616,13 +624,13 @@ VBoxLayout(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Shape | Round or Rectangular | picture with numbered places to measure. |
-| Size | diameter, or width, height and corner radius | — |
-| Thickness | value | — |
-| Holes | number, bolt-circle diameter or X and Y of each, hole size | "Measure from edge to edge of opposite holes" helps with the bolt circle. |
+| Shape | Round or Rectangular | changes which sizes are asked for and the picture. |
+| Size | diameter, or width, height and corner radius | square corners have the radius 0. |
+| Thickness | value | every measure takes a length in any unit, or a sum of lengths. |
+| Holes | number from 1 to 12, hole size, and either "On a bolt circle" with its diameter or "By X and Y" with both for each hole, measured from the middle of the plate | "Measure from edge to edge of opposite holes" helps with the bolt circle. |
 | Centre opening | diameter | optional. |
-| Name | field | "My router plate". |
-| Live picture | plate drawn to scale | the place to measure next is highlighted. |
+| Name | field | "My router plate", or the next free name after it ("My router plate 2"). |
+| Live picture | plate drawn to scale with the numbers of the measures | the place to measure next is highlighted; before there is a size it shows an example plate. |
 
 </div>
 
@@ -630,7 +638,8 @@ VBoxLayout(alignment: .leading, spacing: 14) {
 
 - entry: Measure from my plate on the Router bases shelf.
 - Tab moves through the measures in the order of the numbers in the picture.
-- "Edge to edge" accepts the outer distance of two opposite holes and works out the bolt circle.
+- "Edge to edge" accepts the outer distance of two opposite holes and works out the bolt circle, which is shown under it; it is off for an odd number of holes, which has no opposite ones.
+- Save puts the plate into My library with the source "Measured by me" and the date, closes the dialog and shows the part on its shelf; Cancel saves nothing.
 
 ### DLG-LIB-04 Review a request or a suggestion { #dlg-lib-04 }
 
@@ -756,6 +765,8 @@ The details of a part open inside the rail, in place of the cards, so the viewpo
 
 **While a sketch is open (SRC-44).** A part cannot be inserted into a sketch, but its shape is often just what the sketch needs: the hexagon of a nut, or the slot for one that stands on edge. The details therefore offer the shape in place of the insert choice, with a picture for each side, because which side is meant is easier to see than to say.
 
+**Router bases (SRC-15, SRC-18).** What a member wants to know of a router base is not its size but which screws hold it and where they sit, so the card and the details say that first. A router that is not on the shelf is measured with Measure from my plate, which stands where the member notices that it is missing.
+
 **Mockup.**
 
 ```mockitdown
@@ -775,22 +786,23 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
   }
   .frame(height: 120)
   Label("Library")
-  HStack(spacing: 4) { LineEdit("router base").state(.focused).frame(width: 212).id("E1"); Callout(1) }
+  HStack(spacing: 4) { LineEdit("", placeholderText: "Search parts and sizes").frame(width: 212).id("E1"); Callout(1) }
   HStack(spacing: 4) { HStack(spacing: 4) { PushButton("My library", checked: true); PushButton("Space", checked: true); PushButton("Built-in", checked: true) }.id("E8"); Callout(8) }
   HStack(alignment: .top, spacing: 4) {
     TreeWidget {
       TreeWidgetItem("Lumber")
       TreeWidgetItem("Sheet goods")
-      TreeWidgetItem("Hardware", expanded: true) { TreeWidgetItem("Router bases").selected() }
+      TreeWidgetItem("Hardware")
+      TreeWidgetItem("Router bases").selected()
       TreeWidgetItem("All shelves")
     }
     .frame(width: 212).id("E2")
     Callout(2)
   }
   VStack(alignment: .leading, spacing: 5) {
-    HStack(spacing: 4) { LibCard(picture: "SCR-LIB-01/round.svg", name: "Round base, 4 holes", size: "6 in", selected: true, width: 212).id("E3"); Callout(3) }
-    LibCard(picture: "SCR-LIB-01/compact.svg", name: "Round base, 3 holes", size: "4 in", width: 212)
-    LibCard(picture: "SCR-LIB-01/insert.svg", name: "Insert plate", size: "11 3/4 × 9 1/4 in", width: 212)
+    HStack(spacing: 4) { LibCard(picture: "SCR-LIB-01/insert.svg", name: "Router base Milwaukee, 5 1/2 in circle", size: "#8-32 · 4 holes", selected: true, width: 212).id("E3"); Callout(3) }
+    LibCard(picture: "SCR-LIB-01/compact.svg", name: "My compact router", size: "3 holes", width: 212)
+    LibCard(picture: "SCR-LIB-01/insert.svg", name: "Insert plate Woodhaven 147", size: "Opening 3 5/8 in", width: 212)
   }
   HStack(spacing: 4) { PushButton("Measure from my plate").id("E7"); Callout(7) }
   Spacer()
@@ -801,10 +813,13 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
       VStack(alignment: .leading, spacing: 5) {
         Text("In the rail, in place of the cards, after a click on one:").font(.caption).foregroundStyle(.secondary)
         HStack(spacing: 8) { PushButton("Back to the parts"); Spacer(); Callout(4) }
-        Text("Round base, 4 holes").font(.headline)
-        Image("SCR-LIB-01/round.svg").resizable().frame(width: 120, height: 78)
-        HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
-        HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
+        Text("Router base Milwaukee, 5 1/2 in circle").font(.headline)
+        Image("SCR-LIB-01/insert.svg").resizable().frame(width: 120, height: 78)
+        Text("Screw: #8-32")
+        Text("4 holes of 0.177 in")
+        Text("Bolt circle: 5 1/2 in")
+        Text("Centre opening: 2 1/2 in")
+        HStack(spacing: 8) { Label("Depth:").frame(width: 70); LineEdit("3/4 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
         VStack(alignment: .leading, spacing: 4) {
           HStack(spacing: 6) { Text("With a sketch open, in place of Insert as:").font(.caption).foregroundStyle(.secondary); Callout(9) }
@@ -821,7 +836,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
         .padding(5).border(.separator).cornerRadius(3).id("E9")
         HStack(spacing: 8) { Spacer(); PushButton("Insert") }
         HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }
-        Text("Dimensions from the maker's datasheet")
+        Text("Dimensions from JessEm Tool Company, Rout-R-Plate user manual, pages 4 to 6")
         HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
       }
       .frame(width: 310).id("E4")
@@ -852,12 +867,12 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
 | Element | Content source | Behaviour |
 |---|---|---|
 | Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first. |
-| Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; "All shelves" at the end. |
-| Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details. |
-| Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, "Dimensions from …" naming the source as plain text, "Back to the parts", and for the admin on a space part with a kept earlier version "Bring back version <n>" | — |
+| Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; "All shelves" at the end; for woodworking: Lumber, Sheet goods, Hardware and Router bases, side by side. |
+| Part card | picture, name and the middle one of its sizes; for a part without sizes its screw and number of holes, or its opening; in search results also its shelf | click it, or Enter on it, to open its details. |
+| Details | a page of the rail in place of the cards: name, picture, size list (left out for a part without sizes), for a router base or plate its screw, its holes, its bolt circle where it has one and its centre opening, the settings of the chosen size, the insert choice, "Dimensions from …" naming the source as plain text, "Back to the parts", and for the admin on a space part with a kept earlier version "Bring back version <n>" | — |
 | Check note | under the source | "Check against the maker's datasheet before you cut." |
 | Owner line | on shared parts | "Shared by Ana", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner. |
-| Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03. |
+| Measure from my plate | button under the cards of the Router bases shelf | opens DLG-LIB-03; not shown on other shelves or while a search is on. |
 | My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge, which is left out when nothing waits (DLG-LIB-04 I1). |
 | Shape for the sketch | in E4 in place of the insert choice, only while a sketch is open | "Seen from" with three pictures of the part's outline at the chosen size: Top, Front, Side; the tick "With inner edges", off at first; then the buttons Add to this sketch and Show as reference, and the line "Only its shape comes in, the part is not added to the project". |
 

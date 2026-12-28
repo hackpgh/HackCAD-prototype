@@ -477,6 +477,7 @@ A text that is about to be saved, sent or published is read in one place, `space
 | P8 | provides: `hc_library_mesh` — a part at one of its sizes as triangles, for its picture |
 | P9 | provides: the space library — the shared parts read in the background with a local copy, requests and approval, earlier versions, suggestions and samples |
 | P10 | provides: shapes — the outline of a part seen from the top, the front or the side, with its rules, for a sketch |
+| P11 | provides: `hc_measured_plate` — what is known of a plate that a member measures: the measure that comes next, what cannot be, its holes, and the finished part for My library |
 | P4 | provides: footprints — the cut a part makes in its host |
 | P5 | provides: publish — turn a part into a template with chosen parameters exposed and the rest locked |
 | P6 | provides: stock items — lumber and sheet goods with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library`; bar and tube later |

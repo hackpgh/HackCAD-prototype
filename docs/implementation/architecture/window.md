@@ -333,7 +333,8 @@ flowchart LR
   `QPushButton` it was, as high as its neighbours. The two lines of the tutorial card on the start screen (SCR-SHELL-01.E10) wrap, since the card is
   as wide as its picture: 218 × 257 px at 100 %. The tabs of the parameters panel (SCR-PARAM-01) no longer scroll, whose two arrows lay on top of
   each other at 200 %: they keep their whole names, and where the search field and + Add do not fit beside them the panel's existing flip puts those
-  in a row below (tabs 416 px wide at 200 %). With normal letters all three look as before.
+  in a row below (tabs 416 px wide at 200 %). With normal letters all three look as before. Measure from my plate in the library rail is a
+  `SentenceButton` too (#83, `src/shell/sentence_button.h`): as a `QPushButton` its words made the rail wider at large scales.
 - **Not scaled:** the menu bar at the top of the screen on macOS, title bars, and the dialogs for files. The system draws them.
 - macOS has fonts of its own for some sorts of widgets. `QApplication::setFont()` takes them away, so `applyInterfaceFonts()` gives each back at its new size.
 

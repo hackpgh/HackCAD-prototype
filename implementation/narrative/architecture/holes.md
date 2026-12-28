@@ -26,6 +26,19 @@ A click on a flat face puts a hole there; more clicks on the same face add more 
 again on it. The positions are in the panel as X and Y in millimetres and can be typed. One undo step per tool run: Enter or OK sends one
 `add_hole` and selects the new step; Esc or Cancel sends nothing.
 
+## The holes of a router base (R-LIB-016 C2)
+
+In a project whose shelves include Router bases, the panel has the row Pattern (E8): None, the listed bases, and the plates that members
+have measured. With a pattern chosen, the size becomes the clearance of the base's screw (or the measured hole), and one click puts all its
+holes on the face at once:
+
+- on a **round edge**, such as the bit opening, they lie around its centre. The step keeps the edge, so the holes move with the opening. The
+  view `hole_place` takes the `edge` and answers with its centre and the flat face beside it; an edge under the pointer is taken before the face;
+- on a **point** of the face, they lie around that point.
+
+The numbers come from the entry when the pattern is chosen; the step holds them, and a library entry that changes later changes no
+project. A pattern cannot be turned, and on a face seen from below it is mirrored. Without a pattern, clicks do what they did before.
+
 ## In the shell
 
 | File in `src/shell/` | What it does |
@@ -52,14 +65,14 @@ again on it. The positions are in the panel as X and Y in millimetres and can be
 |---|---|
 | `tests/core/hole_test.cpp` | The library, the forms, the commands and what they refuse, the steps cut into a block (R-FEAT-016 TC-1 to TC-4, TC-7; R-FEAT-017 TC-1, TC-3) |
 | `tests/core/thread_test.cpp` | The thread cutter in a hole and on a shaft, its limits (R-FEAT-017 TC-2) |
-| `tests/shell/viewport_hole_test.cpp` | The tool in the window: an M4 counterbore by its size (R-FEAT-016 TC-5), a tapped hole that is too fine is amber and can still be added (TC-6), Esc leaves the project as it was; also at 200 % |
+| `tests/shell/viewport_hole_test.cpp` | The tool in the window: an M4 counterbore by its size (R-FEAT-016 TC-5), a tapped hole that is too fine is amber and can still be added (TC-6), Esc leaves the project as it was; also at 200 %; the pattern of a base around an opening and around a point (R-LIB-016 TC-1, TC-2) |
 | `tests/shell/screens/model_hole.cpp` | The screen SCR-MODEL-08 against its mockup ([Screens and mockups](screens.md)) |
 
 ## Known limits
 
 - Holes are placed by clicking on a flat face and typing X and Y; sketch points and "Centred on" an edge are not in the panel yet (the
   core takes an edge). A slot's direction is an angle, not a line or an edge.
-- The Hole panel does not offer a pattern of holes yet (E8); [Pattern](patterns.md) can repeat the step through the command.
+- The panel offers the patterns of router bases only; [Pattern](patterns.md) can repeat the step through the command.
 - A thread on a round shaft is in the kernel but not a step yet; the texture of a shown thread is not drawn yet (the view `threads` gives
   its data).
 
@@ -69,3 +82,4 @@ again on it. The positions are in the panel as X and Y in millimetres and can be
 |---|---|---|
 | 1 | 2026-12-18 | The page: the Hole tool, its library, the thread cutter and the amber ghost (#42) |
 | 2 | 2026-12-27 | Pattern exists (audit, #371) |
+| 3 | 2026-12-28 | The holes of a router base, around an opening or a point (#83) |

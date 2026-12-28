@@ -1970,7 +1970,6 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
         .id("E7")
         Callout(7)
       }
-      HStack(spacing: 6) { Text("Pattern from a part: not in the panel yet").font(.caption).foregroundStyle(.secondary).id("E8"); Callout(8) }
       Spacer()
       OkCancel()
     }
@@ -1992,6 +1991,14 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
       .frame(width: 290)
     }
   }
+  StatePanel(caption: "Woodworking: all holes of a router base at once", width: 640) {
+    FormLayout {
+      FormRow("Screw:") { ComboBox(items: ["#8"], currentText: "#8") }
+      FormRow("Position:") { Text("4 holes, one step · follows the round edge") }
+      FormRow("Pattern:") { ComboBox(items: ["None", "Router base Milwaukee, 5 1/2 in circle"], currentText: "Router base Milwaukee, 5 1/2 in circle"); Callout(8) }.id("E8")
+    }
+    .frame(width: 440)
+  }
 }
 ```
 
@@ -2012,10 +2019,10 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
 | Screw or insert | list of sizes from the library, the inserts for Heat-set insert | fills in the diameters; "Custom" unlocks them. |
 | Sizes | diameter for every type; head for Counterbore and Countersink; depth of head for Counterbore | the library's values in mm, editable only with Custom. |
 | Depth | a list of Through or Depth, with the depth's value beside Depth; Insert length for a Heat-set insert | Through is the default for Simple, Counterbore, Countersink and Slot, a depth of 10 mm for Tapped, the insert's length for Heat-set insert. |
-| Position | how many holes are placed, with a cross that takes them away, and X and Y in mm of the last one, measured from the project's origin as seen on the face; sketch points and "Centred on" a round edge are not in the panel yet | each click on the same flat face adds a position, and several positions make one step; a click on another face starts again there. |
+| Position | how many holes are placed, with a cross that takes them away, and X and Y in mm of the last one, measured from the project's origin as seen on the face; a pattern (E8) is placed about the middle of a round edge and stays there; for a single hole sketch points and a round edge are not in the panel yet | each click on the same flat face adds a position, and several positions make one step; a click on another face starts again there. |
 | Thread | Shown only, or Modelled | Tapped only; Shown only is the default. |
 | Slot | Length (±), 5 mm by default, and Direction as an angle in degrees from X | Slot only; a line or an edge cannot be picked for the direction yet. |
-| Pattern from a part | a library part's hole pattern | places all holes of that pattern; not in the panel yet. |
+| Pattern | None, or a router base of the library, the member's own measured plates among them | only in projects whose shelves have Router bases; places all holes of that pattern at once about the middle of the round edge, or the point, that is clicked, and fills in the hole size; it cannot be turned. |
 
 </div>
 

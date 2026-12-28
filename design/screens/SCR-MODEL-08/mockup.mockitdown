@@ -62,7 +62,6 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
         .id("E7")
         Callout(7)
       }
-      HStack(spacing: 6) { Text("Pattern from a part: not in the panel yet").font(.caption).foregroundStyle(.secondary).id("E8"); Callout(8) }
       Spacer()
       OkCancel()
     }
@@ -83,5 +82,13 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
       }
       .frame(width: 290)
     }
+  }
+  StatePanel(caption: "Woodworking: all holes of a router base at once", width: 640) {
+    FormLayout {
+      FormRow("Screw:") { ComboBox(items: ["#8"], currentText: "#8") }
+      FormRow("Position:") { Text("4 holes, one step · follows the round edge") }
+      FormRow("Pattern:") { ComboBox(items: ["None", "Router base Milwaukee, 5 1/2 in circle"], currentText: "Router base Milwaukee, 5 1/2 in circle"); Callout(8) }.id("E8")
+    }
+    .frame(width: 440)
   }
 }

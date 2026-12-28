@@ -155,10 +155,11 @@ Ten steps add every feature: two slots, the bit opening, the screw holes, the sc
 
 ![Step 9: Add the router mounting holes](img/router-table-top/step-09.jpg)
 
-1. Set Type to Countersunk and screw to #10 flat head.
-2. Set Pattern from your router: pick it in the Router bases list (or use Measure from my plate). For the base used here, that's Circular, 4 on a 5 1/2 bolt circle.
-3. Click the edge of the bit opening so the pattern centres on it.
-4. Click OK.
+1. Set Type to Countersink.
+2. Set Pattern to your router. The list has the router bases of the library and the plates you measured. If yours is missing, use Measure from my plate on the shelf Router bases first. The base used here has 4 holes on a 5 1/2 in bolt circle.
+3. The size is now the one of the base's screw. Choose another size, here #10, if you use other screws.
+4. Click the edge of the bit opening so the pattern centres on it.
+5. Click OK.
 
 **Why:** countersinks let the screw heads sit below the surface so work slides over them. The pattern stays centred if you move the opening.
 

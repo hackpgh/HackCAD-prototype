@@ -4,7 +4,7 @@ title: From the list
 verifies: [C1, C2]
 ---
 
-Qt Test.
+GoogleTest and Qt Test.
 
 **Given** a table top with a round bit opening, and a listed base with four holes on a 5 1/2 in circle.
 

@@ -5,15 +5,15 @@ title: Library parts and the Library rail
 # Library parts and the Library rail
 
 How ready-made parts are stored, read, searched and shown, as the code on `main` is built (#55). It implements R-LIB-001 (parts
-as data only), R-LIB-002 (finding parts in the rail), R-LIB-003 (the starter set for 3D printing) and R-LIB-014 (the shelves Motion
-and Profiles), on the screen SCR-LIB-01 and
+as data only), R-LIB-002 (finding parts in the rail), R-LIB-003 (the starter set for 3D printing), R-LIB-014 (the shelves Motion
+and Profiles) and R-LIB-016 (router bases, insert plates and measuring one), on the screens SCR-LIB-01 and DLG-LIB-03 and
 the rule UXR-LIB-001. The library is the work of A-LIB-1; a part's file is M-LIB-1.
 
 ## From the files to the rail
 
 ```mermaid
 flowchart TD
-  recipes["tests/core/library/recipes*.cpp<br/><small>each part drawn with the model's commands</small>"] -->|"library_maker"| shipped["data/library/*.json<br/><small>41 parts, built into the program</small>"]
+  recipes["tests/core/library/recipes*.cpp<br/><small>each part drawn with the model's commands</small>"] -->|"library_maker"| shipped["data/library/*.json<br/><small>the parts, built into the program</small>"]
   shipped --> load["library::load_library()<br/><small>part.cpp</small>"]
   space["space folder/library/*.json"] --> load
   member["member's folder/library/*.json"] --> load
@@ -27,8 +27,9 @@ flowchart TD
 
 One JSON file per part (`src/core/library/part.h` lists its fields): `format` 1, `id`, `version`, `name`, `shelf` (an ID of the
 catalogue's shelves, such as `hardware` or `motion`), `exposed` (the open settings), `parameters` and `part` as `document.json` has
-them, `sizes` (rows of formulas by setting), `connectors` (`axis` or `seat`, a point and a direction), `footprint` (cylinders and cones
-in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `process`).
+them, `sizes` (rows of formulas by setting), `connectors` (`axis` or `seat`, a point and a direction), `footprint` (cylinders, cones
+and slots, which with a `corner` are rounded recesses, in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `process`,
+and the `screw` of a router base). A part that comes in one size has no `sizes`.
 The part's frame: the seat on z = 0, the axis along z, what goes into the host below.
 
 Three things let a part follow a length that people set (#66):
@@ -63,7 +64,7 @@ by the same rebuild as a member's part. `footprint()` makes what it cuts into it
 ## The built-in library
 
 `data/library/*.json` is made by `library_maker` from the recipes in `tests/core/library/recipes.cpp` and, for Motion and
-Profiles, `recipes_motion.cpp` (both draw with the helpers of `drawing.h`), which draw each part with the model's own commands and take its sizes from the tables of its standard; `library_part.the_built_in_files_are_those_of_the_recipes`
+Profiles, `recipes_motion.cpp`, and `recipes_routers.cpp` for router plates (all draw with the helpers of `drawing.h`), which draw each part with the model's own commands and take its sizes from the tables of its standard; `library_part.the_built_in_files_are_those_of_the_recipes`
 fails when a file is not what the recipes make, so a file is never changed by hand. The files are embedded in the program
 (`cmake/HackCADData.cmake`), so the library is complete without a network (R-LIB-002 C7) and read-only (A-LIB-1 K3).
 
@@ -96,6 +97,45 @@ the details.
 [NopSCADlib](https://github.com/nophead/NopSCADlib) (commit 7db2734fb6) is a GPL library: single sizes were compared with it, no code
 was taken. Threads, teeth and ball grooves are not drawn.
 
+### Router bases and insert plates (R-LIB-016)
+
+20 parts came with #83, on the shelf Router bases of woodworking projects. They are made by `recipes_routers.cpp`. All sources were
+checked on 2026-12-28; only dimensions were taken from them, no drawings or texts.
+
+| Parts | Screw | Where the holes and the screw come from |
+|---|---|---|
+| Bosch 1604, 1617EVS · Bosch 1613, 1450 · Makita 3600, 3612B · Makita 3621BR, 3621C · Ryobi RE-600 (old), 500, 501 | M4 | JessEm, Rout-R-Plate user manual 03100/03101, pages 4 to 6 |
+| Hitachi M12V · Hitachi TR12 · Ryobi 180 | M5 | The same |
+| Bosch 1611, 1615, Fein RT-1800 · DeWalt 624, 625, Elu 3337 to 3339 · Freud FT2000 | M6 | The same |
+| DeWalt 610, Elu 2721 | #8-32 | The same |
+| Milwaukee, four holes on a 5 1/2 in circle | #8-32 | The same; it names no model, and the entry says so |
+| Porter-Cable 518, 520, 7518, 7519, 7538, 7539 | M5 | The same. JessEm's Mast-R-Plate manual 03110 names 1/4 in shoulder screws for the 7518; the entry says so |
+| Porter-Cable 100, 536, 690 to 693, 890, 892 | #10-24 | The same; for 890 and 892 Rockler's router base diagram A, Woodhaven's sheet of 4/14/16 and the Mast-R-Plate manual |
+| Triton TRA001, MOF001 | 5/16-18 | Rockler's router base diagram C and Woodhaven's sheet of 4/14/16; the screw from the Mast-R-Plate manual. **Our own value:** the holes are 11/32 in, 1/32 in wider than the screw |
+| Insert plate JessEm Rout-R-Plate 03100, 03101: 9 1/4 × 11 3/4 × 3/8 in | – | Its manual |
+| Insert plate Kreg PRS4038: 9 1/4 × 11 3/4 × 3/8 in | – | The maker's product page and manual |
+| Insert plates Woodhaven 147 and 7 3/4 × 10 1/4 in | – | Woodhaven's sheet of 4/14/16 |
+
+A **base** is a plate of the JessEm's size, drilled for that router, because the sources give the holes and not the outline of the
+router's own base. In the table top it cuts its screw holes and the opening, `depth` deep. An **insert plate** cuts the recess it lies in,
+with rounded corners and as deep as it is thick; the opening below it, with the ledge the plate rests on, is left to the member. The
+opening of a plate with rings is the largest ring.
+
+**Left out**, because no source states what the entry needs:
+
+- no screw stated: DeWalt 616 and 618, Makita 1100 and RF1101, Hitachi M12VC, Milwaukee 5616 to 5624 and 5625-20, Ridgid 2930, Porter-Cable
+  7529, 8529 and 97529, Freud FT1700E and 1702, Bosch 1619;
+- sources that disagree or leave open from which side the holes are seen: DeWalt 615 and 621, Ryobi RE-600 (new), and the Craftsman (Sears) patterns;
+- no drawing with dimensions found: compact routers such as Makita RT0701C, DeWalt DWP611 and Bosch Colt, and round sub-bases;
+- corner radius or thickness not stated: the plates of Woodpeckers and Infinity in aluminium, JessEm Mast-R-Plate and Rockler phenolic.
+
+**Measure from my plate** (E7 under the shelf, DLG-LIB-03) is for these. `MeasurePlateDialog` asks for the shape, size, thickness, opening
+and up to 12 holes, on a bolt circle or one by one, and `PlatePicture` draws the plate to scale with the measure that comes next. All of
+it is worked out by `hc_measured_plate` in the core (`library/plate.cpp`): what is still missing, a hole over the edge or into another, the
+places of the holes, and the finished part. Two opposite holes may be measured from outer edge to outer edge; the diameter of a hole is
+then taken off. Save writes the part to My library with the source "Measured by me" and the date, and it is offered at once in the
+[Hole tool](holes.md#the-holes-of-a-router-base-r-lib-016-c2) like a listed base.
+
 ## Search
 
 `library::Search` (`search.cpp`) folds every name, size, tag and standard once: small letters, no spaces or hyphens, `×` as `x`. A
@@ -118,6 +158,7 @@ name, then names beginning with the text, then the rest; in each, parts on the s
   size and the locked ones with a padlock, Insert as with its line and Insert
   ([Inserting library parts](inserting-parts.md)), "Dimensions from …" with the source as plain text, or "Source not stated"
   (UXR-LIB-001 C3), "Check against the maker's datasheet before you cut." for a part that is bought or cut to length (UXR-LIB-001 C2), and Back to the parts.
+  A router base also shows its screw, its holes with their size, the bolt circle and the opening.
   With a sketch open they also have Seen from, With inner edges, Add to this sketch and Show as reference (E9): [the shape of the part](part-shapes.md#into-the-open-sketch).
 
 The library is read off the window's thread when the rail is made and when the space folder changes; until then the rail says
@@ -155,14 +196,16 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 |---|---|
 | `src/core/library/part.h`, `.cpp` | `read_part()`, `load_library()`, `builtin_library()`, `find_part()`, `find_size()`, `source_of()`, the limits |
 | `src/core/library/build.h`, `.cpp` | `build()`, `footprint()`, `values_of()`, `place_of()`, `keep()`, `kept()` |
+| `src/core/library/plate.h`, `.cpp` | `plate_file()`, `measured_plate()`: the part of a router plate, and what a measured one still lacks (R-LIB-016) |
 | `src/core/library/search.h`, `.cpp` | `folded()`, `Search` |
 | `src/core/library/view.h`, `.cpp` | `to_json()` (`library` in hc_schema.json, with each part's mode), `shown_size()`, `details_of()` (`library_details`: open and locked settings, the part's file) |
 | `src/core/library/package.h`, `.cpp` | `package_keys()`, `install_package()`, `recover_packages()`, `installed_version()` (R-APP-019) |
 | `include/hackcad/hc_library.h` | The declarations of these functions, and of the printer, space library and sample ones; `hc_api.h` includes it |
-| `src/core/hc_library.cpp` | `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details`, `hc_library_mesh` |
+| `src/core/hc_library.cpp` | `hc_load_library`, `hc_library_text`, `hc_free_library`, `hc_search_library`, `hc_library_details`, `hc_library_mesh`, `hc_measured_plate` |
 | `src/shell/library_parts.h`, `.cpp` | `LibraryParts`: the library as the shell uses it, its search, settings and pictures |
 | `src/shell/library_rail.h`, `.cpp` | `LibraryRail`: SCR-LIB-01 E1 to E3, S1 to S3 |
 | `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: SCR-LIB-01 E4 to E6, with Suggest change for a shared part, and E9 with a sketch open |
+| `src/shell/measure_plate_dialog.h`, `.cpp`, `plate_picture.h`, `.cpp` | DLG-LIB-03, Measure from my plate |
 | `src/core/library/publish.h`, `publish.cpp`, `publish_view.cpp`, `space_suggestions.cpp` | Templates and suggestions (R-LIB-009, R-LIB-010): [The space library](space-library.md) |
 | `src/shell/publish_dialog.h`, `.cpp`, `library_suggestions.h`, `.cpp` | DLG-LIB-01 and the suggestions of DLG-LIB-04 |
 
@@ -173,6 +216,9 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `tests/core/library/part_test.cpp` | A sound screw and one without a source (R-LIB-001 TC-1), faulty and hostile files (TC-2), the limits and a 25 MB file (C4), space and member folders, the built-in files are those of the recipes |
 | `tests/core/library/shapes_test.cpp` | Every size of every built-in part builds with a source (R-LIB-001 TC-4), nominal dimensions (R-LIB-003 TC-1), connectors and footprints in a 20 mm block (TC-2) |
 | `tests/core/library/motion_test.cpp` | Motion and Profiles: every size against a table, holes in a plate (R-LIB-014 TC-2), lengths, connectors and process (TC-1), the holes of a rail (TC-3), the wheels of a carriage (R-LIB-015 TC-1) |
+| `tests/core/library/routers_test.cpp` | Every router entry is complete, the published patterns, the rounded recess (R-LIB-016 TC-1, TC-4) |
+| `tests/core/library/plate_test.cpp` | A measured plate: edge to edge, by place, what is missing, what cannot be (R-LIB-016 TC-2, TC-3) |
+| `tests/shell/measure_plate_dialog_test.cpp`, `screens/lib_measure.cpp` | DLG-LIB-03: the order of the fields, Save and its tooltip, red holes, a name that is taken, a folder that cannot be written |
 | `tests/core/library/search_test.cpp` | Folding and every word (R-LIB-002 C2), the order (C3), 5,000 parts (TC-3) |
 | `tests/core/library/kept_test.cpp` | A project without its library folder (R-APP-004 TC-2), the version it used (R-LIB-001 TC-3), a damaged copy |
 | `tests/core/library/api_test.cpp` | The C interface |
@@ -188,7 +234,9 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 
 - **Double-clicking a card** (SCR-LIB-01 I4) does nothing of its own. A card can be dragged into the view
   ([Inserting library parts](inserting-parts.md)).
-- **Not built:** Measure from my plate (E7). The cards of the shelves Lumber and Sheet goods are described in
+- **Router plates:** the holes of a base were taken from published drawings and compared with no router; nothing was cut with them.
+  Check them against yours. The shelf is one flat list, not sorted by maker.
+- The cards of the shelves Lumber and Sheet goods are described in
   [Lumber and sheet goods](stock.md). The owner line and Suggest change (E6), the chips (E8), the
   offline space library (S4), waiting for approval (S5) and publishing (A-LIB-1 P5) are described in
   [The space library and approval](space-library.md).
@@ -216,3 +264,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 10 | 2026-12-25 | The declarations of the libraries are in `hc_library.h`, which `hc_api.h` includes (#355) |
 | 11 | 2026-12-26 | The shelves Lumber and Sheet goods have cards of their own (#73) |
 | 12 | 2026-12-27 | The details at 200 % (audit, #371) |
+| 13 | 2026-12-28 | Router bases, insert plates and Measure from my plate (#83) |

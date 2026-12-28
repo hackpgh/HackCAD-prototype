@@ -510,10 +510,10 @@ A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 boa
 | F3 | shelf: string — the ID of a shelf of the catalogue, such as hardware or motion |
 | F4 | origin: enum — builtin, space, user, or project for the copy a project keeps |
 | F5 | exposed: list<string> — parameters a user may set; the rest are locked |
-| F6 | sizes: list<Row> · optional — named sizes such as M3 × 8, each a formula for some of the open settings |
+| F6 | sizes: list<Row> · optional — named sizes such as M3 × 8, each a formula for some of the open settings; a part that comes in one size has none |
 | F7 | connectors: list<Connector> — named frames of kind axis or seat, each with a point and a direction in the part's frame; the point is numbers, or formulas of the settings for one that moves with a length, except for a seat |
-| F8 | footprint: list<Cut> · optional — cylinders and cones, in formulas of the settings, cut into the host, each once or as many times as a setting says, one step after the other |
-| F9 | metadata: map — dimension source, standard, tags, BOM name, supplier part, owner, licence, whether it is bought, and its process: print or cut |
+| F8 | footprint: list<Cut> · optional — cylinders, cones and rounded recesses (width, length, corner radius), in formulas of the settings, cut into the host, each once or as many times as a setting says, one step after the other |
+| F9 | metadata: map — dimension source, standard, tags, BOM name, supplier part, owner, licence, whether it is bought, its process: print or cut, and the screw of a router base |
 | F10 | electrical: map · optional — pins with their roles, and ratings |
 | F11 | format: integer — the file format, 1; a newer one is refused |
 | F12 | name: string — what the rail shows |

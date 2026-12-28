@@ -12,9 +12,11 @@ VBoxLayout(alignment: .leading, spacing: 14) {
       VStack(alignment: .leading, spacing: 8) {
         HStack(spacing: 8) { Label("Number:").frame(width: 120); SpinBox(value: 4).frame(width: 130) }
         HStack(spacing: 8) { Label("3  Hole size:").frame(width: 120); LineEdit("3/16 in").frame(width: 130) }
-        HStack(spacing: 8) { Label("4  Bolt circle:").frame(width: 120); LineEdit("5 1/2 in").state(.focused).frame(width: 130) }
-        HStack(spacing: 8) { Label("").frame(width: 120); CheckBox("Edge to edge") }
+        HStack(spacing: 8) { Label("").frame(width: 120); HStack(spacing: 12) { RadioButton("On a bolt circle", checked: true); RadioButton("By X and Y") } }
+        HStack(spacing: 8) { Label("4  Bolt circle:").frame(width: 120); LineEdit("5 11/16 in").state(.focused).frame(width: 130) }
+        HStack(spacing: 8) { Label("").frame(width: 120); CheckBox("Edge to edge", checked: true) }
         Text("Measure from edge to edge of opposite holes").font(.caption).foregroundStyle(.secondary)
+        Text("Bolt circle: 5 1/2 in").font(.caption).foregroundStyle(.secondary)
       }
       .id("E4")
       HStack(spacing: 8) { HStack(spacing: 8) { Label("5  Centre opening:").frame(width: 120); LineEdit("1 1/4 in").frame(width: 130) }.id("E5"); Callout(5) }
@@ -23,6 +25,7 @@ VBoxLayout(alignment: .leading, spacing: 14) {
     .frame(width: 340)
     HStack(alignment: .top, spacing: 8) { Image("DLG-LIB-03/plate.svg").resizable().frame(width: 400, height: 336).border(.separator).id("E7"); Callout(7) }
   }
-  HStack(spacing: 8) { Spacer(); PushButton("Save", default: true) }
+  Text("Everything is measured · Save puts the plate into My library")
+  HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Save", default: true) }
 }
 .padding(16).frame(width: 830)

@@ -14,22 +14,23 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
   }
   .frame(height: 120)
   Label("Library")
-  HStack(spacing: 4) { LineEdit("router base").state(.focused).frame(width: 212).id("E1"); Callout(1) }
+  HStack(spacing: 4) { LineEdit("", placeholderText: "Search parts and sizes").frame(width: 212).id("E1"); Callout(1) }
   HStack(spacing: 4) { HStack(spacing: 4) { PushButton("My library", checked: true); PushButton("Space", checked: true); PushButton("Built-in", checked: true) }.id("E8"); Callout(8) }
   HStack(alignment: .top, spacing: 4) {
     TreeWidget {
       TreeWidgetItem("Lumber")
       TreeWidgetItem("Sheet goods")
-      TreeWidgetItem("Hardware", expanded: true) { TreeWidgetItem("Router bases").selected() }
+      TreeWidgetItem("Hardware")
+      TreeWidgetItem("Router bases").selected()
       TreeWidgetItem("All shelves")
     }
     .frame(width: 212).id("E2")
     Callout(2)
   }
   VStack(alignment: .leading, spacing: 5) {
-    HStack(spacing: 4) { LibCard(picture: "SCR-LIB-01/round.svg", name: "Round base, 4 holes", size: "6 in", selected: true, width: 212).id("E3"); Callout(3) }
-    LibCard(picture: "SCR-LIB-01/compact.svg", name: "Round base, 3 holes", size: "4 in", width: 212)
-    LibCard(picture: "SCR-LIB-01/insert.svg", name: "Insert plate", size: "11 3/4 × 9 1/4 in", width: 212)
+    HStack(spacing: 4) { LibCard(picture: "SCR-LIB-01/insert.svg", name: "Router base Milwaukee, 5 1/2 in circle", size: "#8-32 · 4 holes", selected: true, width: 212).id("E3"); Callout(3) }
+    LibCard(picture: "SCR-LIB-01/compact.svg", name: "My compact router", size: "3 holes", width: 212)
+    LibCard(picture: "SCR-LIB-01/insert.svg", name: "Insert plate Woodhaven 147", size: "Opening 3 5/8 in", width: 212)
   }
   HStack(spacing: 4) { PushButton("Measure from my plate").id("E7"); Callout(7) }
   Spacer()
@@ -40,10 +41,13 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
       VStack(alignment: .leading, spacing: 5) {
         Text("In the rail, in place of the cards, after a click on one:").font(.caption).foregroundStyle(.secondary)
         HStack(spacing: 8) { PushButton("Back to the parts"); Spacer(); Callout(4) }
-        Text("Round base, 4 holes").font(.headline)
-        Image("SCR-LIB-01/round.svg").resizable().frame(width: 120, height: 78)
-        HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
-        HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
+        Text("Router base Milwaukee, 5 1/2 in circle").font(.headline)
+        Image("SCR-LIB-01/insert.svg").resizable().frame(width: 120, height: 78)
+        Text("Screw: #8-32")
+        Text("4 holes of 0.177 in")
+        Text("Bolt circle: 5 1/2 in")
+        Text("Centre opening: 2 1/2 in")
+        HStack(spacing: 8) { Label("Depth:").frame(width: 70); LineEdit("3/4 in").frame(width: 130) }
         HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
         VStack(alignment: .leading, spacing: 4) {
           HStack(spacing: 6) { Text("With a sketch open, in place of Insert as:").font(.caption).foregroundStyle(.secondary); Callout(9) }
@@ -60,7 +64,7 @@ AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a fa
         .padding(5).border(.separator).cornerRadius(3).id("E9")
         HStack(spacing: 8) { Spacer(); PushButton("Insert") }
         HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }
-        Text("Dimensions from the maker's datasheet")
+        Text("Dimensions from JessEm Tool Company, Rout-R-Plate user manual, pages 4 to 6")
         HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
       }
       .frame(width: 310).id("E4")
