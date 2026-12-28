@@ -3,13 +3,13 @@ id: A-LIB-1
 title: Component library
 status: active
 version: pending
-rev: 5
+rev: 6
 page: ARCH.1
 slot: elements
 order: 10
 level: component
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9]
-hash: 41979a273523
+hash: 64ca290b8a0d
 refs: [A-DOC-1, A-EVAL-1, A-FILE-1, A-KERN-1, A-PROF-1]
 ---
 
@@ -23,7 +23,7 @@ P10: provides: shapes — the outline of a part seen from the top, the front or 
 P11: provides: `hc_measured_plate` — what is known of a plate that a member measures: the measure that comes next, what cannot be, its holes, and the finished part for My library
 P4: provides: footprints — the cut a part makes in its host
 P5: provides: publish — turn a part into a template with chosen parameters exposed and the rest locked
-P6: provides: stock items — lumber and sheet goods with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library`; bar and tube later
+P6: provides: stock items — lumber, sheet goods and metal in its shapes and alloys, with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library`
 U1: uses A-DOC-1 — inserts through commands
 U2: uses A-EVAL-1 — builds a template at a chosen size and applies footprints
 U3: uses A-FILE-1 — reads template files and stores snapshots in the project

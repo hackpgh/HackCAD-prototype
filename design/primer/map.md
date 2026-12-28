@@ -166,7 +166,7 @@ SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
 SCR-LIB-01 | screens | active | pending r9 | - | Library rail
 SCR-LIB-02 | screens | active | 0.17.1 r5 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start screen
-SCR-MACH-01 | screens | active | 0.4.0 r1 | - | Metal stock shelf
+SCR-MACH-01 | screens | active | pending r2 | - | Metal stock shelf
 SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined

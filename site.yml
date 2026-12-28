@@ -121,6 +121,7 @@ nav:
       - The shape of a library part: implementation/architecture/part-shapes.md
       - Lumber and sheet goods: implementation/architecture/stock.md
       - Cutting parts from stock: implementation/architecture/stock-cuts.md
+      - Metal stock: implementation/architecture/metal-stock.md
       - Joinery: implementation/architecture/joinery.md
       - Cabinets, drawers and panels from boards: implementation/architecture/cabinets.md
       - Test fit and build order: implementation/architecture/test-fit.md

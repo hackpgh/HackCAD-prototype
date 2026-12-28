@@ -3,13 +3,13 @@ id: A-WOOD-1
 title: Woodworking
 status: active
 version: pending
-rev: 3
+rev: 4
 page: ARCH.1
 slot: elements
 order: 14
 level: component
 realizes: [F-WOOD-1, F-WOOD-2, F-WOOD-3, F-WOOD-4, F-WOOD-5, F-WOOD-6, F-WOOD-7, F-WOOD-8]
-hash: 14c52d02758a
+hash: b72efbbb7615
 refs: [A-ASM-1, A-DOC-1, A-DRW-1, A-EVAL-1, A-KERN-1, A-LIB-1, A-PROF-1]
 ---
 
@@ -18,7 +18,7 @@ P2: provides: cut list — the view `cut_list` with part, quantity, stock, finis
 P3: provides: sheet layout — the view `sheet_layout` with parts placed on sheets with kerf and grain respected
 P4: provides: lumber order — the view `lumber_order` with board feet, pieces, lengths or sheets for each stock, and the command `set_cut_list` for the waste factor, the kerf and the grain
 P5: provides: plan set — the view `plan_set` with the sheets, their pages in order and the templates, and the command `set_plan_set` for the paper, the order and what is left out
-P6: provides: stocks of a project — the commands `use_stock`, `change_stock`, `add_stock_cut` and `edit_stock_cut` and the views `stock` and `stock_cuts`; the project keeps a copy of each stock
+P6: provides: stocks of a project — the commands `use_stock`, `change_stock`, `add_stock_cut` and `edit_stock_cut`, for a length of metal `add_stock_bar` and `edit_stock_bar` (the step `stock_bar`), and the views `stock` and `stock_cuts`; the project keeps a copy of each stock
 P7: provides: panels from boards — `add_glue_up`, `edit_glue_up` and the views `glue_ups` and `glue_up_preview`
 P8: provides: joints — `add_joint`, `edit_joint`, the views `joints` and `joint_preview`, and the parts that got longer
 P9: provides: cabinets and drawers — `add_cabinet`, `edit_cabinet`, `add_drawers`, `edit_drawers`, `edit_panel`, the view `cabinets` and `cabinet_preview`

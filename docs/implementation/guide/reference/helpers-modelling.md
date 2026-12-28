@@ -32,6 +32,7 @@ These helpers came from walking the tutorials as a new member. Each one saves a 
 | Helper | Where | What it does |
 |---|---|---|
 | Use this stock | Every stock card; or double-click | Sets the card as the selected part's stock (UF-28) |
+| Metal stock | Library rail: a shape, a size and an alloy; double-click or drag the size | Starts Metal bar with the bar in the view; type its length and press Enter. Of a plate you type the width too |
 | Grain arrow | Stock panel | Shows live on the part; options are named by edge, such as along the 20 in side (UF-29) |
 | Cabinet panel list | After Cabinet | Lists every panel made, with Edit joint and Edit panel; hover highlights it (UF-02) |
 | Drawer thumbnails | Drawers dialog | Pictures each choice; hover shows the opening and gaps in section (UF-03) |

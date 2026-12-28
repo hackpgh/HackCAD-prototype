@@ -32,7 +32,7 @@ The rule is that of [How each body is made](processes.md): only bodies with the 
 | Turned part | Its square blank |
 | Copies of a pattern | Each copy counts |
 | No stock chosen | Below "Pick a stock"; not in the order or the layout |
-| Has a stock, but is printed or made on a CNC machine, such as the insert of an inlay | No row; a line below the list names it |
+| Has a stock, but is printed or made on a CNC machine, such as the insert of an inlay or a part from [metal stock](metal-stock.md) | No row; a line below the list names it |
 | Has no shape because a step failed | No row; a line below the list names it |
 
 ## How the parts fit together

@@ -16,7 +16,7 @@ A-EVAL-1 | architecture | active | 0.21.3 r7 | ARCH.1 | Feature evaluator and ca
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
-A-LIB-1 | architecture | active | pending r5 | ARCH.1 | Component library
+A-LIB-1 | architecture | active | pending r6 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.21.1 r1 | ARCH.1 | Parameter engine
@@ -27,7 +27,7 @@ A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | pending r14 | ARCH.1 | Qt desktop shell
-A-WOOD-1 | architecture | active | pending r3 | ARCH.1 | Woodworking
+A-WOOD-1 | architecture | active | pending r4 | ARCH.1 | Woodworking
 A-XCH-1 | architecture | active | 0.21.2 r4 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
 ADR-2 | decisions | active | 0.2.0 r0 | ARCH.3 | A C++20 core behind a C interface
@@ -55,7 +55,7 @@ M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.21.1 r1 | ARCH.2 | Printer profile and plate
 M-SKT-1 | model | active | 0.21.1 r6 | ARCH.2 | Sketch
-M-STOCK-1 | model | active | pending r2 | ARCH.2 | Stock material
+M-STOCK-1 | model | active | pending r3 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
 R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
@@ -289,7 +289,7 @@ R-LIB-016 | requirements | active | pending r1 | REQ.LIB | Router bases by model
 R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports
 R-LIB-018 | requirements | active | 0.21.0 r0 | REQ.LIB | The shape of a library part, seen from a side
 R-LIB-019 | requirements | active | 0.21.1 r1 | REQ.LIB | Bring a library part's shape into the open sketch
-R-MACH-001 | requirements | active | 0.2.0 r0 | REQ.MACH | Metal stock library
+R-MACH-001 | requirements | active | pending r1 | REQ.MACH | Metal stock library
 R-MACH-002 | requirements | active | 0.2.0 r0 | REQ.MACH | Tolerances on dimensions
 R-MACH-003 | requirements | active | 0.2.0 r0 | REQ.MACH | ISO 286 fits
 R-MACH-004 | requirements | active | 0.2.0 r0 | REQ.MACH | Threads and tap drills
@@ -414,7 +414,7 @@ R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
-R-TYPE-017 | requirements | active | pending r7 | REQ.TYPE | Common tools in every project type
+R-TYPE-017 | requirements | active | pending r8 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.21.0 r3 | REQ.VIEW | Highlight and select
@@ -433,7 +433,7 @@ R-VIEW-015 | requirements | active | 0.10.1 r3 | REQ.VIEW | Icon buttons under t
 R-VIEW-016 | requirements | active | 0.14.6 r1 | REQ.VIEW | A grid on the ground plane shows the size of things
 R-VIEW-017 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring a chosen step into view
 R-VIEW-018 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring into view on demand, and turn the automatic move off
-R-WOOD-001 | requirements | active | 0.21.3 r2 | REQ.WOOD | Lumber and sheet stock with true sizes
+R-WOOD-001 | requirements | active | pending r3 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.21.3 r2 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.21.3 r3 | REQ.WOOD | Cut a part from stock
 R-WOOD-004 | requirements | active | 0.21.2 r1 | REQ.WOOD | Grain direction and the space's saw

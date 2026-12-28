@@ -464,7 +464,7 @@ The same component reads and writes the space folder and turns a part into a sha
 
 A text that is about to be saved, sent or published is read in one place, `space_files::sendable_part()` (`space_files.h`, #357): it reads the part and then refuses what may not be put in a library, so that what may be sent is stated once.
 
-**Stock.** Lumber and sheet goods are entries of data, not parametric parts (`src/core/stock/library.h`, #73): a table in `data/stock`, then the files in `stock` of the space folder and of the member's own, each replacing only what it names. The space folder is read on a thread of its own for at most two seconds, with a local copy to fall back on.
+**Stock.** Lumber, sheet goods and metal are entries of data, not parametric parts (`src/core/stock/library.h`, #73, #84): a table in `data/stock`, then the files in `stock` of the space folder and of the member's own, each replacing only what it names. The space folder is read on a thread of its own for at most two seconds, with a local copy to fall back on.
 
 **Level.** component · **Realizes.** F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9
 
@@ -480,7 +480,7 @@ A text that is about to be saved, sent or published is read in one place, `space
 | P11 | provides: `hc_measured_plate` — what is known of a plate that a member measures: the measure that comes next, what cannot be, its holes, and the finished part for My library |
 | P4 | provides: footprints — the cut a part makes in its host |
 | P5 | provides: publish — turn a part into a template with chosen parameters exposed and the rest locked |
-| P6 | provides: stock items — lumber and sheet goods with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library`; bar and tube later |
+| P6 | provides: stock items — lumber, sheet goods and metal in its shapes and alloys, with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library` |
 | U1 | uses A-DOC-1 — inserts through commands |
 | U2 | uses A-EVAL-1 — builds a template at a chosen size and applies footprints |
 | U3 | uses A-FILE-1 — reads template files and stores snapshots in the project |
@@ -593,7 +593,7 @@ The code is in the core modules `stock`, `joints`, `cabinets`, `assembly` and `p
 | P3 | provides: sheet layout — the view `sheet_layout` with parts placed on sheets with kerf and grain respected |
 | P4 | provides: lumber order — the view `lumber_order` with board feet, pieces, lengths or sheets for each stock, and the command `set_cut_list` for the waste factor, the kerf and the grain |
 | P5 | provides: plan set — the view `plan_set` with the sheets, their pages in order and the templates, and the command `set_plan_set` for the paper, the order and what is left out |
-| P6 | provides: stocks of a project — the commands `use_stock`, `change_stock`, `add_stock_cut` and `edit_stock_cut` and the views `stock` and `stock_cuts`; the project keeps a copy of each stock |
+| P6 | provides: stocks of a project — the commands `use_stock`, `change_stock`, `add_stock_cut` and `edit_stock_cut`, for a length of metal `add_stock_bar` and `edit_stock_bar` (the step `stock_bar`), and the views `stock` and `stock_cuts`; the project keeps a copy of each stock |
 | P7 | provides: panels from boards — `add_glue_up`, `edit_glue_up` and the views `glue_ups` and `glue_up_preview` |
 | P8 | provides: joints — `add_joint`, `edit_joint`, the views `joints` and `joint_preview`, and the parts that got longer |
 | P9 | provides: cabinets and drawers — `add_cabinet`, `edit_cabinet`, `add_drawers`, `edit_drawers`, `edit_panel`, the view `cabinets` and `cabinet_preview` |

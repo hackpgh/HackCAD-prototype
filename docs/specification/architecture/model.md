@@ -263,6 +263,8 @@ erDiagram
     string sold
     object milled
     Size library
+    list alloys
+    enum unit
   }
   Componentinstance ||--|o Componentinstance : "parent"
   Joint ||--|| Componentinstance : "instanceA"
@@ -631,17 +633,17 @@ The lines of a view are never stored: they are computed from the bodies. Notes, 
 
 Material as you buy it: a 2×4, a sheet of 3/4 in plywood, a flat bar, a copper-clad blank. It records both the name size and the real size (a 2×4 is 1.5 × 3.5 in; 3/4 in plywood is 23/32 in), because parts are cut from the real one (SRC-15#p6, SRC-15#p47). Members can correct sizes to match their supplier.
 
-The library keeps the entries in `data/stock` and in the folder `stock` of a space and of a member, one JSON file per change. A project keeps its own copy of each stock it uses. `grade` and `unitCost`, and the forms for metal and blanks, come with the issues that need them.
+The library keeps the entries in `data/stock` and in the folder `stock` of a space and of a member, one JSON file per change. A project keeps its own copy of each stock it uses. A metal is one entry for each size with the list of its alloys; the copy of a project is of one alloy, and is called after both. `grade` and `unitCost`, and blanks, come with the issues that need them.
 
 **Level.** entity · **Realizes.** F-WOOD-1, F-WOOD-2, F-MACH-1, F-CAM-1
 
 | | Statement |
 |---|---|
 | F1 | id: string · key — for example plywood-3-4 |
-| F2 | material: string — for example birch plywood, A36 steel or FR4 copper-clad |
-| F3 | form: enum — board, rough (a rough board), sheet, bar, plate, round, square, tube, angle or blank |
+| F2 | material: string — for example birch plywood, FR4 copper-clad, or of metal the alloy, such as Steel 1018 |
+| F3 | form: enum — board, rough (a rough board), sheet, bar (a flat one), plate, round, square, round_tube, square_tube or angle; blanks come with F-CAM-1 |
 | F4 | nominal: Size — the thickness and width it is sold as |
-| F5 | actual: Size — real thickness, width and length |
+| F5 | actual: Size — real thickness, width and length; a tube has a wall too, metal has no length and a plate no width |
 | F6 | grain: bool — whether the direction it lies in matters; it runs along the length |
 | F7 | grade: string · optional — lumber grade, as information; the waste factor is one setting of the project (M-DOC-1 F20) |
 | F8 | unitCost: decimal · optional — cost per piece, board foot or length |
@@ -651,7 +653,9 @@ The library keeps the entries in `data/stock` and in the folder `stock` of a spa
 | F12 | sold: string — what the shop calls its size, such as 3/4 in, 2×4 or 4/4 |
 | F13 | milled: object · optional — in a project, what a rough board is milled to: thickness or square, and a formula |
 | F14 | library: Size · optional — in a project, the actual sizes before the first change there |
-| I1 | Every actual size MUST be greater than zero |
+| F15 | alloys: list of string · optional — in the library, of a metal: what its source sells it in; the project's copy has the chosen one as its material |
+| F16 | unit: enum · optional — in the library: in or mm, the one that it is sold by |
+| I1 | Every actual size that a form has MUST be greater than zero |
 | I2 | Parts MUST be sized from actual, never from nominal |
 
 ---

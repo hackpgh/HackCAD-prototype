@@ -160,7 +160,11 @@ flowchart TD
 
 **Kind:** — · **Use cases:** [UC-MACH-01](#uc-mach-01) · **Status:** draft
 
-**Purpose.** Works like the lumber shelf, so members learn it once.
+**Purpose.**
+
+Works like the lumber shelf, so members learn it once.
+
+The shelf picks what the metal is, and the properties ask how long it is: the length stands beside OK, where every other tool has its sizes. The tool Metal bar in the toolbar takes the metal that the next part gets, or opens the shelf when there is none. The first length that is offered, 6 in or 150 mm, and the width of a plate, 4 in or 100 mm, are only a start. A round or square tube shares the button Tube; its sizes say which.
 
 **Mockup.**
 
@@ -170,8 +174,8 @@ import "hackcad/shell"
 import "hackcad/output"
 @Screen(title: "camera bracket — HackCAD", id: "SCR-MACH-01", device: .wide)
 
-AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/32", hint: "Type the bar's length, then press Enter") tools: {
-  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Fit"); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/32", hint: "Type the length, then press Enter") tools: {
+  ToolButton("Metal bar"); ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Fit"); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
 } left: {
   Label("Model tree")
   TreeWidget { TreeWidgetItem("Flat bar 1/4 × 2 in") { ProcessChip(process: "CNC", on: true) }.selected() }.frame(height: 60)
@@ -191,15 +195,13 @@ AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/3
     HStack(spacing: 8) { Text("Size").bold(); Callout(2) }
     ListWidget {
       Text("Inch").bold().padding(.horizontal, 6)
-      ListWidgetItem("1/8 × 1 in"); ListWidgetItem("3/16 × 1 1/2 in"); ListWidgetItem("✓ 1/4 × 2 in").selected(); ListWidgetItem("3/8 × 3 in")
+      ListWidgetItem("1/8 × 1 in"); ListWidgetItem("3/16 × 1 1/2 in"); ListWidgetItem("1/4 × 2 in ✓").selected(); ListWidgetItem("3/8 × 3 in")
       Text("Metric").bold().padding(.horizontal, 6)
       ListWidgetItem("3 × 25 mm"); ListWidgetItem("6 × 50 mm"); ListWidgetItem("10 × 80 mm")
     }
     .frame(width: 232).id("E2")
     HStack(spacing: 8) { Text("Alloy").bold(); Callout(3) }
     ComboBox(items: ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"], currentText: "Aluminium 6061-T6").frame(width: 232).id("E3")
-    HStack(spacing: 8) { Text("Length").bold(); Callout(4) }
-    LineEdit("plate_l + 1/2 in").state(.focused).frame(width: 232).id("E4")
     Spacer()
     PushButton("Use this stock").frame(width: 232)
   }
@@ -211,6 +213,8 @@ AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/3
   VBoxLayout(spacing: 10) {
     Head(title: "Flat bar 1/4 × 2 in")
     Label("Aluminium 6061-T6")
+    HStack(spacing: 8) { Text("Length").bold(); Callout(4) }
+    LineEdit("plate_l + 1/2 in").state(.focused).frame(width: 200).id("E4")
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
@@ -224,7 +228,7 @@ AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/3
 **States.**
 
 - state no match: the search finds nothing → "No such size · Add your own"
-- state error: the length is 0 or empty → red field, "Enter a length"
+- state error: the length is 0 or empty → red field, "Enter a length"; for a plate also "Enter a width"
 
 **Elements.**
 
@@ -233,16 +237,16 @@ AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/3
 | Element | Content source | Behaviour |
 |---|---|---|
 | Shape buttons | — | "Flat bar", "Plate", "Round", "Square", "Tube", "Angle" with pictures |
-| Size list | the shape's sizes | inch and metric groups; the project's units first |
-| Alloy | — | "Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360" |
-| Length | — | a field that takes a formula |
+| Size list | the shape's sizes | inch and metric groups, each in one block; the units of the project first; a ✓ after the one in use |
+| Alloy | what the source of the size sells | such as "Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"; every known alloy for a size of the space or of one's own |
+| Length | — | in the properties of the tool Metal bar: a field that takes a formula; under it Width, for a plate only |
 
 </div>
 
 **Entry and exit.**
 
-- drag a size into the view, or double-click it → a bar at the origin, its length ready to type
-- "Use this stock" → sets it for the selected part, as for wood
+- drag a size into the view, or double-click it → the tool Metal bar with a bar at the origin, beside what is there when there is something, its length ready to type
+- "Use this stock" → sets it for the selected part, as for wood; with nothing selected → the same as I1
 
 ### SCR-MACH-02 Tolerance and fit { #scr-mach-02 }
 

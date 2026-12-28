@@ -26,6 +26,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [The shape of a library part](architecture/part-shapes.md)
 - [Lumber and sheet goods](architecture/stock.md)
 - [Cutting parts from stock](architecture/stock-cuts.md)
+- [Metal stock](architecture/metal-stock.md)
 - [Joinery](architecture/joinery.md)
 - [Cabinets, drawers and panels from boards](architecture/cabinets.md)
 - [Test fit and build order](architecture/test-fit.md)

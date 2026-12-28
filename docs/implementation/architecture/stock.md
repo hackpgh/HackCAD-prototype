@@ -90,7 +90,7 @@ every step that uses them follows in the same undo step.
 - **One milled size for each stock.** A project that needs walnut 4/4 at 3/4 and at 1/2 in needs a second entry in the library.
 - **The measured rack** (R-WOOD-001 TC-M1) has not been done: nobody has compared the table with the boards of the shop yet.
 - **The test of R-WOOD-002 C5** cuts its dado with a plain step whose width reads `stock.thickness`: it is older than the joints, which came with R-WOOD-005 and R-WOOD-006 ([Joinery](joinery.md)).
-- **No lengths, grades or prices.** One length per board; the grade is chosen in the [lumber order](cut-list.md), for the whole project. Metal stock is #84.
+- **No lengths, grades or prices.** One length per board; the grade is chosen in the [lumber order](cut-list.md), for the whole project. [Metal stock](metal-stock.md) has a page of its own.
 - **The board at the origin** is drawn by the shell and is not in an export or a drawing.
 
 ## Revision history
@@ -102,3 +102,4 @@ every step that uses them follows in the same undo step.
 | 3 | 2026-12-27 | [Joints](joinery.md) and [cabinets](cabinets.md) exist and use the stock (#77) |
 | 4 | 2026-12-27 | The shell files of the library and the pictures (audit, #371) |
 | 5 | 2026-12-27 | Cut list and lumber order (#81) |
+| 6 | 2026-12-28 | Metal has a [page of its own](metal-stock.md) (#84) |
