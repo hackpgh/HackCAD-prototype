@@ -1149,8 +1149,6 @@
     "E4": {
       "except": {
         "Add view": "not built yet",
-        "Fit": "not built yet",
-        "Tolerance": "not built yet",
         "Finish symbol": "not built yet",
         "Note": "not built yet",
         "Cut list": "not built yet",
@@ -1171,7 +1169,11 @@
         "No holes face this view": "drawn in the table when its part has lost its holes; the hint bar says it for the tool, which sheet_holes_test checks"
       }
     },
-    "E7": {}
+    "E7": {
+      "except": {
+        "Tolerance in the model…": "only with a dimension from the model selected; viewport_tolerance_test checks it"
+      }
+    }
   },
   "DLG-DRAW-01": {
     "E1": {},
@@ -1287,6 +1289,21 @@
     "E2": {},
     "E3": {},
     "E4": {}
+  },
+  "SCR-MACH-02": {
+    "E1": {},
+    "E2": {
+      "state": "limits",
+      "except": {
+        "±": "one value; viewport_tolerance_test types it",
+        "Upper": "the picture of own values",
+        "Lower": "the picture of own values"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {},
+    "E6": {}
   },
   "SCR-WOOD-01": {
     "E1": {

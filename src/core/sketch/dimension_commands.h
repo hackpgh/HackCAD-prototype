@@ -30,7 +30,7 @@ namespace core::sketch_views {
 json::Value read_dimension(const Session &session, const json::Value &args);
 
 /** Where each dimension of a sketch measures and what its label says; the part `dimensions` of the view `sketch`. */
-json::Value dimensions_of(const Model &model, const sketch::Sketch &sketch);
+json::Value dimensions_of(const Model &model, const Feature &feature, const sketch::Sketch &sketch);
 
 /** What else the value of an angle could be: the part `flips` of a row of the view `sketch_rules`. */
 json::Value flips_of(const sketch::Sketch &sketch, const sketch::Constraint &rule);

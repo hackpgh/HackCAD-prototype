@@ -121,13 +121,14 @@ void keep_formulas(Feature &feature, const sketch::Sketch &drawing, const Kept &
         else
             feature.formulas.erase(rule);
     }
-    if (feature.formulas.empty())
+    if (feature.formulas.empty() && feature.tolerances.empty())
         return;
     std::set<std::string> driving;
     for (const auto &rule : drawing.constraints)
         if (rule.driving && rule.value)
             driving.insert(rule.id);
     std::erase_if(feature.formulas, [&](const auto &one) { return !driving.contains(one.first); });
+    std::erase_if(feature.tolerances, [&](const auto &one) { return !driving.contains(one.first); });
 }
 
 } // namespace core::sketch_commands

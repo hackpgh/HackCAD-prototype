@@ -120,7 +120,10 @@ Outcome repair_dimension(const Model &before, const json::Value &args) {
         place->of = found.of;
         if (!of.empty())
             place->sources.clear();
+        const auto own = place->last.form == found.measured.form ? place->last.tolerance : std::nullopt;
         place->last = found.measured;
+        if (place->sources.empty())
+            place->last.tolerance = own;
         return std::nullopt;
     });
 }

@@ -54,6 +54,8 @@ public:
 
 signals:
     void said(const QString &note);
+    /** Tolerance… was chosen for a size (R-MACH-002). */
+    void toleranceWanted(const QString &sketch, const QString &rule);
 
 private:
     const SketchRow *sizeAt(const QPointF &at) const;

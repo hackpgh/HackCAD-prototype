@@ -8,12 +8,14 @@
 #include "core/commands.h"
 #include "core/params/expression.h"
 
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
 #include <string>
 #include <string_view>
 #include <variant>
+#include <vector>
 
 namespace core::params {
 
@@ -34,12 +36,34 @@ class Kinds {
     std::set<std::string, std::less<>> numbers_; ///< The plain numbers that its type states (eval::StepType::numbers).
 };
 
+/** A formula of a feature: of one of its sizes, or of a value of the tolerance of one (Feature::tolerances). */
+struct FieldFormula {
+    std::string field;          ///< The size, by its name.
+    std::string end;            ///< `upper` or `lower` of its tolerance; empty for the size itself.
+    Kind kind = Kind::length;
+    const json::Value *formula; ///< As Feature::formulas keeps it. It points into the feature.
+};
+
+/** All formulas of a feature: those of its sizes, then those of their tolerances. */
+std::vector<FieldFormula> formulas_of(const Feature &feature);
+
+/** The feature with each of its formulas as `written` gives it; nothing when all stay as they were. */
+std::optional<Feature> with_formulas(const Feature &feature, const std::function<std::string(const std::string &)> &written);
+
+/**
+ * The feature with the values of its tolerances worked out again; nothing when none is another. One whose formula has no value, or
+ * a value that a tolerance cannot have, keeps the last (R-MACH-002 C2).
+ */
+std::optional<Feature> with_tolerances(const Feature &feature, const std::function<Result(const FieldFormula &)> &value);
+
 /** What people call the fields of a feature. */
 class Labels {
   public:
     explicit Labels(const Feature &feature);
     /** Such as `distance`, `width` or `diameter of Circle 2`. */
     std::string said(const std::string &field) const;
+    /** The same of a formula: `tolerance of the diameter` for a value of a tolerance. */
+    std::string said(const FieldFormula &one) const;
 
   private:
     std::map<std::string, std::string, std::less<>> words_;
@@ -57,6 +81,12 @@ std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::st
 
 /** The size that a field of a feature has now, in mm or degrees; nothing when there is no such field, or it only measures. */
 std::optional<double> size_of(const Feature &feature, const std::string &field);
+
+/**
+ * The same, also where the size of a hole comes from the library, as of one for an M5 screw: what a tolerance is of. Nothing for
+ * the bore of a hole that follows the part that goes in, which has its fit there (R-FEAT-023).
+ */
+std::optional<double> stated_size(const Feature &feature, const std::string &field);
 
 /** A formula for a field, as Feature::formulas keeps it, with what it comes to. */
 struct Taken {

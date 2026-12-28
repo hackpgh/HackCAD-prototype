@@ -18,6 +18,9 @@ namespace core::drawing {
 /** What the callout of the holes of a step says, without the count and with the depth: `⌀6.6 THRU ⌴⌀11 ↧6` (R-DRW-009 C1). */
 Measured callout_of(const eval::Step &step);
 
+/** Gives a callout the tolerances of the sizes of its hole step; the diameter of a thread shows none (R-MACH-002 C7). */
+void take_tolerances(Measured &callout, const Feature &feature);
+
 /** A hole in a body. */
 struct Hole {
     std::string body; ///< Where in the bodies of the view it is, by the step that made that body.

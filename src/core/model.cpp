@@ -233,6 +233,8 @@ json::Value to_json(const Model &model) {
             json::Object known{{"id", {feature->id}}, {"type", {feature->type}}, {"name", {feature->name}}, {"params", {feature->params}}};
             if (!feature->formulas.empty())
                 known.emplace("formulas", json::Value{feature->formulas});
+            if (!feature->tolerances.empty())
+                known.emplace("tolerances", json::Value{feature->tolerances});
             if (feature->suppressed)
                 known.emplace("suppressed", json::Value{true});
             if (feature->condition)
@@ -379,9 +381,11 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         for (const auto &value : *part_value.member("features")->as<json::Array>()) {
             Feature feature{text(value, "id"), text(value, "type"), text(value, "name"),
                             *value.member("params")->as<json::Object>(),
-                            without(value, {"id", "type", "name", "params", "formulas", "suppressed", "condition"})};
+                            without(value, {"id", "type", "name", "params", "formulas", "tolerances", "suppressed", "condition"})};
             if (const auto *formulas = value.member("formulas"))
                 feature.formulas = *formulas->as<json::Object>();
+            if (const auto *tolerances = value.member("tolerances"))
+                feature.tolerances = *tolerances->as<json::Object>();
             if (const auto *suppressed = value.member("suppressed"))
                 feature.suppressed = *suppressed->as<bool>();
             if (const auto *condition = value.member("condition"))

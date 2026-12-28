@@ -52,6 +52,7 @@
 #include "stock_cut_mode.h"
 #include "stock_cuts.h"
 #include "stock_mode.h"
+#include "tolerance_mode.h"
 #include "test_fit_mode.h"
 #include "tool_register.h"
 #include "travel_envelope.h"
@@ -61,7 +62,9 @@
 void buildModes(const ModeHost &host) {
     new MeasureMode(host); // first: its Esc and its hint win over those of an open sketch
     new SectionMode(host); // before the sketch too, for the same reason
+    auto *tolerance = new ToleranceMode(host); // and this one
     auto *sketch = new SketchPart(host);
+    QObject::connect(&sketch->mode(), &SketchMode::toleranceWanted, tolerance, &ToleranceMode::openWith);
     auto *named = new PropertiesName(host, sketch->mode()); // after SketchPart, so that it stays above the Constraints
     new StepEdit(host); // after SketchPart, before the tools that open steps again
     new SketchCopyMode(host); // Use here ▸ Copy of the Sketches panel

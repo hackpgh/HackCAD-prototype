@@ -102,6 +102,7 @@ Outcome edit_step(const Model &before, const json::Value &args, const std::strin
         } else if (type == "sweep" && args.member("regions")) {
             feature.params.erase("diameter");
             feature.formulas.erase("diameter");
+            feature.tolerances.erase("diameter");
         }
         const auto &how = step_type(type);
         refusal = params::take_formulas(result.model, in, feature, args, how.sizes, how.either_way);

@@ -8,6 +8,7 @@
 #include "core/json.h"
 #include "core/kernel/kernel.h"
 #include "core/naming/reference.h"
+#include "core/tolerance/tolerance.h"
 
 #include <optional>
 #include <string>
@@ -41,6 +42,7 @@ struct Extra {
     double value = 0;  ///< In mm: the depth or the diameter.
     double angle = 0;  ///< Of a countersink, in degrees.
     std::string text = {}; ///< Of a thread: `M5×0.8`.
+    std::optional<tolerance::Tolerance> tolerance = {};
 
     bool operator==(const Extra &) const = default;
 };
@@ -52,6 +54,7 @@ struct Measured {
     /** Where extension lines may start: of a length the points at its two ends, of an angle the ends of its two edges. */
     std::vector<kernel::Point2> first = {}, second = {};
     kernel::Point2 way = {};    ///< Of a length: the way it is measured, of length 1.
+    bool round = false;         ///< Of a length: straight across a turned part, so that it is a diameter.
     bool points = false;        ///< Between two points, so that it can also be level or upright.
     kernel::Point2 centre = {}; ///< Of a circle, or where the edges of an angle meet.
     double radius = 0;          ///< Of the circle.
@@ -60,9 +63,14 @@ struct Measured {
     double value = 0;           ///< In mm; of an angle it follows from the edges.
     int count = 1;              ///< How many equal holes or radii it stands for: "4X".
     std::vector<Extra> more = {};
+    /** How far it may be off, of the size of the model or of a dimension that only the sheet has (R-MACH-002 C7). */
+    std::optional<tolerance::Tolerance> tolerance = {};
 
     bool operator==(const Measured &) const = default;
 };
+
+/** What a tolerance is of: the size in mm, or an angle in degrees. */
+double amount_of(const Measured &measured);
 
 /** Where a label is, in mm on paper from what is measured, so that it follows when that changes or its view moves. */
 struct Label {
@@ -87,7 +95,7 @@ struct SheetDimension {
      * where they meet, 2 when the second is, 3 for both. */
     int turn = 0;
     Label label;
-    Measured last; ///< What it measured when it was found last; shown while that is lost (C4).
+    Measured last; ///< What it measured when it was found last, shown while that is lost (C4); a picked one keeps its tolerance here.
     json::Object unknown = {}; ///< Fields that this HackCAD does not know, as they were read.
 
     bool operator==(const SheetDimension &) const = default;

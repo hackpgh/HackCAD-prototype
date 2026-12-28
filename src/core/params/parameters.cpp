@@ -198,8 +198,9 @@ std::vector<std::string> settle(Model &model, const std::vector<std::string> &ch
     const auto settled = model; // what the names stand for, while the features change
     const Names names(settled);
     change_features(model, [&](const Part &part, const Feature &feature) -> std::optional<Feature> {
-        const bool uses_one = std::any_of(feature.formulas.begin(), feature.formulas.end(), [&](const auto &field) {
-            const auto used = names.meanings(member(field.second, "formula"), part.id);
+        const auto formulas = formulas_of(feature);
+        const bool uses_one = std::any_of(formulas.begin(), formulas.end(), [&](const auto &one) {
+            const auto used = names.meanings(member(*one.formula, "formula"), part.id);
             return std::any_of(used.begin(), used.end(), [&](const std::string &id) { return is_among(ids, id); });
         });
         if (!uses_one)
@@ -211,7 +212,11 @@ std::vector<std::string> settle(Model &model, const std::vector<std::string> &ch
             if (const auto *quantity = std::get_if<Quantity>(&result); quantity && (kinds.turns(field) ? fits_turn(*quantity) : fits(*quantity)))
                 sizes[field] = quantity->value;
         }
-        return with_sizes(feature, sizes, display_of(settled));
+        auto sized = with_sizes(feature, sizes, display_of(settled));
+        auto both = with_tolerances(sized ? *sized : feature, [&](const FieldFormula &one) {
+            return field_value(names, part.id, *one.formula, one.kind);
+        });
+        return both ? std::move(both) : std::move(sized);
     });
     return order;
 }
@@ -285,11 +290,12 @@ std::map<std::string, std::vector<Use>, std::less<>> all_uses(const Model &model
         for (const auto &feature : part->features) {
             if (feature->condition) // a use too (R-PRM-012 C7)
                 result[feature->condition->parameter].push_back({"feature", feature->id, "condition", feature->name, "condition", part->id});
-            if (feature->formulas.empty())
+            if (feature->formulas.empty() && feature->tolerances.empty())
                 continue;
             const Labels labels(*feature);
-            for (const auto &[field, formula] : feature->formulas)
-                add(member(formula, "formula"), part->id, {"feature", feature->id, field, feature->name, labels.said(field), part->id});
+            for (const auto &one : formulas_of(*feature))
+                add(member(*one.formula, "formula"), part->id,
+                    {"feature", feature->id, one.field, feature->name, labels.said(one), part->id});
         }
     return result;
 }

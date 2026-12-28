@@ -114,6 +114,8 @@ public slots:
 signals:
     /** Another sketch, another state of it, another tool or selection in it, or another hint. */
     void changed();
+    /** Tolerance… was chosen for a dimension of the open sketch. */
+    void toleranceWanted(const QString &sketch, const QString &rule);
 
 private:
     void read();

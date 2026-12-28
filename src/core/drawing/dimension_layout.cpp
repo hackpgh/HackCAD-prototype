@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <numbers>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -28,6 +29,8 @@ constexpr double NARROW = 8, TAIL = 5;
 constexpr double SHOULDER = 4;
 /** Two points nearer than this to level or upright are measured only along them. */
 constexpr double STRAIGHT = 1e-6;
+/** The sign before a deviation below 0. */
+constexpr const char *MINUS = "\u2212";
 
 Point2 plus(const Point2 &a, const Point2 &b, double times = 1) { return {a.x + b.x * times, a.y + b.y * times}; }
 Point2 minus(const Point2 &a, const Point2 &b) { return plus(a, b, -1); }
@@ -233,18 +236,43 @@ int turn_at(const Measured &measured, const Point2 &at, const OnPaper &paper) {
     return in_x == in_y ? 0 : in_x ? 1 : 2;
 }
 
+/**
+ * How many characters wide a line is. Of two values one above the other the longer counts; what stands before their first digit or
+ * sign, such as Ø, stands before both. The painter of the sheet splits them in the same way.
+ */
+long characters_of(std::string_view line) {
+    const auto count = [](std::string_view text) {
+        return static_cast<long>(std::count_if(text.begin(), text.end(), [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; }));
+    };
+    long all = 0;
+    for (std::size_t from = 0; from <= line.size();) {
+        const auto end = std::min(line.find(' ', from), line.size());
+        const auto word = line.substr(from, end - from);
+        const auto over = word.find(tolerance::OVER);
+        if (over == std::string_view::npos) {
+            all += count(word);
+        } else {
+            const auto begin = std::min({word.find_first_of("+0123456789."), word.find(MINUS), over});
+            all += count(word.substr(0, begin)) +
+                   std::max(count(word.substr(begin, over - begin)), count(word.substr(over + std::string_view(tolerance::OVER).size())));
+        }
+        all += end < line.size() ? 1 : 0;
+        from = end + 1;
+    }
+    return all;
+}
+
 } // namespace
 
 Rect label_around(const Point2 &middle, const std::string &text) {
-    long longest = 0, characters = 0;
-    int lines = 1;
-    for (const char c : text) {
-        if (c == '\n') {
-            ++lines;
-            characters = 0;
-        } else if ((static_cast<unsigned char>(c) & 0xC0) != 0x80) {
-            longest = std::max(longest, ++characters);
-        }
+    long longest = 0;
+    int lines = 0;
+    for (std::size_t from = 0; from <= text.size();) {
+        const auto end = std::min(text.find('\n', from), text.size());
+        const auto line = text.substr(from, end - from);
+        longest = std::max(longest, characters_of(line));
+        lines += line.find(tolerance::OVER) == std::string::npos ? 1 : 2; // two values one above the other
+        from = end + 1;
     }
     const double width = static_cast<double>(longest) * CHARACTER + 2 * ASIDE, height = lines * (TEXT_HEIGHT + 2 * ABOVE);
     return {.x = middle.x - width / 2, .y = middle.y - height / 2, .width = width, .height = height};
@@ -282,35 +310,37 @@ Measured turned(Measured measured, int turn) {
 
 std::string label_text(const Measured &measured, const Display &display) {
     const auto shown = [&](double size) { return show_length(size, display).text; };
+    const auto main = [&] { return tolerance::with_tolerance(shown(measured.value), measured.tolerance, measured.value, display); };
+    const auto more = [&](const Extra &extra) { return tolerance::with_tolerance(shown(extra.value), extra.tolerance, extra.value, display); };
     std::string text = measured.count > 1 ? std::to_string(measured.count) + "X " : std::string();
     switch (measured.form) {
     case Form::straight:
-        text += shown(measured.value);
+        text += (measured.round ? "\u00D8" : "") + main();
         break;
     case Form::diameter:
         if (measured.more.empty())
-            text += "\u00D8" + shown(measured.value);
+            text += "\u00D8" + main();
         else if (measured.more.front().kind == "thread")
             text += measured.more.front().text;
         else
-            text += "\u2300" + shown(measured.value); // the callout of a hole, in the symbols of its standard
+            text += "\u2300" + main(); // the callout of a hole, in the symbols of its standard
         break;
     case Form::radius:
-        text += "R" + shown(measured.value);
+        text += "R" + main();
         break;
     case Form::angle:
-        text += sketch::degrees(measured.value);
+        text += tolerance::with_tolerance(sketch::degrees(measured.value), measured.tolerance, amount_of(measured), display, true);
         break;
     }
     for (const auto &extra : measured.more) {
         if (extra.kind == "through")
             text += " THRU";
         else if (extra.kind == "depth")
-            text += " \u21A7" + shown(extra.value);
+            text += " \u21A7" + more(extra);
         else if (extra.kind == "counterbore")
-            text += "\n\u2334\u2300" + shown(extra.value);
+            text += "\n\u2334\u2300" + more(extra);
         else if (extra.kind == "countersink")
-            text += "\n\u2335\u2300" + shown(extra.value) + " \u00D7 " + sketch::degrees(extra.angle * PI / 180);
+            text += "\n\u2335\u2300" + more(extra) + " \u00D7 " + sketch::degrees(extra.angle * PI / 180);
     }
     return text;
 }

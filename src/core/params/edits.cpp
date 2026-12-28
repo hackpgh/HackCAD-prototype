@@ -33,11 +33,12 @@ struct Place {
     std::string owner;                              ///< The name of the part or the stock; empty for the project.
     std::string field;                              ///< The name of the parameter, or the setting of the feature.
     std::shared_ptr<const Feature> feature = {};    ///< Null for a parameter.
+    std::string end = {};                           ///< Of a value of a tolerance: which, as FieldFormula::end.
 
     /** As "Front (Extrude 1: depth)". Worked out only when it is said: for a sketch that takes reading it. */
     std::string said() const {
         if (feature)
-            return owner + " (" + feature->name + ": " + Labels(*feature).said(field) + ")";
+            return owner + " (" + feature->name + ": " + Labels(*feature).said({field, end, {}, nullptr}) + ")";
         return owner.empty() ? field : owner + " (" + field + ")";
     }
 };
@@ -55,14 +56,10 @@ std::vector<Place> places(const Model &model) {
             result.push_back({"stock:" + stock->id, std::string(PROJECT), formula_text(*milling),
                               worth(field_value(names, PROJECT, *milling, Kind::length)), stock->name, "Mill to"});
     for (const auto &part : model.parts)
-        for (const auto &feature : part->features) {
-            if (feature->formulas.empty())
-                continue;
-            const Kinds kinds(*feature);
-            for (const auto &[field, formula] : feature->formulas)
-                result.push_back({feature->id + "/" + field, part->id, formula_text(formula),
-                                  worth(field_value(names, part->id, formula, kinds.of(field))), part->name, field, feature});
-        }
+        for (const auto &feature : part->features)
+            for (const auto &[field, end, kind, formula] : formulas_of(*feature))
+                result.push_back({feature->id + "/" + field + (end.empty() ? "" : "/" + end), part->id, formula_text(*formula),
+                                  worth(field_value(names, part->id, *formula, kind)), part->name, field, feature, end});
     return result;
 }
 
@@ -143,18 +140,8 @@ std::vector<std::string> rewrite(Model &model, const Names &before, const Rewrit
         copy.unknown["milled"] = with_text(*milling, std::move(after));
         return std::make_shared<const Source>(std::move(copy));
     });
-    change_features(model, [&](const Part &part, const Feature &feature) -> std::optional<Feature> {
-        Feature copy = feature;
-        bool differs = false;
-        for (auto &[field, formula] : copy.formulas) {
-            const auto text = formula_text(formula);
-            auto after = rewritten(text, part.id);
-            if (after == text)
-                continue;
-            formula = with_text(formula, std::move(after));
-            differs = true;
-        }
-        return differs ? std::optional(std::move(copy)) : std::nullopt;
+    change_features(model, [&](const Part &part, const Feature &feature) {
+        return with_formulas(feature, [&](const std::string &text) { return rewritten(text, part.id); });
     });
     return changed;
 }

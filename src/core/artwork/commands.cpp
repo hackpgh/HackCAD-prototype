@@ -187,6 +187,7 @@ std::variant<Applied, Refusal> without(const Model &before, const std::string &f
         for (const auto &name : settings) {
             less.params.erase(name);
             less.formulas.erase(name);
+            less.tolerances.erase(name);
         }
         features[i] = std::make_shared<const Feature>(std::move(less));
     });

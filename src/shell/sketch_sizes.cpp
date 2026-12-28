@@ -358,6 +358,8 @@ void SketchSizes::openMenu(const QString &rule, const QRect &place, const QPoint
             add(tr("Flip to %1").arg(size.flips[i]), "flip", {}, [this, size, i] { m_rules.flip(size, i); });
         if (size.type == QLatin1String("radius") || size.type == QLatin1String("diameter"))
             add(tr("Switch R / Ø"), "switchRound", {}, [this, size] { m_rules.switchRound(size); });
+        if (size.isDimension())
+            add(tr("Tolerance…"), "tolerance", measures, [this, rule] { emit toleranceWanted(m_rules.sketch(), rule); });
         add(size.driving ? tr("Make reference") : tr("Make driving"), "switchDriving", {}, [this, size] { m_rules.drive(size, !size.driving); });
     }
     menu->addSeparator();

@@ -229,7 +229,7 @@ Found find_sources(const Evaluated &evaluated, const Sheet &sheet, const SheetDi
                 result.message = size.reason.empty() ? TILTED : size.reason.c_str();
             else if (result.state != State::ok)
                 result = {.state = State::ok, .measured = *seen, .of = {}};
-            else if (std::abs(seen->value - result.measured.value) <= SAME)
+            else if (std::abs(seen->value - result.measured.value) <= SAME && seen->tolerance == result.measured.tolerance)
                 result.measured.count += seen->count;
         }
     }
@@ -349,8 +349,12 @@ std::optional<Held> held(const Evaluated &evaluated, const Sheet &sheet, const k
 }
 
 Found find(const Evaluated &evaluated, const Sheet &sheet, const SheetDimension &dimension) {
-    if (dimension.sources.empty())
-        return measure(evaluated, sheet, dimension.view, dimension.of);
+    if (dimension.sources.empty()) {
+        auto found = measure(evaluated, sheet, dimension.view, dimension.of);
+        if (const auto &own = dimension.last.tolerance) // a fit follows the size
+            found.measured.tolerance = tolerance::read(tolerance::to_json(*own), amount_of(found.measured));
+        return found;
+    }
     const auto look = flat_look(evaluated, sheet, dimension.view);
     return look ? find_sources(evaluated, sheet, dimension, *look) : Found{.measured = {}, .of = {}, .message = SIZE_GONE};
 }

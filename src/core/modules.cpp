@@ -37,6 +37,7 @@
 #include "core/sketch/commands.h"
 #include "core/sketch/views.h"
 #include "core/stock/project.h"
+#include "core/tolerance/commands.h"
 #include "core/turning/turning.h"
 
 #include <functional>
@@ -88,6 +89,7 @@ const std::vector<Module> &modules() {
         {"joints", joints::commands(), joints::views(), joints::apart_views()},
         {"assembly", assembly::commands(), assembly::views(), assembly::apart_views()},
         {"turning", turning::commands(), turning::views(), turning::apart_views()},
+        {"tolerance", tolerance::commands(), tolerance::views(), tolerance::apart_views()},
         {"variants", params::variant_commands(), params::variant_views(), params::variant_apart_views()},
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},

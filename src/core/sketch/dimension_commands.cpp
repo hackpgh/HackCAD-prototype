@@ -1,11 +1,13 @@
 #include "core/sketch/dimension_commands.h"
 
 #include "core/attach/attachment.h"
+#include "core/params/parameters.h"
 #include "core/sketch/args.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/dimensions.h"
 #include "core/sketch/fits.h"
 #include "core/sketch/words.h"
+#include "core/tolerance/tolerance.h"
 #include "core/turning/profile.h"
 #include "core/units.h"
 
@@ -61,7 +63,8 @@ struct Wrap {
     }
 };
 
-constexpr Wrap FROM_WHOLE{"360\xC2\xB0 - (", ")"}, FROM_HALF{"180\xC2\xB0 - (", ")"}, LESS{"(", ") - 180\xC2\xB0"}, MORE{"(", ") + 180\xC2\xB0"}, TWICE{"2 * (", ")"}, HALVED{"(", ") / 2"};
+constexpr Wrap FROM_WHOLE{"360\xC2\xB0 - (", ")"}, FROM_HALF{"180\xC2\xB0 - (", ")"}, LESS{"(", ") - 180\xC2\xB0"}, MORE{"(", ") + 180\xC2\xB0"}, TWICE{"2 * (", ")"}, HALVED{"(", ") / 2"},
+    NEGATED{"-(", ")"};
 
 /** Another angle for the value of one: how the formula changes with it. */
 std::pair<Wrap, Wrap> between(double was, double is) {
@@ -79,6 +82,35 @@ json::Value changed_formula(const json::Value &formula, const std::pair<Wrap, Wr
     const auto &was = *out.at("formula").as<std::string>();
     out["formula"] = json::Value{how.second.inside(was).value_or(how.first.around(was))};
     return {std::move(out)};
+}
+
+/**
+ * A tolerance for its size written another way: twice or half as much for the other of radius and diameter, turned round for an
+ * angle that is what another leaves of a turn. Nothing for a fit, which only a diameter has.
+ */
+std::optional<json::Value> restated(const json::Value &tolerance, const std::pair<Wrap, Wrap> &how) {
+    const bool twice = how.first.before == TWICE.before, half = how.first.after == HALVED.after;
+    const bool round = how.first.before == FROM_WHOLE.before || how.first.before == FROM_HALF.before;
+    auto kept = *tolerance.as<json::Object>();
+    const auto type = tolerance::type_named(text(tolerance, "type"));
+    if (type == tolerance::Type::fit && (twice || half))
+        return std::nullopt;
+    if ((!twice && !half && !round) || (round && type == tolerance::Type::plus_minus))
+        return tolerance;
+    if (half)
+        kept.erase("code");
+    for (const char *end : {"upper", "lower"}) {
+        const auto found = kept.find(end);
+        if (found == kept.end())
+            continue;
+        auto amount = found->second.member("formula") ? changed_formula(found->second, round ? std::pair{NEGATED, NEGATED} : how) : found->second;
+        auto written = *amount.as<json::Object>();
+        written["value"] = json::Value{*found->second.member("value")->as<double>() * (twice ? 2 : half ? 0.5 : -1)};
+        found->second = json::Value{std::move(written)};
+    }
+    if (round && kept.contains("upper") && kept.contains("lower"))
+        std::swap(kept.at("upper"), kept.at("lower"));
+    return json::Value{std::move(kept)};
 }
 
 /** Where a label of one angle goes for another: as far out, in the middle of that. */
@@ -116,21 +148,27 @@ json::Object written(const sketch::Measure &measure) {
     return out;
 }
 
-/** The label of a dimension, without the unit: `Ø22`, `105°`, or `(60)` when it only measures. */
-std::string label_of(const sketch::Constraint &rule, const Display &display) {
+/** The label of a dimension, without the unit: `Ø22`, `105°`, `Ø22 H7` with its tolerance, or `(60)` when it only measures. */
+std::string label_of(const sketch::Constraint &rule, const Display &display, const Feature *feature = nullptr) {
     const double size = std::abs(*rule.value);
-    auto text = rule.type == "angle" ? sketch::degrees(size) : show_length(size, display).text;
+    const bool angle = rule.type == "angle";
+    auto text = angle ? sketch::degrees(size) : show_length(size, display).text;
+    if (feature && rule.driving) { // trace: R-MACH-003.C8
+        const double shown = angle ? size * 180 / HALF : size;
+        text = tolerance::on_one_line(tolerance::with_tolerance(text, tolerance::of(*feature, rule.id, shown), shown, display, angle));
+    }
     text = (rule.type == "diameter" || rule.type == "turning_diameter" ? "\xC3\x98" : rule.type == "radius" ? "R" : "") + text;
     return rule.driving ? text : sketch::fill(sketch::english(), "reference", {{"size", text}});
 }
 
 /** A dimension with what is needed to draw it. */
-std::optional<json::Object> drawn(const sketch::Sketch &sketch, const sketch::Constraint &rule, const Display &display) {
+std::optional<json::Object> drawn(const sketch::Sketch &sketch, const sketch::Constraint &rule, const Display &display,
+                                  const Feature *feature = nullptr) {
     const auto measure = sketch::measure_of(sketch, rule);
     if (!measure)
         return {};
     auto out = written(*measure);
-    out.emplace("text", label_of(rule, display));
+    out.emplace("text", label_of(rule, display, feature));
     if (rule.label)
         out.emplace("at", pair(measure->place(*rule.label)));
     return out;
@@ -179,8 +217,9 @@ Outcome place_label(const Model &before, const json::Value &args) {
 
 Outcome restate_rule(const Model &before, const json::Value &args) {
     Kept kept;
+    std::optional<json::Value> tolerance;
     const auto feature = attach::feature_of(before, text(args, "feature"));
-    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+    auto outcome = with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
         auto changed = was;
         const auto rule = dimension(changed, text(args, "rule"));
         if (rule == changed.constraints.end())
@@ -209,8 +248,22 @@ Outcome restate_rule(const Model &before, const json::Value &args) {
         }
         if (const auto formula = feature->formulas.find(rule->id); formula != feature->formulas.end())
             kept.emplace(rule->id, changed_formula(formula->second, how));
+        if (const auto found = feature->tolerances.find(rule->id); found != feature->tolerances.end()) {
+            tolerance = restated(found->second, how);
+            if (!tolerance)
+                return Refusal{"A fit belongs to a diameter. Take the fit away first."};
+        }
         return changed;
     }, &kept);
+    if (auto *applied = std::get_if<Applied>(&outcome); applied && tolerance)
+        params::change_features(applied->model, [&](const Part &, const Feature &one) -> std::optional<Feature> {
+            if (one.id != feature->id)
+                return std::nullopt;
+            Feature copy = one;
+            copy.tolerances[text(args, "rule")] = *tolerance;
+            return copy;
+        });
+    return outcome;
 }
 
 } // namespace sketch_commands
@@ -290,13 +343,13 @@ json::Value read_dimension(const Session &session, const json::Value &args) {
     return {std::move(out)};
 }
 
-json::Value dimensions_of(const Model &model, const sketch::Sketch &sketch) {
+json::Value dimensions_of(const Model &model, const Feature &feature, const sketch::Sketch &sketch) {
     const auto display = display_of(model);
     json::Array out;
     for (const auto &rule : sketch.constraints) {
         if (!rule.value)
             continue;
-        auto one = drawn(sketch, rule, display);
+        auto one = drawn(sketch, rule, display, &feature);
         if (!one)
             continue;
         one->emplace("rule", rule.id);

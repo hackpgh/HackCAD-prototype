@@ -1,6 +1,8 @@
 #include "core/params/sizes.h"
 
 #include "core/eval/steps.h"
+#include "core/features/hole.h"
+#include "core/features/hole_sizes.h"
 #include "core/params/edits.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/corner_commands.h"
@@ -8,9 +10,11 @@
 #include "core/sketch/polygon_turn.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/words.h"
+#include "core/tolerance/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <map>
 #include <numbers>
 #include <optional>
@@ -21,6 +25,8 @@
 
 namespace core::params {
 namespace {
+
+constexpr const char *TOLERANCE_ENDS[] = {"upper", "lower"}; ///< The values of a tolerance, as Feature::tolerances names them.
 
 constexpr double DEGREE = std::numbers::pi / 180;
 
@@ -62,6 +68,76 @@ Labels::Labels(const Feature &feature) {
 std::string Labels::said(const std::string &field) const {
     const auto found = words_.find(field);
     return found == words_.end() ? field : found->second;
+}
+
+std::string Labels::said(const FieldFormula &one) const {
+    return one.end.empty() ? said(one.field) : "tolerance of the " + said(one.field);
+}
+
+std::vector<FieldFormula> formulas_of(const Feature &feature) {
+    std::vector<FieldFormula> result;
+    if (feature.formulas.empty() && feature.tolerances.empty())
+        return result;
+    const Kinds kinds(feature);
+    for (const auto &[field, formula] : feature.formulas)
+        result.push_back({field, {}, kinds.of(field), &formula});
+    for (const auto &[field, tolerance] : feature.tolerances)
+        for (const char *end : TOLERANCE_ENDS)
+            if (const auto *amount = tolerance.member(end); amount && amount->member("formula"))
+                result.push_back({field, end, kinds.of(field), amount});
+    return result;
+}
+
+std::optional<Feature> with_formulas(const Feature &feature, const std::function<std::string(const std::string &)> &written) {
+    Feature copy = feature;
+    bool differs = false;
+    const auto write = [&](json::Value &kept) {
+        const auto text = formula_text(kept);
+        auto after = written(text);
+        if (after == text)
+            return;
+        auto object = *kept.as<json::Object>();
+        object["formula"] = json::Value{std::move(after)};
+        kept = json::Value{std::move(object)};
+        differs = true;
+    };
+    for (auto &[field, formula] : copy.formulas)
+        write(formula);
+    for (auto &[field, kept] : copy.tolerances) {
+        auto tolerance = *kept.as<json::Object>();
+        for (const char *end : TOLERANCE_ENDS)
+            if (const auto amount = tolerance.find(end); amount != tolerance.end() && amount->second.member("formula"))
+                write(amount->second);
+        kept = json::Value{std::move(tolerance)};
+    }
+    return differs ? std::optional(std::move(copy)) : std::nullopt;
+}
+
+std::optional<Feature> with_tolerances(const Feature &feature, const std::function<Result(const FieldFormula &)> &value) {
+    std::map<std::string, json::Value> worked_out; // by the field: its tolerance with the values that its formulas have now
+    for (const auto &one : formulas_of(feature)) {
+        if (one.end.empty())
+            continue;
+        const auto result = value(one);
+        const auto *quantity = std::get_if<Quantity>(&result);
+        const auto &before = feature.tolerances.at(one.field);
+        auto tolerance = *worked_out.emplace(one.field, before).first->second.as<json::Object>();
+        auto amount = *one.formula->as<json::Object>();
+        if (quantity)
+            amount["value"] = json::Value{quantity->value};
+        tolerance[one.end] = json::Value{std::move(amount)};
+        worked_out[one.field] = json::Value{std::move(tolerance)};
+    }
+    Feature copy = feature;
+    bool differs = false;
+    for (auto &[field, kept] : worked_out) {
+        const auto size = stated_size(feature, field);
+        if (json::write(kept) == json::write(feature.tolerances.at(field)) || !size || tolerance::problem_of(tolerance::read(kept, *size), *size))
+            continue;
+        copy.tolerances[field] = std::move(kept);
+        differs = true;
+    }
+    return differs ? std::optional(std::move(copy)) : std::nullopt;
 }
 
 bool fits(const Quantity &value) { return value.value > SHORTEST && value.value <= LONGEST; }
@@ -122,6 +198,25 @@ std::optional<double> size_of(const Feature &feature, const std::string &field) 
     const auto found = feature.params.find(field);
     const auto *size = found == feature.params.end() ? nullptr : found->second.as<double>();
     return size ? std::optional(*size) : std::nullopt;
+}
+
+std::optional<double> stated_size(const Feature &feature, const std::string &field) {
+    const auto text = [&](const char *name) {
+        const auto found = feature.params.find(name);
+        const auto *value = found == feature.params.end() ? nullptr : found->second.as<std::string>();
+        return value ? *value : std::string();
+    };
+    if (feature.type != "hole" || field == "depth" || field == "length")
+        return size_of(feature, field);
+    if (field == "diameter" && feature.params.contains("fit"))
+        return std::nullopt;
+    const auto kind = features::hole_kind(feature.params.contains("kind") ? text("kind") : "simple");
+    const auto *library = kind && feature.params.contains("size") && text("size") != "custom" ? features::matching_size(text("size"), *kind == features::HoleKind::insert) : nullptr;
+    if (!library)
+        return size_of(feature, field);
+    const auto form = features::form_of(*kind, *library);
+    const double size = field == "diameter" ? form.diameter : field == "head" ? form.head : field == "headDepth" ? form.head_depth : 0;
+    return size > 0 ? std::optional(size) : std::nullopt;
 }
 
 std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field,

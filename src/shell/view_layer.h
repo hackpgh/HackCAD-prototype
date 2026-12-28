@@ -59,6 +59,7 @@ public:
         OpenEdges,       ///< Where a body that cannot be exported is open (ExportMode).
         Repair,          ///< What a step that needs somebody has lost, and picking another one (RepairMode).
         Measure,         ///< Reading sizes and distances, over everything else, also in an open sketch (MeasureMode).
+        Tolerance,       ///< The labels of the sizes that have a tolerance, while its tool is on (ToleranceMode).
         Section,         ///< The plane of the section view and its arrow (SectionMode).
     };
 

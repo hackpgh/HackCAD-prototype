@@ -168,7 +168,7 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "cut, recess, slot, mill"), 0, "", NOTHING | FLAT, FLAT},
     {"tolerance", QT_TRANSLATE_NOOP("ToolWords", "Say how exact a size has to be"),
      QT_TRANSLATE_NOOP("ToolWords", "Say how exact"),
-     QT_TRANSLATE_NOOP("ToolWords", "limits, precision, GD&T, fit")},
+     QT_TRANSLATE_NOOP("ToolWords", "limits, precision, GD&T, fit, ISO 286, H7, press fit, sliding fit, plus minus"), 0, "tool-tolerance"},
     {"motion_parts", QT_TRANSLATE_NOOP("ToolWords", "Add rails, carriages, belts, screws and wheels"),
      QT_TRANSLATE_NOOP("ToolWords", "Add rails and belts"),
      QT_TRANSLATE_NOOP("ToolWords", "rail, carriage, lead screw, bearing, gear, belt"), 0, "tool-gear"},

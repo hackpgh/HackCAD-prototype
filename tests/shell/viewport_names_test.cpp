@@ -5,6 +5,8 @@
 #include "parameters_tree.h"
 #include "sketch_marks.h"
 #include "sketch_rules.h"
+#include "tolerance_mode.h"
+#include "tolerance_panel.h"
 #include "uses_popup.h"
 #include "value_form.h"
 
@@ -141,6 +143,7 @@ private slots:
     void keysRightAfterADoubleClick();
     void whatOnlyMeasures();
     void aUseIsShown();
+    void aToleranceFromTheMenu();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportNamesTest)
@@ -453,6 +456,19 @@ void ViewportNamesTest::aDoubleClickChangesTheParameter() {
     QCOMPARE(textOf(on, width()), u"24"_s);
     QCOMPARE(named(on.project, u"wall"_s).result.shown, u"30 mm"_s);
     QCOMPARE(named(on.project, u"wall"_s).uses.size(), 2);
+}
+
+// SCR-MACH-02.I1: the menu of a size opens the tool with this size, and the sketch stays open.
+void ViewportNamesTest::aToleranceFromTheMenu() {
+    Drawn on;
+    haveWall(on);
+    auto *tolerance = entry(menuOf(on, sizeOf(on, u"width"_s)), u"tolerance"_s);
+    QVERIFY(tolerance && tolerance->isEnabled());
+    tolerance->trigger();
+    const auto *mode = on.window.findChild<ToleranceMode *>();
+    QVERIFY(mode->isOn());
+    QVERIFY(mode->panel().isVisible());
+    QVERIFY(!on.window.tools().held().isEmpty());
 }
 
 // A formula is no parameter: only its own size changes, and Make parameter keeps it (R-PRM-007 TC-2 in the view).

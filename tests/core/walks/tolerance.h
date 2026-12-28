@@ -1,0 +1,53 @@
+// The changes of the module tolerance in the random walk: a tolerance for the first size that can have one, and one for a dimension
+// on a sheet of its own, which goes again, between the steps that other modules take.
+#pragma once
+
+#include "drawing.h"
+#include "walk.h"
+
+#include "core/tolerance/commands.h"
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <variant>
+
+namespace walks {
+
+/** The arguments `feature` and `field` of the first distance of a body that can have a tolerance, open for more. */
+inline std::optional<std::string> size_for_tolerance(const core::Model &model) {
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (feature->params.contains("distance") && std::holds_alternative<core::tolerance::Sized>(core::tolerance::sized(model, feature->id, "distance")))
+                return R"({"feature":")" + feature->id + R"(","field":"distance")";
+    return std::nullopt;
+}
+
+inline Walk tolerance() {
+    Walk walk{.module = "tolerance", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
+    walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
+        static constexpr std::array<std::size_t, 5> STEPS = {429, 431, 432, 433, 434};
+        const auto at = std::find(STEPS.begin(), STEPS.end(), step.number);
+        if (at == STEPS.end())
+            return std::nullopt;
+        if (at == STEPS.begin()) {
+            const auto size = size_for_tolerance(step.model);
+            return size ? std::optional(commands::make("set_tolerance", *size + R"(,"type":"deviations","upper":"0.02","lower":"-0.01"})")) : std::nullopt;
+        }
+        if (step.model.sheets.empty()) {
+            const auto part = part_to_draw(step.model);
+            return part ? std::optional(sheet_of(*part)) : std::nullopt;
+        }
+        const auto &sheet = *step.model.sheets.front();
+        if (sheet.dimensions.empty())
+            return dimension_of_front(step.model, sheet.id);
+        if (!sheet.dimensions.front().last.tolerance)
+            return commands::make("set_sheet_tolerance", R"({"sheet":")" + sheet.id + R"(","dimension":")" + sheet.dimensions.front().id + R"(","type":"plusMinus","upper":"0.1"})");
+        return commands::make("delete_sheet", R"({"sheet":")" + sheet.id + R"("})");
+    });
+    return walk;
+}
+
+} // namespace walks

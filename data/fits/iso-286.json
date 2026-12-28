@@ -1,0 +1,42 @@
+{
+  "id": "iso-286",
+  "standard": "ISO 286-2",
+  "edition": "ISO 286-2:1988, read in its identical Indian national edition IS 919 (Part 2):1993",
+  "link": "https://law.resource.org/pub/in/bis/S01/is.919.2.1993.pdf",
+  "tables": "6 (H), 17 (c), 18 (d), 20 (f), 21 (g), 22 (h), 24 (k), 25 (n), 26 (p), 28 (s)",
+  "checked": "2026-12-28",
+  "compared": "ANSI B4.2-1978 (R1994), tables of preferred hole basis fits, https://faculty.ksu.edu.sa/sites/default/files/fits_si_tables_ansi_b4.2-1978_r1994_1.pdf; checked 2026-12-28",
+  "note": "The edition of 2010 was not read. Its foreword names a technical revision; whether a value in these ranges changed is to be compared with the printed standard.",
+  "signed": "",
+  "unit": "micrometres",
+  "over": [0, 3, 6, 10, 18, 30, 40, 50, 65, 80, 100],
+  "upTo": [3, 6, 10, 18, 30, 40, 50, 65, 80, 100, 120],
+  "holes": [
+    {"code": "H7", "upper": [10, 12, 15, 18, 21, 25, 25, 30, 30, 35, 35], "lower": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+    {"code": "H8", "upper": [14, 18, 22, 27, 33, 39, 39, 46, 46, 54, 54], "lower": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+    {"code": "H9", "upper": [25, 30, 36, 43, 52, 62, 62, 74, 74, 87, 87], "lower": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+    {"code": "H11", "upper": [60, 75, 90, 110, 130, 160, 160, 190, 190, 220, 220], "lower": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+  ],
+  "shafts": [
+    {"code": "c11", "upper": [-60, -70, -80, -95, -110, -120, -130, -140, -150, -170, -180], "lower": [-120, -145, -170, -205, -240, -280, -290, -330, -340, -390, -400]},
+    {"code": "d9", "upper": [-20, -30, -40, -50, -65, -80, -80, -100, -100, -120, -120], "lower": [-45, -60, -76, -93, -117, -142, -142, -174, -174, -207, -207]},
+    {"code": "f7", "upper": [-6, -10, -13, -16, -20, -25, -25, -30, -30, -36, -36], "lower": [-16, -22, -28, -34, -41, -50, -50, -60, -60, -71, -71]},
+    {"code": "g6", "upper": [-2, -4, -5, -6, -7, -9, -9, -10, -10, -12, -12], "lower": [-8, -12, -14, -17, -20, -25, -25, -29, -29, -34, -34]},
+    {"code": "h6", "upper": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "lower": [-6, -8, -9, -11, -13, -16, -16, -19, -19, -22, -22]},
+    {"code": "k6", "upper": [6, 9, 10, 12, 15, 18, 18, 21, 21, 25, 25], "lower": [0, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3]},
+    {"code": "n6", "upper": [10, 16, 19, 23, 28, 33, 33, 39, 39, 45, 45], "lower": [4, 8, 10, 12, 15, 17, 17, 20, 20, 23, 23]},
+    {"code": "p6", "upper": [12, 20, 24, 29, 35, 42, 42, 51, 51, 59, 59], "lower": [6, 12, 15, 18, 22, 26, 26, 32, 32, 37, 37]},
+    {"code": "s6", "upper": [20, 27, 32, 39, 48, 59, 59, 72, 78, 93, 101], "lower": [14, 19, 23, 28, 35, 43, 43, 53, 59, 71, 79]}
+  ],
+  "pairs": [
+    {"id": "loose-running", "name": "Loose running", "hole": "H11", "shaft": "c11", "use": "For dirty or rough machinery with wide play"},
+    {"id": "free-running", "name": "Free running", "hole": "H9", "shaft": "d9", "use": "Turns fast where precision is not needed"},
+    {"id": "running", "name": "Running", "hole": "H8", "shaft": "f7", "use": "Turns and stays centred"},
+    {"id": "sliding", "name": "Sliding", "hole": "H7", "shaft": "g6", "use": "Slides by hand with almost no play"},
+    {"id": "locating", "name": "Locating", "hole": "H7", "shaft": "h6", "use": "Goes together by hand and comes apart again"},
+    {"id": "locating-light-tap", "name": "Locating, light tap", "hole": "H7", "shaft": "k6", "use": "Needs a light tap and comes apart again"},
+    {"id": "locating-tight", "name": "Locating, tight", "hole": "H7", "shaft": "n6", "use": "Needs a press and can come apart again"},
+    {"id": "press", "name": "Press", "hole": "H7", "shaft": "p6", "use": "Pushed in with a press and stays put"},
+    {"id": "heavy-press", "name": "Heavy press", "hole": "H7", "shaft": "s6", "use": "Pressed or shrunk on for good"}
+  ]
+}

@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QFont>
+#include <QFontMetricsF>
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QLineF>
@@ -11,11 +12,13 @@
 #include <QPainterPath>
 #include <QPen>
 #include <QPolygonF>
+#include <QRegularExpression>
 #include <QStringList>
 
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <numeric>
 
 using Qt::StringLiterals::operator""_s;
 
@@ -63,6 +66,76 @@ void setPaperFont(QPainter &painter, double height, double perMm) {
     painter.setFont(font);
 }
 
+namespace {
+
+/** The sign of the core between two values that stand one above the other. */
+constexpr QChar OVER(0x2044);
+
+/** A piece of a line of a label: words, or two values one above the other. */
+struct LabelPiece {
+    QString text, below;
+    double width = 0;
+};
+
+/** Splits a line as the core does when it makes room for it: what stands before the first figure or sign of a word stays before both values. */
+QList<LabelPiece> piecesOf(const QString &line, const QFontMetricsF &metrics) {
+    QList<LabelPiece> pieces;
+    const auto add = [&](const QString &text, const QString &below = {}) {
+        pieces << LabelPiece{text, below, std::max(metrics.horizontalAdvance(text), metrics.horizontalAdvance(below))};
+    };
+    static const QRegularExpression first(u"[+0-9.\u2212]"_s);
+    QString plain;
+    for (const auto &word : line.split(u' ')) {
+        const auto over = word.indexOf(OVER);
+        if (over >= 0) {
+            const auto begin = std::clamp<qsizetype>(word.indexOf(first), 0, over);
+            add(plain + word.first(begin));
+            add(word.sliced(begin, over - begin), word.sliced(over + 1));
+            plain.clear();
+        } else {
+            plain += word;
+        }
+        plain += u' ';
+    }
+    plain.chop(1);
+    add(plain);
+    return pieces;
+}
+
+/** Draws the text of a label in the middle of its place, with the values of a tolerance one above the other (R-MACH-002 C6). */
+void drawLabel(QPainter &painter, const QRectF &place, const QString &text) {
+    if (!text.contains(OVER)) {
+        painter.drawText(place, Qt::AlignCenter | Qt::TextDontClip, text);
+        return;
+    }
+    const auto lines = text.split(u'\n');
+    const QFontMetricsF metrics(painter.font(), painter.device());
+    const double one = metrics.height();
+    const auto rows = static_cast<double>(lines.size() + std::ranges::count_if(lines, [](const QString &line) { return line.contains(OVER); }));
+    double top = place.center().y() - rows * one / 2;
+    for (const auto &line : lines) {
+        const auto pieces = piecesOf(line, metrics);
+        const double high = line.contains(OVER) ? 2 * one : one;
+        const double wide = std::accumulate(pieces.begin(), pieces.end(), 0.0, [](double sum, const LabelPiece &piece) { return sum + piece.width; });
+        double left = place.center().x() - wide / 2;
+        for (const auto &piece : pieces) {
+            const auto put = [&](const QString &words, double from, double height) {
+                painter.drawText(QRectF(left, from, piece.width, height), int(Qt::AlignLeft) | Qt::AlignVCenter | Qt::TextDontClip | Qt::TextSingleLine, words);
+            };
+            if (piece.below.isEmpty()) {
+                put(piece.text, top, high);
+            } else {
+                put(piece.text, top, one);
+                put(piece.below, top + one, one);
+            }
+            left += piece.width;
+        }
+        top += high;
+    }
+}
+
+} // namespace
+
 void drawArrowHead(QPainter &painter, const QPointF &tip, const QPointF &way, const PaperToScreen &at) {
     const QPointF side(-way.y() * ARROW_WIDTH / 2, way.x() * ARROW_WIDTH / 2);
     painter.drawPolygon(QPolygonF{at(tip), at(tip - way * ARROW + side), at(tip - way * ARROW - side)});
@@ -97,7 +170,7 @@ void drawDimension(QPainter &painter, const QJsonObject &drawn, const PaperToScr
     const auto rect = paperRect(drawn[u"rect"]);
     const QRectF label(at(rect.topLeft() + QPointF(0, rect.height())), at(rect.topLeft() + QPointF(rect.width(), 0)));
     setPaperFont(painter, drawn[u"height"].toDouble(), perMm);
-    painter.drawText(label, Qt::AlignCenter | Qt::TextDontClip, drawn[u"text"].toString());
+    drawLabel(painter, label, drawn[u"text"].toString());
     if (marked) {
         painter.setPen(QPen(colour, std::max(1.2, 0.4 * perMm), Qt::SolidLine, Qt::RoundCap));
         const double radius = std::max(5.0, rect.height() * perMm / 2);
@@ -143,6 +216,8 @@ QString dimensionKind(const QJsonObject &dimension) {
     return said(QT_TRANSLATE_NOOP("SheetDimensions", "length"));
 }
 
+QString dimensionText(const QJsonObject &dimension) { return dimension[u"text"].toString().replace(OVER, u" / "_s); }
+
 QString dimensionMessage(const QJsonObject &dimension) {
     // What the core says of one that was not found again; named here so that it can be translated.
     [[maybe_unused]] static constexpr const char *KNOWN[] = {
@@ -156,7 +231,7 @@ QString dimensionMessage(const QJsonObject &dimension) {
 
 QString spokenDimension(const QJsonObject &dimension, bool inches) {
     const auto measured = dimension[u"measured"].toObject();
-    auto value = dimension[u"text"].toString();
+    auto value = dimensionText(dimension);
     if (measured[u"form"].toString() == u"angle"_s)
         value.replace(u"°"_s, said(QT_TRANSLATE_NOOP("SheetDimensions", " degrees")));
     else if (inches)

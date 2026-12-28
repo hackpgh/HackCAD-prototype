@@ -38,12 +38,18 @@ struct ModelSize {
     bool machined = false;         ///< Measured to a face marked as machined, which goes first when space is short (C5).
 };
 
+/** Which sketches count: those that a step uses, or also those that nothing uses yet. */
+enum class Sketches { used, all };
+
 /**
  * The sizes of the steps of a part that are built, or only those of one step. References leave no trace here (C6). Bodies are
  * asked for the faces that holes and rounded edges made.
  */
 std::vector<ModelSize> sizes_of(const Model &model, const eval::Plan &plan, const attach::Bodies &bodies, const Part &part,
-                                const std::string &only = {});
+                                const std::string &only = {}, Sketches sketches = Sketches::used);
+
+/** Whether the name of a part tells of a step, as `hole-1/point-2/bore+extrude-1/...` does of `hole-1`. */
+bool tells_of(const std::string &path, const std::string &step);
 
 /** A size as a view sees it, when the view shows it at its true length (C1). */
 std::optional<Measured> seen_in(const ModelSize &size, const kernel::Look &look);

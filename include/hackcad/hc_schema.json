@@ -153,6 +153,8 @@
         { "$ref": "#/$defs/command:move_view" },
         { "$ref": "#/$defs/command:set_view" },
         { "$ref": "#/$defs/command:set_title_cell" },
+        { "$ref": "#/$defs/command:set_tolerance" },
+        { "$ref": "#/$defs/command:set_sheet_tolerance" },
         { "$ref": "#/$defs/command:delete_sheet" },
         { "$ref": "#/$defs/command:add_dimension" },
         { "$ref": "#/$defs/command:add_dimensions" },
@@ -3477,6 +3479,83 @@
         }
       }
     },
+    "tolerance_type": {
+      "description": "The types of a tolerance (R-MACH-002 C1): one value either way, two deviations, two limits, or a code of ISO 286.",
+      "enum": ["plusMinus", "deviations", "limits", "fit"]
+    },
+    "tolerance": {
+      "description": "How far a size may be off (R-MACH-002). `upper` and `lower` say how far the largest and the smallest allowed size are from the size itself, in mm, or degrees for an angle, below 0 for smaller; `plusMinus` has only `upper`. Limits are kept so too, and move with the size. `code` is the code of a fit (R-MACH-003), whose values follow the size; beside other types it is the fit whose values were typed over (UXR-MACH-001 C2).",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/tolerance_type" },
+        "code": { "type": "string" },
+        "upper": { "$ref": "#/$defs/tolerance_value" },
+        "lower": { "$ref": "#/$defs/tolerance_value" }
+      }
+    },
+    "tolerance_value": {
+      "description": "A value of a tolerance, with the formula that was typed for it.",
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": { "type": "number" },
+        "formula": { "type": "string" },
+        "typed": { "enum": ["mm", "in"] }
+      }
+    },
+    "tolerance_draft": {
+      "description": "A tolerance as someone types it: `upper` and `lower` as formulas, such as `0.05` or `gap / 2`, for `limits` the two sizes themselves; `code` such as `H7`.",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["none", "plusMinus", "deviations", "limits", "fit"] },
+        "upper": { "type": "string" },
+        "lower": { "type": "string" },
+        "code": { "type": "string" }
+      }
+    },
+    "command:set_tolerance": {
+      "description": "Gives a size of the model a tolerance (R-MACH-002 C1), or takes it away with the type `none`: `field` is a rule of a sketch or a setting of another step, and the rest is as in `tolerance_draft`. The geometry stays as it is. Refused when the larger size is not on top, for a \u00b1 value below 0, and for a fit on what is no hole and no shaft or on a size that the table does not have.",
+      "properties": {
+        "type": { "const": "set_tolerance" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "field", "type"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "field": { "$ref": "#/$defs/id" },
+            "type": { "enum": ["none", "plusMinus", "deviations", "limits", "fit"] },
+            "upper": { "type": "string" },
+            "lower": { "type": "string" },
+            "code": { "type": "string" }
+          }
+        }
+      }
+    },
+    "command:set_sheet_tolerance": {
+      "description": "The same for a dimension that only a sheet has (R-MACH-002 C7); `measured` is what the view `sheet` says it measures now. Refused for one that shows a size of the model, whose tolerance comes from there.",
+      "properties": {
+        "type": { "const": "set_sheet_tolerance" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "dimension", "type"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "dimension": { "$ref": "#/$defs/id" },
+            "measured": { "$ref": "#/$defs/measured" },
+            "type": { "enum": ["none", "plusMinus", "deviations", "limits", "fit"] },
+            "upper": { "type": "string" },
+            "lower": { "type": "string" },
+            "code": { "type": "string" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
     "command:remove_dimension": {
       "description": "Removes a dimension from a sheet.",
       "properties": {
@@ -3889,7 +3968,9 @@
         "start": { "type": "number" },
         "sweep": { "type": "number" },
         "count": { "type": "number", "minimum": 1 },
-        "more": { "type": "array", "items": { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "enum": ["through", "depth", "counterbore", "countersink", "thread"] }, "text": { "description": "Of a thread: its name, as `M5\u00d70.8` (R-DRW-009 C3).", "type": "string" }, "value": { "type": "number" }, "angle": { "type": "number" } } } }
+        "more": { "type": "array", "items": { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "enum": ["through", "depth", "counterbore", "countersink", "thread"] }, "text": { "description": "Of a thread: its name, as `M5\u00d70.8` (R-DRW-009 C3).", "type": "string" }, "value": { "type": "number" }, "angle": { "type": "number" }, "tolerance": { "$ref": "#/$defs/tolerance" } } } },
+        "round": { "description": "A length straight across a turned part, which is a diameter.", "type": "boolean" },
+        "tolerance": { "$ref": "#/$defs/tolerance" }
       }
     },
     "planned_dimension": {
@@ -4550,6 +4631,11 @@
           "description": "The formulas of those `params` that have one, by name; `params` then has the last length that fitted. Missing when there are none.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/typed_formula" }
+        },
+        "tolerances": {
+          "description": "The tolerances of its sizes (R-MACH-002), by the rule of a sketch or the setting. Missing when there are none.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/tolerance" }
         },
         "suppressed": { "description": "Switched off: kept, and not built. Missing when it is on.", "type": "boolean" },
         "condition": { "$ref": "#/$defs/condition" }
@@ -6044,6 +6130,141 @@
         "dimensionLines": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
         "bows": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
         "arrows": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+      }
+    },
+    "fit_limits": {
+      "description": "What a code of ISO 286 allows for a size: the smallest and the largest size and the two deviations as texts, and how far the two are from the size in mm.",
+      "type": "object",
+      "required": ["code", "smallest", "largest", "upper", "lower", "above", "below"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string" },
+        "smallest": { "type": "string" },
+        "largest": { "type": "string" },
+        "upper": { "type": "string" },
+        "lower": { "type": "string" },
+        "above": { "type": "number" },
+        "below": { "type": "number" },
+        "same": { "type": "boolean" }
+      }
+    },
+    "fit_gap": {
+      "description": "The play between a hole and a shaft: a `gap`, an `overlap`, or `either`, from a gap of `largest` to an overlap of `smallest`.",
+      "type": "object",
+      "required": ["kind", "smallest", "largest"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["gap", "overlap", "either"] },
+        "smallest": { "type": "string" },
+        "largest": { "type": "string" }
+      }
+    },
+    "query:tolerance": {
+      "description": "The arguments of the view `tolerance`: a size of the model (`feature` and `field`) or what a dimension of a sheet measures; `draft` for what is typed and not kept yet, and a `hole` and a `shaft` code whose gap is wanted.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "field": { "$ref": "#/$defs/id" },
+        "measured": { "$ref": "#/$defs/measured" },
+        "draft": { "$ref": "#/$defs/tolerance_draft" },
+        "hole": { "type": "string" },
+        "shaft": { "type": "string" }
+      }
+    },
+    "view:tolerance": {
+      "description": "A size with its tolerance (R-MACH-002 C2) or with the draft, and the fits for it (R-MACH-003 C3, C5): its label, the sizes allowed, why it cannot be so (`refused`), or `problem` for one that is kept and no longer possible; `as` has the same values under each type. `standard` has the values of the fit that typed ones stand in for. Without a size that can have a tolerance only the `message`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": { "type": "string" },
+        "size": { "type": "string" },
+        "value": { "type": "number" },
+        "angle": { "type": "boolean" },
+        "across": { "description": "A diameter, which can have a fit.", "type": "boolean" },
+        "side": { "enum": ["", "hole", "shaft"] },
+        "covered": { "type": "boolean" },
+        "coverage": { "type": "string" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "standard": { "type": "string" }, "edition": { "type": "string" }, "link": { "type": "string" }, "checked": { "type": "string" } }
+        },
+        "now": { "$ref": "#/$defs/tolerance_draft" },
+        "as": { "type": "array", "items": { "$ref": "#/$defs/tolerance_draft" } },
+        "refused": { "type": "string" },
+        "problem": { "type": "string" },
+        "label": { "type": "string" },
+        "allowed": {
+          "type": "object",
+          "required": ["smallest", "largest"],
+          "additionalProperties": false,
+          "properties": { "smallest": { "type": "string" }, "largest": { "type": "string" } }
+        },
+        "standard": { "$ref": "#/$defs/fit_limits" },
+        "fits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "use", "hole", "shaft", "gap"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "use": { "type": "string" },
+              "hole": { "type": "string" },
+              "shaft": { "type": "string" },
+              "gap": { "$ref": "#/$defs/fit_gap" }
+            }
+          }
+        },
+        "holes": { "type": "array", "items": { "$ref": "#/$defs/fit_limits" } },
+        "shafts": { "type": "array", "items": { "$ref": "#/$defs/fit_limits" } },
+        "gap": { "$ref": "#/$defs/fit_gap" }
+      }
+    },
+    "query:tolerance_sizes": {
+      "description": "The arguments of the view `tolerance_sizes`: which part.",
+      "type": "object",
+      "required": ["part"],
+      "additionalProperties": false,
+      "properties": { "part": { "$ref": "#/$defs/id" } }
+    },
+    "view:tolerance_sizes": {
+      "description": "The sizes of a part that can have a tolerance (R-MACH-002 C1), in the order of its steps: whether each is `across` a hole or a shaft, its round `faces`, and where it is, with the two `points` of a length. Read apart.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "message": { "type": "string" },
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "field", "name", "across", "toleranced", "label", "side", "faces"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "field": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "across": { "type": "boolean" },
+              "toleranced": { "type": "boolean" },
+              "label": { "type": "string" },
+              "side": { "enum": ["", "hole", "shaft"] },
+              "faces": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["body", "face"],
+                  "additionalProperties": false,
+                  "properties": { "body": { "$ref": "#/$defs/id" }, "face": { "type": "number" } }
+                }
+              },
+              "at": { "$ref": "#/$defs/vector" },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/vector" } }
+            }
+          }
+        }
       }
     },
     "query:import_plan": {

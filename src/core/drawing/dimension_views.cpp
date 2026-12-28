@@ -130,7 +130,7 @@ json::Value read_import_plan(const Model &model, const json::Value &args, const 
         }
         for (const auto &one : import->unplaced)
             unplaced.push_back({json::Object{
-                {"source", to_json(one.source)}, {"name", text(one.name)}, {"text", text(one.text)}, {"reason", text(one.reason)}}});
+                {"source", to_json(one.source)}, {"name", text(one.name)}, {"text", text(tolerance::on_one_line(one.text))}, {"reason", text(one.reason)}}});
         return {json::Object{{"dimensions", {std::move(dimensions)}}, {"unplaced", {std::move(unplaced)}}}};
     });
 }

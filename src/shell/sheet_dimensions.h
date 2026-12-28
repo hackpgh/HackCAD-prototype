@@ -47,6 +47,9 @@ bool isOnDimension(const QJsonObject &drawn, const QPointF &paper, double reach)
 /** What a dimension measures, such as "width", "diameter" or "angle", by its view and the way it is measured. */
 QString dimensionKind(const QJsonObject &dimension);
 
+/** What its label says, on one line: the two values of a tolerance with a stroke between them. */
+QString dimensionText(const QJsonObject &dimension);
+
 /** Why a dimension is marked, such as "The edge this measured is gone" (S3); empty for one that was found again. */
 QString dimensionMessage(const QJsonObject &dimension);
 

@@ -5,6 +5,7 @@
 #include "core/naming/stored.h"
 
 #include <cstddef>
+#include <numbers>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -111,6 +112,8 @@ json::Value to_json(const Measured &measured) {
         object.emplace("centre", points_json({measured.centre}));
     if (measured.points)
         object.emplace("points", json::Value{true});
+    if (measured.round)
+        object.emplace("round", json::Value{true});
     if (measured.radius > 0) {
         object.emplace("radius", json::Value{measured.radius});
         object.emplace("start", json::Value{measured.start});
@@ -120,10 +123,16 @@ json::Value to_json(const Measured &measured) {
         object.emplace("count", json::Value{static_cast<double>(measured.count)});
     if (!measured.more.empty()) {
         json::Array more;
-        for (const auto &extra : measured.more)
-            more.push_back({json::Object{{"kind", {extra.kind}}, {"value", {extra.value}}, {"angle", {extra.angle}}, {"text", {extra.text}}}});
+        for (const auto &extra : measured.more) {
+            json::Object one{{"kind", {extra.kind}}, {"value", {extra.value}}, {"angle", {extra.angle}}, {"text", {extra.text}}};
+            if (extra.tolerance)
+                one.emplace("tolerance", tolerance::to_json(*extra.tolerance));
+            more.push_back({std::move(one)});
+        }
         object.emplace("more", json::Value{std::move(more)});
     }
+    if (measured.tolerance)
+        object.emplace("tolerance", tolerance::to_json(*measured.tolerance));
     return {std::move(object)};
 }
 
@@ -137,6 +146,7 @@ Measured measured_of(const json::Value &value) {
     measured.second = points_of(value, "second");
     measured.way = pair_of(value, "way");
     measured.points = yes(value, "points", false);
+    measured.round = yes(value, "round", false);
     measured.centre = pair_of(value, "centre");
     measured.radius = number_of(value, "radius", 0);
     measured.start = number_of(value, "start", 0);
@@ -144,9 +154,18 @@ Measured measured_of(const json::Value &value) {
     measured.value = number_of(value, "value", 0);
     measured.count = static_cast<int>(number_of(value, "count", 1));
     measured.more = list_of(value, "more", [](const json::Value &one) {
-        return Extra{.kind = text_of(one, "kind"), .value = number_of(one, "value", 0), .angle = number_of(one, "angle", 0), .text = text_of(one, "text")};
+        Extra extra{.kind = text_of(one, "kind"), .value = number_of(one, "value", 0), .angle = number_of(one, "angle", 0), .text = text_of(one, "text")};
+        if (const auto *kept = one.member("tolerance"))
+            extra.tolerance = tolerance::read(*kept, extra.value);
+        return extra;
     });
+    if (const auto *kept = value.member("tolerance"))
+        measured.tolerance = tolerance::read(*kept, amount_of(measured));
     return measured;
+}
+
+double amount_of(const Measured &measured) {
+    return measured.form == Measured::Form::angle ? measured.value * 180 / std::numbers::pi : measured.value;
 }
 
 json::Value to_json(const SheetDimension &dimension) {

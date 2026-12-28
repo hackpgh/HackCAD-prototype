@@ -125,6 +125,8 @@ Outcome copy_sketch(const Model &before, const json::Value &args) {
         for (const auto &[rule, formula] : found.feature->formulas)
             if (!copy.resized.contains(rule))
                 kept.emplace(rule, formula);
+        feature.tolerances = found.feature->tolerances;
+        std::erase_if(feature.tolerances, [&](const auto &one) { return copy.resized.contains(one.first); });
         sketch_commands::keep_formulas(feature, copy.sketch, kept);
         result.name = feature.name;
         append(result, i, std::move(feature));
@@ -168,6 +170,7 @@ Outcome place_copy(const Model &before, const json::Value &args) {
             sketch_commands::Kept gone;
             for (const auto &rule : copy.resized)
                 gone.emplace(rule, std::nullopt);
+            std::erase_if(changed.tolerances, [&](const auto &one) { return copy.resized.contains(one.first); });
             sketch_commands::keep_formulas(changed, copy.sketch, gone);
             changed.params.insert_or_assign("placement", placement_json(*was.member("face"), was.member("anchor"), wanted));
         });

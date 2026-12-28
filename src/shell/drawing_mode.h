@@ -24,6 +24,7 @@
 
 class Project;
 class QCheckBox;
+class SheetTolerance;
 class QComboBox;
 class QLabel;
 class Selection;
@@ -114,5 +115,6 @@ private:
     QString m_problem; ///< Why the project refused what was last done on the sheet; until something else is chosen.
     QWidget *m_properties = nullptr;
     QComboBox *m_scale = nullptr;
+    SheetTolerance *m_tolerance = nullptr; ///< In the properties, which own it.
     QCheckBox *m_hidden = nullptr, *m_smooth = nullptr, *m_refs = nullptr;
 };

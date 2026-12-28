@@ -73,6 +73,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     });
     connect(&m_helpers->constrain, &SketchConstrain::said, this, &SketchMode::say);
     connect(&m_helpers->sizes, &SketchSizes::said, this, &SketchMode::say);
+    connect(&m_helpers->sizes, &SketchSizes::toleranceWanted, this, &SketchMode::toleranceWanted);
     connect(&m_helpers->origin, &SketchOrigin::said, this, &SketchMode::say);
     m_helpers->origin.setGrid([this](const render::Vec2 &point) { return m_canvas.crossingNear(point); });
     connect(&m_helpers->constrain, &SketchConstrain::constructionWanted, this, &SketchMode::switchConstruction);

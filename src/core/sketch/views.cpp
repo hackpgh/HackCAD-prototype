@@ -376,7 +376,7 @@ json::Value read_clash_ways(const Session &session, const json::Value &args) { r
 
 std::vector<ApartView> apart_views() { return {{"sketch_clash", &first_way}, {"sketch_clash_ways", &all_ways}}; }
 
-json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
+json::Object facts_of(const Model &model, const Feature &feature, const sketch::Sketch &sketch) {
     const auto found = sketch::regions(sketch);
     json::Array regions, crossings;
     for (const auto &region : found.list) {
@@ -394,7 +394,7 @@ json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
                                           {"entities", ids({crossing.entities.first, crossing.entities.second})}}});
     return {{"regions", {std::move(regions)}},
             {"crossings", {std::move(crossings)}},
-            {"dimensions", dimensions_of(model, sketch)}};
+            {"dimensions", dimensions_of(model, feature, sketch)}};
 }
 
 // trace: R-SKT-042.C4, C10

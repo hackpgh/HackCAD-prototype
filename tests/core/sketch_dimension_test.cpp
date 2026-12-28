@@ -403,7 +403,8 @@ TEST(sketch_dimension, a_label_stays_where_it_was_put) {
     ASSERT_EQ(bench.send("place_label", R"("rule":"c-1","at":[10,-12])"), "");
     EXPECT_EQ(*bench.last().label, (std::array<double, 2>{-10, -12}));
     const auto place = [&] {
-        const auto all = core::sketch_views::dimensions_of(*bench.session.document().snapshot(), bench.sketch());
+        const auto &model = *bench.session.document().snapshot();
+        const auto all = core::sketch_views::dimensions_of(model, *model.parts[0]->features[0], bench.sketch());
         const auto &at = *(*all.as<json::Array>())[0].member("at")->as<json::Array>();
         return std::pair{*at[0].as<double>(), *at[1].as<double>()};
     };

@@ -55,14 +55,6 @@ std::string plain_words(const std::string &word) {
     return words;
 }
 
-/** Whether the name of a part tells of a step, as `hole-1/point-2/bore+extrude-1/...` does of `hole-1`. */
-bool tells_of(const std::string &path, const std::string &step) {
-    for (auto at = path.find(step + "/"); at != std::string::npos; at = path.find(step + "/", at + 1))
-        if (at == 0 || !(std::isalnum(static_cast<unsigned char>(path[at - 1])) || path[at - 1] == '-'))
-            return true;
-    return false;
-}
-
 /** The circles and arcs of a radius that a step made on a body, one for each axis. */
 std::vector<InSpace> round_edges(const attach::Body &body, const std::string &id, const std::string &step, double radius) {
     const auto anatomy = kernel::anatomy(body.shape());
@@ -141,6 +133,7 @@ std::set<std::string> equals_of(const sketch::Sketch &sketch, const std::string 
 ModelSize rule_size(const Feature &feature, const sketch::Sketch &sketch, const sketch::Constraint &rule, const kernel::Plane &plane) {
     ModelSize size{.source = {feature.id, rule.id}, .name = feature.name + " · " + plain_words(rule.type), .plain = {}, .shape = {}};
     size.plain.value = std::abs(*rule.value);
+    size.plain.tolerance = tolerance::of(feature, rule.id, size.plain.value);
     const auto measure = sketch::measure_of(sketch, rule);
     if (!measure || measure->form == sketch::Measure::Form::arc) {
         size.reason = NOT_DRAWN;
@@ -156,6 +149,7 @@ ModelSize rule_size(const Feature &feature, const sketch::Sketch &sketch, const 
         shape.first = {lift(measure->from)};
         shape.second = {lift(measure->to)};
         shape.way = plus(lift(measure->way), lift({0, 0}), -1);
+        size.plain.round = rule.type == "turning_diameter";
         break;
     case sketch::Measure::Form::angle: {
         size.plain.form = Form::angle;
@@ -270,6 +264,7 @@ std::optional<InSpace> extruded(const Model &model, const eval::Step &step, cons
 /** The callout of a hole, and where its positions are typed (C4). */
 void add_hole(std::vector<ModelSize> &sizes, const attach::Body *body, const std::string &id, const eval::Step &step, const Feature &feature) {
     ModelSize callout{.source = {feature.id, "hole"}, .name = feature.name, .plain = callout_of(step), .shape = {}};
+    take_tolerances(callout.plain, feature);
     if (choice(step, "kind") == "slot") {
         callout.reason = SLOTS;
         sizes.push_back(std::move(callout));
@@ -311,6 +306,7 @@ void add_step(std::vector<ModelSize> &sizes, const Model &model, const attach::B
             continue;
         ModelSize size{.source = {feature.id, setting}, .name = feature.name + " · " + (group ? "size" : plain_words(setting)), .plain = {}, .shape = {}};
         size.plain.value = std::abs(amount);
+        size.plain.tolerance = tolerance::of(feature, setting, size.plain.value);
         if (taper) {
             size.plain.form = Form::angle;
             size.plain.value = std::abs(amount) * PI / 180;
@@ -333,8 +329,15 @@ void add_step(std::vector<ModelSize> &sizes, const Model &model, const attach::B
 
 } // namespace
 
+bool tells_of(const std::string &path, const std::string &step) {
+    for (auto at = path.find(step + "/"); at != std::string::npos; at = path.find(step + "/", at + 1))
+        if (at == 0 || !(std::isalnum(static_cast<unsigned char>(path[at - 1])) || path[at - 1] == '-'))
+            return true;
+    return false;
+}
+
 std::vector<ModelSize> sizes_of(const Model &model, const eval::Plan &plan, const attach::Bodies &bodies, const Part &part,
-                                const std::string &only) {
+                                const std::string &only, Sketches sketches) {
     std::vector<ModelSize> sizes;
     /** The steps that are built, each with its body. */
     std::map<std::string, std::pair<const eval::Step *, std::string>> built;
@@ -354,7 +357,7 @@ std::vector<ModelSize> sizes_of(const Model &model, const eval::Plan &plan, cons
         if (!only.empty() && feature->id != only)
             continue;
         if (feature->type == "sketch") {
-            if (feature->suppressed || !used(feature->id))
+            if (feature->suppressed || (sketches == Sketches::used && !used(feature->id)))
                 continue;
             const auto read = sketch_commands::read(model, feature->id);
             const auto *sketch = std::get_if<sketch::Sketch>(&read);

@@ -116,6 +116,7 @@ void take_settings(Feature &feature, const Feature &from) {
     const auto first = feature.params.at("first"), second = feature.params.at("second");
     feature.params = from.params;
     feature.formulas = from.formulas;
+    feature.tolerances = from.tolerances;
     feature.params.insert_or_assign("first", first);
     feature.params.insert_or_assign("second", second);
 }

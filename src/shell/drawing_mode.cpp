@@ -17,6 +17,7 @@
 #include "sheet_holes.h"
 #include "sheet_import.h"
 #include "sheet_paper.h"
+#include "sheet_tolerance.h"
 #include "sketch_canvas.h"
 #include "step_edit.h"
 #include "tool_register.h"
@@ -51,6 +52,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     m_properties = makeProperties();
     m_properties->hide();
     host.properties.insertWidget(host.properties.count() - 1, m_properties); // above the free space
+    m_tolerance = new SheetTolerance(host, *m_page);
     connect(&host.workspaces, &WorkspaceSwitch::shown, this, [this](WorkspaceSwitch::Workspace workspace) {
         if (m_page)
             m_page->showPage(workspace == WorkspaceSwitch::Drawing);
@@ -130,6 +132,7 @@ void DrawingMode::setView(const QString &setting, const QJsonValue &value) {
 
 /** Shows the chosen view's settings, or nothing when no view is chosen. */
 void DrawingMode::showProperties() {
+    m_tolerance->showChosen(isOpen() && !toolIsOn());
     const auto kind = isOpen() && m_page ? m_page->paper().selected() : QString();
     m_properties->setVisible(!kind.isEmpty());
     if (kind.isEmpty())
@@ -358,7 +361,7 @@ std::optional<QString> DrawingMode::name() const {
     if (!isOpen() || !m_page)
         return {};
     if (const auto dimension = m_page->paper().chosenDimension(); !dimension.isEmpty())
-        return tr("Dimension · %1").arg(dimension[u"text"].toString());
+        return tr("Dimension · %1").arg(dimensionText(dimension));
     if (const auto table = m_page->paper().chosenTable(); !table.isEmpty())
         return tr("Hole table · %1").arg(viewTitle(table[u"view"].toString()));
     if (const auto kind = m_page->paper().selected(); !kind.isEmpty())

@@ -70,8 +70,10 @@ Outcome replace_step(const Model &before, const json::Value &args) {
         found = features[i]->type;
         project_commands::replace(features[i], [&](Feature &step) {
             for (const auto &[name, rule] : settings_of(*edit))
-                if (!given.contains(name))
+                if (!given.contains(name)) {
                     step.params.erase(name);
+                    step.tolerances.erase(name);
+                }
             step.formulas.clear();
         });
     });

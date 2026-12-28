@@ -3315,6 +3315,33 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>FitList</name>
+    <message>
+        <source>%1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gap %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>overlap %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from %1 overlap to %2 gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hole %1, shaft %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2/%3, %4, %5</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FitMode</name>
     <message>
         <source>1 place updated</source>
@@ -3476,6 +3503,17 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Save %1 mm as the gap of this fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FitPicture</name>
+    <message>
+        <source>Hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaft</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11047,6 +11085,13 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>SheetTolerance</name>
+    <message>
+        <source>Tolerance in the model…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ShellMode</name>
     <message>
         <source>Pull</source>
@@ -12512,6 +12557,10 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Switch R / Ø</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tolerance…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14370,6 +14419,160 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>ToleranceMode</name>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no part yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This part has no typed size yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No typed size gives this face alone. Choose the size in the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a round face or a label, or choose a size in the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how the shaft should fit, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how far the size may be off, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TolerancePanel</name>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plus and minus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plus or minus the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a shaft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap between hole and shaft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fits are for holes and shafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Upper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smallest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lower</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plus or minus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>largest size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>upper deviation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>smallest size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>lower deviation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your own values: %1 is %2 / %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaft %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ToolBar</name>
     <message>
         <source>Context toolbar</source>
@@ -14992,7 +15195,7 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>limits, precision, GD&amp;T, fit</source>
+        <source>limits, precision, GD&amp;T, fit, ISO 286, H7, press fit, sliding fit, plus minus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

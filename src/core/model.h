@@ -48,6 +48,11 @@ struct Feature {
      * last one that a body could have; the formula decides (R-PRM-003 C7).
      */
     json::Object formulas = {};
+    /**
+     * How far its sizes may be off, by the same names (R-MACH-002): `{"type": "plusMinus", "upper": {"value": 0.05}}`, a value
+     * with `formula` and `typed` beside it when a formula gives it. They say something about the made part and never change the model.
+     */
+    json::Object tolerances = {};
     /** Switched off: kept with all its settings, and passes on what it is given (R-HIST-009 C3). */
     bool suppressed = false;
     /** Built only while it is met; otherwise passed over as if suppressed, with all its settings kept (R-PRM-012 C2, C3). */

@@ -110,6 +110,7 @@ Outcome edit_turning(const Model &before, const json::Value &args) {
                        Feature feature = *features[i];
                        feature.params.erase("square");
                        feature.formulas.erase("square");
+                       feature.tolerances.erase("square");
                        features[i] = std::make_shared<const Feature>(std::move(feature));
                    }),
                    id);

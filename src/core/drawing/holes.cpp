@@ -1,5 +1,6 @@
 #include "core/drawing/holes.h"
 
+#include "core/attach/attachment.h"
 #include "core/drawing/dimension_layout.h"
 #include "core/drawing/lines.h"
 #include "core/eval/model_steps.h"
@@ -263,8 +264,11 @@ std::string kind_of(const Measured &size, double slot) {
     std::string kind = slot > 0 ? "slot" + fixed(slot) : std::string("round");
     if (size.more.empty() || size.more.front().kind != "thread")
         kind += fixed(size.value);
+    const auto allowed = [](const std::optional<tolerance::Tolerance> &one) { return one ? " " + json::write(tolerance::to_json(*one)) : std::string(); };
+    kind += allowed(size.tolerance);
     for (const auto &extra : size.more)
-        kind += " " + extra.kind + (extra.kind == "thread" ? " " + extra.text : fixed(extra.value)) + (extra.angle > 0 ? fixed(extra.angle) : "");
+        kind += " " + extra.kind + (extra.kind == "thread" ? " " + extra.text : fixed(extra.value)) + (extra.angle > 0 ? fixed(extra.angle) : "") +
+                allowed(extra.tolerance);
     return kind;
 }
 
@@ -286,6 +290,21 @@ Measured callout_of(const eval::Step &step) {
         callout.more.push_back({.kind = "countersink", .value = value(step, "head"), .angle = value(step, "sinkAngle")});
     }
     return callout;
+}
+
+// trace: R-MACH-002.C7
+void take_tolerances(Measured &callout, const Feature &feature) {
+    if (callout.more.empty() || callout.more.front().kind != "thread")
+        callout.tolerance = tolerance::of(feature, "diameter", callout.value);
+    bool in_head = false; // a depth after a head is that of the head
+    for (auto &extra : callout.more) {
+        const bool head = extra.kind == "counterbore" || extra.kind == "countersink";
+        if (head)
+            extra.tolerance = tolerance::of(feature, "head", extra.value);
+        else if (extra.kind == "depth")
+            extra.tolerance = tolerance::of(feature, in_head ? "headDepth" : "depth", extra.value);
+        in_head = in_head || head;
+    }
 }
 
 bool has_threads(const Evaluated &evaluated) {
@@ -323,6 +342,9 @@ std::vector<Hole> holes_of(const Evaluated &evaluated, const Gathered &gathered,
                 return;
             hole->body = id;
             hole->key = key;
+            if (const auto feature = step ? attach::feature_of(evaluated.model, step->id) : nullptr)
+                for (auto *end : {&hole->start, &hole->beyond})
+                    take_tolerances(end->size, *feature);
             hole->modelled = step && reference(*step, "thread") == "modelled";
             holes.push_back(std::move(*hole));
         };
@@ -394,7 +416,7 @@ std::vector<FacingHole> facing(const std::vector<Hole> &holes, const Place &plac
 std::string size_text(const FacingHole &hole, const Display &display) {
     if (hole.slot > 0)
         return show_length(hole.size.value, display).text + " \u00D7 " + show_length(hole.slot, display).text + " SLOT";
-    auto text = label_text(hole.size, display);
+    auto text = tolerance::on_one_line(label_text(hole.size, display));
     if (constexpr std::string_view PICKED = "\u00D8"; text.starts_with(PICKED)) // a plain hole has the same sign as the others
         text.replace(0, PICKED.size(), "\u2300");
     std::replace(text.begin(), text.end(), '\n', ' ');
