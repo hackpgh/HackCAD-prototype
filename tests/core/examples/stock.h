@@ -19,7 +19,8 @@ inline Set stock() {
                                                         R"("saw":{"id":"table-saw","name":"Table saw","kerf":3.175,"keepGrain":true}})"},
                                       {"edit_stock_cut", R"({"feature":"stock_cut-1","width":50,"angle":90})"},
                                       {"add_glue_up", R"({"length":600,"width":"400 mm","board":140,"at":[400,0],"name":"Top"})"},
-                                      {"edit_glue_up", R"({"feature":"glue_up-1","moved":[20,0]})"}})};
+                                      {"edit_glue_up", R"({"feature":"glue_up-1","moved":[20,0]})"},
+                                      {"set_cut_list", R"({"waste":30,"kerf":2.4,"keepGrain":false})"}})};
 }
 
 } // namespace examples

@@ -78,6 +78,10 @@ const Entry ENTRIES[] = {
     {"inlay", QT_TRANSLATE_NOOP("ToolWords", "Make a pocket in a face and the insert that fits into it"),
      QT_TRANSLATE_NOOP("ToolWords", "Make pocket and insert"),
      QT_TRANSLATE_NOOP("ToolWords", "inlay, marquetry, insert, compass rose, pocket, SVG, DXF"), 0, "tool-inlay", NOTHING | FLAT | SKETCH},
+    {"cut_list", QT_TRANSLATE_NOOP("ToolWords", "List the parts to cut, what lumber to buy, and how the parts lie on the sheets"),
+     QT_TRANSLATE_NOOP("ToolWords", "List parts and lumber"),
+     QT_TRANSLATE_NOOP("ToolWords", "cut list, parts list, board feet, lumber order, shopping list, sheet layout, nesting, kerf, CSV"), 0, "tool-cut_list",
+     ANYTHING}, // the chosen parts are marked in it (R-WOOD-016 C7)
     {"cut_from_stock", QT_TRANSLATE_NOOP("ToolWords", "Take a board or a panel from the lumber you can buy"),
      QT_TRANSLATE_NOOP("ToolWords", "Take boards from stock"),
      QT_TRANSLATE_NOOP("ToolWords", "lumber, board, panel, plywood, stock"), 0, "tool-cut_from_stock", NOTHING},

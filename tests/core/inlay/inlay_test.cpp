@@ -7,6 +7,7 @@
 #include "core/kernel/anatomy.h"
 #include "core/kernel/measure.h"
 #include "core/print/process.h"
+#include "core/stock/cut_list.h"
 
 #include <algorithm>
 #include <cmath>
@@ -238,6 +239,25 @@ TEST(Inlay, takes_its_shape_from_a_drawing) {
     EXPECT_NEAR(wider.high.x - wider.low.x, 60 - 2 * 0.0508, 1e-6);
     ASSERT_EQ(add("M0,0H50V50H0V5"), "ok");
     EXPECT_EQ(bench.failure("inlay-2"), "The shape is not closed.");
+}
+
+
+// The insert is cut by a router, so that the cut list names it but does not count it, until a member says that it is sawn.
+TEST(Inlay, the_cut_list_has_the_insert_only_when_it_is_sawn) {
+    Bench bench;
+    bench.draw(star(6 * INCH));
+    ASSERT_EQ(bench.add(), "ok");
+    ASSERT_EQ(bench.command("set_process", R"({"bodies":[")" + bench.panel + R"("],"process":"cut"})"), "ok");
+    const auto before = stock::pieces_of(bench.model());
+    EXPECT_EQ(before.all.size(), 1U); // the panel
+    ASSERT_EQ(before.other.size(), 1U);
+    ASSERT_EQ(bench.command("set_process", R"({"bodies":["inlay-1"],"process":"cut"})"), "ok");
+    const auto after = stock::pieces_of(bench.model());
+    EXPECT_TRUE(after.other.empty());
+    ASSERT_EQ(after.all.size(), 2U);
+    ASSERT_TRUE(after.all.back().stock);
+    EXPECT_EQ(after.all.back().stock->name, "Maple thin");
+    EXPECT_NEAR(after.all.back().size.thickness, 3.175, 1e-6);
 }
 
 } // namespace

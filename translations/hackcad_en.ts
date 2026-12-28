@@ -1105,6 +1105,182 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>CutListMode</name>
+    <message>
+        <source>The parts are being computed. Save the list when they are done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The cut list could not be made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved as %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no layout to print. Click Optimise first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The printer did not take the pages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a row to select its part in the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CutListPage</name>
+    <message>
+        <source>Cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No parts to cut yet · Cut a part from stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The direction in which the fibres of the wood run. A part is strongest along it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What a joint adds to the part. It is in the length already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made another way, not listed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot be computed, not listed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These parts have no stock yet. Click to select them, then choose a stock in the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exactly %1 × %2 × %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CutListPanel</name>
+    <message>
+        <source>Rough sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut list, lumber order and sheet layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lumber order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows how large to cut parts of rough boards before milling: 1/4 in more in thickness and 1 in more in length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves the cut list as a table that a spreadsheet opens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save CSV and Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prints the cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prints the lumber order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prints each sheet on a page of its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CutTables</name>
+    <message>
+        <source>page %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CuttingDialog</name>
     <message>
         <source>Cut</source>
@@ -3050,6 +3226,33 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>FileSaving</name>
+    <message>
+        <source>Save the PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tables for spreadsheets (*.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close %1 in the other program, or save under another name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing can be saved in %1. Choose another folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FinalResult</name>
     <message>
         <source>Result</source>
@@ -4860,6 +5063,117 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Then click a flat face. The sketch moves there as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LumberOrderPage</name>
+    <message>
+        <source>Lumber order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To buy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to buy yet · Give the parts a stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FAS · 20 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>#1 common · 30 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is added to rough lumber for knots, splits and saw cuts. FAS is the best grade of hardwood, with long clear boards; #1 common has more knots, so more of it is lost. Or type a number of your own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>for rough lumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 board foot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n board feet</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 sheet, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sheets, %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 length, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n lengths, %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 piece, %1 × %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pieces, %1 × %2</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Exactly %1 board feet: %2 in the parts, and the waste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 does not fit %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the waste as a number from 0 to 100</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waste for rough lumber: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · lumber order</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6759,25 +7073,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 dimensions need a look</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>PdfSaving</name>
-    <message>
-        <source>Save the PDF</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>PDF files (*.pdf)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Close %1 in the other program, or save under another name</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Nothing can be saved in %1. Choose another folder</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9975,6 +10270,116 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     <message>
         <source>%1 · %2
 %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SheetLayoutDrawing</name>
+    <message>
+        <source>%1 · sheet %2 of %3 · %4 % used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>grain across it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>grain along it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 · %3 · %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet %1 × %2 · the cuts take %3 each · dashed lines: make these cuts first, in the order of their numbers</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SheetLayoutPage</name>
+    <message>
+        <source>Keep grain direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kerf and grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kerf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kerf: the width of the saw cut, which becomes dust. It is kept free between the parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grain: the direction in which the fibres run. On, no part is turned against the grain of its sheet; off, more parts may fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optimise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sheet before</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts on the sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dashed lines with a number are the first cuts, from edge to edge, in their order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List of the parts on the sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 does not fit a sheet of %3 × %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stops working out the layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Works out again how the parts lie on the sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No layout yet · Click Optimise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No parts from sheets · Give a part a sheet stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Working out the layout…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Out of date: the parts or settings changed · Optimise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The layout could not be worked out</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13604,6 +14009,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>inlay, marquetry, insert, compass rose, pocket, SVG, DXF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List the parts to cut, what lumber to buy, and how the parts lie on the sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List parts and lumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cut list, parts list, board feet, lumber order, shopping list, sheet layout, nesting, kerf, CSV</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

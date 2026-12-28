@@ -30,7 +30,7 @@
 
 using Qt::StringLiterals::operator""_s;
 
-TurningTemplateDialog::Work TurningTemplateDialog::systemWork() { return {.askFile = &PdfSaving::askSystem, .print = &printPages}; }
+TurningTemplateDialog::Work TurningTemplateDialog::systemWork() { return {.askFile = &FileSaving::askSystem, .print = &printPages}; }
 
 TurningTemplateDialog::TurningTemplateDialog(Project &project, Settings &settings, const QString &body, Work work, QWidget *parent)
     : QDialog(parent), m_project(project), m_settings(settings), m_body(body), m_work(std::move(work)),
@@ -212,7 +212,7 @@ void TurningTemplateDialog::print() {
 
 void TurningTemplateDialog::savePdf() {
     m_problem->hide();
-    const auto saved = PdfSaving::save(*this, m_project, m_settings, m_work.askFile, titleOfPages(), [this] { return pagesToPdf(m_pages, titleOfPages()); });
+    const auto saved = FileSaving::save(*this, m_project, m_settings, m_work.askFile, titleOfPages(), [this] { return pagesToPdf(m_pages, titleOfPages()); });
     if (!saved.problem.isEmpty())
         say(saved.problem);
     else if (!saved.path.isEmpty()) {

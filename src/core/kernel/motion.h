@@ -41,6 +41,8 @@ Result<Made> gathered(const std::vector<Shape> &shapes);
 
 /** How many solids a shape has. */
 std::size_t solid_count(const Shape &shape);
+/** Each solid of a shape on its own, in their order. */
+std::vector<Shape> solids(const Shape &shape);
 
 /** A shape as text, to be kept in a file; its faces keep their numbers when it is read back. */
 Result<std::string> shape_text(const Shape &shape);

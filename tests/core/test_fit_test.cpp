@@ -55,6 +55,16 @@ TEST(test_fit, a_shelf_moved_into_a_side_comes_first) {
     EXPECT_EQ(said(places(shop)), "overlap 0.1250 Shelf 3 in Left side; gap 0.1250 Shelf 3 in Right side");
 }
 
+// trace: R-FAB-002.TC-2: C4
+TEST(test_fit, a_ref_body_still_collides) {
+    joint_work::Shop shop;
+    const auto mill = shop.board("Mill", {0, 0, 0}, {17, 16, 15});
+    const auto panel = shop.board("Panel", {16.75, 0, 0}, {0.75, 16, 15});
+    run(shop, command("set_process", {{"bodies", {json::Array{{mill}}}}, {"process", {std::string("ref")}}}));
+    run(shop, command("set_process", {{"bodies", {json::Array{{panel}}}}, {"process", {std::string("cut")}}}));
+    EXPECT_EQ(said(places(shop)), "overlap 0.2500 Panel in Mill");
+}
+
 // R-WOOD-011: C2, C3 (parts without a joint between them)
 TEST(test_fit, two_boards_without_a_joint_overlap) {
     joint_work::Shop shop;

@@ -7,6 +7,7 @@
 #include "cabinet_facts.h"
 #include "cabinet_mode.h"
 #include "circuit_export_mode.h"
+#include "cut_list_mode.h"
 #include "drawers_mode.h"
 #include "drawing_mode.h"
 #include "edge_profile_mode.h"
@@ -111,6 +112,7 @@ void buildModes(const ModeHost &host) {
     new TurningMode(host);
     new ArtworkMode(host); // after ImportMode, whose filter of the view would take the drawings that are dropped
     new InlayMode(host);
+    new CutListMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

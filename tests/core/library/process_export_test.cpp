@@ -182,15 +182,16 @@ TEST(process_export, a_group_without_a_maker) {
     const auto job = stand.job();
     const auto plan = plan_by_process(job, built_in_makers());
     ASSERT_TRUE(plan);
-    EXPECT_TRUE(plan->front().later);
-    EXPECT_EQ(id_of(plan->front().problem), "process files later");
-    ASSERT_EQ(plan->front().files.size(), 2U);
-    EXPECT_EQ(plan->front().files[0].name, "cut-list.csv");
+    EXPECT_FALSE(plan->front().later) << "the cut list (R-WOOD-016 C6)";
     EXPECT_TRUE(plan->back().later);
+    EXPECT_EQ(id_of(plan->back().problem), "process files later");
+    ASSERT_EQ(plan->back().files.size(), 1U);
+    EXPECT_EQ(plan->back().files[0].name, "wiring-list.csv");
     Temporary place;
     const auto end = write_by_process(job, *plan, disk::utf8(place.folder()), false);
-    EXPECT_TRUE(end.groups.front().files.empty());
-    EXPECT_EQ(folders(place.folder() / "mill-stand"), (std::vector<std::string>{"laser", "print"}));
+    EXPECT_TRUE(end.groups.back().files.empty());
+    EXPECT_EQ(folders(place.folder() / "mill-stand"), (std::vector<std::string>{"cut", "laser", "print"}));
+    EXPECT_EQ(bytes_of(place.path("mill-stand/cut/cut-list.csv")).rfind("Part,Quantity,Stock", 0), 0U);
     EXPECT_EQ(stand.job(false).groups.size(), 3U) << "no wiring, no group for it";
 }
 

@@ -172,6 +172,14 @@ Result<Made> gathered(const std::vector<Shape> &shapes) {
 
 std::size_t solid_count(const Shape &shape) { return static_cast<std::size_t>(parts(shape.content().shape, TopAbs_SOLID).Extent()); }
 
+std::vector<Shape> solids(const Shape &shape) {
+    const auto all = parts(shape.content().shape, TopAbs_SOLID);
+    std::vector<Shape> result;
+    for (int i = 1; i <= all.Extent(); ++i)
+        result.emplace_back(std::make_shared<const Shape::Content>(Shape::Content{all(i)}));
+    return result;
+}
+
 Result<std::string> shape_text(const Shape &shape) {
     return guarded([&]() -> Result<std::string> {
         std::ostringstream text;

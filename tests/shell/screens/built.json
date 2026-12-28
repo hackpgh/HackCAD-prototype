@@ -1402,6 +1402,43 @@
     "E4": {},
     "E5": {}
   },
+  "SCR-WOOD-08": {
+    "E1": {
+      "except": {
+        "Part": "in the heading of the table; viewport_cut_list_test checks it",
+        "Qty": "in the heading of the table; viewport_cut_list_test checks it",
+        "Thickness": "in the heading of the table; viewport_cut_list_test checks it",
+        "Width": "in the heading of the table; viewport_cut_list_test checks it",
+        "Length": "in the heading of the table; viewport_cut_list_test checks it",
+        "Grain": "in the heading of the table; viewport_cut_list_test checks it",
+        "Notes": "in the heading of the table; viewport_cut_list_test checks it"
+      }
+    },
+    "E2": { "in": "E1" },
+    "E3": {},
+    "E4": {
+      "state": "order",
+      "except": {
+        "Waste": "the label of the box above the table; viewport_cut_list_test checks it",
+        "FAS · 20 %": "in the box above the table; viewport_cut_list_test checks it",
+        "#1 common · 30 %": "in the box above the table; viewport_cut_list_test checks it"
+      }
+    },
+    "E5": {
+      "state": "layout",
+      "except": {
+        "81 % used": "in the line above the drawing, with the share of the bookshelf of the test"
+      }
+    },
+    "E6": {
+      "state": "layout",
+      "except": {
+        "1/8": "the text in the field, not a label; viewport_cut_list_test checks it"
+      }
+    },
+    "E7": { "state": "layout" },
+    "E8": {}
+  },
   "SCR-WOOD-09": {
     "E1": {
       "except": {

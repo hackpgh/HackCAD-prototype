@@ -5,7 +5,7 @@
 #pragma once
 
 #include "apart_reader.h"
-#include "pdf_saving.h"
+#include "file_saving.h"
 
 #include <QDialog>
 #include <QJsonObject>
@@ -34,7 +34,7 @@ public:
     /** What the dialog has others do; tests put their own here. */
     struct Work {
         /** The file to write, suggested as it is; empty is Cancel. */
-        PdfSaving::AskFile askFile;
+        FileSaving::AskFile askFile;
     };
     /** The file dialog of the system. */
     static Work systemWork();

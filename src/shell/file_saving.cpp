@@ -1,4 +1,4 @@
-#include "pdf_saving.h"
+#include "file_saving.h"
 
 #include "project.h"
 #include "project_files.h"
@@ -10,16 +10,18 @@
 
 #include <functional>
 
-using Qt::StringLiterals::operator""_s;
-
-QString PdfSaving::askSystem(QWidget &over, const QString &suggested) {
+QString FileSaving::askSystem(QWidget &over, const QString &suggested) {
     return QFileDialog::getSaveFileName(&over, tr("Save the PDF"), suggested, tr("PDF files (*.pdf)"));
 }
 
-PdfSaving::Result PdfSaving::save(QWidget &over, const Project &project, Settings &settings, const AskFile &ask, const QString &part,
-                                  const std::function<QByteArray()> &bytes) {
+QString FileSaving::askSystemForTable(QWidget &over, const QString &suggested) {
+    return QFileDialog::getSaveFileName(&over, tr("Save the table"), suggested, tr("Tables for spreadsheets (*.csv)"));
+}
+
+FileSaving::Result FileSaving::save(QWidget &over, const Project &project, Settings &settings, const AskFile &ask, const QString &part,
+                                  const std::function<QByteArray()> &bytes, const QString &ending) {
     const auto last = settings.lastExport(project.path()).value_or(Settings::Export{});
-    const auto path = ProjectFiles::withEnding(ask(over, ProjectFiles::suggestedPath(project, settings, last.folder, part, u"pdf"_s)), u"pdf"_s);
+    const auto path = ProjectFiles::withEnding(ask(over, ProjectFiles::suggestedPath(project, settings, last.folder, part, ending)), ending);
     if (path.isEmpty())
         return {};
     const QFileInfo target(path);

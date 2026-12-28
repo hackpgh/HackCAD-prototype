@@ -31,7 +31,7 @@ namespace {
 QString cannotDraw() { return PdfDialog::tr("A sheet could not be drawn. Look at it in Drawing"); }
 } // namespace
 
-PdfDialog::Work PdfDialog::systemWork() { return {.askFile = &PdfSaving::askSystem}; }
+PdfDialog::Work PdfDialog::systemWork() { return {.askFile = &FileSaving::askSystem}; }
 
 PdfDialog::PdfDialog(Project &project, Settings &settings, const QString &open, Work work, QWidget *parent)
     : QDialog(parent), m_project(project), m_settings(settings), m_work(std::move(work)),
@@ -298,7 +298,7 @@ void PdfDialog::showMe() {
 void PdfDialog::exportFile() {
     const auto all = pages();
     const auto part = all.size() < m_sheets.size() ? all.first()->name : QString();
-    const auto saved = PdfSaving::save(*this, m_project, m_settings, m_work.askFile, part, [&] {
+    const auto saved = FileSaving::save(*this, m_project, m_settings, m_work.askFile, part, [&] {
         QList<QJsonObject> sheets;
         for (const auto *sheet : all)
             sheets << sheet->read;

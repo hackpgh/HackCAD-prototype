@@ -78,7 +78,7 @@ std::variant<cutting::Flat, json::Value> sheet_outline(const Source &body);
 
 /** One DXF for each sheet stock, with the parts side by side at true size (C3). */
 Maker laser_maker(Outline outline = &sheet_outline);
-/** The makers that HackCAD has: laser, print and cnc. */
+/** The makers that HackCAD has: cut, laser, print and cnc. */
 const Makers &built_in_makers();
 
 /** Takes the bodies that are made (R-FAB-002 C1) as a rebuild left them. */

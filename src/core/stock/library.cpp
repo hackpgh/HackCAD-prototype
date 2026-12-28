@@ -204,28 +204,6 @@ std::optional<std::vector<core::ProfileFile>> files_in(const std::string &folder
     return core::read_json_files(folder, FOLDER, "The file is too large for a stock.");
 }
 
-/** Up to three decimals, without zeros at the end. */
-std::string decimals(double value) {
-    char digits[48];
-    std::snprintf(digits, sizeof digits, "%.3f", value);
-    std::string result = digits;
-    result.erase(result.find_last_not_of('0') + 1);
-    if (result.ends_with('.'))
-        result.pop_back();
-    return result;
-}
-
-/** A length without its unit. */
-std::string plain(double length, core::Units units) {
-    if (units == core::Units::mm)
-        return decimals(length);
-    const double inches = length / INCH;
-    const double parts = inches * 32;
-    if (units == core::Units::inch_fractions && std::abs(parts - std::round(parts)) < 32 * 0.0005 && std::round(parts) > 0)
-        return core::show_length(std::round(parts) / 32 * INCH, {units}).text;
-    return decimals(inches);
-}
-
 std::string_view unit_text(core::Units units) { return units == core::Units::mm ? " mm" : " in"; }
 
 /** `baltic-birch-18-mm` from "Baltic birch, 18 mm". */
@@ -287,6 +265,26 @@ json::Object new_entry(const Entry &base, const std::string &name) {
 }
 
 } // namespace
+
+std::string decimals(double value) {
+    char digits[48];
+    std::snprintf(digits, sizeof digits, "%.3f", value);
+    std::string result = digits;
+    result.erase(result.find_last_not_of('0') + 1);
+    if (result.ends_with('.'))
+        result.pop_back();
+    return result;
+}
+
+std::string plain_length(double length, core::Units units) {
+    if (units == core::Units::mm)
+        return decimals(length);
+    const double inches = length / INCH;
+    const double parts = inches * 32;
+    if (units == core::Units::inch_fractions && std::abs(parts - std::round(parts)) < 32 * 0.0005 && std::round(parts) > 0)
+        return core::show_length(std::round(parts) / 32 * INCH, {units}).text;
+    return decimals(inches);
+}
 
 const Library &builtin_library() {
     static const Library loaded = [] {
@@ -429,7 +427,7 @@ std::optional<core::Refusal> refuse_space(const std::string &space_folder) {
     return std::nullopt;
 }
 
-std::string length_text(double length, core::Units units) { return plain(length, units) + std::string(unit_text(units)); }
+std::string length_text(double length, core::Units units) { return plain_length(length, units) + std::string(unit_text(units)); }
 
 json::Value shown_length(double length, core::Units units) {
     return {json::Object{{"text", {length_text(length, units)}},
@@ -438,12 +436,12 @@ json::Value shown_length(double length, core::Units units) {
 
 json::Value texts(std::string_view form, const Sizes &sizes, core::Units units) {
     const std::string by = " \xC3\x97 "; // a multiplication sign
-    const auto thickness = plain(sizes.thickness, units), width = plain(sizes.width, units), length = plain(sizes.length, units);
+    const auto thickness = plain_length(sizes.thickness, units), width = plain_length(sizes.width, units), length = plain_length(sizes.length, units);
     const auto unit = std::string(unit_text(units));
     const bool board = form == "board";
     // The same with decimals, for a fraction that the pointer rests on (UXR-WOOD-001 C1).
     const auto exact_units = units == core::Units::mm ? units : core::Units::inch_decimals;
-    const auto exact = plain(sizes.thickness, exact_units) + (board ? by + plain(sizes.width, exact_units) : "") + unit;
+    const auto exact = plain_length(sizes.thickness, exact_units) + (board ? by + plain_length(sizes.width, exact_units) : "") + unit;
     const auto cross = thickness + (board ? by + width : "") + unit;
     return {json::Object{{"cross", {cross}},
                          {"rest", {form == "sheet" ? width + by + length : form == "board" ? length + unit : std::string()}},

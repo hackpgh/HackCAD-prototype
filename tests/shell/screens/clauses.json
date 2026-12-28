@@ -950,13 +950,27 @@
     },
     "not_in_mockup": []
   },
+  "SCR-WOOD-08": {
+    "title": "Cut list, Lumber order and Sheet layout",
+    "clauses": {
+      "E1": "Cut list | parts with the cut process | grouped by stock, the largest part first, with what to buy of the stock in the heading of its group; \"Part\", \"Qty\", \"Thickness\", \"Width\", \"Length\", \"Grain\", \"Notes\"",
+      "E2": "Notes | joints | \"+1 in tenon, 2 ends\"; the length of the row has it already",
+      "E3": "Rough sizes | — | switch, on the first tab only; shows each part of a rough board with the extra for milling",
+      "E4": "Lumber order | — | per stock: board feet, sheets or pieces; \"Waste\" with \"FAS · 20 %\" or \"#1 common · 30 %\", or a number that the member types; it counts for all rough lumber of the project",
+      "E5": "Sheet layout | sheets | one sheet at a time, with labelled parts, grain lines, its measures, the first three cuts dashed and numbered, \"81 % used\" in the line above it; arrows go to the sheet before and the next one",
+      "E6": "Kerf and Grain | the widest saw the parts were cut with, else 1/8 in | \"1/8\" in the unit of the project; \"Keep grain direction\" on; each with a one-line explanation on hover",
+      "E7": "Optimise | — | recomputes the layout; while it works it reads Cancel and stops it",
+      "E8": "Save CSV, Print | — | buttons; Save CSV writes the cut list whichever tab is open, and Print takes the tab that is open; where the names of the tabs would lose their room, they stand in a row of their own below the tabs, with Rough sizes"
+    },
+    "not_in_mockup": []
+  },
   "SCR-WOOD-09": {
     "title": "Process chips",
     "clauses": {
       "E1": "Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: \"print\" blue, \"cut\" amber, \"laser\" red, \"CNC\" orange, \"cast\" slate, \"bought\" pink, \"ref\" grey",
       "E2": "Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: \"Reference only: checked, never made\"; the one that the body has is marked; \"Process\" in the context menu of a body opens the same menu",
       "E3": "Process filter | top of the model tree | \"All\" and the processes in use; it is there once the project has a body",
-      "E4": "By process | export window, a window of its own | one row per process with its bodies and its files: \"Cut · ‹n› parts · cut-list.csv, plans.pdf\", \"Laser · 1 part · ‹stock›.dxf\", \"3D print · ‹n› parts · ‹project›.3mf\"; a project with a circuit or a board also has \"Electronics · 1 list · wiring-list.csv\"; the names of the bodies stand under the title",
+      "E4": "By process | export window, a window of its own | one row per process with its bodies and its files: \"Cut · ‹n› parts · cut-list.csv\", \"Laser · 1 part · ‹stock›.dxf\", \"3D print · ‹n› parts · ‹project›.3mf\"; a project with a circuit or a board also has \"Electronics · 1 list · wiring-list.csv\"; the names of the bodies stand under the title",
       "E5": "Folder | — | \"Save to\" with the folder the member exported to last, else the folder of the project, and \"Browse…\""
     },
     "not_in_mockup": []

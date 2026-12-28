@@ -29,7 +29,6 @@ using core::command_support::Outcome;
 using eval::model_steps::numbers;
 using eval::model_steps::value;
 
-constexpr const char *TYPE = "glue_up";
 constexpr double SAME = 0.01; // mm
 
 /** The lumber that a panel is made from: that for the next parts, else that of the project. */
@@ -47,10 +46,10 @@ Outcome add_glue_up(const Model &before, const json::Value &args) {
     auto all = *args.as<json::Object>();
     if (!all.contains("at"))
         all.emplace("at", free_place(before));
-    return add_cut(before, json::Value{std::move(all)}, {.type = TYPE, .step = "Panel from boards", .part = "Panel"}, lumber);
+    return add_cut(before, json::Value{std::move(all)}, {.type = GLUE_UP, .step = "Panel from boards", .part = "Panel"}, lumber);
 }
 
-Outcome edit_glue_up(const Model &before, const json::Value &args) { return edit_cut(before, args, TYPE); }
+Outcome edit_glue_up(const Model &before, const json::Value &args) { return edit_cut(before, args, GLUE_UP); }
 
 /** What the boards are, in one line, such as `4 boards, 5 1/2 in each`. */
 std::string in_words(const std::vector<double> &widths, core::Units units) {
@@ -73,14 +72,6 @@ json::Object boards_json(const std::vector<double> &widths, core::Units units) {
             {"hint", {std::string(widths.size() == 1 ? "One board is wide enough" : "Alternating rings keep the top flatter")}}};
 }
 
-/** The boards of a body: those of its step, or, for a piece that was made narrower, as few of one width as the piece needs (C5). */
-std::vector<double> boards_in(const eval::Body &body, const eval::Step &step, double width) {
-    const auto is_split = [](const eval::Step &one) { return one.type == "split" && !one.suppressed && one.because.empty(); };
-    if (std::ranges::any_of(body.steps, is_split) && std::abs(width - value(step, "width")) > SAME)
-        return eval::model_stock::equal_boards(width, value(step, "board"));
-    return eval::model_stock::boards_of(step);
-}
-
 /** `view:glue_ups` in the schema: the panels glued up from boards, and their pieces, in history order. */
 json::Value read_glue_ups(const core::Session &session, const json::Value & /*args*/) {
     const auto model = session.document().snapshot();
@@ -88,7 +79,7 @@ json::Value read_glue_ups(const core::Session &session, const json::Value & /*ar
     json::Array panels;
     for (const auto &body : plan.bodies) {
         const auto *step = body.merged_into.empty() ? cut_step(plan, body) : nullptr;
-        if (!step || step->type != TYPE || step->problem || !step->because.empty())
+        if (!step || step->type != GLUE_UP || step->problem || !step->because.empty())
             continue;
         const auto size = finished_size(*model, body.id, *step);
         if (!size)
@@ -129,6 +120,13 @@ json::Value read_preview(const core::Session &session, const json::Value &args) 
 }
 
 } // namespace
+
+std::vector<double> boards_in(const eval::Body &body, const eval::Step &step, double width) {
+    const auto is_split = [](const eval::Step &one) { return one.type == "split" && !one.suppressed && one.because.empty(); };
+    if (std::ranges::any_of(body.steps, is_split) && std::abs(width - value(step, "width")) > SAME)
+        return eval::model_stock::equal_boards(width, value(step, "board"));
+    return eval::model_stock::boards_of(step);
+}
 
 std::vector<core::Command> glue_up_commands() {
     return {{"add_glue_up", &add_glue_up, &core::always_needs_bodies}, {"edit_glue_up", &edit_glue_up}};

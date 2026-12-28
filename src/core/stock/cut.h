@@ -42,6 +42,10 @@ std::optional<core::Refusal> refused(const core::Model &model, const std::string
 const eval::Step *cut_step(const eval::Plan &plan, const eval::Body &body);
 /** The size of a body along the sides that its step gave it, after all its steps (C5). */
 std::optional<Sizes> finished_size(const core::Model &model, const std::string &body, const eval::Step &step);
+/** The blank that a turned part is bought and sawn as (R-WOOD-013 C7); nothing for a part that is not turned. */
+std::optional<Sizes> blank_size(const eval::Body &body, const eval::Step &step);
+/** The same as finished_size() of a shape that the body has or is a piece of. */
+std::optional<Sizes> finished_size(const kernel::Shape &shape, const eval::Step &step);
 
 /** Where a new thing stands, as `at`: at the origin in an empty project, else to the right of everything, on a whole inch or 10 mm. */
 json::Value free_place(const core::Model &model);

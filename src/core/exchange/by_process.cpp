@@ -13,6 +13,7 @@
 #include "core/kernel/measure.h"
 #include "core/messages.h"
 #include "core/print/process.h"
+#include "core/stock/cut_list.h"
 
 #include <algorithm>
 #include <array>
@@ -69,8 +70,6 @@ std::optional<json::Value> not_ready(const ProcessGroup &group) {
 
 /** The names of the files of a group that has no maker yet. */
 std::vector<ProcessFile> later_files(const ProcessJob &job, const std::string &process) {
-    if (process == "cut")
-        return {{.name = "cut-list.csv"}, {.name = "plans.pdf"}};
     if (process == ELECTRONICS)
         return {{.name = "wiring-list.csv"}};
     return {{.name = safe_name(job.project) + ".3mf"}}; // the pattern of a casting
@@ -275,6 +274,12 @@ ProcessPlan plan_cnc(const ProcessGroup &group) {
     return plan;
 }
 
+/** The cut list of the project (R-WOOD-016 C6). */
+ProcessPlan plan_cut(const ProcessJob &job, const ProcessGroup &group) {
+    return {.files = {{.name = "cut-list.csv", .bytes = [model = job.model](const Stopped &) { return Bytes{stock::csv_text(*model)}; }}},
+            .problem = not_ready(group)};
+}
+
 /** The bytes of a group's files; a message when one of them has none. */
 std::variant<std::vector<std::string>, json::Value> all_bytes(const ProcessPlan &plan, const Stopped &stopped) {
     std::vector<std::string> result;
@@ -345,7 +350,8 @@ Maker laser_maker(Outline outline) {
 }
 
 const Makers &built_in_makers() {
-    static const Makers MAKERS{{"laser", laser_maker()},
+    static const Makers MAKERS{{"cut", [](const ProcessJob &job, const ProcessGroup &group, const Stopped &) { return plan_cut(job, group); }},
+                               {"laser", laser_maker()},
                                {"print", &plan_print},
                                {"cnc", [](const ProcessJob &, const ProcessGroup &group, const Stopped &) { return plan_cnc(group); }}};
     return MAKERS;

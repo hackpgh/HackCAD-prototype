@@ -129,13 +129,15 @@ const eval::Step *cut_step(const eval::Plan &plan, const eval::Body &body) {
 }
 
 std::optional<Sizes> finished_size(const Model &model, const std::string &body, const eval::Step &step) {
-    using kernel::Vec3;
     const auto shape = core::shape(model, body);
-    if (!shape || !*shape)
-        return std::nullopt;
+    return shape && *shape ? finished_size(**shape, step) : std::nullopt;
+}
+
+std::optional<Sizes> finished_size(const kernel::Shape &shape, const eval::Step &step) {
+    using kernel::Vec3;
     // The part turned back, so that its sides lie along the axes.
     const auto back = kernel::turned({.origin = {}, .direction = {0, 0, 1}}, -eval::model_steps::value(step, "angle"));
-    const auto level = kernel::placed(**shape, back);
+    const auto level = kernel::placed(shape, back);
     if (!level)
         return std::nullopt;
     const auto box = kernel::bounding_box(level->shape);
@@ -147,6 +149,13 @@ std::optional<Sizes> finished_size(const Model &model, const std::string &body, 
         return std::abs(axis.x) * (box->high.x - box->low.x) + std::abs(axis.y) * (box->high.y - box->low.y) + std::abs(axis.z) * (box->high.z - box->low.z);
     };
     return Sizes{.thickness = along(lying.up), .width = along(lying.across), .length = along(lying.along)};
+}
+
+std::optional<Sizes> blank_size(const eval::Body &body, const eval::Step &step) {
+    using eval::model_steps::value;
+    if (std::ranges::none_of(body.steps, [](const auto &made) { return made.type == eval::model_turning::TYPE; }))
+        return std::nullopt;
+    return Sizes{.thickness = value(step, "thickness"), .width = value(step, "width"), .length = value(step, "length")};
 }
 
 json::Value free_place(const Model &model) {
@@ -166,7 +175,6 @@ json::Value free_place(const Model &model) {
 std::vector<core::Command> cut_commands() { return {{"add_stock_cut", &add_stock_cut}, {"edit_stock_cut", &edit_stock_cut}}; }
 
 json::Value read_cuts(const core::Session &session, const json::Value & /*args*/) {
-    using eval::model_steps::value;
     const auto model = session.document().snapshot();
     const auto plan = eval::plan_of(*model);
     const auto longer = joints::longer_parts(*model, joints::worked(*model));
@@ -191,10 +199,8 @@ json::Value read_cuts(const core::Session &session, const json::Value & /*args*/
             if (!step.problem && step.because.empty() && step.id == body.id) // a piece split off has its own middle
                 one.emplace("arrow", arrow(step, grain == "length"));
         }
-        // A turned part is bought and sawn as its blank (R-WOOD-013 C7).
-        const bool turned = std::ranges::any_of(body.steps, [](const auto &made) { return made.type == eval::model_turning::TYPE; });
-        const auto blank = [&] { return std::optional<Sizes>({.thickness = value(step, "thickness"), .width = value(step, "width"), .length = value(step, "length")}); };
-        if (const auto size = turned ? blank() : finished_size(*model, body.id, step)) {
+        const auto blank = blank_size(body, step);
+        if (const auto size = blank ? blank : finished_size(*model, body.id, step)) {
             one.emplace("finished", to_json(*size));
             one.emplace("shown", json::Value{json::Object{{"length", shown_length(size->length, model->units)},
                                                           {"width", shown_length(size->width, model->units)},

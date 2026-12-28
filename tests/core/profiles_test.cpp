@@ -89,7 +89,7 @@ TEST(profiles, the_four_built_in_types) {
         std::vector<std::string> shelves, exports, first_tools;
     } table[] = {
         {"woodworking", "Woodworking", Units::inch_fractions, {"Lumber", "Sheet goods", "Hardware"}, {"PDF", "CSV", "DXF"},
-         {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "arrange"}},
+         {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "arrange"}},
         {"print3d", "3D print", Units::mm, {"Printer profiles", "Hardware"}, {"STL", "3MF"},
          {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient"}},
         {"electronics", "Electronics", Units::mm, {"Boards", "Controls", "Power", "Motion"}, {"G-code", "STL"},
@@ -153,7 +153,7 @@ TEST(profiles, common_tools_and_the_own_tools_of_each_type) {
         const char *id;
         std::vector<std::string> own;
     } table[] = {
-        {"woodworking", {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "arrange", "exploded_view", "text"}},
+        {"woodworking", {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "arrange", "exploded_view", "text"}},
         {"print3d", {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient", "text"}},
         {"electronics", {"board", "place_part", "route", "enclosure", "design_check"}},
         {"machining", {"hole_wizard", "thread", "pocket", "chamfer", "tolerance"}},

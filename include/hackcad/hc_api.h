@@ -189,6 +189,11 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  *   between centres or axes and the angle, worked out on the exact shapes.
  * - `stock`: the lumber and sheet goods of the project, with their sizes.
  * - `stock_cuts`: the parts cut from a stock, with their finished size and the way their grain runs.
+ * - `cut_list`: the parts that are cut, below their stock, equal ones in one row (R-WOOD-016). Can be read apart, as the next three.
+ * - `cut_list_csv`: the same as the text of a CSV file.
+ * - `lumber_order`: what to buy of each stock: board feet, pieces, lengths or sheets.
+ * - `sheet_layout`: the parts laid out on sheets for a table saw. With many parts it takes a second or two: read it with
+ *   hc_query_apart().
  * - `glue_ups`: the panels glued up from boards, each with the width of every board and the way its rings lie.
  * - `glue_up_preview`: such a panel worked out before it is made. Can be read apart.
  * - `cabinets`: the cabinets with their panels, their drawers and the slides of those.

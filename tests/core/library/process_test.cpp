@@ -243,8 +243,7 @@ TEST(body_process, the_parts_list_follows_the_choice) {
     EXPECT_EQ(row(), "none");
 }
 
-// R-FAB-002 TC-2 (C4), as far as the check for overlaps exists (R-ASM-009): a ref body counts in it, and measuring shows that the
-// two share volume.
+// R-FAB-002 C4: a ref body counts in the checks, and measuring shows that the two share volume. TC-2 is in test_fit_test.cpp.
 TEST(body_process, a_ref_body_still_collides) {
     constexpr double INCH = 25.4;
     Work work;

@@ -67,7 +67,7 @@ QStringList filesOf(const QJsonObject &group) {
     return files;
 }
 
-/** "Cut · 12 parts · cut-list.csv, plans.pdf". */
+/** "Cut · 12 parts · cut-list.csv". */
 QString titleOf(const QJsonObject &group) {
     const auto process = group[QLatin1String("process")].toString();
     const auto files = filesOf(group);

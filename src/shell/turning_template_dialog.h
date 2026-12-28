@@ -5,7 +5,7 @@
 #pragma once
 
 #include "apart_reader.h"
-#include "pdf_saving.h"
+#include "file_saving.h"
 #include "sheet_pdf.h"
 
 #include <QDialog>
@@ -35,7 +35,7 @@ class TurningTemplateDialog : public QDialog {
 public:
     /** What the dialog has others do; tests put their own here. */
     struct Work {
-        PdfSaving::AskFile askFile;
+        FileSaving::AskFile askFile;
         /** Opens the print window and prints; false when the printer refused. */
         std::function<bool(QWidget &over, const QList<PaperPage> &pages, const QString &title)> print;
     };

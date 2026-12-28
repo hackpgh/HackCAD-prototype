@@ -116,6 +116,10 @@ std::optional<core::Refusal> remove(const std::string &folder, std::string_view 
 /** Why the stocks of a space cannot be changed here: it is away, or asks for approval and this member cannot give it. */
 std::optional<core::Refusal> refuse_space(const std::string &space_folder);
 
+/** A number with up to three decimals, without zeros at the end. */
+std::string decimals(double value);
+/** A length as length_text() has it, without its unit. */
+std::string plain_length(double length, core::Units units);
 /** A length with its unit as a shop writes it: a fraction when it is one of 32nds, else up to three decimals. */
 std::string length_text(double length, core::Units units);
 /** A length as a member reads it: `text`, a fraction in inches, and `exact` with decimals (UXR-WOOD-001 C1; `length_texts` in the schema). */

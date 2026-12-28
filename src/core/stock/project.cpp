@@ -6,6 +6,7 @@
 #include "core/params/stock_sizes.h"
 #include "core/session.h"
 #include "core/stock/cut.h"
+#include "core/stock/cut_list.h"
 #include "core/stock/glue_up.h"
 #include "core/stock/library.h"
 #include "core/units.h"
@@ -180,6 +181,8 @@ std::vector<core::Command> commands() {
         all.push_back(std::move(one));
     for (auto &one : cut_commands())
         all.push_back(std::move(one));
+    for (auto &one : cut_list_commands())
+        all.push_back(std::move(one));
     return all;
 }
 
@@ -232,8 +235,16 @@ std::vector<core::NamedView> views() {
         all.push_back(std::move(one));
     for (auto &one : cut_views())
         all.push_back(std::move(one));
+    for (auto &one : cut_list_views())
+        all.push_back(std::move(one));
     return all;
 }
-std::vector<core::ApartView> apart_views() { return glue_up_apart_views(); }
+
+std::vector<core::ApartView> apart_views() {
+    auto all = glue_up_apart_views();
+    for (auto &one : cut_list_apart_views())
+        all.push_back(std::move(one));
+    return all;
+}
 
 } // namespace stock

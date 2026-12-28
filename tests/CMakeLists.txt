@@ -39,6 +39,13 @@ target_include_directories(artwork_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${
 target_link_libraries(artwork_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(artwork_tests)
 
+# The cut list, the lumber order and the sheet layout (R-WOOD-016 to R-WOOD-018).
+add_executable(cut_list_tests core/cut_list/cut_list_test.cpp core/cut_list/lumber_order_test.cpp core/cut_list/sheet_layout_test.cpp core/cut_list/cut_list_work.h)
+target_compile_definitions(cut_list_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(cut_list_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(cut_list_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(cut_list_tests)
+
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
 add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h)
@@ -423,6 +430,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_turning_test)
     add_test(NAME shell.viewport_turning_test_at_200_percent COMMAND viewport_turning_test)
     hackcad_set_shell_environment(shell.viewport_turning_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_cut_list_test shell/app_window.h shell/cabinet_table.h shell/graphics.h shell/joinery_table.h shell/pdf_reader.h shell/viewport_fixture.h shell/waiting.h shell/viewport_cut_list_test.cpp)
+    target_compile_definitions(viewport_cut_list_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(viewport_cut_list_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_cut_list_test)
+    add_test(NAME shell.viewport_cut_list_test_at_200_percent COMMAND viewport_cut_list_test)
+    hackcad_set_shell_environment(shell.viewport_cut_list_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_inlay_test shell/app_window.h shell/decoration_table.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_inlay_test.cpp)
     target_compile_definitions(viewport_inlay_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"" "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"")
     target_link_libraries(viewport_inlay_test PRIVATE hackcad_shell hackcad_warnings)
