@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "library_parts.h"
 #include "project.h"
 #include "panel_status.h"
 #include "tool_panel.h"
@@ -30,7 +31,7 @@ class ValueField;
 /**
  * The panel of SCR-MODEL-08: the type with a picture of its section (E1), the screw or insert of the library, searched by typing
  * (E2, A1), its sizes, free only with Custom (E3), the depth or Through (E4), the positions on the face (E5), the thread of a tapped
- * hole (E6), the length and direction of a slot (E7), a red line for what keeps the step from being added, an amber one for what is
+ * hole (E6), the length and direction of a slot (E7), the screw holes of a router base of the library (E8), a red line for what keeps the step from being added, an amber one for what is
  * worth a look (S3, S4), and OK and Cancel. It changes nothing in the project; whoever has it sends add_hole with arguments().
  */
 class HolePanel : public ToolPanel, public PanelStatus {
@@ -56,10 +57,19 @@ public:
     /** Chooses a size by its ID. */
     void setSize(const QString &id);
 
-    /** The positions, in mm on the face. */
-    const QList<QPointF> &positions() const { return m_positions; }
-    /** Adds a position; its X and Y stand in the fields. */
-    void addPosition(const QPointF &at);
+    /** Offers the screw holes of these router bases (R-LIB-016 C2); the row is there while there are some. */
+    void offerPatterns(const QList<LibraryParts::Part> &bases);
+    /** The list of the router bases (E8), None first; the data of the others is the ID of the part. */
+    QComboBox &patterns() const { return *m_pattern; }
+    /** Whether the screw holes of a router base go about each place that is clicked. */
+    bool hasPattern() const { return !holes().isEmpty(); }
+
+    /** The places clicked, in mm on the face; one that was saved on a round edge is 0, 0. */
+    QList<QPointF> positions() const;
+    /** The holes, as add_hole takes them: each place, or the holes of the pattern about it. */
+    QJsonArray places() const;
+    /** Adds a position; its X and Y stand in the fields. With the name of a round edge it is its middle and follows it; once an edge. */
+    void addPosition(const QPointF &at, const QJsonObject &edge = {});
     /** Takes all positions away. */
     void clearPositions();
 
@@ -86,18 +96,28 @@ private:
     void showKind();
     void showPositions();
     void moveLast();
+    void takePattern();
+    QList<QPointF> holes() const;
     QJsonObject sizeOf(const QString &id) const;
 
+    /** A place of holes. */
+    struct Place {
+        QPointF at;
+        QJsonObject follows; ///< The round edge that it follows, as add_hole takes it: `edge`, `radius` and `angle`; empty for none.
+        bool saved = false;  ///< A hole of the step that was opened again: no pattern goes about it.
+    };
+
     QJsonArray m_sizes;
-    QList<QPointF> m_positions;
+    QList<Place> m_places;
+    QList<LibraryParts::Part> m_bases;
     QButtonGroup *m_kinds;
-    QComboBox *m_size, *m_depthWay, *m_thread;
+    QComboBox *m_size, *m_depthWay, *m_thread, *m_pattern;
     ValueField *m_diameter, *m_head, *m_headDepth, *m_depth, *m_length;
     QDoubleSpinBox *m_x, *m_y, *m_direction;
     QLabel *m_count, *m_problem, *m_warning;
     QFormLayout *m_sizesForm = nullptr;
     QPushButton *m_ok = nullptr;
-    QWidget *m_fields, *m_depthRow, *m_threadRow, *m_lengthRow, *m_directionRow, *m_xyRow;
+    QWidget *m_fields, *m_depthRow, *m_threadRow, *m_lengthRow, *m_directionRow, *m_xyRow, *m_patternRow;
     QList<std::pair<QWidget *, QLatin1StringView>> m_parts;
     bool m_filling = false; ///< While the panel fills its own fields: they say nothing.
 };

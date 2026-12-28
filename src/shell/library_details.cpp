@@ -1,6 +1,7 @@
 #include "library_details.h"
 
 #include "interface_scale.h"
+#include "length_field.h"
 #include "library_insert.h"
 #include "library_space.h"
 #include "lock.h"
@@ -21,6 +22,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <utility>
 
@@ -31,11 +33,28 @@ QString sourceText(const LibraryParts::Part &part) {
     return part.sourceStated ? LibraryDetails::tr("Dimensions from %1").arg(part.source) : LibraryDetails::tr("Source not stated");
 }
 
+QString holesText(int count) { return count == 1 ? LibraryDetails::tr("1 hole") : LibraryDetails::tr("%n holes", nullptr, count); }
+
+/** The diameter of the circle on which all screw holes are; 0 when they are not on one about the bit. */
+double boltCircle(const QList<QPointF> &holes) {
+    const auto radius = [](const QPointF &at) { return std::hypot(at.x(), at.y()); };
+    const double first = holes.isEmpty() ? 0 : radius(holes.front());
+    return holes.size() > 1 && std::ranges::all_of(holes, [&](const QPointF &at) { return std::abs(radius(at) - first) < 0.01; }) ? 2 * first : 0;
+}
+
 } // namespace
 
+QString LibraryDetails::cardLine(const Project &project, const LibraryParts::Part &part) {
+    if (!part.sizes.isEmpty())
+        return part.shownSize;
+    if (!part.holes.isEmpty())
+        return tr("%1 · %2").arg(part.screw.isEmpty() ? exactLength(project, part.hole) : part.screw, holesText(int(part.holes.size())));
+    return part.opening > 0 ? tr("Opening %1").arg(exactLength(project, part.opening)) : tr("One size");
+}
+
 LibraryDetails::LibraryDetails(Project &project, QWidget *parent)
-    : QWidget(parent), m_name(new QLabel), m_picture(new QLabel), m_source(new QLabel), m_check(new QLabel), m_sizes(new QComboBox),
-      m_mode(new QComboBox), m_settings(new QFormLayout), m_explanation(new QLabel), m_insert(new QPushButton(tr("Insert"))),
+    : QWidget(parent), m_project(project), m_name(new QLabel), m_picture(new QLabel), m_source(new QLabel), m_check(new QLabel), m_router(new QLabel), m_sizes(new QComboBox),
+      m_mode(new QComboBox), m_sizeRow(new QFormLayout), m_settings(new QFormLayout), m_explanation(new QLabel), m_insert(new QPushButton(tr("Insert"))),
       m_bringBack(new QPushButton), m_owner(new QLabel), m_suggest(new QPushButton(tr("Suggest change"))), m_send(new QPushButton(tr("Send"))),
       m_ownerLine(new QWidget), m_suggestion(new QWidget), m_suggestText(new QPlainTextEdit), m_copy(new QComboBox),
       m_insertAs(new QWidget), m_shape(nullptr), m_seen(new SeenFrom(project)) {
@@ -59,17 +78,22 @@ LibraryDetails::LibraryDetails(Project &project, QWidget *parent)
     setScaledFixedSize(*m_picture, {180, 116});
     layout->addWidget(m_picture, 0, Qt::AlignHCenter);
 
-    auto *form = new QFormLayout;
+    m_sizes->setObjectName(QStringLiteral("librarySize"));
     m_sizes->setAccessibleName(tr("Size"));
     showsWordsFrom(*m_sizes, WordsFrom::data);
-    form->addRow(tr("Size:"), m_sizes);
+    m_sizeRow->addRow(tr("Size:"), m_sizes);
     connect(m_sizes, &QComboBox::currentIndexChanged, this, [this] {
         if (!m_sketch.isEmpty())
             m_choices.insert(m_id, {.size = size(), .side = m_seen->side(), .inner = m_seen->inner()});
         showSize();
         emit pictureWanted(m_id, size());
     });
-    layout->addLayout(form);
+    layout->addLayout(m_sizeRow);
+    m_router->setObjectName(QStringLiteral("routerPattern"));
+    m_router->setWordWrap(true);
+    m_router->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    connect(&project, &Project::unitsChanged, this, &LibraryDetails::showRouter);
+    layout->addWidget(m_router);
     layout->addLayout(m_settings);
 
     auto *insertForm = new QFormLayout;
@@ -204,7 +228,9 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
         const auto last = shapeChoice(id).size;
         m_sizes->setCurrentText(part->sizes.contains(last) ? last : part->shownSize);
         m_sizes->setEnabled(part->sizes.size() > 1);
+        m_sizeRow->setRowVisible(m_sizes, !part->sizes.isEmpty());
     }
+    showRouter();
     const auto earlier = earlierVersion();
     m_bringBack->setVisible(!earlier.isEmpty());
     m_bringBack->setText(tr("Bring back version %1").arg(earlier));
@@ -227,6 +253,23 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
     }
     showMode();
     showSize();
+}
+
+/** The screw, the holes and the opening of a router base or an insert plate, each on a line (R-LIB-016 C1). */
+void LibraryDetails::showRouter() {
+    const auto *part = m_parts ? m_parts->part(m_id) : nullptr;
+    QStringList lines;
+    if (part && !part->screw.isEmpty())
+        lines << tr("Screw: %1").arg(part->screw);
+    if (part && !part->holes.isEmpty()) {
+        lines << tr("%1 of %2").arg(holesText(int(part->holes.size())), exactLength(m_project, part->hole));
+        if (const double circle = boltCircle(part->holes); circle > 0)
+            lines << tr("Bolt circle: %1").arg(exactLength(m_project, circle));
+    }
+    if (part && part->opening > 0)
+        lines << tr("Centre opening: %1").arg(exactLength(m_project, part->opening));
+    m_router->setText(lines.join(u'\n'));
+    m_router->setVisible(!lines.isEmpty());
 }
 
 QWidget *LibraryDetails::makeOwner() {

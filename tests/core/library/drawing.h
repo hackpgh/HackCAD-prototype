@@ -273,6 +273,9 @@ inline std::string with_unit(double value, bool inch) {
     return written + (inch ? " in" : " mm");
 }
 
+/** The parts of the shelf Router bases (recipes_routers.cpp). */
+std::vector<File> router_plates();
+
 /** The parts of the shelves Motion and Profiles (recipes_motion.cpp). */
 std::vector<File> motion_and_profiles();
 

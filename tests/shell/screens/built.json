@@ -858,11 +858,7 @@
         "Through"
       ]
     },
-    "E5": {
-      "except": {
-        "Centred on": "not built yet: places are clicked on a face and moved in X and Y"
-      }
-    },
+    "E5": {},
     "E6": {
       "state": "tapped",
       "words": [
@@ -870,7 +866,10 @@
         "Modelled"
       ]
     },
-    "E7": {}
+    "E7": {},
+    "E8": {
+      "state": "pattern of a router base"
+    }
   },
   "SCR-MODEL-06": {
     "E1": {
@@ -1083,6 +1082,9 @@
     "E6": {
       "state": "shared part"
     },
+    "E7": {
+      "state": "router bases"
+    },
     "E8": {},
     "E9": {
       "state": "a sketch open"
@@ -1254,6 +1256,20 @@
         "Approve": "only on a sample that waits; sample_gallery_test checks it"
       }
     }
+  },
+  "DLG-LIB-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {},
+    "E6": {
+      "except": {
+        "My router plate": "stands in the field; measure_plate_dialog_test checks it",
+        "My router plate 2": "only when the first name is taken; measure_plate_dialog_test checks it"
+      }
+    },
+    "E7": {}
   },
   "DLG-LIB-02": {
     "E1": {},

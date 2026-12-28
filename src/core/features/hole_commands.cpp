@@ -9,11 +9,15 @@
 #include "core/features/hole.h"
 #include "core/features/hole_sizes.h"
 #include "core/features/shape_commands.h"
+#include "core/kernel/anatomy.h"
 #include "core/kernel/face.h"
+#include "core/kernel/measure.h"
 #include "core/session.h"
 #include "core/sketch/args.h"
 
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <variant>
@@ -126,26 +130,68 @@ json::Value read_threads(const Session &session, const json::Value &args) {
     return {json::Object{{"threads", {std::move(threads)}}}};
 }
 
-/**
- * Where a click on a face of a body puts a hole (C5): the name of the face, and the click's x and y in the frame that holes
- * on it are placed in; or why there can be none, as on a round face.
- */
+/** The flat face that a round edge bounds and that holes start on. */
+struct RimFace {
+    std::uint32_t face = 0;
+    kernel::Vec3 centre; ///< Of the edge.
+};
+
+/** The face beside a round edge that lies across its axis, or why holes cannot be centred on the edge. */
+std::variant<RimFace, std::string> rim_face(const kernel::Shape &shape, double number) {
+    const auto anatomy = kernel::anatomy(shape);
+    if (!anatomy || number != std::floor(number) || number < 1 || number > static_cast<double>(anatomy->edges.size()))
+        return std::string("The body has no such edge.");
+    const auto edge = static_cast<std::uint32_t>(number);
+    const auto size = kernel::size_of(shape, kernel::Part::edge, edge);
+    if (!size || !size->centre)
+        return std::string("The edge is not round.");
+    const auto &beside = anatomy->edges[edge - 1];
+    for (const auto face : {beside.first, beside.second}) {
+        if (face != 0 && kernel::flat_face(shape, face))
+            return RimFace{face, *size->centre};
+    }
+    return std::string("Holes start on a flat face.");
+}
+
+/** Where a click puts a hole on a face; on a round edge the hole goes to its centre and names the edge, which it can follow (C5). */
 json::Value read_hole_place(const Session &session, const json::Value &args) {
     const auto model = session.document().snapshot();
-    const auto clicked = attach::clicked_face(*model, sketch_args::text(args, "body"), *args.member("face")->as<double>());
+    const auto body = sketch_args::text(args, "body");
+    const auto *edge = args.member("edge");
+    std::optional<json::Value> followed;
+    double face_number = edge ? 0 : *args.member("face")->as<double>();
+    std::optional<kernel::Vec3> at;
+    if (edge) {
+        const auto holder = attach::bodies_of(*model)(body);
+        if (!holder)
+            return sketch_args::problem("There is no body " + body + ".");
+        const auto rim = rim_face(holder->shape(), *edge->as<double>());
+        if (const auto *why = std::get_if<std::string>(&rim))
+            return sketch_args::problem(*why);
+        face_number = std::get<RimFace>(rim).face;
+        at = std::get<RimFace>(rim).centre;
+        if (const auto name = holder->name_of(kernel::Part::edge, static_cast<std::uint32_t>(*edge->as<double>()), body))
+            followed = attach::to_json(*name);
+    } else {
+        const auto *given = args.member("at")->as<json::Array>();
+        const auto coordinate = [&](std::size_t i) {
+            const auto *value = i < given->size() ? (*given)[i].as<double>() : nullptr;
+            return value ? *value : 0.0;
+        };
+        at = kernel::Vec3{coordinate(0), coordinate(1), coordinate(2)};
+    }
+    const auto clicked = attach::clicked_face(*model, body, face_number);
     if (const auto *why = std::get_if<std::string>(&clicked))
         return sketch_args::problem(*why);
     const auto &[made, face, name] = std::get<attach::ClickedFace>(clicked);
     const auto flat = kernel::flat_face(made, face);
     if (!flat)
         return sketch_args::problem("Holes start on a flat face.");
-    const auto *at = args.member("at")->as<json::Array>();
-    const auto coordinate = [&](std::size_t i) {
-        const auto *value = i < at->size() ? (*at)[i].as<double>() : nullptr;
-        return value ? *value : 0.0;
-    };
-    const auto place = features::in_frame(features::hole_frame(flat->plane), {coordinate(0), coordinate(1), coordinate(2)});
-    return {json::Object{{"face", attach::to_json(name)}, {"x", {place.x}}, {"y", {place.y}}}};
+    const auto place = features::in_frame(features::hole_frame(flat->plane), *at);
+    json::Object answer{{"face", attach::to_json(name)}, {"x", {place.x}}, {"y", {place.y}}};
+    if (followed)
+        answer.emplace("edge", std::move(*followed));
+    return {std::move(answer)};
 }
 
 } // namespace

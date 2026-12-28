@@ -5,7 +5,7 @@
   "templates": ["bookshelf", "box", "bracket"],
   "units": "in_fractions",
   "toolbar": ["cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "print_plans", "arrange", "exploded_view", "text"],
-  "shelves": ["lumber", "sheet_goods", "hardware"],
+  "shelves": ["lumber", "sheet_goods", "hardware", "router_bases"],
   "toolSets": [],
   "drawingTemplate": "woodworking_plan",
   "exports": ["pdf", "csv", "dxf"]

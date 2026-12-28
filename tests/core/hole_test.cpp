@@ -277,3 +277,39 @@ TEST(hole, place_of_a_click) {
     EXPECT_NEAR(*place.member("y")->as<double>(), 12, 1e-9);
     EXPECT_EQ(*place.member("face")->member("path")->as<std::string>(), "extrude-1/region(line-1,line-2,line-3,line-4)/end");
 }
+
+// R-FEAT-016 C5, R-LIB-016 C2: a round edge gives its centre, its face and its name, so that holes around it can follow it.
+TEST(hole, place_of_a_round_edge) {
+    Work work(80, 40, 20);
+    ASSERT_EQ(work.hole(R"("kind":"simple","size":"custom","diameter":16,"through":true,"positions":[{"x":30,"y":22}])"), "ok");
+    std::unique_ptr<hc_context, decltype(&hc_destroy)> context(hc_create(), &hc_destroy);
+    ASSERT_EQ(hc_new(context.get()), HC_OK) << hc_last_error();
+    for (const auto &command : {commands::part("Box"), commands::extrude("part-1", 80, 40, 20),
+                                commands::make("add_hole", R"({"part":"part-1","face":)" + TOP +
+                                                               R"(,"kind":"simple","size":"custom","diameter":16,"through":true,"positions":[{"x":30,"y":22}]})")})
+        ASSERT_EQ(hc_execute(context.get(), command.c_str(), nullptr), HC_OK) << hc_last_error();
+    ASSERT_EQ(hc_wait_rebuild(context.get(), 30000), HC_OK) << hc_last_error();
+    int round = 0, straight = 0;
+    const auto &shape = work.shape();
+    for (std::uint32_t edge = 1; const auto size = kernel::size_of(shape, kernel::Part::edge, edge); ++edge) {
+        const char *text = nullptr;
+        ASSERT_EQ(hc_query(context.get(), "hole_place", (R"({"body":"extrude-1","edge":)" + std::to_string(edge) + "}").c_str(), &text), HC_OK) << hc_last_error();
+        const auto place = json::parse(text).value_or(json::Value{});
+        if (place.member("problem")) {
+            ++straight;
+            continue;
+        }
+        ++round;
+        ASSERT_TRUE(place.member("edge")) << text;
+        ASSERT_TRUE(place.member("face")) << text;
+        // on the underside x or y runs the other way
+        EXPECT_NEAR(std::abs(*place.member("x")->as<double>()), 30, 1e-9) << text;
+        EXPECT_NEAR(std::abs(*place.member("y")->as<double>()), 22, 1e-9) << text;
+    }
+    EXPECT_EQ(round, 2) << "the hole's edges above and below";
+    EXPECT_GE(straight, 12);
+    const char *text = nullptr;
+    ASSERT_EQ(hc_query(context.get(), "hole_place", R"({"body":"extrude-1","edge":999})", &text), HC_OK);
+    EXPECT_NE(std::string(text).find("The body has no such edge."), std::string::npos);
+    EXPECT_NE(hc_query(context.get(), "hole_place", R"({"body":"extrude-1"})", &text), HC_OK) << "neither an edge nor a face";
+}

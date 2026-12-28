@@ -26,9 +26,11 @@
 #include <QPushButton>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QtMath>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <utility>
 
@@ -72,6 +74,7 @@ QDoubleSpinBox *spinBox(double low, double high, const QString &suffix, const QS
 
 HolePanel::HolePanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_kinds(new QButtonGroup(this)), m_size(new QComboBox), m_depthWay(new QComboBox), m_thread(new QComboBox),
+      m_pattern(new QComboBox),
       m_diameter(new ValueField(project, u"length"_s)), m_head(new ValueField(project, u"length"_s)),
       m_headDepth(new ValueField(project, u"length"_s)), m_depth(new ValueField(project, u"length"_s)),
       m_length(new ValueField(project, u"length"_s)), m_x(spinBox(-100000, 100000, u" mm"_s, tr("Position X"))),
@@ -189,12 +192,26 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     for (auto *box : {m_x, m_y}) {
         box->installEventFilter(this);
         connect(box, &QDoubleSpinBox::valueChanged, this, [this, edits] {
-            if (m_filling || m_positions.isEmpty())
+            if (m_filling || m_places.isEmpty())
                 return;
             moveLast();
             edits();
         });
     }
+
+    // E8: the screw holes of a router base, about each place (R-LIB-016 C2).
+    m_pattern->setAccessibleName(tr("Pattern of a router base"));
+    m_pattern->setToolTip(tr("Puts the screw holes of your router about the round opening or the point you click"));
+    m_pattern->installEventFilter(this);
+    mayBeNarrow(*m_pattern);
+    showsWordsFrom(*m_pattern, WordsFrom::data);
+    m_patternRow = add(tr("Pattern"), m_pattern, rowOf(m_pattern), QLatin1StringView("SCR-MODEL-08.E8"));
+    connect(m_pattern, &QComboBox::currentIndexChanged, this, [this, edits] {
+        if (m_filling)
+            return;
+        takePattern();
+        edits();
+    });
 
     // E6: the thread of a tapped hole.
     m_thread->addItem(tr("Shown only"), u"shown"_s);
@@ -233,8 +250,46 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     attachStatus(*this, *static_cast<QFormLayout *>(m_fields->layout()), *m_problem, m_warning, *m_ok);
     connect(buttons.ok, &QPushButton::clicked, this, &HolePanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &HolePanel::cancelled);
+    offerPatterns({});
     reset();
     nameParts(false);
+}
+
+void HolePanel::offerPatterns(const QList<LibraryParts::Part> &bases) {
+    const auto chosen = m_pattern->currentData().toString();
+    const bool filling = std::exchange(m_filling, true);
+    m_bases = bases;
+    m_pattern->clear();
+    m_pattern->addItem(tr("None"), QString());
+    for (const auto &base : bases)
+        m_pattern->addItem(base.name, base.id);
+    m_pattern->setCurrentIndex(std::max(0, m_pattern->findData(chosen)));
+    static_cast<QFormLayout *>(m_fields->layout())->setRowVisible(m_patternRow, !bases.isEmpty());
+    m_filling = filling;
+    showPositions();
+}
+
+QList<QPointF> HolePanel::holes() const {
+    const auto found = std::ranges::find(m_bases, m_pattern->currentData().toString(), &LibraryParts::Part::id);
+    return found == m_bases.end() ? QList<QPointF>() : found->holes;
+}
+
+/** Sets the size to the screw of the base that was chosen, straight through, for a hole that a screw goes through. */
+void HolePanel::takePattern() {
+    const auto base = std::ranges::find(m_bases, m_pattern->currentData().toString(), &LibraryParts::Part::id);
+    if (base != m_bases.end()) {
+        const bool filling = std::exchange(m_filling, true);
+        const auto type = kind();
+        setKind(type == u"counterbore"_s || type == u"countersink"_s ? type : u"simple"_s);
+        const auto screw = base->screw.section(u'-', 0, 0);
+        const bool listed = !screw.isEmpty() && m_size->findData(screw) >= 0;
+        setSize(listed ? screw : QString(CUSTOM));
+        if (!listed && base->hole > 0)
+            m_diameter->setFormula(millimetres(base->hole));
+        m_depthWay->setCurrentIndex(m_depthWay->findData(u"through"_s));
+        m_filling = filling;
+    }
+    showPositions();
 }
 
 void HolePanel::setSizes(const QJsonArray &sizes) {
@@ -249,7 +304,8 @@ void HolePanel::reset() {
     m_length->setFormula(u"5"_s);
     m_direction->setValue(0);
     m_depth->setFormula(u"10"_s);
-    m_positions.clear();
+    m_pattern->setCurrentIndex(0);
+    m_places.clear();
     m_filling = false;
     showKind();
     setSize(u"M3"_s);
@@ -283,9 +339,14 @@ void HolePanel::load(const Project &project, const QJsonObject &settings, const 
     if (settings.contains(u"length"_s))
         m_length->setFormula(text("length"));
     m_direction->setValue(settings[QLatin1String("angle")].toDouble());
-    m_positions.clear();
-    for (const auto &value : settings[QLatin1String("positions")].toArray())
-        m_positions.append({value[QLatin1String("x")].toDouble(), value[QLatin1String("y")].toDouble()});
+    m_pattern->setCurrentIndex(0);
+    m_places.clear();
+    for (const auto &value : settings[QLatin1String("positions")].toArray()) {
+        const auto place = value.toObject();
+        m_places.append({.at = {place[QLatin1String("x")].toDouble(), place[QLatin1String("y")].toDouble()},
+                         .follows = place.contains(QLatin1String("edge")) ? place : QJsonObject(),
+                         .saved = true});
+    }
     m_filling = false;
     showPositions();
 }
@@ -383,32 +444,71 @@ void HolePanel::showKind() {
     listSizes();
 }
 
-void HolePanel::addPosition(const QPointF &at) {
-    m_positions.append(at);
+QList<QPointF> HolePanel::positions() const {
+    QList<QPointF> all;
+    for (const auto &place : m_places)
+        all << place.at;
+    return all;
+}
+
+QJsonArray HolePanel::places() const {
+    const auto pattern = holes();
+    QJsonArray all;
+    for (const auto &place : m_places) {
+        const auto put = [&](const QPointF &from) {
+            if (place.follows.isEmpty())
+                all.append(QJsonObject{{u"x"_s, place.at.x() + from.x()}, {u"y"_s, place.at.y() + from.y()}});
+            else if (from.isNull())
+                all.append(place.follows);
+            else
+                all.append(QJsonObject{{u"edge"_s, place.follows[QLatin1String("edge")]},
+                                       {u"radius"_s, std::hypot(from.x(), from.y())},
+                                       {u"angle"_s, qRadiansToDegrees(std::atan2(from.y(), from.x()))}});
+        };
+        if (pattern.isEmpty() || place.saved)
+            put({});
+        else
+            std::ranges::for_each(pattern, put);
+    }
+    return all;
+}
+
+void HolePanel::addPosition(const QPointF &at, const QJsonObject &edge) {
+    const auto follows = edge.isEmpty() ? QJsonObject() : QJsonObject{{u"edge"_s, edge}};
+    if (!edge.isEmpty() && std::ranges::any_of(m_places, [&](const Place &place) { return !place.saved && place.follows == follows; }))
+        return;
+    m_places.append({.at = at, .follows = follows});
     showPositions();
     emit edited();
 }
 
 void HolePanel::clearPositions() {
-    m_positions.clear();
+    m_places.clear();
     showPositions();
     emit edited();
 }
 
 void HolePanel::showPositions() {
     const bool filling = std::exchange(m_filling, true);
-    if (m_positions.isEmpty()) {
+    const bool follows = !m_places.isEmpty() && !m_places.last().follows.isEmpty();
+    if (m_places.isEmpty()) {
         m_count->setText(tr("Click a face, a sketch point or a round edge"));
     } else {
-        m_count->setText(m_positions.size() == 1 ? tr("1 hole") : tr("%1 holes, one step").arg(m_positions.size()));
-        m_x->setValue(m_positions.last().x());
-        m_y->setValue(m_positions.last().y());
+        const auto count = places().size();
+        const QString said = count == 1 ? tr("1 hole") : tr("%1 holes, one step").arg(count);
+        m_count->setText(follows ? tr("%1 · follows the round edge").arg(said) : said);
+        m_x->setValue(m_places.last().at.x());
+        m_y->setValue(m_places.last().at.y());
     }
-    m_xyRow->setEnabled(!m_positions.isEmpty());
+    m_xyRow->setEnabled(!m_places.isEmpty());
+    m_xyRow->setVisible(!follows); // the edge says where it is
     m_filling = filling;
 }
 
-void HolePanel::moveLast() { m_positions.last() = QPointF(m_x->value(), m_y->value()); }
+void HolePanel::moveLast() {
+    if (m_places.last().follows.isEmpty())
+        m_places.last().at = QPointF(m_x->value(), m_y->value());
+}
 
 bool HolePanel::read() {
     for (auto *field : {m_diameter, m_head, m_headDepth, m_depth, m_length})

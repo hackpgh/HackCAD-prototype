@@ -1,19 +1,28 @@
-// The Hole tool in the window: R-FEAT-016 TC-5 and TC-6, R-FEAT-017 TC-3, SCR-MODEL-08 E1 to E7, S1 to S4, I1 and I2.
+// The Hole tool in the window: R-FEAT-016 TC-5 and TC-6, R-FEAT-017 TC-3, R-LIB-016 TC-1, SCR-MODEL-08 E1 to E8, S1 to S4, I1 and I2.
 #include "viewport_fixture.h"
 
 #include "hole_mode.h"
 #include "hole_panel.h"
+#include "library_rail.h"
 #include "preview_ghost.h"
+#include "step_edit.h"
 #include "tool_register.h"
 #include "value_field.h"
+#include "workspace_frame.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPointF>
 #include <QPushButton>
+#include <QToolButton>
 
+#include <algorithm>
 #include <cmath>
 
 using namespace Qt::StringLiterals;
@@ -25,6 +34,9 @@ private slots:
     void sizesComeFromTheLibrary();
     void breaksThroughOrMisses();
     void aFineThreadMayNotPrint();
+    void aRouterBaseAroundAnOpening();
+    void aPatternOnAPointAndOff();
+    void savedPlacesOnAnEdgeStay();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportHoleTest)
@@ -92,6 +104,7 @@ struct Tool : Opened {
 void ViewportHoleTest::sizesComeFromTheLibrary() {
     Tool on;
     QVERIFY(on.hole().isOn());
+    QVERIFY(!on.panel().patterns().isVisibleTo(&on.panel())); // no router bases on the shelves of this project (R-LIB-016 C2)
     QCOMPARE(*on.hole().hint(), u"Click a face, a sketch point or a round edge"_s); // S1
     on.panel().setKind(u"counterbore"_s);
     QCOMPARE(on.panel().size(), u"M3"_s);
@@ -179,6 +192,151 @@ void ViewportHoleTest::aFineThreadMayNotPrint() {
     QCOMPARE(on.panel().warning(), QString());
     on.panel().setKind(u"simple"_s);
     QVERIFY(!thread.isVisible());
+}
+
+namespace {
+
+// A table top of 300 x 300 x 20 with a round bit opening of 60 mm in its middle, the Hole tool on, looking down on it.
+struct TableTop : Opened {
+    TableTop() : Opened(R"("width":300,"depth":300,"distance":20)") {
+        if (!QTest::qWaitForWindowActive(&window))
+            qWarning("the window did not become active");
+        QVERIFY(runCommand(project, "set_type", R"({"type":"woodworking","basedOn":"woodworking","toolSets":[]})"));
+        QVERIFY(runCommand(project, "add_hole", R"({"part":"part-1","face":{"feature":"extrude-1",)"
+                                                R"("path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"kind":"simple",)"
+                                                R"("size":"custom","diameter":60,"through":true,"positions":[{"x":150,"y":150}]})"));
+        QVERIFY(project.waitForRebuild());
+        QTRY_VERIFY_WITH_TIMEOUT(rail().parts() && !rail().isReading(), 20000);
+        look(StandardView::top, {150, 150, 20}, 320, false);
+        start();
+    }
+    void start() {
+        view.setFocus();
+        QTest::keyClick(&view, Qt::Key_H);
+        QApplication::processEvents();
+        QVERIFY(hole().isOn());
+    }
+    LibraryRail &rail() { return *window.findChild<LibraryRail *>(); }
+    HoleMode &hole() { return *window.findChild<HoleMode *>(); }
+    HolePanel &panel() { return hole().panel(); }
+    const PreviewGhost &ghost() { return *hole().findChild<PreviewGhost *>(); }
+    QComboBox &patterns() { return panel().patterns(); }
+    void choose(const QString &base) {
+        const int found = patterns().findData(base);
+        QVERIFY2(found > 0, qPrintable(base));
+        patterns().setCurrentIndex(found);
+        QApplication::processEvents();
+    }
+    void clickTop(double x, double y) {
+        click(seen({x, y, 20}));
+        QApplication::processEvents();
+    }
+    void add() {
+        panel().findChild<QPushButton *>(u"holeOk"_s)->click();
+        QVERIFY(project.waitForRebuild());
+        QApplication::processEvents();
+        QVERIFY(!hole().isOn());
+    }
+    QJsonObject settings(const QString &step) {
+        const auto text = project.query(u"step_settings"_s, QJsonDocument(QJsonObject{{u"feature"_s, step}}).toJson());
+        return QJsonDocument::fromJson(text.value_or(QByteArray())).object()["settings"_L1].toObject();
+    }
+    // The middles of the round edges on the top, as the body has them after the rebuild, without the opening's own.
+    QList<QPointF> holesOnTop(const QPointF &opening) {
+        QList<QPointF> found;
+        for (int edge = 0; edge < 200; ++edge) {
+            const auto text = project.query(u"hole_place"_s, QJsonDocument(QJsonObject{{u"body"_s, u"extrude-1"_s}, {u"edge"_s, edge}}).toJson());
+            const auto place = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
+            const QPointF at(place["x"_L1].toDouble(), place["y"_L1].toDouble());
+            const bool top = place["face"_L1].toObject()["path"_L1].toString().endsWith("/end"_L1);
+            if (top && std::hypot(at.x() - opening.x(), at.y() - opening.y()) > 1 && !found.contains(at))
+                found << at;
+        }
+        return found;
+    }
+};
+
+} // namespace
+
+// R-LIB-016 TC-1: a listed base with four holes on a circle of 5 1/2 in, chosen in the Hole tool; a click on the edge of the bit
+// opening puts four holes on a circle of 139.7 mm about it (C1, C2), which move with the opening.
+void ViewportHoleTest::aRouterBaseAroundAnOpening() {
+    TableTop on;
+    QVERIFY(on.patterns().isVisibleTo(&on.panel()));
+    QCOMPARE(on.patterns().currentIndex(), 0); // None
+    QCOMPARE(on.patterns().findData(u"router-plate-kreg-prs4038"_s), -1); // a plate that is bought undrilled has no pattern
+    on.choose(u"router-base-milwaukee"_s);
+    QCOMPARE(on.panel().size(), u"#8"_s); // its screw
+    QCOMPARE(on.panel().arguments()["through"_L1].toBool(), true);
+    QCOMPARE(*on.hole().hint(), u"Click the edge of the round opening, or a point on the face"_s);
+    on.clickTop(180, 150); // the edge of the opening
+    QCOMPARE(on.panel().positions().size(), 1);
+    QCOMPARE(on.panel().places().size(), 4);
+    on.clickTop(150, 180); // the same edge again adds nothing
+    QCOMPARE(on.panel().places().size(), 4);
+    QVERIFY(ready(on.ghost()));
+    QVERIFY2(!on.ghost().isFailed(), qPrintable(on.ghost().reason()));
+    on.add();
+
+    auto holes = on.holesOnTop({150, 150});
+    QCOMPARE(holes.size(), 4);
+    for (const auto &at : holes)
+        QVERIFY2(std::abs(2 * std::hypot(at.x() - 150, at.y() - 150) - 139.7) <= 0.01, qPrintable(QString::number(at.x())));
+
+    QVERIFY(runCommand(on.project, "edit_hole", R"({"feature":"hole-1","positions":[{"x":160,"y":145}]})"));
+    QVERIFY(on.project.waitForRebuild());
+    holes = on.holesOnTop({160, 145});
+    QCOMPARE(holes.size(), 4);
+    for (const auto &at : holes)
+        QVERIFY(std::abs(2 * std::hypot(at.x() - 160, at.y() - 145) - 139.7) <= 0.01);
+}
+
+// C2: about a point of the face the pattern goes by X and Y, which stay free; None makes it the one hole again. The three holes of
+// Porter-Cable stand the same way round a point as round an edge.
+void ViewportHoleTest::aPatternOnAPointAndOff() {
+    TableTop on;
+    on.choose(u"router-base-porter-cable-690"_s);
+    on.clickTop(150, 60);
+    QCOMPARE(on.panel().positions().size(), 1);
+    QCOMPARE(on.panel().places().size(), 3);
+    auto *x = on.panel().findChild<QWidget *>(u"SCR-MODEL-08.E5"_s)->findChildren<QDoubleSpinBox *>().front();
+    QVERIFY(x->isVisibleTo(&on.panel()));
+    on.patterns().setCurrentIndex(0);
+    QCOMPARE(on.panel().places().size(), 1);
+    on.choose(u"router-base-porter-cable-690"_s);
+    QList<QPointF> about;
+    const auto middle = on.panel().positions().front();
+    for (const auto &place : on.panel().places())
+        about << QPointF(place["x"_L1].toDouble(), place["y"_L1].toDouble()) - middle;
+    emit on.panel().clearWanted();
+    on.clickTop(180, 150);
+    QVERIFY(!x->isVisibleTo(&on.panel())); // it follows the edge
+    QCOMPARE(on.panel().places().size(), 3);
+    on.add();
+    const auto holes = on.holesOnTop({150, 150});
+    QCOMPARE(holes.size(), 3);
+    for (const auto &at : about)
+        QVERIFY(std::ranges::any_of(holes, [&](const QPointF &hole) { return std::hypot(hole.x() - 150 - at.x(), hole.y() - 150 - at.y()) < 0.01; }));
+}
+
+// R-HIST-013: a step whose holes follow a round edge opens and closes again with its places as they were.
+void ViewportHoleTest::savedPlacesOnAnEdgeStay() {
+    TableTop on;
+    on.choose(u"router-base-milwaukee"_s);
+    on.clickTop(180, 150);
+    on.add();
+    const auto before = on.settings(u"hole-2"_s)["positions"_L1].toArray();
+    QCOMPARE(before.size(), 4);
+    on.window.findChild<WorkspaceFrame *>()->modes().find<StepEdit>()->edit(u"hole-2"_s);
+    QVERIFY(on.hole().isOn());
+    QCOMPARE(on.patterns().currentIndex(), 0); // its holes are places now
+    QCOMPARE(on.panel().places().size(), 4);
+    on.choose(u"router-base-porter-cable-690"_s); // a pattern is for what is clicked from now on
+    QCOMPARE(on.panel().places().size(), 4);
+    on.panel().setSize(u"M5"_s);
+    on.add();
+    QCOMPARE(on.settings(u"hole-2"_s)["positions"_L1].toArray(), before);
+    QCOMPARE(on.settings(u"hole-2"_s)["size"_L1].toString(), u"M5"_s);
 }
 
 QTEST_MAIN(ViewportHoleTest)

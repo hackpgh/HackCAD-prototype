@@ -64,6 +64,8 @@ public:
     /** The parts of the open project, by ID and name, one of which can go with a suggestion as its changed copy. */
     void setProjectParts(const QList<QPair<QString, QString>> &parts);
 
+    /** What tells a part from its neighbours on a shelf: its size, or the screw and the holes of a router base (R-LIB-016 C1). */
+    static QString cardLine(const Project &project, const LibraryParts::Part &part);
     /** What a mode means, in one line: what it does, and whether the part is in the parts list and in exports (UXR-LIB-002 C3). */
     static QString explanation(const QString &mode, bool bought, bool cut = false);
 
@@ -85,6 +87,7 @@ private:
     QWidget *makeOwner();
     void showOwner(const LibraryParts::Part &part);
     void showSize();
+    void showRouter();
     void showMode();
     QWidget *makeShape();
     /** Asks for the shapes of what is chosen, while a sketch is open. */
@@ -92,11 +95,13 @@ private:
     /** The newest kept version of a space part other than its own, which its admin may bring back; empty otherwise. */
     QString earlierVersion() const;
 
+    const Project &m_project;
     std::shared_ptr<const LibraryParts> m_parts;
     QString m_id;
     QLabel *m_name, *m_picture, *m_source, *m_check;
+    QLabel *m_router; ///< The screw holes and the opening of a router base.
     QComboBox *m_sizes, *m_mode;
-    QFormLayout *m_settings;
+    QFormLayout *m_sizeRow, *m_settings;
     QLabel *m_explanation;
     QPushButton *m_insert, *m_bringBack;
     QLabel *m_owner;

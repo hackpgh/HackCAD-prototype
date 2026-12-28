@@ -3671,6 +3671,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
 <context>
     <name>HoleMode</name>
     <message>
+        <source>Click the edge of the round opening, or a point on the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click a face, a sketch point or a round edge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3790,6 +3794,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Pattern of a router base</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the screw holes of your router about the round opening or the point you click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Shown only</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3826,6 +3842,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Custom</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3847,6 +3867,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 holes, one step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · follows the round edge</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4563,6 +4587,29 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>1 hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n holes</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Insert as:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4604,6 +4651,22 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Bring back version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bolt circle: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre opening: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4717,6 +4780,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Measure from my plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Library rail</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4738,6 +4805,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Click a part, or press Enter, to see its details; drag it onto a face of the model to place it, or into the open sketch to use its shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your router is not on the shelf? Measure its base plate step by step</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5418,6 +5489,221 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Copy %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MeasurePlateDialog</name>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangular</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On a bolt circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>By X and Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge to edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure from my plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The plate to scale, with the numbers of the measures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Across the whole plate, through its middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the left edge of the plate to the right one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the front edge of the plate to the back one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The radius of the round corners; 0 when they are square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top of the plate to its underside, best with calipers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number of holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Across one screw hole where the screw goes through, not its wide part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bolt circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure from edge to edge of opposite holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1, X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the middle of the plate to the right; to the left with a minus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1, Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the middle of the plate to the back; to the front with a minus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Across the opening for the bit; empty when there is none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the plate is called in My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only an even number of holes has two opposite ones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1  %2:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the outer edge of one hole to the outer edge of the opposite one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the middle of one hole to the middle of the opposite one, or twice the way from the middle of the plate to a hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bolt circle: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This hole is outside the plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library already has a part with this name · Choose another one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next: %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everything is measured · Save puts the plate into My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Being saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My router plate</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

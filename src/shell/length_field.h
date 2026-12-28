@@ -8,6 +8,9 @@
 
 #include <QLineEdit>
 
+/** A length in the units of the project with its unit, as calipers show it when `Project::show` would round it: "5 1/2 in", "0.177 in". */
+QString exactLength(const Project &project, double length);
+
 /**
  * Shows a length in the units of the project, and in the other system when the pointer rests on it. Takes a length in any
  * unit. A text that is no length stays in the field, which turns amber and says why, and the length stays as it was.

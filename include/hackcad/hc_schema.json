@@ -7942,23 +7942,26 @@
       }
     },
     "query:hole_place": {
-      "description": "The arguments of the view `hole_place` of hc_query(): a face of a body, by its number in the mesh from 1, and the point on it that was clicked, in mm.",
+      "description": "The arguments of the view `hole_place` of hc_query(): a face of a body, by its number in the mesh from 1, and the point on it that was clicked, in mm; or a round edge by its number, for a hole at its centre on the flat face beside it (R-FEAT-016 C5, R-LIB-016 C2).",
       "type": "object",
-      "required": ["body", "face", "at"],
+      "required": ["body"],
+      "oneOf": [{ "required": ["face", "at"] }, { "required": ["edge"] }],
       "additionalProperties": false,
       "properties": {
         "body": { "$ref": "#/$defs/id" },
         "face": { "type": "number", "minimum": 1 },
+        "edge": { "type": "number", "minimum": 1 },
         "at": { "type": "array", "items": { "type": "number" } }
       }
     },
     "view:hole_place": {
-      "description": "What hc_query() gives for `hole_place`: the name of the face, as add_hole takes it, and where the click is in `x` and `y` of a hole_position on it; or only `problem`, as for a face that is not flat.",
+      "description": "What hc_query() gives for `hole_place`: the name of the face, as add_hole takes it, and where the click is in `x` and `y` of a hole_position on it, with the name of the round `edge` that was given, when it has one; or only `problem`, as for a face that is not flat.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "problem": { "type": "string" },
         "face": { "$ref": "#/$defs/face_name" },
+        "edge": { "$ref": "#/$defs/edge_name" },
         "x": { "type": "number" },
         "y": { "type": "number" }
       }
@@ -9382,6 +9385,52 @@
         "date": { "description": "YYYY-MM-DD.", "type": "string", "minLength": 10 }
       }
     },
+    "measured_plate": {
+      "description": "A router plate that somebody measures, for hc_measured_plate() (R-LIB-016 C3): what is there so far, in mm; what is not measured yet is left out. A `round` plate has a `diameter`, a `rectangular` one `width`, `height` and `corner`, the radius of its corners, 0 for sharp ones. `count` holes of the diameter `hole` are on a bolt `circle`, or with `byPlace` at `places` from the middle of the bit. With `edgeToEdge` the circle is given as the distance between the outer edges of two opposite holes (C4). `opening` is left out when there is none.",
+      "type": "object",
+      "required": ["shape", "count", "name", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "shape": { "enum": ["round", "rectangular"] },
+        "diameter": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "corner": { "type": "number" },
+        "thickness": { "type": "number" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "hole": { "type": "number" },
+        "byPlace": { "type": "boolean" },
+        "edgeToEdge": { "type": "boolean" },
+        "circle": { "type": "number" },
+        "places": { "type": "array", "items": { "type": "object", "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } } } },
+        "opening": { "type": "number" },
+        "name": { "type": "string" },
+        "date": { "description": "The day of the measuring, as people read it.", "type": "string" }
+      }
+    },
+    "measured_plate_answer": {
+      "description": "What hc_measured_plate() says of a plate: the first measure that is `missing`, empty when all are there, with `missingHole`, the number of the hole for `x` and `y`, else 0; the `problem` of measures that cannot be; the bolt `circle`, 0 while it is not known; the middles of the holes and whether each reaches over the edge (C5); the `id` of its name; and once nothing is wrong its part `file` for the member's library (C6).",
+      "type": "object",
+      "required": ["missing", "missingHole", "problem", "circle", "holes", "id", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "missing": { "enum": ["", "diameter", "width", "height", "corner", "thickness", "hole", "circle", "x", "y", "opening", "name"] },
+        "missingHole": { "type": "number" },
+        "problem": { "type": "string" },
+        "circle": { "type": "number" },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["x", "y", "outside"],
+            "additionalProperties": false,
+            "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "outside": { "type": "boolean" } }
+          }
+        },
+        "id": { "type": "string" },
+        "file": { "type": "string" }
+      }
+    },
     "library": {
       "description": "What hc_load_library() gives (R-LIB-001, R-LIB-002): the built-in parts, then those of the space and the member's own, and the files that were refused with the reason.",
       "type": "object",
@@ -9411,7 +9460,19 @@
               "process": { "description": "How a body of it is made unless the member chooses (R-LIB-014 C4); empty when the part is bought or leaves it to the project.", "enum": ["", "print", "cut"] },
               "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint"] },
               "machine": { "description": "Whether it is a machine, which is only ever a reference (R-LIB-012 C1).", "type": "boolean" },
-              "owner": { "description": "Who published it (R-LIB-009 C5, R-LIB-010 C1); empty when its file names nobody.", "type": "string" }
+              "owner": { "description": "Who published it (R-LIB-009 C5, R-LIB-010 C1); empty when its file names nobody.", "type": "string" },
+              "router": {
+                "description": "Of a router base or a measured plate (R-LIB-016 C1, C2): its screw, such as `#8-32`, empty when nobody says; the diameter of its holes and of its centre opening, 0 for none; and the middles of the holes about the bit, `[x, y]`. All in mm.",
+                "type": "object",
+                "required": ["screw", "hole", "opening", "holes"],
+                "additionalProperties": false,
+                "properties": {
+                  "screw": { "type": "string" },
+                  "hole": { "type": "number" },
+                  "opening": { "type": "number" },
+                  "holes": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+                }
+              }
             }
           }
         },

@@ -56,6 +56,14 @@ using Gaps = std::map<std::string, double, std::less<>>;
 std::variant<std::vector<PlacedCut>, core::Refusal> cuts_of(const Part &part, std::string_view size, const Settings &settings,
                                                             const Gaps &gaps);
 
+/** A round hole that a part drills, in its frame and in mm. */
+struct RoundHole {
+    double x = 0, y = 0, diameter = 0;
+};
+
+/** The round holes in the footprint of a size, as drawn, in the order of the file; those that repeat are not among them. */
+std::vector<RoundHole> round_holes_of(const Part &part, std::string_view size);
+
 /** How a part is inserted unless people choose (R-LIB-004 C4): as it names, else `footprint` when it has one, else `part`. */
 std::string preset_mode(const Part &part);
 

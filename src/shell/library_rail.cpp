@@ -9,6 +9,7 @@
 #include "project.h"
 #include "project_types.h"
 #include "screen_part.h"
+#include "sentence_button.h"
 #include "settings.h"
 #include "space_approval.h"
 #include "stock_cards.h"
@@ -61,7 +62,8 @@ QPushButton *laterButton(const QString &text) {
 LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_settings(settings), m_search(new QLineEdit), m_shelves(new QTreeWidget),
       m_pages(new QStackedWidget), m_results(new QListWidget), m_note(new QLabel), m_noMatchText(new QLabel), m_problems(new QLabel),
-      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_details(new LibraryDetails(project)), m_space(new LibrarySpace),
+      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_measure(new SentenceButton),
+      m_details(new LibraryDetails(project)), m_space(new LibrarySpace),
       m_stocks(new StockLibrary(settings, this)), m_stockCards(new StockCards(project)), m_refusal(new QLabel),
       m_drawing([](const Wanted &wanted, const JobToken &) { return wanted.parts->picture(wanted.id, wanted.size, wanted.pixels, wanted.colour); },
                 [](const Wanted &) { return true; }, // a picture is kept for whenever it is shown
@@ -203,6 +205,12 @@ QWidget *LibraryRail::makeListPage() {
         [this](const QPoint &at) { return m_results->itemAt(at)->icon().pixmap(m_results->iconSize(), devicePixelRatioF()); });
     layout->addWidget(m_results, 1);
     layout->addWidget(m_stockCards, 1);
+
+    nameScreenPart(*m_measure, QLatin1StringView("SCR-LIB-01.E7"), tr("Measure from my plate"));
+    m_measure->setText(tr("Measure from my plate")); // in two lines when the letters are wide, as a wide button would widen the rail
+    m_measure->setToolTip(tr("Your router is not on the shelf? Measure its base plate step by step"));
+    connect(m_measure, &QPushButton::clicked, this, &LibraryRail::measureWanted);
+    layout->addWidget(m_measure);
 
     // S1: nothing found, with the ways on.
     m_noMatch->setObjectName(QStringLiteral("libraryNoMatch"));
@@ -451,7 +459,8 @@ void LibraryRail::showResults() {
     for (const auto &id : std::as_const(found)) {
         const auto &part = *m_parts->part(id);
         // S3: a search names the shelf of each part, as it may be on another one.
-        const auto line = searching ? tr("%1 · %2").arg(part.shownSize, shelfName(part.shelf)) : part.shownSize;
+        const auto size = LibraryDetails::cardLine(m_project, part);
+        const auto line = searching ? tr("%1 · %2").arg(size, shelfName(part.shelf)) : size;
         auto *card = new QListWidgetItem(part.name + u'\n' + line, m_results);
         card->setData(PART, id);
         card->setData(Qt::AccessibleTextRole, tr("%1, %2").arg(part.name, line));
@@ -468,6 +477,7 @@ void LibraryRail::showResults() {
     m_note->setVisible(!m_parts || !chosen);
     m_note->setText(!m_parts ? tr("Reading the library…") : tr("Choose a shelf, or search all of them."));
     m_results->setVisible(m_parts && !found.isEmpty());
+    m_measure->setVisible(m_parts && !searching && shelf == LibraryParts::ROUTER_SHELF);
     m_noMatch->setVisible(m_parts && searching && isEmpty);
     m_noMatchText->setText(tr("No match for '%1'").arg(text));
     m_emptyShelf->setVisible(m_parts && !searching && !shelf.isEmpty() && isEmpty);

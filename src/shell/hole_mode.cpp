@@ -1,5 +1,7 @@
 #include "hole_mode.h"
 
+#include "edge_pick.h"
+#include "library_rail.h"
 #include "preview_ghost.h"
 #include "project.h"
 #include "region_pick.h"
@@ -10,15 +12,13 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
+#include <algorithm>
+#include <iterator>
 #include <optional>
-
-namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-} // namespace
-
-HoleMode::HoleMode(const ModeHost &host) : ModelOperationMode(host), m_panel(new HolePanel(host.project, host.properties.parentWidget())) {
+HoleMode::HoleMode(const ModeHost &host) : ModelOperationMode(host), m_library(host.library), m_panel(new HolePanel(host.project, host.properties.parentWidget())) {
     setUp(u"hole"_s, *m_panel, host);
     opens(u"hole"_s, u"hole"_s); // R-HIST-013
     connect(m_panel, &HolePanel::accepted, this, [this] { commit(); });
@@ -35,16 +35,31 @@ HoleMode::HoleMode(const ModeHost &host) : ModelOperationMode(host), m_panel(new
         m_panel->warn(ghost().isFailed() ? QString() : ghost().check());
         m_panel->setAcceptable(!ghost().blocks()); // a hole that misses the part cannot be added (S2)
     });
+    connect(&m_library, &LibraryRail::read, this, [this] {
+        if (isOn())
+            offerBases();
+    });
     join(host.modes);
 }
 
 HoleMode::~HoleMode() = default;
+
+/** Offers the bases and measured plates of the library that have screw holes, in a project whose shelves have them (R-LIB-016 C2). */
+void HoleMode::offerBases() {
+    QList<LibraryParts::Part> bases;
+    const auto shelves = m_library.shelves();
+    const bool shown = std::ranges::any_of(shelves, [](const auto &shelf) { return shelf.first == LibraryParts::ROUTER_SHELF; });
+    if (const auto parts = m_library.parts(); parts && shown)
+        std::ranges::copy_if(parts->parts(), std::back_inserter(bases), [](const auto &part) { return !part.holes.isEmpty(); });
+    m_panel->offerPatterns(bases);
+}
 
 void HoleMode::begin() {
     if (!m_panel->hasSizes()) {
         const auto text = m_project.query(u"hole_sizes"_s);
         m_panel->setSizes(QJsonDocument::fromJson(text.value_or(QByteArray())).object()[QLatin1String("sizes")].toArray());
     }
+    offerBases();
     m_panel->reset();
     m_face = {};
     m_part.clear();
@@ -76,31 +91,40 @@ void HoleMode::clear() {
     show();
 }
 
-/** A click on a flat face puts a hole there (C5): on the same face one more, on another face the first one there. */
+/**
+ * A click on a flat face puts a hole there (C5): on the same face one more, on another face the first one there. With a pattern, a
+ * round edge under the pointer comes first (R-LIB-016 C2).
+ */
 bool HoleMode::click(const QPointF &at) {
     if (!isOn())
         return false;
-    const auto hit = faceAt(m_viewport, at);
-    if (!hit)
-        return true;
-    const QString body = QString::fromStdString(hit->item.body);
-    const QJsonObject args{{u"body"_s, body},
-                           {u"face"_s, double(hit->item.number)},
-                           {u"at"_s, QJsonArray{hit->point.x, hit->point.y, hit->point.z}}};
     QString why;
+    if (m_panel->hasPattern())
+        if (const auto edge = edge_pick::edgeAt(m_viewport, at); edge && place(edge->body, {{u"edge"_s, double(edge->number)}}, why))
+            return true;
+    const auto hit = faceAt(m_viewport, at);
+    if (hit && !place(QString::fromStdString(hit->item.body),
+                      {{u"face"_s, double(hit->item.number)}, {u"at"_s, QJsonArray{hit->point.x, hit->point.y, hit->point.z}}}, why))
+        m_panel->refuse(why);
+    return true;
+}
+
+bool HoleMode::place(const QString &body, const QJsonObject &where, QString &why) {
+    auto args = where;
+    args.insert(u"body"_s, body);
     const auto text = m_project.query(u"hole_place"_s, QJsonDocument(args).toJson(), &why);
     const auto answer = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
-    if (!text || answer.contains(QLatin1String("problem"))) {
-        m_panel->refuse(text ? answer[QLatin1String("problem")].toString() : why);
-        return true;
-    }
+    if (answer.contains(QLatin1String("problem")))
+        why = answer[QLatin1String("problem")].toString();
+    if (!text || answer.contains(QLatin1String("problem")))
+        return false;
     const auto face = answer[QLatin1String("face")].toObject();
     if (face != m_face) {
         m_face = face;
         m_part = partOf(body);
         m_panel->clearPositions();
     }
-    m_panel->addPosition({answer[QLatin1String("x")].toDouble(), answer[QLatin1String("y")].toDouble()});
+    m_panel->addPosition({answer[QLatin1String("x")].toDouble(), answer[QLatin1String("y")].toDouble()}, answer[QLatin1String("edge")].toObject());
     show();
     return true;
 }
@@ -125,7 +149,8 @@ std::optional<QString> HoleMode::hint() const {
     if (!isOn())
         return {};
     if (m_panel->positions().isEmpty())
-        return tr("Click a face, a sketch point or a round edge"); // S1
+        return m_panel->hasPattern() ? tr("Click the edge of the round opening, or a point on the face")
+                                     : tr("Click a face, a sketch point or a round edge"); // S1
     return tr("Click more places on the face to add holes · Enter adds the step · Esc cancels");
 }
 
@@ -140,12 +165,9 @@ std::optional<ModelOperationMode::Command> HoleMode::command(QString *why) const
         return std::nullopt;
     }
     auto args = m_panel->arguments();
-    QJsonArray positions;
-    for (const auto &at : m_panel->positions())
-        positions.append(QJsonObject{{u"x"_s, at.x()}, {u"y"_s, at.y()}});
     args.insert(u"part"_s, m_part);
     args.insert(u"face"_s, m_face);
-    args.insert(u"positions"_s, positions);
+    args.insert(u"positions"_s, m_panel->places());
     return Command{.type = u"add_hole"_s, .args = args};
 }
 

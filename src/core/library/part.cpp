@@ -44,12 +44,12 @@ const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
 const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
 const std::set<std::string, std::less<>> FOOT = {"at", "size"};
 const std::set<std::string, std::less<>> METADATA = {"source", "standard", "tags", "bom",   "supplier", "owner",
-                                                     "licence", "bought", "mode", "date", "process"};
+                                                     "licence", "bought", "mode", "date", "process", "screw"};
 const std::set<std::string, std::less<>> COUNT = {"along", "every"};
 const std::set<std::string, std::less<>> SETTING_INFO = {"label", "smallest", "largest"};
 const std::set<std::string, std::less<>> CONNECTOR = {"name", "kind", "at", "direction"};
 const std::set<std::string, std::less<>> CUT = {"shape", "diameter", "diameter2", "top", "depth", "x", "y", "length", "fit",
-                                                "count", "stepX", "stepY"};
+                                                "count", "stepX", "stepY", "corner"};
 
 std::string lower(std::string_view text) {
     std::string result(text);
@@ -244,6 +244,7 @@ std::optional<Refusal> read_footprint(const json::Array *list, Part &part) {
                     .x = text(item, "x"),
                     .y = text(item, "y"),
                     .length = text(item, "length"),
+                    .corner = text(item, "corner"),
                     .fit = text(item, "fit"),
                     .count = text(item, "count"),
                     .step_x = text(item, "stepX"),
@@ -252,9 +253,10 @@ std::optional<Refusal> read_footprint(const json::Array *list, Part &part) {
                 if (formula->empty())
                     *formula = "0 mm";
             if ((cut.shape != "cylinder" && cut.shape != "cone" && cut.shape != "slot") || cut.diameter.empty() || cut.depth.empty() ||
-                (cut.shape == "cone") != !cut.diameter2.empty() || (cut.shape == "slot") != !cut.length.empty())
+                (cut.shape == "cone") != !cut.diameter2.empty() || (cut.shape == "slot") != !cut.length.empty() ||
+                (cut.shape != "slot" && !cut.corner.empty()))
                 return Refusal{"A piece of the footprint needs a \"shape\" cylinder, cone or slot, a \"diameter\" and a \"depth\"; a cone also "
-                               "\"diameter2\", a slot also \"length\"."};
+                               "\"diameter2\", a slot also \"length\" and, for round corners, \"corner\"."};
             if (!cut.fit.empty() && cut.fit != "clearance" && cut.fit != "running" && cut.fit != "slip" && cut.fit != "press")
                 return Refusal{"The \"fit\" of a piece of the footprint is clearance, running, slip or press."};
             part.footprint.push_back(std::move(cut));
@@ -298,6 +300,7 @@ std::optional<Refusal> read_metadata(const json::Value *metadata, Part &part) {
     part.mode = text(*metadata, "mode");
     part.date = text(*metadata, "date");
     part.process = text(*metadata, "process");
+    part.screw = text(*metadata, "screw");
     if (bought && bought->as<bool>())
         part.bought = *bought->as<bool>();
     else // one buys it unless the entry says otherwise (R-FAB-001 C3); one with an owner was made by a member (R-LIB-009)

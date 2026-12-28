@@ -77,6 +77,7 @@ struct Cut {
     std::string shape; ///< `cylinder`, `cone` or `slot`.
     std::string diameter, diameter2, top, depth;
     std::string x = "0 mm", y = "0 mm", length = {};
+    std::string corner = {}; ///< Of a slot: the radius of its corners; empty for sharp ones.
     std::string fit = {}; ///< Empty: cut as drawn.
     std::string count = {}, step_x = "0 mm", step_y = "0 mm"; ///< No count: once.
 };
@@ -111,6 +112,7 @@ struct Part {
     std::vector<Connector> connectors;
     std::vector<Cut> footprint;
     std::string source, standard, bom, supplier, owner, licence;
+    std::string screw;                ///< Of a router base: the screw that holds the router, such as `#8-32` (R-LIB-016 C1).
     std::vector<std::string> tags;
     bool bought = false;              ///< A part one buys: its details remind people to check the maker's datasheet.
     std::string process;              ///< How it is made: `cut` for a part that is sawn to length, `print`; empty: `bought`, or as the project makes its bodies.

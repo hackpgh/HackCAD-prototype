@@ -5,11 +5,14 @@
 #include "core/library/view.h"
 
 #include "core/library/build.h"
+#include "core/library/plate.h"
 #include "core/model.h"
 #include "core/params/expression.h"
 #include "core/params/parameters.h"
 
 #include <algorithm>
+#include <cmath>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -42,11 +45,31 @@ std::string origin_name(Origin origin) {
     return "project";
 }
 
+/** What the Hole tool needs of a router base (R-LIB-016 C2): the hole in the middle is its opening, the others hold the router. */
+std::optional<json::Value> router_json(const Part &part) {
+    if (part.shelf != ROUTER_SHELF)
+        return std::nullopt;
+    double hole = 0, opening = 0;
+    json::Array places;
+    for (const auto &one : round_holes_of(part, shown_size(part))) {
+        if (std::hypot(one.x, one.y) < 1e-6) {
+            opening = one.diameter;
+            continue;
+        }
+        if (places.empty())
+            hole = one.diameter;
+        places.push_back(json::Value{json::Array{{one.x}, {one.y}}});
+    }
+    if (places.empty())
+        return std::nullopt;
+    return json::Value{json::Object{{"screw", text(part.screw)}, {"hole", {hole}}, {"opening", {opening}}, {"holes", {std::move(places)}}}};
+}
+
 json::Value part_json(const Part &part) {
     std::vector<std::string> sizes;
     for (const auto &size : part.sizes)
         sizes.push_back(size.name);
-    return {json::Object{{"id", text(part.id)},
+    json::Object told{{"id", text(part.id)},
                          {"name", text(part.name)},
                          {"version", text(part.version)},
                          {"shelf", text(part.shelf)},
@@ -62,7 +85,10 @@ json::Value part_json(const Part &part) {
                          {"process", text(part.process)},
                          {"mode", text(preset_mode(part))},
                          {"machine", json::Value{part.machine.has_value()}},
-                         {"owner", text(part.owner)}}};
+                         {"owner", text(part.owner)}};
+    if (auto router = router_json(part))
+        told.emplace("router", std::move(*router));
+    return {std::move(told)};
 }
 
 } // namespace

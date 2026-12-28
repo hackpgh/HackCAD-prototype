@@ -5,6 +5,7 @@
 #pragma once
 
 #include "floating_card.h"
+#include "sentence_button.h"
 #include "sketch_rules.h"
 
 #include <QList>
@@ -15,25 +16,6 @@
 class QAbstractButton;
 class QLabel;
 class QMenu;
-
-/** A button with as many lines of text as it needs, as it says all that it does. */
-class SentenceButton : public QPushButton {
-    Q_OBJECT
-public:
-    SentenceButton();
-
-    QSize sizeHint() const override;
-    QSize minimumSizeHint() const override;
-    bool hasHeightForWidth() const override { return true; }
-    int heightForWidth(int width) const override;
-
-protected:
-    void changeEvent(QEvent *event) override;
-    void paintEvent(QPaintEvent *event) override;
-
-private:
-    int arrowRoom() const;
-};
 
 /**
  * The card "These rules disagree", DLG-SKETCH-03, for SketchRules::question(): what fights what, and a button for each way out that

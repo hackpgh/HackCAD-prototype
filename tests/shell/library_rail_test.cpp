@@ -144,9 +144,9 @@ void LibraryRailTest::saysWhenNothingMatches() {
 // R-LIB-002 C1, R-TYPE-006 C2: the shelves of the type and of the tool sets that are on, or those of the tool set chosen, with "All shelves" at the end.
 void LibraryRailTest::shelvesOfTheTypeAndItsToolSets() {
     Rail rail;
-    QCOMPARE(rail.shelfNames(), (QStringList{u"Lumber"_s, u"Sheet goods"_s, u"Hardware"_s, u"All shelves"_s}));
+    QCOMPARE(rail.shelfNames(), (QStringList{u"Lumber"_s, u"Sheet goods"_s, u"Hardware"_s, u"Router bases"_s, u"All shelves"_s}));
     Rail motion({u"motion"_s});
-    QCOMPARE(motion.shelfNames(), (QStringList{u"Lumber"_s, u"Sheet goods"_s, u"Hardware"_s, u"Motion"_s, u"All shelves"_s}));
+    QCOMPARE(motion.shelfNames(), (QStringList{u"Lumber"_s, u"Sheet goods"_s, u"Hardware"_s, u"Router bases"_s, u"Motion"_s, u"All shelves"_s}));
     motion.rail->showShelves(u"motion"_s);
     QCOMPARE(motion.shelfNames(), (QStringList{u"Motion"_s, u"Hardware"_s, u"All shelves"_s}));
 

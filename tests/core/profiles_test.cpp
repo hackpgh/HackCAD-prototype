@@ -88,7 +88,7 @@ TEST(profiles, the_four_built_in_types) {
         Units units;
         std::vector<std::string> shelves, exports, first_tools;
     } table[] = {
-        {"woodworking", "Woodworking", Units::inch_fractions, {"Lumber", "Sheet goods", "Hardware"}, {"PDF", "CSV", "DXF"},
+        {"woodworking", "Woodworking", Units::inch_fractions, {"Lumber", "Sheet goods", "Hardware", "Router bases"}, {"PDF", "CSV", "DXF"},
          {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "print_plans", "arrange"}},
         {"print3d", "3D print", Units::mm, {"Printer profiles", "Hardware"}, {"STL", "3MF"},
          {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient"}},

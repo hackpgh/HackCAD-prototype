@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "library_insert.h"
 #include "library_rail.h"
+#include "measure_plate_dialog.h"
 #include "publish_dialog.h"
 #include "model_tree.h"
 #include "timeline.h"
@@ -91,6 +92,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
                 return;
     });
     connect(m_library, &LibraryRail::publishWanted, this, &WorkspaceFrame::publishTemplate);
+    connect(m_library, &LibraryRail::measureWanted, this, &WorkspaceFrame::measurePlate);
     connect(m_library, &LibraryRail::projectWanted, this, &WorkspaceFrame::projectWanted);
     new LibraryInsert(project, *m_library, *m_tree, this); // Insert on the details, and the modes in the tree (SCR-LIB-02)
     m_viewport = new Viewport(project, selection, m_area->centre()); // at its final place, as its window cannot move to another one
@@ -433,6 +435,12 @@ void WorkspaceFrame::publishTemplate() {
         dialog->close();
         m_tools.start(QStringLiteral("parameters")); // S1: add one there first
     });
+    dialog->open();
+}
+
+void WorkspaceFrame::measurePlate() {
+    auto *dialog = new MeasurePlateDialog(m_project, *m_library, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->open();
 }
 

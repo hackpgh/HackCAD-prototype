@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPainter>
+#include <QPointF>
 #include <QPolygonF>
 
 #include <algorithm>
@@ -24,6 +25,13 @@ QStringList texts(const QJsonArray &array) {
     QStringList list;
     for (const auto &value : array)
         list << value.toString();
+    return list;
+}
+
+QList<QPointF> points(const QJsonArray &array) {
+    QList<QPointF> list;
+    for (const auto &value : array)
+        list << QPointF(value[0].toDouble(), value[1].toDouble());
     return list;
 }
 
@@ -117,6 +125,7 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
     for (const auto &value : json[QLatin1String("parts")].toArray()) {
         const auto one = value.toObject();
         const auto text = [&](const char *key) { return one[QLatin1String(key)].toString(); };
+        const auto router = one[QLatin1String("router")].toObject();
         m_parts << Part{.id = text("id"),
                         .name = text("name"),
                         .version = text("version"),
@@ -132,7 +141,11 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
                         .sizes = texts(one[QLatin1String("sizes")].toArray()),
                         .sourceStated = one[QLatin1String("sourceStated")].toBool(),
                         .bought = one[QLatin1String("bought")].toBool(),
-                        .machine = one[QLatin1String("machine")].toBool()};
+                        .machine = one[QLatin1String("machine")].toBool(),
+                        .screw = router[QLatin1String("screw")].toString(),
+                        .hole = router[QLatin1String("hole")].toDouble(),
+                        .opening = router[QLatin1String("opening")].toDouble(),
+                        .holes = points(router[QLatin1String("holes")].toArray())};
     }
     for (const auto &value : json[QLatin1String("problems")].toArray()) {
         const auto one = value.toObject();

@@ -165,6 +165,14 @@ hc_status hc_search_library(hc_library *library, const char *text, const char *s
 hc_status hc_library_details(hc_library *library, const char *part, const char *size, const char **details);
 
 /**
+ * What is known of a router plate that a member measures (R-LIB-016 C3 to C6): the first measure that is missing, what is wrong,
+ * its holes, and once nothing is missing its part file, which `save` of hc_change_space_library() keeps. Needs no library.
+ * @param described `measured_plate` of the schema
+ * @param answer receives `measured_plate_answer`; it lives until the next call of this function on the thread
+ */
+hc_status hc_measured_plate(const char *described, const char **answer);
+
+/**
  * Builds a part in one size and gives its triangles, on the thread of the caller, which may be any, also beside other calls for
  * the same library.
  * @param chord, angle as in hc_fetch_mesh()

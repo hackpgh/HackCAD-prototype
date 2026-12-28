@@ -56,6 +56,18 @@ std::optional<double> length_in(const core::Model &model, const std::string &for
     return value->kind == core::params::Kind::number ? value->value * value->unit : value->value;
 }
 
+/** A rectangle about its middle, `w` and `l` from it, with corners of a radius. */
+kernel::Outline slot_outline(double w, double l, double r) {
+    if (r <= 0)
+        return {kernel::Line{{-w, -l}, {w, -l}}, kernel::Line{{w, -l}, {w, l}}, kernel::Line{{w, l}, {-w, l}},
+                kernel::Line{{-w, l}, {-w, -l}}};
+    const double u = w - r, v = l - r, d = r * std::numbers::sqrt2 / 2; // the middle of a corner is `d` out of its centre each way
+    return {kernel::Line{{-u, -l}, {u, -l}}, kernel::Arc{{u, -l}, {u + d, -v - d}, {w, -v}},
+            kernel::Line{{w, -v}, {w, v}},   kernel::Arc{{w, v}, {u + d, v + d}, {u, l}},
+            kernel::Line{{u, l}, {-u, l}},   kernel::Arc{{-u, l}, {-u - d, v + d}, {-w, v}},
+            kernel::Line{{-w, v}, {-w, -v}}, kernel::Arc{{-w, -v}, {-u - d, -v - d}, {-u, -l}}};
+}
+
 /**
  * A cut as a solid: from `top` down by `depth` at (x, y), a cylinder, a cone that narrows to `diameter2`, or a slot along y.
  * `gap` widens it on each side, or narrows it for a press fit; a slot is also that much deeper.
@@ -83,8 +95,12 @@ std::variant<PlacedCut, Refusal> cut_of(const Cut &cut, const core::Model &model
         if (!along || *along <= 0)
             return Refusal{"A slot of the footprint has no length that can be worked out."};
         const double w = *diameter / 2, l = *along / 2 + (cut.fit == "press" ? 0 : gap);
-        outline = {kernel::Line{{-w, -l}, {w, -l}}, kernel::Line{{w, -l}, {w, l}}, kernel::Line{{w, l}, {-w, l}},
-                   kernel::Line{{-w, l}, {-w, -l}}};
+        const auto corner = cut.corner.empty() ? 0 : length(cut.corner);
+        // the gap widens a corner with the sides, so that it is the same all around
+        const auto r = corner && *corner > 0 ? *corner + widened / 2 : 0;
+        if (!corner || *corner < 0 || r < 0 || r >= std::min(w, l))
+            return Refusal{"A slot of the footprint has corners that do not fit on it."};
+        outline = slot_outline(w, l, r);
         if (cut.fit != "press")
             *depth += gap;
     }
@@ -253,6 +269,20 @@ std::variant<std::vector<PlacedCut>, Refusal> cuts_of(const Part &part, std::str
     if (auto *refusal = std::get_if<Refusal>(&model))
         return std::move(*refusal);
     return pieces_of(part, std::get<core::Model>(model), gaps);
+}
+
+std::vector<RoundHole> round_holes_of(const Part &part, std::string_view size) {
+    const auto model = model_of(part, size);
+    const auto *settings = std::get_if<core::Model>(&model);
+    std::vector<RoundHole> holes;
+    for (const auto &cut : part.footprint) {
+        if (!settings || cut.shape != "cylinder" || !cut.count.empty())
+            continue;
+        const auto x = length_in(*settings, cut.x), y = length_in(*settings, cut.y), diameter = length_in(*settings, cut.diameter);
+        if (x && y && diameter)
+            holes.push_back({*x, *y, *diameter});
+    }
+    return holes;
 }
 
 std::string preset_mode(const Part &part) {

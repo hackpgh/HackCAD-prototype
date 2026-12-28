@@ -117,6 +117,19 @@
     },
     "not_in_mockup": []
   },
+  "DLG-LIB-03": {
+    "title": "Measure from my plate",
+    "clauses": {
+      "E1": "Shape | Round or Rectangular | changes which sizes are asked for and the picture.",
+      "E2": "Size | diameter, or width, height and corner radius | square corners have the radius 0.",
+      "E3": "Thickness | value | every measure takes a length in any unit, or a sum of lengths.",
+      "E4": "Holes | number from 1 to 12, hole size, and either \"On a bolt circle\" with its diameter or \"By X and Y\" with both for each hole, measured from the middle of the plate | \"Measure from edge to edge of opposite holes\" helps with the bolt circle.",
+      "E5": "Centre opening | diameter | optional.",
+      "E6": "Name | field | \"My router plate\", or the next free name after it (\"My router plate 2\").",
+      "E7": "Live picture | plate drawn to scale with the numbers of the measures | the place to measure next is highlighted; before there is a size it shows an example plate."
+    },
+    "not_in_mockup": []
+  },
   "DLG-LIB-04": {
     "title": "Review a request or a suggestion",
     "clauses": {
@@ -360,12 +373,12 @@
     "title": "Library rail",
     "clauses": {
       "E1": "Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first.",
-      "E2": "Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; \"All shelves\" at the end.",
-      "E3": "Part card | picture, name and the middle one of its sizes; in search results also its shelf | click it, or Enter on it, to open its details.",
-      "E4": "Details | a page of the rail in place of the cards: name, picture, size list, the settings of the chosen size, the insert choice, \"Dimensions from …\" naming the source as plain text, \"Back to the parts\", and for the admin on a space part with a kept earlier version \"Bring back version <n>\" | —",
+      "E2": "Shelves | a tree: with a tool set chosen in the switcher, its shelves; in Model, those of the project type and of each tool set that is on | for 3D print: Hardware, Printer parts, Storage; Motion and Electronics with their tool sets; \"All shelves\" at the end; for woodworking: Lumber, Sheet goods, Hardware and Router bases, side by side.",
+      "E3": "Part card | picture, name and the middle one of its sizes; for a part without sizes its screw and number of holes, or its opening; in search results also its shelf | click it, or Enter on it, to open its details.",
+      "E4": "Details | a page of the rail in place of the cards: name, picture, size list (left out for a part without sizes), for a router base or plate its screw, its holes, its bolt circle where it has one and its centre opening, the settings of the chosen size, the insert choice, \"Dimensions from …\" naming the source as plain text, \"Back to the parts\", and for the admin on a space part with a kept earlier version \"Bring back version <n>\" | —",
       "E5": "Check note | under the source | \"Check against the maker's datasheet before you cut.\"",
       "E6": "Owner line | on shared parts | \"Shared by Ana\", with Suggest change, which opens a box under it: the suggestion's text, a changed copy chosen from the open project's parts (or none), and Send; Suggest change is off, saying why, on one's own part or a part with no owner.",
-      "E7": "Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03.",
+      "E7": "Measure from my plate | button under the cards of the Router bases shelf | opens DLG-LIB-03; not shown on other shelves or while a search is on.",
       "E8": "My library / Space / Built-in | filter chips under the search | all on by default; Space is off, and its tip says why, when no space folder is chosen; for the admin a badge after Space with the number of parts waiting, and for an owner the number of open suggestions on their parts, both counted in one badge, which is left out when nothing waits (DLG-LIB-04 I1).",
       "E9": "Shape for the sketch | in E4 in place of the insert choice, only while a sketch is open | \"Seen from\" with three pictures of the part's outline at the chosen size: Top, Front, Side; the tick \"With inner edges\", off at first; then the buttons Add to this sketch and Show as reference, and the line \"Only its shape comes in, the part is not added to the project\"."
     },
@@ -482,10 +495,10 @@
       "E2": "Screw or insert | list of sizes from the library, the inserts for Heat-set insert | fills in the diameters; \"Custom\" unlocks them.",
       "E3": "Sizes | diameter for every type; head for Counterbore and Countersink; depth of head for Counterbore | the library's values in mm, editable only with Custom.",
       "E4": "Depth | a list of Through or Depth, with the depth's value beside Depth; Insert length for a Heat-set insert | Through is the default for Simple, Counterbore, Countersink and Slot, a depth of 10 mm for Tapped, the insert's length for Heat-set insert.",
-      "E5": "Position | how many holes are placed, with a cross that takes them away, and X and Y in mm of the last one, measured from the project's origin as seen on the face; sketch points and \"Centred on\" a round edge are not in the panel yet | each click on the same flat face adds a position, and several positions make one step; a click on another face starts again there.",
+      "E5": "Position | how many holes are placed, with a cross that takes them away, and X and Y in mm of the last one, measured from the project's origin as seen on the face; a pattern (E8) is placed about the middle of a round edge and stays there; for a single hole sketch points and a round edge are not in the panel yet | each click on the same flat face adds a position, and several positions make one step; a click on another face starts again there.",
       "E6": "Thread | Shown only, or Modelled | Tapped only; Shown only is the default.",
       "E7": "Slot | Length (±), 5 mm by default, and Direction as an angle in degrees from X | Slot only; a line or an edge cannot be picked for the direction yet.",
-      "E8": "Pattern from a part | a library part's hole pattern | places all holes of that pattern; not in the panel yet."
+      "E8": "Pattern | None, or a router base of the library, the member's own measured plates among them | only in projects whose shelves have Router bases; places all holes of that pattern at once about the middle of the round edge, or the point, that is clicked, and fills in the hole size; it cannot be turned."
     },
     "not_in_mockup": []
   },

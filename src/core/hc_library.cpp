@@ -7,7 +7,9 @@
 #include "core/context.h"
 #include "core/hc_support.h"
 #include "core/library/build.h"
+#include "core/library/plate.h"
 #include "core/library/view.h"
+#include "core/schema.h"
 
 #include <string>
 #include <utility>
@@ -83,6 +85,24 @@ hc_status hc_library_details(hc_library *library, const char *part, const char *
             return fail(HC_NO_SHAPE, refusal->reason.c_str());
         library->details = json::write(std::get<json::Value>(made));
         *details = library->details.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_measured_plate(const char *described, const char **answer) {
+    if (answer)
+        *answer = nullptr;
+    if (!described || !answer)
+        return fail(HC_BAD_ARGUMENT, "A measured plate needs its measures and a place for the answer.");
+    return run([&] {
+        const auto given = json::parse(described);
+        if (!given)
+            return fail(HC_BAD_ARGUMENT, "The measures are not JSON.");
+        if (const auto problem = schema::check(*given, *schema::definition("measured_plate")))
+            return fail(HC_BAD_ARGUMENT, problem->c_str());
+        thread_local std::string text;
+        text = json::write(library::measured_plate(*given));
+        *answer = text.c_str();
         return HC_OK;
     });
 }

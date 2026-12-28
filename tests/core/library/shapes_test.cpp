@@ -2,6 +2,7 @@
 #include "library_work.h"
 
 #include "core/kernel/history.h"
+#include "core/library/plate.h"
 
 #include <gtest/gtest.h>
 
@@ -43,10 +44,12 @@ class every_builtin_part : public testing::TestWithParam<std::string> {};
 TEST_P(every_builtin_part, builds_in_every_size) {
     const auto &part = builtin(GetParam());
     EXPECT_NE(library::source_of(part), library::NO_SOURCE);
-    if (part.machine) { // one size, no footprint: machines_test.cpp has its measures
+    if (part.machine || part.shelf == library::ROUTER_SHELF) { // one size: machines_test.cpp and routers_test.cpp have the measures
         const auto built = library::build(part, "");
         ASSERT_TRUE(std::holds_alternative<kernel::Shape>(built)) << std::get<core::Refusal>(built).reason;
         EXPECT_EQ(measures(std::get<kernel::Shape>(built)).solids, 1);
+        if (!part.machine)
+            EXPECT_TRUE(std::holds_alternative<kernel::Shape>(library::footprint(part, "")));
         return;
     }
     ASSERT_FALSE(part.sizes.empty());
@@ -95,7 +98,8 @@ TEST(library_shapes, footprints_take_their_parts) {
         if (part.footprint.empty()) // a machine, a screw, a rod, a pulley or a belt
             continue;
         const auto names = {"M3 × 10", "M3", "#6-32 × 1/2 in", "#6-32"};
-        const auto *size = &part.sizes.front();
+        static const library::Size only{}; // a part without sizes, as a router plate
+        const auto *size = part.sizes.empty() ? &only : &part.sizes.front();
         for (const auto *name : names)
             if (const auto *found = library::find_size(part, name)) {
                 size = found;

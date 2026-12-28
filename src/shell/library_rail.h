@@ -27,6 +27,8 @@ class QLabel;
 class QLineEdit;
 class QListWidget;
 class QStackedWidget;
+class QPushButton;
+class SentenceButton;
 class QTreeWidget;
 class LibrarySpace;
 class Settings;
@@ -90,6 +92,8 @@ signals:
     void spaceChanged(const QJsonObject &change, const QString &refusal, const QJsonObject &answer);
     /** "Publish a part to this shelf" was clicked (DLG-LIB-01.I1). */
     void publishWanted();
+    /** "Measure from my plate" was clicked on the shelf of the router bases (SCR-LIB-01.E7). */
+    void measureWanted();
     /** A project file to open: the changed copy of a suggestion that was taken over (DLG-LIB-04 E5). */
     void projectWanted(const QString &path);
 
@@ -140,6 +144,7 @@ private:
     QListWidget *m_results;
     QLabel *m_note, *m_noMatchText, *m_problems;
     QWidget *m_noMatch, *m_emptyShelf;
+    SentenceButton *m_measure;
     LibraryDetails *m_details;
     LibrarySpace *m_space;
     StockLibrary *m_stocks;

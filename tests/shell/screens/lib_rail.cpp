@@ -4,6 +4,7 @@
 // is checked by library_placing_test; E4, E6 and E7 are not built. A part of the space library that Ana shares shows the owner line
 // with Suggest change (E6 of SCR-LIB-01). While a sketch is open the details have the shape of the part in place of the insert choice
 // (E9): a nut from its three sides, a motor with its inner edges, and a disc so thin that only its top has an outline (S6).
+// The shelf of the router bases has Measure from my plate under its cards (E7), and the details of a base say its screw and its holes.
 #include "screen_states.h"
 
 #include "library_rail.h"
@@ -30,7 +31,8 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 
 const QString DETAILS = u"part details"_s, NO_MATCH = u"no match"_s, EMPTY_SHELF = u"shelf empty"_s, INSERT_AS = u"insert as"_s,
-              SHARED = u"shared part"_s, SKETCH = u"a sketch open"_s, INNER = u"a sketch open, inner edges"_s, NO_SHAPE = u"a side without a shape"_s;
+              SHARED = u"shared part"_s, SKETCH = u"a sketch open"_s, INNER = u"a sketch open, inner edges"_s, NO_SHAPE = u"a side without a shape"_s,
+              BASES = u"router bases"_s, BASE = u"a router base"_s;
 
 // The part whose details a state shows with a sketch open.
 QString shapeOf(const QString &state) {
@@ -100,14 +102,17 @@ void openState(Opened &opened, const QString &state) {
         rail->showShelves(u"electronics"_s);
         auto *shelves = rail->findChild<QTreeWidget *>(u"SCR-LIB-01.E2"_s);
         shelves->setCurrentItem(shelves->topLevelItem(0)); // Boards: nothing there yet
+    } else if (state == BASES || state == BASE) {
+        rail->openShelf(LibraryParts::ROUTER_SHELF);
     } else if (const auto part = shapeOf(state); !part.isEmpty()) {
         rail->setSketch(u"sketch-1"_s);
         search->setText(part);
     } else {
         search->setText(state == NO_MATCH ? u"nema 99"_s : state == SHARED ? u"Gridfinity bin"_s : u"screw M3"_s);
     }
-    if (state == DETAILS || state == INSERT_AS || state == SHARED || !shapeOf(state).isEmpty()) { // a screw cuts its hole: Insert as is preset to Footprint
-        const auto name = !shapeOf(state).isEmpty() ? shapeOf(state) : state == SHARED ? u"Gridfinity bin"_s : u"Socket head cap screw (metric)"_s;
+    if (state == DETAILS || state == INSERT_AS || state == SHARED || state == BASE || !shapeOf(state).isEmpty()) { // a screw cuts its hole: Insert as is preset to Footprint
+        const auto name = !shapeOf(state).isEmpty() ? shapeOf(state) : state == SHARED ? u"Gridfinity bin"_s
+                          : state == BASE ? u"Router base Milwaukee"_s : u"Socket head cap screw (metric)"_s;
         auto *cards = rail->findChild<QListWidget *>(u"SCR-LIB-01.E3"_s);
         for (int i = 0; i < cards->count(); ++i)
             if (cards->item(i)->text().startsWith(name))
@@ -136,8 +141,8 @@ void openState(Opened &opened, const QString &state) {
 const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-LIB-01"_s;
-    screen.states = QStringList{DETAILS, NO_MATCH, EMPTY_SHELF, SHARED, SKETCH, INNER, NO_SHAPE};
-    screen.pictureStates = QStringList{NO_MATCH, EMPTY_SHELF, INNER, NO_SHAPE};
+    screen.states = QStringList{DETAILS, NO_MATCH, EMPTY_SHELF, SHARED, SKETCH, INNER, NO_SHAPE, BASES, BASE};
+    screen.pictureStates = QStringList{NO_MATCH, EMPTY_SHELF, INNER, NO_SHAPE, BASE};
     screen.open = openState;
     return screen;
 }());

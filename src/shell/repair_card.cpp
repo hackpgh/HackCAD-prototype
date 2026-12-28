@@ -2,7 +2,7 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
-#include "sketch_clash_card.h"
+#include "sentence_button.h"
 #include "steady_scroll_area.h"
 #include "theme.h"
 #include "wrapped_label.h"

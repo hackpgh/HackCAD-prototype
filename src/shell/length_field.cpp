@@ -2,6 +2,8 @@
 
 #include <QKeyEvent>
 
+#include <cmath>
+
 namespace {
 
 /** A length in the units of the project with as many decimals as calipers show, without zeros at the end. */
@@ -16,6 +18,14 @@ QString decimals(const Project &project, double length) {
 }
 
 } // namespace
+
+QString exactLength(const Project &project, double length) {
+    const bool isMetric = project.units().id == QLatin1StringView("mm");
+    if (const double sixtyFourth = std::round(length / 25.4 * 64) / 64 * 25.4; !isMetric && std::abs(sixtyFourth - length) < 0.01)
+        length = sixtyFourth; // worked out from places that are kept with four decimals
+    const auto shown = project.show(length);
+    return (shown.rounded ? decimals(project, length) : shown.text) + (isMetric ? QStringLiteral(" mm") : QStringLiteral(" in"));
+}
 
 LengthField::LengthField(Project &project, QWidget *parent) : QLineEdit(parent), m_project(project) {
     connect(this, &QLineEdit::editingFinished, this, &LengthField::read);

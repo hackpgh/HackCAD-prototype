@@ -55,11 +55,11 @@ hackcad_add_core_tests(plans_tests)
 
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
-add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h)
+add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
 add_executable(library_tests core/library/api_test.cpp core/library/copies_test.cpp core/library/insert_test.cpp core/library/insert_work.h core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/motion_test.cpp core/library/package_test.cpp
-    core/library/part_test.cpp core/library/process_export_test.cpp core/library/process_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/shape_commands_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp
+    core/library/part_test.cpp core/library/process_export_test.cpp core/library/process_test.cpp core/library/plate_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/routers_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/shape_commands_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp
     core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")
@@ -215,6 +215,9 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(publish_dialog_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(publish_dialog_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(publish_dialog_test)
+    add_executable(measure_plate_dialog_test shell/measure_plate_dialog_test.cpp)
+    target_link_libraries(measure_plate_dialog_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(measure_plate_dialog_test)
     add_executable(library_insert_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/library_insert_test.cpp)
     target_compile_definitions(library_insert_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_insert_test PRIVATE hackcad_shell hackcad_warnings)

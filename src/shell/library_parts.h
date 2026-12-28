@@ -11,6 +11,7 @@
 #include <QImage>
 #include <QJsonObject>
 #include <QList>
+#include <QPointF>
 #include <QSize>
 #include <QString>
 #include <QStringList>
@@ -24,6 +25,9 @@ class Body;
 /** One reading of the library: the built-in parts, those of the space folder and the member's own. Nothing in its parts changes. */
 class LibraryParts {
 public:
+    /** The shelf of the router bases (R-LIB-016 C1), which the project type or a tool set has to show. */
+    static constexpr auto ROUTER_SHELF = QLatin1StringView("router_bases");
+
     /** One part, as hc_library_text() has it. */
     struct Part {
         QString id, name, version, shelf, origin, source, standard, shownSize;
@@ -33,6 +37,10 @@ public:
         QStringList tags, sizes;
         bool sourceStated = false, bought = false;
         bool machine = false; ///< A machine reference: a Reference only (R-LIB-012 C1).
+        QString screw;            ///< Of a router base (R-LIB-016 C1): its screw, as `#8-32`; empty when nobody says.
+        double hole = 0;          ///< The diameter of its screw holes, in mm; 0 for none.
+        double opening = 0;       ///< The diameter of its centre opening, in mm; 0 for none.
+        QList<QPointF> holes;     ///< The middles of its screw holes about the bit, in mm.
     };
     /** A file that was not read, and why. */
     struct Problem {
