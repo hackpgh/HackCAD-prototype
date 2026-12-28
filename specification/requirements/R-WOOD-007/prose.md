@@ -2,6 +2,6 @@
 
 **Rationale.** Members did not notice that tenons had changed their cut list (UF-49, SRC-26#p20). The sources write only "+1 in tenon"; the words "2 ends" are added because an apron with two tenons grows by 2 in.
 
-**As built (#76).** The note and the full length come from the core: the view `joints` gives them for every part that got longer, and `stock_cuts` gives the note beside the finished size. The cut list itself (R-WOOD-016) does not exist yet and will show both; until then the note is written on the part in the view. Where the panel at the side is folded away, the line "8 joints · 4 parts got longer" stands at the bottom of the view.
+**As built (#76, #81).** The note and the full length come from the core: the view `joints` gives them for every part that got longer, `stock_cuts` gives the note beside the finished size, and the cut list (R-WOOD-016) shows both in the row of the part, on the screen, on paper and in the CSV file. Where the panel at the side is folded away, the line "8 joints · 4 parts got longer" stands at the bottom of the view.
 
 **Verification.** GoogleTest for the notes, Qt Test for the highlight.

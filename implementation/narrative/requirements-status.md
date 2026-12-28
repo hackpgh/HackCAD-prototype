@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (83)
+## Partly implemented (81)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -24,7 +24,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #72 |
 | R-DRW-009 | Hole and thread callouts | 0.21.0 | 0.21.0 | 2026-12-25 | #72 |
-| R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
+| R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.3 | 0.21.3 | 2026-12-27 | #81 |
 | R-FAB-003 | Export by process | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
@@ -85,14 +85,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-005 | Status block | 0.21.1 | 0.21.1 | 2026-12-25 | #63 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
-| R-WOOD-007 | Point out parts that a joint made longer | 0.21.3 | 0.21.3 | 2026-12-27 | #76 |
-| R-WOOD-010 | Panel from boards | 0.21.2 | 0.21.2 | 2026-12-27 | #77 |
 | R-XCH-004 | Write 3MF with colours and slots | 0.21.1 | 0.21.1 | 2026-12-25 | #52 |
 | R-XCH-005 | 3MF plates and opening the slicer | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (156)
+## Not started (146)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -204,9 +202,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-046 | Schematic layout, tidying and symbol styles | — | 0.2.0 |  |  |
 | R-ELEC-047 | Printable build sheet | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
-| R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
-| R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
 | R-LIB-016 | Router bases by model, or measured by the member | — | 0.2.0 |  |  |
 | R-LIB-017 | Electronics modules with real holes and ports | — | 0.2.0 |  |  |
 | R-MACH-001 | Metal stock library | — | 0.2.0 |  |  |
@@ -235,7 +230,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
 | R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
-| R-SKT-042 | Text in a sketch becomes outlines | — | 0.2.0 |  |  |
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
@@ -245,15 +239,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
-| R-WOOD-013 | Turning profile and revolved leg | — | 0.2.0 |  |  |
-| R-WOOD-014 | Full-size turning template | — | 0.2.0 |  |  |
-| R-WOOD-015 | Inlay pocket and insert | — | 0.2.0 |  |  |
-| R-WOOD-016 | Cut list | — | 0.21.3 |  |  |
-| R-WOOD-017 | Board feet and lumber order | — | 0.2.0 |  |  |
-| R-WOOD-018 | Sheet layout | — | 0.2.0 |  |  |
 | R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 
-## Implemented (170)
+## Implemented (182)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -305,6 +293,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-024 | Cut a socket shaped like the part it holds | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
+| R-FEAT-027 | Put a drawing on a face at an exact size | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
+| R-FEAT-028 | Raise or engrave text and artwork | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
+| R-FEAT-029 | Engrave scales and the router-table fence scale | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
 | R-FEAT-030 | Join two bodies with snap fits | 0.21.0 | 0.21.0 | 2026-12-25 | #136 |
 | R-FEAT-031 | Join two bodies with a living hinge | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
 | R-FEAT-032 | Print a zigzag spring in place | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
@@ -378,6 +369,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-039 | Use a sketch again as an independent copy | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
 | R-SKT-040 | Add to this sketch, or show as reference: always asked | 0.21.0 | 0.21.0 | 2026-12-25 | #62 |
 | R-SKT-041 | Reference overlays line up but never join in | 0.21.1 | 0.21.1 | 2026-12-25 | #62 |
+| R-SKT-042 | Text in a sketch becomes outlines | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.7 | 0.12.7 | 2026-12-21 | #307 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
@@ -414,10 +406,18 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-004 | Grain direction and the space's saw | 0.21.2 | 0.21.2 | 2026-12-27 | #75 |
 | R-WOOD-005 | Dado, rabbet and box joints | 0.21.3 | 0.21.3 | 2026-12-27 | #76 |
 | R-WOOD-006 | Mortise and tenon, dowels and pocket holes | 0.21.2 | 0.21.2 | 2026-12-27 | #76 |
+| R-WOOD-007 | Point out parts that a joint made longer | 0.21.3 | 0.21.3 | 2026-12-27 | #81 |
 | R-WOOD-008 | Cabinet from its outside size | 0.21.3 | 0.21.3 | 2026-12-27 | #77 |
 | R-WOOD-009 | Drawers for an opening | 0.21.3 | 0.21.3 | 2026-12-27 | #77 |
+| R-WOOD-010 | Panel from boards | 0.21.2 | 0.21.2 | 2026-12-27 | #81 |
 | R-WOOD-011 | Test fit | 0.21.3 | 0.21.3 | 2026-12-27 | #78 |
 | R-WOOD-012 | Build order in an exploded view | 0.21.3 | 0.21.3 | 2026-12-27 | #78 |
+| R-WOOD-013 | Turning profile and revolved leg | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
+| R-WOOD-014 | Full-size turning template | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
+| R-WOOD-015 | Inlay pocket and insert | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
+| R-WOOD-016 | Cut list | 0.21.3 | 0.21.3 | 2026-12-27 | #81 |
+| R-WOOD-017 | Board feet and lumber order | 0.2.0 | 0.2.0 | 2026-12-27 | #81 |
+| R-WOOD-018 | Sheet layout | 0.2.0 | 0.2.0 | 2026-12-27 | #81 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |

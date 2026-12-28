@@ -4,7 +4,7 @@ title: Reference bodies stay out of everything that is made
 status: partial
 version: 0.21.3
 date: 2026-12-27
-issue: 74
+issue: 81
 ---
 
 # R-FAB-002 — Reference bodies stay out of everything that is made
@@ -13,5 +13,7 @@ issue: 74
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.21.3 | 2026-12-27 | partial | #81 | The cut list, the lumber order and the sheet layout ask the same rule as the exports, so reference bodies and bought parts stay out of them; C4 is tested with the test fit, which shows a part that runs into a reference body. Not met yet: the plans' part pages (#82) of C2 | [How each body is made](../narrative/architecture/processes.md), [Cut list, lumber order and sheet layout](../narrative/architecture/cut-list.md) |
+| 0.21.3 | 2026-12-27 | partial | #81 | The cut list, the lumber order and the sheet layout ask the same rule as the exports, so reference bodies and bought parts stay out of them. Not met yet: the plans' part pages (#82) of C2, and of C4 only the shapes are tested, because the overlap check comes with #104 | [How each body is made](../narrative/architecture/processes.md), [Cut list, lumber order and sheet layout](../narrative/architecture/cut-list.md) |
 | 0.21.3 | 2026-12-27 | partial | #74 | Audit #371: clauses reworded to the code; as built. Built: One rule, print::counts and bodies_for, says which bodies are in which output. It is asked by STL, STEP, 3MF, DXF, SVG and export by process (C1), the plates, the bed check and the filament slots with their grams (C3) and the parts list (C5); one body picked by hand is exported whatever its process. Not met yet: the cut list, lumber order, sheet layout (#81) and the plans' part pages (#82) of C2 are not built, and of C4 only the shapes are tested, because the overlap check comes with #104. The rule for them is built and tested | [How each body is made](../narrative/architecture/processes.md) |
 | 0.2.0 | 2026-12-26 | partial | #74 | One rule, print::counts and bodies_for, says which bodies are in which output. It is asked by STL, STEP, 3MF, DXF, SVG and export by process (C1), the plates, the bed check and the filament slots with their grams (C3) and the parts list (C5); one body picked by hand is exported whatever its process. Not met yet: the cut list, lumber order, sheet layout (#81) and the plans' part pages (#82) of C2 are not built, and of C4 only the shapes are tested, because the overlap check comes with #104. The rule for them is built and tested | [How each body is made](../narrative/architecture/processes.md) |

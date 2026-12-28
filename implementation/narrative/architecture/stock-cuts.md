@@ -59,7 +59,7 @@ flowchart TD
 - **On the step:** `length`, `width`, the corner `at`, the `angle` about it, the `grain` and a copy of the `saw`. The
   thickness is not kept: it is that of the stock, so a stock that is measured again changes the part.
 - **Nowhere: the finished size.** The view `stock_cuts` works it out from the body as it is after all its steps, along the part's own directions. A
-  tenon makes the part longer, a pocket changes nothing; a part that a [joint](joinery.md) made longer has a note that says so. The cut list (#81) and the sheet layout (#82) are meant to read this view.
+  tenon makes the part longer, a pocket changes nothing; a part that a [joint](joinery.md) made longer has a note that says so. The [cut list and the sheet layout](cut-list.md) measure parts the same way.
 
 The grain is `length` or `width`, one of the part's own directions, so it turns with the part. When nobody picked one, the step is made with that of the
 stock; a material without grain gets none.
@@ -97,7 +97,7 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 
 ## Known limits
 
-- **No cut list, sheet layout or plans yet** (#81, #82). Keep grain and the kerf are kept for them; so far they only show in the panel and in the view.
+- **No printed plans yet** (#82).
 - **Parts are not laid out side by side.** Without a drag the rectangle starts at the corner of the sheet, so a second part that is only typed
   lies where the first one does.
 - **One saw.** Only the profile with the ID `table-saw` is used; others in the folder are read but cannot be chosen.
@@ -118,3 +118,4 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 | 3 | 2026-12-27 | Panels from boards exist (#77) |
 | 4 | 2026-12-27 | The saw files are loaded by the loader that all profile files with an ID share (#373) |
 | 4 | 2026-12-27 | Queued fixes and tests named (audit, #371) |
+| 5 | 2026-12-27 | The [cut list and the sheet layout](cut-list.md) use the size, the grain and the kerf (#81) |

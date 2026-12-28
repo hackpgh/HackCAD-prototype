@@ -249,8 +249,8 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 ![Step 17: Lay out the plywood sheet](img/cnc-mill-stand/step-17.jpg)
 
-1. Click Cut list ▸ Sheet layout.
-2. Check Grain: the drawer fronts run the same way.
+1. Click Cut list, then the tab Sheet layout.
+2. Check Keep grain direction: the drawer fronts run the same way.
 3. Set Kerf 1/8 in and click Optimise.
 
 **Why:** parts are nested on real 48 × 96 in sheets with the saw's kerf between them, so you know before you shop how many sheets to buy and where to make the first cuts.

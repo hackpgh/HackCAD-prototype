@@ -5,7 +5,7 @@ title: Cabinets, drawers and panels from boards
 # Cabinets, drawers and panels from boards
 
 How a cabinet is made from its outside size, how it gets drawers, and how a wide panel is planned from boards, as the code on `main` is built (#77).
-It implements R-WOOD-008 and R-WOOD-009 on the screen DLG-WOOD-01, and R-WOOD-010 on SCR-WOOD-05, but for the cut list. The steps are features of
+It implements R-WOOD-008 and R-WOOD-009 on the screen DLG-WOOD-01, and R-WOOD-010 on SCR-WOOD-05. The steps are features of
 M-FEAT-1 that A-EVAL-1 works out. The slides are library parts (A-LIB-1). The joints are those of [Joinery](joinery.md), and the sheets and boards come from [Lumber and sheet goods](stock.md).
 
 ## What a member can do
@@ -93,7 +93,6 @@ length and thickness and each board with its width and the side of its rings. Af
 
 ## Known limits
 
-- **No cut list yet** (#81). It must take the boards of `glue_ups` in place of the one body.
 - **Drawers take time.** The command `add_drawers` alone, without fetching the shapes or drawing, took 0.17 s for 3 drawers (26 bodies), 0.31 s for 6 (47 bodies) and
   0.63 s for 12 (89 bodies): two runs of a RelWithDebInfo build on a busy Apple computer, 2026-12-27. The time until the window shows
   them has no reliable figure: an early trial, whose conditions were not recorded, took about 1.6 s for 3 drawers and 3.3 s for 4.
@@ -114,3 +113,4 @@ length and thickness and each board with its width and the side of its rings. Af
 |---|---|---|
 | 1 | 2026-12-27 | The page: cabinet, drawers and panels from boards (#77) |
 | 2 | 2026-12-27 | The panels of the three tools (audit, #371) |
+| 3 | 2026-12-27 | The [cut list](cut-list.md) has the boards of a panel (#81) |

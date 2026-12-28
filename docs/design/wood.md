@@ -1457,7 +1457,13 @@ AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and 
 
 **Kind:** — · **Use cases:** [UC-WOOD-05](#uc-wood-05) · **Status:** draft
 
-**Purpose.** Three views of the same parts: what to cut, what to buy, where to cut it.
+**Purpose.**
+
+Three views of the same parts: what to cut, what to buy, where to cut it.
+
+The panel lies below the view instead of in a window of its own, so that a member sees the part that belongs to a row while the list is open. The lists are read from the model each time; only the waste, the kerf and the grain setting are kept in the project.
+
+There is one waste for all rough lumber of a project. The grade is not a property of the stocks that HackCAD comes with, so a waste of its own for each stock would ask a newcomer the same question several times.
 
 **Mockup.**
 
@@ -1498,17 +1504,17 @@ VStack(alignment: .leading, spacing: 0) {
           Spacer()
           Toggle("Rough sizes", isOn: false).id("E3"); Callout(3)
           Spacer()
-          HStack(spacing: 6) { PushButton("Save CSV"); PushButton("Print") }.id("E8"); Callout(8)
+          HStack(spacing: 6) { PushButton("Save CSV"); PushButton("Print") }.id("E8"); Callout(8); Text("✕")
         }
         Table {
           TableRow { Text("Part").bold(); Text("Qty").bold(); Text("Thickness").bold(); Text("Width").bold(); Text("Length").bold(); Text("Grain").bold(); HStack(spacing: 6) { Text("Notes").bold(); Callout(2) } }
-          TableRow { Text("Plywood, 3/4 in (birch)").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Plywood, 3/4 in (birch) · 1 sheet, 48 × 96 in").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
           TableRow { Text("Side panel"); Text("2"); Text("23/32"); Text("11 1/4"); Text("60"); Text("along the 60 in side"); Text("") }
           TableRow { Text("Top, bottom"); Text("2"); Text("23/32"); Text("11 1/4"); Text("35"); Text("along the 35 in side"); Text("") }
           TableRow { Text("Shelf"); Text("4"); Text("23/32"); Text("11 1/4"); Text("35"); Text("along the 35 in side"); Text("") }
-          TableRow { Text("Plywood, 1/4 in").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Plywood, 1/4 in · 1 sheet, 48 × 96 in").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
           TableRow { Text("Back panel"); Text("1"); Text("7/32"); Text("35 1/2"); Text("59 1/2"); Text("along the 59 1/2 in side"); Text("") }
-          TableRow { Text("Maple 4/4").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Maple 4/4 · 2 board feet").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
           TableRow { Text("Stile"); Text("2"); Text("3/4"); Text("1 1/2"); Text("60"); Text("along the 60 in side"); Text("") }
           TableRow { Text("▸ Rail").bold(); Text("2").bold(); Text("3/4").bold(); Text("1 1/2").bold(); Text("35").bold(); Text("along the 35 in side").bold(); Text("+1 in tenon, 2 ends").bold().id("E2") }
         }
@@ -1539,9 +1545,9 @@ VStack(alignment: .leading, spacing: 0) {
       TabBar(items: ["Cut list", "Lumber order", "Sheet layout"], selection: "Lumber order")
       HStack(spacing: 8) { Text("Lumber order").font(.headline); Callout(4) }
       VStack(alignment: .leading, spacing: 10) {
-        HStack(spacing: 8) { Label("Waste"); ComboBox(items: ["FAS · 20 %", "#1 common · 30 %"], currentText: "FAS · 20 %").frame(width: 170) }
+        HStack(spacing: 8) { Label("Waste"); ComboBox(items: ["FAS · 20 %", "#1 common · 30 %"], currentText: "FAS · 20 %").frame(width: 170); Text("for rough lumber").foregroundStyle(.secondary) }
         TableWidget(columns: ["Stock", "To buy", "Parts"],
-                    rows: [["Maple 4/4", "3.2 board feet", "4"], ["Plywood, 3/4 in (birch)", "1 sheet, 48 × 96", "8"], ["Plywood, 1/4 in", "1 sheet, 48 × 96", "1"]])
+                    rows: [["Maple 4/4", "2 board feet", "4"], ["Plywood, 3/4 in (birch)", "1 sheet, 48 × 96 in", "8"], ["Plywood, 1/4 in", "1 sheet, 48 × 96 in", "1"]])
       }
       .id("E4")
     }
@@ -1551,12 +1557,15 @@ VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 10) {
         TabBar(items: ["Cut list", "Lumber order", "Sheet layout"], selection: "Sheet layout")
         Spacer()
-        HStack(spacing: 8) { Label("Kerf"); LineEdit("1/8 in").frame(width: 70); CheckBox("Keep grain direction", checked: true) }.id("E6"); Callout(6)
+        HStack(spacing: 8) { Label("Kerf"); LineEdit("1/8").frame(width: 70); CheckBox("Keep grain direction", checked: true) }.id("E6"); Callout(6)
         Spacer()
         PushButton("Optimise", default: true).id("E7"); Callout(7)
       }
-      HStack(spacing: 8) { Text("Plywood, 3/4 in (birch) · sheet 1 of 1 · 81 % used").bold(); Callout(5) }
+      HStack(spacing: 8) { PushButton("◂"); Text("Plywood, 3/4 in (birch) · sheet 1 of 1 · 81 % used").bold(); PushButton("▸"); Callout(5) }
       Image("SCR-WOOD-08/sheet.svg").resizable().frame(width: 696, height: 354).id("E5")
+      Text("1 · Side panel L · 60 × 11 1/4 · grain along it").foregroundStyle(.secondary)
+      Text("2 · Side panel R · 60 × 11 1/4 · grain along it").foregroundStyle(.secondary)
+      Text("3 · Top · 35 × 11 1/4 · grain along it").foregroundStyle(.secondary)
     }
     .frame(maxWidth: .infinity)
   }
@@ -1569,7 +1578,11 @@ VStack(alignment: .leading, spacing: 0) {
 
 - state empty: no cut parts → "No parts to cut yet · Cut a part from stock"
 - state does not fit: a part is larger than its sheet → listed above the layout in red with its size
-- state no stock: a body is marked cut but has no stock → amber row "Pick a stock"
+- state no stock: a body is marked cut but has no stock → amber row "Pick a stock" above these parts; a click on it selects them
+- state out of date: a part, the kerf or the grain setting changed after the layout was made → "Out of date: the parts or settings changed · Optimise" in amber above the old layout, which is drawn paler; it stays until Optimise or until the tab is opened again
+- state working: → "Working out the layout…"; the other tabs and the view can be used meanwhile; stopped before the first layout is ready → "No layout yet · Click Optimise"
+- state not in the list: parts with a stock that are made in another way, or a part that cannot be computed → a line below the list, "Made another way, not listed: ‹names›" or "Cannot be computed, not listed: ‹names›"
+- state no lumber: no part has a stock → "Nothing to buy yet · Give the parts a stock" in the order, and no part from a sheet → "No parts from sheets · Give a part a sheet stock" in the layout
 
 **Elements.**
 
@@ -1577,14 +1590,14 @@ VStack(alignment: .leading, spacing: 0) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Cut list | parts with the cut process | grouped by stock; "Part", "Qty", "Thickness", "Width", "Length", "Grain", "Notes" |
-| Notes | joints | "+1 in tenon, 2 ends" |
-| Rough sizes | — | switch; shows each part with the extra for milling |
-| Lumber order | — | per stock: board feet, sheets or pieces; "Waste" with "FAS · 20 %" or "#1 common · 30 %", or a number |
-| Sheet layout | sheets | each sheet with labelled parts, grain lines, "81 % used" |
-| Kerf and Grain | saw profile | "1/8 in"; "Keep grain direction" on; each with a one-line explanation on hover |
-| Optimise | — | recomputes the layout |
-| Save CSV, Print | — | buttons |
+| Cut list | parts with the cut process | grouped by stock, the largest part first, with what to buy of the stock in the heading of its group; "Part", "Qty", "Thickness", "Width", "Length", "Grain", "Notes" |
+| Notes | joints | "+1 in tenon, 2 ends"; the length of the row has it already |
+| Rough sizes | — | switch, on the first tab only; shows each part of a rough board with the extra for milling |
+| Lumber order | — | per stock: board feet, sheets or pieces; "Waste" with "FAS · 20 %" or "#1 common · 30 %", or a number that the member types; it counts for all rough lumber of the project |
+| Sheet layout | sheets | one sheet at a time, with labelled parts, grain lines, its measures, the first three cuts dashed and numbered, "81 % used" in the line above it; arrows go to the sheet before and the next one |
+| Kerf and Grain | the widest saw the parts were cut with, else 1/8 in | "1/8" in the unit of the project; "Keep grain direction" on; each with a one-line explanation on hover |
+| Optimise | — | recomputes the layout; while it works it reads Cancel and stops it |
+| Save CSV, Print | — | buttons; Save CSV writes the cut list whichever tab is open, and Print takes the tab that is open; where the names of the tabs would lose their room, they stand in a row of their own below the tabs, with Rough sizes |
 
 </div>
 
@@ -1593,6 +1606,10 @@ VStack(alignment: .leading, spacing: 0) {
 - entry: "Cut list" in the toolbar, then the tabs "Cut list", "Lumber order", "Sheet layout"
 - click a row → selects the part in the view, and the reverse
 - change a size in the model → the lists change at once
+- the panel stands below the view and stays while other tools are used; its cross or a second click on the tool closes it
+- hover → a row says its sizes with decimals, a line of rough lumber its board feet before rounding
+- change the waste, the kerf or the grain setting → one undoable step, kept in the project
+- Save CSV → asks where; then "Saved as ‹file›" below the tabs, or the reason why not
 
 ### SCR-WOOD-09 Process chips { #scr-wood-09 }
 
@@ -1602,7 +1619,7 @@ VStack(alignment: .leading, spacing: 0) {
 
 Chips live in the model tree of every project type. They are designed here because the woodworking stage is where they first matter.
 
-The menu is a normal menu of the system, not a card in the view, so that it can be used with the arrow keys and closes with Esc. The export has a window of its own, reached from the File menu like Batch export, because it takes no selection and no format. A row stays grey until HackCAD can make its files: the cut list, the plans, the wiring list and the pattern of a casting come with their own tools.
+The menu is a normal menu of the system, not a card in the view, so that it can be used with the arrow keys and closes with Esc. The export has a window of its own, reached from the File menu like Batch export, because it takes no selection and no format. A row stays grey until HackCAD can make its files: the wiring list and the pattern of a casting come with their own tools, and the plans join the cut list once HackCAD can draw them.
 
 **Mockup.**
 
@@ -1689,7 +1706,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
     VStack { Floating(width: 470) {
       HStack(spacing: 8) { Text("By process").font(.headline); Callout(4); Spacer(); Text("✕") }
       VStack(spacing: 0) {
-        ExportRow(process: "cut", title: "Cut · 12 parts · cut-list.csv, plans.pdf", bodies: "Cabinet × 5, Drawers × 3, Pod × 4", reason: "Nothing to write yet: HackCAD cannot make these 2 files yet.")
+        ExportRow(process: "cut", title: "Cut · 12 parts · cut-list.csv", bodies: "Cabinet × 5, Drawers × 3, Pod × 4")
         ExportRow(process: "laser", title: "Laser · 1 part · Acrylic, 1-8 in.dxf", bodies: "Pod face")
         ExportRow(process: "print", title: "3D print · 3 parts · mill-stand.3mf", bodies: "Enclosure, Enclosure lid, Collet rack")
         ExportRow(process: "", title: "Electronics · 1 list · wiring-list.csv", bodies: "The wires of the circuit", reason: "Nothing to write yet: HackCAD cannot make this file yet.")
@@ -1720,7 +1737,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 
 - state ref: → the body is drawn grey and see-through, and its chip has a lock icon; a reference from the library or a file has the lock before its name too
 - state filtered: → the tree shows a line "Showing print only · Show all", the bodies of that process and their parts, without sketches and steps; a filter whose last body goes returns to "All"
-- state nothing to write: a group has no file format yet or no parts ready → its row is grey with the reason below it: "Nothing to write yet: HackCAD cannot make these 2 files yet."; the other rows can be exported
+- state nothing to write: a group has no file format yet or no parts ready → its row is grey with the reason below it: "Nothing to write yet: HackCAD cannot make this file yet."; the other rows can be exported
 - state fixed: the body is a reference or a footprint from the library or a file → the menu opens with every process greyed and a line at the top, "This is a reference: it is looked at, not made" or "This is a footprint: only its cuts are made"; Insert as changes it
 - state folder is there: → "There is a folder ‹name› already. Replace the files in it that have the same names? Its other files stay." with "Keep" and "Replace"; nothing is written before the answer
 - state working: → "Writing the files…"; "Cancel" stops it until the first file is written, then "Stopped; no file was written"
@@ -1737,7 +1754,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 | Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey |
 | Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: "Reference only: checked, never made"; the one that the body has is marked; "Process" in the context menu of a body opens the same menu |
 | Process filter | top of the model tree | "All" and the processes in use; it is there once the project has a body |
-| By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv, plans.pdf", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title |
+| By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title |
 | Folder | — | "Save to" with the folder the member exported to last, else the folder of the project, and "Browse…" |
 
 </div>

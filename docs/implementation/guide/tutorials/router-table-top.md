@@ -237,7 +237,7 @@ Two steps turn the model into a printed, dimensioned plan with a cut list, for t
 ![Step 15: Dimension the sheet and export a PDF](img/router-table-top/step-15.jpg)
 
 1. Click Import model dims.
-2. Check the cut list.
+2. In the Model workspace, click Cut list and check it.
 3. Check the title block.
 4. Click Export (or Ctrl+E).
 

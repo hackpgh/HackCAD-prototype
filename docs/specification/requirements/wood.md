@@ -133,7 +133,7 @@ Every size can be changed. "Apply to all" repeats a joint on every similar pair 
 
 **Rationale.** Members did not notice that tenons had changed their cut list (UF-49, SRC-26#p20). The sources write only "+1 in tenon"; the words "2 ends" are added because an apron with two tenons grows by 2 in.
 
-**As built (#76).** The note and the full length come from the core: the view `joints` gives them for every part that got longer, and `stock_cuts` gives the note beside the finished size. The cut list itself (R-WOOD-016) does not exist yet and will show both; until then the note is written on the part in the view. Where the panel at the side is folded away, the line "8 joints · 4 parts got longer" stands at the bottom of the view.
+**As built (#76, #81).** The note and the full length come from the core: the view `joints` gives them for every part that got longer, `stock_cuts` gives the note beside the finished size, and the cut list (R-WOOD-016) shows both in the row of the part, on the screen, on paper and in the CSV file. Where the panel at the side is folded away, the line "8 joints · 4 parts got longer" stands at the bottom of the view.
 
 **Verification.** GoogleTest for the notes, Qt Test for the highlight.
 
@@ -257,9 +257,11 @@ A project without any joint is not tested, even where parts overlap: the tool sa
 
 **Requires:** R-WOOD-003, R-WOOD-007, R-FAB-002
 
-**Requirement.** The cut list is worked out from the parts each time, so it is never out of date. Parts are grouped by stock; equal ones share a row with a quantity, such as "Leg × 4". Each row has the part, quantity, thickness, width, length (along the grain), grain and notes, with the largest parts first. "Rough sizes" adds 1/4 in of thickness and 1 in of length for milling, for rough boards only. A part that has no stock yet is listed apart with "Pick a stock". Clicking a row selects its parts in the model, and the reverse. The list can be saved as CSV, with sizes as fractions and as decimals.
+**Requirement.** The cut list is worked out from the parts each time, so it is never out of date. Parts are grouped by stock; equal ones share a row with a quantity, such as "Leg × 4". Each row has the part, quantity, thickness, width, length (along the grain), grain and notes, with the largest parts first. "Rough sizes" adds 1/4 in of thickness and 1 in of length for milling, for rough boards only. A part that has no stock yet is listed apart with "Pick a stock". Clicking a row selects its parts in the model, and the reverse. The list can be saved as CSV, with sizes as fractions and as decimals, or only as decimals in a project in millimetres. A panel glued up from boards is listed as its boards, and a turned part as the blank it is turned from. Parts that are printed, routed on a CNC machine or made in another way are not in the list; a line below names those that have a stock, so that nobody misses one.
 
 **Rationale.** The extra for milling is from SRC-26#p17; it does not apply to plywood or ready boards, which is an assumption. SRC-15#p47 says the cut list is never stored.
+
+**As built (#81).** The rows are worked out by the view `cut_list` and the file by `cut_list_csv`. Names that members type could start with a character that a spreadsheet takes for a formula, so such a text gets an apostrophe in front; this also applies to notes such as "+1 in tenon". Decimals have at most three places. A spreadsheet can still take a fraction such as 3/4 for a date; the columns with decimals are there for calculating. The insert of an inlay is made on the CNC machine and is therefore named below the list; it is listed once its process is set to cut. A row is named after its first part, even when the others have different names.
 
 **Verification.** GoogleTest on the tutorials' parts; Qt Test for selection.
 
@@ -269,9 +271,11 @@ A project without any joint is not tested, even where parts overlap: the tool sa
 
 **Requires:** R-WOOD-016
 
-**Requirement.** Rough lumber is sold by the board foot: thickness × width × length in inches, divided by 144. The order takes the thickness as sold (4/4 is 1 in), the part's width, and its length plus 1 in for milling. Square blanks are counted as wide as the rough board is thick. Waste is then added by grade: 20 % for FAS, 30 % for #1 common, or any number the member prefers. The total is rounded to the nearest board foot, at least 1. Wood thinner than 3/4 in is bought by the piece, 1 in larger on every side. Plywood is bought by the sheet, as the sheet layout counts them, and ready boards such as 2×4s by the number of 8 ft lengths.
+**Requirement.** Rough lumber is sold by the board foot: thickness × width × length in inches, divided by 144. The order takes the thickness as sold (4/4 is 1 in), the part's width, and its length plus 1 in for milling. Square blanks are counted as wide as the rough board is thick. Rough boards thinner than 1 in are counted as 1 in thick, as the trade does. Waste is then added by grade: 20 % for FAS, 30 % for #1 common, or any number the member prefers; it is one setting for the whole project. The total is rounded to the nearest board foot, at least 1. Wood thinner than 3/4 in is bought by the piece, 1 in larger on every side. Plywood is bought by the sheet, as the sheet layout counts them, and ready boards such as 2×4s by the number of lengths, usually 8 ft. For those no waste is added, and every part is taken from a board of its own width: narrow parts are not ripped side by side from one board. A part longer or wider than its stock is named.
 
-**Rationale.** With these rules the coffee table of SRC-26#p17 comes out as the tutorial says: walnut 10.15 bd ft, with 20 % waste 12.18, so 12; maple 4.81, with waste 5.78, so 6; and one piece of 8 × 8 in for the 6 in inlay. FAS at 20 % is from the source; 30 % for #1 common, the rounding and the by-the-piece limit are assumed.
+**Rationale.** With these rules the coffee table of SRC-26#p17 comes out as the tutorial says: walnut 10.15 bd ft, with 20 % waste 12.18, so 12; maple 4.81, with waste 5.78, so 6; and one piece of 8 × 8 in for the 6 in inlay. FAS at 20 % is from the source; 30 % for #1 common, the rounding and the by-the-piece limit are assumed. No published rule gives a waste factor for a grade: the grades of the National Hardwood Lumber Association (NHLA) say how much of a board is clear (83 1/3 % for FAS, 66 2/3 % for #1 common), not how much a project loses.
+
+**As built (#81).** The board foot and the rule for thin boards are from the *Rules for the Measurement and Inspection of Hardwood and Cypress* of the NHLA (2023, rule 16: lumber thinner than 1 in is measured as 1 in), checked on 2026-12-27. Softwood is sold by its nominal sizes (American Softwood Lumber Standard PS 20-20, 2.2). The order is worked out by the view `lumber_order`; the waste is kept in the project and changed with `set_cut_list`.
 
 **Verification.** GoogleTest on the coffee table and on ready boards.
 
@@ -281,9 +285,11 @@ A project without any joint is not tested, even where parts overlap: the tool sa
 
 **Requires:** R-WOOD-016, R-WOOD-004, R-DRW-001
 
-**Requirement.** The parts are arranged on real sheets, usually 48 × 96 in, with the width of the saw's cut (1/8 in) between them. Their grain follows the sheet's grain while "Keep grain direction" is on; otherwise they may be turned. Every layout can be cut on a table saw, with cuts that go right across the piece in hand, and the first three cuts are numbered. Parts that are not rectangular count as their surrounding rectangle. Each sheet shows how much of it is used, for example "81 % used". A part too large for a sheet is listed and the rest is laid out. The result is the same every time, takes at most 5 seconds for 60 parts, and prints one page per sheet with names, sizes and grain. If a part changes, the layout is marked as out of date.
+**Requirement.** The parts are arranged on real sheets, usually 48 × 96 in, with the width of the saw's cut between them: that of the saw chosen for the parts, or 1/8 in, or what the member types. Their grain follows the sheet's grain while "Keep grain direction" is on; otherwise they may be turned. Every layout can be cut on a table saw, with cuts that go right across the piece in hand, and the first three cuts are numbered. Parts that are not rectangular count as their surrounding rectangle. Each sheet shows how much of it is used, for example "81 % used". A part too large for a sheet is listed and the rest is laid out. The result is the same every time, takes at most 5 seconds for 60 parts, and prints one page per sheet with names, sizes and grain. If a part or a setting changes, the layout is drawn paler and marked as out of date until Optimise is clicked or the tab is opened again.
 
 **Rationale.** The result tells members how many sheets to buy and where to cut first (SRC-23#p18). The tutorial's 81 % depends on parts whose sizes it does not give, so it is an example and not a test. Straight cuts across, the time limit and the three numbered cuts are assumed.
+
+**As built (#81).** The layout is worked out in the background by the view `sheet_layout`; meanwhile Optimise reads Cancel. It tries many orders of the parts within a fixed amount of work, not a fixed time, so that every computer finds the same layout. It is a good layout, not proven to be the best one. A page is Letter, or A4 in a project in millimetres, laid sideways. The kerf of 1/8 in agrees with a common 10 in blade (Freud P410: 0.126 in).
 
 **Verification.** GoogleTest with exact fits; every result is checked for distance, edges, grain and cuts.
 

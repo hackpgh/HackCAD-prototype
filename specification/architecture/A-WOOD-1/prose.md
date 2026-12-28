@@ -4,4 +4,4 @@ Each part remembers the stock it was cut from, its grain direction and its cuts,
 
 Printed plans are built here from drawing sheets: an overview, one page per part with fractional dimensions, the cut list and optional 1:1 templates.
 
-The code is in the core modules `stock`, `joints`, `cabinets` and `assembly`, with the saw profiles in `saws` (A-PROF-1). Cabinets use the joints of the module `joints` and drawer slides from the library. Built so far: stocks, cut from stock, panels from boards, joints, cabinets, drawers, test fit and build order; the cut list, the layout, the order and the plans are not built yet.
+The code is in the core modules `stock`, `joints`, `cabinets` and `assembly`, with the saw profiles in `saws` (A-PROF-1). Cabinets use the joints of the module `joints` and drawer slides from the library. The cut list, the order and the layout are in `stock` and are views that stand apart: they work on a snapshot in the background and can be stopped. Everything but the plans is built.

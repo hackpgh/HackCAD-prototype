@@ -5,7 +5,7 @@ title: Joinery
 # Joinery
 
 How two parts of wood get a joint that changes both, as the code on `main` is built (#76). It implements R-WOOD-005 (dado, rabbet, box joint),
-R-WOOD-006 (mortise and tenon, dowels, pocket holes) and, but for the cut list, R-WOOD-007 (parts that got longer), on the screen SCR-WOOD-03. The
+R-WOOD-006 (mortise and tenon, dowels, pocket holes) and R-WOOD-007 (parts that got longer), on the screen SCR-WOOD-03. The
 step is one of the features of M-FEAT-1 that A-EVAL-1 works out. Parts of the right thickness come from
 [Cutting parts from stock](stock-cuts.md).
 
@@ -79,8 +79,8 @@ again when a card appears, moves or closes.
 - **Not kept:** sizes that follow from a thickness, such as the width of a groove, the depth of a rabbet and the thickness of a tenon. A stock that is
   measured again changes the joint.
 - **Worked out when read:** the notes and the full lengths. The view `joints` has every joint with its hardware (what, how many, length, diameter) and,
-  under `parts`, the note and the length to cut of each part that got longer; `stock_cuts` has the same note beside the finished size. The cut list
-  (#81) reads these and does not work them out again.
+  under `parts`, the note and the length to cut of each part that got longer; `stock_cuts` has the same note beside the finished size. The
+  [cut list](cut-list.md) reads these and does not work them out again.
 
 **Pairs that are alike** have the same stock, the same size of contact and meet in the same way, also mirrored. Pairs that are joined already are left
 out. Every pair gets its own step, so one can be changed or removed alone.
@@ -110,7 +110,6 @@ The tools Cabinet and Drawers add their joints with the same step, so each can b
 
 ## Known limits
 
-- **No cut list yet** (#81). The note and the full length are ready in the views; so far the note is only shown in the view, after the joint is made.
 - **Nothing moves a part.** Parts must be drawn where they meet; there is no command yet that moves or turns a body.
 - **Straight ends only.** The end that goes in must be a plain rectangle, flat on a flat face. No mitres, no angled or round parts.
 - **One joint for a pair**, and rounded mortises, as a router leaves them, are not drawn.
@@ -131,3 +130,4 @@ The tools Cabinet and Drawers add their joints with the same step, so each can b
 | 3 | 2026-12-27 | What does not fit is found and repaired by Test fit (#78) |
 | 4 | 2026-12-27 | Queued work named (audit, #371) |
 | 5 | 2026-12-27 | The two joint commands finish in one function (refactor, #374) |
+| 6 | 2026-12-27 | The cut list has the full lengths and the notes (#81) |

@@ -216,7 +216,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 **Why:** an inlay is two parts that must match: a pocket and an insert slightly smaller. HackCAD makes both from one shape and rounds the inside corners to the bit radius, because a round bit can't cut a sharp inside corner.
 
-**What happens:** a pocket appears in the lift panel, and a maple insert body made on the CNC lies in it, with sharp points softened to R1/16. The shape must be closed; an open one is refused with "The shape is not closed." The insert is not in the cut list yet.
+**What happens:** a pocket appears in the lift panel, and a maple insert body made on the CNC lies in it, with sharp points softened to R1/16. The shape must be closed; an open one is refused with "The shape is not closed." The cut list names the insert below its rows, because it is made on the CNC machine; to have it in the lumber order, set its process to cut.
 
 ### Step 15 · Preview the wood
 
@@ -234,13 +234,14 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 ![Step 16: Make the cut list and lumber order](img/lift-top-coffee-table/step-16.jpg)
 
-1. Click Cut list.
-2. Check Rough sizes: each part with 1/4 extra on thickness and 1 on length for milling.
-3. Click Lumber order: walnut and maple in board feet, plus waste set by lumber grade (FAS: 20%).
+1. Click Cut list in the Woodworking tools. A panel opens below the view; click a row to see its parts.
+2. Turn on Rough sizes: each part from a rough board gets 1/4 in more thickness and 1 in more length for milling.
+3. Click the tab Lumber order: walnut and maple in board feet, plus waste by lumber grade (FAS · 20 %). Choose #1 common or type your own number.
+4. Click Save CSV for a spreadsheet, or Print.
 
 **Why:** lumber yards sell rough boards by the board foot. HackCAD works from finished sizes back to rough sizes, then totals what to buy.
 
-**What happens:** a cut list grouped by stock, and an order: Walnut 4/4: 12 bd ft, Maple 12/4: 6 bd ft, Maple 1/8 in: 1 piece 8 × 8.
+**What happens:** a cut list grouped by stock, and an order: Walnut 4/4: 12 bd ft, Maple 12/4: 6 bd ft, Maple 1/8 in: 1 piece 8 × 8 in, once the insert has the process cut. A part that is too large for its stock is named in red.
 
 ### Step 17 · Print the plans
 

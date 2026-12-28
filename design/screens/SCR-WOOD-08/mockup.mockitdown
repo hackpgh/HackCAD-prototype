@@ -34,17 +34,17 @@ VStack(alignment: .leading, spacing: 0) {
           Spacer()
           Toggle("Rough sizes", isOn: false).id("E3"); Callout(3)
           Spacer()
-          HStack(spacing: 6) { PushButton("Save CSV"); PushButton("Print") }.id("E8"); Callout(8)
+          HStack(spacing: 6) { PushButton("Save CSV"); PushButton("Print") }.id("E8"); Callout(8); Text("✕")
         }
         Table {
           TableRow { Text("Part").bold(); Text("Qty").bold(); Text("Thickness").bold(); Text("Width").bold(); Text("Length").bold(); Text("Grain").bold(); HStack(spacing: 6) { Text("Notes").bold(); Callout(2) } }
-          TableRow { Text("Plywood, 3/4 in (birch)").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Plywood, 3/4 in (birch) · 1 sheet, 48 × 96 in").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
           TableRow { Text("Side panel"); Text("2"); Text("23/32"); Text("11 1/4"); Text("60"); Text("along the 60 in side"); Text("") }
           TableRow { Text("Top, bottom"); Text("2"); Text("23/32"); Text("11 1/4"); Text("35"); Text("along the 35 in side"); Text("") }
           TableRow { Text("Shelf"); Text("4"); Text("23/32"); Text("11 1/4"); Text("35"); Text("along the 35 in side"); Text("") }
-          TableRow { Text("Plywood, 1/4 in").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Plywood, 1/4 in · 1 sheet, 48 × 96 in").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
           TableRow { Text("Back panel"); Text("1"); Text("7/32"); Text("35 1/2"); Text("59 1/2"); Text("along the 59 1/2 in side"); Text("") }
-          TableRow { Text("Maple 4/4").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Maple 4/4 · 2 board feet").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
           TableRow { Text("Stile"); Text("2"); Text("3/4"); Text("1 1/2"); Text("60"); Text("along the 60 in side"); Text("") }
           TableRow { Text("▸ Rail").bold(); Text("2").bold(); Text("3/4").bold(); Text("1 1/2").bold(); Text("35").bold(); Text("along the 35 in side").bold(); Text("+1 in tenon, 2 ends").bold().id("E2") }
         }
@@ -75,9 +75,9 @@ VStack(alignment: .leading, spacing: 0) {
       TabBar(items: ["Cut list", "Lumber order", "Sheet layout"], selection: "Lumber order")
       HStack(spacing: 8) { Text("Lumber order").font(.headline); Callout(4) }
       VStack(alignment: .leading, spacing: 10) {
-        HStack(spacing: 8) { Label("Waste"); ComboBox(items: ["FAS · 20 %", "#1 common · 30 %"], currentText: "FAS · 20 %").frame(width: 170) }
+        HStack(spacing: 8) { Label("Waste"); ComboBox(items: ["FAS · 20 %", "#1 common · 30 %"], currentText: "FAS · 20 %").frame(width: 170); Text("for rough lumber").foregroundStyle(.secondary) }
         TableWidget(columns: ["Stock", "To buy", "Parts"],
-                    rows: [["Maple 4/4", "3.2 board feet", "4"], ["Plywood, 3/4 in (birch)", "1 sheet, 48 × 96", "8"], ["Plywood, 1/4 in", "1 sheet, 48 × 96", "1"]])
+                    rows: [["Maple 4/4", "2 board feet", "4"], ["Plywood, 3/4 in (birch)", "1 sheet, 48 × 96 in", "8"], ["Plywood, 1/4 in", "1 sheet, 48 × 96 in", "1"]])
       }
       .id("E4")
     }
@@ -87,12 +87,15 @@ VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 10) {
         TabBar(items: ["Cut list", "Lumber order", "Sheet layout"], selection: "Sheet layout")
         Spacer()
-        HStack(spacing: 8) { Label("Kerf"); LineEdit("1/8 in").frame(width: 70); CheckBox("Keep grain direction", checked: true) }.id("E6"); Callout(6)
+        HStack(spacing: 8) { Label("Kerf"); LineEdit("1/8").frame(width: 70); CheckBox("Keep grain direction", checked: true) }.id("E6"); Callout(6)
         Spacer()
         PushButton("Optimise", default: true).id("E7"); Callout(7)
       }
-      HStack(spacing: 8) { Text("Plywood, 3/4 in (birch) · sheet 1 of 1 · 81 % used").bold(); Callout(5) }
+      HStack(spacing: 8) { PushButton("◂"); Text("Plywood, 3/4 in (birch) · sheet 1 of 1 · 81 % used").bold(); PushButton("▸"); Callout(5) }
       Image("SCR-WOOD-08/sheet.svg").resizable().frame(width: 696, height: 354).id("E5")
+      Text("1 · Side panel L · 60 × 11 1/4 · grain along it").foregroundStyle(.secondary)
+      Text("2 · Side panel R · 60 × 11 1/4 · grain along it").foregroundStyle(.secondary)
+      Text("3 · Top · 35 × 11 1/4 · grain along it").foregroundStyle(.secondary)
     }
     .frame(maxWidth: .infinity)
   }

@@ -80,7 +80,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
     VStack { Floating(width: 470) {
       HStack(spacing: 8) { Text("By process").font(.headline); Callout(4); Spacer(); Text("✕") }
       VStack(spacing: 0) {
-        ExportRow(process: "cut", title: "Cut · 12 parts · cut-list.csv, plans.pdf", bodies: "Cabinet × 5, Drawers × 3, Pod × 4", reason: "Nothing to write yet: HackCAD cannot make these 2 files yet.")
+        ExportRow(process: "cut", title: "Cut · 12 parts · cut-list.csv", bodies: "Cabinet × 5, Drawers × 3, Pod × 4")
         ExportRow(process: "laser", title: "Laser · 1 part · Acrylic, 1-8 in.dxf", bodies: "Pod face")
         ExportRow(process: "print", title: "3D print · 3 parts · mill-stand.3mf", bodies: "Enclosure, Enclosure lid, Collet rack")
         ExportRow(process: "", title: "Electronics · 1 list · wiring-list.csv", bodies: "The wires of the circuit", reason: "Nothing to write yet: HackCAD cannot make this file yet.")

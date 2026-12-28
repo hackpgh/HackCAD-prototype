@@ -208,7 +208,7 @@ So what is seen is what is printed. All widths, dashes and heights of words are 
 | `sheet_drawing.h`, `.cpp` | The frame, the title block, the views, the dimensions and the hole tables of a sheet, on any painter |
 | `sheet_pdf.h`, `.cpp` | `sheetsToPdf()`: sheets to the bytes of a file, one page each, as large as the paper |
 | `pdf_dialog.h`, `.cpp` | `PdfDialog`, DLG-EXPORT-03: which sheets, the pages, the notes, writing the file |
-| `page_preview.h`, `pdf_saving.h` | The preview of pages, and asking for a file and writing it; the [turning template](turning.md) uses them too |
+| `page_preview.h`, `file_saving.h` | The preview of pages, and asking for a file and writing it; the [turning template](turning.md) uses them too |
 | `export_mode.cpp` | The ways in: Export PDF on the toolbar and in the command search, PDF in the Export dialog, and Ctrl/Cmd+E while Drawing is open |
 
 The file comes from Qt's PDF writer, which embeds the part of each font that is used and writes lines as lines. Four things are done
@@ -237,7 +237,7 @@ snowman, is drawn but cannot be searched. A printed page has not been measured w
 One built clause has no test yet: the refusal of a hole table on a section, a detail or an isometric view (R-DRW-008 C8, #360).
 
 The other tools of E4 (Add view, queued as #342, and Note, #343; Fit, Tolerance and
-Finish symbol #85 and #87, Cut list #81), E8 of SCR-DRAW-01, the label and tolerance of a view, its
+Finish symbol #85 and #87, and Cut list on a sheet; the [cut list](cut-list.md) itself is a tool of the Model workspace), E8 of SCR-DRAW-01, the label and tolerance of a view, its
 state S6, the callout of a slotted hole (R-DRW-009 C6, #344), pictures of the sheets in the sheet list and in New sheet (#345), casting views (they are
 drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 

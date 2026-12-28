@@ -2,14 +2,15 @@
 id: M-STOCK-1
 title: Stock material
 status: active
-version: 0.21.2
-rev: 1
+version: pending
+rev: 2
 page: ARCH.2
 slot: entities
 order: 13
 level: entity
 realizes: [F-WOOD-1, F-WOOD-2, F-MACH-1, F-CAM-1]
-hash: 732f860f61bc
+hash: f52d76bcf9c1
+refs: [M-DOC-1]
 ---
 
 F1: id: string · key — for example plywood-3-4
@@ -18,7 +19,7 @@ F3: form: enum — board, rough (a rough board), sheet, bar, plate, round, squar
 F4: nominal: Size — the thickness and width it is sold as
 F5: actual: Size — real thickness, width and length
 F6: grain: bool — whether the direction it lies in matters; it runs along the length
-F7: grade: string · optional — lumber grade, which sets the waste factor
+F7: grade: string · optional — lumber grade, as information; the waste factor is one setting of the project (M-DOC-1 F20)
 F8: unitCost: decimal · optional — cost per piece, board foot or length
 F9: owner: enum — builtIn, space or mine: whose word counts for the sizes in the library
 F10: source: string — where the sizes come from, with an optional link to the standard

@@ -40,9 +40,9 @@ copies of the body that is changed, so that they keep theirs.
 | Output | Bodies | Asked today by |
 |---|---|---|
 | `files` | all but ref and bought | STL, STEP, 3MF, DXF, SVG, by process |
-| `cut_lists` | cut | nothing yet: cut list, lumber order, sheet layout and the plans' part pages come later |
+| `cut_lists` | cut | the [cut list, the lumber order and the sheet layout](cut-list.md); the plans' part pages come later (#82) |
 | `plates` | print | the plates, packing, the bed check, the filament slots with their grams |
-| `checks` | all | nothing yet: the overlap check comes later. Measure works with any body |
+| `checks` | all | the [test fit](test-fit.md), which also shows a part that runs into a reference body |
 | `parts_list` | all but ref | the parts list; the bill of materials comes later |
 
 One body picked by hand can be exported whatever its process. Of several, those that are not made are left out.
@@ -104,8 +104,7 @@ passed the rule above.
 
 ## Known limits
 
-- **Cut list and plans, the pattern of a casting and the wiring list** are not written yet: their groups are only listed.
-- **Collisions** are tested on the shapes only; there is no overlap check to start in the window yet.
+- **Plans, the pattern of a casting and the wiring list** are not written yet: their groups are only listed.
 - **The laser takes the largest flat face.** A body that is not a flat sheet is refused only when it has no flat face.
 - **The files have not been used on a machine**, and the STEP and 3MF files not opened in another program as part of the tests.
 - **Clauses of the export by process without an automated test** are queued as #375.
@@ -116,3 +115,4 @@ passed the rule above.
 |---|---|---|
 | 1 | 2026-12-26 | The page: the process of a body, which outputs it is in, export by process (#74) |
 | 2 | 2026-12-27 | Queued tests named (audit, #371) |
+| 3 | 2026-12-27 | The cut list is written as `cut-list.csv`; the test fit counts reference bodies (#81) |

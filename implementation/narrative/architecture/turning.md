@@ -48,7 +48,7 @@ flowchart TD
 | `src/shell/turning_mode.h` | The tool: a click on a face of a square blank |
 | `src/shell/sketch_turning.h`, `turning_panel.h`, `turning_picture.h` | What an open profile adds to the [sketch](sketch-drawing.md): the section in the panel, the other half and the marks |
 | `src/shell/turning_template_dialog.h`, `turning_template_drawing.h` | The dialog DLG-WOOD-02, and the drawing of a page |
-| `src/shell/page_preview.h`, `pdf_saving.h` | The preview and the saving that the dialog shares with the [PDF of drawing sheets](drawings.md) |
+| `src/shell/page_preview.h`, `file_saving.h` | The preview and the saving that the dialog shares with the [PDF of drawing sheets](drawings.md) |
 | `src/shell/page_printing.h` | The print window of the system, with Qt Print Support |
 
 ## The plane and the stations
@@ -94,3 +94,4 @@ check square; and checks the reminder with a stand-in for the printer. The scree
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-27 | The page: turning profile, turned part and template (#79) |
+| 2 | 2026-12-27 | The [cut list](cut-list.md) exists; the file that saves PDFs has a new name (#81) |

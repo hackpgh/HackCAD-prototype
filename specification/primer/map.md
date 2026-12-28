@@ -27,7 +27,7 @@ A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | pending r14 | ARCH.1 | Qt desktop shell
-A-WOOD-1 | architecture | active | 0.21.3 r1 | ARCH.1 | Woodworking
+A-WOOD-1 | architecture | active | pending r2 | ARCH.1 | Woodworking
 A-XCH-1 | architecture | active | 0.21.2 r4 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
 ADR-2 | decisions | active | 0.2.0 r0 | ARCH.3 | A C++20 core behind a C interface
@@ -42,7 +42,7 @@ M-BODY-1 | model | active | 0.21.2 r2 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
-M-DOC-1 | model | active | 0.21.3 r7 | ARCH.2 | Document
+M-DOC-1 | model | active | pending r8 | ARCH.2 | Document
 M-DRW-1 | model | active | 0.21.1 r1 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.21.1 r1 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.21.1 r1 | ARCH.2 | Board and breadboard layout
@@ -55,7 +55,7 @@ M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.21.1 r1 | ARCH.2 | Printer profile and plate
 M-SKT-1 | model | active | 0.21.1 r6 | ARCH.2 | Sketch
-M-STOCK-1 | model | active | 0.21.2 r1 | ARCH.2 | Stock material
+M-STOCK-1 | model | active | pending r2 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
 R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
@@ -215,7 +215,7 @@ R-ELEC-045 | requirements | active | 0.2.0 r0 | REQ.ELEC | Show as breadboard
 R-ELEC-046 | requirements | active | 0.2.0 r0 | REQ.ELEC | Schematic layout, tidying and symbol styles
 R-ELEC-047 | requirements | active | 0.2.0 r0 | REQ.ELEC | Printable build sheet
 R-FAB-001 | requirements | active | 0.21.3 r2 | REQ.FAB | A process on every body
-R-FAB-002 | requirements | active | 0.21.3 r2 | REQ.FAB | Reference bodies stay out of everything that is made
+R-FAB-002 | requirements | active | pending r3 | REQ.FAB | Reference bodies stay out of everything that is made
 R-FAB-003 | requirements | active | 0.21.3 r2 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
 R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
@@ -439,7 +439,7 @@ R-WOOD-003 | requirements | active | 0.21.3 r3 | REQ.WOOD | Cut a part from stoc
 R-WOOD-004 | requirements | active | 0.21.2 r1 | REQ.WOOD | Grain direction and the space's saw
 R-WOOD-005 | requirements | active | 0.21.3 r2 | REQ.WOOD | Dado, rabbet and box joints
 R-WOOD-006 | requirements | active | 0.21.2 r1 | REQ.WOOD | Mortise and tenon, dowels and pocket holes
-R-WOOD-007 | requirements | active | 0.21.3 r2 | REQ.WOOD | Point out parts that a joint made longer
+R-WOOD-007 | requirements | active | pending r3 | REQ.WOOD | Point out parts that a joint made longer
 R-WOOD-008 | requirements | active | 0.21.3 r2 | REQ.WOOD | Cabinet from its outside size
 R-WOOD-009 | requirements | active | 0.21.3 r2 | REQ.WOOD | Drawers for an opening
 R-WOOD-010 | requirements | active | 0.21.2 r1 | REQ.WOOD | Panel from boards
@@ -448,9 +448,9 @@ R-WOOD-012 | requirements | active | 0.21.3 r2 | REQ.WOOD | Build order in an ex
 R-WOOD-013 | requirements | active | pending r1 | REQ.WOOD | Turning profile and revolved leg
 R-WOOD-014 | requirements | active | pending r1 | REQ.WOOD | Full-size turning template
 R-WOOD-015 | requirements | active | pending r1 | REQ.WOOD | Inlay pocket and insert
-R-WOOD-016 | requirements | active | 0.21.3 r1 | REQ.WOOD | Cut list
-R-WOOD-017 | requirements | active | 0.2.0 r0 | REQ.WOOD | Board feet and lumber order
-R-WOOD-018 | requirements | active | 0.2.0 r0 | REQ.WOOD | Sheet layout
+R-WOOD-016 | requirements | active | pending r2 | REQ.WOOD | Cut list
+R-WOOD-017 | requirements | active | pending r1 | REQ.WOOD | Board feet and lumber order
+R-WOOD-018 | requirements | active | pending r1 | REQ.WOOD | Sheet layout
 R-WOOD-019 | requirements | active | 0.2.0 r0 | REQ.WOOD | Printed plan set
 R-XCH-001 | requirements | active | 0.20.5 r1 | REQ.XCH | Write STL files
 R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are closed

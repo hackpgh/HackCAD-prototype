@@ -2,8 +2,8 @@
 id: R-FAB-002
 title: Reference bodies stay out of everything that is made
 status: active
-version: 0.21.3
-rev: 2
+version: pending
+rev: 3
 page: REQ.FAB
 slot: reqs
 order: 2
@@ -11,7 +11,7 @@ source: [F-FAB-1.C2, F-FAB-1.AC3]
 constrained_by: [A-XCH-1, A-WOOD-1, A-PRT-1, A-KERN-1, A-DOC-1, M-BODY-1]
 design: [SCR-WOOD-09.S1]
 requires: [R-FAB-001]
-hash: d47ca7cd3783
+hash: 7f764432d21d
 pins: [specification@0.21.1]
 refs: [A-DOC-1, A-KERN-1, A-PRT-1, A-WOOD-1, A-XCH-1]
 ---

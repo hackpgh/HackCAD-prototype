@@ -106,6 +106,7 @@ erDiagram
     map nextStock
     map laidStock
     list_id_ buildOrder
+    map cutList
   }
   Drawingsheet {
     string id PK
@@ -331,6 +332,7 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F17 | nextStock: map · optional — what the parts drawn next are made from instead of the stock of the project |
 | F18 | laidStock: map · optional — the sheet or board that lies at the origin and is no part |
 | F19 | buildOrder: list<id> · optional — the bodies in the order in which they are put together, once a member changed it; an ID of a deleted body is passed over |
+| F20 | cutList: map · optional — the waste in percent, the kerf in mm and whether the grain is kept, for the cut list, the order and the layout, once a member changed them |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
 | R2 | variants: → M-PRM-2 (0..1) — the table of variants |
 | R3 | parts: → M-PART-1 (0..*) — every part made in the project |
@@ -641,7 +643,7 @@ The library keeps the entries in `data/stock` and in the folder `stock` of a spa
 | F4 | nominal: Size — the thickness and width it is sold as |
 | F5 | actual: Size — real thickness, width and length |
 | F6 | grain: bool — whether the direction it lies in matters; it runs along the length |
-| F7 | grade: string · optional — lumber grade, which sets the waste factor |
+| F7 | grade: string · optional — lumber grade, as information; the waste factor is one setting of the project (M-DOC-1 F20) |
 | F8 | unitCost: decimal · optional — cost per piece, board foot or length |
 | F9 | owner: enum — builtIn, space or mine: whose word counts for the sizes in the library |
 | F10 | source: string — where the sizes come from, with an optional link to the standard |

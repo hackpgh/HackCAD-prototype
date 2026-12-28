@@ -2,8 +2,8 @@
 id: R-WOOD-018
 title: Sheet layout
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.WOOD
 slot: reqs
 order: 18
@@ -11,8 +11,9 @@ source: [F-WOOD-7.C5, F-WOOD-7.AC3]
 constrained_by: [A-WOOD-1, A-UI-1, A-DRW-1, M-STOCK-1]
 design: [SCR-WOOD-08.E5, SCR-WOOD-08.E6, SCR-WOOD-08.E7, SCR-WOOD-08.S2]
 requires: [R-WOOD-016, R-WOOD-004, R-DRW-001]
-hash: ba699bb366ce
+hash: dff41249e114
 pins: [specification@0.21.3]
+refs: [A-DRW-1, A-UI-1, A-WOOD-1]
 ---
 
 C1: A-WOOD-1 MUST place every sheet part, in its quantity, on as few sheets of its stock as it finds, with at least the saw's kerf between parts and no part over the edge.
@@ -23,5 +24,6 @@ C5: A-WOOD-1 MUST report the share of each sheet's area that its parts use, roun
 C6: A-WOOD-1 MUST list a part that does not fit the empty sheet, with its size, and lay out the others.
 C7: A-WOOD-1 MUST return the same layout for the same input, within 5 s for 60 parts, and be cancellable.
 C8: A-DRW-1 MUST print each sheet on its own page with every part's name, size and grain.
-C9: A-UI-1 MUST mark the layout as out of date when a part changes, and compute it again on Optimise or when it is opened.
+C9: A-UI-1 MUST mark the layout as out of date when a part, its name, the kerf or Keep grain direction changes, and compute it again on Optimise or when it is opened.
+C10: A-WOOD-1 MUST take the widest kerf of the saws whose settings the parts carry, or 1/8 in, until the member sets a kerf from 0 to 1 in.
 V1: Parts that just fit with the kerf use one sheet and those that just do not use more; grain, cuts and repeatability hold.

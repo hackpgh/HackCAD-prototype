@@ -102,7 +102,8 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 - **No preview while a finished step is changed.** OK shows the result.
 - **Slower with many shapes** that touch, run over the edge, go through the part or lie on a round face.
 - **A drawing for an inlay cannot be dragged**, only placed by numbers.
-- **The insert is not in the cut list**, and the stock library has no thin maple; a member adds it as a stock.
+- **The insert is not a row of the [cut list](cut-list.md)**, because it is made on the CNC machine: a line below the list names it, and it gets its row and its
+  piece in the lumber order when its process is set to cut. The stock library has no thin maple; a member adds it as a stock.
 - **Copies of a sketch** by Mirror, Offset, placing or the library have the line of a text without its letters.
 - **Reasons stay in English**, as with [Joinery](joinery.md#known-limits).
 
@@ -111,3 +112,4 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-27 | The page: text, drawings and scales on a face, text in a sketch, inlay (#80) |
+| 2 | 2026-12-27 | The insert and the cut list (#81) |

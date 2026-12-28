@@ -2,14 +2,14 @@
 id: M-DOC-1
 title: Document
 status: active
-version: 0.21.3
-rev: 7
+version: pending
+rev: 8
 page: ARCH.2
 slot: entities
 order: 1
 level: entity
 realizes: [F-APP-1, F-TYPE-1, F-TYPE-3]
-hash: a6134097b4e0
+hash: 0d649990da8e
 refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2, M-STOCK-1, R-XCH-006]
 ---
 
@@ -32,6 +32,7 @@ F16: stock: map · optional — the stock of the project, a copy with its ID, na
 F17: nextStock: map · optional — what the parts drawn next are made from instead of the stock of the project
 F18: laidStock: map · optional — the sheet or board that lies at the origin and is no part
 F19: buildOrder: list<id> · optional — the bodies in the order in which they are put together, once a member changed it; an ID of a deleted body is passed over
+F20: cutList: map · optional — the waste in percent, the kerf in mm and whether the grain is kept, for the cut list, the order and the layout, once a member changed them
 R1: parameters: → M-PRM-1 (0..*) — project-scope named values
 R2: variants: → M-PRM-2 (0..1) — the table of variants
 R3: parts: → M-PART-1 (0..*) — every part made in the project

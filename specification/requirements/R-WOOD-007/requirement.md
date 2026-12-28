@@ -2,8 +2,8 @@
 id: R-WOOD-007
 title: Point out parts that a joint made longer
 status: active
-version: 0.21.3
-rev: 2
+version: pending
+rev: 3
 page: REQ.WOOD
 slot: reqs
 order: 7
@@ -11,7 +11,7 @@ source: [F-WOOD-3.C3, F-WOOD-3.AC3]
 constrained_by: [A-EVAL-1, A-UI-1, A-WOOD-1]
 design: [SCR-WOOD-03.E5, SCR-WOOD-03.A1, SCR-WOOD-08.E2]
 requires: [R-WOOD-006]
-hash: 1a65851e47e7
+hash: c1af159f2b48
 pins: [specification@0.19.16]
 refs: [A-EVAL-1, A-UI-1, A-WOOD-1]
 ---

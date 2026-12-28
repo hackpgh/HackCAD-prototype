@@ -219,8 +219,8 @@ SCR-WOOD-04 | screens | active | 0.17.3 r3 | - | Test fit and build order
 SCR-WOOD-05 | screens | active | 0.17.3 r3 | - | Panel from boards
 SCR-WOOD-06 | screens | active | pending r2 | - | Turning profile
 SCR-WOOD-07 | screens | active | pending r2 | - | Inlay
-SCR-WOOD-08 | screens | active | 0.4.0 r1 | - | Cut list, Lumber order and Sheet layout
-SCR-WOOD-09 | screens | active | 0.17.3 r3 | - | Process chips
+SCR-WOOD-08 | screens | active | pending r4 | - | Cut list, Lumber order and Sheet layout
+SCR-WOOD-09 | screens | active | pending r4 | - | Process chips
 UC-ASM-01 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
 UC-ASM-02 | usecases | active | 0.16.7 r1 | - | Build and check a large assembly
 UC-ASM-03 | usecases | active | 0.16.7 r1 | - | Position whole parts with constraints
