@@ -1,4 +1,7 @@
 // Sketches as JSON, and back.
+#include "core/artwork/outlines.h"
+#include "core/artwork/text.h"
+#include "core/artwork/words.h"
 #include "core/naming/stored.h"
 #include "core/sketch/sketch.h"
 
@@ -528,6 +531,42 @@ std::vector<Corners> corners_from(const json::Value *value) {
     return all;
 }
 
+/** The texts whose lines are there. */
+json::Array texts_json(const Sketch &sketch) {
+    json::Array out;
+    for (const auto &text : sketch.texts) {
+        const auto *line = sketch.find(text.line);
+        if (!line || line->kind != Kind::line)
+            continue;
+        json::Object o{{"line", {text.line}}, {"words", {text.words}}, {"font", {text.font}}, {"align", {text.align}}, {"shapes", core::artwork::shapes_json(*text.shapes)}};
+        if (!text.missing.empty())
+            o["missing"] = list_of(text.missing);
+        out.push_back({std::move(o)});
+    }
+    return out;
+}
+
+/** The texts as the file has them; one that cannot be read is left out, and leaves its line. */
+std::vector<Text> texts_from(const json::Value *value) {
+    std::vector<Text> all;
+    const auto *list = value ? value->as<json::Array>() : nullptr;
+    for (const auto &one : list ? *list : json::Array{}) {
+        const auto *o = one.as<json::Object>();
+        const auto *shapes = one.member("shapes");
+        if (!o || !shapes)
+            continue;
+        Reader r{*o, "texts", {}};
+        Text text;
+        auto read = core::artwork::shapes_from(*shapes);
+        if (!read || !r.text("line", text.line) || !r.text("words", text.words) || !r.text("font", text.font) || !r.text("align", text.align) ||
+            !core::artwork::align_from(text.align) || (r.get("missing") && !r.texts("missing", text.missing)))
+            continue;
+        text.shapes = std::make_shared<const core::artwork::Shapes>(std::move(*read));
+        all.push_back(std::move(text));
+    }
+    return all;
+}
+
 } // namespace
 
 json::Object to_json(const Sketch &sketch) {
@@ -551,6 +590,8 @@ json::Object to_json(const Sketch &sketch) {
         out.emplace("corners", corners_json(sketch.corners));
     if (!sketch.polygons.empty())
         out.emplace("polygons", polygons_json(sketch.polygons));
+    if (auto texts = texts_json(sketch); !texts.empty())
+        out.emplace("texts", json::Value{std::move(texts)});
     if (sketch.origin)
         out.emplace("origin", number_list({(*sketch.origin)[0], (*sketch.origin)[1]}));
     return out;
@@ -597,6 +638,8 @@ std::variant<Sketch, std::string> from_json(const json::Object &params) {
     sketch.corners = corners_from(corners == params.end() ? nullptr : &corners->second);
     const auto polygons = params.find("polygons");
     sketch.polygons = polygons_from(polygons == params.end() ? nullptr : &polygons->second);
+    const auto texts = params.find("texts");
+    sketch.texts = texts_from(texts == params.end() ? nullptr : &texts->second);
     if (Reader r{params, "sketch", {}}; r.get("origin")) {
         std::vector<double> at;
         if (!r.pair("origin", at))

@@ -435,6 +435,10 @@ Joined joined(const Sketch &sketch, const Sketch &other) {
             renamed(ids, side);
         made.polygons.push_back(std::move(polygon));
     }
+    for (auto text : other.texts) {
+        renamed(ids, text.line);
+        made.texts.push_back(std::move(text));
+    }
     return out;
 }
 

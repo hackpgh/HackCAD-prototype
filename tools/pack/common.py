@@ -17,6 +17,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
+# The fonts inside the program, each with its licence text, which goes into every package (docs/dependencies.md, Inter).
+FONTS = {"inter": ROOT / "data" / "fonts" / "Inter-LICENSE.txt"}
+
 # C1, C9: only a tag v<major>.<minor>.<patch>. The workflow's filter says the same in GitHub's patterns
 # (tests/buildsystem/test_release.py compares the two).
 TAG = re.compile(r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")

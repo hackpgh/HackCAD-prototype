@@ -38,6 +38,9 @@ json::Value describe(const eval::Ghost &ghost) {
                         {"milliseconds", number(static_cast<std::uint64_t>(ghost.time.count()))}};
     if (!ghost.check.empty())
         result.emplace("check", json::Value{ghost.check});
+    if (const auto about = ghost.about.empty() ? std::nullopt : json::parse(ghost.about))
+        if (const auto *marks = about->as<json::Object>()) // `artwork` or `inlay`
+            result.insert(marks->begin(), marks->end());
     if (ghost.failure) {
         result.emplace("reason", json::Value{ghost.failure->reason});
         result.emplace("advice", json::Value{eval::advice(*ghost.failure)});

@@ -68,6 +68,8 @@ public:
     SketchOverlays &overlays() const { return m_helpers->overlays; }
     /** The shape of a library part on its way into the sketch, R-LIB-019. */
     ShapePlacing &shapes() const { return m_helpers->shapes; }
+    /** The line of text that is being written, SCR-SKETCH-05. */
+    SketchText &text() const { return m_helpers->text; }
     /** The open sketch as the profile of a turned part, SCR-WOOD-06. */
     SketchTurning &turning() const { return *m_turning; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */

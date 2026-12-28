@@ -128,8 +128,18 @@ struct Circle {
     double radius = 0;
 };
 
+/** A free piece of an outline: a cubic Bezier curve, which starts at its first pole and ends at its last. With weights that differ it
+ * is an exact piece of an ellipse too. */
+struct Bezier {
+    std::array<Point2, 4> poles;
+    std::array<double, 4> weights{1, 1, 1, 1};
+};
+
+/** The point of a curve at `along`, from 0 at its start to 1 at its end. */
+Point2 point_on(const Bezier &curve, double along);
+
 /** One piece of an outline. */
-using Curve = std::variant<Line, Arc, Circle>;
+using Curve = std::variant<Line, Arc, Circle, Bezier>;
 
 /** Pieces in order, each starting where the one before ends; either way round. */
 using Outline = std::vector<Curve>;

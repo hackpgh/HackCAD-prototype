@@ -1,5 +1,7 @@
+#include "core/inlay/inlay.h"
 #include "core/modules.h"
 
+#include "core/artwork/artwork.h"
 #include "core/assembly/assembly.h"
 #include "core/attach/commands.h"
 #include "core/attach/views.h"
@@ -75,6 +77,8 @@ const std::vector<Module> &modules() {
         {"flex", flex_commands::commands(), flex_commands::views(), {}},
         {"edge_profiles", edge_profile_commands::commands(), {}, {}},
         {"fits", fit_commands::commands(), fit_commands::views(), {}},
+        {"artwork", artwork::commands(), artwork::views(), {}},
+        {"inlay", inlay::commands(), {}, {}},
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},

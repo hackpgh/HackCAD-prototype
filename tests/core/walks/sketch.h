@@ -103,6 +103,18 @@ inline std::string change_of_sketch(const core::Feature &sketch, std::size_t cho
     }
 }
 
+// Writes a text in the sketch, then other words, then deletes it, in turn.
+inline std::string change_of_text(const core::Feature &sketch) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    const auto read = ::sketch::from_json(sketch.params);
+    const auto *drawing = std::get_if<::sketch::Sketch>(&read);
+    if (!drawing || drawing->texts.empty())
+        return commands::make("add_sketch_text", feature + R"(,"words":"WEST","height":8,"at":[0,400]})");
+    const auto text = feature + R"(,"text":")" + drawing->texts.front().line + "\"";
+    return drawing->texts.front().words == "WEST" ? commands::make("edit_sketch_text", text + R"(,"words":"EAST","height":9})")
+                                                  : commands::make("delete_sketch_text", text + "}");
+}
+
 // Sets the origin of the sketch, or puts it back.
 inline std::string change_of_origin(const core::Feature &sketch) {
     return commands::make("set_origin", R"({"feature":")" + sketch.id + (sketch.params.count("origin") ? "\"}" : R"(","x":12,"y":7})"));
@@ -146,6 +158,7 @@ inline Walk sketch() {
                                [&](const core::Feature &feature) { return change_of_polygon(feature, step.number / 25); });
         },
         [](const Step &step) { return of_sketches(step, [](std::size_t number) { return number % 25 == 1; }, change_of_origin); },
+        [](const Step &step) { return of_sketches(step, [](std::size_t number) { return number >= 105 && number <= 107; }, change_of_text); },
     };
     return walk;
 }

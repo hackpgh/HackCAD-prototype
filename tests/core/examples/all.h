@@ -1,17 +1,21 @@
 // The examples of every module of the core (core::modules()). A new module adds its file here, and nothing else.
 #pragma once
 
+#include "artwork.h"
 #include "assembly.h"
 #include "attach.h"
 #include "cabinets.h"
 #include "drawing.h"
+#include "edge_profiles.h"
 #include "electronics.h"
 #include "example.h"
-#include "edge_profiles.h"
 #include "exchange.h"
 #include "extrude.h"
+#include "fits.h"
+#include "flex.h"
 #include "history.h"
 #include "holes.h"
+#include "inlay.h"
 #include "joints.h"
 #include "library.h"
 #include "measure.h"
@@ -20,13 +24,11 @@
 #include "print.h"
 #include "project.h"
 #include "rounds.h"
+#include "shapes.h"
 #include "shells.h"
-#include "fits.h"
-#include "flex.h"
+#include "sketch.h"
 #include "splits.h"
 #include "stock.h"
-#include "shapes.h"
-#include "sketch.h"
 #include "turning.h"
 #include "variants.h"
 
@@ -34,6 +36,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), artwork(), inlay()}; }
 
 } // namespace examples

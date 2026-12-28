@@ -137,10 +137,10 @@ bool same_shape(const Region &a, const Region &b) {
 std::vector<std::string> matching(const Regions &regions, const std::string &name) {
     const auto chosen = std::find_if(regions.list.begin(), regions.list.end(), [&](const Region &r) { return r.name == name; });
     std::vector<std::string> found;
-    if (chosen == regions.list.end())
+    if (chosen == regions.list.end() || !chosen->letters.empty()) // a text is like no other
         return found;
     for (const auto &region : regions.list)
-        if (&region != &*chosen && same_shape(*chosen, region))
+        if (&region != &*chosen && region.letters.empty() && same_shape(*chosen, region))
             found.push_back(region.name);
     return found;
 }

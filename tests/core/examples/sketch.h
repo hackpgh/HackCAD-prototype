@@ -32,6 +32,9 @@ inline Set sketch() {
                      {"draw_shape", R"({"feature":"sketch-1","shape":"polygon","points":[[200,0],[220,0]],"sides":6,"values":[null],"automatic":false})"},
                      {"set_polygon_sides", R"({"feature":"sketch-1","entity":"circle-23","sides":8})"},
                      {"turn_polygon", R"({"feature":"sketch-1","entity":"circle-23","angle":0.5})"},
+                     {"add_sketch_text", R"({"feature":"sketch-1","words":"STOP","height":"5 mm","at":[2,200],"align":"left","turn":30})"},
+                     {"edit_sketch_text", R"({"feature":"sketch-1","text":"line-32","words":"HOLD","height":6,"turn":0})"},
+                     {"delete_sketch_text", R"({"feature":"sketch-1","text":"line-32"})"},
                  })};
 }
 

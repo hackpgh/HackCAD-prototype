@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "core/artwork/outlines.h"
 #include "core/sketch/curves.h"
 
 #include <string>
@@ -30,6 +31,11 @@ struct Region {
     std::vector<std::string> entities; ///< IDs of the entities around it, and then of those around the holes.
     std::vector<std::vector<Vec>> outlines; ///< Corners to draw it with: the outline, and then the holes.
     std::vector<std::vector<Piece>> pieces = {}; ///< The same outlines piece by piece, as a solid is made from them.
+    /**
+     * Of a line of text: its letters where they lie, and no `pieces` (R-SKT-042 C1). A text is one region, named after its line, so that
+     * what is made from it has all of its letters whatever they are (C6).
+     */
+    core::artwork::Shapes letters = {};
 };
 
 /** Where a closed outline crosses itself, so that it has no inside (R-SKT-011 C5). */
@@ -44,7 +50,10 @@ struct Regions {
     std::vector<Crossing> crossings;
 };
 
-/** Finds the regions between the entities that are neither points nor construction geometry; projected edges count too (R-SKT-026 C6). */
+/** Where the letters of a text lie; none when its line is gone or has no length. */
+core::artwork::Shapes letters_of(const Sketch &sketch, const Text &text);
+
+/** Finds the regions between the entities that are neither points nor construction geometry; projected edges count too (R-SKT-026 C6). Each text is one after them. */
 Regions regions(const Sketch &sketch);
 
 /**

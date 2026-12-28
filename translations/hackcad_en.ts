@@ -2,6 +2,256 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name>ArtworkMode</name>
+    <message>
+        <source>%1 added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face it goes on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the bit opening to set zero · rules run toward the fence</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face for the scale, or a round edge to set zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type text, or drop an SVG or DXF file on a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click another face to move it · Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag it to move it · it snaps to the middle of the face · Enter adds the step · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ArtworkPanel</name>
+    <message>
+        <source>Take the opening away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left-right rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fence scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two rules for the fence of a router table, one at each end of it, with zero at the bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>text height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How high a capital H is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All closed shapes of the sketch go on the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>scale length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From zero to the end of the scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick every</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>tick distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far it is from line to line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number every</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>number distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far it is from number to number, a multiple of the ticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zero point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left to right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front to back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds a rule to both sides of the bit opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rules apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>distance between the rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From one rule to the other, as far as the ends of the fence; empty for as far as the face lets them, up to 24 in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emboss (raise)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Engrave (sink)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far it stands out of the face, or goes into it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts the shapes out through the whole part, as a stencil</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinnest line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>width of the bit or nozzle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the bit or the nozzle is, to be told about lines it cannot make; empty for the nozzle of the printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the bit opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle of the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is still being read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a drawing file, or drop one on a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a sketch with a closed shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the bit opening to set zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AxisWidget</name>
     <message>
         <source>X: Right view</source>
@@ -277,6 +527,21 @@
     </message>
     <message>
         <source>Cut the body into pieces that fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BitPicture</name>
+    <message>
+        <source>A round %1 bit leaves inside corners with a radius of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>R%1 corner</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1374,6 +1639,107 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>DrawingDrop</name>
+    <message>
+        <source>Choose a drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawingFields</name>
+    <message>
+        <source>Take the drawing away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close gaps under 0.01 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marks the open ends in a picture of the drawing and on the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>width of the drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the whole drawing becomes; its height follows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose an SVG or DXF file, or drop one on a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: choose another SVG or DXF file, or drop one on a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a drawing file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 closed outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 closed outlines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 text left out: turn it into paths first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 texts left out: turn them into paths first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file names no unit: check the width</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawingFile</name>
+    <message>
+        <source>Drawings (*.svg *.dxf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DrawingMode</name>
     <message>
         <source>View properties</source>
@@ -1516,6 +1882,17 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawingPicture</name>
+    <message>
+        <source>The drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The ends of open outlines are marked</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3475,6 +3852,156 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>HackCAD could not start reading it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>InlayMode</name>
+    <message>
+        <source>The shape is not closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added, the pocket and the insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face it goes on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK makes the pocket and the insert in one step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed shape of a sketch, or drop an SVG or DXF file on a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>InlayPanel</name>
+    <message>
+        <source>Tight (glue-in)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take the shape away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a stock…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape of a sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pocket depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pocket depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the pocket is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insert stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The stocks that are at least as thick as the pocket is deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Per side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inlay gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much smaller the insert is on every side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimum inside radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As large as the shape lets it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smallest bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bit that cuts the corners of the pocket and of the insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2 smaller per side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the smallest bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is still being read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a drawing file, or drop one on a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The stock library is still being read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a stock for the insert.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6270,6 +6797,33 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Keep them</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlaceFields</name>
+    <message>
+        <source>Put it back in the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To the right of the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up from the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Or drag it on the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9740,6 +10294,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Writes a line of text whose outlines features can use.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Project</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10280,6 +10838,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Double-click a spline to add a point · Delete takes the selected points away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-click changes the text · Drag moves it · Delete removes it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11000,6 +11562,80 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 · Not set yet: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchText</name>
+    <message>
+        <source>Click where the text goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the text · Click moves it · Enter writes it · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the text · Enter keeps it · Esc leaves it as it was</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchTextPanel</name>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>text height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How high a capital H is: a number, a parameter or a formula</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The text begins at the point that you click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The text has its middle at the point that you click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The text ends at the point that you click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Align</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK and Cancel</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12455,6 +13091,57 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>TextFields</name>
+    <message>
+        <source>Type your text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 comes with HackCAD and looks the same on every computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t have %1. Pick another font to change the words.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t have %1. If you change the words, %2 is used instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t have %1. %2 is used instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 isn&apos;t in this font; it is left out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 isn&apos;t in this font; shown in the built-in font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 aren&apos;t in this font; they are left out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 aren&apos;t in this font; shown in the built-in font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the text first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Timeline</name>
     <message>
         <source>No steps yet · Click a plane and press S to sketch</source>
@@ -12892,7 +13579,31 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>letters, label, engrave, emboss, font</source>
+        <source>letters, label, emboss, font, logo, SVG, DXF, drawing, stencil</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sink letters, a drawing or a measuring scale into a face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sink letters or scales</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>letters, ruler, scale, fence scale, router table, SVG, DXF, artwork, carve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a pocket in a face and the insert that fits into it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make pocket and insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inlay, marquetry, insert, compass rose, pocket, SVG, DXF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -59,4 +59,7 @@ json::Value read_clash_ways(const Session &session, const json::Value &args);
 /** The facts about a sketch that are worked out from its geometry: `regions`, `crossings` and `dimensions` of the view `sketch`. */
 json::Object facts_of(const Model &model, const sketch::Sketch &sketch);
 
+/** The lines of text of a sketch as the view `sketch` gives them: what the member typed, without the outlines, which are regions. */
+json::Array texts_of(const Model &model, const Feature &feature, const std::string &part, const sketch::Sketch &sketch);
+
 } // namespace core::sketch_views

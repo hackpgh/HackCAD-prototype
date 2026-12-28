@@ -38,6 +38,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     connect(&m_helpers->pace, &SketchPace::changed, this, &SketchMode::changed);
     connect(m_helpers, &SketchHelpers::toolSaid, this, &SketchMode::say);
     connect(m_helpers, &SketchHelpers::toolChanged, this, [this] {
+        m_canvas.hideText(m_helpers->text.edited());
         share();
         m_note.moveOn();
         emit changed();
@@ -52,6 +53,10 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
         m_note.moveOn();
         emit changed();
     });
+    connect(&m_helpers->picks, &SketchPicks::textWanted, m_helpers, [this](const QString &line) { // after the click that asks for it
+        useTool({});
+        m_helpers->text.edit(line);
+    }, Qt::QueuedConnection);
     connect(&m_helpers->picks, &SketchPicks::dropped, this, &SketchMode::read);
     connect(m_rules, &SketchRules::said, this, &SketchMode::say);
     connect(m_rules, &SketchRules::changed, m_helpers, [this] {
@@ -132,6 +137,8 @@ QString SketchMode::shapesHint() const {
         return on->hint();
     if (m_helpers->picks.hasSpline())
         return tr("Double-click a spline to add a point · Delete takes the selected points away");
+    if (m_helpers->picks.hasText())
+        return tr("Double-click changes the text · Drag moves it · Delete removes it");
     if (!m_rules->chosen().isEmpty())
         return tr("Delete removes this rule · The eye in the list hides its mark · Esc selects nothing");
     if (const auto link = linkHint(); !link.isEmpty())

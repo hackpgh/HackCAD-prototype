@@ -7,7 +7,7 @@ target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
-    core/document_work.h core/examples/assembly.h core/examples/turning.h core/walks/assembly.h core/walks/turning.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
+    core/document_work.h core/examples/assembly.h core/examples/turning.h core/examples/artwork.h core/examples/inlay.h core/walks/assembly.h core/walks/turning.h core/walks/artwork.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp core/messages_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/dimension_test.cpp core/dimension_import_test.cpp core/section_test.cpp core/hole_table_test.cpp core/drawing_work.h core/drawing_parts.h core/sheet_work.h core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp
@@ -30,6 +30,14 @@ target_compile_definitions(core_tests PRIVATE
 target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 hackcad_add_core_tests(core_tests)
+
+# Text, drawings, scales and inlays (R-SKT-042, R-FEAT-027 to R-FEAT-029, R-WOOD-015).
+add_executable(artwork_tests core/artwork/artwork_test.cpp core/artwork/drawing_test.cpp core/artwork/relief_test.cpp core/artwork/sketch_text_test.cpp core/artwork/text_test.cpp
+    core/inlay/shape_test.cpp core/inlay/inlay_test.cpp)
+target_compile_definitions(artwork_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(artwork_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(artwork_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(artwork_tests)
 
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
@@ -415,6 +423,18 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_turning_test)
     add_test(NAME shell.viewport_turning_test_at_200_percent COMMAND viewport_turning_test)
     hackcad_set_shell_environment(shell.viewport_turning_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_inlay_test shell/app_window.h shell/decoration_table.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_inlay_test.cpp)
+    target_compile_definitions(viewport_inlay_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"" "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"")
+    target_link_libraries(viewport_inlay_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_inlay_test)
+    add_test(NAME shell.viewport_inlay_test_at_200_percent COMMAND viewport_inlay_test)
+    hackcad_set_shell_environment(shell.viewport_inlay_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_artwork_test shell/app_window.h shell/decoration_table.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_artwork_test.cpp)
+    target_compile_definitions(viewport_artwork_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"" "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"")
+    target_link_libraries(viewport_artwork_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_artwork_test)
+    add_test(NAME shell.viewport_artwork_test_at_200_percent COMMAND viewport_artwork_test)
+    hackcad_set_shell_environment(shell.viewport_artwork_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_test_fit_test shell/app_window.h shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/viewport_test_fit_test.cpp)
     target_compile_definitions(viewport_test_fit_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(viewport_test_fit_test PRIVATE hackcad_shell hackcad_warnings)
@@ -455,6 +475,13 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_shapes_test)
     add_test(NAME shell.viewport_shapes_test_at_200_percent COMMAND viewport_shapes_test aNutPocket aMotorIsDropped toAPoint)
     hackcad_set_shell_environment(shell.viewport_shapes_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_sketch_text_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/plane_sketch_fixture.h shell/waiting.h
+        shell/viewport_sketch_text_test.cpp)
+    target_compile_definitions(viewport_sketch_text_test PRIVATE "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"")
+    target_link_libraries(viewport_sketch_text_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_sketch_text_test)
+    add_test(NAME shell.viewport_sketch_text_test_at_200_percent COMMAND viewport_sketch_text_test)
+    hackcad_set_shell_environment(shell.viewport_sketch_text_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_status_block_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_status_block_test.cpp)
     target_link_libraries(viewport_status_block_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_status_block_test)
@@ -652,7 +679,7 @@ hackcad_add_shell_test(focus_order_test)
         shell/screen_states.h ${screen_files})
     target_include_directories(hackcad_screens PUBLIC shell PRIVATE "${PROJECT_SOURCE_DIR}/src") # broken_project.h changes a file
     target_link_libraries(hackcad_screens PUBLIC hackcad_shell hackcad_warnings Qt6::Test PRIVATE hackcad_core)
-    target_compile_definitions(hackcad_screens PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"") # parts for the space library of DLG-LIB-04
+    target_compile_definitions(hackcad_screens PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"" "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"") # parts for the space library of DLG-LIB-04
     # These programs are the longest tests there are, and each runs as several (hackcad_add_sharded_test).
     add_executable(screens_test shell/shard.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""

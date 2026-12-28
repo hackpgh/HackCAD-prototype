@@ -357,6 +357,14 @@ void read_split(Step &step, const core::Feature &feature, const core::Model &mod
             step.references[name] = json::write(found->second);
 }
 
+std::string last_step(const Body &body) {
+    std::string last = body.steps.front().id;
+    for (const auto &one : body.steps)
+        if (!one.suppressed)
+            last = one.id;
+    return last;
+}
+
 std::string after_id(const Plan &plan, const std::string &id, const std::string &body) {
     int bodies = 0;
     for (const auto &one : plan.bodies)
@@ -369,10 +377,7 @@ void place_split(Plan &plan, Step step, std::string_view part) {
     auto found = std::find_if(plan.bodies.begin(), plan.bodies.end(), [&](const Body &one) { return one.id == body && one.part == part; });
     if (found == plan.bodies.end() || found->steps.empty())
         return onto_body(plan, std::move(step), part);
-    std::string before = found->steps.front().id;
-    for (const auto &one : found->steps)
-        if (!one.suppressed)
-            before = one.id;
+    const auto before = last_step(*found);
     Step front = step;
     front.references.erase("body");
     front.references["side"] = "front";

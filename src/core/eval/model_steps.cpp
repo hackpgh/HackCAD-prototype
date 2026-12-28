@@ -266,6 +266,8 @@ std::vector<features::Region> regions_from(const std::string &text, const kernel
                     outline.emplace_back(kernel::Arc{{a[0], a[1]}, {a[2], a[3]}, {a[4], a[5]}});
                 else if (const auto c = numbers_of(piece.member("circle"), 3); !c.empty())
                     outline.emplace_back(kernel::Circle{{c[0], c[1]}, c[2]});
+                else if (const auto z = numbers_of(piece.member("bezier"), 12); !z.empty())
+                    outline.emplace_back(kernel::Bezier{{{{z[0], z[1]}, {z[2], z[3]}, {z[4], z[5]}, {z[6], z[7]}}}, {z[8], z[9], z[10], z[11]}});
             }
             if (region.pieces.empty())
                 region.profile.outer = std::move(outline);

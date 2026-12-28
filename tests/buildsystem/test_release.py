@@ -165,7 +165,7 @@ class Contents(unittest.TestCase):
         (folder / "lib").mkdir(parents=True)
         (folder / "licenses").mkdir()
         (folder / "INSTALL.txt").write_text(common.install_text(which, version), encoding="utf-8")
-        for library in common.manifest_libraries(MANIFEST) + ["README"]:
+        for library in common.manifest_libraries(MANIFEST) + sorted(common.FONTS) + ["README"]:
             (folder / "licenses" / ("%s.txt" % library)).write_text("text", encoding="utf-8")
         for name in ("libQt6Core.so.6", "libTKernel.so.8.0", "libplanegcs.so.26.3"):
             (folder / "lib" / name).write_bytes(b"\x7fELF")
@@ -183,6 +183,13 @@ class Contents(unittest.TestCase):
             (folder / "licenses" / "opencascade.txt").unlink()
             self.assertEqual(check.contents(folder, "linux-x64", "0.0.1", MANIFEST),
                              ["licenses/opencascade.txt is missing"])
+
+    def test_the_licence_of_the_font(self):
+        self.assertIn("SIL OPEN FONT LICENSE", common.FONTS["inter"].read_text(encoding="utf-8").upper())
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = self.lay_out(Path(temporary))
+            (folder / "licenses" / "inter.txt").unlink()
+            self.assertEqual(check.contents(folder, "linux-x64", "0.0.1", MANIFEST), ["licenses/inter.txt is missing"])
 
     def test_install_text_of_its_version(self):
         with tempfile.TemporaryDirectory() as temporary:

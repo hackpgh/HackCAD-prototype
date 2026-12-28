@@ -13,6 +13,7 @@
 #include "core/sketch/polygon_turn.h"
 #include "core/sketch/polygons.h"
 #include "core/sketch/solver.h"
+#include "core/sketch/text_commands.h"
 #include "core/turning/profile.h"
 #include "core/units.h"
 
@@ -56,17 +57,6 @@ std::variant<std::vector<sketch::Vec>, Refusal> points_of(const json::Value &arg
     return points;
 }
 
-/** Works the formulas of the arguments out, then changes the sketch as `with_sketch` does; `change` may fill `kept`. */
-Outcome with_work(const Model &before, const json::Value &args,
-                  const std::function<Changed(const Worked &, const sketch::Sketch &, Kept &)> &change) {
-    const auto ready = worked(before, args);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return *refused;
-    const auto &work = std::get<Worked>(ready);
-    Kept kept;
-    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) { return change(work, was, kept); }, &kept);
-}
-
 /** One step of a drag of a point in a sketch; a drag sends its steps with one group, which is undone in one step. */
 Outcome drag_sketch(const Model &before, const json::Value &args) {
     return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
@@ -102,6 +92,13 @@ Outcome draw_shape(const Model &before, const json::Value &args) {
     });
 }
 
+/** Whether an edit takes the line of a text or draws on from it, which leaves the letters behind. */
+bool changes_a_text(const sketch::Sketch &was, const sketch::Edited &made) {
+    return std::any_of(was.texts.begin(), was.texts.end(), [&](const sketch::Text &text) {
+        return was.find(text.line) && (!made.sketch.find(text.line) || std::find(made.entities.begin(), made.entities.end(), text.line) != made.entities.end());
+    });
+}
+
 /** Changes what is drawn already. */
 Outcome edit_sketch(const Model &before, const json::Value &args) {
     return with_work(before, args, [&](const Worked &work, const sketch::Sketch &was, Kept &kept) -> Changed {
@@ -111,6 +108,8 @@ Outcome edit_sketch(const Model &before, const json::Value &args) {
         auto made = sketch::edit(was, std::get<sketch::Ask>(ask));
         if (const auto *refused = std::get_if<sketch::Refused>(&made))
             return Refusal{refused->why};
+        if (changes_a_text(was, std::get<sketch::Edited>(made)))
+            return Refusal{"This tool doesn't work on a text. Select the text and press Delete to remove it."};
         kept = work.kept(was, std::get<sketch::Edited>(made));
         return std::move(std::get<sketch::Edited>(made).sketch);
     });
@@ -128,6 +127,8 @@ Outcome set_construction(const Model &before, const json::Value &args) {
                 return Refusal{"`args.entities` names no entity of this sketch: " + id};
             if (entity->overlay)
                 return Refusal{sketch::REFERENCE_STAYS};
+            if (sketch::text_at(was, id))
+                return Refusal{"The line of a text stays a helper line."};
             entity->construction = *args.member("construction")->as<bool>();
         }
         return changed;
@@ -203,9 +204,19 @@ Outcome hide_rules(const Model &before, const json::Value &args) {
 
 } // namespace
 
+std::variant<Applied, Refusal> with_work(const Model &before, const json::Value &args,
+                  const std::function<std::variant<sketch::Sketch, Refusal>(const Worked &, const sketch::Sketch &, Kept &)> &change) {
+    const auto ready = worked(before, args);
+    if (const auto *refused = std::get_if<Refusal>(&ready))
+        return *refused;
+    const auto &work = std::get<Worked>(ready);
+    Kept kept;
+    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) { return change(work, was, kept); }, &kept);
+}
+
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
     auto changed = feature;
-    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons", "origin", "overlays", "lastOverlay"})
+    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons", "texts", "origin", "overlays", "lastOverlay"})
         changed.params.erase(only_sometimes);
     for (auto &[name, value] : sketch::to_json(drawing))
         changed.params.insert_or_assign(name, std::move(value));
@@ -292,10 +303,13 @@ bool across_a_face(const json::Value &args) { return args.member("across") != nu
 
 std::vector<Command> commands() {
     return {{"add_rule", &add_rule},
+            {"add_sketch_text", &add_sketch_text},
             {"change_rule", &add_rule},
+            {"delete_sketch_text", &delete_sketch_text},
             {"drag_sketch", &drag_sketch},
             {"draw_shape", &draw_shape, &across_a_face},
             {"edit_sketch", &edit_sketch},
+            {"edit_sketch_text", &edit_sketch_text},
             {"hide_rules", &hide_rules},
             {"lock_position", &lock_position},
             {"place_label", &place_label},

@@ -5,12 +5,14 @@
 #include "core/eval/steps.h"
 
 #include "core/eval/plan.h"
+#include "core/eval/model_artwork.h"
 #include "core/eval/model_cabinets.h"
 #include "core/eval/model_edge_profiles.h"
 #include "core/eval/model_fits.h"
 #include "core/eval/model_flex.h"
 #include "core/eval/model_holes.h"
 #include "core/eval/model_imports.h"
+#include "core/eval/model_inlay.h"
 #include "core/eval/model_footprints.h"
 #include "core/eval/model_joints.h"
 #include "core/eval/model_library.h"
@@ -134,6 +136,20 @@ const Registry &registry() {
           .place = &model_steps::place_extrude,
           .read = &model_edge_profiles::read_edge_profile,
           .either_way = {"inset"}}},
+        {"artwork",
+         {.version = 1,
+          .evaluate = &model_artwork::artwork,
+          .sizes = {"height", "width", "depth", "length", "tick", "numberEvery", "span", "bit"},
+          .place = &onto_body_after_uses,
+          .read = &model_artwork::read_artwork,
+          .either_way = {}}},
+        {"inlay",
+         {.version = 1,
+          .evaluate = &model_inlay::inlay,
+          .sizes = {"width", "depth", "gap", "bit"},
+          .place = &model_inlay::place_inlay,
+          .read = &model_inlay::read_inlay,
+          .either_way = {}}},
         {"hole",
          {.version = 1,
           .evaluate = &model_holes::hole,

@@ -98,7 +98,8 @@ std::set<std::string> shapes_used(const Model &model) {
     std::set<std::string> used;
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
-            if (const auto data = feature->type == "import" ? feature->params.find("data") : feature->params.end(); data != feature->params.end())
+            if (const auto data = feature->type == "import" || feature->type == "artwork" || feature->type == "inlay" ? feature->params.find("data") : feature->params.end();
+                data != feature->params.end())
                 if (const auto *hash = data->second.as<std::string>())
                     used.insert(*hash);
     return used;

@@ -163,11 +163,12 @@ void ExtrudeMode::placeArrow() {
     render::Vec2 sum{};
     std::size_t count = 0;
     for (const auto &region : sketch->regions)
-        if (m_regions.contains(region.name) && !region.outlines.empty())
-            for (const auto &point : region.outlines.front()) {
-                sum = sum + point;
-                ++count;
-            }
+        if (m_regions.contains(region.name))
+            for (std::size_t i = 0; i < (region.isText ? region.outlines.size() : std::min<std::size_t>(1, region.outlines.size())); ++i) // all letters
+                for (const auto &point : region.outlines[i]) {
+                    sum = sum + point;
+                    ++count;
+                }
     if (count == 0)
         return;
     m_arrow.place(sketch->place.at(sum * (1.0 / double(count))), sketch->place.normal);

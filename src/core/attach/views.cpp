@@ -76,6 +76,8 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
         }
         result.insert_or_assign("entities", sketch_views::drawn(sketch, nullptr));
         result.merge(sketch_views::facts_of(*model, sketch));
+        if (auto texts = sketch_views::texts_of(*model, *feature, part->id, sketch); !texts.empty())
+            result.emplace("texts", std::move(texts));
     }
     return {std::move(result)};
 }

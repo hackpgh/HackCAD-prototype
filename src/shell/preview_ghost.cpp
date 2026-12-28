@@ -42,6 +42,7 @@ void PreviewGhost::request(const QString &type, const QJsonObject &args) {
     m_failed = true;
     m_reason = m_project.problem();
     m_check.clear();
+    m_marks = {};
     m_element = 0;
     emit changed();
 }
@@ -53,6 +54,7 @@ void PreviewGhost::clear() {
     m_element = 0;
     m_reason.clear();
     m_check.clear();
+    m_marks = {};
     m_body.reset();
     m_edges.reset();
     emit changed();
@@ -71,6 +73,7 @@ void PreviewGhost::take(quint64 number) {
     if (m_failed && m_reason.isEmpty())
         m_reason = tr("This step cannot be built.");
     m_check = m_failed ? QString() : preview->result[QLatin1String("check")].toString();
+    m_marks = preview->result[preview->result.contains(QLatin1String("artwork")) ? QLatin1String("artwork") : QLatin1String("inlay")].toObject();
     m_element = m_failed ? std::uint32_t(preview->result[QLatin1String("element")].toInteger()) : 0;
     if (!m_failed) {
         m_removes = preview->result[QLatin1String("removes")].toBool();

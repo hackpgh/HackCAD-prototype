@@ -37,6 +37,8 @@ double areaOfOutline(const std::vector<render::Vec2> &outline) {
 }
 
 bool isInRegion(const SketchState::Region &region, const render::Vec2 &point) {
+    if (region.isText) // whose letters stand side by side, each with its holes
+        return std::ranges::count_if(region.outlines, [&](const auto &outline) { return isInside(outline, point); }) % 2 == 1;
     if (region.outlines.empty() || !isInside(region.outlines[0], point))
         return false;
     return std::none_of(region.outlines.begin() + 1, region.outlines.end(), [&](const auto &hole) { return isInside(hole, point); });
@@ -80,7 +82,7 @@ QStringList materialRegions(const SketchState &sketch) {
         if (!point)
             continue;
         const auto around = std::ranges::count_if(sketch.regions, [&](const SketchState::Region &other) {
-            return &other != &region && !other.outlines.empty() && isInside(other.outlines[0], *point);
+            return &other != &region && !other.outlines.empty() && (other.isText ? isInRegion(other, *point) : isInside(other.outlines[0], *point));
         });
         if (around % 2 == 0)
             names << region.name;
@@ -110,7 +112,10 @@ std::optional<RegionHit> regionAt(const Viewport &viewport, const std::vector<Sk
         for (const auto &region : sketch.regions) {
             if (!isInRegion(region, in))
                 continue;
-            const double area = areaOfOutline(region.outlines[0]);
+            double area = areaOfOutline(region.outlines[0]);
+            if (region.isText)
+                for (std::size_t i = 1; i < region.outlines.size(); ++i)
+                    area += areaOfOutline(region.outlines[i]);
             if (!best || along < best->along - IN_FRONT || (std::abs(along - best->along) <= IN_FRONT && area < bestArea)) {
                 best = RegionHit{.sketch = sketch.id, .region = region.name, .along = along};
                 bestArea = area;

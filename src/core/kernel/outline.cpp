@@ -16,12 +16,15 @@
 #include <BRep_Tool.hxx>
 #include <ElSLib.hxx>
 #include <GC_MakeArcOfCircle.hxx>
+#include <Geom_BezierCurve.hxx>
+#include <NCollection_Array1.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Vertex.hxx>
 #include <gp_Circ.hxx>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <optional>
@@ -33,6 +36,19 @@ namespace kernel {
 
 /** The distance between two points. */
 double between(const Point2 &a, const Point2 &b) { return std::hypot(b.x - a.x, b.y - a.y); }
+
+Point2 point_on(const Bezier &curve, double along) {
+    const double rest = 1 - along;
+    const std::array<double, 4> share{rest * rest * rest, 3 * rest * rest * along, 3 * rest * along * along, along * along * along};
+    double x = 0, y = 0, weight = 0;
+    for (std::size_t i = 0; i < share.size(); ++i) {
+        const double part = share[i] * curve.weights[i];
+        x += part * curve.poles[i].x;
+        y += part * curve.poles[i].y;
+        weight += part;
+    }
+    return {x / weight, y / weight};
+}
 
 /** Whether a direction has a length that can be used. */
 bool is_direction(const Vec3 &v) {
@@ -71,6 +87,12 @@ std::optional<Failure> bad_number(const Outline &outline) {
             points = {arc->from, arc->through, arc->to};
             size = std::min({between(arc->from, arc->to), between(arc->from, arc->through),
                              between(arc->through, arc->to)});
+        } else if (const auto *free = std::get_if<Bezier>(&curve)) {
+            points.assign(free->poles.begin(), free->poles.end());
+            size = std::max({between(points[0], points[1]), between(points[0], points[2]), between(points[0], points[3])});
+            for (const double weight : free->weights)
+                if (!(weight > 1e-3) || !(weight < 1e3))
+                    return Failure{Error::bad_input, "A weight of a curve cannot be used."};
         } else {
             const auto &circle = std::get<Circle>(curve);
             points = {circle.centre};
@@ -142,6 +164,8 @@ Result<Drawn> wire_of(const Outline &outline, const gp_Pln &plane) {
                 return std::pair{line->from, line->to};
             if (const auto *arc = std::get_if<Arc>(&curve))
                 return std::pair{arc->from, arc->to};
+            if (const auto *free = std::get_if<Bezier>(&curve))
+                return std::pair{free->poles.front(), free->poles.back()};
             return std::nullopt;
         };
         for (std::size_t i = 0; i < outline.size(); ++i) {
@@ -160,6 +184,17 @@ Result<Drawn> wire_of(const Outline &outline, const gp_Pln &plane) {
                 if (!bow.IsDone())
                     return Failure{Error::bad_input, "The three points of an arc lie on one line."};
                 add(BRepBuilderAPI_MakeEdge(bow.Value(), from, to));
+            } else if (const auto *free = std::get_if<Bezier>(&outline[i])) {
+                NCollection_Array1<gp_Pnt> poles(1, 4);
+                NCollection_Array1<double> weights(1, 4);
+                for (int n = 0; n < 4; ++n) {
+                    poles(n + 1) = at(free->poles[static_cast<std::size_t>(n)]);
+                    weights(n + 1) = free->weights[static_cast<std::size_t>(n)];
+                }
+                poles(1) = BRep_Tool::Pnt(from);
+                poles(4) = BRep_Tool::Pnt(to);
+                const bool plain = std::ranges::all_of(free->weights, [](double one) { return one == 1; });
+                add(BRepBuilderAPI_MakeEdge(plain ? new Geom_BezierCurve(poles) : new Geom_BezierCurve(poles, weights), from, to));
             } else {
                 add(BRepBuilderAPI_MakeEdge(from, to));
             }

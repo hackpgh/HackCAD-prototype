@@ -44,4 +44,7 @@ void place_lip(Plan &plan, Step step, std::string_view part);
 /** The ID of a step for Step::after: `id@body` when the ID stands on more than one body of the plan. */
 std::string after_id(const Plan &plan, const std::string &id, const std::string &body);
 
+/** The ID of the last step of a body that is not switched off, else of its first one; the body has steps. */
+std::string last_step(const Body &body);
+
 } // namespace eval::model_splits

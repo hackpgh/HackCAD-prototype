@@ -18,6 +18,7 @@
 #include "sketch_in_place.h"
 #include "sketch_mode.h"
 #include "sketch_shelf.h"
+#include "sketch_text_panel.h"
 #include "tool_register.h"
 #include "turning_panel.h"
 #include "viewport.h"
@@ -58,6 +59,8 @@ SketchPart::SketchPart(const ModeHost &host)
     m_turning = new TurningPanel(host.project, m_mode->turning(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_polygon), m_turning); // below the Name field, SCR-WOOD-06.E4, E5
     connect(m_turning, &TurningPanel::done, m_mode, &SketchMode::finish);
+    m_text = new SketchTextPanel(host, m_mode->text(), host.properties.parentWidget());
+    host.properties.insertWidget(host.properties.indexOf(m_turning), m_text, 1); // in the place of the rules, SCR-SKETCH-05
     m_overlays = new OverlayPanel(m_mode->overlays(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_rules), m_overlays); // SCR-SKETCH-02.E9
     auto &overlays = m_mode->overlays();
@@ -71,6 +74,8 @@ SketchPart::SketchPart(const ModeHost &host)
         m_mode->open(sketch);
     };
     connect(m_mode, &SketchMode::changed, this, &SketchPart::refresh);
+    connect(&m_mode->text(), &SketchText::changed, this, &SketchPart::refresh);
+    connect(&m_mode->text(), &SketchText::opened, this, &SketchPart::refresh);
     connect(m_bar, &SketchBar::finishWanted, m_mode, &SketchMode::finish);
     connect(m_bar, &SketchBar::toolWanted, m_mode, &SketchMode::useTool);
     connect(m_bar, &SketchBar::constructionWanted, m_mode, &SketchMode::switchConstruction);
@@ -159,6 +164,7 @@ SketchPart::~SketchPart() {
     delete m_bodies.data();
     delete m_rules.data();
     delete m_corners.data();
+    delete m_text.data();
     delete m_turning.data();
     delete m_polygon.data();
     delete m_overlays.data();
@@ -181,7 +187,7 @@ void SketchPart::refresh() {
     m_style->setVisible(sketch.has_value());
     m_bodies->setVisible(sketch.has_value());
     showBodies();
-    m_rules->setVisible(sketch.has_value());
+    m_rules->setVisible(sketch.has_value() && !m_mode->text().isOpen());
     m_corners->setOpen(sketch.has_value());
     m_overlays->show(sketch ? sketch->overlays : std::vector<SketchState::Overlay>());
     QStringList shapes;

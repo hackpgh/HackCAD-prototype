@@ -277,6 +277,8 @@ std::vector<std::uint32_t> grown_from(const Outline &grown, const Outline &origi
             return {line->from, line->to};
         if (const auto *arc = std::get_if<Arc>(&curve))
             return {arc->from, arc->to};
+        if (const auto *free = std::get_if<Bezier>(&curve))
+            return {free->poles.front(), free->poles.back()};
         const auto &circle = std::get<Circle>(curve);
         return {circle.centre, circle.centre};
     };
@@ -286,6 +288,13 @@ std::vector<std::uint32_t> grown_from(const Outline &grown, const Outline &origi
             const double dx = line->to.x - line->from.x, dy = line->to.y - line->from.y, length = std::hypot(dx, dy);
             return length < 1e-12 ? std::hypot(p.x - line->from.x, p.y - line->from.y)
                                   : std::abs((p.x - line->from.x) * dy - (p.y - line->from.y) * dx) / length;
+        }
+        if (const auto *free = std::get_if<Bezier>(&curve)) {
+            constexpr int STEPS = 64;
+            double nearest = 1e9;
+            for (int i = 0; i <= STEPS; ++i)
+                nearest = std::min(nearest, between(p, point_on(*free, static_cast<double>(i) / STEPS)));
+            return nearest;
         }
         const auto [a, b] = std::pair{std::get_if<Arc>(&curve), std::get_if<Circle>(&curve)};
         Point2 centre;

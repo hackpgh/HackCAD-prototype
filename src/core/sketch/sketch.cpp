@@ -63,6 +63,11 @@ const Entity *Sketch::find(std::string_view id) const {
     return found == entities.end() ? nullptr : &*found;
 }
 
+const Text *text_at(const Sketch &sketch, std::string_view line) {
+    const auto found = std::find_if(sketch.texts.begin(), sketch.texts.end(), [&](const Text &one) { return one.line == line; });
+    return found == sketch.texts.end() ? nullptr : &*found;
+}
+
 const char *name_of(Spot spot) {
     switch (spot) {
     case Spot::start:

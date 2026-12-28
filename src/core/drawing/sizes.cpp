@@ -221,6 +221,9 @@ Pushed pushed(const Model &model, const eval::Step &step, const Feature &feature
                 add(arc->from);
                 add(arc->through);
                 add(arc->to);
+            } else if (const auto *free = std::get_if<kernel::Bezier>(&piece)) {
+                for (const double along : {0.0, 0.25, 0.5, 0.75, 1.0})
+                    add(kernel::point_on(*free, along));
             } else if (const auto *circle = std::get_if<kernel::Circle>(&piece)) {
                 for (const double turn : {0.0, 0.5, 1.0, 1.5})
                     add({circle->centre.x + circle->radius * std::cos(turn * PI), circle->centre.y + circle->radius * std::sin(turn * PI)});

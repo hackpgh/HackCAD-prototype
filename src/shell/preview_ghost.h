@@ -43,6 +43,8 @@ public:
     const QString &reason() const { return m_reason; }
     /** Of a ghost that can be built but is worth a look, what to look at, as "Breaks through the other side."; empty otherwise. */
     const QString &check() const { return m_check; }
+    /** What the core tells about where things lie in a ghost of artwork or of an inlay (`artwork_marks`, `inlay_marks`); empty for others and while red. */
+    const QJsonObject &marks() const { return m_marks; }
     /** Of a red ghost: the face or edge of the body before it where the step failed, as the thinnest place of a wall (SCR-MODEL-07 S2); 0 when it names none. */
     std::uint32_t failedElement() const { return m_element; }
     /** Whether the ghost is what a cut takes away. */
@@ -68,5 +70,6 @@ private:
     bool m_failed = false, m_removes = false, m_redCuts = false;
     std::uint32_t m_element = 0;
     QString m_reason, m_check;
+    QJsonObject m_marks;
     std::shared_ptr<const render::Body> m_body, m_edges;
 };

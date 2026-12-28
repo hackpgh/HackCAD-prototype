@@ -49,6 +49,10 @@ std::variant<Applied, Refusal> with_sketch(const Model &before, const json::Valu
                                            const std::function<std::variant<sketch::Sketch, Refusal>(const sketch::Sketch &)> &change,
                                            const Kept *kept = nullptr);
 
+/** Works the formulas of the arguments out, then changes the sketch as `with_sketch` does; `change` may fill `kept`. */
+std::variant<Applied, Refusal> with_work(const Model &before, const json::Value &args,
+                                         const std::function<std::variant<sketch::Sketch, Refusal>(const Worked &, const sketch::Sketch &, Kept &)> &change);
+
 /** What `draw_shape` and the view `sketch_shape` are to draw, from their arguments, which follow the schema. */
 std::variant<sketch::Request, Refusal> request_of(const Model &model, const json::Value &args);
 

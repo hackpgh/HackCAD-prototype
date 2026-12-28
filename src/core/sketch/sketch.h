@@ -22,6 +22,9 @@
 namespace naming {
 struct Fingerprint;
 }
+namespace kernel {
+struct Profile;
+}
 
 namespace sketch {
 
@@ -204,6 +207,19 @@ struct Overlay {
     std::string name = {};
 };
 
+/**
+ * A line of text, which is one thing to rules and to a member (R-SKT-042 C3): a construction line that starts at its anchor, on the
+ * line that letters stand on, runs the way the text does, and is as long as a capital letter is high.
+ */
+struct Text {
+    std::string line;                ///< The ID of that line. A text whose line is gone is gone with it.
+    std::string words, font;
+    std::string align;               ///< `left`, `centre` or `right`: which part of the text lies at its anchor.
+    std::vector<std::string> missing = {}; ///< The characters that the font does not have (C8).
+    /** Its closed outlines, for a capital letter of height 1 and the anchor at 0,0. Never null. Copies share them. */
+    std::shared_ptr<const std::vector<kernel::Profile>> shapes = {};
+};
+
 /** Entities and constraints. */
 struct Sketch {
     std::vector<Entity> entities;
@@ -220,10 +236,15 @@ struct Sketch {
     std::vector<Overlay> overlays = {};
     /** The highest number that was given to an overlay, also to one that is gone since. */
     long last_overlay = 0;
+    /** The lines of text. */
+    std::vector<Text> texts = {};
 
     /** The entity with an ID; null when there is none. */
     const Entity *find(std::string_view id) const;
 };
+
+/** The text whose line an entity is; null when it is none. */
+const Text *text_at(const Sketch &sketch, std::string_view line);
 
 /** Whether an entity belongs to a reference overlay that is hidden, so that nothing may snap to it (R-SKT-041 C8). */
 bool is_hidden(const Sketch &sketch, const Entity &entity);

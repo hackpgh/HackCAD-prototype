@@ -1,6 +1,7 @@
 // The modes of the window: the one place that lists them. A mode that an issue adds is built here, with one line, and brings its
 // own files; WorkspaceFrame and StartWindow ask the list (workspace_mode.h) and are not changed for it. What only adds to the 3D view
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
+#include "artwork_mode.h"
 #include "bed_line.h"
 #include "bottom_view.h"
 #include "cabinet_facts.h"
@@ -21,6 +22,7 @@
 #include "history_mode.h"
 #include "hole_mode.h"
 #include "import_mode.h"
+#include "inlay_mode.h"
 #include "joint_mode.h"
 #include "library_placing.h"
 #include "longer_parts.h"
@@ -107,6 +109,8 @@ void buildModes(const ModeHost &host) {
     new CabinetFacts(host); // after StockCutFacts, under whose line its list stands
     new GlueUpMode(host);
     new TurningMode(host);
+    new ArtworkMode(host); // after ImportMode, whose filter of the view would take the drawings that are dropped
+    new InlayMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

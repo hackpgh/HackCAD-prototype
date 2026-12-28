@@ -55,6 +55,11 @@ QLabel *headingOf(const QString &text) {
     return heading;
 }
 
+void mayBeNarrow(QComboBox &list) {
+    list.setMinimumContentsLength(4);
+    list.setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+}
+
 QToolButton *pictureChoice(const QString &words, const QString &picture, const QSize &size) {
     auto *button = new QToolButton;
     button->setCheckable(true);

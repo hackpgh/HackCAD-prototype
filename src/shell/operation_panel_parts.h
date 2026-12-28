@@ -35,6 +35,9 @@ QLabel *headingOf(const QString &text);
 /** A row of a field and what stands beside it. */
 QWidget *rowOf(QWidget *field, QWidget *beside = nullptr);
 
+/** Lets a list be narrower than its longest choice, which then ends in "…", so that it never makes a panel wider than Properties. */
+void mayBeNarrow(QComboBox &list);
+
 /** A choice shown as a picture over its words, which stays down while it is chosen; `size` is that of the picture at 100 %. */
 QToolButton *pictureChoice(const QString &words, const QString &picture, const QSize &size);
 

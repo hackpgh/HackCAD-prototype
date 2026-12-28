@@ -1,6 +1,7 @@
 #include "sketch_picks.h"
 
 #include "interface_scale.h"
+#include "region_pick.h"
 #include "scene.h"
 #include "sketch_command.h"
 #include "theme.h"
@@ -144,6 +145,18 @@ std::optional<SketchPicks::Pick> SketchPicks::pickAt(const QPointF &at) const {
             best = Pick{entity[QLatin1String("id")].toString(), {}};
         }
     }
+    if (!best) // a text is one thing: any of its letters is a grip of it (R-SKT-042 C3)
+        for (const auto &text : m_sketch->texts)
+            if (const auto *letters = m_sketch->letters(text.line)) {
+                const bool isIn = isInRegion(*letters, *point);
+                for (auto outline : letters->outlines) {
+                    outline.push_back(outline.front());
+                    if (const double away = distanceTo(outline, *point); isIn || away < nearest) {
+                        nearest = isIn ? 0 : away;
+                        best = Pick{text.line, {}};
+                    }
+                }
+            }
     return best;
 }
 
@@ -155,13 +168,8 @@ void SketchPicks::hover(const std::optional<QPointF> &at) {
     m_region.reset();
     if (is && !m_lit)
         if (const auto point = sight().under(*at)) {
-            const auto isIn = [&](const SketchState::Region &region) { // and not in one of its holes
-                const auto &all = region.outlines;
-                return isInside(all[0], *point) &&
-                       std::none_of(all.begin() + 1, all.end(), [&](const std::vector<Vec2> &hole) { return isInside(hole, *point); });
-            };
             const auto &regions = m_sketch->regions;
-            const auto found = std::find_if(regions.begin(), regions.end(), isIn);
+            const auto found = std::find_if(regions.begin(), regions.end(), [&](const SketchState::Region &region) { return isInRegion(region, *point); });
             if (found != regions.end())
                 m_region = std::size_t(found - regions.begin());
         }
@@ -215,6 +223,10 @@ bool SketchPicks::box(const render::Rectangle &area, bool crosses) {
         if (outline.empty()) // a point
             for (const auto &spot : spotsOf(entity))
                 outline.push_back(spot.place);
+        const auto id = entity[QLatin1String("id")].toString();
+        if (const auto *letters = m_sketch->letters(id)) // what is seen of a text
+            for (const auto &one : letters->outlines)
+                outline.insert(outline.end(), one.begin(), one.end());
         QPolygonF line;
         for (const auto &point : outline)
             line << seen.seen(point);
@@ -224,7 +236,7 @@ bool SketchPicks::box(const render::Rectangle &area, bool crosses) {
             takes = std::any_of(line.begin(), line.end(), isIn) ||
                     std::adjacent_find(line.begin(), line.end(), goesThrough) != line.end();
         if (takes)
-            taken << entity[QLatin1String("id")].toString();
+            taken << id;
     }
     if (taken.isEmpty())
         clear();
@@ -247,6 +259,10 @@ bool SketchPicks::press(const QMouseEvent &event, bool twice) {
     const auto through = entity[QLatin1String("points")].toArray(); // of a spline
     if (twice && !through.isEmpty()) {
         addPoint(pick->entity, at);
+        return true;
+    }
+    if (twice && m_sketch->text(pick->entity)) {
+        emit textWanted(pick->entity);
         return true;
     }
     Drag drag{*pick, at, sight().under(at).value_or(Vec2{}), {}, {}, false};
@@ -276,6 +292,11 @@ bool SketchPicks::hasSpline() const {
     });
 }
 
+bool SketchPicks::hasText() const {
+    const auto whole = selected();
+    return m_sketch && std::any_of(m_sketch->texts.begin(), m_sketch->texts.end(), [&](const SketchState::Text &text) { return whole.contains(text.line); });
+}
+
 void SketchPicks::addPoint(const QString &spline, const QPointF &at) {
     const auto point = sight().under(at);
     if (!point)
@@ -289,22 +310,28 @@ void SketchPicks::addPoint(const QString &spline, const QPointF &at) {
         emit said(m_project.problem());
 }
 
-/** Takes the selected points of splines away in one step, or none of them. */
-void SketchPicks::removePoints() {
+/** Takes the selected texts and points of splines away in one step, or none of them. */
+void SketchPicks::removeSelected() {
     QSet<QString> all;
     for (const auto &value : std::as_const(m_sketch->entities))
         for (const auto &id : value[QLatin1String("points")].toArray())
             all << id.toString();
+    QSet<QString> texts;
+    for (const auto &text : m_sketch->texts)
+        texts << text.line;
+    all.unite(texts);
     const auto wanted = selected(); // which gets less with each of them
     if (wanted.size() != m_items.size() || !all.contains(wanted))
         return emit said(tr("Hold T and click what you want to remove"));
     const auto group = newId();
     bool isStep = false;
     for (const auto &id : wanted) {
-        const QJsonObject args{{QStringLiteral("feature"), m_sketch->id},
-                               {QStringLiteral("tool"), QStringLiteral("remove_point")},
-                               {QStringLiteral("entities"), QJsonArray{id}}};
-        if (!m_project.execute(commandText(QStringLiteral("edit_sketch"), args, group))) {
+        const bool isText = texts.contains(id);
+        const auto args = isText ? QJsonObject{{QStringLiteral("feature"), m_sketch->id}, {QStringLiteral("text"), id}}
+                                 : QJsonObject{{QStringLiteral("feature"), m_sketch->id},
+                                               {QStringLiteral("tool"), QStringLiteral("remove_point")},
+                                               {QStringLiteral("entities"), QJsonArray{id}}};
+        if (!m_project.execute(commandText(isText ? QStringLiteral("delete_sketch_text") : QStringLiteral("edit_sketch"), args, group))) {
             const auto why = m_project.problem();
             if (isStep)
                 m_project.undo();
@@ -323,7 +350,7 @@ bool SketchPicks::key(QKeyEvent &event) {
         return false;
     event.accept(); // instead of a shortcut for the model
     if (event.type() == QEvent::KeyPress && !event.isAutoRepeat())
-        removePoints();
+        removeSelected();
     return true;
 }
 
@@ -397,6 +424,8 @@ void SketchPicks::draw(render::View &view, const ViewColours &colours) {
             circle(drawing, readPoint(entity[QLatin1String("position")]));
         else
             drawing.line(outlineOf(entity));
+        if (const auto *letters = m_sketch->letters(entity[QLatin1String("id")].toString()))
+            addOutlines(drawing, *letters);
     };
     const auto whole = this->selected();
     for (const auto &value : std::as_const(m_sketch->entities))

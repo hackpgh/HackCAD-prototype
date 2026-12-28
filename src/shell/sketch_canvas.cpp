@@ -47,6 +47,15 @@ void add(render::Drawing &drawing, const QJsonObject &entity, double dash) {
     }
 }
 
+/** Adds the letters of a text; nothing for a line that is none. */
+void addLetters(render::Drawing &drawing, const SketchState &sketch, const QString &line) {
+    if (const auto *letters = sketch.letters(line))
+        for (auto outline : letters->outlines) {
+            outline.push_back(outline.front());
+            drawing.line(outline);
+        }
+}
+
 } // namespace
 
 render::Vec3 readVector(const QJsonArray &numbers) { return {numbers[0].toDouble(), numbers[1].toDouble(), numbers[2].toDouble()}; }
@@ -59,6 +68,16 @@ render::Plane readPlane(const QJsonObject &plane) {
 const SketchState::Overlay *SketchState::overlay(const QString &wanted) const {
     const auto found = std::find_if(overlays.begin(), overlays.end(), [&](const Overlay &one) { return one.id == wanted; });
     return found == overlays.end() ? nullptr : &*found;
+}
+
+const SketchState::Text *SketchState::text(const QString &line) const {
+    const auto found = std::find_if(texts.begin(), texts.end(), [&](const Text &one) { return one.line == line; });
+    return found == texts.end() ? nullptr : &*found;
+}
+
+const SketchState::Region *SketchState::letters(const QString &line) const {
+    const auto found = std::find_if(regions.begin(), regions.end(), [&](const Region &one) { return one.isText && one.name == line; });
+    return found == regions.end() ? nullptr : &*found;
 }
 
 std::optional<SketchState> readSketch(const Project &project, const QString &id) {
@@ -89,8 +108,14 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
     sketch.constraints = json[QLatin1String("constraints")].toArray();
     sketch.crossings = json[QLatin1String("crossings")].toArray();
     sketch.dimensions = json[QLatin1String("dimensions")].toArray();
+    for (const auto &value : json[QLatin1String("texts")].toArray())
+        sketch.texts.push_back({.line = value[QLatin1String("line")].toString(), .words = value[QLatin1String("words")].toString(),
+                                .font = value[QLatin1String("font")].toString(), .align = value[QLatin1String("align")].toString(),
+                                .height = value[QLatin1String("height")].toString(),
+                                .missing = value[QLatin1String("missing")].toVariant().toStringList()});
     for (const auto &value : json[QLatin1String("regions")].toArray()) {
-        SketchState::Region region{value[QLatin1String("name")].toString(), {}};
+        const auto name = value[QLatin1String("name")].toString();
+        SketchState::Region region{.name = name, .outlines = {}, .isText = sketch.text(name) != nullptr};
         for (const auto &outline : value[QLatin1String("outlines")].toArray()) {
             region.outlines.emplace_back();
             for (const auto &corner : outline.toArray())
@@ -104,12 +129,14 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
     return sketch;
 }
 
-// A region inside another one is under the same coat, so that the colour is the same everywhere.
+// A region inside another one is under the same coat, so that the colour is the same everywhere. Letters are only lines.
 std::shared_ptr<const render::Body> regionFills(const SketchState &sketch) {
     render::Drawing drawing(sketch.place);
     for (const auto &region : sketch.regions) {
+        if (region.isText)
+            continue;
         const auto inside = [&](const SketchState::Region &other) {
-            if (&other == &region)
+            if (&other == &region || other.isText)
                 return false;
             // The outline of a neighbour may touch, so most of the points decide.
             const auto &points = region.outlines[0];
@@ -129,13 +156,7 @@ SketchDrawing drawSketch(const SketchState &sketch) {
     const auto &place = sketch.place;
     render::Drawing curves(place);
     render::Vec2 low{std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()}, high{-low.x, -low.y};
-    for (const auto &value : sketch.entities) {
-        const auto entity = value.toObject();
-        if (entity[QLatin1String("construction")].toBool())
-            continue; // only there to help
-        const auto outline = outlineOf(entity);
-        if (outline.size() < 2)
-            continue; // a point
+    const auto add = [&](const auto &outline) {
         curves.line(outline);
         auto &line = made.lines.emplace_back();
         for (const auto &point : outline) {
@@ -143,7 +164,22 @@ SketchDrawing drawSketch(const SketchState &sketch) {
             low = {std::min(low.x, point.x), std::min(low.y, point.y)};
             high = {std::max(high.x, point.x), std::max(high.y, point.y)};
         }
+    };
+    for (const auto &value : sketch.entities) {
+        const auto entity = value.toObject();
+        if (entity[QLatin1String("construction")].toBool())
+            continue; // only there to help
+        const auto outline = outlineOf(entity);
+        if (outline.size() < 2)
+            continue; // a point
+        add(outline);
     }
+    for (const auto &region : sketch.regions)
+        if (region.isText)
+            for (auto outline : region.outlines) {
+                outline.push_back(outline.front());
+                add(outline);
+            }
     const double side = made.lines.empty() ? 0 : std::max(high.x - low.x, high.y - low.y);
     if (side > 0) {
         const double margin = MARGIN * side;
@@ -192,6 +228,8 @@ render::Camera straightOn(const SketchState &sketch, const render::Camera &now, 
     render::Drawing shapes(sketch.place);
     for (const auto &entity : sketch.entities)
         add(shapes, entity.toObject(), 0);
+    for (const auto &text : sketch.texts)
+        addLetters(shapes, sketch, text.line);
     if (const auto drawn = shapes.body())
         for (const auto &piece : drawn->segments)
             for (const auto &end : {piece.from, piece.to})
@@ -257,6 +295,11 @@ void SketchCanvas::hover(std::optional<std::size_t> region) {
         drawing.line(outline);
     }
     m_outline = drawing.body();
+}
+
+void SketchCanvas::hideText(const QString &line) {
+    if (std::exchange(m_hiddenText, line) != line)
+        m_shapes.clear();
 }
 
 void SketchCanvas::offer(std::optional<render::Plane> plane) {
@@ -334,6 +377,10 @@ void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, do
                     if (isOfState && (entity[QLatin1String("construction")].toBool() && !isReference) == isThin)
                         add(drawing, entity, isThin || isReference ? DASH * pixel : isLinked(state) ? 2 * DASH * pixel : 0);
                 }
+                if (!isThin)
+                    for (const auto &text : m_sketch->texts)
+                        if (text.line != m_hiddenText && m_stateOf(text.line) == state)
+                            addLetters(drawing, *m_sketch, text.line);
                 keep(state, isThin, false, drawing);
             }
         const auto handles = handlesOf(*m_sketch, m_stateOf);

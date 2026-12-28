@@ -223,6 +223,9 @@ public:
     QString slicerProgram(const QString &slicer) const { return m_slicers.value(slicer).toString(); }
     /** Remembers it. */
     void setSlicerProgram(const QString &slicer, const QString &program);
+    /** The font chosen last for a text on a part or in a sketch (R-SKT-042); empty for the built-in one. */
+    const QString &artFont() const { return m_artFont; }
+    void setArtFont(const QString &font);
 
     /** The size of a panel that the member gave it, or the other number. */
     int panelSize(const QString &panel, int otherwise) const { return m_panels.value(panel, otherwise).toInt(); }
@@ -292,6 +295,7 @@ private:
     bool m_maximized = false;
     QVariantMap m_panels;
     QVariantMap m_slicers; ///< The programs chosen by hand, by slicer.
+    QString m_artFont;
     QStringList m_exports; ///< The path of each project with its last export, as JSON; the last one first.
     QStringList m_cuttings; ///< Likewise with its last cutting file.
 };

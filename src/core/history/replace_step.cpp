@@ -2,7 +2,8 @@
  * @file
  * The command `replace_step`: a step that is opened again in its panel gets all the settings the panel shows (R-HIST-013). The
  * commands `edit_<type>` keep what they are not given, so a setting the panel leaves out, as an offset that was taken away, would
- * stay; this one starts from no settings and then gives them as `edit_<type>` does, with its checks.
+ * stay; this one takes away those the panel leaves out and then gives the others as `edit_<type>` does, with its checks. What a step
+ * keeps beside its settings stays, as the outlines of a text in a font that this computer does not have (R-SKT-042 C5).
  */
 #include "core/history/history.h"
 
@@ -45,6 +46,16 @@ const CommandType *edit_type(const std::string &type) {
     return found == all.end() ? nullptr : &found->second;
 }
 
+/** The settings that `edit_<type>` takes. */
+const json::Object &settings_of(const CommandType &edit) {
+    static const json::Object none;
+    const auto *all = edit.rule->member("properties");
+    all = all ? all->member("args") : nullptr;
+    all = all ? all->member("properties") : nullptr;
+    const auto *settings = all ? all->as<json::Object>() : nullptr;
+    return settings ? *settings : none;
+}
+
 Outcome replace_step(const Model &before, const json::Value &args) {
     const auto feature = text_in(args, "feature"), type = text_in(args, "type");
     const auto *edit = type == "sketch" ? nullptr : edit_type(type);
@@ -53,11 +64,14 @@ Outcome replace_step(const Model &before, const json::Value &args) {
     const auto command = edit_of(args);
     if (auto wrong = schema::check(command, *edit->rule))
         return Refusal{*wrong};
+    const auto &given = *command.member("args")->as<json::Object>();
     std::string found;
     auto cleared = project_commands::with_feature(before, feature, [&](Applied &, auto &features, std::size_t i) {
         found = features[i]->type;
-        project_commands::replace(features[i], [](Feature &step) {
-            step.params.clear();
+        project_commands::replace(features[i], [&](Feature &step) {
+            for (const auto &[name, rule] : settings_of(*edit))
+                if (!given.contains(name))
+                    step.params.erase(name);
             step.formulas.clear();
         });
     });

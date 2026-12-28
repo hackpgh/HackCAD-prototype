@@ -20,6 +20,7 @@ namespace {
 
 constexpr double turn = 2 * std::numbers::pi;
 constexpr double together = 1.5e-6; // mm: ends that a rule joins are this near (R-SKT-011 C1: 1e-6 along x and y)
+constexpr int LETTER_STEPS = 8;     // of each curve of a letter
 constexpr int steps = 96;           // of a whole turn, when a region is drawn
 
 /** One entity with the places where it is cut. */
@@ -346,6 +347,17 @@ void name_entities(std::vector<std::string> &to, const Walk &walk, const std::ve
 
 } // namespace
 
+core::artwork::Shapes letters_of(const Sketch &sketch, const Text &text) {
+    const auto *line = sketch.find(text.line);
+    if (!line || line->kind != Kind::line)
+        return {};
+    const auto &n = line->numbers;
+    const Vec up{n[2] - n[0], n[3] - n[1]}; // as long as a capital letter is high, the way the text runs
+    if (!(length(up) > together))
+        return {};
+    return core::artwork::moved(*text.shapes, {up.x, up.y, -up.y, up.x, n[0], n[1]});
+}
+
 Regions regions(const Sketch &sketch) {
     Regions out;
     std::vector<Drawn> sources;
@@ -392,6 +404,24 @@ Regions regions(const Sketch &sketch) {
     for (auto &one : out.list)
         if (const int count = ++used[one.name]; count > 1)
             one.name += "#" + std::to_string(count);
+    for (const auto &text : sketch.texts) {
+        auto letters = letters_of(sketch, text);
+        if (letters.empty())
+            continue;
+        Region found{text.line, core::artwork::area_of(letters), {text.line}, {}};
+        const auto draw = [&](const kernel::Outline &outline) {
+            auto &points = found.outlines.emplace_back();
+            for (const auto &point : core::artwork::points_of(outline, LETTER_STEPS))
+                points.push_back({point.x, point.y});
+        };
+        for (const auto &letter : letters) {
+            draw(letter.outer);
+            for (const auto &hole : letter.holes)
+                draw(hole);
+        }
+        found.letters = std::move(letters);
+        out.list.push_back(std::move(found));
+    }
     return out;
 }
 

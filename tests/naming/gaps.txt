@@ -1,3 +1,9 @@
+artwork: resize
+artwork: divide
+artwork: merge
+artwork: draw again
+artwork: reorder
+artwork: suppress
 cabinet: resize
 cabinet: divide
 cabinet: merge
@@ -78,6 +84,12 @@ import: merge
 import: draw again
 import: reorder
 import: suppress
+inlay: resize
+inlay: divide
+inlay: merge
+inlay: draw again
+inlay: reorder
+inlay: suppress
 joint: resize
 joint: divide
 joint: merge

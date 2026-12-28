@@ -613,6 +613,33 @@ hc_status hc_import_command(hc_import *import, int as_reference, double scale, c
 /** Frees an import; null does nothing. */
 void hc_free_import(hc_import *import);
 
+/** What was read from an SVG or DXF file (R-FEAT-027), before it is put on a face. */
+typedef struct hc_drawing hc_drawing;
+
+/**
+ * Reads a drawing; on the calling thread, without a context, changing nothing. The ending of its name says what it is.
+ * @param path in UTF-8
+ * @param drawing receives what was read, or null when the call fails: HC_BAD_FILE with the reason. Free it with hc_free_drawing()
+ */
+hc_status hc_read_drawing(const char *path, hc_drawing **drawing);
+
+/**
+ * Gives what the drawing has. Both texts belong to the drawing.
+ * @param kept receives its outlines for `drawing` of the command `add_artwork`
+ * @param report receives JSON as `drawing_report` in hc_schema.json
+ */
+hc_status hc_get_drawing(const hc_drawing *drawing, const char **kept, const char **report);
+
+/**
+ * Gives the font that comes with HackCAD, for the list of fonts and for words while they are typed (R-SKT-042 C9). Its bytes are a
+ * TrueType file that lives as long as the program.
+ * @param size receives how many bytes there are
+ */
+const unsigned char *hc_built_in_font(size_t *size);
+
+/** Frees a drawing; null does nothing. */
+void hc_free_drawing(hc_drawing *drawing);
+
 #ifdef __cplusplus
 }
 #endif

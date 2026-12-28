@@ -68,6 +68,8 @@ void CommonToolsTest::commonToolsFirst() {
     for (const auto &type : {u"woodworking"_s, u"print3d"_s, u"electronics"_s, u"machining"_s}) {
         App app(type);
         app.settings.setShowsPictures(false); // 17 cards need more than 1600 px; aNarrowWindowKeepsThem has them
+        if (type == u"woodworking"_s)
+            app.window.resize(1900, 1000); // it has the most tools; at 1600 px the last ones are under More
         QApplication::processEvents();
         const auto all = app.tools.tools({});
         const auto own = all.mid(common.size());
@@ -114,7 +116,7 @@ void CommonToolsTest::aNarrowWindowKeepsThem() {
     QVERIFY(app.settings.showsPictures());
     const auto own = app.tools.tools({}).mid(common.size());
     // The type's own, then those the app adds to the Model set, as Parameters.
-    QCOMPARE(own.first(9), QStringList({u"cut_from_stock"_s, u"glue_up"_s, u"joinery"_s, u"cabinet"_s, u"drawers"_s, u"turning"_s, u"arrange"_s, u"exploded_view"_s, u"text"_s}));
+    QCOMPARE(own.first(11), QStringList({u"cut_from_stock"_s, u"glue_up"_s, u"joinery"_s, u"cabinet"_s, u"drawers"_s, u"turning"_s, u"engrave"_s, u"inlay"_s, u"arrange"_s, u"exploded_view"_s, u"text"_s}));
     app.window.resize(2600, 1000);
     QApplication::processEvents();
     QVERIFY2(app.more().isEmpty(), qPrintable(app.more().join(u", "_s)));

@@ -43,9 +43,20 @@ struct SketchState {
     /** A closed region, R-SKT-011. */
     struct Region {
         QString name;
-        std::vector<std::vector<render::Vec2>> outlines; ///< The outer one first, then those of its holes.
+        std::vector<std::vector<render::Vec2>> outlines; ///< The outer one first, then those of its holes; of a text those of all its letters.
+        bool isText = false; ///< Then a point is in it when it is in an odd number of the outlines, and `name` is the line of the text.
     };
     std::vector<Region> regions;
+    /** A line of text, R-SKT-042: the line at its foot stands for all of it. */
+    struct Text {
+        QString line, words, font, align, height; ///< The height as the member typed it: a size or a formula.
+        QStringList missing;                      ///< The characters that its font does not have.
+    };
+    std::vector<Text> texts;
+    /** The text of a line, by its ID; null for a line that is none. */
+    const Text *text(const QString &line) const;
+    /** The outlines of a text's letters, by the ID of its line; null when it has none. */
+    const Region *letters(const QString &line) const;
     /** Another sketch that is shown in this one, R-SKT-041. */
     struct Overlay {
         QString id, sketch, name; ///< `sketch` is empty for the shape of a library part, which follows nothing.
@@ -118,6 +129,8 @@ public:
     void offer(std::optional<render::Plane> plane);
     /** Draws the outline of a region thicker, as the pointer is in it, or none. */
     void hover(std::optional<std::size_t> region);
+    /** Leaves out the letters of a text, by its line, as somebody is changing them; none for an empty ID. */
+    void hideText(const QString &line);
     /** Adds them to a picture; dimmed while the pointer is on a rule, but for the shapes in conflict (R-SKT-050 C3). */
     void draw(render::View &view, const ViewColours &colours, const Project &project, bool dimmed = false);
     /** Marks what is wrong with a turning profile, as the view `turning` of the core gives it; none for another sketch. */
@@ -135,6 +148,7 @@ private:
     void drawCrossings(render::View &view, double pixel);
 
     std::optional<SketchState> m_sketch;
+    QString m_hiddenText;
     std::optional<render::Plane> m_offer;
     std::shared_ptr<const render::Body> m_grid, m_fills, m_outline, m_crossings, m_offered;
     std::function<ShapeState(const QString &)> m_stateOf = [](const QString &) { return ShapeState::Free; };

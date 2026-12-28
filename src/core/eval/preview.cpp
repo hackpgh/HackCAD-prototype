@@ -103,6 +103,7 @@ Ghost ghost_of(const Results &results, const PreviewPlan &plan, Measured *before
         return ghost;
     if (it->state == State::check)
         ghost.check = it->check;
+    ghost.about = it->solid->about;
     if (it->solid->mesh) { // a mesh from a file: it is drawn as it is
         ghost.mesh = it->solid->mesh;
         return ghost;

@@ -20,6 +20,7 @@
 #include "sketch_picks.h"
 #include "sketch_project.h"
 #include "sketch_sizes.h"
+#include "sketch_text.h"
 #include "sketch_tool.h"
 #include "sketch_tools.h"
 #include "sketch_values.h"
@@ -68,10 +69,11 @@ public:
     SketchFromPart fromPart;  ///< Project ▸ From part: named features of a part.
     SketchOverlays overlays;  ///< Other sketches in this one: added to it, or shown as a reference.
     ShapePlacing shapes;      ///< The shape of a library part on the pointer.
+    SketchText text;          ///< A line of text that is being written or changed.
     QAction enter; ///< Enter in the view.
 
     /**
-     * The families of tools in the order in which SketchMode asks them: edits, drawing, measuring, projecting, fromPart, overlays, shapes. The first that has a
+     * The families of tools in the order in which SketchMode asks them: edits, drawing, measuring, projecting, fromPart, overlays, shapes, text. The first that has a
      * tool on names the tool and the hint; Esc and Enter go to each in turn until one takes them (SCR-SKETCH-01.I2), so the order
      * decides what they do. Edits come first, as Trim with T held is on top of the others.
      */

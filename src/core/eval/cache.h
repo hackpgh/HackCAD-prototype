@@ -37,6 +37,7 @@ struct Solid {
     std::shared_ptr<const kernel::Mesh> mesh = {}; ///< The body itself, of a reference that has only triangles; its shape is then empty.
     /** Of a library part, or a mirror of one: every copy of it. Null for any other body. */
     std::shared_ptr<const std::vector<Copy>> copies = {};
+    std::string about = {};       ///< What a panel shows of the step, in JSON (`preview` in the schema has it); empty for most.
 };
 
 /** A result: a solid, the triangles of one, or why there is none. Nothing in it changes. */

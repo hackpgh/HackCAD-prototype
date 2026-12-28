@@ -1422,5 +1422,50 @@
     "E5": {
       "state": "by process"
     }
+  },
+  "SCR-SKETCH-05": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {}
+  },
+  "SCR-MODEL-14": {
+    "E1": {},
+    "E2": {
+      "state": "text"
+    },
+    "E3": {
+      "state": "drawing"
+    },
+    "E4": {},
+    "E5": {},
+    "E6": {},
+    "E7": {},
+    "E8": {},
+    "E9": {
+      "state": "drawing",
+      "except": {
+        "14 closed outlines · 2 open": "the drawing of the test has 2 and 1; viewport_artwork_test checks the words"
+      }
+    },
+    "E10": {},
+    "E11": {},
+    "E12": {}
+  },
+  "SCR-WOOD-07": {
+    "E1": {
+      "except": {
+        "1/8 in": "the value in the field; viewport_inlay_test checks it"
+      }
+    },
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {},
+    "E6": {},
+    "E7": {},
+    "E8": {},
+    "E9": {}
   }
 }

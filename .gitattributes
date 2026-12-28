@@ -8,3 +8,6 @@ tests/core/samples/*.json text eol=lf
 # Built into the app byte for byte.
 data/**/*.json text eol=lf
 include/hackcad/*.json text eol=lf
+data/fonts/*.ttf binary
+data/fonts/*.txt text eol=lf
+tests/data/fonts/*.ttf binary

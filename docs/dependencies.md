@@ -5,7 +5,8 @@ Every library in [`vcpkg.json`](../vcpkg.json) has an entry here, written before
 is missing, when a licence is not allowed, or when an LGPL library would be built as a static library.
 
 **Allowed licences:** MIT, BSD-2-Clause, BSD-3-Clause, BSL-1.0, Apache-2.0, Zlib and MPL-2.0. LGPL is allowed
-for a shared library. GPL and AGPL never are.
+for a shared library. GPL and AGPL never are. A font, which is data and not code, may also be under OFL-1.1: that licence
+allows shipping it inside a program of any licence, as long as its text comes along and the font is not sold by itself.
 
 **To add a library:** copy an entry, fill in every field from the library's own release page, licence file and
 repository, put the licence first, in backticks, as an SPDX identifier, and only then add the library to
@@ -32,8 +33,8 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   contributors ([contributors](https://github.com/Open-Cascade-SAS/OCCT/graphs/contributors)). The public source and licence
   would allow a fork.
 - **Own dependencies:** The system's OpenGL, and only header registries from vcpkg (`opengl`, `egl-registry`,
-  `opengl-registry`). The optional parts FreeType, FreeImage, RapidJSON, TBB and VTK are off. FreeType will be
-  needed when text in sketches arrives.
+  `opengl-registry`). The optional parts FreeType, FreeImage, RapidJSON, TBB and VTK are off. FreeType is not
+  needed: the program reads the outlines of its own font itself (`src/core/artwork/font.cpp`, #80).
 - **Share used:** The modelling toolkits for solids (`TKPrim`, `TKTopAlgo`), booleans (`TKBO`, `TKBool`), rounded
   edges (`TKFillet`), pushed faces and tapers (`TKFeat`, `TKOffset`, since #29) and meshes (`TKMesh`); since #53 also those
   for STEP files (`TKDESTEP`, `TKXSBase`), their names, colours and assemblies (`TKXCAF`, `TKLCAF`) and the repair of read
@@ -176,6 +177,20 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   never by the core.
 - **Version:** 20261203.214319, the vcpkg port. Building both its debug and its release form takes about 25 minutes of processor time,
   2 to 3 minutes on a fast Mac; after that it comes from vcpkg's cache.
+
+## Inter
+
+- **Purpose:** The font that comes with HackCAD ("Inter Bold"), for lettering on parts and in sketches (R-SKT-042 C1): a project
+  then has the same letters on every computer. Drawing a typeface ourselves is not realistic. Only its file is used; no code comes with it.
+- **Stability:** Drawn by Rasmus Andersson since 2016 and developed in the open ([repository](https://github.com/rsms/inter)); 4.1 came
+  out in November 2024. A project keeps the outlines of its letters, so a later version of the font changes no part.
+- **Own dependencies:** None.
+- **Share used:** One file, `data/fonts/Inter-Bold.ttf` (420,428 bytes, unchanged, from `extras/ttf` of the release), built into the core.
+  `src/core/artwork/font.cpp` reads its outlines and widths. On screen it also shows itself in the list of fonts.
+- **Licence:** `OFL-1.1`, "Copyright (c) 2016 The Inter Project Authors"; the text is `data/fonts/Inter-LICENSE.txt`, and every
+  package has it as `licenses/inter.txt`. The release names no reserved font name.
+- **Version:** 4.1, from [the release's zip](https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip), SHA-256
+  `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`, looked up on 27 December 2026.
 
 ## Libraries of the systems, not in the manifest
 

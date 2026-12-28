@@ -33,11 +33,12 @@ bool crossesAxis(const Outlines &outlines, const Vec2 &from, const Vec2 &to) {
     if (outlines.empty() || !(size > 0))
         return false;
     bool left = false, right = false;
-    for (const auto &point : outlines.front()) { // the holes lie inside it
-        const double side = (along.x * (point.y - from.y) - along.y * (point.x - from.x)) / size;
-        left = left || side > BESIDE;
-        right = right || side < -BESIDE;
-    }
+    for (const auto &outline : outlines) // a text has more than one that is not a hole
+        for (const auto &point : outline) {
+            const double side = (along.x * (point.y - from.y) - along.y * (point.x - from.x)) / size;
+            left = left || side > BESIDE;
+            right = right || side < -BESIDE;
+        }
     return left && right;
 }
 

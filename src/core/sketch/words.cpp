@@ -279,6 +279,7 @@ const Words &english() {
         {"already", "{A} already, so this rule wasn't added"},
         {"rectangle", "Rectangle {n}"},
         {"shape", "Shape {n}"},
+        {"text", "Text · {a}"},
         {"width", "width"},
         {"height", "height"},
         {"size.length", "length"},
@@ -323,6 +324,8 @@ Names::Names(const Sketch &sketch, const Words &words) : words_(words) {
     find_rectangles(sketch);
     name_projected(sketch);
     name_overlaid(sketch);
+    for (const auto &text : sketch.texts) // SCR-SKETCH-05.A1
+        names_.try_emplace(text.line, fill(words_, "text", {{"a", text.words}}));
     std::map<Kind, int> numbers;
     for (const auto &entity : sketch.entities)
         if (entity.kind == Kind::spline) {

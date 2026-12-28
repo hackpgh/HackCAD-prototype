@@ -551,6 +551,24 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-14": {
+    "title": "Text, artwork and scales",
+    "clauses": {
+      "E1": "Source | Text, a drawing file, a sketch, or a scale | a list; a file can also be dropped on a face.",
+      "E2": "Text, Font, Height | fields | Text only.",
+      "E3": "Width | value; the height follows | drawing files only; starts at the size stored in the file; for a file without units the panel asks to check it.",
+      "E4": "Result | \"Emboss (raise)\" or \"Engrave (sink)\" | with Height or Depth; Text begins raised, Engrave begins sunk.",
+      "E5": "Position | two numbers, right and up from the middle of the face, or dragged; angle | snaps to the middle of the face; a button puts it back there; from the zero point for a scale that has one.",
+      "E6": "Scale | Length, Tick every, Number every, Zero point, Direction | scales only; Zero point is a round edge that was clicked, or the middle of the face.",
+      "E7": "Fence scale | preset | two rules front to back, one at each end of the fence, zero at the clicked bit opening, readable from the front.",
+      "E8": "Left-right rule | tick box, off by default | Fence scale only.",
+      "E9": "File report | after a drop | \"14 closed outlines · 2 open\", with Show for the loose ends and the tick box \"Close gaps under 0.01 mm\"; texts in the file are left out and counted.",
+      "E10": "Rules apart | the distance between the two rules | Fence scale only; at first as far as the face allows, 24 in at most.",
+      "E11": "Through | tick box, off by default | engraving only; without it a depth that goes through the part is refused.",
+      "E12": "Thinnest line | the width of the bit or line that the member will use | empty means the nozzle of the chosen printer."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-15": {
     "title": "Print features",
     "clauses": {
@@ -696,7 +714,7 @@
     "title": "\"Toolbar: tool-set switcher and pictures\"",
     "clauses": {
       "E1": "Tool-set switcher, such as \"Model · Motion · Electronics\" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled",
-      "E2": "Tools of the current set | the selection, the common tools and the type profile | only those that apply; in the Model set first the common tools, Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own, such as Cut from stock, Joinery, Turning profile, Arrange, Test fit and Text in Woodworking (Text also in 3D print), then those the app adds, such as Parameters, each once and without a separator; with Show all tools on, each group under its header (E7)",
+      "E2": "Tools of the current set | the selection, the common tools and the type profile | only those that apply; in the Model set first the common tools, Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own, such as Cut from stock, Joinery, Turning profile, Engrave, Inlay, Arrange, Test fit and Text in Woodworking (Text also in 3D print), then those the app adds, such as Parameters, each once and without a separator; with Show all tools on, each group under its header (E7)",
       "E3": "Picture card | the tool's picture, name and description | a 56 × 40 px picture, the name (\"Fillet\") and three to five words (\"Round an edge\") in two lines at most; the toolbar is 65 px taller (34 to 99 px at 100 %; 70 px, 34 to 104 px, in the macOS window); a tool that cannot be used keeps its picture and has a grey name",
       "E4": "Compact button | the tool's name | used when pictures are hidden, and always on the sketch toolbar",
       "E5": "\"Show tool pictures\" / \"Hide tool pictures\" toggle | the member's setting | a small flat button at the right end of the Model toolbar; hidden in a window lower than 640 px at 100 %, where the toolbar shows compact buttons without changing the setting; where the row has no room for every tool beside its words, a 24 px wide picture of a card whose words lead its tooltip and name it for screen readers",
@@ -827,6 +845,17 @@
     },
     "not_in_mockup": []
   },
+  "SCR-SKETCH-05": {
+    "title": "Text panel",
+    "clauses": {
+      "E1": "Words field | \"Type your text\" | one line of up to 200 characters; the canvas shows the outlines as they are typed",
+      "E2": "Font | the built-in fonts, then the fonts installed on this computer, each shown in itself | remembers the last choice",
+      "E3": "Height field | the height of a capital letter (SCR-PARAM-02) | accepts a parameter",
+      "E4": "Align | Left · Centre · Right | which part of the line sits on the anchor point",
+      "E5": "OK and Cancel | fixed labels, at the bottom of the panel | OK places the text and ends the tool; Cancel leaves the sketch as it was; the list of rules is hidden while the panel is open"
+    },
+    "not_in_mockup": []
+  },
   "SCR-SKETCH-06": {
     "title": "Sketches panel",
     "clauses": {
@@ -903,6 +932,21 @@
       "E3": "Diameter dimensions | stations | \"Ø1 1/2\" to the outline, and the distance from the top",
       "E4": "Keep square above | — | a station, such as \"5\"; empty means round all over",
       "E5": "Revolve leg | — | button"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-WOOD-07": {
+    "title": "Inlay",
+    "clauses": {
+      "E1": "Pocket depth | — | \"1/8 in\"",
+      "E2": "Insert stock | the stocks of the project and of the library that are at least as thick as the pocket | a list, such as \"Maple 1/8 in\"",
+      "E3": "Fit | — | \"Tight (glue-in) · 0.002 in\", \"Standard · 0.005 in\", \"Loose · 0.010 in\": the word with the number per side, in the unit of the project",
+      "E4": "Minimum inside radius | the shape and the bits | a value such as \"1/16 in\", half of the bit; it is read only, and hover shows the bit and the corner it makes",
+      "E5": "Preview | — | the pocket in the face and the insert above it, with rings around the corners that become round; none while a finished step is changed",
+      "E6": "Shape | where the shape comes from | \"Shape of a sketch\" or \"Drawing file\"; a drawing file has the fields of SCR-MODEL-14.E3 and E9, and the position and angle of SCR-MODEL-14.E5 as numbers",
+      "E7": "Picked | the shape or the face that was clicked | its name; before a click the hint below the view asks for it",
+      "E8": "Per side | the gap, for a number of one's own | a value; empty means the number of the fit",
+      "E9": "Smallest bit | 1/4, 1/8 or 1/16 in | \"As large as the shape lets it\", or one of the bits"
     },
     "not_in_mockup": []
   },

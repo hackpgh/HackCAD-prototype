@@ -187,7 +187,7 @@ std::vector<Figure> figures(const Sketch &sketch, const Words &words) {
         const bool is_round = first.kind == Kind::circle || first.kind == Kind::arc || first.kind == Kind::ellipse;
         const auto *centre = groups.centre(root);
         figure.is_centred = centre || (figure.form == Figure::Form::single && is_round);
-        figure.anchor = centre ? *centre : figure.is_centred ? Ref{first.id, Spot::center} : lowest(sketch, figure.edges);
+        figure.anchor = text_at(sketch, first.id) ? Ref{first.id, Spot::start} : centre ? *centre : figure.is_centred ? Ref{first.id, Spot::center} : lowest(sketch, figure.edges);
     }
     std::size_t rectangles = 0, shapes = 0;
     for (auto &figure : out)

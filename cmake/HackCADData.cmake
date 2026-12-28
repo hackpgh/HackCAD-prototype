@@ -38,3 +38,5 @@ hackcad_embed(saws.inc "${PROJECT_SOURCE_DIR}/data/saws/table-saw.json")
 file(GLOB HACKCAD_STARTER_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/starters/*.json")
 list(SORT HACKCAD_STARTER_FILES)
 hackcad_embed(starters.inc ${HACKCAD_STARTER_FILES})
+# The built-in font (R-SKT-042 C9): the whole file as its makers release it, docs/dependencies.md.
+hackcad_embed(font.inc "${PROJECT_SOURCE_DIR}/data/fonts/Inter-Bold.ttf")

@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from .common import PackageError, manifest_libraries, write_text
+from .common import FONTS, PackageError, manifest_libraries, write_text
 
 # vcpkg ports that are tools of the build or of the tests, not libraries of the app.
 NOT_SHIPPED_PORTS = re.compile(r"^(vcpkg-.*|pkgconf|pkgconfig|gtest)$")
@@ -155,7 +155,7 @@ def readme(version, qt_version, manifest, shipped_names):
 HackCAD's own code is under the {own} licence, as its manifest (vcpkg.json) declares; its source is at
 {repository}.
 
-Each file in this folder holds the licence of one library in this package, and says where to get its
+Each file in this folder holds the licence of one library or font in this package, and says where to get its
 source and which files of the package it is.
 
 Three libraries are under the GNU Lesser General Public License. Each is a separate shared library in
@@ -185,6 +185,7 @@ def write_licences(target, inputs, manifest, shipped_names):
     missing = sorted(set(manifest_libraries(manifest)) - {name for name, _ in texts})
     if missing:
         raise PackageError("no licence text of %s" % ", ".join(missing))
+    texts += [(name, path.read_text(encoding="utf-8")) for name, path in FONTS.items()]
     for name, text in texts:
         write_text(target / ("%s.txt" % name), text)
     write_text(target / "README.txt", readme(inputs["version"], inputs.get("qt_version", "6"), manifest, shipped_names))

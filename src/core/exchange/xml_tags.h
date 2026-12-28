@@ -1,7 +1,7 @@
 /**
  * @file
  * Reading the tags of XML, as 3MF files have them: what the reader of three_mf.cpp (R-XCH-008) and the checks of written files (R-XCH-004
- * V1) share.
+ * V1) share, and SVG files (R-FEAT-027).
  */
 #pragma once
 
@@ -45,6 +45,7 @@ class Tags {
         }
         tag_ = rest_.substr(1, end - 1);
         rest_.remove_prefix(end + 1);
+        whole_ = tag_.ends_with('/');
         closes_ = tag_.starts_with('/');
         if (closes_)
             tag_.remove_prefix(1);
@@ -56,6 +57,10 @@ class Tags {
     /** Without the prefix of its namespace. */
     std::string_view name() const { return name_; }
     bool closes() const { return closes_; }
+    /** Whether an element opens and closes with this tag. */
+    bool is_whole() const { return whole_; }
+    /** What comes after this tag. */
+    std::string_view rest() const { return rest_; }
     bool damaged() const { return damaged_; }
     double done() const { return 1 - static_cast<double>(rest_.size()) / static_cast<double>(std::max<std::size_t>(size_, 1)); }
 
@@ -87,7 +92,7 @@ class Tags {
     }
     std::string_view rest_, tag_, name_;
     std::size_t size_;
-    bool closes_ = false, damaged_ = false;
+    bool closes_ = false, whole_ = false, damaged_ = false;
 };
 
 } // namespace core::exchange

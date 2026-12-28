@@ -31,7 +31,7 @@ class QMouseEvent;
  * What the pointer does in an open sketch while no tool is on, SCR-SKETCH-01.E3: a click selects a shape, or the end or the centre of
  * one when it is on that; with Shift it adds it, and a
  * drag moves a point or a shape as far as its rules allow. A double-click on a spline adds a point to it, and Delete takes away those
- * of its points that are selected (R-SKT-012 C4). A box selects the shapes in it (R-SKT-057 C2). What is not on a shape goes on to the
+ * of its points that are selected (R-SKT-012 C4). A double-click on a text opens it, and Delete removes it (R-SKT-042). A box selects the shapes in it (R-SKT-057 C2). What is not on a shape goes on to the
  * view, which moves the camera.
  */
 class SketchPicks : public QObject, public ViewLayer {
@@ -52,6 +52,8 @@ public:
     QString hovered() const { return m_lit ? m_lit->entity : QString(); }
     /** Whether a spline, or one of its points, is selected. */
     bool hasSpline() const;
+    /** Whether a text is selected. */
+    bool hasText() const;
     /** Selects what is at a place, unless it is selected already; false when nothing is there. */
     bool selectAt(const QPointF &at);
     /** What a click at a place would select; nothing when no shape is in reach. It is there also while the picks are not active. */
@@ -78,7 +80,7 @@ public:
     bool click(const QPointF &at) override;
     /** Selects the shapes in a box, and nothing else: those that are in it as a whole, or also those that it crosses. */
     bool box(const render::Rectangle &area, bool crosses) override;
-    /** Takes Delete for the points of splines. */
+    /** Takes Delete for texts and the points of splines. */
     bool key(QKeyEvent &event) override;
     /** Adds what is lit and what is selected. */
     void draw(render::View &view, const ViewColours &colours) override;
@@ -90,6 +92,8 @@ signals:
     void selectedAlone();
     /** A drag that moved something is over. */
     void dropped();
+    /** A text was double-clicked; `line` is what stands for it. */
+    void textWanted(const QString &line);
     /** Something that the hint bar should say for a while. */
     void said(const QString &note);
 
@@ -113,7 +117,7 @@ private:
     SketchSight sight() const;
     std::optional<Pick> pickAt(const QPointF &at) const;
     void addPoint(const QString &spline, const QPointF &at);
-    void removePoints();
+    void removeSelected();
     void drag(const QPointF &at);
     /** Whether everything that is dragged is where it was, because the rules hold it back. */
     bool isHeld() const;

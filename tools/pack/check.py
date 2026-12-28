@@ -41,7 +41,7 @@ def contents(folder, which, version, manifest):
     if not install.is_file() or version not in install.read_text(encoding="utf-8"):
         problems.append("INSTALL.txt is missing or does not name version %s" % version)
     licences = folder / "licenses"
-    for library in common.manifest_libraries(manifest) + ["README"]:
+    for library in common.manifest_libraries(manifest) + sorted(common.FONTS) + ["README"]:
         if not (licences / ("%s.txt" % library)).is_file():
             problems.append("licenses/%s.txt is missing" % library)
     files = [path for path in folder.rglob("*") if path.is_file() or path.is_symlink()]

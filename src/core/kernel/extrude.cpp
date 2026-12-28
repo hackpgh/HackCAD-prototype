@@ -60,6 +60,8 @@ Profile turned_over(Profile profile) {
                         flip(piece.from);
                         flip(piece.through);
                         flip(piece.to);
+                    } else if constexpr (std::is_same_v<std::decay_t<decltype(piece)>, Bezier>) {
+                        std::ranges::for_each(piece.poles, flip);
                     } else {
                         flip(piece.centre);
                     }

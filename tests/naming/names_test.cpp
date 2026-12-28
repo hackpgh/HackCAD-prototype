@@ -1,6 +1,7 @@
 // What parts are called: R-HIST-004 TC-1 to TC-6. Golden names are in corpus_test.cpp.
 #include "steps.h"
 
+#include "core/artwork/outlines.h"
 #include "core/eval/key.h"
 #include "core/kernel/motion.h"
 #include "core/library/part.h"
@@ -197,6 +198,20 @@ TEST(names, of_copies) {
     }
 }
 
+/** A step that puts a triangle of 20 onto the top of the plate. */
+eval::Step drawn(const char *type, const std::map<std::string, double> &values) {
+    auto step = steps::picking(type, 2, {steps::face(TOP)});
+    kernel::Profile triangle;
+    triangle.outer = {kernel::Line{{0, 0}, {20, 0}}, kernel::Line{{20, 0}, {10, 20}}, kernel::Line{{10, 20}, {0, 0}}};
+    step.data = std::make_shared<const std::string>(json::write(core::artwork::shapes_json({triangle})));
+    step.references["source"] = "text";
+    step.references["data"] = eval::text_of(eval::sha256(*step.data));
+    step.values = {{"height", 1}};
+    for (const auto &[name, value] : values)
+        step.values[name] = value;
+    return step;
+}
+
 // R-HIST-004 TC-5. A new type of step needs its small part here.
 TEST(names, every_step_names_every_face) {
     const auto round = steps::edge(side(1), side(2));
@@ -338,6 +353,9 @@ TEST(names, every_step_names_every_face) {
              filled.uses = {"extrude-2"};
              return filled;
          }()}},
+        // A triangle engraved into the top of the plate, and as the pocket of an inlay (#80); the insert is in inlay_test.
+        {"artwork", {plate(), drawn("artwork", {{"depth", 1}})}},
+        {"inlay", {plate(), drawn("inlay", {{"depth", 3}, {"gap", 0.127}, {"bit", 3.175}})}},
         // A block that came from a file (#53); that its names stay is in import_test.
         {"import", {[] {
              eval::Cache cache;

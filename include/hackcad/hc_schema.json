@@ -81,6 +81,9 @@
         { "$ref": "#/$defs/command:edit_revolve" },
         { "$ref": "#/$defs/command:edit_shell" },
         { "$ref": "#/$defs/command:edit_sketch" },
+        { "$ref": "#/$defs/command:add_sketch_text" },
+        { "$ref": "#/$defs/command:edit_sketch_text" },
+        { "$ref": "#/$defs/command:delete_sketch_text" },
         { "$ref": "#/$defs/command:edit_split" },
         { "$ref": "#/$defs/command:edit_sweep" },
         { "$ref": "#/$defs/command:hide_rules" },
@@ -129,6 +132,10 @@
         { "$ref": "#/$defs/command:fix_fit" },
         { "$ref": "#/$defs/command:set_build_order" },
         { "$ref": "#/$defs/command:start_turning" },
+        { "$ref": "#/$defs/command:add_artwork" },
+        { "$ref": "#/$defs/command:edit_artwork" },
+        { "$ref": "#/$defs/command:add_inlay" },
+        { "$ref": "#/$defs/command:edit_inlay" },
         { "$ref": "#/$defs/command:add_turning" },
         { "$ref": "#/$defs/command:edit_turning" },
         { "$ref": "#/$defs/command:set_slot" },
@@ -1858,6 +1865,63 @@
         "args": { "$ref": "#/$defs/shape" }
       }
     },
+    "command:add_sketch_text": {
+      "description": "Writes a line of text in a sketch as closed outlines (R-SKT-042). It is one item: a construction line that starts at its anchor on the baseline, runs the way the text does and is as long as a capital H is high, with a rule for that height and one for the way it runs. Its outlines are one region, named after the line.",
+      "properties": {
+        "type": { "const": "add_sketch_text" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "words", "height", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "words": { "description": "One line of text.", "type": "string" },
+            "at": { "description": "Its anchor.", "$ref": "#/$defs/coordinates" },
+            "font": { "description": "The name of its font; the built-in one, `Inter Bold`, when missing.", "$ref": "#/$defs/name" },
+            "letters": { "$ref": "#/$defs/letters" },
+            "height": { "description": "Of a capital H.", "$ref": "#/$defs/length_or_formula" },
+            "align": { "description": "Which part of the text lies at its anchor. Left when missing.", "enum": ["left", "centre", "right"] },
+            "turn": { "description": "In degrees, counter-clockwise.", "type": "number" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:delete_sketch_text": {
+      "description": "Takes a text out of a sketch, with the rules on it.",
+      "properties": {
+        "type": { "const": "delete_sketch_text" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "text"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" }, "text": { "description": "The ID of its line.", "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:edit_sketch_text": {
+      "description": "Changes what is given of a text and keeps the rest. Other words in a font of this computer come with `letters`; height, place and turn need no font.",
+      "properties": {
+        "type": { "const": "edit_sketch_text" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "text"],
+          "minProperties": 3,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "text": { "description": "The ID of its line.", "$ref": "#/$defs/id" },
+            "words": { "description": "One line of text.", "type": "string" },
+            "font": { "description": "The name of its font; as before when missing.", "$ref": "#/$defs/name" },
+            "letters": { "$ref": "#/$defs/letters" },
+            "height": { "description": "Of a capital H.", "$ref": "#/$defs/length_or_formula" },
+            "align": { "description": "Which part of the text lies at its anchor.", "enum": ["left", "centre", "right"] },
+            "turn": { "description": "In degrees, counter-clockwise.", "type": "number" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:edit_sketch": {
       "description": "Changes what is drawn in a sketch already, with one of the tools for that (R-SKT-012 to R-SKT-014). One command is one undo step. Constraints that the result cannot meet are taken out; the view `sketch_edit` counts them. Refused with a sentence for the member when the tool cannot do it, and then nothing changes.",
       "properties": {
@@ -2937,6 +3001,158 @@
         }
       }
     },
+    "command:add_artwork": {
+      "description": "Raises or engraves words, a drawing, regions of a sketch or a measuring scale on a face (R-FEAT-027 to R-FEAT-029). Its ID is artwork-1, artwork-2 and so on.",
+      "properties": {
+        "type": { "const": "add_artwork" },
+        "args": {
+          "type": "object",
+          "required": ["face", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "face": { "description": "The face it goes on; its body is the one that is changed.", "$ref": "#/$defs/face_name" },
+            "source": { "description": "Words, a drawing file, regions of a sketch, or a measuring scale.", "enum": ["text", "drawing", "sketch", "scale"] },
+            "words": { "description": "One line of text.", "type": "string", "minLength": 1 },
+            "font": { "description": "The name of its font; the built-in one, `Inter Bold`, when missing.", "$ref": "#/$defs/name" },
+            "letters": { "$ref": "#/$defs/letters" },
+            "height": { "description": "Of a capital H.", "$ref": "#/$defs/length_or_formula" },
+            "file": { "description": "The name of the drawing file, without its folder.", "$ref": "#/$defs/name" },
+            "drawing": { "description": "The outlines of a file as hc_get_drawing() gave them (`kept`). The project keeps them and never reads the file again.", "$ref": "#/$defs/name" },
+            "width": { "description": "How wide the whole drawing becomes, its height with it; as in the file when missing.", "$ref": "#/$defs/length_or_formula" },
+            "closeGaps": { "description": "Joins ends that are at most 0.01 mm apart.", "type": "boolean" },
+            "sketch": { "$ref": "#/$defs/id" },
+            "regions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "preset": { "description": "`fence`: two rules from front to back for the fence of a router table, one at each end of it.", "enum": ["fence"] },
+            "length": { "description": "Of a scale, from zero.", "$ref": "#/$defs/length_or_formula" },
+            "tick": { "description": "From tick to tick.", "$ref": "#/$defs/length_or_formula" },
+            "numberEvery": { "description": "From number to number, a multiple of `tick`.", "$ref": "#/$defs/length_or_formula" },
+            "unit": { "description": "What the numbers of a scale count; that of the project when missing, and inches on a fence scale.", "enum": ["mm", "in"] },
+            "direction": { "description": "Where a scale runs to from zero, for somebody who reads the face from the front; right when missing.", "enum": ["right", "left", "up", "down"] },
+            "opening": { "description": "The round edge whose centre is zero, such as that of the bit opening. The scale follows it.", "$ref": "#/$defs/edge_name" },
+            "span": { "description": "Between the two rules of a fence scale; as far apart as the face lets them, up to 24 in, when missing.", "$ref": "#/$defs/length_or_formula" },
+            "leftRight": { "description": "Adds a rule to both sides of the opening to a fence scale.", "type": "boolean" },
+            "raise": { "description": "Raises the artwork from the face; it is sunk into it when false or missing.", "type": "boolean" },
+            "depth": { "description": "How far it is raised or sunk.", "$ref": "#/$defs/length_or_formula" },
+            "through": { "description": "Cuts through the whole part.", "type": "boolean" },
+            "bit": { "description": "How wide the cutter is, to be told about lines it cannot make; the nozzle of the printer when missing.", "$ref": "#/$defs/length_or_formula" },
+            "x": { "description": "From the middle of the face, or from zero of a scale, in mm to the right.", "type": "number" },
+            "y": { "description": "Likewise, upwards or to the back.", "type": "number" },
+            "angle": { "description": "In degrees, counter-clockwise.", "type": "number" },
+            "at": { "description": "The place on a face that is not flat, in the project.", "$ref": "#/$defs/coordinates" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_artwork": {
+      "description": "Changes the settings of artwork that are given and keeps the others. New words in a font of this computer come with `letters`.",
+      "properties": {
+        "type": { "const": "edit_artwork" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "face": { "$ref": "#/$defs/face_name" },
+            "source": { "description": "Words, a drawing file, regions of a sketch, or a measuring scale.", "enum": ["text", "drawing", "sketch", "scale"] },
+            "words": { "description": "One line of text.", "type": "string", "minLength": 1 },
+            "font": { "description": "The name of its font; the built-in one, `Inter Bold`, when missing.", "$ref": "#/$defs/name" },
+            "letters": { "$ref": "#/$defs/letters" },
+            "height": { "description": "Of a capital H.", "$ref": "#/$defs/length_or_formula" },
+            "file": { "description": "The name of the drawing file, without its folder.", "$ref": "#/$defs/name" },
+            "drawing": { "description": "The outlines of a file as hc_get_drawing() gave them (`kept`). The project keeps them and never reads the file again.", "$ref": "#/$defs/name" },
+            "width": { "description": "How wide the whole drawing becomes, its height with it; as in the file when missing.", "$ref": "#/$defs/length_or_formula" },
+            "closeGaps": { "description": "Joins ends that are at most 0.01 mm apart.", "type": "boolean" },
+            "sketch": { "$ref": "#/$defs/id" },
+            "regions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "preset": { "description": "`fence`: two rules from front to back for the fence of a router table, one at each end of it.", "enum": ["fence"] },
+            "length": { "description": "Of a scale, from zero.", "$ref": "#/$defs/length_or_formula" },
+            "tick": { "description": "From tick to tick.", "$ref": "#/$defs/length_or_formula" },
+            "numberEvery": { "description": "From number to number, a multiple of `tick`.", "$ref": "#/$defs/length_or_formula" },
+            "unit": { "description": "What the numbers of a scale count; that of the project when missing, and inches on a fence scale.", "enum": ["mm", "in"] },
+            "direction": { "description": "Where a scale runs to from zero, for somebody who reads the face from the front; right when missing.", "enum": ["right", "left", "up", "down"] },
+            "opening": { "description": "The round edge whose centre is zero, such as that of the bit opening. The scale follows it.", "$ref": "#/$defs/edge_name" },
+            "span": { "description": "Between the two rules of a fence scale; as far apart as the face lets them, up to 24 in, when missing.", "$ref": "#/$defs/length_or_formula" },
+            "leftRight": { "description": "Adds a rule to both sides of the opening to a fence scale.", "type": "boolean" },
+            "raise": { "description": "Raises the artwork from the face; it is sunk into it when false or missing.", "type": "boolean" },
+            "depth": { "description": "How far it is raised or sunk.", "$ref": "#/$defs/length_or_formula" },
+            "through": { "description": "Cuts through the whole part.", "type": "boolean" },
+            "bit": { "description": "How wide the cutter is, to be told about lines it cannot make; the nozzle of the printer when missing.", "$ref": "#/$defs/length_or_formula" },
+            "x": { "description": "From the middle of the face, or from zero of a scale, in mm to the right.", "type": "number" },
+            "y": { "description": "Likewise, upwards or to the back.", "type": "number" },
+            "angle": { "description": "In degrees, counter-clockwise.", "type": "number" },
+            "at": { "description": "The place on a face that is not flat, in the project.", "$ref": "#/$defs/coordinates" },
+            "clear": { "description": "Settings that are taken away before the others are set.", "type": "array", "items": { "enum": ["width", "depth", "through", "preset", "opening", "span", "bit", "at", "direction"] } },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_inlay": {
+      "description": "Cuts a pocket from one closed shape on a flat face and makes the insert that goes into it, as one step (R-WOOD-015). Its ID is inlay-1, inlay-2 and so on, and so is that of the body of the insert.",
+      "properties": {
+        "type": { "const": "add_inlay" },
+        "args": {
+          "type": "object",
+          "required": ["face", "source", "stock"],
+          "additionalProperties": false,
+          "properties": {
+            "face": { "description": "The face it goes on; its body gets the pocket.", "$ref": "#/$defs/face_name" },
+            "source": { "description": "Regions of a sketch, or a drawing file.", "enum": ["sketch", "drawing"] },
+            "sketch": { "$ref": "#/$defs/id" },
+            "regions": { "description": "The one closed shape.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "file": { "description": "The name of the drawing file, without its folder.", "$ref": "#/$defs/name" },
+            "drawing": { "description": "The outlines of a file as hc_get_drawing() gave them (`kept`).", "$ref": "#/$defs/name" },
+            "width": { "description": "How wide the whole drawing becomes, its height with it; as in the file when missing.", "$ref": "#/$defs/length_or_formula" },
+            "closeGaps": { "description": "Joins ends of a drawing that are at most 0.01 mm apart.", "type": "boolean" },
+            "x": { "description": "Of a drawing, from the middle of the face, in mm to the right.", "type": "number" },
+            "y": { "description": "Likewise, upwards or to the back.", "type": "number" },
+            "angle": { "description": "Of a drawing, in degrees, counter-clockwise.", "type": "number" },
+            "depth": { "description": "Of the pocket; 1/8 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "stock": { "description": "What the insert is made of, at least as thick as the pocket is deep. The project keeps it as it is now.", "$ref": "#/$defs/source" },
+            "fit": { "description": "How much smaller the insert is on every side: 0.002, 0.005 or 0.010 in; `standard` when missing.", "enum": ["tight", "standard", "loose"] },
+            "gap": { "description": "Another number in place of that of the fit.", "$ref": "#/$defs/length_or_formula" },
+            "bit": { "description": "The diameter of the smallest bit; the largest of 1/4, 1/8 and 1/16 in that reaches every part when missing.", "$ref": "#/$defs/length_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_inlay": {
+      "description": "Changes the settings of an inlay that are given and keeps the others. A new `fit` takes the place of a `gap` that was typed.",
+      "properties": {
+        "type": { "const": "edit_inlay" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "face": { "$ref": "#/$defs/face_name" },
+            "source": { "description": "Regions of a sketch, or a drawing file.", "enum": ["sketch", "drawing"] },
+            "sketch": { "$ref": "#/$defs/id" },
+            "regions": { "description": "The one closed shape.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "file": { "description": "The name of the drawing file, without its folder.", "$ref": "#/$defs/name" },
+            "drawing": { "description": "The outlines of a file as hc_get_drawing() gave them (`kept`).", "$ref": "#/$defs/name" },
+            "width": { "description": "How wide the whole drawing becomes, its height with it; as in the file when missing.", "$ref": "#/$defs/length_or_formula" },
+            "closeGaps": { "description": "Joins ends of a drawing that are at most 0.01 mm apart.", "type": "boolean" },
+            "x": { "description": "Of a drawing, from the middle of the face, in mm to the right.", "type": "number" },
+            "y": { "description": "Likewise, upwards or to the back.", "type": "number" },
+            "angle": { "description": "Of a drawing, in degrees, counter-clockwise.", "type": "number" },
+            "depth": { "description": "Of the pocket; 1/8 in when missing.", "$ref": "#/$defs/length_or_formula" },
+            "stock": { "description": "What the insert is made of, at least as thick as the pocket is deep. The project keeps it as it is now.", "$ref": "#/$defs/source" },
+            "fit": { "description": "How much smaller the insert is on every side: 0.002, 0.005 or 0.010 in; `standard` when missing.", "enum": ["tight", "standard", "loose"] },
+            "gap": { "description": "Another number in place of that of the fit.", "$ref": "#/$defs/length_or_formula" },
+            "bit": { "description": "The diameter of the smallest bit; the largest of 1/4, 1/8 and 1/16 in that reaches every part when missing.", "$ref": "#/$defs/length_or_formula" },
+            "clear": { "description": "Settings that are taken away before the others are set.", "type": "array", "items": { "enum": ["width", "gap", "bit"] } },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:add_turning": {
       "description": "Turns a blank to the profile of a sketch of start_turning (R-WOOD-013 C4, C5): takes off all that is outside of it. Its ID is turning-1, turning-2 and so on. Refused with what is wrong with the profile, as in the view `turning`.",
       "properties": {
@@ -3894,11 +4110,39 @@
         "state": { "description": "`failed`: the step cannot be built as it is; `reason` and `advice` say why.", "enum": ["built", "failed"] },
         "removes": { "description": "Whether the mesh is the material that the step takes away, not what it adds.", "type": "boolean" },
         "check": { "description": "Of a step that can be built but is worth a look: what to look at, as a hole that breaks through the other side.", "type": "string" },
+        "artwork": { "description": "Of a text, a drawing or a scale that can be built: where it lies.", "$ref": "#/$defs/artwork_marks" },
+        "inlay": { "description": "Of an inlay that can be built: what a panel shows of it.", "$ref": "#/$defs/inlay_marks" },
         "reason": { "type": "string" },
         "advice": { "type": "string" },
         "element": { "description": "Of a step that failed at one face or edge of the body before it: its number in the mesh, from 1, as the thinnest place of a wall or a face that cannot lean.", "type": "integer", "minimum": 1 },
         "evaluated": { "description": "Steps that were computed for it; the others came from the cache.", "type": "integer", "minimum": 0 },
         "milliseconds": { "description": "From the request to the end.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "artwork_marks": {
+      "description": "Of artwork on a face (R-FEAT-027 C4, R-FEAT-028): `open` has the two ends of each outline of a drawing that is not closed, as places in the project. On a flat face, and not for a sketch, `low` and `high` are the corners of what it covers, in mm along `xAxis` and `yAxis` from `origin`, the middle of the face.",
+      "type": "object",
+      "required": ["open"],
+      "additionalProperties": false,
+      "properties": {
+        "open": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } },
+        "origin": { "$ref": "#/$defs/coordinates" },
+        "xAxis": { "$ref": "#/$defs/coordinates" },
+        "yAxis": { "$ref": "#/$defs/coordinates" },
+        "low": { "type": "array", "items": { "type": "number" } },
+        "high": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "inlay_marks": {
+      "description": "Of an inlay (R-WOOD-015 C4, C5): the diameter of its bit in mm, and places in the project: the corners that the bit rounds, lines along the parts of the shape it does not reach, and the outlines of the insert.",
+      "type": "object",
+      "required": ["bit", "corners", "missed", "insert"],
+      "additionalProperties": false,
+      "properties": {
+        "bit": { "type": "number" },
+        "corners": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "missed": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } },
+        "insert": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } }
       }
     },
     "rebuilt_revision": { "description": "The revision of the document that the rebuild is for.", "type": "integer", "minimum": 0 },
@@ -4651,6 +4895,7 @@
             "lastConstraint": { "description": "The same of the constraints.", "type": "number", "minimum": 1 },
             "corners": { "$ref": "#/$defs/sketch_corners" },
             "polygons": { "$ref": "#/$defs/sketch_polygons" },
+            "texts": { "$ref": "#/$defs/sketch_texts" },
             "origin": { "description": "The point that the member set as the origin of the sketch, x and y in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" },
             "tags": { "description": "What the Sketches panel filters by (R-SKT-038 C4).", "type": "array", "items": { "type": "string" } },
             "lastOverlay": { "description": "The highest number in the ID of a reference that was ever there.", "type": "number", "minimum": 1 },
@@ -4879,6 +5124,23 @@
         }
       }
     },
+    "sketch_texts": {
+      "description": "The lines of text (R-SKT-042): each with its construction `line`, its words, the name of its font, the characters that font did not have, and its closed outlines for a capital H of height 1, which are used as they are and not made anew.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["line", "words", "font", "align", "shapes"],
+        "additionalProperties": false,
+        "properties": {
+          "line": { "$ref": "#/$defs/id" },
+          "words": { "type": "string", "minLength": 1 },
+          "font": { "$ref": "#/$defs/name" },
+          "align": { "enum": ["left", "centre", "right"] },
+          "missing": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "shapes": { "type": "array", "items": { "$ref": "#/$defs/outlines" } }
+        }
+      }
+    },
     "sketch_polygons": {
       "description": "The polygons that the Polygon tool drew, which keep their number of sides (R-SKT-052): each with its construction `circle`, whose centre is the polygon's, and its `sides`, the lines in order from the first corner.",
       "type": "array",
@@ -5076,6 +5338,25 @@
     "query:joints": { "description": "The arguments of the view `joints` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:test_fit": { "description": "The arguments of the view `test_fit` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:build_order": { "description": "The arguments of the view `build_order` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:text_outlines": {
+      "description": "The arguments of the view `text_outlines` of hc_query(): words while they are typed.",
+      "type": "object",
+      "required": ["words"],
+      "additionalProperties": false,
+      "properties": {
+        "words": { "type": "string" },
+        "font": { "$ref": "#/$defs/name" },
+        "letters": { "$ref": "#/$defs/letters" },
+        "align": { "enum": ["left", "centre", "right"] }
+      }
+    },
+    "query:artwork": {
+      "description": "The arguments of the view `artwork` of hc_query(): a step that raises or engraves something.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" } }
+    },
     "query:turning": {
       "description": "The arguments of the view `turning` of hc_query(): the sketch of a turning profile, and with `square` how much would stay square, 0 for nothing, instead of what the part has.",
       "type": "object",
@@ -7057,6 +7338,23 @@
             }
           }
         },
+        "texts": {
+          "description": "The lines of text (R-SKT-042), missing when there are none. The region of each is named like its construction `line` and has the outer outlines of all its letters and their holes, so what is in an odd number of them belongs to it. `height` is as typed: a size or a formula.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["line", "words", "font", "align", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "line": { "$ref": "#/$defs/id" },
+              "words": { "type": "string", "minLength": 1 },
+              "font": { "$ref": "#/$defs/name" },
+              "align": { "enum": ["left", "centre", "right"] },
+              "height": { "type": "string" },
+              "missing": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        },
         "regions": {
           "description": "The closed areas between the lines and curves that are not construction, projected ones too (R-SKT-011, R-SKT-026). The name of one stays while the same entities go around it. `entities` go around it and its holes; `outlines` are corners to draw it with, the outline first and then the holes.",
           "type": "array",
@@ -7944,6 +8242,103 @@
           "diameter": { "type": "number" },
           "fromTopText": { "$ref": "#/$defs/length_texts" },
           "diameterText": { "$ref": "#/$defs/length_texts" }
+        }
+      }
+    },
+    "letters": {
+      "description": "Characters of a font of this computer, for words that are not in the built-in font: each `char` with how far the next one is (`advance`) and its `outlines`, in units of the height of a capital H. One without outlines is a space; one the font does not have is left out and comes from the built-in font.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["char", "advance", "outlines"],
+        "additionalProperties": false,
+        "properties": {
+          "char": { "type": "string", "minLength": 1 },
+          "advance": { "type": "number" },
+          "outlines": { "$ref": "#/$defs/outlines" }
+        }
+      }
+    },
+    "outlines": {
+      "description": "Closed outlines, each a list of pieces and each piece a list of numbers told apart by how many they are: a line, an arc, a circle or a free curve.",
+      "type": "array",
+      "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+    },
+    "drawing_ends": {
+      "description": "How many outlines of a drawing are closed, and the two ends of each open one, in mm of the drawing.",
+      "type": "object",
+      "required": ["closed", "open"],
+      "additionalProperties": false,
+      "properties": {
+        "closed": { "type": "integer", "minimum": 0 },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "additionalProperties": false,
+            "properties": { "from": { "$ref": "#/$defs/coordinates" }, "to": { "$ref": "#/$defs/coordinates" } }
+          }
+        }
+      }
+    },
+    "drawing_report": {
+      "description": "What a drawing file has (R-FEAT-027 C2, C4): its size in mm, whether the file says its units, how many texts were left out, its outlines as drawn and with small gaps closed, and points of its `lines` for a picture.",
+      "type": "object",
+      "required": ["width", "height", "hasUnits", "texts", "asDrawn", "gapsClosed", "lines"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "hasUnits": { "type": "boolean" },
+        "texts": { "type": "integer", "minimum": 0 },
+        "asDrawn": { "$ref": "#/$defs/drawing_ends" },
+        "gapsClosed": { "$ref": "#/$defs/drawing_ends" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["open", "points"],
+            "additionalProperties": false,
+            "properties": { "open": { "type": "boolean" }, "points": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } }
+          }
+        }
+      }
+    },
+    "view:text_outlines": {
+      "description": "What hc_query() gives for `text_outlines`: points of each outline for a capital H of height 1 with the anchor at 0,0, to be filled where a point is inside every second one, and the characters the font does not have. Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "outlines": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } },
+        "missing": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "view:artwork": {
+      "description": "What hc_query() gives for `artwork`: of a drawing its `report`, of a scale its `ticks` and `numbers` with how far each is from zero in mm. Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "report": { "$ref": "#/$defs/drawing_report" },
+        "ticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "length"],
+            "additionalProperties": false,
+            "properties": { "at": { "type": "number" }, "length": { "type": "number" } }
+          }
+        },
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "text"],
+            "additionalProperties": false,
+            "properties": { "at": { "type": "number" }, "text": { "type": "string" } }
+          }
         }
       }
     },

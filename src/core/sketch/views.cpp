@@ -397,6 +397,32 @@ json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
             {"dimensions", dimensions_of(model, sketch)}};
 }
 
+// trace: R-SKT-042.C4, C10
+json::Array texts_of(const Model &model, const Feature &feature, const std::string &part, const sketch::Sketch &sketch) {
+    json::Array all;
+    for (const auto &text : sketch.texts) {
+        const auto *line = sketch.find(text.line);
+        if (!line)
+            continue;
+        const auto rule = std::find_if(sketch.constraints.begin(), sketch.constraints.end(), [&](const sketch::Constraint &one) {
+            return one.type == "length" && one.driving && one.refs.size() == 1 && one.refs.front().entity == text.line;
+        });
+        const auto &at = line->numbers;
+        const params::Quantity height{params::Kind::length, std::hypot(at[2] - at[0], at[3] - at[1])};
+        const auto formula = rule == sketch.constraints.end() ? feature.formulas.end() : feature.formulas.find(rule->id);
+        json::Object one{{"line", {text.line}},
+                         {"words", {text.words}},
+                         {"font", {text.font}},
+                         {"align", {text.align}},
+                         {"height", {formula == feature.formulas.end() ? params::written_size(model, height)
+                                                                       : params::shown_formula(model, formula->second, part, height)}}};
+        if (!text.missing.empty())
+            one.emplace("missing", ids(text.missing));
+        all.push_back({std::move(one)});
+    }
+    return all;
+}
+
 std::vector<NamedView> views() {
     return {{"sketch_shape", &read_shape}, {"sketch_edit", &read_edit},   {"sketch_state", &read_state},
             {"sketch_rules", &read_rules}, {"sketch_fits", &read_fits},   {"sketch_rule", &read_rule},

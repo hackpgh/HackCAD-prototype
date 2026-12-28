@@ -24,7 +24,7 @@ using Kept = std::map<std::string, std::optional<json::Value>>;
 struct Worked {
     Model model;                               ///< With the new parameters of `create`.
     json::Value args;
-    std::map<std::string, json::Value> taken;  ///< The formulas, by `value`, `size` or the place in `values`.
+    std::map<std::string, json::Value> taken;  ///< The formulas, by `value`, `size`, `height` or the place in `values`.
 
     Kept kept(const sketch::Drawn &drawn) const;
     Kept kept(const sketch::Ruled &ruled, const sketch::Wish &wish) const;

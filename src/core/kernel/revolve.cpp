@@ -51,6 +51,9 @@ std::vector<Point2> samples(const Outline &outline) {
                 points.push_back({circle->centre.x + circle->radius * std::cos(turn),
                                   circle->centre.y + circle->radius * std::sin(turn)});
             }
+        } else if (const auto *free = std::get_if<Bezier>(&curve)) {
+            for (int i = 0; i <= STEPS; ++i)
+                points.push_back(point_on(*free, static_cast<double>(i) / STEPS));
         } else {
             // The arc through three points: its centre, then the way from `from` past `through` to `to`.
             const auto &arc = std::get<Arc>(curve);

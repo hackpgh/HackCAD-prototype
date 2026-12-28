@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <initializer_list>
 #include <memory>
 #include <numbers>
@@ -69,6 +70,44 @@ std::variant<json::Value, std::string> piece_json(const sketch::Piece &piece, bo
     return json::Value{std::move(made)};
 }
 
+/** The letters of a text as regions of their own, each named after its text and its place in it. */
+void add_letters(json::Array &regions, const sketch::Region &text) {
+    for (std::size_t i = 0; i < text.letters.size(); ++i) {
+        const auto name = text.name + "." + std::to_string(i + 1);
+        json::Array outlines;
+        const auto add = [&](const kernel::Outline &outline) {
+            const auto of = name + "." + std::to_string(outlines.size()) + ".";
+            json::Array pieces;
+            for (const auto &curve : outline) {
+                json::Object piece{{"id", {of + std::to_string(pieces.size())}}};
+                if (const auto *line = std::get_if<kernel::Line>(&curve)) {
+                    piece.emplace("line", numbers({line->from.x, line->from.y, line->to.x, line->to.y}));
+                } else if (const auto *arc = std::get_if<kernel::Arc>(&curve)) {
+                    piece.emplace("arc", numbers({arc->from.x, arc->from.y, arc->through.x, arc->through.y, arc->to.x, arc->to.y}));
+                } else if (const auto *circle = std::get_if<kernel::Circle>(&curve)) {
+                    piece.emplace("circle", numbers({circle->centre.x, circle->centre.y, circle->radius}));
+                } else {
+                    const auto &free = std::get<kernel::Bezier>(curve);
+                    json::Array all;
+                    for (const auto &pole : free.poles) {
+                        all.emplace_back(pole.x);
+                        all.emplace_back(pole.y);
+                    }
+                    for (const double weight : free.weights)
+                        all.emplace_back(weight);
+                    piece.emplace("bezier", json::Value{std::move(all)});
+                }
+                pieces.emplace_back(std::move(piece));
+            }
+            outlines.emplace_back(std::move(pieces));
+        };
+        add(text.letters[i].outer);
+        for (const auto &hole : text.letters[i].holes)
+            add(hole);
+        regions.emplace_back(json::Object{{"name", {naming::region({name})}}, {"outlines", {std::move(outlines)}}});
+    }
+}
+
 } // namespace
 
 json::Value regions_json(Step &step, const core::Feature &drawing, const json::Array &names) {
@@ -91,6 +130,10 @@ json::Value regions_json(Step &step, const core::Feature &drawing, const json::A
             refuse(step, kernel::Error::lost_reference,
                    "The region " + (text ? *text : std::string("?")) + " of " + drawing.name + " is not there any longer.");
             return {};
+        }
+        if (!region->letters.empty()) {
+            add_letters(regions, *region);
+            continue;
         }
         json::Array outlines;
         std::vector<std::string> outer;

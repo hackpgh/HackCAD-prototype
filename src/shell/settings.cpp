@@ -27,7 +27,7 @@ constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP
     LANGUAGE("language"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
-    PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings"), SLICERS("slicers");
+    PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings"), SLICERS("slicers"), ART_FONT("text/font");
 constexpr QLatin1StringView REPORT_REPOSITORY("reports/repository"), DEFAULT_REPOSITORY("hackpgh/HackCAD-prototype");
 /** The themes by the names they have in the profile. */
 constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::System, QLatin1StringView("system")},
@@ -147,6 +147,7 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
     for (const auto &panel : m_file->childKeys())
         m_panels[panel] = m_file->value(panel);
     m_file->endGroup();
+    m_artFont = m_file->value(ART_FONT).toString();
     m_file->beginGroup(SLICERS);
     for (const auto &slicer : m_file->childKeys())
         m_slicers[slicer] = m_file->value(slicer);
@@ -461,6 +462,13 @@ void Settings::setPanelSize(const QString &panel, int size) {
         return;
     m_panels[panel] = size;
     write(PANELS + QLatin1Char('/') + panel, size);
+}
+
+void Settings::setArtFont(const QString &font) {
+    if (m_artFont == font)
+        return;
+    m_artFont = font;
+    write(ART_FONT, font);
 }
 
 void Settings::setSlicerProgram(const QString &slicer, const QString &program) {
