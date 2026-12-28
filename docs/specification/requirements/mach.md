@@ -26,9 +26,13 @@ The sizes are the ones that metal is sold by, and those that the part is made wi
 
 **Requires:** R-DRW-004
 
-**Requirement.** A dimension can have no tolerance, a ± value, separate plus and minus values, two limits, or a fit code. HackCAD always shows the smallest and largest size that result. The model itself keeps the plain size. If that size changes later, the plus and minus values stay; limits typed as two sizes are kept as their distance from the plain size. An upper limit below the lower one is refused. On drawings a tolerance looks like 22 ±0.05, or 22 with +0.02 above −0.01, or 22.05 above 21.95. It comes along when a dimension is imported, and can also be put on a dimension made on the sheet.
+**Requirement.** A length or an angle can have no tolerance, a ± value, separate plus and minus values, two limits, or a fit code. HackCAD always shows the smallest and largest size that result. The model itself keeps the plain size. If that size changes later, the plus and minus values stay; limits typed as two sizes are kept as their distance from the plain size. An upper limit below the lower one is refused. On drawings a tolerance looks like 22 ±0.05, or 22 with +0.02 above −0.01, or 22.05 above 21.95. It comes along when a dimension is imported, and can also be put on a dimension made on the sheet. A dimension that was imported takes its tolerance from the model only, so that the sheet and the model never say two things.
+
+Some sizes take none: a count, the size of a thread, a dimension that only measures, and a hole that follows the part put into it, whose fit is set with the hole. The refusal says which it is.
 
 **Rationale.** Keeping the geometry at its plain size is usual: the machinist aims within the limits (SRC-22#p15). Keeping the deviations when the size changes is assumed.
+
+**As built (#85).** The tolerance of a size in the model is kept as deviations in the feature that has the size (M-FEAT-1.F11), with the formulas of ± and of plus and minus values, which follow their parameters. If a parameter changes so that the values become impossible, such as an upper one below the lower, the change of the parameter is accepted and the tolerance keeps its last possible values without a message. The tolerance of a dimension made on the sheet is kept there (M-DRW-1.F6); a formula typed for it is worked out once and does not follow later. A dimension placed by hand on an edge of a view measures the drawing, so it does not show the tolerance of the model size behind that edge; import the dimension for that.
 
 **Verification.** GoogleTest for limits and texts, Qt Test for the panel.
 
@@ -64,7 +68,11 @@ Check values in micrometres, from ISO 286-2 (upper / lower):
 | 18–30 | +21 / 0 | −7 / −20 | 0 / −13 |
 | 30–50 | +25 / 0 | −9 / −25 | 0 / −16 |
 
-**Rationale.** The first value, Ø22 H7 = 22.000 to 22.021, is in SRC-22#p15. The other check values are well known. The complete table must be typed in from ISO 286-2 and compared by a second person: values for codes not shown here are **to verify against the standard**, above all k6, n6, p6 and s6, which vary between size ranges. The choice of codes and the limit of 120 mm are assumed.
+A fit can be typed over: the panel then says "Your own values" with what the code would give, and one press takes the fit back. If a size grows out of the table later, its code stays, without limits, and the panel says why.
+
+**Where the values come from.** They are in `data/fits/iso-286.json`, typed in from IS 919 (Part 2):1993, the Indian edition that is identical with ISO 286-2:1988, read on 2026-12-28 at https://law.resource.org/pub/in/bis/S01/is.919.2.1993.pdf. They were compared with the tables of ANSI B4.2-1978 (R1994) at https://faculty.ksu.edu.sa/sites/default/files/fits_si_tables_ansi_b4.2-1978_r1994_1.pdf. Of 1188 values two differ, and both are misprints of that copy, as its own fit columns and the rows beside them show: d9 at 1 mm (0.995 for 0.955) and d9 at 12 mm (11.956 for 11.950). Every zone is also exactly as wide as its grade allows. The edition of 2010 calls itself technically revised and was not read, so TC-M1 stays open.
+
+**Rationale.** The first value, Ø22 H7 = 22.000 to 22.021, is in SRC-22#p15. The choice of codes and the limit of 120 mm are assumed. Holes K, M, N and P need a further rule (delta) and are left out, as are all other codes.
 
 **Verification.** GoogleTest on the check values; a manual check on the full table.
 

@@ -19,7 +19,7 @@ A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | pending r6 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
-A-PRM-1 | architecture | active | 0.21.1 r1 | ARCH.1 | Parameter engine
+A-PRM-1 | architecture | active | pending r2 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | pending r3 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
@@ -43,10 +43,10 @@ M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
 M-DOC-1 | model | active | pending r8 | ARCH.2 | Document
-M-DRW-1 | model | active | 0.21.1 r1 | ARCH.2 | Drawing sheet
+M-DRW-1 | model | active | pending r2 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.21.1 r1 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.21.1 r1 | ARCH.2 | Board and breadboard layout
-M-FEAT-1 | model | active | 0.21.3 r3 | ARCH.2 | Feature
+M-FEAT-1 | model | active | pending r4 | ARCH.2 | Feature
 M-LIB-1 | model | active | pending r5 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
@@ -290,8 +290,8 @@ R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules wit
 R-LIB-018 | requirements | active | 0.21.0 r0 | REQ.LIB | The shape of a library part, seen from a side
 R-LIB-019 | requirements | active | 0.21.1 r1 | REQ.LIB | Bring a library part's shape into the open sketch
 R-MACH-001 | requirements | active | pending r1 | REQ.MACH | Metal stock library
-R-MACH-002 | requirements | active | 0.2.0 r0 | REQ.MACH | Tolerances on dimensions
-R-MACH-003 | requirements | active | 0.2.0 r0 | REQ.MACH | ISO 286 fits
+R-MACH-002 | requirements | active | pending r2 | REQ.MACH | Tolerances on dimensions
+R-MACH-003 | requirements | active | pending r1 | REQ.MACH | ISO 286 fits
 R-MACH-004 | requirements | active | 0.2.0 r0 | REQ.MACH | Threads and tap drills
 R-MACH-005 | requirements | active | 0.2.0 r0 | REQ.MACH | Clearance holes, counterbores and countersinks
 R-MACH-006 | requirements | active | 0.2.0 r0 | REQ.MACH | Mark faces as machined

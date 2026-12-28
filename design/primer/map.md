@@ -149,7 +149,7 @@ SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
-SCR-DRAW-01 | screens | active | pending r10 | - | Drawing workspace
+SCR-DRAW-01 | screens | active | pending r11 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.4.0 r1 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view
@@ -167,7 +167,7 @@ SCR-LIB-01 | screens | active | pending r9 | - | Library rail
 SCR-LIB-02 | screens | active | 0.17.1 r5 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | pending r2 | - | Metal stock shelf
-SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
+SCR-MACH-02 | screens | active | pending r2 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting

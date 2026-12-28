@@ -137,6 +137,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `dimension_at` | `measured`, `place`, `at` | A dimension as it would be drawn with its label at a place |
 | `import_plan` | `sheet` | What bringing the model's sizes into a sheet would add, and what got no place |
 | `inserted_parts` | `{}` | Each `library_part` step with its part, size, mode, place and joint ([Inserting library parts](inserting-parts.md)) |
+| `tolerance` | `feature`, `field`; optional `type`, `upper`, `lower`, `code` | The [tolerance of a size](tolerances.md), what typed values would come to, and the fits it can have |
+| `tolerance_sizes` | `part` | The sizes of a part that can have a tolerance |
 | `parts_list` | `{}` | The library parts inserted as Part or Footprint, counted by part, size, settings and process |
 | `part_matches` | `feature`, `body`, `face`; optional `at`, `reach` | The joints an inserted part may make with a face, best first |
 | `part_template` | optional `part`, `name`, `shelf`, `tags`, `source`, `settings`, `sizes` | A part of the project as a library template, or why it cannot be one ([The space library](space-library.md#the-publish-dialog)) |
@@ -213,6 +215,8 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_stock_cut` | `feature`, and what changes of the same | Undo, the name of the step |
 | `add_stock_bar` | `length`; optional `width` (a plate needs it), `at`, `stock`, `name`, `create`: [a new part from metal](metal-stock.md) | Undo, the name of the part |
 | `edit_stock_bar` | `feature`, and what changes of `length`, `width`, `at` | Undo, the name of the step |
+| `set_tolerance` | `feature`, `field`, `type` (`none`, `plusMinus`, `deviations`, `limits`, `fit`); `upper`, `lower` or `code`: [how far a size may be off](tolerances.md) | Undo, the name of the step |
+| `set_sheet_tolerance` | `sheet`, `dimension`, `type`, and the same values, for a dimension that only the sheet has | Undo, the sheet |
 | `add_joint` | `kind`, `first`, `second`; optional `depth`, `length`, `thickness`, `shoulder`, `diameter`, `edge`, `spacing`, `screw`, `gap`, `fingers`, `otherFace`, `all`, `create`: [a joint of two parts](joinery.md), or of every pair like it | Undo, the kind of joint |
 | `edit_joint` | `feature`, and what changes of the same; `all` for those made with it | Undo, the name of the step |
 | `add_glue_up` | `length`, `width`; optional `board`, `moved`, `at`, `name`, `create`: [a panel from boards](cabinets.md#boards-that-are-only-numbers) | Undo, the name of the part |
@@ -289,6 +293,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `electronics` | `electronics/commands.cpp` ([The project netlist](electronics.md)) | `netlist` | `tests/core/examples/electronics.h` |
 | `library` | `library/insert_commands.cpp`: `insert_part`, `edit_part`, `update_part`; `library/sketch_shapes.cpp`: `add_part_shape`, `show_part_shape` ([Inserting library parts](inserting-parts.md), [The shape of a library part](part-shapes.md)) | `inserted_parts`, `part_matches`, `parts_list`, `part_template`, `machine_travel`, `part_shapes` | `tests/core/examples/library.h` |
 | `stock` | `stock/project.cpp`: `use_stock`, `change_stock`; `stock/cut.cpp`: `add_stock_cut`, `edit_stock_cut`, `add_stock_bar`, `edit_stock_bar`; `stock/glue_up.cpp`: `add_glue_up`, `edit_glue_up`; `stock/cut_list.cpp`: `set_cut_list` ([Lumber and sheet goods](stock.md), [Cutting parts from stock](stock-cuts.md), [Cut list](cut-list.md)) | `stock`, `stock_cuts`, `glue_ups`, `glue_up_preview`; `cut_list`, `cut_list_csv`, `lumber_order`, `sheet_layout` (also read apart) | `tests/core/examples/stock.h` |
+| `tolerance` | `tolerance/commands.cpp`: `set_tolerance`, `set_sheet_tolerance` ([Tolerances and fits](tolerances.md)) | `tolerance/views.cpp`: `tolerance`, `tolerance_sizes` | `tests/core/examples/tolerance.h` |
 | `joints` | `joints/commands.cpp`: `add_joint`, `edit_joint` ([Joinery](joinery.md)) | `joints/views.cpp`: `joints`, `joint_preview` | `tests/core/examples/joints.h` |
 | `cabinets` | `cabinets/commands.cpp`: `add_`/`edit_` `cabinet`, `drawers`, and `edit_panel` ([Cabinets, drawers and panels from boards](cabinets.md)) | `cabinets/views.cpp`: `cabinets`, `cabinet_preview` | `tests/core/examples/cabinets.h` |
 | `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart) | `tests/core/examples/assembly.h` |

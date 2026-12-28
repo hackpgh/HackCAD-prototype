@@ -229,15 +229,15 @@ all. The folder is the one of the last export of the project. A view whose part 
 
 The symbols ⌀ ↧ ⌴ ⌵ are not in every font. Qt takes them from another font of the computer, and the file embeds that one too, so they print anywhere.
 
-Known limits: there are no notes on a sheet yet, so TC-2 looks for "Ø22 H7" in the title block. A symbol from a colour font, such as a
+Known limits: there are no notes on a sheet yet, so TC-2 types "Ø22 H7" into the title block and looks for it there; a dimension with a [fit](tolerances.md) says it itself. A symbol from a colour font, such as a
 snowman, is drawn but cannot be searched. A printed page has not been measured with a ruler yet (R-XCH-009 TC-M1, by hand).
 
 ## Not built yet
 
 One built clause has no test yet: the refusal of a hole table on a section, a detail or an isometric view (R-DRW-008 C8, #360).
 
-The other tools of E4 (Add view, queued as #342, and Note, #343; Fit, Tolerance and
-Finish symbol #85 and #87, and Cut list on a sheet; the [cut list](cut-list.md) itself is a tool of the Model workspace), E8 of SCR-DRAW-01, the label and tolerance of a view, its
+The other tools of E4 (Add view, queued as #342, and Note, #343;
+Finish symbol #87, and Cut list on a sheet; the [cut list](cut-list.md) itself is a tool of the Model workspace), E8 of SCR-DRAW-01, the label of a view, its
 state S6, the callout of a slotted hole (R-DRW-009 C6, #344), pictures of the sheets in the sheet list and in New sheet (#345), casting views (they are
 drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 

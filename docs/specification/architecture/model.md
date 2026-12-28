@@ -163,6 +163,7 @@ erDiagram
     MachiningIntent machining
     id group
     id of
+    map tolerances
   }
   Librarycomponent {
     string id PK
@@ -400,7 +401,7 @@ One solid piece of a part. The document stores only what the user decided about 
 
 #### M-FEAT-1 — Feature
 
-One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores its type, what it refers to and its settings. The ordered list of features is the timeline the user sees (SRC-15#p46). Modules add their own types, so the settings are checked against the schema of the type.
+One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores its type, what it refers to and its settings. A tolerance of a size stands beside the settings and not in them, because no step computes with it. The ordered list of features is the timeline the user sees (SRC-15#p46). Modules add their own types, so the settings are checked against the schema of the type.
 
 **Level.** entity · **Realizes.** F-HIST-1, F-HIST-2, F-HIST-4, F-FEAT-1, F-PRM-4
 
@@ -416,6 +417,7 @@ One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores 
 | F8 | machining: MachiningIntent · optional — operation, tool, depth and side; also the marked-as-machined flag |
 | F9 | group: id · optional — in `params` of a `joint`, the ID of the first of the joints that were made together and change together |
 | F10 | of: id and role or drawer — in `params` of a `panel` or `slides`, the cabinet or drawers that the step belongs to and which part of them it is |
+| F11 | tolerances: map · optional — by the name of a setting, or the ID of a rule of a sketch, how far that size may be off: the type (plusMinus, deviations, limits or fit), the upper and lower deviation as a value in mm or degrees with its formula, and the code of a fit; the geometry never reads it |
 | R1 | sketches: → M-SKT-1 (0..*) — profiles it consumes |
 | I1 | A suppressed feature, or one whose condition is not met, MUST pass its input through unchanged |
 | I2 | An input MUST be stored as a persistent reference, never as an index into a shape |
@@ -601,7 +603,7 @@ Motion added on top of joints. A link makes one joint follow another by a ratio,
 
 One sheet of paper: its size, the views placed on it, and the notes and dimensions added to them. Views point at the model and are redrawn when it changes; nothing here is a copy of geometry (SRC-15#p47).
 
-The lines of a view are never stored: they are computed from the bodies. Notes, datum labels and tolerance frames are not stored yet.
+The lines of a view are never stored: they are computed from the bodies. A dimension that comes from the model takes its tolerance from there each time. Notes, datum labels and tolerance frames are not stored yet.
 
 **Level.** entity · **Realizes.** F-DRW-1, F-DRW-2, F-DRW-3, F-DRW-4
 
@@ -612,7 +614,7 @@ The lines of a view are never stored: they are computed from the bodies. Notes, 
 | F3 | projection: enum — first or third angle |
 | F4 | template: enum — plain, shop, woodworking or casting |
 | F5 | views: list<View> — kind (front, top, right, bottom, iso, section-A, detail-B), position, own scale, whether hidden lines, smooth edges and reference bodies are drawn, whether it was dragged out of line, and of a section or a detail where it is taken |
-| F6 | dimensions: list<Dimension> — each in one view, with anchors on persistent names of edges and corners, the model dimensions it came from, its turn, where its label stands and the value it measured last |
+| F6 | dimensions: list<Dimension> — each in one view, with anchors on persistent names of edges and corners, the model dimensions it came from, its turn, where its label stands, the value it measured last, and the tolerance it was given when it exists only on the sheet |
 | F7 | name: string — such as Sheet 1 |
 | F8 | portrait: bool — otherwise the sheet is landscape |
 | F9 | scale: number — paper per model, as the title block gives it |

@@ -345,8 +345,7 @@ struct Characteristic: View {
 AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø22 H7 selected",
   hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths"); PushButton("Add a section"); PushButton("Not on this sheet") }.id("E5"); Callout(5) }) tools: {
   HBoxLayout(spacing: 4) {
-    ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
-    ToolButton("Tolerance", checked: true)
+    ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table")
     ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Plan set"); ToolButton("Export PDF")
   }
   .id("E4")
@@ -378,8 +377,8 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
       FormRow("Tangent edges:") { CheckBox("On") }
       FormRow("Reference bodies:") { CheckBox("On") }
       FormRow("Label:") { LineEdit("Ø22 H7") }
-      FormRow("Tolerance:") { LineEdit("H7") }
     }
+    PushButton("Tolerance in the model…")
   }
   .padding(6).id("E7")
   Separator()
@@ -426,10 +425,10 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours |
 | Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; "New sheet" at the end; a sheet's menu has "Delete sheet" |
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
-| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export PDF"; "Plan set" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and "Turning template" (DLG-WOOD-02) while the project has a turned part |
+| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Finish symbol", "Note", "Cut list", "Export PDF"; "Plan set" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and "Turning template" (DLG-WOOD-02) while the project has a turned part |
 | Suggestion line | hint bar | "This part has hidden depths" with the buttons "Add a section", which starts Section with a line through the largest of them, and "Not on this sheet", after which the sheet does not say it again |
 | Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth", with the tag of each row beside its hole and "0,0" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says "No holes face this view" |
-| Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |
+| Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label; the tolerance of a dimension as in SCR-MACH-02, or for one from the model "Tolerance in the model…" |
 | Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums |
 
 </div>

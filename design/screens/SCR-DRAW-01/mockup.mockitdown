@@ -28,8 +28,7 @@ struct Characteristic: View {
 AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø22 H7 selected",
   hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths"); PushButton("Add a section"); PushButton("Not on this sheet") }.id("E5"); Callout(5) }) tools: {
   HBoxLayout(spacing: 4) {
-    ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
-    ToolButton("Tolerance", checked: true)
+    ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table")
     ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Plan set"); ToolButton("Export PDF")
   }
   .id("E4")
@@ -61,8 +60,8 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
       FormRow("Tangent edges:") { CheckBox("On") }
       FormRow("Reference bodies:") { CheckBox("On") }
       FormRow("Label:") { LineEdit("Ø22 H7") }
-      FormRow("Tolerance:") { LineEdit("H7") }
     }
+    PushButton("Tolerance in the model…")
   }
   .padding(6).id("E7")
   Separator()

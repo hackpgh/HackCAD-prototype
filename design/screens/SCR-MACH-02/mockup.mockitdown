@@ -9,13 +9,13 @@ struct FitRow: View {
   var selected: Bool = false
   var body: some View {
     VStack(alignment: .leading, spacing: 1) { Text(selected ? "✓ \(name)" : name).bold(); Text(use).font(.caption) }
-      .padding(.horizontal, 7).padding(.vertical, 4).frame(width: 256, alignment: .leading).background(selected ? .blue.opacity(0.18) : .surface).border(selected ? .blue : .separator, width: selected ? 2 : 1)
+      .padding(.horizontal, 7).padding(.vertical, 4).frame(width: 226, alignment: .leading).background(selected ? .blue.opacity(0.18) : .surface).border(selected ? .blue : .separator, width: selected ? 2 : 1)
   }
 }
 
 AppWindow(type: "Machining", units: "mm · 0.01", selected: "Bore Ø22 selected", hint: "Choose how the shaft should fit, then press Enter") tools: {
   ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet")
-  ToolButton("Hole"); ToolButton("Fit", checked: true); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+  ToolButton("Hole"); ToolButton("Tolerance", checked: true); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
 } left: {
   Label("Model tree")
   TabWidget(selection: "Parts") {
@@ -29,31 +29,42 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "Bore Ø22 selected"
   Viewport(picture: "SCR-MACH-02/viewport.svg", cube: "shared/cube-iso.svg")
 } right: {
   Label("Properties")
-  VBoxLayout(spacing: 8) {
+  VBoxLayout(spacing: 6) {
     HStack(spacing: 8) { Head(title: "Tolerance"); Callout(1) }
+    FormLayout {
+      FormRow("Part:") { ComboBox(items: ["Side plate", "X beam"], currentText: "Side plate") }
+      FormRow("Size:") { ComboBox(items: ["Bore · diameter · Ø22 H7"], currentText: "Bore · diameter · Ø22 H7") }
+    }
     VStack(alignment: .leading, spacing: 4) {
       Choice(items: ["None", "±", "Plus and minus"], now: "Fit")
       Choice(items: ["Limits", "Fit"], now: "Fit")
     }
     .id("E1")
-    HStack(spacing: 6) { HStack(spacing: 6) { Label("Plus"); LineEdit("0.021").frame(width: 62); Label("Minus"); LineEdit("0").frame(width: 62) }.id("E2"); Callout(2) }
-    HStack(spacing: 8) { Head(title: "Fit"); Callout(3) }
-    VStack(spacing: 0) {
-      FitRow(name: "Sliding · H7/g6", use: "Moves by hand, without play you can feel", selected: true)
-      FitRow(name: "Locating · H7/h6", use: "Goes together by hand, stays in line")
-      FitRow(name: "Press · H7/p6", use: "Pushed in with a press, stays put")
+    HStack(spacing: 6) { VStack(alignment: .leading, spacing: 2) { Text("Hole 22.000 to 22.021 mm"); Text("Shaft 21.980 to 21.993 mm"); Text("Gap 0.007 to 0.041 mm") }.id("E5"); Callout(5) }
+    HStack(spacing: 6) {
+      VStack(spacing: 0) {
+        FitRow(name: "Running · H8/f7", use: "Turns and stays centred")
+        FitRow(name: "Sliding · H7/g6", use: "Slides by hand with almost no play", selected: true)
+        FitRow(name: "Locating · H7/h6", use: "Goes together by hand and comes apart again")
+        FitRow(name: "Press · H7/p6", use: "Pushed in with a press and stays put")
+      }
+      .id("E3")
+      Callout(3)
     }
-    .id("E3")
-    HStack(spacing: 6) { HStack(spacing: 6) { Label("Hole"); LineEdit("H7").frame(width: 62); Label("Shaft"); LineEdit("g6").frame(width: 62) }.id("E4"); Callout(4) }
-    HStack(spacing: 8) { Head(title: "Result"); Callout(5) }
-    VStack(alignment: .leading, spacing: 3) { Text("22.000 to 22.021"); Text("gap 0.007 to 0.041") }.id("E5")
-    HStack(spacing: 8) { Head(title: "Gap"); Callout(6) }
-    Image("SCR-MACH-02/gap.svg").resizable().frame(width: 242, height: 130).id("E6")
+    HStack(spacing: 6) { HStack(spacing: 6) { Label("Hole"); ComboBox(items: ["H7", "H8", "H9", "H11"], currentText: "H7").frame(width: 62); Label("Shaft"); ComboBox(items: ["g6", "h6", "p6"], currentText: "g6").frame(width: 62) }.id("E4"); Callout(4) }
+    HStack(spacing: 6) { Image("SCR-MACH-02/gap.svg").resizable().frame(width: 200, height: 107).id("E6"); Callout(6) }
+    Separator()
+    HStack(spacing: 6) { Text("After ±, Plus and minus or Limits, in place of the fits:").font(.caption); Callout(2) }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 6) { Label("Upper"); LineEdit("0.021").frame(width: 70); Label("Lower"); LineEdit("0").frame(width: 70) }
+      Text("22.000 to 22.021")
+    }
+    .id("E2")
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
-  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Machined"); Step(label: "Fit · preview", state: "active")
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Machined"); Step(label: "Bore", state: "active")
   RollbackBar()
 }

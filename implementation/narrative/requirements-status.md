@@ -89,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (144)
+## Not started (141)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -202,9 +202,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-047 | Printable build sheet | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
 | R-LIB-017 | Electronics modules with real holes and ports | — | 0.2.0 |  |  |
-| R-MACH-001 | Metal stock library | — | 0.2.0 |  |  |
-| R-MACH-002 | Tolerances on dimensions | — | 0.2.0 |  |  |
-| R-MACH-003 | ISO 286 fits | — | 0.2.0 |  |  |
 | R-MACH-004 | Threads and tap drills | — | 0.2.0 |  |  |
 | R-MACH-005 | Clearance holes, counterbores and countersinks | — | 0.2.0 |  |  |
 | R-MACH-006 | Mark faces as machined | — | 0.2.0 |  |  |
@@ -238,7 +235,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (185)
+## Implemented (188)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -321,6 +318,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-016 | Router bases by model, or measured by the member | 0.2.0 | 0.2.0 | 2026-12-28 | #83 |
 | R-LIB-018 | The shape of a library part, seen from a side | 0.21.0 | 0.21.0 | 2026-12-25 | #339 |
 | R-LIB-019 | Bring a library part's shape into the open sketch | 0.21.1 | 0.21.1 | 2026-12-25 | #340 |
+| R-MACH-001 | Metal stock library | 0.2.0 | 0.2.0 | 2026-12-28 | #84 |
+| R-MACH-002 | Tolerances on dimensions | 0.2.0 | 0.2.0 | 2026-12-28 | #85 |
+| R-MACH-003 | ISO 286 fits | 0.2.0 | 0.2.0 | 2026-12-28 | #85 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

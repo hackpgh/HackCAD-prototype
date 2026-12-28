@@ -2,14 +2,14 @@
 id: M-FEAT-1
 title: Feature
 status: active
-version: 0.21.3
-rev: 3
+version: pending
+rev: 4
 page: ARCH.2
 slot: entities
 order: 4
 level: entity
 realizes: [F-HIST-1, F-HIST-2, F-HIST-4, F-FEAT-1, F-PRM-4]
-hash: f67d905133fd
+hash: 9b5c644cbd4a
 refs: [M-SKT-1]
 ---
 
@@ -23,6 +23,7 @@ F7: condition: object · optional — the ID of a yes/no parameter and the wante
 F8: machining: MachiningIntent · optional — operation, tool, depth and side; also the marked-as-machined flag
 F9: group: id · optional — in `params` of a `joint`, the ID of the first of the joints that were made together and change together
 F10: of: id and role or drawer — in `params` of a `panel` or `slides`, the cabinet or drawers that the step belongs to and which part of them it is
+F11: tolerances: map · optional — by the name of a setting, or the ID of a rule of a sketch, how far that size may be off: the type (plusMinus, deviations, limits or fit), the upper and lower deviation as a value in mm or degrees with its formula, and the code of a fit; the geometry never reads it
 R1: sketches: → M-SKT-1 (0..*) — profiles it consumes
 I1: A suppressed feature, or one whose condition is not met, MUST pass its input through unchanged
 I2: An input MUST be stored as a persistent reference, never as an index into a shape

@@ -2,14 +2,14 @@
 id: M-DRW-1
 title: Drawing sheet
 status: active
-version: 0.21.1
-rev: 1
+version: pending
+rev: 2
 page: ARCH.2
 slot: entities
 order: 12
 level: entity
 realizes: [F-DRW-1, F-DRW-2, F-DRW-3, F-DRW-4]
-hash: a3187e9c7493
+hash: e87a294050d3
 refs: [M-ASM-1, M-PART-1]
 ---
 
@@ -18,7 +18,7 @@ F2: size: enum — A4, A3, Letter or Tabloid
 F3: projection: enum — first or third angle
 F4: template: enum — plain, shop, woodworking or casting
 F5: views: list<View> — kind (front, top, right, bottom, iso, section-A, detail-B), position, own scale, whether hidden lines, smooth edges and reference bodies are drawn, whether it was dragged out of line, and of a section or a detail where it is taken
-F6: dimensions: list<Dimension> — each in one view, with anchors on persistent names of edges and corners, the model dimensions it came from, its turn, where its label stands and the value it measured last
+F6: dimensions: list<Dimension> — each in one view, with anchors on persistent names of edges and corners, the model dimensions it came from, its turn, where its label stands, the value it measured last, and the tolerance it was given when it exists only on the sheet
 F7: name: string — such as Sheet 1
 F8: portrait: bool — otherwise the sheet is landscape
 F9: scale: number — paper per model, as the title block gives it

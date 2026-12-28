@@ -87,7 +87,7 @@ Each project type shows its own tools first. Every tool is still reachable from 
 | Woodworking | Cut from stock, Joinery (dado, rabbet, mortise and tenon, dowel, pocket hole, box joint), Cabinet, Drawers, Edge profile, Inlay, Turning profile; outputs Cut list, Sheet layout, Lumber order, Plans |
 | 3D print | Printer, Orient, Colour (per body or face), Text, Supports, Bed check, Pack, Pack variants, Test fit, Export 3MF, Open in slicer |
 | Electronics | Board, Place part, Route, Via, Keep-out, Board to 3D, Cutout, Boss; with the Electronics tool set above |
-| Machining | Metal bar (from the shelf Metal stock); Fit (ISO 286), Mark as machined; casting: Make pattern, Shrink, Draft check, Core check, Machining allowance, and the Show switch (Finished, Pattern, As-cast) |
+| Machining | Metal bar (from the shelf Metal stock); Tolerance (with ISO 286 fits), Mark as machined; casting: Make pattern, Shrink, Draft check, Core check, Machining allowance, and the Show switch (Finished, Pattern, As-cast) |
 | CAM tab | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Simulate, Post G-code, Setup sheet |
 | Drawing tab | New sheet, Add view, Section, Dimension, Import model dims, Fit, Finish symbol, Note, Cut list, Export PDF |
 
