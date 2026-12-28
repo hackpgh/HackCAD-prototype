@@ -127,6 +127,7 @@ nav:
       - Turning profile and template: implementation/architecture/turning.md
       - Decoration and inlay: implementation/architecture/decoration.md
       - Cut list, lumber order and sheet layout: implementation/architecture/cut-list.md
+      - Printed plans: implementation/architecture/plans.md
       - How each body is made: implementation/architecture/processes.md
       - The space library and approval: implementation/architecture/space-library.md
       - Recent projects, templates and samples: implementation/architecture/start-screen.md

@@ -347,7 +347,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
   HBoxLayout(spacing: 4) {
     ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
     ToolButton("Tolerance", checked: true)
-    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Export PDF")
+    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Plan set"); ToolButton("Export PDF")
   }
   .id("E4")
   Callout(4)
@@ -426,7 +426,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours |
 | Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; "New sheet" at the end; a sheet's menu has "Delete sheet" |
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
-| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export PDF"; and "Turning template" (DLG-WOOD-02) while the project has a turned part |
+| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export PDF"; "Plan set" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and "Turning template" (DLG-WOOD-02) while the project has a turned part |
 | Suggestion line | hint bar | "This part has hidden depths" with the buttons "Add a section", which starts Section with a line through the largest of them, and "Not on this sheet", after which the sheet does not say it again |
 | Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth", with the tag of each row beside its hole and "0,0" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says "No holes face this view" |
 | Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label, tolerance |

@@ -32,6 +32,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Turning profile and template](architecture/turning.md)
 - [Decoration and inlay](architecture/decoration.md)
 - [Cut list, lumber order and sheet layout](architecture/cut-list.md)
+- [Printed plans](architecture/plans.md)
 - [How each body is made](architecture/processes.md)
 - [The space library and approval](architecture/space-library.md)
 - [Recent projects, templates and samples](architecture/start-screen.md)

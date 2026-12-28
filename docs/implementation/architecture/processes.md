@@ -40,7 +40,7 @@ copies of the body that is changed, so that they keep theirs.
 | Output | Bodies | Asked today by |
 |---|---|---|
 | `files` | all but ref and bought | STL, STEP, 3MF, DXF, SVG, by process |
-| `cut_lists` | cut | the [cut list, the lumber order and the sheet layout](cut-list.md); the plans' part pages come later (#82) |
+| `cut_lists` | cut | the [cut list, the lumber order and the sheet layout](cut-list.md), and the part pages of the [plans](plans.md) |
 | `plates` | print | the plates, packing, the bed check, the filament slots with their grams |
 | `checks` | all | the [test fit](test-fit.md), which also shows a part that runs into a reference body |
 | `parts_list` | all but ref | the parts list; the bill of materials comes later |
@@ -56,18 +56,19 @@ flowchart TD
   dialog -->|"hc_plan_process_export, beside the window"| plan["plan_by_process()<br/><small>one maker for each process</small>"]
   dialog -->|"hc_write_process_export, beside the window"| write["every file in memory first,<br/>then group by group"]
   plan --> dialog
-  write --> folders["project/laser, project/print, project/cnc"]
+  write --> folders["project/cut, project/laser, project/print, project/cnc"]
 ```
 
-A **maker** turns a group into files. `built_in_makers()` has three:
+A **maker** turns a group into files. `built_in_makers()` has four:
 
 | Group | Files | How |
 |---|---|---|
+| `cut` | `cut-list.csv` and `plans.pdf` | the [cut list](cut-list.md), and the [plans](plans.md) with the paper, the sheets and the order that the project keeps. The core gives the pages and the window draws the PDF from them (`hc_process_export_plans`, `hc_give_process_export_plans`), because the core does not write PDFs |
 | `laser` | one DXF for each stock | the outline of the largest flat face, side by side at true size, 5 mm apart, no allowance for the beam. The file is named after the stock; without one, after the measured thickness ("6 mm sheet.dxf") |
 | `print` | one 3MF | on the plates of the Print tab when they hold every printed body in one file, else side by side |
 | `cnc` | a STEP file for each part | exact faces, as [Export](export.md) writes them |
 
-The groups `cut`, `cast` and `electronics` are shown with the files they will have and "nothing to write yet".
+The groups `cast` and `electronics` are shown with the files they will have and "nothing to write yet".
 
 - A group that cannot be written (an outline that is open, a body with a hole) keeps its reason in its row; the others are written.
 - All files are made in memory before the first is written. Until then **Cancel** leaves the disk as it was. The files of one group
@@ -116,3 +117,4 @@ passed the rule above.
 | 1 | 2026-12-26 | The page: the process of a body, which outputs it is in, export by process (#74) |
 | 2 | 2026-12-27 | Queued tests named (audit, #371) |
 | 3 | 2026-12-27 | The cut list is written as `cut-list.csv`; the test fit counts reference bodies (#81) |
+| 4 | 2026-12-28 | The plans are written as `plans.pdf` into the folder of the cut parts (#82) |

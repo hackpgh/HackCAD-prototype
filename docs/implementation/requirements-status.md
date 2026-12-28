@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (81)
+## Partly implemented (80)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -24,8 +24,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #72 |
 | R-DRW-009 | Hole and thread callouts | 0.21.0 | 0.21.0 | 2026-12-25 | #72 |
-| R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.3 | 0.21.3 | 2026-12-27 | #81 |
-| R-FAB-003 | Export by process | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
+| R-FAB-003 | Export by process | 0.21.3 | 0.21.3 | 2026-12-28 | #82 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -90,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (146)
+## Not started (145)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -239,9 +238,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
-| R-WOOD-019 | Printed plan set | — | 0.2.0 |  |  |
 
-## Implemented (182)
+## Implemented (184)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -281,6 +279,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
+| R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.3 | 0.21.3 | 2026-12-28 | #82 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
@@ -411,13 +410,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-009 | Drawers for an opening | 0.21.3 | 0.21.3 | 2026-12-27 | #77 |
 | R-WOOD-010 | Panel from boards | 0.21.2 | 0.21.2 | 2026-12-27 | #81 |
 | R-WOOD-011 | Test fit | 0.21.3 | 0.21.3 | 2026-12-27 | #78 |
-| R-WOOD-012 | Build order in an exploded view | 0.21.3 | 0.21.3 | 2026-12-27 | #78 |
+| R-WOOD-012 | Build order in an exploded view | 0.21.3 | 0.21.3 | 2026-12-28 | #82 |
 | R-WOOD-013 | Turning profile and revolved leg | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
 | R-WOOD-014 | Full-size turning template | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
 | R-WOOD-015 | Inlay pocket and insert | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
 | R-WOOD-016 | Cut list | 0.21.3 | 0.21.3 | 2026-12-27 | #81 |
 | R-WOOD-017 | Board feet and lumber order | 0.2.0 | 0.2.0 | 2026-12-27 | #81 |
 | R-WOOD-018 | Sheet layout | 0.2.0 | 0.2.0 | 2026-12-27 | #81 |
+| R-WOOD-019 | Printed plan set | 0.2.0 | 0.2.0 | 2026-12-28 | #82 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |

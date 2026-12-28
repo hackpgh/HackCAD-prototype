@@ -581,7 +581,7 @@ Each part remembers the stock it was cut from, its grain direction and its cuts,
 
 Printed plans are built here from drawing sheets: an overview, one page per part with fractional dimensions, the cut list and optional 1:1 templates.
 
-The code is in the core modules `stock`, `joints`, `cabinets` and `assembly`, with the saw profiles in `saws` (A-PROF-1). Cabinets use the joints of the module `joints` and drawer slides from the library. The cut list, the order and the layout are in `stock` and are views that stand apart: they work on a snapshot in the background and can be stopped. Everything but the plans is built.
+The code is in the core modules `stock`, `joints`, `cabinets`, `assembly` and `plans`, with the saw profiles in `saws` (A-PROF-1). Cabinets use the joints of the module `joints` and drawer slides from the library. The cut list, the order and the layout are in `stock`, the pages of the plans in `plans`; they are views that stand apart: they work on a snapshot in the background and can be stopped. The shell puts the pages of the core on paper and into the PDF.
 
 **Level.** component · **Realizes.** F-WOOD-1, F-WOOD-2, F-WOOD-3, F-WOOD-4, F-WOOD-5, F-WOOD-6, F-WOOD-7, F-WOOD-8
 
@@ -591,7 +591,7 @@ The code is in the core modules `stock`, `joints`, `cabinets` and `assembly`, wi
 | P2 | provides: cut list — the view `cut_list` with part, quantity, stock, finished or rough size, grain and notes such as added tenon length, and `cut_list_csv` with the same as text |
 | P3 | provides: sheet layout — the view `sheet_layout` with parts placed on sheets with kerf and grain respected |
 | P4 | provides: lumber order — the view `lumber_order` with board feet, pieces, lengths or sheets for each stock, and the command `set_cut_list` for the waste factor, the kerf and the grain |
-| P5 | provides: plan set — the pages of a printed plan in order |
+| P5 | provides: plan set — the view `plan_set` with the sheets, their pages in order and the templates, and the command `set_plan_set` for the paper, the order and what is left out |
 | P6 | provides: stocks of a project — the commands `use_stock`, `change_stock`, `add_stock_cut` and `edit_stock_cut` and the views `stock` and `stock_cuts`; the project keeps a copy of each stock |
 | P7 | provides: panels from boards — `add_glue_up`, `edit_glue_up` and the views `glue_ups` and `glue_up_preview` |
 | P8 | provides: joints — `add_joint`, `edit_joint`, the views `joints` and `joint_preview`, and the parts that got longer |

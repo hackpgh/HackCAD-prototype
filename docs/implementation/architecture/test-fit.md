@@ -89,7 +89,7 @@ proportion.
 
 ## Known limits
 
-- **No plans yet**, so **Print order** is grey.
+- **Print order** prints nothing by itself: it opens the [plan set](plans.md) with the exploded sheet ticked, which numbers the parts in this order.
 - **A bought screw put in without a pilot hole** counts as an overlap, although it would cut its own way into the wood.
 - **Only straight ways in.** A part that has to be tilted or turned to go in gets the warning.
 - **The proposed order can be blocked**, and no button brings it back after a change; Undo does.
@@ -109,3 +109,4 @@ proportion.
 | 1 | 2026-12-27 | The page: test fit, its repair, and the build order (#78) |
 | 2 | 2026-12-27 | Queued work named (audit, #371) |
 | 3 | 2026-12-27 | The message is placed by the function that places the other woodworking lines (refactor, #374) |
+| 4 | 2026-12-28 | **Print order** opens the [plan set](plans.md) (#82) |

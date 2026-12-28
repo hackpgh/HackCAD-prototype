@@ -58,7 +58,7 @@ flowchart TD
 | `src/shell/cut_list_mode.h`, `cut_list_panel.h` | The tool, and the panel with its three tabs |
 | `src/shell/cut_list_page.h`, `lumber_order_page.h`, `sheet_layout_page.h` | One tab each |
 | `src/shell/cut_tables.h`, `sheet_layout_drawing.h` | Draw the tables and the sheets, in the window and on paper |
-| `src/shell/file_saving.h` | Asks for a file and writes it; the PDF dialogs use it too |
+| `src/shell/file_saving.h` | Asks for a file and writes it; the PDF dialogs and the plan set use it too |
 
 Nothing of the three lists is stored. The project keeps only `cutList`, with the waste, the kerf and the grain setting, once somebody changed one of them.
 The views `cut_list`, `cut_list_csv`, `lumber_order` and `sheet_layout` are read on another thread, so the window never waits for them.
@@ -105,7 +105,7 @@ draws the screen in its states and compares it with its clauses.
 - **The layout is good, not proven to be the best.** Parts that are not rectangles take the rectangle around them.
 - **A drawn part that is thicker than its stock** is not pointed out.
 - **A spreadsheet can take 3/4 for a date.** Use the columns with decimals.
-- **No prices**, no list of offcuts, and no cut list on a [drawing sheet](drawings.md). Printed plans are #82.
+- **No prices**, no list of offcuts, and no cut list on a [drawing sheet](drawings.md). The [plan set](plans.md) has the cut list and the layout beside the drawings.
 - **At 200 % in a small window** (1280 × 800) the panel covers the lower edge of the view, and the sheet layout has to be scrolled.
 - **Reasons stay in English**, as with [Joinery](joinery.md#known-limits).
 
@@ -114,3 +114,4 @@ draws the screen in its states and compares it with its clauses.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-27 | The page: cut list, lumber order and sheet layout (#81) |
+| 2 | 2026-12-28 | The cut list and the sheet layout are in the [plan set](plans.md) too (#82) |

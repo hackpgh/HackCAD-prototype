@@ -95,3 +95,4 @@ check square; and checks the reminder with a stand-in for the printer. The scree
 |---|---|---|
 | 1 | 2026-12-27 | The page: turning profile, turned part and template (#79) |
 | 2 | 2026-12-27 | The [cut list](cut-list.md) exists; the file that saves PDFs has a new name (#81) |
+| 3 | 2026-12-28 | The [plan set](plans.md) tiles its templates in the same way (#82) |

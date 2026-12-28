@@ -3,20 +3,20 @@ id: SCR-WOOD-09
 title: Process chips
 status: active
 version: pending
-rev: 4
+rev: 5
 maturity: draft
 area: WOOD
 serves: [F-FAB-1]
 satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4, F-FAB-1.AC5]
 source: [SRC-18#p29, SRC-23#p17, SRC-15#p29]
-hash: 718eadc16347
+hash: 7820df6a1e63
 pins: [definition@0.12.3]
 ---
 
 E1: Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey
 E2: Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: "Reference only: checked, never made"; the one that the body has is marked; "Process" in the context menu of a body opens the same menu
 E3: Process filter | top of the model tree | "All" and the processes in use; it is there once the project has a body
-E4: By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title
+E4: By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv, plans.pdf", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title
 E5: Folder | — | "Save to" with the folder the member exported to last, else the folder of the project, and "Browse…"
 S1: state ref: → the body is drawn grey and see-through, and its chip has a lock icon; a reference from the library or a file has the lock before its name too
 S2: state filtered: → the tree shows a line "Showing print only · Show all", the bodies of that process and their parts, without sketches and steps; a filter whose last body goes returns to "All"

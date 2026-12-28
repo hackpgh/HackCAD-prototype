@@ -74,6 +74,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `cut_list`, `cut_list_csv` | optional `rough` | The parts to cut, by stock, and the same as text for a file; also read apart ([Cut list, lumber order and sheet layout](cut-list.md)) |
 | `lumber_order` | `{}` | What to buy of each stock; also read apart ([Cut list, lumber order and sheet layout](cut-list.md)) |
 | `sheet_layout` | `{}` | The parts placed on sheets, with the first cuts; it takes long with many parts and can be stopped; also read apart ([Cut list, lumber order and sheet layout](cut-list.md)) |
+| `plan_set` | optional `project`, `choice`, `counted` | The sheets of the printed plans with their pages, drawn in mm on paper; with `counted` only the sheets and how many pages each has; it can be stopped; also read apart ([Printed plans](plans.md)) |
 | `glue_up_preview` | `args`: what `add_glue_up` or `edit_glue_up` takes | The panel and its boards before it is made, or why it cannot be |
 | `test_fit` | `{}` | The gaps and overlaps of the parts, the largest first, each with its size, place and whether it can be repaired; also read apart ([Test fit and build order](test-fit.md)) |
 | `build_order` | `{}` | The parts in the order in which they go together, how each goes in and what is in its way; also read apart ([Test fit and build order](test-fit.md#the-order)) |
@@ -289,6 +290,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `joints` | `joints/commands.cpp`: `add_joint`, `edit_joint` ([Joinery](joinery.md)) | `joints/views.cpp`: `joints`, `joint_preview` | `tests/core/examples/joints.h` |
 | `cabinets` | `cabinets/commands.cpp`: `add_`/`edit_` `cabinet`, `drawers`, and `edit_panel` ([Cabinets, drawers and panels from boards](cabinets.md)) | `cabinets/views.cpp`: `cabinets`, `cabinet_preview` | `tests/core/examples/cabinets.h` |
 | `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart) | `tests/core/examples/assembly.h` |
+| `plans` | `plans/choice.cpp`: `set_plan_set` ([Printed plans](plans.md)) | `plans/views.cpp`: `plan_set` (also read apart) | `tests/core/examples/plans.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;

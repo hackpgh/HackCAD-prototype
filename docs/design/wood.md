@@ -700,7 +700,7 @@ VBoxLayout(spacing: 14) {
     }
     .frame(width: 250)
     VStack(alignment: .leading, spacing: 10) {
-      HStack(spacing: 8) { Text("Preview").bold(); Callout(4) }
+      HStack(spacing: 8) { Text("Preview").bold(); Text("9 pages").foregroundStyle(.secondary); Callout(4) }
       VStack(alignment: .leading, spacing: 12) {
         HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/overall.svg", name: "1 Overall"); Thumb(picture: "DLG-WOOD-03/exploded.svg", name: "2 Exploded"); Thumb(picture: "DLG-WOOD-03/leg.svg", name: "3 Leg") }
         HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/apronl.svg", name: "4 Long apron"); Thumb(picture: "DLG-WOOD-03/aprons.svg", name: "5 Short apron"); Thumb(picture: "DLG-WOOD-03/joinery.svg", name: "6 Joinery details") }
@@ -717,7 +717,8 @@ VBoxLayout(spacing: 14) {
 **States.**
 
 - state nothing to plan: → "Make a part first"
-- state places to look at: Test fit found something → amber "2 places don't fit · Look first", and export is still allowed
+- state places to look at: Test fit found something → amber "2 places don't fit" with "Look first", which closes the window and opens Test fit (SCR-WOOD-04); export is still allowed
+- state parts that cannot be computed: a step of a part has failed → amber "Cannot be computed, no page and not in the cut list: ‹names›"; the other sheets can be exported
 
 **Elements.**
 
@@ -725,19 +726,19 @@ VBoxLayout(spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Sheets | — | tick list: "Overall", "Exploded", one per part, "Joinery details", "Cut list", "Sheet layout"; ticked ones are made |
+| Sheets | — | tick list: "Overall", "Exploded", one per part that is cut, "Joinery details" when there are joints, "Cut list", and "Sheet layout" when there are sheet parts, each with its number of pages; ticked ones are made; equal parts share one sheet |
 | Paper | — | "Letter" or "Tabloid" |
-| 1:1 templates | curved parts | tick per part, "adds 2 pages" |
-| Preview | — | thumbnails in order |
-| Export PDF | — | default button |
+| 1:1 templates | curved parts | tick per part, "adds 2 pages"; ticked at first; there only when a part has a curved edge |
+| Preview | — | thumbnails in order, each with the number and the name of its sheet, and the number of pages beside "Preview", such as "9 pages" |
+| Export PDF | — | default button; asks where to save, and is grey with "Tick a sheet first" while nothing is ticked |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Drawing tab ▸ "Plan set", or "Print plans" in the toolbar
-- drag a thumbnail → changes the order
-- the last choices are kept for the project
+- drag a thumbnail, or Alt with an arrow key → changes the order of the sheets; the pages of one sheet stay together
+- the last choices are kept for the project when the file is written, as one step of Undo; Cancel keeps nothing
 
 ### SCR-WOOD-01 Lumber and sheet shelves, and the Stock list { #scr-wood-01 }
 
@@ -1171,7 +1172,7 @@ AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build o
 | Places list | gaps and overlaps, largest first | "Gap 1/16 in · Shelf 2 in Left side", with "Fix fit" and "Show", in a frame that is amber for a gap and red and hatched for an overlap |
 | Build order | steps | numbered list of parts; drag to reorder, or Alt with the up and down arrows; a part that cannot go in at its step has a warning that names the parts in the way |
 | Explode slider | — | from together to apart; "▶ Play" steps through the order, one second a part, and turns into "❚❚ Pause" |
-| Print order | — | adds the exploded sheet to the plans; grey with the reason as long as the plans do not exist |
+| Print order | — | opens the plans (DLG-WOOD-03) with the exploded sheet ticked, where the parts have the numbers of this order; grey with "Join two parts first" without joints |
 
 </div>
 
@@ -1706,7 +1707,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
     VStack { Floating(width: 470) {
       HStack(spacing: 8) { Text("By process").font(.headline); Callout(4); Spacer(); Text("✕") }
       VStack(spacing: 0) {
-        ExportRow(process: "cut", title: "Cut · 12 parts · cut-list.csv", bodies: "Cabinet × 5, Drawers × 3, Pod × 4")
+        ExportRow(process: "cut", title: "Cut · 12 parts · cut-list.csv, plans.pdf", bodies: "Cabinet × 5, Drawers × 3, Pod × 4")
         ExportRow(process: "laser", title: "Laser · 1 part · Acrylic, 1-8 in.dxf", bodies: "Pod face")
         ExportRow(process: "print", title: "3D print · 3 parts · mill-stand.3mf", bodies: "Enclosure, Enclosure lid, Collet rack")
         ExportRow(process: "", title: "Electronics · 1 list · wiring-list.csv", bodies: "The wires of the circuit", reason: "Nothing to write yet: HackCAD cannot make this file yet.")
@@ -1754,7 +1755,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 | Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey |
 | Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: "Reference only: checked, never made"; the one that the body has is marked; "Process" in the context menu of a body opens the same menu |
 | Process filter | top of the model tree | "All" and the processes in use; it is there once the project has a body |
-| By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title |
+| By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv, plans.pdf", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title |
 | Folder | — | "Save to" with the folder the member exported to last, else the folder of the project, and "Browse…" |
 
 </div>

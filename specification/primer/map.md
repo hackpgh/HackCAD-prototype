@@ -27,7 +27,7 @@ A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | pending r14 | ARCH.1 | Qt desktop shell
-A-WOOD-1 | architecture | active | pending r2 | ARCH.1 | Woodworking
+A-WOOD-1 | architecture | active | pending r3 | ARCH.1 | Woodworking
 A-XCH-1 | architecture | active | 0.21.2 r4 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
 ADR-2 | decisions | active | 0.2.0 r0 | ARCH.3 | A C++20 core behind a C interface
@@ -215,8 +215,8 @@ R-ELEC-045 | requirements | active | 0.2.0 r0 | REQ.ELEC | Show as breadboard
 R-ELEC-046 | requirements | active | 0.2.0 r0 | REQ.ELEC | Schematic layout, tidying and symbol styles
 R-ELEC-047 | requirements | active | 0.2.0 r0 | REQ.ELEC | Printable build sheet
 R-FAB-001 | requirements | active | 0.21.3 r2 | REQ.FAB | A process on every body
-R-FAB-002 | requirements | active | pending r3 | REQ.FAB | Reference bodies stay out of everything that is made
-R-FAB-003 | requirements | active | 0.21.3 r2 | REQ.FAB | Export by process
+R-FAB-002 | requirements | active | pending r4 | REQ.FAB | Reference bodies stay out of everything that is made
+R-FAB-003 | requirements | active | pending r3 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
 R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
 R-FEAT-002 | requirements | active | 0.19.8 r3 | REQ.FEAT | Extrude regions with direction, start, taper and operation
@@ -451,7 +451,7 @@ R-WOOD-015 | requirements | active | pending r1 | REQ.WOOD | Inlay pocket and in
 R-WOOD-016 | requirements | active | pending r2 | REQ.WOOD | Cut list
 R-WOOD-017 | requirements | active | pending r1 | REQ.WOOD | Board feet and lumber order
 R-WOOD-018 | requirements | active | pending r1 | REQ.WOOD | Sheet layout
-R-WOOD-019 | requirements | active | 0.2.0 r0 | REQ.WOOD | Printed plan set
+R-WOOD-019 | requirements | active | pending r1 | REQ.WOOD | Printed plan set
 R-XCH-001 | requirements | active | 0.20.5 r1 | REQ.XCH | Write STL files
 R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are closed
 R-XCH-003 | requirements | active | 0.21.1 r2 | REQ.XCH | Export sheet: choose, name and save

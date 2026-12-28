@@ -97,7 +97,6 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 
 ## Known limits
 
-- **No printed plans yet** (#82).
 - **Parts are not laid out side by side.** Without a drag the rectangle starts at the corner of the sheet, so a second part that is only typed
   lies where the first one does.
 - **One saw.** Only the profile with the ID `table-saw` is used; others in the folder are read but cannot be chosen.
@@ -119,3 +118,4 @@ compared with its clauses and drawn in five states by `tests/shell/screens/wood_
 | 4 | 2026-12-27 | The saw files are loaded by the loader that all profile files with an ID share (#373) |
 | 4 | 2026-12-27 | Queued fixes and tests named (audit, #371) |
 | 5 | 2026-12-27 | The [cut list and the sheet layout](cut-list.md) use the size, the grain and the kerf (#81) |
+| 6 | 2026-12-28 | [Printed plans](plans.md) exist (#82) |
