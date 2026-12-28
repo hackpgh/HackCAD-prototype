@@ -1,1 +1,1 @@
-The panel of the Text tool, also used to edit words that were placed earlier.
+The panel of the Text tool, also used to edit words that were placed earlier. As built (#80) a text keeps a dashed line under it, from its anchor along the letters: dimensions, rules and the angle go to that line. In a narrow window the panel comes over the view.

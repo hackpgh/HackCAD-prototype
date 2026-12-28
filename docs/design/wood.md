@@ -1355,7 +1355,11 @@ AppWindow(selected: "Fully defined", hint: "D, then a point of the outline, sets
 
 **Kind:** — · **Use cases:** [UC-WOOD-04](#uc-wood-04) · **Status:** draft
 
-**Purpose.** Plain words for the fit, and a picture for the radius (UF-52).
+**Purpose.**
+
+Plain words for the fit, and a picture for the radius (UF-52).
+
+As built (#80) the number of a fit stands behind its word, and four rows were added that the first design lacked: where the shape comes from, what is picked, a gap of one's own and the bit. They stay below the rows that most members need. The library has no thin maple yet; a member who wants it adds it as a stock first.
 
 **Mockup.**
 
@@ -1390,16 +1394,19 @@ AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and 
   Label("Properties")
   VBoxLayout(spacing: 10) {
     Text("Inlay").font(.headline)
+    HStack(spacing: 8) { Text("Shape").frame(width: 92); ComboBox(items: ["Shape of a sketch", "Drawing file"], currentText: "Shape of a sketch").id("E6"); Callout(6) }
+    HStack(spacing: 8) { Text("Picked").frame(width: 92); Text("Compass rose").id("E7"); Callout(7) }
     HStack(spacing: 8) { Text("Pocket depth").frame(width: 92); LineEdit("1/8 in").state(.focused).id("E1"); Callout(1) }
     HStack(spacing: 8) { Text("Insert stock").frame(width: 92); ComboBox(items: ["Maple 1/8 in"], currentText: "Maple 1/8 in").id("E2"); Callout(2) }
     Separator()
     HStack(spacing: 8) { Text("Fit").bold(); Callout(3) }
     VStack(alignment: .leading, spacing: 6) {
-      HStack { RadioButton("Tight (glue-in)"); Spacer(); Text("0.002 in per side").foregroundStyle(.secondary) }
-      HStack { RadioButton("Standard", checked: true); Spacer(); Text("0.005 in per side").foregroundStyle(.secondary) }
-      HStack { RadioButton("Loose"); Spacer(); Text("0.010 in per side").foregroundStyle(.secondary) }
+      RadioButton("Tight (glue-in) · 0.002 in")
+      RadioButton("Standard · 0.005 in", checked: true)
+      RadioButton("Loose · 0.010 in")
     }
     .id("E3")
+    HStack(spacing: 8) { Text("Per side").frame(width: 92); LineEdit("0.005 in").id("E8"); Callout(8) }
     Separator()
     HStack(spacing: 8) { Text("Minimum inside radius").bold(); Callout(4) }
     VStack(alignment: .leading, spacing: 8) {
@@ -1407,6 +1414,7 @@ AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and 
       Image("SCR-WOOD-07/bit.svg").frame(width: 226, height: 88).border(.separator).shadow(radius: 4)
     }
     .id("E4")
+    HStack(spacing: 8) { Text("Smallest bit").frame(width: 92); ComboBox(items: ["As large as the shape lets it", "1/4 in", "1/8 in", "1/16 in"], currentText: "As large as the shape lets it").id("E9"); Callout(9) }
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
@@ -1419,7 +1427,8 @@ AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and 
 **States.**
 
 - state open shape: → "The shape is not closed" with the gap marked
-- state too fine: a part of the shape is narrower than the smallest bit → marked amber, "A 1/8 in bit can't reach here"
+- state too fine: a part of the shape is narrower than the smallest bit → the edges it leaves are amber, "A 1/8 in bit can't reach here."; OK stays on
+- state no stock: none is as thick as the pocket is deep → the button "Add a stock…" below E2 opens the shelf Sheet goods
 
 **Elements.**
 
@@ -1428,17 +1437,21 @@ AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and 
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pocket depth | — | "1/8 in" |
-| Insert stock | stocks at least as thick as the pocket | "Maple 1/8 in" |
-| Fit | — | "Tight (glue-in)", "Standard", "Loose" with the number per side beside it |
-| Minimum inside radius | the shape and the bits | "1/16 in"; hover shows the bit and the corner it makes |
-| Preview | — | pocket and insert, corners that changed marked |
+| Insert stock | the stocks of the project and of the library that are at least as thick as the pocket | a list, such as "Maple 1/8 in" |
+| Fit | — | "Tight (glue-in) · 0.002 in", "Standard · 0.005 in", "Loose · 0.010 in": the word with the number per side, in the unit of the project |
+| Minimum inside radius | the shape and the bits | a value such as "1/16 in", half of the bit; it is read only, and hover shows the bit and the corner it makes |
+| Preview | — | the pocket in the face and the insert above it, with rings around the corners that become round; none while a finished step is changed |
+| Shape | where the shape comes from | "Shape of a sketch" or "Drawing file"; a drawing file has the fields of SCR-MODEL-14.E3 and E9, and the position and angle of SCR-MODEL-14.E5 as numbers |
+| Picked | the shape or the face that was clicked | its name; before a click the hint below the view asks for it |
+| Per side | the gap, for a number of one's own | a value; empty means the number of the fit |
+| Smallest bit | 1/4, 1/8 or 1/16 in | "As large as the shape lets it", or one of the bits |
 
 </div>
 
 **Entry and exit.**
 
-- entry: select a closed shape on a face ▸ "Inlay"
-- OK → makes both parts in one step
+- entry: the tool "Inlay" in the woodworking toolbar, then a click on a closed shape of a sketch, or an SVG or DXF file dropped on a flat face
+- OK → makes both parts in one step; editing the step opens the same panel
 
 ### SCR-WOOD-08 Cut list, Lumber order and Sheet layout { #scr-wood-08 }
 

@@ -42,7 +42,7 @@ These helpers came from walking the tutorials as a new member. Each one saves a 
 | Inlay fit presets | Inlay | Tight (glue-in), Standard or Loose; hover the minimum radius to see the bit (UF-52) |
 | Waste by grade | Lumber order | Sets waste from the grade: FAS or #1 common (UF-53) |
 | Saw profile defaults | Sheet layout | Kerf and grain come from the space's saw profile (UF-08) |
-| Fence scale | Engrave ▸ Scale | Rules front to back at both fence ends, zero at the bit (UF-31) |
+| Fence scale | Engrave ▸ Source Scale ▸ Preset Fence scale | Rules front to back at both fence ends, zero at the bit (UF-31) |
 | Router bases | Hardware shelf | Router bases and insert plates by model, plus Measure from my plate (UF-24) |
 
 ## Casting and machining

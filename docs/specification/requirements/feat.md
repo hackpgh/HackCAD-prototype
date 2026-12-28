@@ -339,7 +339,9 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 **Requires:** R-FEAT-009
 
-**Requirement.** An SVG or DXF file dropped on a face is placed in its middle at the size stored in the file; typing a width scales it evenly. It can then be dragged and turned. Curves stay exact. The report after the drop says how many outlines are closed and how many open, and Show leads to the ends of an open one. Gaps of up to 0.01 mm can be closed with one click. Open outlines are not raised or sunk. The drawing is stored in the project. A file without outlines, or one that is too large (over 50 MB or 100,000 curves; assumed), is refused with the reason. Scripts and links inside an SVG are ignored. An SVG without units is read at 96 units per inch, as the format defines.
+**Requirement.** An SVG or DXF file dropped on a face is placed in its middle at the size stored in the file; typing a width scales it evenly. It can then be dragged and turned. Curves stay exact. The report after the drop says how many outlines are closed and how many open, and Show leads to the ends of an open one. Gaps of up to 0.01 mm can be closed with one click. Open outlines are not raised or sunk. The drawing is stored in the project. A file without outlines, or one that is too large (over 50 MB or 100,000 curves; assumed), is refused with the reason. Scripts and links inside an SVG are ignored. An SVG without units is read at 96 units per inch, as the format defines (CSS Values 3, https://www.w3.org/TR/css-values-3/, checked 2026-12-27).
+
+**As built (#80).** A drawing may go on any face with Text or Engrave, and an SVG or DXF file that is dropped on a face starts Engrave with it. The file is read on another thread, so the window stays usable. What is left out: text (turn it into paths first; the panel counts it), pictures, clip paths, masks and patterns in SVG; hatches, solids and entities that stand at an angle to the drawing plane in DXF. A white shape over a black one in an SVG is not a hole. A DXF file without units is read in millimetres, which is assumed. Compressed SVG and binary DXF files are refused. An outline that crosses itself is refused when it is raised or sunk, with the reason.
 
 **Rationale.** Members bring artwork from Illustrator and Inkscape, and it usually arrives at the wrong size (SRC-26#p15). Shared files must not be able to run anything (SRC-15#p58).
 
@@ -353,6 +355,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 **Requirement.** Text, drawings and sketches can be raised from a face or sunk into it, by an amount measured at right angles to the surface. On cylinders and cones the artwork is wrapped without stretching; on other curved faces it is projected. Letters keep their holes, and overlapping letters become one shape. The text stays editable by double-click. The outlines are stored with it, so a project looks the same on a computer without that font, and the member is told that the font is missing. All faces of one text can be coloured together. Strokes thinner than the nozzle or bit get a warning, for example "Lines thinner than 0.4 mm may not print". A depth that would go through the part is refused unless it is meant to.
 
+**As built (#80).** HackCAD comes with one font, Inter Bold; the fonts of the computer stand after it in the list. Letters are set one after the other: pairs are not moved closer together, and scripts that join or reorder letters are not set correctly. On a cylinder or cone the artwork goes round the surface; an artwork wider than the way round is refused. A warning about thin lines needs a chosen printer, or a width in Thinnest line. While a finished step is changed there is no preview in the view; OK shows the result. Many shapes that touch each other, run over the edge, lie on a curved face or go through the part are slower than shapes that stand alone.
+
 **Rationale.** Labels and lettering finish a part (SRC-23#p12, SRC-24#p22). Fonts differ between the three systems, so the outlines must travel with the file.
 
 **Verification.** Heights, depths and a missing font.
@@ -364,6 +368,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 **Requires:** R-FEAT-028
 
 **Requirement.** A scale is made from a zero point, a direction, a length, a distance between ticks and one between numbers. Whole units have the longest ticks, halves shorter ones, the rest the shortest. Every tick is placed from zero, so small errors do not add up. The Fence scale preset for router tables is ready to use: the member clicks the bit opening and gets two rules from front to back, one at each end of the fence. They are 7 1/2 in long with a tick every 1/4 in, a number every inch and 0.02 in deep. Zero is the centre of the bit, and the numbers are upright for someone standing at the front. A rule from left to right can be added. The scales follow the opening when it is moved.
+
+**As built (#80).** The distance between the two rules can be typed; 24 in, the length of a usual fence, is the most that is chosen by itself. The lines are 0.5 mm wide. The longest ticks are 0.4 of the distance between numbers, from 4 to 10 mm; the half ones three quarters and the rest half of that. Numbers are 2.5 to 5 mm high. These sizes are HackCAD's own, no published source was found. A scale without a zero point stands in the middle of the face. The place of a scale is typed in numbers, not as a formula. A scale has 2000 ticks at most.
 
 **Rationale.** Members built this scale in the wrong direction, so that it showed nothing useful (UF-31 in SRC-18#p34, SRC-20#p12).
 

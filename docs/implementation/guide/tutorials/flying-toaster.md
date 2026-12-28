@@ -298,7 +298,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 1. Click the Print tab ▸ Printer ▸ Bambu P1S + AMS. The Filaments list shows four slots.
 2. Set slot 1 Silver PLA, slot 2 White PLA, slot 3 Black PLA, slot 4 Natural PETG.
 3. Drag a colour onto each body, or right-click it and pick a swatch: body halves silver, wings (with their rockers) white, crank and coupler black, windows natural.
-4. Click Text on the front face below the window, type TOAST, Emboss 0.6, colour Black.
+4. Click Text, then the front face below the window. Type TOAST, keep Emboss (raise) with 0.6 mm, and click OK. Then give the raised letters the colour Black.
 
 **Why:** with an AMS, one print can use up to four filaments. Colour belongs to bodies and faces, so the embossed text prints black on a silver body without a separate part.
 

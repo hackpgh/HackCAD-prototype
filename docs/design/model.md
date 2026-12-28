@@ -2609,7 +2609,11 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 **Kind:** — · **Use cases:** [UC-MODEL-11](#uc-model-11) · **Status:** draft
 
-**Purpose.** One tool puts lettering, drawings and rulers on a face. The fence scale is ready-made, because members set the direction wrong when they built it themselves.
+**Purpose.**
+
+One tool puts lettering, drawings and rulers on a face. The fence scale is ready-made, because members set the direction wrong when they built it themselves.
+
+As built (#80) the panel shows only the rows that belong to the source. While a finished step is changed there is no ghost: OK shows the result. On a curved face the artwork cannot be dragged; another click moves it.
 
 **Mockup.**
 
@@ -2622,8 +2626,9 @@ import "hackcad/model"
 WindowWithStates(title: "router-table-top — HackCAD") window: {
   AppWindow(type: "Woodworking", selected: "Top face", hint: "Pick the bit opening to set zero · rules run toward the fence") tools: {
     ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole")
+    ToolButton("Pattern"); ToolButton("Turning profile")
     ToolButton("Engrave", checked: true)
-    ToolButton("Pattern"); ToolButton("Insert part")
+    ToolButton("Inlay"); ToolButton("Text")
   } left: {
     LeftPanel(shelves: ["Lumber", "Sheet goods", "Hardware"]) {
       TreeWidgetItem("Table top", expanded: true) {
@@ -2638,7 +2643,7 @@ WindowWithStates(title: "router-table-top — HackCAD") window: {
     VBoxLayout(spacing: 10) {
       FormLayout {
         FormRow("Source:") { ComboBox(items: ["Text", "Drawing file", "Sketch", "Scale"], currentText: "Scale"); Callout(1) }.id("E1")
-        FormRow("Preset:") { ComboBox(items: ["Fence scale"], currentText: "Fence scale"); Callout(7) }.id("E7")
+        FormRow("Preset:") { ComboBox(items: ["None", "Fence scale"], currentText: "Fence scale"); Callout(7) }.id("E7")
       }
       HStack(spacing: 6) {
         FormLayout {
@@ -2652,6 +2657,7 @@ WindowWithStates(title: "router-table-top — HackCAD") window: {
         Callout(6)
       }
       HBoxLayout(spacing: 6) { CheckBox("Left-right rule").id("E8"); Callout(8); Spacer() }
+      FormLayout { FormRow("Rules apart:") { LineEdit("24 in"); Callout(10) }.id("E10") }
       HStack(spacing: 6) {
         VStack(alignment: .leading, spacing: 7) {
           Text("Result:")
@@ -2661,9 +2667,11 @@ WindowWithStates(title: "router-table-top — HackCAD") window: {
         .id("E4")
         Callout(4)
       }
+      HBoxLayout(spacing: 6) { CheckBox("Through").id("E11"); Callout(11); Spacer() }
+      FormLayout { FormRow("Thinnest line:") { LineEdit("0.4 mm"); Callout(12) }.id("E12") }
       HStack(spacing: 6) {
         FormLayout {
-          FormRow("Position:") { LineEdit("On the bit opening") }
+          FormRow("Position:") { LineEdit("0 in"); LineEdit("0 in"); PushButton("Middle") }
           FormRow("Angle:") { LineEdit("0°") }
         }
         .id("E5")
@@ -2703,7 +2711,7 @@ WindowWithStates(title: "router-table-top — HackCAD") window: {
         }
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 6) { Text("14 closed outlines · 2 open"); PushButton("Show"); Callout(9) }
-          PushButton("Close gaps under 0.01 mm")
+          CheckBox("Close gaps under 0.01 mm")
         }
         .id("E9")
       }
@@ -2716,9 +2724,10 @@ WindowWithStates(title: "router-table-top — HackCAD") window: {
 **States.**
 
 - empty: "Type text, or drop an SVG or DXF file on a face".
-- file cannot be read: "This file has no outlines HackCAD can use", with the reason.
-- lettering too fine for the printer or bit: amber, "Lines thinner than 0.4 mm may not print".
-- runs over the edge: amber outline, "Runs over the edge of the face".
+- file cannot be read: the name of the file and the reason, such as "This file has no outlines, only text. Turn the text into paths in the program that made it."
+- lettering too fine for the printer or bit: amber, "The thinnest line is 0.321 mm: lines thinner than 0.4 mm may not print."; only when a printer is chosen; with a width in E12 it ends "are too thin for this bit." instead.
+- runs over the edge: amber outline, "Runs over the edge of the face."; OK stays on.
+- missing font or character: "This computer doesn't have Futura. If you change the words, Inter Bold is used instead."; the outlines stay as they are until then; a character the font lacks is named and comes from the built-in font.
 
 **Elements.**
 
@@ -2726,21 +2735,24 @@ WindowWithStates(title: "router-table-top — HackCAD") window: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Source | Text, a drawing file, a sketch, or a scale | a file can be dropped on a face. |
+| Source | Text, a drawing file, a sketch, or a scale | a list; a file can also be dropped on a face. |
 | Text, Font, Height | fields | Text only. |
-| Width | value; the height follows | drawing files only; starts at the size stored in the file. |
-| Result | Emboss (raise) or Engrave (sink) | with Height or Depth. |
-| Position | centred on the face, or dragged; angle | snaps to the middle of the face. |
-| Scale | Length, Tick every, Number every, Zero point, Direction | scales only. |
+| Width | value; the height follows | drawing files only; starts at the size stored in the file; for a file without units the panel asks to check it. |
+| Result | "Emboss (raise)" or "Engrave (sink)" | with Height or Depth; Text begins raised, Engrave begins sunk. |
+| Position | two numbers, right and up from the middle of the face, or dragged; angle | snaps to the middle of the face; a button puts it back there; from the zero point for a scale that has one. |
+| Scale | Length, Tick every, Number every, Zero point, Direction | scales only; Zero point is a round edge that was clicked, or the middle of the face. |
 | Fence scale | preset | two rules front to back, one at each end of the fence, zero at the clicked bit opening, readable from the front. |
 | Left-right rule | tick box, off by default | Fence scale only. |
-| File report | after a drop | "14 closed outlines · 2 open", with Show and "Close gaps under 0.01 mm". |
+| File report | after a drop | "14 closed outlines · 2 open", with Show for the loose ends and the tick box "Close gaps under 0.01 mm"; texts in the file are left out and counted. |
+| Rules apart | the distance between the two rules | Fence scale only; at first as far as the face allows, 24 in at most. |
+| Through | tick box, off by default | engraving only; without it a depth that goes through the part is refused. |
+| Thinnest line | the width of the bit or line that the member will use | empty means the nozzle of the chosen printer. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Text or Engrave on the toolbar, or dropping a file.
+- entry: Text on the toolbar of Woodworking and 3D print, Engrave on that of Woodworking, or dropping a file on a face.
 - a double-click on the step reopens the text for editing.
 
 ### SCR-MODEL-15 Print features { #scr-model-15 }

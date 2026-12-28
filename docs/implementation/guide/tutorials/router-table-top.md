@@ -168,14 +168,14 @@ Ten steps add every feature: two slots, the bit opening, the screw holes, the sc
 
 ![Step 10: Engrave a fence scale](img/router-table-top/step-10.jpg)
 
-1. Click Engrave and choose Fence scale.
-2. Click the bit opening; zero lines up with its centre.
-3. Check Direction is Front to back.
+1. Click Engrave, set Source to Scale and Preset to Fence scale.
+2. Click the round edge of the bit opening; zero lines up with its centre.
+3. Set Rules apart to the length of your fence, or leave it empty: the rules then stand as far apart as the face lets them, 24 in at most.
 4. Click OK.
 
 **Why:** the fence moves front to back, so the number you need is the distance from the bit to the fence. Rules at both ends of the fence read that distance directly and show whether the fence is square to the bit.
 
-**What happens:** two rules, 7 1/2 in long, are added behind the bit with ticks every 1/4 in and numbers every inch, 0.02 in deep and tagged for a V-bit. The grey fence is a reference only. Turn on Left-right rule if you also want a scale along the fence.
+**What happens:** two rules, 7 1/2 in long, are added behind the bit with ticks every 1/4 in and numbers every inch, 0.02 in deep. They run from front to back. The grey fence is a reference only. Turn on Left-right rule if you also want a scale along the fence.
 
 ### Step 11 · Sketch the recess on the bottom
 

@@ -54,6 +54,7 @@ libraries stay with the system. The build writes what the tool needs to know int
 
 Licence texts come from vcpkg's `share/<port>/copyright` and its SPDX file (version and source location), and for Qt
 from Qt's own licence folder and its SPDX bill of materials. A library of `vcpkg.json` without a text stops the package.
+The font inside the program (Inter Bold, see [Decoration](decoration.md)) has its licence in `licenses/inter.txt`; the check of a package asks for it too.
 
 ## The release workflow
 

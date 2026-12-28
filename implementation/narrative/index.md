@@ -30,6 +30,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Cabinets, drawers and panels from boards](architecture/cabinets.md)
 - [Test fit and build order](architecture/test-fit.md)
 - [Turning profile and template](architecture/turning.md)
+- [Decoration and inlay](architecture/decoration.md)
 - [How each body is made](architecture/processes.md)
 - [The space library and approval](architecture/space-library.md)
 - [Recent projects, templates and samples](architecture/start-screen.md)

@@ -11,3 +11,5 @@ Framework: GoogleTest.
 **When** the words become HOLD.
 
 **Then** the engraving shows four letters, and its volume is the area of HOLD's outlines times 0.25 within 0.1%.
+
+Automated: core test `SketchText.a_feature_made_from_it_follows_new_words`; shell test `viewport_sketch_text_test`, `theOutlinesAreAProfile`.

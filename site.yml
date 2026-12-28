@@ -125,6 +125,7 @@ nav:
       - Cabinets, drawers and panels from boards: implementation/architecture/cabinets.md
       - Test fit and build order: implementation/architecture/test-fit.md
       - Turning profile and template: implementation/architecture/turning.md
+      - Decoration and inlay: implementation/architecture/decoration.md
       - How each body is made: implementation/architecture/processes.md
       - The space library and approval: implementation/architecture/space-library.md
       - Recent projects, templates and samples: implementation/architecture/start-screen.md

@@ -170,7 +170,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 ![Step 11: Engrave labels and wire the panel](img/cnc-mill-stand/step-11.jpg)
 
-1. Click Text on the face, type STOP, START, HOLD, HOME under the controls, and set Engrave 0.01 in.
+1. Click Text, then the face under a control, type STOP and choose Engrave (sink) with Depth 0.01 in. Click OK, and do the same for START, HOLD and HOME: a text is one line.
 2. Drag an ESP32 DevKit and a Relay module, 1 channel inside the pod.
 3. Click Wiring, then click each control and the ESP32 pin it uses; wire the E-stop through the relay to the mill's power.
 

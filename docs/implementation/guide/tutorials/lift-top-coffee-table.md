@@ -210,13 +210,13 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 ![Step 14: Add a compass-rose inlay](img/lift-top-coffee-table/step-14.jpg)
 
-1. Drop compass-rose.svg onto the lift panel's top face, centred, 6 across.
-2. Click Inlay: Pocket 1/8 deep in the walnut, Insert from Maple 1/8 in, Fit Standard ( 0.005 per side).
-3. Hover Minimum inside radius to see the bit that sets it: 1/16, the smallest bit that cuts this shape.
+1. Click Inlay in the Woodworking tools and drop compass-rose.svg onto the lift panel's top face. It goes to the middle; set Width to 6 in.
+2. Set Pocket depth to 1/8 in, and Fit to Standard · 0.005 in. For Insert stock choose Maple 1/8 in. The library has no maple that thin, so add it to the project's stocks first.
+3. Hover Minimum inside radius to see the bit that sets it, here 1/16 in from a 1/8 in bit: the largest bit that still reaches every part of this shape. Click OK.
 
 **Why:** an inlay is two parts that must match: a pocket and an insert slightly smaller. HackCAD makes both from one shape and rounds the inside corners to the bit radius, because a round bit can't cut a sharp inside corner.
 
-**What happens:** a pocket appears in the lift panel (tagged CNC) and a maple insert body (also CNC), with sharp points softened to R1/16.
+**What happens:** a pocket appears in the lift panel, and a maple insert body made on the CNC lies in it, with sharp points softened to R1/16. The shape must be closed; an open one is refused with "The shape is not closed." The insert is not in the cut list yet.
 
 ### Step 15 · Preview the wood
 

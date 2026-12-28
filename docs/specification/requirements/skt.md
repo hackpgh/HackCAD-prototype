@@ -956,6 +956,8 @@ The words stay editable. Double-click them, change STOP to HOLD, and whatever wa
 
 That the height is measured on a capital letter, and the handling of missing fonts, are assumed. Equation curves are not part of this.
 
+**As built (#80).** A text has a dashed construction line under it, from its anchor along the letters. Dimensions, rules and the angle go to that line, and deleting the text or the line deletes both. With Centre the anchor is the middle of the line of words. The font that comes with HackCAD is Inter Bold. The list of rules is hidden while the panel is open. The words are the name of the text in the sketch, such as Text · STOP. Copies that Mirror, Offset, a placed sketch or the library make have the line without the letters. Letters are set one after the other: pairs are not moved closer together, and scripts that join letters are not set correctly.
+
 **Rationale.** SRC-23 labels a control panel with STOP, START, HOLD and HOME. If words were only outlines, every correction would mean starting again. Stored outlines keep shared projects the same on lab computers.
 
 **Verification.** The outlines of STOP are counted and measured, edited, and reopened on a computer without the font.

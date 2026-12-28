@@ -244,9 +244,9 @@ R-FEAT-023 | requirements | active | 0.19.13 r1 | REQ.FEAT | Size a hole from th
 R-FEAT-024 | requirements | active | 0.19.13 r1 | REQ.FEAT | Cut a socket shaped like the part it holds
 R-FEAT-025 | requirements | active | 0.19.13 r1 | REQ.FEAT | Show the gap and test a fit before the long print
 R-FEAT-026 | requirements | active | 0.19.15 r1 | REQ.FEAT | Run a profile around picked edges
-R-FEAT-027 | requirements | active | 0.2.0 r0 | REQ.FEAT | Put a drawing on a face at an exact size
-R-FEAT-028 | requirements | active | 0.2.0 r0 | REQ.FEAT | Raise or engrave text and artwork
-R-FEAT-029 | requirements | active | 0.2.0 r0 | REQ.FEAT | Engrave scales and the router-table fence scale
+R-FEAT-027 | requirements | active | pending r1 | REQ.FEAT | Put a drawing on a face at an exact size
+R-FEAT-028 | requirements | active | pending r1 | REQ.FEAT | Raise or engrave text and artwork
+R-FEAT-029 | requirements | active | pending r1 | REQ.FEAT | Engrave scales and the router-table fence scale
 R-FEAT-030 | requirements | active | 0.21.0 r3 | REQ.FEAT | Join two bodies with snap fits
 R-FEAT-031 | requirements | active | 0.20.18 r2 | REQ.FEAT | Join two bodies with a living hinge
 R-FEAT-032 | requirements | active | 0.20.18 r2 | REQ.FEAT | Print a zigzag spring in place
@@ -381,7 +381,7 @@ R-SKT-038 | requirements | active | 0.20.12 r3 | REQ.SKT | The Sketches panel li
 R-SKT-039 | requirements | active | 0.20.12 r1 | REQ.SKT | Use a sketch again as an independent copy
 R-SKT-040 | requirements | active | 0.21.0 r1 | REQ.SKT | Add to this sketch, or show as reference: always asked
 R-SKT-041 | requirements | active | 0.21.1 r2 | REQ.SKT | Reference overlays line up but never join in
-R-SKT-042 | requirements | active | 0.2.0 r0 | REQ.SKT | Text in a sketch becomes outlines
+R-SKT-042 | requirements | active | pending r1 | REQ.SKT | Text in a sketch becomes outlines
 R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow their source
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
@@ -447,7 +447,7 @@ R-WOOD-011 | requirements | active | 0.21.3 r2 | REQ.WOOD | Test fit
 R-WOOD-012 | requirements | active | 0.21.3 r2 | REQ.WOOD | Build order in an exploded view
 R-WOOD-013 | requirements | active | pending r1 | REQ.WOOD | Turning profile and revolved leg
 R-WOOD-014 | requirements | active | pending r1 | REQ.WOOD | Full-size turning template
-R-WOOD-015 | requirements | active | 0.2.0 r0 | REQ.WOOD | Inlay pocket and insert
+R-WOOD-015 | requirements | active | pending r1 | REQ.WOOD | Inlay pocket and insert
 R-WOOD-016 | requirements | active | 0.21.3 r1 | REQ.WOOD | Cut list
 R-WOOD-017 | requirements | active | 0.2.0 r0 | REQ.WOOD | Board feet and lumber order
 R-WOOD-018 | requirements | active | 0.2.0 r0 | REQ.WOOD | Sheet layout

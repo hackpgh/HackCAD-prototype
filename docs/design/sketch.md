@@ -1788,7 +1788,7 @@ SketchWindow() tools: {
 
 **Kind:** — · **Use cases:** [UC-SKETCH-07](#uc-sketch-07) · **Status:** draft
 
-**Purpose.** The panel of the Text tool, also used to edit words that were placed earlier.
+**Purpose.** The panel of the Text tool, also used to edit words that were placed earlier. As built (#80) a text keeps a dashed line under it, from its anchor along the letters: dimensions, rules and the angle go to that line. In a narrow window the panel comes over the view.
 
 **Mockup.**
 
@@ -1835,7 +1835,7 @@ SketchWindow() tools: {
 **States.**
 
 - state empty: no words → OK is disabled; the canvas shows a blinking insertion mark
-- state missing letter: the font lacks a character → "ß isn't in this font; shown in the built-in font"
+- state missing letter: the font lacks a character → its name under the field: "ß isn't in this font; shown in the built-in font"
 - state font not installed: an existing text whose font is missing → the outlines stay as saved, with "This computer doesn't have Futura. Pick another font to change the words."
 
 **Elements.**
@@ -1844,18 +1844,19 @@ SketchWindow() tools: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Words field | "Type your text" | one line; the canvas shows the outlines as they are typed |
+| Words field | "Type your text" | one line of up to 200 characters; the canvas shows the outlines as they are typed |
 | Font | the built-in fonts, then the fonts installed on this computer, each shown in itself | remembers the last choice |
 | Height field | the height of a capital letter (SCR-PARAM-02) | accepts a parameter |
 | Align | Left · Centre · Right | which part of the line sits on the anchor point |
-| OK and Cancel | fixed labels, at the bottom of the panel | OK places the text; Cancel leaves the sketch as it was |
+| OK and Cancel | fixed labels, at the bottom of the panel | OK places the text and ends the tool; Cancel leaves the sketch as it was; the list of rules is hidden while the panel is open |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Text, then click in the canvas; or double-click existing text
+- entry: Text, then click in the canvas, where another click moves the new text; or double-click existing text
 - Enter is OK, Esc is Cancel
+- a click on a finished text picks it: dragging moves it, Delete removes it with its line; it is turned by the angle of its line, which takes dimensions and rules like any other
 
 ### SCR-SKETCH-06 Sketches panel { #scr-sketch-06 }
 

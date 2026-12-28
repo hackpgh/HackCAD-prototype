@@ -184,7 +184,7 @@ SCR-MODEL-10 | screens | active | 0.17.0 r3 | - | Split, Lip and Two-part enclos
 SCR-MODEL-11 | screens | active | 0.12.4 r2 | - | Pattern, Mirror and Combine
 SCR-MODEL-12 | screens | active | 0.15.10 r2 | - | Edge profile
 SCR-MODEL-13 | screens | active | 0.16.7 r5 | - | Revolve, Sweep and Loft
-SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
+SCR-MODEL-14 | screens | active | pending r2 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.17.0 r4 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
@@ -198,7 +198,7 @@ SCR-SHELL-01 | screens | active | 0.17.1 r7 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
-SCR-SHELL-05 | screens | active | pending r14 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-05 | screens | active | pending r15 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.16.7 r14 | - | View controls
 SCR-SHELL-07 | screens | active | 0.17.1 r4 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.17.1 r4 | - | Status block
@@ -208,7 +208,7 @@ SCR-SKETCH-01 | screens | active | 0.17.1 r24 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.17.1 r9 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels
-SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
+SCR-SKETCH-05 | screens | active | pending r2 | - | Text panel
 SCR-SKETCH-06 | screens | active | 0.17.1 r5 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
@@ -218,7 +218,7 @@ SCR-WOOD-03 | screens | active | 0.17.3 r4 | - | Joinery
 SCR-WOOD-04 | screens | active | 0.17.3 r3 | - | Test fit and build order
 SCR-WOOD-05 | screens | active | 0.17.3 r3 | - | Panel from boards
 SCR-WOOD-06 | screens | active | pending r2 | - | Turning profile
-SCR-WOOD-07 | screens | active | 0.4.0 r1 | - | Inlay
+SCR-WOOD-07 | screens | active | pending r2 | - | Inlay
 SCR-WOOD-08 | screens | active | 0.4.0 r1 | - | Cut list, Lumber order and Sheet layout
 SCR-WOOD-09 | screens | active | 0.17.3 r3 | - | Process chips
 UC-ASM-01 | usecases | active | 0.1.0 r0 | - | Insert a part and join it

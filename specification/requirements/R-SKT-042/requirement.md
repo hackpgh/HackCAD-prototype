@@ -2,8 +2,8 @@
 id: R-SKT-042
 title: Text in a sketch becomes outlines
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.SKT
 slot: reqs
 order: 42
@@ -11,11 +11,12 @@ source: [F-SKT-9.C1, F-SKT-9.C2, F-SKT-9.AC1, F-SKT-9.AC2, F-SKT-9.AC3]
 constrained_by: [A-DOC-1, A-EVAL-1, A-KERN-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-011, R-SKT-022]
 design: [SCR-SKETCH-05]
-hash: 65f6079a572c
+hash: b75efd11b37e
 pins: [specification@0.21.3]
+refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-SOLV-1, A-UI-1]
 ---
 
-C1: A-KERN-1 MUST turn one line of text in a chosen font and height into closed outlines, with inner outlines, such as that of O, as holes.
+C1: A-KERN-1 MUST turn one line of up to 200 characters in a chosen font and height into closed outlines, with inner outlines, such as that of O, as holes.
 C2: A-KERN-1 MUST take the height as the height of a capital H in the font.
 C3: A-SOLV-1 MUST treat a text as one rigid item with an anchor point and a rotation, which accept constraints and dimensions.
 C4: A-DOC-1 MUST keep the words, the font's name, the height and the alignment, so that the text can be edited later, and store the outlines with them.
