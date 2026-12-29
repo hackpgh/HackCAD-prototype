@@ -50,30 +50,33 @@ erDiagram
     Size travel
     map maxFeed
     map spindle
-    enum toolChange
+    enum fileMode
     bool bitsetter
     bool probe
-    string post
-    enum source
-    enum spindleControl
+    map template
+    enum owner
+    enum spindle_control
     bool tapping
     map axes
     enum zRemeasure
     enum units
-    map origin
+    map origins
+    enum airCut
   }
   Jobsetupandoperation {
     string id PK
     string name
-    Size stockSize
+    map blank
     list_Setup_ setups
-    enum setup_side
-    Point setup_zero
-    list_Point_ setup_pins
+    enum setup_flip
+    map zero
+    list_Pin_ setup_pins
     list_Operation_ setup_operations
     enum operation_type
     list_PersistentRef_ operation_geometry
     map operation_settings
+    bool operation_on
+    string operation_tool
     map heightField
   }
   Cuttingtool {
@@ -280,7 +283,7 @@ erDiagram
   Jobsetupandoperation ||--|| Machineprofile : "machine"
   Jobsetupandoperation ||--|o Stockmaterial : "stock"
   Jobsetupandoperation ||--o{ Cuttingtool : "tools"
-  Jobsetupandoperation ||--o{ Part : "part"
+  Jobsetupandoperation ||--|| Part : "body"
   Jobsetupandoperation ||--|o Boardandbreadboardlayout : "board"
   Document ||--o{ Parameter : "parameters"
   Document ||--|o Parametersetandvariant : "variants"
@@ -704,6 +707,8 @@ A printer the member uses, and the plates arranged for it. The profile part is s
 
 A CNC machine in the space: how far it travels, how fast, how it changes tools and which G-code it reads (SRC-15#p55-57). Travel can be unknown; then the machine can be chosen for planning but not posted to. Some machines change tools inside a job and re-measure Z with a bitsetter.
 
+Whether a machine is ready is not a field: it is worked out from the others each time (R-CAM-004). All sizes are in mm and feeds in mm/min, whatever units the machine reads.
+
 **Level.** entity · **Realizes.** F-CAM-1, F-CAM-5, F-CAM-6
 
 | | Statement |
@@ -711,19 +716,20 @@ A CNC machine in the space: how far it travels, how fast, how it changes tools a
 | F1 | id: string · key — for example shapeoko-3-xl |
 | F2 | name: string — shown in job setup |
 | F3 | travel: Size · optional — X, Y and Z in mm; empty until measured |
-| F4 | maxFeed: map — highest feed per axis |
+| F4 | maxFeed: map — highest feed in X/Y and in Z, in mm/min, for one that is known |
 | F5 | spindle: map — lowest and highest speed in rpm |
-| F6 | toolChange: enum — midjob, pause or filepertool |
+| F6 | fileMode: enum — setup or bit: one file for each setup with a pause for each bit, or one file for each bit |
 | F7 | bitsetter: bool — the controller re-measures Z after a tool change |
 | F8 | probe: bool — can probe the stock surface for height mapping |
-| F9 | post: string — dialect template, generic RS-274 by default |
-| F10 | source: enum — builtin, space or user |
-| F11 | spindleControl: enum — gcode or hand: who starts and stops the spindle |
+| F9 | template: map — the dialect: its name, the extension of its files, and the blocks start, end, spindle start, spindle stop, bit change and probe with their placeholders |
+| F10 | owner: enum — builtin, space or member; worked out from where the file lies, never read from it |
+| F11 | spindle.control: enum — gcode or hand: who starts and stops the spindle |
 | F12 | tapping: bool — can run a tapping cycle |
 | F13 | axes: map — direction and scale correction per axis, from the air-cut test |
 | F14 | zRemeasure: enum — bitsetter, probe or hand: how Z is found again after a bit change |
 | F15 | units: enum — output units, mm or in |
-| F16 | origin: map — per value: measured, published or not set |
+| F16 | origins: map — per value: measured, published or not set, with the source, its link and the date it was checked |
+| F17 | airCut: enum · optional — outstanding or confirmed; empty for a machine that needs none |
 | I1 | A machine whose profile is not Ready (R-CAM-004) MUST NOT be posted to |
 | I2 | With bitsetter set, posted files MUST NOT contain a tool length or Z offset |
 
@@ -739,22 +745,24 @@ The plan for cutting something. A job picks a machine and stock; each setup is o
 |---|---|
 | F1 | id: string · key — for example job-1 |
 | F2 | name: string — used in file names |
-| F3 | stockSize: Size — from a stock item, or the part plus a margin |
+| F3 | blank: map — its kind and what the kind needs: a margin around the part; an item of the stock library with the length and width of the piece; or a body. Its size is worked out |
 | F4 | setups: list<Setup> — in order |
-| F5 | setup.side: enum — top or bottom, with the flip axis |
-| F6 | setup.zero: Point — the work zero on the stock |
-| F7 | setup.pins: list<Point> · optional — registration pins on the flip axis |
+| F5 | setup.flip: enum — none, x or y: about which axis the blank is turned over; the side that is up follows from it |
+| F6 | zero: map — the work zero of the job: top or bottom with one of nine places, or a picked point on the surface of the stock |
+| F7 | setup.pins: list<Pin> — registration pins with position and diameter; empty when there are none |
 | F8 | setup.operations: list<Operation> — in cutting order |
-| F9 | operation.type: enum — pocket, profile, drill, countersink, engrave, vcarve, facing, reliefrough, relieffinish or isolation |
-| F10 | operation.geometry: list<PersistentRef> — faces, edges, features, board layers or a height field |
+| F9 | operation.type: enum — face, pocket, contour, drill, peck_drill, spot, bore, tap, countersink, engrave, v_carve, relief_rough, relief_finish, isolation or outline |
+| F10 | operation.geometry: list<PersistentRef> — faces and edges of the body that is cut; board layers and a height field come with their operations |
 | F11 | operation.settings: map — depths, stepover, tabs, side, and any feed or speed the user changed |
+| F13 | operation.on: bool — an operation that is off stays in the list and is not cut |
+| F14 | operation.tool: string · optional — empty while no bit is chosen |
 | F12 | heightField: map · optional — image, size, maximum depth, base thickness, polarity and smoothing |
-| R1 | machine: → M-CAM-1 (1) — where it runs |
+| R1 | machine: → M-CAM-1 (1) — where it runs, by ID, with the name kept beside it for a computer without that machine |
 | R2 | stock: → M-STOCK-1 (0..1) — what is cut |
 | R3 | tools: → M-CAM-3 (0..*) — tools used by the operations |
-| R4 | part: → M-PART-1 (0..*) — what is made |
+| R4 | body: → M-PART-1 (1) — the body that is cut |
 | R5 | board: → M-ELEC-2 (0..1) — set for a board milling job; the job follows its edits |
-| I1 | An operation MUST belong to exactly one setup and use exactly one tool |
+| I1 | An operation MUST belong to exactly one setup and use at most one tool; one without a tool is not cut |
 | I2 | Both setups of a flipped job MUST use the same pin positions, mirrored over the flip axis |
 | I3 | An outline operation that frees the part MUST be the last cut of its setup |
 

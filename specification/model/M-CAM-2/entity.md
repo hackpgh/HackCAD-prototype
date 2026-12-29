@@ -2,33 +2,36 @@
 id: M-CAM-2
 title: Job, setup and operation
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: ARCH.2
 slot: entities
 order: 16
 level: entity
 realizes: [F-CAM-1, F-CAM-2, F-CAM-7, F-CAM-8]
-hash: 520ce07cf90c
+hash: fc52d950b823
+refs: [M-CAM-1, M-CAM-3, M-ELEC-2, M-PART-1, M-STOCK-1]
 ---
 
 F1: id: string · key — for example job-1
 F2: name: string — used in file names
-F3: stockSize: Size — from a stock item, or the part plus a margin
+F3: blank: map — its kind and what the kind needs: a margin around the part; an item of the stock library with the length and width of the piece; or a body. Its size is worked out
 F4: setups: list<Setup> — in order
-F5: setup.side: enum — top or bottom, with the flip axis
-F6: setup.zero: Point — the work zero on the stock
-F7: setup.pins: list<Point> · optional — registration pins on the flip axis
+F5: setup.flip: enum — none, x or y: about which axis the blank is turned over; the side that is up follows from it
+F6: zero: map — the work zero of the job: top or bottom with one of nine places, or a picked point on the surface of the stock
+F7: setup.pins: list<Pin> — registration pins with position and diameter; empty when there are none
 F8: setup.operations: list<Operation> — in cutting order
-F9: operation.type: enum — pocket, profile, drill, countersink, engrave, vcarve, facing, reliefrough, relieffinish or isolation
-F10: operation.geometry: list<PersistentRef> — faces, edges, features, board layers or a height field
+F9: operation.type: enum — face, pocket, contour, drill, peck_drill, spot, bore, tap, countersink, engrave, v_carve, relief_rough, relief_finish, isolation or outline
+F10: operation.geometry: list<PersistentRef> — faces and edges of the body that is cut; board layers and a height field come with their operations
 F11: operation.settings: map — depths, stepover, tabs, side, and any feed or speed the user changed
+F13: operation.on: bool — an operation that is off stays in the list and is not cut
+F14: operation.tool: string · optional — empty while no bit is chosen
 F12: heightField: map · optional — image, size, maximum depth, base thickness, polarity and smoothing
-R1: machine: → M-CAM-1 (1) — where it runs
+R1: machine: → M-CAM-1 (1) — where it runs, by ID, with the name kept beside it for a computer without that machine
 R2: stock: → M-STOCK-1 (0..1) — what is cut
 R3: tools: → M-CAM-3 (0..*) — tools used by the operations
-R4: part: → M-PART-1 (0..*) — what is made
+R4: body: → M-PART-1 (1) — the body that is cut
 R5: board: → M-ELEC-2 (0..1) — set for a board milling job; the job follows its edits
-I1: An operation MUST belong to exactly one setup and use exactly one tool
+I1: An operation MUST belong to exactly one setup and use at most one tool; one without a tool is not cut
 I2: Both setups of a flipped job MUST use the same pin positions, mirrored over the flip axis
 I3: An outline operation that frees the part MUST be the last cut of its setup

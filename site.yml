@@ -122,6 +122,7 @@ nav:
       - Lumber and sheet goods: implementation/architecture/stock.md
       - Cutting parts from stock: implementation/architecture/stock-cuts.md
       - Metal stock: implementation/architecture/metal-stock.md
+      - Machining jobs: implementation/architecture/machining-jobs.md
       - Tolerances and fits: implementation/architecture/tolerances.md
       - Assembly: implementation/architecture/assembly.md
       - Joinery: implementation/architecture/joinery.md

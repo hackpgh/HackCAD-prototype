@@ -20,7 +20,7 @@ A-LIB-1 | architecture | active | pending r7 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | pending r2 | ARCH.1 | Parameter engine
-A-PROF-1 | architecture | active | pending r3 | ARCH.1 | Type, printer and machine profiles
+A-PROF-1 | architecture | active | pending r4 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | pending r6 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
@@ -39,8 +39,8 @@ ADR-7 | decisions | active | 0.2.0 r0 | ARCH.3 | App-to-app screenshot baselines
 M-ASM-1 | model | active | pending r1 | ARCH.2 | Component instance
 M-ASM-2 | model | active | 0.2.0 r0 | ARCH.2 | Joint
 M-BODY-1 | model | active | 0.21.2 r2 | ARCH.2 | Body
-M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
-M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
+M-CAM-1 | model | active | pending r2 | ARCH.2 | Machine profile
+M-CAM-2 | model | active | pending r1 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
 M-DOC-1 | model | active | pending r8 | ARCH.2 | Document
 M-DRW-1 | model | active | pending r2 | ARCH.2 | Drawing sheet
@@ -114,10 +114,10 @@ R-ASM-009 | requirements | active | 0.2.0 r0 | REQ.ASM | Interference and tighte
 R-ASM-010 | requirements | active | 0.2.0 r0 | REQ.ASM | Bill of materials by process
 R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints for parts
 R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
-R-CAM-001 | requirements | active | 0.2.0 r0 | REQ.CAM | Job, setup and operation records
-R-CAM-002 | requirements | active | 0.3.0 r1 | REQ.CAM | The blank and the machine's travel
-R-CAM-003 | requirements | active | 0.2.0 r0 | REQ.CAM | Work zero, marker and explanations
-R-CAM-004 | requirements | active | 0.3.0 r2 | REQ.CAM | Machine profiles that ship with HackCAD
+R-CAM-001 | requirements | active | pending r1 | REQ.CAM | Job, setup and operation records
+R-CAM-002 | requirements | active | pending r2 | REQ.CAM | The blank and the machine's travel
+R-CAM-003 | requirements | active | pending r1 | REQ.CAM | Work zero, marker and explanations
+R-CAM-004 | requirements | active | pending r3 | REQ.CAM | Machine profiles that ship with HackCAD
 R-CAM-005 | requirements | active | 0.2.0 r0 | REQ.CAM | Tool library and the space's bits
 R-CAM-006 | requirements | active | 0.2.0 r0 | REQ.CAM | Recommended bit with a reason
 R-CAM-007 | requirements | active | 0.2.0 r0 | REQ.CAM | Feeds and speeds presets within the machine's limits

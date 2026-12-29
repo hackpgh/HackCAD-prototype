@@ -63,7 +63,8 @@ These helpers came from walking the tutorials as a new member. Each one saves a 
 
 | Helper | Where | What it does |
 |---|---|---|
-| Zero and stock margin | Job setup | One-line glossary; zero shows as a marker on the stock and on the setup sheet (UF-26) |
+| Zero and stock margin | Job setup | One line on hover or focus says what each is; zero shows as a marker on the stock that you can drag to another corner, edge or the centre (UF-26) |
+| Blank and travel | Job setup | Says the size of the blank beside the travel of the machine, and refuses a blank that does not fit |
 | Flip check | Two-sided setups | Animates the flip, checks that pin holes line up and prints the flip direction (UF-27) |
 | Feed presets | Operation panel | Gentle, Normal or Fast, with the numbers shown (UF-32) |
 | Bit substitution | Missing bit | Shows the consequence and suggests the safe default; tools are renumbered after (UF-33, UF-37) |

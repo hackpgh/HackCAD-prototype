@@ -250,19 +250,22 @@ Two steps turn the model into a printed, dimensioned plan with a cut list, for t
 
 Eight steps set up the Shapeoko job, check every operation's bit, add the flipped setup for the bottom recess, simulate, and post two G-code files with a printed setup sheet.
 
+Of this part, only step 16 and adding a flipped setup work so far. Operations, bits, the simulation and G-code come in later versions; the other steps show what they will be.
+
 ### Step 16 · Create the CAM job
 
 ![Step 16: Create the CAM job](img/router-table-top/step-16.jpg)
 
 1. Click the CAM tab.
-2. Set Machine to Shapeoko 3 XL.
-3. Set Stock to Part + 1/2 margin (a 21 × 15 in blank).
-4. Leave Zero at the top, front-left corner.
-5. Click Create job.
+2. Click Job setup.
+3. Leave Machine at Shapeoko 3 XL.
+4. Leave Stock at Part + margin with 1/2 in (a 21 × 15 in blank).
+5. Leave Zero at the top, front-left corner.
+6. Click Create job.
 
-**Why:** the margin leaves room for tabs that hold the part during the final outline cut; zero is where you will touch off the bit on the real blank. Hover Zero or Stock margin for a one-line explanation; zero shows as a marker on the stock and is printed on the setup sheet.
+**Why:** the margin leaves room for tabs that hold the part during the final outline cut; zero is where you will touch off the bit on the real blank. Hover Zero or Stock margin for a one-line explanation; zero shows as a marker on the stock.
 
-**What happens:** HackCAD checks the blank fits the machine's travel and creates Setup A with an operation for every machining feature on the model.
+**What happens:** HackCAD checks the blank fits the machine's travel and creates Setup A. The setup is empty for now.
 
 ### Step 17 · Review the operations and the pocket's bit
 

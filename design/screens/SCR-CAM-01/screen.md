@@ -2,34 +2,38 @@
 id: SCR-CAM-01
 title: CAM workspace
 status: active
-version: 0.4.0
-rev: 1
+version: pending
+rev: 3
 maturity: draft
 area: CAM
 kind: Workspace
 serves: [F-CAM-1, F-CAM-2 (E3 E4 I4)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC6, F-CAM-2.AC1, F-CAM-2.AC5]
-hash: cf80533eec7c
-pins: [definition@0.3.0]
+hash: af612f426513
+pins: [definition@0.12.3]
 refs: [DLG-CAM-01, DLG-CAM-02, DLG-CAM-03, SCR-CAM-02, SCR-CAM-03]
 ---
 
 E1: CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover
 E2: Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits"
-E3: Setup list | job's setups and operations | Setup A, Setup B; operations in running order with number, name, bit and state; drag to reorder where the order is safe
+E3: Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Move up, Move down, Turn off or Turn on, and Delete
 E4: Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)
 E5: Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre
 E6: Stock outline | job stock | Translucent blank around the part, with its size on hover
 E7: Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength
 E8: Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth
-S1: state empty: no job → "No job yet. A job tells HackCAD which machine and blank you are using." with a Job setup button
+E9: Job buttons | job | Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line
+S1: state empty: no job → "No job yet. A job tells HackCAD which machine and blank you are using · click Job setup" with a Job setup button
 S2: state ready: job and toolpaths exist → setups listed and toolpaths drawn
 S3: state calculating: toolpaths are being made → spinner on the affected rows; the rest stays usable
 S4: state out of date: the model or job changed after simulation → an amber line "Changed since the last simulation" with Simulate
 S5: state problem: an operation cannot be made → red triangle, a one-line reason and a button that opens the operation
+S6: state machine missing: no library holds the job's machine → "This machine is not in your library. Choose another one in Job setup." below the job line
+S7: state no operations: a job without an operation → one line below the setup list that says how operations are added
 I1: entry: the CAM tab (Ctrl/Cmd+4); a face selected in Model is already selected for a new operation
 I2: Clicking an operation opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup opens DLG-CAM-02
 I3: Simulate opens SCR-CAM-03; Post G-code opens DLG-CAM-03
 I4: Moving an operation that must come first (pin holes) or last (the outline) is refused with the reason in the hint bar
+I5: A setup that is the only one of its job cannot be deleted; the reason is on hover
 A1: The setup list is a tree reached with Tab; arrow keys move, Enter opens, Alt+Up and Alt+Down reorder
 A2: The state mark's words are read out with the operation, such as "Pocket, T-track, needs a bit"

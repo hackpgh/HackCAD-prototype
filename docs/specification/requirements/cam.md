@@ -12,14 +12,15 @@ page_id: REQ.CAM
 
 **Requirement.** A CNC job is stored in the project as plain data: a machine, a blank, a zero and an ordered list of setups, each with its operations. Toolpaths and simulations are worked out from it and are never the source of truth.
 
-- The toolpath engine must store a job with a name, a machine profile reference, one stock, one work zero and at least one setup, and a setup with a side, a flip (none, X or Y), registration pins and an ordered list of operations.
-- The toolpath engine must store each operation with its type, its geometry references, its tool, its depth, side, stepover, depth per pass and tabs, and an on/off state.
+- The toolpath engine must store a job with a name, a machine profile reference (its ID and its name), the body that is cut, one stock, one work zero and at least one setup, and a setup with a side, a flip (none, X or Y), registration pins with their diameter, and an ordered list of operations.
+- The toolpath engine must store each operation with its type, its geometry references, its tool, its depth, side, stepover, depth per pass, tabs, and the feeds and spindle speed that the user changed, and an on/off state.
 - The document store must make every change to a job, a setup or an operation an undoable command.
-- The project file must save and reopen a job with every field unchanged, and must not save toolpaths or simulation results as part of the document's intent.
+- The project file must save and reopen a job with every field unchanged, and must not save toolpaths or simulation results as part of the document's intent, nor whether a machine is ready or a blank fits.
 - The toolpath engine must keep a job whose machine profile cannot be found, mark it "machine missing", and refuse to simulate or post it.
 - The app window must show the job's machine, blank size and fit in one line, and must keep tools that need a job unavailable, with the reason on hover and focus, until one exists.
+- The toolpath engine must refuse to delete the last setup of a job.
 
-**Rationale.** Storing intent only, as for the rest of the document (SRC-15#p46), means old toolpaths can never be mistaken for current ones. Replacing a missing machine silently would apply the wrong travel and limits.
+**Rationale.** Storing intent only, as for the rest of the document (SRC-15#p46), means old toolpaths can never be mistaken for current ones. Replacing a missing machine silently would apply the wrong travel and limits. The reference holds the name beside the ID, so that a member can read which machine is meant on a computer that does not have it. Fields and operation types that only a newer HackCAD knows are kept.
 
 **Verification.** GoogleTest round-trips a two-setup job and undoes each kind of edit. A negative test opens a project whose machine profile has been removed. A job survives save, reopen and undo without a difference, and a missing machine never turns into another machine.
 
@@ -31,17 +32,19 @@ page_id: REQ.CAM
 
 **Requirement.** The blank is the part plus a margin, a stock-library item or another body. Its size is compared with the machine's travel before the job is created. This compares sizes only: HackCAD does not know where the blank sits on the machine.
 
-- The toolpath engine must offer three kinds of stock: the part's bounding box plus a margin in X and Y, an item from the stock library, and a chosen body.
+- The toolpath engine must offer three kinds of stock: the part's bounding box plus a margin in X and Y, an item from the stock library, centred below the part, and a chosen body.
 - The toolpath engine must default the margin to 12.7 mm (1/2 in) in projects that use inches and 10 mm in others, and must refuse a negative margin.
 - The toolpath engine must refuse a blank that does not contain the part on every side, naming the side and the shortfall.
-- The toolpath engine must refuse to create a job whose blank is larger than the machine's X or Y travel, giving both sizes, and must not turn the blank by itself to make it fit.
+- The toolpath engine must refuse to create a job whose blank is larger than the machine's X or Y travel, giving both sizes, where a blank as large as the travel fits, and must not turn the blank by itself to make it fit.
 - The toolpath engine must allow a job on a profile that has no travel yet, with the fit reported as unknown, never as fitting.
 - The app window must keep Create job unavailable while the blank does not hold the part or does not fit the machine, with the reason beside the size.
 - The viewport must draw the blank as a translucent outline around the part.
 
 **Rationale.** The first crash a novice meets is a blank that does not fit. The margin defaults come from the router table tutorial (SRC-20#p18); the metric default is assumed.
 
-**Verification.** GoogleTest with the router table's numbers and with oversized, undersized and unknown cases; Qt Test for the dialog's states. The 20 x 14 in top gives a 21 x 15 in blank that fits, and an oversized blank cannot become a job.
+A piece of stock is as thick as the library says. Plywood sold as 3/4 in is 23/32 in thick, so a part of 3/4 in does not fit into it and is refused with the shortfall. The Shapeoko's profile says 406 mm, so a blank of exactly 16 in (406.4 mm) is refused; the message then shows both sizes with enough places to tell them apart.
+
+**Verification.** GoogleTest with the router table's numbers and with oversized, undersized and unknown cases; Qt Test for the dialog's states. The 20 × 14 in top gives a 21 × 15 in blank that fits, and an oversized blank cannot become a job.
 
 ---
 
@@ -51,13 +54,15 @@ page_id: REQ.CAM
 
 **Requirement.** Zero is the point on the blank where the member touches off the bit. It is chosen from fixed places on the stock, drawn on the stock at all times, and explained in one sentence.
 
-- The toolpath engine must let the zero be set to the top or the bottom of the stock at any of nine positions (four corners, four edge middles, the centre), or to a picked point on the stock, and must default to the top, front-left corner.
-- The toolpath engine must express every coordinate of a setup relative to that setup's zero, with X to the right, Y to the back and Z up.
+- The toolpath engine must let the zero be set to the top or the bottom of the stock at any of nine positions (four corners, four edge middles, the centre), or to a picked point on the surface of the stock, and must default to the top, front-left corner.
+- The toolpath engine must express every coordinate of a setup relative to the job's zero as the blank lies in that setup, with X to the right, Y to the back and Z up.
 - The viewport must draw the zero on the stock as three labelled axes that stay the same size on screen at any zoom.
 - The app window must show the one-sentence explanations of Zero and Stock margin on hover and on keyboard focus.
 - The toolpath engine must mark the job's simulation out of date when the zero changes.
 
 **Rationale.** "Zero" and "stock margin" are new ideas for most woodworkers (SRC-20#p26, UF-26). A wrong zero is also the easiest way to cut in the wrong place.
+
+A job has one zero. A place such as "top, front-left" is read on the blank as it lies in each setup, so after a flip it is again the corner in front on the left; a picked point stays where it is on the blank. The marker is dragged in the view or set in Job setup. No simulation exists yet; a simulation carries the key of the job it was made from, and the check says "out of date" when that key has changed (#95).
 
 **Verification.** GoogleTest checks coordinates against hand-worked values. Qt Test checks the marker and the explanations. Changing the zero from a corner to the centre moves every coordinate by half of the blank.
 
@@ -76,7 +81,9 @@ page_id: REQ.CAM
 - The profile store must ship "Shapeoko 3 XL" with travel 812 x 406 x 76 mm marked "published", one file per setup with a pause for each bit, Z touched off by hand at the pause, a spindle switched by hand, and no probe.
 - The profile store must list by name every value that keeps a profile from being Ready.
 
-**Rationale.** A guess here can drive a machine into its end stops. So a machine cannot be posted to until its travel and its bit-change commands are entered. The Genmitsu is left out until the space has written its controller (SRC-32). The mill stand tutorial shows a library mill with 11.8 x 7.1 in of travel (SRC-23#p16); that figure is an example, has no Z, and is deliberately not filled in. **The Shapeoko's travel** is the smaller of two published listings, because no source document gives a measured value: 32 x 16 x 3 in (812.8 x 406.4 x 76.2 mm) at [SparkFun](https://www.sparkfun.com/shapeoko-xl-z-plus-no-router-69mm.html), against 33 x 16 x 3 in at [Easel](https://easel.com/partners/machines/carbide3d-shapeoko-3) (both checked 2026-12-14 through search results; no official Carbide 3D data sheet was found). **Assumed:** its hand-switched spindle and hand touch-off. All three must be confirmed on the space's machine before the stage S10 gate.
+**Rationale.** A guess here can drive a machine into its end stops. So a machine cannot be posted to until its travel and its bit-change commands are entered. The Genmitsu is left out until the space has written its controller (SRC-32). The mill stand tutorial shows a library mill with 11.8 x 7.1 in of travel (SRC-23#p16); that figure is an example, has no Z, and is deliberately not filled in. **The Shapeoko's travel** is the smaller of two published listings, because no source document gives a measured value: 32 × 16 × 3 in (812.8 × 406.4 × 76.2 mm) at [SparkFun](https://www.sparkfun.com/shapeoko-xl-z-plus-no-router-69mm.html), against 33 × 16 × 3 in at [Easel](https://easel.com/partners/machines/carbide3d-shapeoko-3) and a cutting area of 33 × 16 in on the maker's own page as it was in [January 2020](https://web.archive.org/web/20200108054859/https://carbide3d.com/shapeoko/) (all read 2026-12-28). **The highest feed**, 5000 mm/min on each axis, is the controller's setting in the [Shapeoko wiki](https://web.archive.org/web/20201111215629/https://wiki.shapeoko.com/index.php/Shapeoko_3) for a machine with a belt on Z; a Z axis with a screw may be slower. **The spindle speed**, 12,000 to 30,000 rpm, is that of the [Carbide Compact Router](https://shop.carbide3d.com/products/carbide-compact-router) (both read 2026-12-28); the machine is sold without a router, and another one has other speeds. **Assumed:** its hand-switched spindle and hand touch-off. **Open:** nobody has compared these values with the space's machine yet. Travel, feeds, router, Z axis, spindle switch and touch-off must be confirmed on it before the first cut (TC-M1).
+
+A profile of the space or of the member takes the place of the shipped one with the same ID as a whole, not value by value, so that a measured machine never keeps a guessed value unseen.
 
 **Verification.** GoogleTest reads the shipped profiles and takes required values away one at a time. A manual check compares the Shapeoko's profile with the real machine. On a fresh installation the Shapeoko is Ready, and a test profile without travel and bit-change commands is Not ready, with both named.
 

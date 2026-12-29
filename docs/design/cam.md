@@ -508,7 +508,7 @@ flowchart TD
 
 **Kind:** Panel · **Use cases:** [UC-CAM-01](#uc-cam-01), [UC-CAM-06](#uc-cam-06) · **Status:** draft
 
-**Purpose.** Four choices describe the job. A machine that is not ready can still be used for planning, so a member can learn before the machine is measured.
+**Purpose.** Four choices describe the job: the machine, the blank, how it is held and the zero. A machine that is not ready can still be used for planning, so a member can learn before the machine is measured.
 
 **Mockup.**
 
@@ -521,12 +521,12 @@ import "hackcad/cam"
 AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face selected", hint: "Click the face that sits in the jaws") tools: {
   CamTools(on: "Job setup")
 } left: {
-  Label("Job").bold()
-  VStack(alignment: .leading, spacing: 8) {
-    Text("No job yet. A job tells HackCAD which machine and blank you are using.").foregroundStyle(.secondary)
-    Spacer()
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Finished frame").selected()
+    TreeWidgetItem("As-cast body")
   }
-  .padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(.surface).border(.separator)
+  .frame(maxHeight: .infinity)
 } viewport: {
   ZStack(alignment: .bottomTrailing) {
     Viewport(picture: "DLG-CAM-01/vise.svg", cube: "shared/cube-iso.svg")
@@ -540,6 +540,14 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 } right: {
   Label("Job setup")
   VBoxLayout(alignment: .leading, spacing: 9) {
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Name:") { LineEdit("castframe") }
+        FormRow("Part to cut:") { ComboBox(items: ["Finished frame", "As-cast body"], currentText: "Finished frame") }
+      }
+      .id("E9")
+      Callout(9)
+    }
     HStack(spacing: 6) { Text("Machine").bold(); Callout(1) }
     ComboBox(items: ["Shapeoko 3 XL · Ready", "New machine"], currentText: "Shapeoko 3 XL · Ready").id("E1")
     HStack(spacing: 6) { Text("Stock").bold(); Callout(2) }
@@ -550,7 +558,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
     }
     .id("E2")
     HStack(spacing: 6) {
-      VStack { GreenLine(text: "200 × 140 mm · travel 812 × 406 mm") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-1.AC3")
+      VStack { GreenLine(text: "Blank 200 × 140 mm, 25 mm thick"); Text("Travel 812 × 406 mm") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-1.AC3")
       Callout(3)
     }
     HStack(spacing: 6) { Text("Workholding").bold(); Callout(6) }
@@ -568,7 +576,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
     }
     HStack(spacing: 6) { Text("Zero").bold(); Callout(4) }
     HStack(alignment: .center, spacing: 16) {
-      VStack(alignment: .leading, spacing: 8) { RadioButton("Top", checked: true); RadioButton("Bottom") }
+      VStack(alignment: .leading, spacing: 8) { RadioButton("Top", checked: true); RadioButton("Bottom"); PushButton("Pick a point") }
       VStack(spacing: 3) {
         Text("back").font(.caption).foregroundStyle(.secondary)
         VStack(spacing: 5) {
@@ -593,10 +601,11 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 
 **States.**
 
-- state no machine: no profile in the library → "Add your machine first" with New machine
-- state does not fit: the blank is larger than the travel → "The blank is 40 × 15 in. The Shapeoko 3 XL can move 33 × 17 in."
+- state no machine: cannot come up, because the Shapeoko 3 XL ships with HackCAD and is always in the list
+- state does not fit: the blank is larger than the travel → "The blank is 40 × 15 in. The Shapeoko 3 XL can move 32 × 16 in."
 - state machine not ready: an incomplete profile is chosen → "You can plan and simulate on this machine, but not post: travel Z is missing." with Finish setup
-- state nothing to machine: the model has no machining feature → the job is made with an empty setup and "Add an operation from the toolbar"
+- state nothing to machine: the model has no machining feature → the job is made with an empty setup; the CAM tab then says how operations are added (SCR-CAM-01.S7)
+- state nothing to cut: the model has no body → Create job is unavailable, with the reason above it
 
 **Elements.**
 
@@ -604,21 +613,22 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name; New machine at the end |
+| Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name, and "Missing" beside a machine that a job names and no library holds; New machine at the end |
 | Stock | model, stock library | Part + margin (with the margin field, 1/2 in for wood projects), From the stock library, or Body (such as As-cast body) |
-| Size line | stock and machine travel | Blank size and travel, with a check mark if it fits or a red triangle and both sizes if not |
-| Zero | stock | Top or bottom and nine positions; the default is the top, front-left corner |
+| Size line | stock and machine travel | Size and thickness of the blank with a check mark if it fits, and the travel below it, such as "Blank 21 × 15 in, 3/4 in thick ✓" and "Travel 32 × 16 in"; both in red if it does not fit; "Travel not known" and no check mark for a machine without travel |
+| Zero | stock | Top or bottom, nine positions, and Pick a point for any other place on the blank; the default is the top, front-left corner |
 | Explanations | help text | On hover or focus. Zero: "The point on your blank where you touch off the bit. The machine measures everything from here." Stock margin: "Extra material around the part. It holds the tabs and the pins." |
 | Workholding | model | Spoilboard and clamps, Vise with soft jaws, or Tape; then "Click the face that sits in the jaws" |
 | Grip check | contact result | Green check "The jaws have enough contact", or an amber reason with I have checked the grip |
-| Create job | - | Creates the job and setup A; unavailable while the blank does not fit |
+| Create job | - | Creates the job and setup A, or saves the change of one that exists (the button then reads Save); unavailable while the blank does not hold the part or does not fit, with the reason above it |
+| Name and part | model | The name of the job, which starts as that of the project, and Part to cut when the model has more than one body |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Job setup in the toolbar; Escape cancels without creating a job
-- Clicking a corner of the stock in the viewport sets the same value as the Zero field
+- Clicking a corner, an edge middle or the centre of the stock in the viewport, or dragging the zero marker there, sets the same value as the Zero field; with Pick a point any place on the blank can be clicked
 
 ### DLG-CAM-02 Add setup { #dlg-cam-02 }
 
@@ -1243,7 +1253,7 @@ VStack(alignment: .leading, spacing: 16) {
 
 **Kind:** Workspace · **Use cases:** [UC-CAM-01](#uc-cam-01), [UC-CAM-02](#uc-cam-02) · **Status:** draft
 
-**Purpose.** The place where a job is built. The setup list on the left is the story of the job from first cut to last.
+**Purpose.** The place where a job is built. The setup list stands in the properties panel, so that the model and its parts stay in reach on the left. It is the story of the job from first cut to last. Clicking the blank picks nothing: the part inside it can be selected as in the Model tab.
 
 **Mockup.**
 
@@ -1257,6 +1267,25 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
   HBoxLayout(spacing: 4) { CamTools() }.id("E1").ref("F-CAM-2.AC1")
   Callout(1)
 } left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Table top").selected()
+  }
+  .frame(maxHeight: .infinity)
+} viewport: {
+  ZStack(alignment: .bottomLeading) {
+    ZStack { ZStack { ZStack { Viewport(picture: "SCR-CAM-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5") }.id("E6") }.id("E7")
+    VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Export side as DXF")
+        Text("Export side as SVG")
+      }
+      .padding(8).frame(width: 136).background(.surface).border(.separator).id("E8").ref("F-CAM-1.AC6")
+      Callout(8)
+    }
+    .padding(.bottom, 242)
+  }
+} right: {
   HBoxLayout(spacing: 6) { Label("Job").bold(); Callout(2) }
   HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 21 × 15 in ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4).id("E2").ref("F-CAM-1.AC1")
   HBoxLayout(spacing: 6) { Label("Setups").bold(); Callout(3); Spacer(); Label("State"); Callout(4) }
@@ -1274,32 +1303,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     Spacer()
   }
   .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator).id("E3").ref("F-CAM-1.AC4")
-} viewport: {
-  ZStack(alignment: .bottomLeading) {
-    ZStack { ZStack { ZStack { Viewport(picture: "SCR-CAM-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5") }.id("E6") }.id("E7")
-    VStack(alignment: .leading, spacing: 6) {
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Export side as DXF")
-        Text("Export side as SVG")
-      }
-      .padding(8).frame(width: 136).background(.surface).border(.separator).id("E8").ref("F-CAM-1.AC6")
-      Callout(8)
-    }
-    .padding(.bottom, 242)
-  }
-} right: {
-  Label("Properties")
-  VBoxLayout(spacing: 10) {
-    Text("Pocket · T-track slots").bold()
-    FormLayout {
-      FormRow("Depth:") { LineEdit("3/8 in") }
-    }
-    BitCard(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", note: "drawer B3")
-    HBoxLayout(spacing: 6) { PushButton("Use this tool", default: true); PushButton("Choose another") }
-    Feeds(feed: "60 in/min", plunge: "20 in/min", chip: "0.0017 in")
-    Spacer()
-  }
-  .padding(6).frame(maxHeight: .infinity)
+  HBoxLayout(spacing: 4) { PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
 } history: {
   Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
   RollbackBar()
@@ -1308,11 +1312,13 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 **States.**
 
-- state empty: no job → "No job yet. A job tells HackCAD which machine and blank you are using." with a Job setup button
+- state empty: no job → "No job yet. A job tells HackCAD which machine and blank you are using · click Job setup" with a Job setup button
 - state ready: job and toolpaths exist → setups listed and toolpaths drawn
 - state calculating: toolpaths are being made → spinner on the affected rows; the rest stays usable
 - state out of date: the model or job changed after simulation → an amber line "Changed since the last simulation" with Simulate
 - state problem: an operation cannot be made → red triangle, a one-line reason and a button that opens the operation
+- state machine missing: no library holds the job's machine → "This machine is not in your library. Choose another one in Job setup." below the job line
+- state no operations: a job without an operation → one line below the setup list that says how operations are added
 
 **Elements.**
 
@@ -1322,12 +1328,13 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 |---|---|---|
 | CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
-| Setup list | job's setups and operations | Setup A, Setup B; operations in running order with number, name, bit and state; drag to reorder where the order is safe |
+| Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Move up, Move down, Turn off or Turn on, and Delete |
 | Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
 | Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre |
 | Stock outline | job stock | Translucent blank around the part, with its size on hover |
 | Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength |
 | Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth |
+| Job buttons | job | Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line |
 
 </div>
 
@@ -1337,6 +1344,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 - Clicking an operation opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup opens DLG-CAM-02
 - Simulate opens SCR-CAM-03; Post G-code opens DLG-CAM-03
 - Moving an operation that must come first (pin holes) or last (the outline) is refused with the reason in the hint bar
+- A setup that is the only one of its job cannot be deleted; the reason is on hover
 
 ### SCR-CAM-02 Operation panel { #scr-cam-02 }
 

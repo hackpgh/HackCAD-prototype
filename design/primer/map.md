@@ -3,7 +3,7 @@
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 DLG-ASM-01 | screens | active | 0.4.0 r1 | - | Joint
-DLG-CAM-01 | screens | active | 0.4.0 r1 | - | Job setup
+DLG-CAM-01 | screens | active | pending r2 | - | Job setup
 DLG-CAM-02 | screens | active | 0.4.0 r1 | - | Add setup
 DLG-CAM-03 | screens | active | 0.4.0 r2 | - | Post G-code
 DLG-CAM-04 | screens | active | 0.4.0 r1 | - | Machine setup
@@ -143,7 +143,7 @@ SCR-ASM-01 | screens | active | pending r3 | - | Assembly workspace
 SCR-ASM-02 | screens | active | 0.4.0 r1 | - | Explode and interference
 SCR-ASM-03 | screens | active | 0.4.0 r1 | - | Bill of materials
 SCR-ASM-04 | screens | active | 0.4.0 r1 | - | Position panel
-SCR-CAM-01 | screens | active | 0.4.0 r1 | - | CAM workspace
+SCR-CAM-01 | screens | active | pending r3 | - | CAM workspace
 SCR-CAM-02 | screens | active | 0.4.0 r1 | - | Operation panel
 SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet

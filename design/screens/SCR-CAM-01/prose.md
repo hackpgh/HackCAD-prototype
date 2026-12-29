@@ -1,1 +1,1 @@
-The place where a job is built. The setup list on the left is the story of the job from first cut to last.
+The place where a job is built. The setup list stands in the properties panel, so that the model and its parts stay in reach on the left. It is the story of the job from first cut to last. Clicking the blank picks nothing: the part inside it can be selected as in the Model tab.

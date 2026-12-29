@@ -1,0 +1,102 @@
+---
+title: Machining jobs
+---
+
+# Machining jobs
+
+How a job for a CNC machine is set up on the CAM tab, as the code is built (#90). It implements R-CAM-001 to R-CAM-004 on the screens
+SCR-CAM-01 and DLG-CAM-01. This is the base of the CAM tab: bits, toolpaths, the simulation and G-code come with later issues.
+
+## What a member can do
+
+- On the **CAM** tab, **Job setup** asks which machine cuts, what lies on it and where its zero is. **Create job** makes the job with Setup A.
+- The **blank** is the part with a margin around it, a piece of a sheet, board, flat bar or plate from the [stock library](stock.md), or
+  another body of the project. It is drawn around the part as a tinted block, and its size stands in the panel beside the travel of the machine.
+- A blank that is larger than the machine can move turns the size line red and says both sizes. The job cannot be made then, nor when the blank
+  does not hold the part. For a machine whose travel nobody entered the line says "Travel not known", never that it fits.
+- The **zero** is a marker with three coloured axes on the blank. It starts at the top, front-left corner. Another corner, the middle of an edge or the
+  centre is chosen in the panel, by a click on the blank, or by dragging the marker there; **Pick a point** takes any place on the blank.
+  What the zero and the stock margin are is explained in one line on hover and on keyboard focus.
+- The properties show the job: machine, blank and fit in one line, then the setups with their operations. **Add setup** adds one on the same side,
+  flipped on X or flipped on Y. Alt+Up and Alt+Down change the order of the operations, the right-click menu turns them off and deletes them.
+- A project can have several jobs. Everything is an undo step.
+
+## How the parts fit together
+
+```mermaid
+flowchart TD
+  data["data/machines/*.json<br/><small>the built-in machine</small>"] --> load["cam: machines<br/><small>src/core/cam/machine.cpp</small>"]
+  own["machines/ of the space and of the member"] --> load
+  load -->|"hc_load_machines"| library["MachineLibrary<br/><small>read on another thread</small>"]
+  library -->|"machines as arguments"| views["views job_plan and jobs<br/><small>src/core/cam/views.cpp</small>"]
+  document["Document<br/><small>jobs, setups, operations</small>"] --> views
+  views -->|"job_plan"| panel["JobPanel, ZeroField"]
+  views -->|"jobs"| overview["JobOverview, SetupTree, CamBar"]
+  views -->|"box and frame"| layer["BlankLayer<br/><small>blank and zero marker</small>"]
+  panel & overview & layer --> mode["CamMode"]
+  mode -->|"add_job, change_job, add_setup, …"| document
+```
+
+| File | What it does |
+|---|---|
+| `data/machines/shapeoko-3-xl.json` | The built-in machine, each value with its source and the date it was read |
+| `src/core/cam/machine.h` | A machine, the three layers of files, what keeps it from being ready, and the check of its G-code template |
+| `src/core/cam/job.h` | The records in the project: job, blank, zero, setup, pin, operation |
+| `src/core/cam/placement.h` | Where the blank is, whether it holds the part and fits the machine, and the zero and axes of a setup in the model |
+| `src/core/cam/commands.cpp`, `views.cpp` | The [commands and views](document.md#commands) |
+| `src/core/hc_machines.cpp` | `hc_load_machines`, `hc_machines_text`, `hc_free_machines` |
+| `src/shell/cam_mode.h` | What happens on the CAM tab: reads, commands, the panel and the view |
+| `src/shell/job_panel.h`, `zero_field.h` | Job setup |
+| `src/shell/job_overview.h`, `setup_tree.h`, `cam_bar.h` | The job in the properties and the toolbar of the tab |
+| `src/shell/blank_layer.h` | The blank and the zero marker in the view, and what a click or a drag on them means |
+
+A job keeps the ID and the name of its machine and nothing else of it. When no library holds the machine, the job says so and stays as it is.
+Whether the blank fits is worked out each time and never stored, so it is right after the part changes. A job has one zero. It is read on the blank
+as it lies in each setup, so "top, front-left" of a flipped setup is the corner that is top, front and left after the flip; a picked point stays
+where it is on the blank.
+
+A job cuts a part as it stands in Model. What [Assembly](assembly.md) places is never offered as part or as blank, and moving a placed part changes
+nothing in the job.
+
+A [circuit board](circuit-boards.md) drawn in HackCAD can be the part of a job like any other. The job sees its outline and thickness, not its traces, so a
+changed trace does not make the job out of date. The components on the board are bodies of their own and stand in the same list.
+
+Bits, settings and the geometry of an operation have their places in the record already. A field that this version does not know is kept.
+
+## Machines
+
+A machine is one JSON file. HackCAD brings one; a file in the folder `machines` of the space replaces it when it has the same ID, and one in
+the member's own folder replaces both, always as a whole. A file with a mistake is left out and reported. A machine is **ready** when nothing
+is missing that G-code needs: travel, feeds, spindle and a template without mistakes. One that is not ready can plan a job. The panel says what is missing.
+
+### Where the values of the Shapeoko 3 XL come from
+
+All were read on 2026-12-28. The file names the source of each value.
+
+| Value | In HackCAD | Source |
+|---|---|---|
+| Travel | 812 × 406 × 76 mm | [SparkFun, Shapeoko XL with Z-Plus](https://www.sparkfun.com/shapeoko-xl-z-plus-no-router-69mm.html): 812.8 × 406.4 × 76.2 mm. The maker's page of [January 2020](https://web.archive.org/web/20200108054859/https://carbide3d.com/shapeoko/) says 16 × 33 in, [Easel](https://easel.com/partners/machines/carbide3d-shapeoko-3) 33 × 16 × 3 in |
+| Highest feed | 5000 mm/min on all axes | Settings of the controller in the [Shapeoko wiki](https://web.archive.org/web/20201111215629/https://wiki.shapeoko.com/index.php/Shapeoko_3) of 2020, for a machine with a belt on Z |
+| Spindle speed | 12,000 to 30,000 rpm, set by hand | [Carbide Compact Router](https://shop.carbide3d.com/products/carbide-compact-router). The machine is sold without a router |
+
+The smaller figure was taken where sources differ. Because the travel is in whole millimetres, a blank of exactly 16 in (406.4 mm) does not fit.
+
+## Known limits
+
+- **The travel was not compared with the real machine.** Nobody has measured it yet. That has to be done before the first cut (R-CAM-004 TC-M1), and so
+  has a look at which router, Z axis and firmware settings the machine at the space has.
+- **No cuts yet.** Face, Pocket, Contour, the other operations, Simulate, Post G-code and Setup sheet stand in the toolbar and say that they come in a later
+  version. A new job is empty: no operations are made from the holes and pockets of the model.
+- **No new machine in the app.** A machine is added as a file. The form for it comes later.
+- **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box.
+- **Room for clamps** beside the blank is not part of the check, nor is the height of the blank against the travel in Z.
+- **A piece from the stock library** has to be as thick as the part or thicker: "3/4 in" plywood is 23/32 in, so it does not hold a part of exactly 3/4 in.
+- **The traces of a circuit board** are not milled yet (#125).
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-28 | The page: jobs, blank, zero, setups and the built-in machine (#90) |
+| 2 | 2026-12-28 | Jobs and Assembly in one project (#90) |
+| 3 | 2026-12-28 | A circuit board as the part of a job (#90) |

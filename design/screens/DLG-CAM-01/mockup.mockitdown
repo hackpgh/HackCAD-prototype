@@ -6,12 +6,12 @@ import "hackcad/cam"
 AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face selected", hint: "Click the face that sits in the jaws") tools: {
   CamTools(on: "Job setup")
 } left: {
-  Label("Job").bold()
-  VStack(alignment: .leading, spacing: 8) {
-    Text("No job yet. A job tells HackCAD which machine and blank you are using.").foregroundStyle(.secondary)
-    Spacer()
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Finished frame").selected()
+    TreeWidgetItem("As-cast body")
   }
-  .padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(.surface).border(.separator)
+  .frame(maxHeight: .infinity)
 } viewport: {
   ZStack(alignment: .bottomTrailing) {
     Viewport(picture: "DLG-CAM-01/vise.svg", cube: "shared/cube-iso.svg")
@@ -25,6 +25,14 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 } right: {
   Label("Job setup")
   VBoxLayout(alignment: .leading, spacing: 9) {
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Name:") { LineEdit("castframe") }
+        FormRow("Part to cut:") { ComboBox(items: ["Finished frame", "As-cast body"], currentText: "Finished frame") }
+      }
+      .id("E9")
+      Callout(9)
+    }
     HStack(spacing: 6) { Text("Machine").bold(); Callout(1) }
     ComboBox(items: ["Shapeoko 3 XL · Ready", "New machine"], currentText: "Shapeoko 3 XL · Ready").id("E1")
     HStack(spacing: 6) { Text("Stock").bold(); Callout(2) }
@@ -35,7 +43,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
     }
     .id("E2")
     HStack(spacing: 6) {
-      VStack { GreenLine(text: "200 × 140 mm · travel 812 × 406 mm") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-1.AC3")
+      VStack { GreenLine(text: "Blank 200 × 140 mm, 25 mm thick"); Text("Travel 812 × 406 mm") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-1.AC3")
       Callout(3)
     }
     HStack(spacing: 6) { Text("Workholding").bold(); Callout(6) }
@@ -53,7 +61,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
     }
     HStack(spacing: 6) { Text("Zero").bold(); Callout(4) }
     HStack(alignment: .center, spacing: 16) {
-      VStack(alignment: .leading, spacing: 8) { RadioButton("Top", checked: true); RadioButton("Bottom") }
+      VStack(alignment: .leading, spacing: 8) { RadioButton("Top", checked: true); RadioButton("Bottom"); PushButton("Pick a point") }
       VStack(spacing: 3) {
         Text("back").font(.caption).foregroundStyle(.secondary)
         VStack(spacing: 5) {

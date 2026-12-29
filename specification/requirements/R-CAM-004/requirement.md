@@ -2,8 +2,8 @@
 id: R-CAM-004
 title: Machine profiles that ship with HackCAD
 status: active
-version: 0.3.0
-rev: 2
+version: pending
+rev: 3
 page: REQ.CAM
 slot: reqs
 order: 4
@@ -11,7 +11,7 @@ source: [F-CAM-5.AC4, F-CAM-5.C5, F-CAM-6.C1]
 constrained_by: [A-PROF-1, A-CAM-3]
 design: [DLG-CAM-01.E1, DLG-CAM-01.S3, DLG-CAM-03.E1]
 requires: [R-CAM-001]
-hash: c976810f37a0
+hash: 641d0825ee21
 refs: [A-PROF-1]
 pins: [specification@0.21.3]
 ---
