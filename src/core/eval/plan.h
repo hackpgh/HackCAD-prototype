@@ -66,4 +66,7 @@ const Body *body_in(const Plan &plan, std::string_view id);
  */
 Plan plan_of(const core::Model &model, std::string_view only = {});
 
+/** The body that now holds what a body had: itself, or that into which it was combined. */
+std::string holder(const Plan &plan, std::string id);
+
 } // namespace eval

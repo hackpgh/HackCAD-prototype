@@ -95,6 +95,7 @@ Outcome move_view(const Model &before, const json::Value &args) {
         if (!view)
             return Refusal{"`args.view` names no view of this sheet: " + kind};
         const kernel::Point2 was{view->x, view->y};
+        const auto views = sheet.views;
         if (const auto free = flag_in(args, "free"))
             view->free = *free;
         const auto parent = parent_of(sheet, kind);
@@ -102,6 +103,12 @@ Outcome move_view(const Model &before, const json::Value &args) {
         view->x = in_line_with && parent->shares_x ? in_line_with->x : *number_in(args, "x");
         view->y = in_line_with && !parent->shares_x ? in_line_with->y : *number_in(args, "y");
         carry(sheet, kind, view->x - was.x, view->y - was.y);
+        for (auto &frame : sheet.frames) // each goes along with its view
+            for (std::size_t i = 0; i < views.size(); ++i)
+                if (views[i].kind == frame.view) {
+                    frame.x += sheet.views[i].x - views[i].x;
+                    frame.y += sheet.views[i].y - views[i].y;
+                }
         return std::nullopt;
     });
 }
@@ -154,7 +161,7 @@ std::vector<Command> commands() {
                              {"set_view", &set_view},
                              {"set_title_cell", &set_title_cell},
                              {"delete_sheet", &delete_sheet}};
-    for (const auto &more : {dimension_commands(), section_commands(), hole_table_commands()})
+    for (const auto &more : {dimension_commands(), section_commands(), hole_table_commands(), geometric_tolerance_commands()})
         all.insert(all.end(), more.begin(), more.end());
     return all;
 }

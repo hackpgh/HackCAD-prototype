@@ -3,8 +3,10 @@
 #include "sheet_cuts.h"
 #include "sheet_holes.h"
 #include "sheet_paper.h"
+#include "sheet_symbols.h"
 
 #include <QFontMetrics>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QPainter>
@@ -107,10 +109,15 @@ void drawSheetFrame(QPainter &painter, const QJsonObject &sheet, const PaperToSc
         setPaperFont(painter, LABEL, k);
         painter.setPen(GONE);
         painter.drawText(inside, Qt::AlignLeft | Qt::AlignTop, cell[u"label"].toString());
-        setPaperFont(painter, TEXT, k);
+        const auto text = cell[u"text"].toString();
         painter.setPen(INK);
-        painter.drawText(inside, Qt::AlignLeft | Qt::AlignBottom, painter.fontMetrics().elidedText(cell[u"text"].toString(), Qt::ElideRight,
-                                                                                                    static_cast<int>(inside.width())));
+        for (double height = TEXT; height >= LABEL; height -= 0.25) { // a long one is written smaller, and cut only below that
+            setPaperFont(painter, height, k);
+            if (painter.fontMetrics().horizontalAdvance(text) <= inside.width())
+                break;
+        }
+        painter.drawText(inside, Qt::AlignLeft | Qt::AlignBottom,
+                         painter.fontMetrics().elidedText(text, Qt::ElideRight, static_cast<int>(inside.width())));
     }
 }
 
@@ -175,4 +182,7 @@ void drawSheet(QPainter &painter, const QJsonObject &sheet, double perMm) {
         drawHoleTable(painter, value.toObject(), at, perMm, {.colour = INK});
         drawHoleTags(painter, value.toObject(), at, perMm, {.colour = INK});
     }
+    for (const auto &value : sheet[u"symbols"].toArray())
+        drawSheetSymbol(painter, value.toObject(), at, at, perMm, INK);
+    drawSymbolNotes(painter, sheet[u"notes"].toArray(), at, perMm);
 }

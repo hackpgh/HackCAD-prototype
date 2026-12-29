@@ -407,11 +407,11 @@
       "E1": "Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours",
       "E2": "Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; \"New sheet\" at the end; a sheet's menu has \"Delete sheet\"",
       "E3": "Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it",
-      "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Finish symbol\", \"Note\", \"Cut list\", \"Export PDF\"; \"Plan set\" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and \"Turning template\" (DLG-WOOD-02) while the project has a turned part",
+      "E4": "Toolbar | — | \"Add view\", \"Section\", \"Detail\", \"Dimension\", \"Import model dims\", \"Hole table\", \"Finish symbol\", \"Tolerance\", \"Note\", \"Cut list\", \"Export PDF\"; \"Plan set\" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and \"Turning template\" (DLG-WOOD-02) while the project has a turned part",
       "E5": "Suggestion line | hint bar | \"This part has hidden depths\" with the buttons \"Add a section\", which starts Section with a line through the largest of them, and \"Not on this sheet\", after which the sheet does not say it again",
       "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\", with the tag of each row beside its hole and \"0,0\" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says \"No holes face this view\"",
-      "E7": "Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label; the tolerance of a dimension as in SCR-MACH-02, or for one from the model \"Tolerance in the model…\"",
-      "E8": "Tolerance panel | — | a picture button per characteristic with its name (\"Flatness\", \"Position\"), value, datums"
+      "E7": "Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label; the tolerance of a dimension as in SCR-MACH-02, or for one from the model \"Tolerance in the model…\"; for a finish symbol, and while its tool is on, the finish as in SCR-MACH-04",
+      "E8": "Tolerance panel | the picked face or the chosen frame | the name of the face with \"Use as datum\", or \"This is datum A\"; a picture button per characteristic with its name (\"Flatness\", \"Position\"), and one that does not suit the face says why; a sentence that says what the chosen one asks for; value; \"Datums\" with a list each for \"First datum\", \"Second datum\" and \"Third datum\", as many as the characteristic takes"
     },
     "not_in_mockup": []
   },
@@ -523,6 +523,15 @@
       "E4": "Depth | — | \"Through\" or a depth; for a tapped hole the depth of the thread",
       "E5": "Result | — | \"Tap drill 4.2 mm, 12.4 mm deep\" or \"Hole 5.5 mm, head 10 mm, 5 mm deep\"; the share of thread and the standard it is from show on hover",
       "E6": "Closeness | clearance holes | \"Close · Ø5.3 mm\", \"Normal · Ø5.5 mm\", \"Loose · Ø5.8 mm\"; in inches with the drill's name, \"Normal · #2 (0.221 in)\""
+    },
+    "not_in_mockup": []
+  },
+  "SCR-MACH-04": {
+    "title": "Mark as machined",
+    "clauses": {
+      "E1": "Finish | — | \"Ra 0.8\", \"Ra 1.6\", \"Ra 3.2\", \"Ra 6.3\" with \"smooth as ground\" to \"visible tool marks\", and \"Another value\" with a field for Ra in µm; Ra 3.2 is chosen at first",
+      "E2": "Faces list | marked faces | name and finish, with \"Remove mark\" below for the chosen one; hover highlights; empty it says \"No face is marked yet · Click the faces in the model that a machine will cut to size\"; a mark whose face is gone or changed stays in the list and says so",
+      "E3": "Tint and symbol | marked faces in the view | pale green with a small finish symbol"
     },
     "not_in_mockup": []
   },

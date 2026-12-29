@@ -68,6 +68,9 @@ Texts texts_of(const Tolerance &tolerance, double size, const Display &display, 
 std::string with_tolerance(const std::string &size, const std::optional<Tolerance> &tolerance, double value, const Display &display,
                            bool angle = false);
 
+/** A width or a deviation without a sign and without a unit, with as few decimals as show it: `0.1`; in inches never as a fraction. */
+std::string exact_text(double value, const Display &display);
+
 /** A text for a place with one line: `22 +0.020 / −0.005`. */
 std::string on_one_line(std::string text);
 

@@ -40,8 +40,10 @@ std::string material_text(const Model &model, const Sheet &sheet) {
     return text;
 }
 
-/** The general tolerance of a project in these units: ISO 2768-m in mm, ±0.005 in or ±1/32 in in inches. */
-std::string tolerance_text(Units units) {
+/** The general tolerance of a project in these units: ISO 2768-m in mm, ±0.005 in or ±1/32 in in inches; on the template for a shop drawing with that of angles. */
+std::string tolerance_text(Units units, bool shop) {
+    if (shop) // what a hobby shop holds without special care (R-DRW-010 C1); the values are our own
+        return units == Units::mm ? "Unless stated: ±0.1 mm, angles ±0.5°" : "Unless stated: ±0.005 in, angles ±0.5°";
     switch (units) {
     case Units::mm:
         return "ISO 2768-m";
@@ -75,7 +77,7 @@ std::vector<TitleCell> title_cells(const Model &model, const Sheet &sheet) {
         {"Material", material_text(model, sheet)},
         {"Scale", scale_text(sheet.scale)},
         {"Units", model.units == Units::mm ? "mm" : "in"},
-        {"General tolerance", tolerance_text(model.units)},
+        {"General tolerance", tolerance_text(model.units, sheet.layout == "shop")},
         {"Drawn by", sheet.drawn_by},
         {"Date", sheet.changed},
         {"Sheet", sheet_text(model, sheet)},

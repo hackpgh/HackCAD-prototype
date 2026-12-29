@@ -9,6 +9,8 @@
 #include "job_panel.h"
 #include "joinery_table.h"
 #include "length_field.h"
+#include "machined_mode.h"
+#include "machined_panel.h"
 #include "selection.h"
 #include "setup_tree.h"
 #include "theme.h"
@@ -159,6 +161,7 @@ private slots:
     void aJobIsChanged();
     void setupsAndOperations();
     void onlyOnTheCamTab();
+    void markingFacesTakesNoClicks();
     void placedPartsAreLeftAlone();
     void aProjectWithoutAPart();
 };
@@ -433,6 +436,49 @@ void ViewportCamTest::onlyOnTheCamTab() {
     QVERIFY(!shop.layer().marker().has_value());
     QVERIFY(!shop.bar().isVisible());
     QVERIFY(!shop.overview().isVisible());
+}
+
+// Mark as machined and the zero both take clicks on faces: each only in its own workspace (R-MACH-006, DLG-CAM-01 E4).
+void ViewportCamTest::markingFacesTakesNoClicks() {
+    Shop shop;
+    auto &tabs = *shop.window.findChild<WorkspaceSwitch *>();
+    auto &marking = *shop.window.findChild<MachinedMode *>();
+    const Vec3 onTop{4.5 * INCH, 5.5 * INCH, 0.75 * INCH};
+    shop.window.tools().start(u"mark_machined"_s);
+    QVERIFY(marking.panel().isVisible());
+    // The job takes the clicks from the tool.
+    QVERIFY(shop.openPanel());
+    QVERIFY(marking.panel().isHidden());
+    shop.look(StandardView::top, 20 * INCH, false);
+    shop.in<QToolButton>(u"zeroPick"_s).click();
+    shop.click(shop.seen(onTop));
+    QVERIFY(!shop.panel().isPicking());
+    QTest::mouseClick(&shop.ok(), Qt::LeftButton);
+    QVERIFY(shop.ready());
+    const auto job = shop.job();
+    QVERIFY(job["zero"_L1]["at"_L1].isObject());
+    QVERIFY(marking.panel().faces().isEmpty());
+    // Started while a job is set up, the tool goes to Model and takes them from the job.
+    QVERIFY(shop.openPanel());
+    shop.window.tools().start(u"mark_machined"_s);
+    QVERIFY(shop.ready());
+    QCOMPARE(tabs.workspace(), WorkspaceSwitch::Model);
+    QCOMPARE(shop.window.tools().active(), u"mark_machined"_s);
+    QVERIFY(marking.panel().isVisible());
+    QVERIFY(!shop.panel().isVisible());
+    shop.look(StandardView::top, 20 * INCH, false);
+    shop.click(shop.seen(onTop));
+    QVERIFY(QTest::qWaitFor([&] { return marking.isSettled(); }, 20000));
+    QCOMPARE(marking.panel().faces().size(), 1);
+    QTest::mouseClick(marking.panel().findChild<QPushButton *>(u"machinedOk"_s), Qt::LeftButton);
+    QVERIFY(QTest::qWaitFor([&] { return marking.isSettled(); }, 20000));
+    shop.view().offScreen();
+    QCOMPARE(marking.labels().size(), 1);
+    // On the CAM tab the mark is not shown, and the job is as it was.
+    shop.go();
+    shop.view().offScreen();
+    QVERIFY(marking.labels().isEmpty());
+    QCOMPARE(shop.job(), job);
 }
 
 // A job cuts the part as it is in Model, wherever and however often Assembly places it (R-CAM-001 C1, R-ASM-001 C1).

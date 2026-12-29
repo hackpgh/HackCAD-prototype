@@ -4,6 +4,7 @@
 #include "drawing_bar.h"
 #include "drawing_page.h"
 #include "export_mode.h"
+#include "face_tool.h"
 #include "hole_tool.h"
 #include "interface_scale.h"
 #include "new_sheet_dialog.h"
@@ -17,9 +18,12 @@
 #include "sheet_holes.h"
 #include "sheet_import.h"
 #include "sheet_paper.h"
+#include "sheet_symbols.h"
 #include "sheet_tolerance.h"
 #include "sketch_canvas.h"
+#include "sketch_command.h"
 #include "step_edit.h"
+#include "symbol_properties.h"
 #include "tool_register.h"
 #include "turned_parts.h"
 #include "turning_template_dialog.h"
@@ -46,6 +50,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     m_tool = new DimensionTool(host.project, *m_page);
     m_sections = new SectionTool(host.project, *m_page);
     m_holes = new HoleTool(host.project, *m_page);
+    m_faces = new FaceTool(host.project, *m_page);
     m_import = new SheetImport(host.project, *m_page);
     m_bar = new DrawingBar;
     host.addBar(m_bar);
@@ -53,6 +58,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     m_properties->hide();
     host.properties.insertWidget(host.properties.count() - 1, m_properties); // above the free space
     m_tolerance = new SheetTolerance(host, *m_page);
+    m_symbols = new SymbolProperties(host, *m_page, *m_faces);
     connect(&host.workspaces, &WorkspaceSwitch::shown, this, [this](WorkspaceSwitch::Workspace workspace) {
         if (m_page)
             m_page->showPage(workspace == WorkspaceSwitch::Drawing);
@@ -80,6 +86,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     }, [] {}, this);
     connect(&host.project, &Project::changed, this, &DrawingMode::showTools);
     connect(&m_page->paper(), &SheetPaper::removeWanted, this, &DrawingMode::remove);
+    connect(&m_page->paper(), &SheetPaper::removeSymbolWanted, this, &DrawingMode::removeSymbol);
     connect(&m_page->paper(), &SheetPaper::openWanted, this, &DrawingMode::openSource);
     const auto show = [this] {
         showTools();
@@ -89,6 +96,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     connect(m_tool, &DimensionTool::changed, this, show);
     connect(m_sections, &SectionTool::changed, this, show);
     connect(m_holes, &HoleTool::changed, this, show);
+    connect(m_faces, &FaceTool::changed, this, show);
     connect(m_import, &SheetImport::changed, this, show);
     connect(m_page, &DrawingPage::shownChanged, this, show);
     connect(&m_page->paper(), &SheetPaper::selectedChanged, this, [this, show] {
@@ -133,6 +141,7 @@ void DrawingMode::setView(const QString &setting, const QJsonValue &value) {
 /** Shows the chosen view's settings, or nothing when no view is chosen. */
 void DrawingMode::showProperties() {
     m_tolerance->showChosen(isOpen() && !toolIsOn());
+    m_symbols->showNow(isOpen());
     const auto kind = isOpen() && m_page ? m_page->paper().selected() : QString();
     m_properties->setVisible(!kind.isEmpty());
     if (kind.isEmpty())
@@ -178,16 +187,21 @@ DrawingBar::Tool DrawingMode::toolOn() const {
         return m_sections->kind() == SectionTool::Section ? DrawingBar::Tool::Section : DrawingBar::Tool::Detail;
     if (m_holes->isOn() && !m_holes->isForOrigin())
         return DrawingBar::Tool::HoleTable;
+    if (m_faces->purpose() == FaceTool::Purpose::Finish)
+        return DrawingBar::Tool::Finish;
+    if (m_faces->purpose() == FaceTool::Purpose::Tolerance)
+        return DrawingBar::Tool::Tolerance;
     return DrawingBar::Tool::None;
 }
 
 /** Whether a tool has the clicks on the paper, one without a button included. */
-bool DrawingMode::toolIsOn() const { return toolOn() != DrawingBar::Tool::None || m_holes->isOn(); }
+bool DrawingMode::toolIsOn() const { return toolOn() != DrawingBar::Tool::None || m_holes->isOn() || m_faces->isOn(); }
 
 void DrawingMode::stopTools() {
     m_tool->stop();
     m_sections->stop();
     m_holes->stop();
+    m_faces->stop();
 }
 
 void DrawingMode::useTool(DrawingBar::Tool tool) {
@@ -201,6 +215,10 @@ void DrawingMode::useTool(DrawingBar::Tool tool) {
             m_tool->start();
         else if (tool == DrawingBar::Tool::HoleTable)
             m_holes->start(view);
+        else if (tool == DrawingBar::Tool::Finish)
+            m_faces->startFinish();
+        else if (tool == DrawingBar::Tool::Tolerance)
+            m_faces->startTolerance();
         else
             m_sections->start(tool == DrawingBar::Tool::Section ? SectionTool::Section : SectionTool::Detail);
     }
@@ -218,6 +236,8 @@ std::optional<QString> DrawingMode::hint() const {
         return m_sections->hint();
     if (m_holes->isOn())
         return m_holes->hint();
+    if (m_faces->isOn())
+        return m_faces->hint();
     if (!m_problem.isEmpty())
         return m_problem;
     if (m_import->isRunning())
@@ -234,6 +254,14 @@ std::optional<QString> DrawingMode::hint() const {
     if (const auto table = m_page->paper().chosenTable(); !table.isEmpty()) {
         const auto message = tableMessage(table);
         return message.isEmpty() ? tr("Drag the table to move it · Point at a row to see its hole · Delete removes the table") : message;
+    }
+    if (const auto symbol = m_page->paper().chosenSymbol(); !symbol.isEmpty()) {
+        if (const auto message = symbolMessage(symbol); !message.isEmpty())
+            return message;
+        if (isFrame(symbol))
+            return tr("Drag the frame to move it · Change it in the properties · Delete removes the tolerance");
+        return symbol[u"kind"].toString() == u"finish"_s ? tr("Choose another finish in the properties · Delete removes the mark from the face")
+                                                        : tr("Other faces are measured from this one · Delete removes the letter");
     }
     if (!m_page->paper().selected().isEmpty())
         return tr("Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely");
@@ -254,7 +282,7 @@ bool DrawingMode::isAsking() const {
 /** The line of a section through a pocket whose depth the sheet does not show, while nothing is chosen (E5, R-DRW-007). */
 QJsonObject DrawingMode::depthToShow() const {
     const auto &paper = m_page->paper();
-    return isAsking() && paper.selected().isEmpty() && paper.selectedDimension().isEmpty() && paper.selectedTable().table.isEmpty()
+    return isAsking() && paper.selected().isEmpty() && paper.selectedDimension().isEmpty() && paper.selectedTable().table.isEmpty() && paper.chosenSymbol().isEmpty()
                ? paper.sheet()[u"hiddenDepth"].toObject() : QJsonObject();
 }
 
@@ -270,6 +298,12 @@ QStringList DrawingMode::choices() const {
     if (const auto table = m_page->paper().chosenTable(); table[u"state"].toString() == u"ok"_s)
         return table[u"picked"].toBool() ? QStringList{tr("Measure from another point"), tr("Measure from the lower left corner")}
                                          : QStringList{tr("Measure from another point")};
+    if (const auto symbol = m_page->paper().chosenSymbol(); !symbol.isEmpty()) {
+        if (isRight(symbol))
+            return {};
+        const auto letter = missingDatum(symbol);
+        return {letter.isEmpty() ? tr("Pick another face") : tr("Pick a face for datum %1").arg(letter), tr("Remove")};
+    }
     const auto state = m_page->paper().chosenDimension()[u"state"].toString();
     if (state == u"lost"_s)
         return {tr("Pick another edge"), tr("Remove")};
@@ -292,6 +326,8 @@ void DrawingMode::choose(int choice) {
     }
     if (!m_page->paper().selectedTable().table.isEmpty())
         return chooseForTable(choice);
+    if (!m_page->paper().chosenSymbol().isEmpty())
+        return chooseForSymbol(choice);
     const auto dimension = m_page->paper().chosenDimension();
     if (dimension.isEmpty())
         return;
@@ -312,6 +348,26 @@ void DrawingMode::chooseForTable(int choice) {
     if (choice == 0) {
         m_holes->startOrigin(table);
     } else if (!m_page->send(u"set_hole_origin"_s, {{u"table"_s, table}})) {
+        m_problem = m_project.problem();
+        announce();
+    }
+}
+
+/** Mends a frame that lost its face or a datum, or takes it away (R-DRW-011 C6). */
+void DrawingMode::chooseForSymbol(int choice) {
+    const auto symbol = m_page->paper().chosenSymbol();
+    if (choice != 0)
+        return removeSymbol(symbol);
+    m_faces->startRepair(symbol, missingDatum(symbol));
+}
+
+/** Takes away a frame, the mark of a machined face or the letter of a datum. */
+void DrawingMode::removeSymbol(const QJsonObject &symbol) {
+    const auto id = symbol[u"id"].toString(), kind = symbol[u"kind"].toString();
+    const bool removed = isFrame(symbol)        ? m_page->send(u"remove_geometric_tolerance"_s, {{u"tolerance"_s, id}})
+                         : kind == u"finish"_s ? m_project.execute(commandText(u"unmark_machined"_s, {{u"marks"_s, QJsonArray{id}}}, newId()))
+                                               : m_project.execute(commandText(u"remove_datum"_s, {{u"mark"_s, id}}, newId()));
+    if (!removed) {
         m_problem = m_project.problem();
         announce();
     }
@@ -349,6 +405,8 @@ void DrawingMode::escape() {
         m_tool->stepBack();
     else if (m_holes->isOn())
         m_holes->stop();
+    else if (m_faces->isOn())
+        m_faces->stepBack();
     else
         m_sections->stepBack();
 }
@@ -364,6 +422,8 @@ std::optional<QString> DrawingMode::name() const {
         return tr("Dimension · %1").arg(dimensionText(dimension));
     if (const auto table = m_page->paper().chosenTable(); !table.isEmpty())
         return tr("Hole table · %1").arg(viewTitle(table[u"view"].toString()));
+    if (const auto symbol = m_page->paper().chosenSymbol(); !symbol.isEmpty())
+        return symbolText(symbol);
     if (const auto kind = m_page->paper().selected(); !kind.isEmpty())
         return viewTitle(kind);
     const auto sheet = m_page->paper().sheet();
@@ -388,7 +448,9 @@ std::optional<QString> DrawingMode::properties() const {
             text += u"\n\n"_s + message;
         return text;
     }
-    if (!m_page->paper().selected().isEmpty())
+    if (const auto symbol = m_page->paper().chosenSymbol(); !symbol.isEmpty())
+        return symbolMessage(symbol);
+    if (!m_page->paper().selected().isEmpty() || m_faces->purpose() == FaceTool::Purpose::Finish || m_faces->face())
         return QString();
     if (const auto unplaced = m_import->unplaced(); !unplaced.isEmpty())
         return unplaced;
@@ -429,7 +491,12 @@ void DrawingMode::showDimension(const QString &sheet, const QString &dimension) 
         return;
     m_workspaces.go(WorkspaceSwitch::Drawing);
     m_page->openSheet(sheet);
-    const auto choose = [this, dimension] { m_page->paper().selectDimension(dimension); };
+    const auto choose = [this, dimension] {
+        for (const auto &symbol : m_page->paper().symbols())
+            if (isFrame(symbol.toObject()) && symbol.toObject()[u"id"].toString() == dimension)
+                return m_page->paper().selectSymbol(SheetPaper::symbolKey(symbol.toObject()));
+        m_page->paper().selectDimension(dimension);
+    };
     if (m_page->isReading() || m_page->paper().sheet()[u"id"].toString() != sheet)
         connect(m_page, &DrawingPage::sheetRead, this, choose, Qt::SingleShotConnection);
     else

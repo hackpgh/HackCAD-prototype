@@ -3,8 +3,10 @@
 #include "core/drawing/change_sheet.h"
 #include "core/drawing/dimension_layout.h"
 #include "core/drawing/dimensions.h"
+#include "core/drawing/face_lines.h"
 #include "core/drawing/import.h"
 #include "core/drawing/sections.h"
+#include "core/marks/face_marks.h"
 #include "core/session.h"
 
 #include <cstddef>
@@ -60,9 +62,26 @@ template <typename Read> json::Value with_bodies(const Model &model, const json:
     return bodies ? read(*bodies, *sheet) : stopped();
 }
 
+/** A face that can be picked for a mark or a geometric tolerance, with what it is marked as already. */
+json::Value face_json(const FaceAt &one, const OnPaper &paper, const std::vector<marks::MarkNow> &marks) {
+    json::Object face{{"body", text(one.body)},
+                      {"face", {static_cast<double>(one.face)}},
+                      {"form", text(form_name(one.line.form))},
+                      {"numbers", {numbers_json(numbers_on_paper(one.line, paper))}}};
+    for (const auto &mark : marks)
+        if (mark.stands() && mark.has(one.body, one.face)) {
+            face.emplace("mark", text(mark.mark.id));
+            face.emplace("finish", json::Value{mark.mark.finish});
+            face.emplace("datum", text(mark.mark.datum));
+            break;
+        }
+    return {std::move(face)};
+}
+
 json::Value read_sheet_edges(const Model &model, const json::Value &args, const Stop &stop) {
     return with_bodies(model, args, stop, [&](const Evaluated &bodies, const Sheet &sheet) -> json::Value {
         json::Array views;
+        const auto marks = marks::marks_now(model, bodies.plan, bodies.bodies);
         for (const auto &view : sheet.views) {
             if (stop && stop())
                 return stopped();
@@ -78,7 +97,10 @@ json::Value read_sheet_edges(const Model &model, const json::Value &args, const 
                     items.push_back({json::Object{{"form", text(form_name(one.shape.form))},
                                                   {"numbers", {numbers_json(numbers_on_paper(one.shape, place->paper))}},
                                                   {"of", to_json(*anchor)}}});
-            views.push_back({json::Object{{"view", text(view.kind)}, {"items", {std::move(items)}}}});
+            json::Array faces;
+            for (const auto &one : faces_edge_on(bodies, {.kind = view.kind, .place = *place, .lines = *lines}))
+                faces.push_back(face_json(one, place->paper, marks));
+            views.push_back({json::Object{{"view", text(view.kind)}, {"items", {std::move(items)}}, {"faces", {std::move(faces)}}}});
         }
         return {json::Object{{"views", {std::move(views)}}}};
     });
@@ -187,11 +209,12 @@ std::vector<NamedView> dimension_views() {
     return {{"sheet_edges", &now<&read_sheet_edges>, true},
             {"dimension_of", &now<&read_dimension_of>, true},
             {"dimension_at", &read_dimension_at},
-            {"import_plan", &now<&read_import_plan>, true}};
+            {"import_plan", &now<&read_import_plan>, true},
+            {"geometric_tolerance", &now<&read_geometric_tolerance>, true}};
 }
 
 std::vector<ApartView> dimension_apart_views() {
-    return {{"sheet_edges", &read_sheet_edges}, {"dimension_of", &read_dimension_of}, {"import_plan", &read_import_plan}};
+    return {{"sheet_edges", &read_sheet_edges}, {"dimension_of", &read_dimension_of}, {"import_plan", &read_import_plan}, {"geometric_tolerance", &read_geometric_tolerance}};
 }
 
 } // namespace core::drawing

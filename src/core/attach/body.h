@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "core/attach/part_name.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
 #include "core/naming/reference.h"
@@ -23,19 +24,6 @@ struct Results;
 }
 
 namespace core::attach {
-
-/** A chosen face or edge, as files have it. Holds no number of the kernel. */
-struct PartName {
-    std::string feature; ///< The ID of the step that made the body, such as `extrude-1`.
-    std::string path;    ///< Such as `extrude-1/line-2/side`; of an edge the two names of its faces, joined with `+`.
-    std::shared_ptr<const naming::Fingerprint> seen = {}; ///< What it looked like last; null when nobody noted it.
-};
-using FaceName = PartName;
-
-/** Only the name, or also what it looked like, when it is known. */
-json::Value to_json(const PartName &name);
-/** Reads it; nothing when it is not one. */
-std::optional<PartName> part_name_from(const json::Value *value);
 
 /** A body with its names. */
 struct Body {

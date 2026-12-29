@@ -263,6 +263,8 @@ Changes compare(const Model &before, const Model &after) {
         result.changed.push_back({"setting", "cutList"});
     if (before.plan_set != after.plan_set)
         result.changed.push_back({"setting", "planSet"});
+    if (before.face_marks != after.face_marks)
+        result.changed.push_back({"setting", "faceMarks"});
     compare_list(before.sheets, after.sheets, "sheet", result);
     compare_list(before.jobs, after.jobs, "job", result);
     if (before.netlist != after.netlist) {
@@ -353,6 +355,8 @@ json::Value to_json(const Model &model) {
         known.emplace("cutList", json::Value{*model.cut_list});
     if (model.plan_set)
         known.emplace("planSet", json::Value{*model.plan_set});
+    if (model.face_marks)
+        known.emplace("faceMarks", json::Value{*model.face_marks});
     json::Object geometry;
     for (const auto &hash : shapes_used(model))
         if (const auto kept = model.geometry.find(hash); kept != model.geometry.end())
@@ -413,7 +417,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
 
     Model model;
     model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "print", "variants", "geometry", "sheets", "netlist", "layouts",
-                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "jobs", "instances", "assemblies"});
+                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "faceMarks", "jobs", "instances", "assemblies"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
@@ -437,6 +441,8 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         model.cut_list = std::make_shared<const json::Object>(*cutting->as<json::Object>());
     if (const auto *plans = document.member("planSet"))
         model.plan_set = std::make_shared<const json::Object>(*plans->as<json::Object>());
+    if (const auto *marks = document.member("faceMarks"))
+        model.face_marks = std::make_shared<const json::Array>(*marks->as<json::Array>());
     if (const auto *geometry = document.member("geometry")) // the step that uses one checks it
         for (const auto &[hash, kept] : *geometry->as<json::Object>())
             model.geometry.emplace(hash, std::make_shared<const std::string>(*kept.as<std::string>()));

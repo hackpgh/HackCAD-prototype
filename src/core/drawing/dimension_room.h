@@ -41,6 +41,13 @@ struct Wish {
 /** Whether a line crosses a rectangle or lies within it. */
 bool crosses(const Stroke &line, const Rect &rect);
 
+/** Whether any of those lines, or of those rectangles, takes room of a rectangle. */
+bool covers(const Rect &rect, const std::vector<Stroke> &lines);
+bool covers(const Rect &rect, const std::vector<Rect> &others);
+
+/** The place of a rectangle that is nearest to a point. */
+kernel::Point2 nearest(const Rect &rect, const kernel::Point2 &to);
+
 /** The visible lines of a view as straight pieces on paper. */
 std::vector<Stroke> visible_edges(const ViewLines &lines, const OnPaper &paper);
 

@@ -194,4 +194,14 @@ Plan plan_of(const core::Model &model, std::string_view only) {
     return plan;
 }
 
+std::string holder(const Plan &plan, std::string id) {
+    for (std::size_t i = 0; i < plan.bodies.size(); ++i) {
+        const auto body = std::find_if(plan.bodies.begin(), plan.bodies.end(), [&](const auto &one) { return one.id == id; });
+        if (body == plan.bodies.end() || body->merged_into.empty())
+            break;
+        id = body->merged_into;
+    }
+    return id;
+}
+
 } // namespace eval

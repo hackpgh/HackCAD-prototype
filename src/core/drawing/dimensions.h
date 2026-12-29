@@ -26,6 +26,9 @@ inline constexpr const char *FLAT_VIEW = "Dimension a flat view instead";       
 inline constexpr const char *GONE = "The edge this measured is gone";                ///< SCR-DRAW-01 S3
 inline constexpr const char *SIZE_GONE = "The size this showed is gone";
 
+/** The plane on which a view that looks so shows the model, in the coordinates of the view. */
+kernel::Plane plane_of(const kernel::Look &look);
+
 /** A model with its bodies, evaluated once for all that is asked of it. Neither copied nor moved: its bodies refer to it. */
 class Evaluated {
 public:

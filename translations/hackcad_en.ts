@@ -2945,6 +2945,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Finish symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tolerance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Turning template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2966,6 +2974,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Lists the holes that face a view: where each one is, its size and its depth, with a tag beside it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marks faces that a machine cuts to size and says how smooth: click them where a view shows them from the side.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Says how flat, round, square, parallel or well placed a face must be, and names the faces to measure from.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3141,6 +3157,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Drag the frame to move it · Change it in the properties · Delete removes the tolerance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another finish in the properties · Delete removes the mark from the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other faces are measured from this one · Delete removes the letter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Drag the view: it stays in line with the view it comes from · Hold Alt to move it freely</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3166,6 +3194,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Measure from the lower left corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick another face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a face for datum %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4327,6 +4363,53 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>FaceTool</name>
+    <message>
+        <source>Click the faces that a machine cuts to size · 1 marked face has no symbol, as no view here shows it from the side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces that a machine cuts to size · %1 marked faces have no symbol, as no view here shows them from the side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces that a machine cuts to size, where a view shows them from the side · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face that must be right, where a view shows it as a line or a circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces to measure from, the most important first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say in the properties what must be right · Click another face to take that one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face that this tolerance belongs to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face that is datum %1 from now on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No face here · Click a line or a circle that shows a face from the side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for the faces of the views…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is the face itself · Click the face to measure from</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FilamentPanel</name>
     <message>
         <source>under 1 g</source>
@@ -4455,6 +4538,37 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Shows the part as it was before the steps built on this sketch; the history stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FinishChoice</name>
+    <message>
+        <source>Ra %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · smooth as ground</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · visible tool marks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ra in micrometres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ra is the average height of the roughness, in thousandths of a millimetre: smaller is smoother</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> µm</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4719,6 +4833,73 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>drawn %1:1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GeometricPanel</name>
+    <message>
+        <source>Tolerance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives the face a letter, so that other faces can be measured from it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What must be right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>tolerance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Datums</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The faces to measure from. Click them on the sheet, the most important first; each one gets a letter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First datum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second datum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Third datum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Datum %1 is in the frame already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose one to see what it asks for.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use as datum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is datum %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6834,6 +7015,76 @@ Travel %3</source>
     </message>
     <message>
         <source>%1 · lumber order</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MachinedMode</name>
+    <message>
+        <source>Show machined faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The green tint and the finish on the faces that are marked as machined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picked face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the faces that will be machined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a marked face again to remove its mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 machined face to check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 machined faces to check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the list of the machined faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mark as machined</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MachinedPanel</name>
+    <message>
+        <source>Remove mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No face is marked yet · Click the faces in the model that a machine will cut to size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machined faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the mark off the chosen face; the face itself stays</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, finish %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9129,6 +9380,18 @@ Travel %3</source>
     </message>
     <message>
         <source>%1 dimensions need a look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 tolerance needs a look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 tolerances need a look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 dimensions and tolerances need a look</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12688,6 +12951,29 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>SheetSymbols</name>
+    <message>
+        <source>Datum %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2 to %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Datum %1 is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tolerance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SheetTolerance</name>
     <message>
         <source>Tolerance in the model…</source>
@@ -15811,6 +16097,13 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>SymbolProperties</name>
+    <message>
+        <source>Finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TestFitMode</name>
     <message>
         <source>Step %1, %2</source>
@@ -16995,6 +17288,18 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>limits, precision, GD&amp;T, fit, ISO 286, H7, press fit, sliding fit, plus minus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say which faces will be machined, and how smooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say what is machined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>machined, finish, surface finish, roughness, Ra, milled, turned, ground</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

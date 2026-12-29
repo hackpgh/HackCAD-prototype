@@ -100,6 +100,12 @@ json::Value to_json(const Sheet &sheet) {
             dimensions.push_back(to_json(dimension));
         known.emplace("dimensions", json::Value{std::move(dimensions)});
     }
+    if (!sheet.frames.empty()) {
+        json::Array frames;
+        for (const auto &frame : sheet.frames)
+            frames.push_back(to_json(frame));
+        known.emplace("geometricTolerances", json::Value{std::move(frames)});
+    }
     if (!sheet.hole_tables.empty()) {
         json::Array tables;
         for (const auto &table : sheet.hole_tables)
@@ -146,6 +152,9 @@ Sheet sheet_of(const json::Value &value) {
     if (const auto *dimensions = value.member("dimensions"); dimensions && dimensions->as<json::Array>())
         for (const auto &one : *dimensions->as<json::Array>())
             sheet.dimensions.push_back(dimension_of(one));
+    if (const auto *frames = value.member("geometricTolerances"); frames && frames->as<json::Array>())
+        for (const auto &one : *frames->as<json::Array>())
+            sheet.frames.push_back(geometric_tolerance_of(one));
     if (const auto *tables = value.member("holeTables"); tables && tables->as<json::Array>())
         for (const auto &one : *tables->as<json::Array>())
             sheet.hole_tables.push_back(hole_table_of(one));
@@ -154,7 +163,7 @@ Sheet sheet_of(const json::Value &value) {
             if (const auto *text = typed.as<std::string>())
                 sheet.cells.emplace(cell, *text);
     sheet.unknown = others(value, {"id", "name", "size", "portrait", "projection", "layout", "parts", "scale", "views", "drawnBy",
-                                   "changed", "cells", "dimensions", "holeTables", "depthHintOff"});
+                                   "changed", "cells", "dimensions", "holeTables", "geometricTolerances", "depthHintOff"});
     return sheet;
 }
 

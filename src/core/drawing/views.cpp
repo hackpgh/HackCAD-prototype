@@ -8,6 +8,7 @@
 #include "core/drawing/change_sheet.h"
 #include "core/drawing/dimension_views.h"
 #include "core/drawing/dimensions.h"
+#include "core/drawing/face_symbols.h"
 #include "core/drawing/hidden_depth.h"
 #include "core/drawing/hole_tables.h"
 #include "core/drawing/layout.h"
@@ -270,13 +271,23 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
             return {json::Object{{"stopped", {true}}}};
         views.push_back(view_json(*bodies, *sheet, view));
     }
+    const bool exported = flag_in(args, "exported").value_or(false);
     json::Array tables;
-    if (!sheet->hole_tables.empty()) {
+    LaidSymbols symbols;
+    if (!sheet->hole_tables.empty() || !sheet->frames.empty() || model.face_marks) {
         auto page = page_of(*bodies, *sheet, stop);
         if (!page)
             return {json::Object{{"stopped", {true}}}};
         tables = to_json(lay_out(*bodies, *sheet, *page));
+        symbols = symbols_on(*bodies, *sheet, *page, exported);
+        if (exported)
+            for (const auto &frame : sheet->frames)
+                if (std::none_of(symbols.all.begin(), symbols.all.end(), [&](const auto &one) { return one.id == frame.id; }))
+                    dimensions->left_out.push_back(text(frame.id));
     }
+    json::Array not_shown;
+    for (const auto &id : symbols.not_shown)
+        not_shown.push_back(text(id));
     json::Array scales; // those a view may take (R-DRW-002 C3)
     for (const double scale : scales_for(model.units))
         scales.push_back({json::Object{{"scale", number(scale)}, {"text", text(scale_text(scale))}}});
@@ -294,10 +305,13 @@ json::Value read_sheet(const Model &model, const json::Value &args, const std::f
                          {"views", {std::move(views)}},
                          {"dimensions", {std::move(dimensions->drawn)}},
                          {"holeTables", {std::move(tables)}},
+                         {"symbols", {to_json(symbols.all)}},
+                         {"notShown", {std::move(not_shown)}},
+                         {"notes", {to_json(symbols.notes)}},
                          {"scales", {std::move(scales)}},
                          {"nextLetter", text(next_letter(*sheet))},
                          {"styles", styles_json()}};
-    if (flag_in(args, "exported").value_or(false))
+    if (exported)
         result.emplace("leftOut", json::Value{std::move(dimensions->left_out)}); // for "1 dimension needs a look" (DLG-EXPORT-03 S2)
     else if (!sheet->depth_hint_off) // R-DRW-007
         if (const auto depth = hidden_depth(*bodies, *sheet, stop)) {

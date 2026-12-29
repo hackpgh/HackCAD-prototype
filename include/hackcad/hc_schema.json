@@ -190,6 +190,14 @@
         { "$ref": "#/$defs/command:move_hole_table" },
         { "$ref": "#/$defs/command:set_hole_origin" },
         { "$ref": "#/$defs/command:remove_hole_table" },
+        { "$ref": "#/$defs/command:add_geometric_tolerance" },
+        { "$ref": "#/$defs/command:set_geometric_tolerance" },
+        { "$ref": "#/$defs/command:move_geometric_tolerance" },
+        { "$ref": "#/$defs/command:remove_geometric_tolerance" },
+        { "$ref": "#/$defs/command:mark_machined" },
+        { "$ref": "#/$defs/command:unmark_machined" },
+        { "$ref": "#/$defs/command:set_datum" },
+        { "$ref": "#/$defs/command:remove_datum" },
         { "$ref": "#/$defs/command:add_layout" },
         { "$ref": "#/$defs/command:add_electronic_part" },
         { "$ref": "#/$defs/command:delete_electronic_part" },
@@ -4265,6 +4273,177 @@
         }
       }
     },
+    "command:add_geometric_tolerance": {
+      "description": "Puts a geometric tolerance on a sheet (R-DRW-011 C2 to C4): a frame with a symbol, a value in mm and the letters of datums, tied to a face where a view shows it from the side. Without `view` it takes the first that does, without `at` a place with room. Refused when the characteristic does not fit the face or its datums, and for a value of 0 or less (C5).",
+      "properties": {
+        "type": { "const": "add_geometric_tolerance" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "face", "characteristic", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "view": { "$ref": "#/$defs/sheet_view_name" },
+            "face": { "$ref": "#/$defs/face_now" },
+            "characteristic": { "$ref": "#/$defs/characteristic" },
+            "value": { "type": ["number", "string"], "description": "In mm, or a formula as a member types it, worked out once." },
+            "datums": { "$ref": "#/$defs/datum_letters" },
+            "at": { "$ref": "#/$defs/paper_point" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:set_geometric_tolerance": {
+      "description": "Changes a geometric tolerance; what is not given stays. With `face` it belongs to that face from now on, which also repairs one whose face is gone (R-DRW-011 C6).",
+      "properties": {
+        "type": { "const": "set_geometric_tolerance" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "tolerance"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "tolerance": { "$ref": "#/$defs/id" },
+            "characteristic": { "$ref": "#/$defs/characteristic" },
+            "value": { "type": ["number", "string"], "description": "In mm, or a formula as a member types it, worked out once." },
+            "datums": { "$ref": "#/$defs/datum_letters" },
+            "face": { "$ref": "#/$defs/face_now" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:move_geometric_tolerance": {
+      "description": "Moves the frame of a geometric tolerance: `at` is its upper left corner.",
+      "properties": {
+        "type": { "const": "move_geometric_tolerance" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "tolerance", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "tolerance": { "$ref": "#/$defs/id" },
+            "at": { "$ref": "#/$defs/paper_point" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:remove_geometric_tolerance": {
+      "description": "Removes a geometric tolerance from a sheet. Its datums stay on their faces.",
+      "properties": {
+        "type": { "const": "remove_geometric_tolerance" },
+        "args": {
+          "type": "object",
+          "required": ["sheet", "tolerance"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "$ref": "#/$defs/id" },
+            "tolerance": { "$ref": "#/$defs/id" },
+            "date": { "$ref": "#/$defs/sheet_date" }
+          }
+        }
+      }
+    },
+    "command:mark_machined": {
+      "description": "Marks faces as machined with a surface finish, Ra in micrometres, 3.2 when it is not given (R-MACH-006 C1, C2): `faces` by where they are now, `marks` those that have a mark already. The shape does not change.",
+      "properties": {
+        "type": { "const": "mark_machined" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "faces": { "type": "array", "items": { "$ref": "#/$defs/face_now" } },
+            "marks": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "finish": { "type": "number" }
+          }
+        }
+      }
+    },
+    "command:unmark_machined": {
+      "description": "Takes the mark as machined from faces, or from `marks`, also of faces that are gone. A datum stays.",
+      "properties": {
+        "type": { "const": "unmark_machined" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "faces": { "type": "array", "items": { "$ref": "#/$defs/face_now" } },
+            "marks": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+          }
+        }
+      }
+    },
+    "command:set_datum": {
+      "description": "Makes a flat face, or the axis of a round one, a datum of its part (R-DRW-011 C1): with the next free letter, or with `letter`. With `move` a letter that another face has comes here; one whose face is gone comes in any case.",
+      "properties": {
+        "type": { "const": "set_datum" },
+        "args": {
+          "type": "object",
+          "required": ["face"],
+          "additionalProperties": false,
+          "properties": {
+            "face": { "$ref": "#/$defs/face_now" },
+            "letter": { "type": "string" },
+            "move": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:remove_datum": {
+      "description": "Takes the letter of a datum from its face; frames that name it wait for a new one (R-DRW-011 C6).",
+      "properties": {
+        "type": { "const": "remove_datum" },
+        "args": {
+          "type": "object",
+          "required": ["mark"],
+          "additionalProperties": false,
+          "properties": {
+            "mark": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "face_now": {
+      "description": "A face by its number in a body, as meshes have it.",
+      "type": "object",
+      "required": ["body", "face"],
+      "additionalProperties": false,
+      "properties": { "body": { "$ref": "#/$defs/id" }, "face": { "type": "integer", "minimum": 1 } }
+    },
+    "characteristic": {
+      "description": "What a geometric tolerance is about (R-DRW-011 C2, ASME Y14.5).",
+      "enum": ["flatness", "circularity", "perpendicularity", "parallelism", "position", "runout"]
+    },
+    "datum_letters": { "description": "The letters of datums, the first one counts first; at most three.", "type": "array", "items": { "type": "string" } },
+    "face_mark": {
+      "description": "What a member said about a face: that it is machined, with its `finish` as Ra in micrometres, and the letter of the `datum` that it is (R-MACH-006 C1, R-DRW-011 C1). Whatever adds to machined faces, such as the allowance of a casting, reads these (R-MACH-006 C5). Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "face"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "face": { "$ref": "#/$defs/face_name" },
+        "finish": { "type": "number", "exclusiveMinimum": 0 },
+        "datum": { "type": "string" }
+      }
+    },
+    "geometric_tolerance": {
+      "description": "A geometric tolerance on a sheet (R-DRW-011): the view that its line leads to, its value in mm, its face, the letters of its datums and the upper left corner of its frame. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "view", "characteristic", "value", "face", "x", "y"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "view": { "$ref": "#/$defs/sheet_view_name" },
+        "characteristic": { "$ref": "#/$defs/characteristic" },
+        "value": { "type": "number" },
+        "face": { "$ref": "#/$defs/face_name" },
+        "datums": { "$ref": "#/$defs/datum_letters" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
     "command:delete_sheet": {
       "description": "Deletes a drawing sheet.",
       "properties": {
@@ -5041,6 +5220,7 @@
         "depthHintOff": { "description": "Whether the suggestion to add a section was dismissed (R-DRW-007 C3).", "type": "boolean" },
         "dimensions": { "type": "array", "items": { "$ref": "#/$defs/sheet_dimension" } },
         "holeTables": { "type": "array", "items": { "$ref": "#/$defs/hole_table" } },
+        "geometricTolerances": { "type": "array", "items": { "$ref": "#/$defs/geometric_tolerance" } },
         "cells": { "type": "object", "additionalProperties": { "type": "string" } },
         "drawnBy": { "type": "string" },
         "changed": { "type": "string" }
@@ -5348,7 +5528,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList` or `planSet` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -5408,6 +5588,7 @@
         "print": { "description": "The slot map (R-PRT-004, R-PRT-005). Missing when nobody chose a slot, a filament or a quantity.", "$ref": "#/$defs/print_setup" },
         "buildOrder": { "description": "The order in which the parts are put together, as the IDs of their bodies, once a member changed it (R-WOOD-012 C3). Parts that are not in it follow; an ID of a deleted part is passed over. Missing when HackCAD works the order out.", "$ref": "#/$defs/ids" },
         "planSet": { "description": "What the printed plans contain, once a member chose something (R-WOOD-019 C6). Missing for all sheets in their usual order on Letter.", "$ref": "#/$defs/plan_set_kept" },
+        "faceMarks": { "description": "The faces that are marked as machined or as datums (R-MACH-006, R-DRW-011). Missing for none.", "type": "array", "items": { "$ref": "#/$defs/face_mark" } },
         "cutList": { "description": "How the cut list counts, once a member chose something (R-WOOD-017 C3, R-WOOD-018 C2). Missing for a waste of 20 percent, the kerf of the saw and parts that keep their grain.", "$ref": "#/$defs/cut_list_kept" },
         "variants": { "description": "The table of variants (R-PRM-014). Missing when no parameter varies and there is no row.", "$ref": "#/$defs/variant_table" },
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
@@ -7139,7 +7320,7 @@
       "properties": {
         "stopped": { "type": "boolean" },
         "message": { "type": "string" },
-        "views": { "type": "array", "items": { "type": "object", "required": ["view", "items"], "additionalProperties": false, "properties": { "view": { "$ref": "#/$defs/sheet_view_name" }, "items": { "type": "array", "items": { "type": "object", "required": ["form", "numbers", "of"], "additionalProperties": false, "properties": { "form": { "enum": ["line", "circle", "arc", "point"] }, "numbers": { "$ref": "#/$defs/coordinates" }, "of": { "$ref": "#/$defs/dimension_anchor" } } } } } } }
+        "views": { "type": "array", "items": { "type": "object", "required": ["view", "items"], "additionalProperties": false, "properties": { "view": { "$ref": "#/$defs/sheet_view_name" }, "items": { "type": "array", "items": { "type": "object", "required": ["form", "numbers", "of"], "additionalProperties": false, "properties": { "form": { "enum": ["line", "circle", "arc", "point"] }, "numbers": { "$ref": "#/$defs/coordinates" }, "of": { "$ref": "#/$defs/dimension_anchor" } } } }, "faces": { "description": "Faces that the view shows from the side, as the line or the circle they are seen as, for marks and geometric tolerances (R-DRW-010 C4, R-DRW-011); with the `mark` they have.", "type": "array", "items": { "type": "object", "required": ["body", "face", "form", "numbers"], "additionalProperties": false, "properties": { "body": { "$ref": "#/$defs/id" }, "face": { "type": "integer", "minimum": 1 }, "form": { "enum": ["line", "circle", "arc"] }, "numbers": { "$ref": "#/$defs/coordinates" }, "mark": { "$ref": "#/$defs/id" }, "finish": { "type": "number" }, "datum": { "type": "string" } } } } } } }
       }
     },
     "query:dimension_of": {
@@ -7217,6 +7398,68 @@
         "kind": { "enum": ["gap", "overlap", "either"] },
         "smallest": { "type": "string" },
         "largest": { "type": "string" }
+      }
+    },
+    "query:machined_faces": {
+      "description": "The arguments of the view `machined_faces`: faces whose names are wanted too, as those that a member picks before they are marked.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "picked": { "type": "array", "items": { "$ref": "#/$defs/face_now" } } }
+    },
+    "view:machined_faces": {
+      "description": "The marks on faces (R-MACH-006 C5, C6), machined ones and datums: `finish` is Ra in micrometres and 0 for a face that is only a datum, `faces` the numbers of the face and of its pieces in `body`, none unless `state` is `ok`. `notes` names those whose face is gone or no longer sure (C3); `finishes` are the usual ones and `usual` the one to begin with. `picked` names the faces of the arguments that there are. Read apart.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "faces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "part", "name", "finish", "text", "datum", "state", "note", "body", "faces"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "part": { "type": "string" },
+              "name": { "type": "string" },
+              "finish": { "type": "number" },
+              "text": { "type": "string" },
+              "datum": { "type": "string" },
+              "state": { "enum": ["ok", "likely", "lost"] },
+              "note": { "type": "string" },
+              "body": { "type": "string" },
+              "faces": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+            }
+          }
+        },
+        "picked": { "type": "array", "items": { "type": "object", "required": ["body", "face", "name"], "additionalProperties": false, "properties": { "body": { "type": "string" }, "face": { "type": "integer", "minimum": 1 }, "name": { "type": "string" } } } },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "finishes": { "type": "array", "items": { "type": "object", "required": ["finish", "text"], "additionalProperties": false, "properties": { "finish": { "type": "number" }, "text": { "type": "string" } } } },
+        "usual": { "type": "number" }
+      }
+    },
+    "query:geometric_tolerance": {
+      "description": "The arguments of the view `geometric_tolerance`: a face, or a sheet and a tolerance on it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "face": { "$ref": "#/$defs/face_now" }, "sheet": { "$ref": "#/$defs/id" }, "tolerance": { "$ref": "#/$defs/id" } }
+    },
+    "view:geometric_tolerance": {
+      "description": "What can be asked of a face (R-DRW-011 C1 to C3): each characteristic in plain words, whether it needs a datum, and in `message` why it does not fit this face; the datums of its part, with their faces unless those are gone. For a tolerance on a sheet also what it is now, what is `wrong` with it, and the first letter that is `missing` (C6). Only `message` when there is no such face. Read apart.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "message": { "type": "string" },
+        "name": { "type": "string" },
+        "face": { "$ref": "#/$defs/face_now" },
+        "characteristics": { "type": "array", "items": { "type": "object", "required": ["id", "name", "meaning", "picture", "datum", "message"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/characteristic" }, "name": { "type": "string" }, "meaning": { "type": "string" }, "picture": { "description": "Its symbol around the point 0,0, in mm: lines (x1, y1, x2, y2), circles (x, y, radius) and filled triangles.", "type": "object", "required": ["lines", "circles", "filled"], "additionalProperties": false, "properties": { "lines": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }, "circles": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }, "filled": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } } }, "datum": { "type": "boolean" }, "message": { "type": "string" } } } },
+        "datums": { "type": "array", "items": { "type": "object", "required": ["mark", "letter", "name"], "additionalProperties": false, "properties": { "mark": { "$ref": "#/$defs/id" }, "letter": { "type": "string" }, "name": { "type": "string" }, "face": { "$ref": "#/$defs/face_now" } } } },
+        "chosen": { "$ref": "#/$defs/datum_letters" },
+        "characteristic": { "type": "string" },
+        "value": { "type": "number" },
+        "missing": { "type": "string" },
+        "wrong": { "type": "string" }
       }
     },
     "query:tolerance": {
@@ -7442,6 +7685,34 @@
             }
           }
         },
+        "symbols": {
+          "description": "The symbols that belong to faces: finish symbols (R-DRW-010 C4), datums and the frames of geometric tolerances (R-DRW-011), each with what it says in `text`, the lines (x1, y1, x2, y2), circles (x, y, radius), filled triangles and texts it is drawn with, and in `message` what is wrong with it. `rect` is around it without the line to its face.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "view", "rect", "text", "state", "message", "lines", "circles", "filled", "texts"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "kind": { "enum": ["finish", "datum", "geometric_tolerance"] },
+              "view": { "$ref": "#/$defs/sheet_view_name" },
+              "finish": { "description": "Ra in micrometres, of a finish symbol.", "type": "number" },
+              "characteristic": { "description": "Of a frame.", "$ref": "#/$defs/characteristic" },
+              "missing": { "description": "The letter of the datum that a frame names and no face has.", "type": "string" },
+              "rect": { "$ref": "#/$defs/paper_rect" },
+              "text": { "type": "string" },
+              "state": { "enum": ["ok", "lost"] },
+              "message": { "type": "string" },
+              "lines": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "circles": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "filled": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "texts": { "$ref": "#/$defs/symbol_texts" }
+            }
+          }
+        },
+        "leftOut": { "description": "The dimensions and frames that an export leaves out as they do not fit the model any more; only with `exported`.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "notShown": { "description": "The marks on faces that no view of the sheet shows from the side.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "notes": { "description": "Which standards the symbols follow, for those that the sheet has.", "$ref": "#/$defs/symbol_texts" },
         "scales": { "description": "The scales a view may take, largest first.", "type": "array", "items": { "type": "object", "required": ["scale", "text"], "additionalProperties": false, "properties": { "scale": { "type": "number", "exclusiveMinimum": 0 }, "text": { "type": "string" } } } },
         "titleBlock": {
           "type": "object",
@@ -7526,6 +7797,7 @@
       }
     },
     "paper_size": { "type": "object", "required": ["width", "height"], "additionalProperties": false, "properties": { "width": { "type": "number" }, "height": { "type": "number" } } },
+    "symbol_texts": { "type": "array", "items": { "type": "object", "required": ["text", "rect", "height"], "additionalProperties": false, "properties": { "text": { "type": "string" }, "rect": { "$ref": "#/$defs/paper_rect" }, "height": { "type": "number" } } } },
     "paper_rect": {
       "type": "object",
       "required": ["x", "y", "width", "height"],

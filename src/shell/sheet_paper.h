@@ -49,7 +49,7 @@ public:
  * from, or freely with Alt (SCR-DRAW-01 I3); clicking a cell of the title block edits it (E3). Dimensions are drawn over their views,
  * amber with an exclamation circle when what they measured is gone (S3); one is chosen with a click, dragged by its label and removed
  * with Delete, and Tab goes through the views, the dimensions, and the hole tables with their rows (A1). A hole table is dragged like
- * a view (E6); the row under the pointer lights up with its hole on the view, and the other way round (I7).
+ * a view (E6), and so is the frame of a geometric tolerance; finish symbols and datums keep to their faces. The row under the pointer lights up with its hole on the view, and the other way round (I7).
  */
 class SheetPaper : public QWidget {
     Q_OBJECT
@@ -103,6 +103,14 @@ public:
     QJsonObject chosenTable() const { return tableOf(m_chosen.table.table); }
     /** Chooses a hole table, or none. */
     void selectTable(const QString &id);
+    /** The symbols of faces on the sheet, as it was read. */
+    QJsonArray symbols() const { return m_sheet[u"symbols"].toArray(); }
+    /** The symbol that is chosen, as it was read; empty when none is. Never at once with selected(). */
+    QJsonObject chosenSymbol() const { return symbolOf(m_chosen.symbol); }
+    /** Chooses a symbol by its key, which is symbolKey(), or none. */
+    void selectSymbol(const QString &key);
+    /** What tells a symbol from the others: a face with a finish that is a datum too has two of one mark. */
+    static QString symbolKey(const QJsonObject &symbol);
     /** The row that is lit up with its hole: the one under the pointer, else the chosen one. */
     const TableHole &lit() const { return m_hover.table.isEmpty() ? m_chosen.table : m_hover; }
     /** Gives a tool the clicks on the paper, which its owner takes back with null. */
@@ -125,8 +133,12 @@ signals:
     void labelMoved(const QString &dimension, double x, double y);
     /** A hole table was dragged: its new upper left corner in mm. */
     void tableMoved(const QString &table, double x, double y);
+    /** The frame of a geometric tolerance was dragged: its new upper left corner in mm. */
+    void frameMoved(const QString &tolerance, double x, double y);
     /** Delete was pressed with this dimension, this view or this hole table chosen; the others are empty. */
     void removeWanted(const QString &dimension, const QString &view, const QString &table);
+    /** Delete was pressed with this symbol chosen. */
+    void removeSymbolWanted(const QJsonObject &symbol);
     /** A dimension was double-clicked. */
     void openWanted(const QString &dimension);
 
@@ -150,16 +162,17 @@ private:
         QPointF moved;  ///< By how much it is moved now, in mm.
         bool started = false;
     };
-    /** A view, a dimension, or a hole table or a row of it: what can be chosen, and where Tab stops. */
+    /** A view, a dimension, a hole table or a row of it, or a symbol of a face: what can be chosen, and where Tab stops. */
     struct Stop {
         QString view{}, dimension{};
         TableHole table{};
+        QString symbol{};
         bool operator==(const Stop &) const = default;
     };
-    /** A hole table that is dragged. */
-    struct TableDrag {
-        QString table{};
-        QPointF from{}, moved{}; ///< Where the mouse was pressed, and by how much the table is moved now, in mm.
+    /** A hole table, or the frame of a geometric tolerance, that is dragged. */
+    struct BoxDrag {
+        QString table{}, frame{}; ///< The one that is dragged, by ID; the other is empty.
+        QPointF from{}, moved{};  ///< Where the mouse was pressed, and by how much it is moved now, in mm.
         bool started = false;
     };
     /** A label that is dragged. */
@@ -176,12 +189,15 @@ private:
     QJsonObject viewOf(const QString &kind) const;
     QJsonObject dimensionOf(const QString &id) const;
     QJsonObject tableOf(const QString &id) const;
+    QJsonObject symbolOf(const QString &key) const;
+    QString symbolAt(const QPointF &paper) const;
     QString dimensionAt(const QPointF &paper) const;
     TableHole tableUnder(const QPointF &paper) const;
     TableHole holeUnder(const QPointF &paper) const;
     QPointF shiftOf(const QJsonObject &view) const;
     void drawDimensions(QPainter &painter) const;
     void drawTables(QPainter &painter) const;
+    void drawSymbols(QPainter &painter) const;
     QJsonObject cellAt(const QPointF &paper) const;
     QPointF moved(const QString &kind, const QPointF &by, bool free) const;
     void editCell(const QJsonObject &cell);
@@ -194,7 +210,7 @@ private:
     Stop m_chosen;
     TableHole m_hover; ///< The row, or the hole, under the pointer.
     Drag m_drag;
-    TableDrag m_tableDrag;
+    BoxDrag m_boxDrag;
     LabelDrag m_label;
     SheetTool *m_tool = nullptr;
     std::function<QJsonObject(const QJsonObject &, const QPointF &)> m_preview;

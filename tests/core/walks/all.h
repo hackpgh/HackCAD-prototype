@@ -17,6 +17,7 @@
 #include "holes.h"
 #include "joints.h"
 #include "library.h"
+#include "marks.h"
 #include "params.h"
 #include "patterns.h"
 #include "plans.h"
@@ -37,6 +38,6 @@
 
 namespace walks {
 
-inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), exchange(), drawing(), electronics(), print(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), tolerance(), artwork(), inlay(), plans(), cam()}; }
+inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), exchange(), drawing(), electronics(), print(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), tolerance(), marks(), artwork(), inlay(), plans(), cam()}; }
 
 } // namespace walks

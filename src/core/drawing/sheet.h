@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/drawing/dimension.h"
+#include "core/drawing/geometric_tolerance.h"
 #include "core/drawing/hole_table.h"
 #include "core/json.h"
 
@@ -64,6 +65,7 @@ struct Sheet {
     std::vector<SheetView> views;
     std::vector<SheetDimension> dimensions; ///< Each in one of the views.
     std::vector<HoleTable> hole_tables;
+    std::vector<GeometricTolerance> frames; ///< The geometric tolerances (R-DRW-011).
     std::map<std::string, std::string, std::less<>> cells; ///< Title-block cells the member typed, by cell (R-DRW-003 C3).
     std::string drawn_by;   ///< The member who made it.
     std::string changed;    ///< The day it was last changed, as YYYY-MM-DD.

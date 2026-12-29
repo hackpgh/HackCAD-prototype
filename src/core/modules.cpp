@@ -26,6 +26,7 @@
 #include "core/joints/joints.h"
 #include "core/library/insert_commands.h"
 #include "core/library/machines.h"
+#include "core/marks/commands.h"
 #include "core/measure_views.h"
 #include "core/params/commands.h"
 #include "core/params/variants.h"
@@ -91,6 +92,7 @@ const std::vector<Module> &modules() {
         {"assembly", assembly::commands(), assembly::views(), assembly::apart_views()},
         {"turning", turning::commands(), turning::views(), turning::apart_views()},
         {"tolerance", tolerance::commands(), tolerance::views(), tolerance::apart_views()},
+        {"marks", marks::commands(), marks::views(), marks::apart_views()},
         {"variants", params::variant_commands(), params::variant_views(), params::variant_apart_views()},
         {"history", history::commands(), history::views(), history::apart_views()},
         {"measure", {}, measure_views::views(), {}},

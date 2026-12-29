@@ -4,10 +4,12 @@
 #include "app_window.h"
 #include "drawing_mode.h"
 #include "drawing_page.h"
+#include "face_tool.h"
 #include "hole_tool.h"
 #include "model.h"
 #include "section_tool.h"
 #include "sheet_paper.h"
+#include "symbol_properties.h"
 #include "waiting.h"
 #include "workspace_frame.h"
 
@@ -72,7 +74,9 @@ struct Drawing : AppWindow {
     // Waits until the sheet is read, the tool knows its edges and what is picked, and the paper has the room that the hint bar leaves.
     bool isSettled() {
         const bool settled = QTest::qWaitFor([this] { return !page().isReading() && (!tool().isOn() || tool().isReady()) && (!sections().isOn() || sections().isReady()) &&
-                                      (!holes().isOn() || holes().isReady()); }, 20000);
+                                      (!holes().isOn() || holes().isReady()) &&
+                                      (!drawingOf(*this).faceTool()->isOn() || drawingOf(*this).faceTool()->isReady()) &&
+                                      !drawingOf(*this).symbolProperties()->isReading(); }, 20000);
         settleLayout();
         return settled;
     }

@@ -29,9 +29,13 @@ struct SheetDimensions {
  */
 std::optional<SheetDimensions> dimensions_json(const Evaluated &bodies, const Sheet &sheet, const json::Value &args, const std::function<bool()> &stop);
 
+/** What the panel for geometric tolerances needs to know of a face, or of a tolerance that a sheet has (R-DRW-011). */
+json::Value read_geometric_tolerance(const Model &model, const json::Value &args, const std::function<bool()> &stop);
+
 /**
  * `sheet_edges`, what can be picked in the flat views of a sheet; `dimension_of`, what picked edges measure; `dimension_at`, how
- * that is drawn with its label at a place, which needs no body; and `import_plan`, what an import would add (R-DRW-005).
+ * that is drawn with its label at a place, which needs no body; `import_plan`, what an import would add (R-DRW-005); and
+ * `geometric_tolerance`.
  */
 std::vector<NamedView> dimension_views();
 

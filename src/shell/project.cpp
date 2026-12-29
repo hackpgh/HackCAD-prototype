@@ -69,9 +69,9 @@ bool Project::execute(const QByteArray &command) {
 
 bool Project::executeLater(const QByteArray &command) {
     const auto status = hc_execute_later(m_context, command.constData(), nullptr);
-    const bool done = finishChange(status);
-    m_rebuildWaits = m_rebuildWaits || done;
-    return done;
+    m_rebuildWaits = m_rebuildWaits || status == HC_OK; // first: those who hear of the change ask for it
+    m_closed = m_closed && status != HC_OK;
+    return finish(status);
 }
 
 void Project::requestRebuild() {

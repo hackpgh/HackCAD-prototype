@@ -2,7 +2,7 @@
  * @file
  * The commands for the dimensions of a sheet (R-DRW-004, R-DRW-005): `add_dimension` for what was picked, `add_dimensions` for
  * those that the view `import_plan` placed, in one step of undo, `move_dimension`, `repair_dimension` and `remove_dimension`;
- * and `remove_view`, which takes the dimensions and the hole table of the view with it, and the sections and details taken from it with theirs.
+ * and `remove_view`, which takes the dimensions the hole table and the geometric tolerances of the view with it, and the sections and details taken from it with theirs.
  */
 #include "core/drawing/change_sheet.h"
 #include "core/drawing/dimension_layout.h"
@@ -149,6 +149,7 @@ Outcome remove_view(const Model &before, const json::Value &args) {
         std::erase_if(sheet.views, [&](const auto &view) { return goes(view.kind); });
         std::erase_if(sheet.dimensions, [&](const auto &dimension) { return goes(dimension.view); });
         std::erase_if(sheet.hole_tables, [&](const auto &table) { return goes(table.view); });
+        std::erase_if(sheet.frames, [&](const auto &frame) { return goes(frame.view); });
         if (sheet.views.empty())
             return Refusal{"A sheet keeps at least one view · Delete the sheet instead"};
         return std::nullopt;

@@ -260,10 +260,18 @@ void PdfDialog::showPage() {
 }
 
 void PdfDialog::showNotes() {
-    qsizetype lost = 0;
+    qsizetype lost = 0, frames = 0;
     for (const auto *sheet : pages())
-        lost += sheet->read[u"leftOut"].toArray().size();
-    m_lost->setText(lost == 1 ? tr("1 dimension needs a look") : tr("%1 dimensions need a look").arg(lost));
+        for (const auto &one : sheet->read[u"leftOut"].toArray()) {
+            ++lost;
+            frames += one.toString().startsWith(u"geometric-tolerance-"_s) ? 1 : 0;
+        }
+    if (frames == 0)
+        m_lost->setText(lost == 1 ? tr("1 dimension needs a look") : tr("%1 dimensions need a look").arg(lost));
+    else if (frames == lost)
+        m_lost->setText(lost == 1 ? tr("1 tolerance needs a look") : tr("%1 tolerances need a look").arg(lost));
+    else
+        m_lost->setText(tr("%1 dimensions and tolerances need a look").arg(lost));
     if (lost == 0)
         m_review->hide();
     else if (m_review->isHidden())

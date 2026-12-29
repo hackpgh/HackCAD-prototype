@@ -202,6 +202,18 @@ std::vector<Stroke> visible_edges(const ViewLines &lines, const OnPaper &paper) 
     return edges;
 }
 
+bool covers(const Rect &rect, const std::vector<Stroke> &lines) {
+    return std::any_of(lines.begin(), lines.end(), [&](const Stroke &line) { return crosses(line, rect); });
+}
+
+bool covers(const Rect &rect, const std::vector<Rect> &others) {
+    return std::any_of(others.begin(), others.end(), [&](const Rect &other) { return overlap(other, rect); });
+}
+
+Point2 nearest(const Rect &rect, const Point2 &to) {
+    return {std::clamp(to.x, rect.x, rect.x + rect.width), std::clamp(to.y, rect.y, rect.y + rect.height)};
+}
+
 void take(Room &room, const Drawn &drawn) {
     room.labels.push_back(drawn.label);
     const auto lines = main_lines(drawn);

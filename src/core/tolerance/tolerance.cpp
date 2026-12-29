@@ -157,6 +157,11 @@ std::string with_tolerance(const std::string &size, const std::optional<Toleranc
     return size + " " + texts.upper + OVER + texts.lower;
 }
 
+std::string exact_text(double value, const Display &display) {
+    const auto scale = scale_of(display, false);
+    return digits(value / scale.unit, decimals_of(value / scale.unit, scale));
+}
+
 std::string on_one_line(std::string text) {
     if (const auto at = text.find(OVER); at != std::string::npos)
         text.replace(at, std::string_view(OVER).size(), " / ");

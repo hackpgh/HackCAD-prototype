@@ -30,14 +30,17 @@ constexpr double DEGREES = 180 / std::numbers::pi;
 
 QString said(const char *text) { return QCoreApplication::translate("SheetDimensions", text); }
 
-void drawMark(QPainter &painter, const QPointF &middle, double radius) {
+} // namespace
+
+void drawWarningBeside(QPainter &painter, const QRectF &place, double perMm, const QColor &colour) {
+    const double radius = std::max(5.0, place.height() / 2);
+    const QPointF middle(place.left() - radius * 1.3, place.center().y());
+    painter.setPen(QPen(colour, std::max(1.2, 0.4 * perMm), Qt::SolidLine, Qt::RoundCap));
     painter.setBrush(Qt::NoBrush);
     painter.drawEllipse(middle, radius, radius);
     painter.drawLine(middle - QPointF(0, radius * 0.55), middle + QPointF(0, radius * 0.1));
     painter.drawPoint(middle + QPointF(0, radius * 0.5));
 }
-
-} // namespace
 
 QList<double> numbersIn(const QJsonValue &value) {
     QList<double> numbers;
@@ -171,11 +174,8 @@ void drawDimension(QPainter &painter, const QJsonObject &drawn, const PaperToScr
     const QRectF label(at(rect.topLeft() + QPointF(0, rect.height())), at(rect.topLeft() + QPointF(rect.width(), 0)));
     setPaperFont(painter, drawn[u"height"].toDouble(), perMm);
     drawLabel(painter, label, drawn[u"text"].toString());
-    if (marked) {
-        painter.setPen(QPen(colour, std::max(1.2, 0.4 * perMm), Qt::SolidLine, Qt::RoundCap));
-        const double radius = std::max(5.0, rect.height() * perMm / 2);
-        drawMark(painter, QPointF(label.left() - radius * 1.3, label.center().y()), radius);
-    }
+    if (marked)
+        drawWarningBeside(painter, label, perMm, colour);
 }
 
 bool isOnDimension(const QJsonObject &drawn, const QPointF &paper, double reach) {

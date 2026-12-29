@@ -25,6 +25,7 @@
 #include "command_work.h"
 #include "commands.h"
 #include "library/insert_work.h"
+#include "marked_plate.h"
 #include "night_light.h"
 
 namespace {
@@ -487,6 +488,26 @@ TEST(board_solid, joints_and_sketches_stay_on_a_changed_board) {
     EXPECT_NEAR(middle(), 35, 1e-6);
     const auto lies = core::attach::resolve(work.model(), core::attach::feature_of(work.model(), "sketch-1")->params.at("attachment"));
     EXPECT_TRUE(std::holds_alternative<kernel::FlatFace>(lies)) << std::get<std::string>(lies);
+}
+
+// R-MACH-006 C1, C3: a board is a part, so its faces and those of what stands on it take the mark and keep it.
+TEST(board_solid, machined_faces_stay_on_a_changed_board) {
+    using Marks = std::vector<std::string>;
+    Drawn work(R"("width":70,"height":50)");
+    work.put("add_board_hole", R"("x":-30,"y":0,"diameter":3)");
+    work.put("add_board_hole", R"("x":30,"y":0,"diameter":3)");
+    work.part("raspberry-pi-pico", 0, 0);
+    const auto top = marked::face(work.model(), kernel::Form::flat, {0, 0, 1.6}, 0, "board-1");
+    const auto hole = marked::face(work.model(), kernel::Form::cylinder, {}, 1.5, "board-1");
+    const auto component = marked::face(work.model(), kernel::Form::flat, {0, 0, 2.6}, 0, "board_component-1");
+    work.good(marked::mark({top, hole, component}));
+    EXPECT_EQ(marked::machined(work.model()), Marks(3, "Ra 3.2 ok 1"));
+    work.put("set_board", R"("width":80)");
+    work.put("change_board_hole", R"("hole":"drill-1","x":-35)");
+    work.part("U1", 5, 5);
+    EXPECT_EQ(marked::machined(work.model()), Marks(3, "Ra 3.2 ok 1"));
+    work.put("delete_board_items", R"("items":["drill-1","drill-2"])");
+    EXPECT_EQ(marked::machined(work.model()), (Marks{"Ra 3.2 ok 1", "Ra 3.2 lost 0", "Ra 3.2 ok 1"}));
 }
 
 // R-ELEC-011 C4: a part whose height nobody knows is 1 mm high until one is typed.

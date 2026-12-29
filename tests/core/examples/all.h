@@ -19,6 +19,7 @@
 #include "inlay.h"
 #include "joints.h"
 #include "library.h"
+#include "marks.h"
 #include "measure.h"
 #include "params.h"
 #include "patterns.h"
@@ -39,6 +40,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), tolerance(), artwork(), inlay(), plans(), cam()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), print(), exchange(), drawing(), electronics(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), tolerance(), marks(), artwork(), inlay(), plans(), cam()}; }
 
 } // namespace examples

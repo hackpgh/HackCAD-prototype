@@ -143,6 +143,10 @@ public:
     bool showsGrid() const;
     /** Shows or hides the grid on the ground; the member's, not the project's (C8). */
     void setShowsGrid(bool shows);
+    /** Whether the 3D view marks the machined faces; true until the member hides them (R-MACH-006 C4). */
+    bool showsMachinedFaces() const;
+    /** Shows or hides the marks of the machined faces; the member's, not the project's. */
+    void setShowsMachinedFaces(bool shows);
     /** Whether a project opens with the list of the status block, SCR-SHELL-08; as the member last left it, false before that (R-VIEW-005 C6). */
     bool opensStatusBlock() const;
     /** Keeps whether the member opened or closed the list; the member's, not the project's. */
@@ -259,6 +263,8 @@ signals:
     void bodiesInSketchChanged();
     /** showsGrid() is different. */
     void gridChanged();
+    /** showsMachinedFaces() is different. */
+    void machinedFacesChanged();
     /** bringsStepIntoView() is different. */
     void stepIntoViewChanged();
     /** checksUpdates() is different. */

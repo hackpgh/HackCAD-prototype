@@ -1153,7 +1153,6 @@
     "E4": {
       "except": {
         "Add view": "not built yet",
-        "Finish symbol": "not built yet",
         "Note": "not built yet",
         "Cut list": "not built yet",
         "Plan set": "only in a project that has the plans; plan_set_test checks it",
@@ -1176,6 +1175,15 @@
     "E7": {
       "except": {
         "Tolerance in the model…": "only with a dimension from the model selected; viewport_tolerance_test checks it"
+      }
+    },
+    "E8": {
+      "state": "geometric tolerance",
+      "except": {
+        "This is datum A": "of a face that is a datum; sheet_symbols_test checks it",
+        "First datum": "the name of its list for a screen reader; sheet_symbols_test checks it",
+        "Second datum": "the name of its list for a screen reader; sheet_symbols_test checks it",
+        "Third datum": "the name of its list for a screen reader; sheet_symbols_test checks it"
       }
     }
   },
@@ -1327,6 +1335,22 @@
     "E6": {
       "except": {
         "Normal · #2 (0.221 in)": "in inches; viewport_hole_test checks it"
+      }
+    }
+  },
+  "SCR-MACH-04": {
+    "E1": {
+      "except": {
+        "Ra 0.8": "in the longer words of the first choice; viewport_machined_test checks them",
+        "Ra 6.3": "in the longer words of the fourth choice; viewport_machined_test checks them",
+        "smooth as ground": "in the words of the first choice; viewport_machined_test checks them",
+        "visible tool marks": "in the words of the fourth choice; viewport_machined_test checks them"
+      }
+    },
+    "E2": {
+      "except": {
+        "Remove mark": "the button below the list; viewport_machined_test checks it",
+        "No face is marked yet · Click the faces in the model that a machine will cut to size": "before the first mark; viewport_machined_test checks it"
       }
     }
   },

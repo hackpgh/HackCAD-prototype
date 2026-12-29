@@ -13,15 +13,15 @@
 class QAction;
 class ToolStrip;
 
-/** The tools of a drawing sheet that are built: Section, Detail, Dimension and Import model dims, which work while a sheet is
- *  open, and Export PDF. Turning template (DLG-WOOD-02) is there while the project has a turned part; the command search always has it. */
+/** The tools of a drawing sheet that are built: Section, Detail, Dimension, Import model dims, Hole table, Finish symbol and
+ *  Tolerance, which work while a sheet is open, and Export PDF. Turning template (DLG-WOOD-02) is there while the project has a turned part; the command search always has it. */
 class DrawingBar : public QWidget {
     Q_OBJECT
 public:
     explicit DrawingBar(QWidget *parent = nullptr);
 
     /** The tool whose button is down. */
-    enum class Tool { None, Section, Detail, Dimension, HoleTable };
+    enum class Tool { None, Section, Detail, Dimension, HoleTable, Finish, Tolerance };
 
     /** Shows whether a sheet is open, which tool is on, and whether the sizes of the model are being placed. */
     void showTools(bool hasSheet, Tool on, bool isImporting, bool hasTurned);
@@ -48,10 +48,10 @@ signals:
 private:
     void showStrip();
     /** Those that need a sheet; Export PDF is found with ExportMode. */
-    QList<QAction *> sheetTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes}; }
-    QList<QAction *> searchTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes, m_template}; }
+    QList<QAction *> sheetTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes, m_finish, m_tolerance}; }
+    QList<QAction *> searchTools() const { return {m_section, m_detail, m_dimension, m_import, m_holes, m_finish, m_tolerance, m_template}; }
 
-    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_holes, *m_export, *m_template, *m_plans;
+    QAction *m_section, *m_detail, *m_dimension, *m_import, *m_holes, *m_finish, *m_tolerance, *m_export, *m_template, *m_plans;
     ToolStrip *m_strip;
     bool m_hasPlans = false;    ///< Whether the button of the plans is there.
     bool m_hasTemplate = false; ///< Whether the button of the template is there.

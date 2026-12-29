@@ -70,4 +70,7 @@ std::vector<Command> section_commands();
 /** The commands for hole tables (hole_table_commands.cpp). */
 std::vector<Command> hole_table_commands();
 
+/** The commands for geometric tolerances (geometric_tolerance_commands.cpp). */
+std::vector<Command> geometric_tolerance_commands();
+
 } // namespace core::drawing

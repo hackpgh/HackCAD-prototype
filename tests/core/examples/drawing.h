@@ -38,6 +38,10 @@ inline Set drawing() {
                                                             R"("path":"extrude-1/line-1/side+extrude-1/line-2/side",)"
                                                             R"("other":"extrude-1/line-2/side+extrude-1/region(line-1,line-2,line-3,line-4)/end","at":[40,0,10]}})"},
                                         {"remove_hole_table", R"({"sheet":"sheet-1","table":"hole-table-1"})"},
+                                        {"add_geometric_tolerance", R"({"sheet":"sheet-1","face":{"body":"extrude-1","face":2},"characteristic":"flatness","value":0.05})"},
+                                        {"set_geometric_tolerance", R"({"sheet":"sheet-1","tolerance":"geometric-tolerance-1","value":0.1})"},
+                                        {"move_geometric_tolerance", R"({"sheet":"sheet-1","tolerance":"geometric-tolerance-1","at":{"x":150,"y":120}})"},
+                                        {"remove_geometric_tolerance", R"({"sheet":"sheet-1","tolerance":"geometric-tolerance-1"})"},
                                         {"remove_view", R"({"sheet":"sheet-1","view":"iso"})"},
                                         {"delete_sheet", R"({"sheet":"sheet-1"})"}})};
 }

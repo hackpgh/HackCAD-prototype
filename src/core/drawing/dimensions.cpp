@@ -9,6 +9,7 @@
 #include "core/kernel/anatomy.h"
 #include "core/kernel/measure.h"
 #include "core/kernel/project.h"
+#include "core/marks/face_marks.h"
 
 #include <algorithm>
 #include <chrono>
@@ -59,10 +60,6 @@ struct Seen {
         return {(b.x - a.x) / size, (b.y - a.y) / size};
     }
 };
-
-kernel::Plane plane_of(const kernel::Look &look) {
-    return {.origin = {}, .x_axis = look.right, .normal = {-look.direction.x, -look.direction.y, -look.direction.z}};
-}
 
 /** An edge in a view, or why it cannot be measured there. */
 std::variant<Seen, std::string> see(const kernel::Shape &shape, std::uint32_t edge, const kernel::Look &look) {
@@ -132,17 +129,6 @@ std::variant<Measured, std::string> measure_two(const Seen &one, const Seen &two
     return straight(one.ends(), two.ends(), across);
 }
 
-/** The body that now holds what a body had: itself, or that into which it was combined. */
-std::string holder(const eval::Plan &plan, std::string id) {
-    for (std::size_t i = 0; i < plan.bodies.size(); ++i) {
-        const auto body = std::find_if(plan.bodies.begin(), plan.bodies.end(), [&](const auto &one) { return one.id == id; });
-        if (body == plan.bodies.end() || body->merged_into.empty())
-            break;
-        id = body->merged_into;
-    }
-    return id;
-}
-
 bool shows(const Evaluated &evaluated, const Sheet &sheet, const std::string &feature) {
     const auto *part = attach::part_of(evaluated.model, feature);
     return part && std::find(sheet.parts.begin(), sheet.parts.end(), part->id) != sheet.parts.end();
@@ -178,7 +164,7 @@ std::variant<Again, Found> again(const Evaluated &evaluated, const Sheet &sheet,
     const Found gone{.measured = {}, .of = {}, .message = GONE};
     if (!shows(evaluated, sheet, anchor.feature))
         return gone;
-    const auto id = holder(evaluated.plan, anchor.feature);
+    const auto id = eval::holder(evaluated.plan, anchor.feature);
     const auto body = evaluated.bodies(id);
     if (!body)
         return gone;
@@ -295,6 +281,10 @@ bool same(const kernel::Shadow &a, const kernel::Shadow &b) {
 }
 
 } // namespace
+
+kernel::Plane plane_of(const kernel::Look &look) {
+    return {.origin = {}, .x_axis = look.right, .normal = {-look.direction.x, -look.direction.y, -look.direction.z}};
+}
 
 Evaluated::Evaluated(const Model &which, eval::Results made)
     : model(which), results(std::move(made)), plan(eval::plan_of(model)), bodies(attach::bodies_of(model, results)) {}
@@ -509,6 +499,11 @@ void settle(const Model &before, Model &after) {
         }
         return bodies != nullptr;
     };
+    if (after.face_marks && (before.parts != after.parts || before.parameters != after.parameters)) {
+        if (!ready())
+            return;
+        marks::settle(before, after, bodies->plan, bodies->bodies);
+    }
     for (auto &sheet : after.sheets) {
         std::shared_ptr<Sheet> renewed;
         const auto renew = [&]() -> Sheet & {
@@ -528,6 +523,15 @@ void settle(const Model &before, Model &after) {
                 continue;
             renew().dimensions[i].last = found.measured;
             renew().dimensions[i].of = found.of;
+        }
+        for (std::size_t i = 0; i < sheet->frames.size(); ++i) {
+            if (!changed(sheet->frames[i].face.feature))
+                continue;
+            if (!ready())
+                return;
+            auto face = sheet->frames[i].face;
+            if (marks::note(face, marks::face_now(bodies->plan, bodies->bodies, face), bodies->bodies))
+                renew().frames[i].face = std::move(face);
         }
         for (std::size_t i = 0; i < sheet->views.size(); ++i) {
             const auto &taken = sheet->views[i].taken;

@@ -62,6 +62,10 @@ DrawingPage::DrawingPage(Project &project, QWidget &view, bool needsWindow)
         if (!send(u"move_hole_table"_s, {{u"table"_s, table}, {u"at"_s, QJsonObject{{u"x"_s, x}, {u"y"_s, y}}}}))
             m_paper->setSheet(m_paper->sheet()); // back where it was
     });
+    connect(m_paper, &SheetPaper::frameMoved, this, [this](const QString &tolerance, double x, double y) {
+        if (!send(u"move_geometric_tolerance"_s, {{u"tolerance"_s, tolerance}, {u"at"_s, QJsonObject{{u"x"_s, x}, {u"y"_s, y}}}}))
+            m_paper->setSheet(m_paper->sheet()); // back where it was
+    });
     connect(m_paper, &SheetPaper::selectedChanged, this, &DrawingPage::shownChanged);
     for (const auto signal : {&Project::changed, &Project::opened})
         connect(&project, signal, this, [this] {

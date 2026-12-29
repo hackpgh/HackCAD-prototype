@@ -95,7 +95,7 @@ TEST(profiles, the_four_built_in_types) {
         {"electronics", "Electronics", Units::mm, {"Boards", "Components", "Controls", "Power", "Motion"}, {"G-code", "STL"},
          {"board", "place_part", "route", "enclosure"}},
         {"machining", "Machining", Units::inch_decimals, {"Metal stock", "Profiles", "Motion", "Hardware"}, {"PDF", "DXF", "STEP"},
-         {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance"}},
+         {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance", "mark_machined"}},
     };
     for (const auto &row : table) {
         const auto &each = type(profiles, row.id);
@@ -156,7 +156,7 @@ TEST(profiles, common_tools_and_the_own_tools_of_each_type) {
         {"woodworking", {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "print_plans", "arrange", "exploded_view", "text"}},
         {"print3d", {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient", "text"}},
         {"electronics", {"board", "place_part", "route", "enclosure", "design_check"}},
-        {"machining", {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance"}},
+        {"machining", {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance", "mark_machined"}},
     };
     for (const auto &row : table)
         EXPECT_EQ(ids(type(built_in, row.id).toolbar), row.own) << row.id;

@@ -8,6 +8,7 @@
 #include "core/features/hole.h"
 #include "core/kernel/anatomy.h"
 #include "core/kernel/measure.h"
+#include "core/marks/face_marks.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/dimensions.h"
 
@@ -327,6 +328,41 @@ void add_step(std::vector<ModelSize> &sizes, const Model &model, const attach::B
     }
 }
 
+/** A face marked as machined, as sizes meet it. */
+struct Machined {
+    kernel::Form form;
+    Vec3 at, direction;
+    double radius = 0;
+};
+
+std::vector<Machined> machined_faces(const Model &model, const eval::Plan &plan, const attach::Bodies &bodies) {
+    std::vector<Machined> faces;
+    for (const auto &one : marks::marks_now(model, plan, bodies)) {
+        const auto body = one.stands() && one.mark.machined() ? bodies(one.body) : nullptr;
+        const auto looks = body ? kernel::looks(body->shape(), kernel::Part::face, one.numbers) : kernel::Result<std::vector<kernel::Looks>>(std::vector<kernel::Looks>{});
+        for (std::size_t i = 0; looks && i < looks->size(); ++i) {
+            const auto &face = (*looks)[i];
+            const auto round = face.form == kernel::Form::cylinder ? kernel::size_of(body->shape(), kernel::Part::face, one.numbers[i]) : kernel::Result<kernel::Size>(kernel::Size{});
+            if (face.direction && round)
+                faces.push_back({.form = face.form, .at = round->centre.value_or(face.centre), .direction = *face.direction, .radius = round->radius.value_or(0)});
+        }
+    }
+    return faces;
+}
+
+/** Whether a size is measured to a face: one of its ends lies in a flat one, or it is the size of a round one. */
+bool measures(const InSpace &shape, const Machined &face) {
+    const auto away = [&](const Vec3 &point) { return plus(point, face.at, -1); };
+    if (shape.radius > 0)
+        return face.form == kernel::Form::cylinder && std::abs(face.radius - shape.radius) < SAME &&
+               std::abs(dot(shape.normal, face.direction)) > 1 - STRAIGHT &&
+               length(plus(away(shape.centre), face.direction, -dot(away(shape.centre), face.direction))) < SAME;
+    const auto lies = [&](const std::vector<Vec3> &points) {
+        return !points.empty() && std::all_of(points.begin(), points.end(), [&](const Vec3 &point) { return std::abs(dot(away(point), face.direction)) < SAME; });
+    };
+    return face.form == kernel::Form::flat && std::abs(dot(shape.way, face.direction)) > 1 - STRAIGHT && (lies(shape.first) || lies(shape.second));
+}
+
 } // namespace
 
 bool tells_of(const std::string &path, const std::string &step) {
@@ -370,6 +406,11 @@ std::vector<ModelSize> sizes_of(const Model &model, const eval::Plan &plan, cons
         } else if (const auto step = built.find(feature->id); step != built.end()) {
             add_step(sizes, model, bodies, step->second.second, *step->second.first, *feature);
         }
+    }
+    if (model.face_marks) {
+        const auto faces = machined_faces(model, plan, bodies);
+        for (auto &size : sizes)
+            size.machined = size.shape && std::any_of(faces.begin(), faces.end(), [&](const Machined &face) { return measures(*size.shape, face); });
     }
     return sizes;
 }

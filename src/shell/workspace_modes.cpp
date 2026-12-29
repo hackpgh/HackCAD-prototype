@@ -30,6 +30,7 @@
 #include "joint_mode.h"
 #include "library_placing.h"
 #include "longer_parts.h"
+#include "machined_mode.h"
 #include "measure_mode.h"
 #include "metal_bar_mode.h"
 #include "model_selection_mode.h"
@@ -68,6 +69,7 @@ void buildModes(const ModeHost &host) {
     auto *tolerance = new ToleranceMode(host); // and this one
     auto *sketch = new SketchPart(host);
     QObject::connect(&sketch->mode(), &SketchMode::toleranceWanted, tolerance, &ToleranceMode::openWith);
+    new MachinedMode(host); // after SketchPart, whose open sketch hides its marks
     auto *named = new PropertiesName(host, sketch->mode()); // after SketchPart, so that it stays above the Constraints
     new StepEdit(host); // after SketchPart, before the tools that open steps again
     new SketchCopyMode(host); // Use here ▸ Copy of the Sketches panel

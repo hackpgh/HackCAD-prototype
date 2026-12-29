@@ -145,6 +145,8 @@ struct Model {
     std::shared_ptr<const json::Object> cut_list = {};
     /** What a member chose for the printed plans: `plan_set_kept` in the schema, read by core/plans/choice.h; null when nobody did. */
     std::shared_ptr<const json::Object> plan_set = {};
+    /** The faces that are marked as machined or as datums (R-MACH-006, R-DRW-011): `face_mark` in the schema, read by core/marks/face_marks.h; null for none. */
+    std::shared_ptr<const json::Array> face_marks = {};
     std::vector<std::shared_ptr<const cam::Job>> jobs = {}; ///< The machining jobs, in the order they were made (M-CAM-2).
     /** The placed parts and sub-assemblies, in the order they were placed (M-ASM-1), and the sub-assemblies; core/assembly/instances.h reads them. */
     std::vector<std::shared_ptr<const assembly::Instance>> instances = {};
@@ -152,7 +154,7 @@ struct Model {
 };
 
 /** A part, a feature, a parameter, a sheet, a job, the netlist, a layout, an instance, a sub-assembly or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
- * `laidStock`, `variants`, `buildOrder`, `cutList` and `planSet`, as events name them. */
+ * `laidStock`, `variants`, `buildOrder`, `cutList`, `planSet` and `faceMarks`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `job`, `netlist`, `layout`, `instance`, `assembly` or `setting`.
     std::string id;

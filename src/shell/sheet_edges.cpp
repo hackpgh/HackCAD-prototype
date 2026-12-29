@@ -58,6 +58,7 @@ SheetEdges::SheetEdges(Project &project, DrawingPage &page, std::function<void()
 void SheetEdges::start() {
     m_sheet = m_page.sheet();
     m_items.clear();
+    m_faces.clear();
     m_areKnown = false;
     read();
 }
@@ -69,11 +70,16 @@ void SheetEdges::read() {
 
 void SheetEdges::take(const QJsonObject &answer) {
     m_items.clear();
+    m_faces.clear();
     for (const auto &value : answer[u"views"].toArray()) {
         const auto view = value.toObject();
         for (const auto &one : view[u"items"].toArray()) {
             const auto item = one.toObject();
             m_items << SheetEdge{view[u"view"].toString(), item[u"form"].toString(), numbersIn(item[u"numbers"]), item[u"of"].toObject()};
+        }
+        for (const auto &one : view[u"faces"].toArray()) {
+            const auto face = one.toObject();
+            m_faces << SheetEdge{view[u"view"].toString(), face[u"form"].toString(), numbersIn(face[u"numbers"]), face};
         }
     }
     m_areKnown = true;
@@ -95,6 +101,17 @@ std::optional<SheetEdge> SheetEdges::at(const QPointF &paper) const {
         least = away;
         corner = isCorner;
     }
+    return found ? std::optional(*found) : std::nullopt;
+}
+
+std::optional<SheetEdge> SheetEdges::faceAt(const QPointF &paper) const {
+    double least = scaled(6.0) / m_page.paper().factor();
+    const SheetEdge *found = nullptr;
+    for (const auto &face : m_faces)
+        if (const double away = distanceTo(face, paper); away < least) {
+            least = away;
+            found = &face;
+        }
     return found ? std::optional(*found) : std::nullopt;
 }
 

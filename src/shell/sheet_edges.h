@@ -50,8 +50,12 @@ public:
     bool isRunning() const { return m_reading.isRunning(); }
     /** All of them. */
     const QList<SheetEdge> &items() const { return m_items; }
+    /** The faces that a view shows from the side; `of` is all that the core says of one. */
+    const QList<SheetEdge> &faces() const { return m_faces; }
     /** The one to pick at a point of the paper; empty when none is near. */
     std::optional<SheetEdge> at(const QPointF &paper) const;
+    /** The face that is picked at a point of the paper: one that a view shows from the side, as a line or a circle. */
+    std::optional<SheetEdge> faceAt(const QPointF &paper) const;
     /** The corner, or the round edge by its middle, that is near a point of the paper; its place is the first two numbers. @param view only of this view, when given */
     std::optional<SheetEdge> pointNear(const QPointF &paper, const QString &view) const;
 
@@ -61,7 +65,7 @@ private:
     DrawingPage &m_page;
     std::function<void()> m_taken;
     QString m_sheet;
-    QList<SheetEdge> m_items;
+    QList<SheetEdge> m_items, m_faces;
     bool m_areKnown = false;
     ApartReader m_reading; ///< Last, so that its thread ends before the rest goes.
 };

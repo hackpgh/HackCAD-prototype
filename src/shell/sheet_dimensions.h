@@ -38,6 +38,9 @@ void drawDimension(QPainter &painter, const QJsonObject &drawn, const PaperToScr
 /** Draws the head of an arrow, 3 mm long, with the brush of the painter. @param way its direction, of length 1 */
 void drawArrowHead(QPainter &painter, const QPointF &tip, const QPointF &way, const PaperToScreen &at);
 
+/** Draws an exclamation circle on the left of a label, for something on the sheet that lost what it belongs to (S3). */
+void drawWarningBeside(QPainter &painter, const QRectF &place, double perMm, const QColor &colour);
+
 /** Sets the font of a text on a sheet that is this high, in mm. */
 void setPaperFont(QPainter &painter, double height, double perMm);
 

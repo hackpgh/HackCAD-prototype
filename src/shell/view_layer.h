@@ -55,6 +55,7 @@ public:
         SketchTools,     ///< Drawing shapes.
         SketchEdits,     ///< Changing shapes: T works on top of every other tool.
         Assembly,        ///< Choosing and moving instances while Assembly is shown, and those whose source is missing (AssemblyPicks).
+        MachinedFaces,   ///< The marks of the machined faces, and the tool that sets them (MachinedMode).
         ModelTool,       ///< A tool of the Model tab: what it picks over the model and what it draws there (ExtrudeMode).
         LibraryPlacing,  ///< A library part that is dragged into the model, and what it cuts away (LibraryPlacing).
         Variants,        ///< The names under the variants shown side by side (VariantsShow).
