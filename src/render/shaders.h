@@ -15,13 +15,14 @@ struct View {
     up: vec4f,
     back: vec4f,
     eye: vec4f,     // w: 1 in perspective, 0 when orthographic
-    pixel: vec4f,   // x: millimetres per pixel, in perspective for each millimetre of depth
+    pixel: vec4f,   // x: millimetres per pixel, in perspective for each millimetre of depth; y: a dash with its gap, in millimetres
     cut: vec4f,     // all in front of this plane is hidden: its normal, and w: its distance from the origin
 };
 struct Paint {
     colour: vec4f,
     shape: vec4f,   // x: width of a line, y: how far it stands out towards the eye, z: 1 for a lit surface,
-                    // w: 1 for what the plane cuts, 2 for a cut face, whose hatching has x: its step, y: the width of its lines
+                    // w: 1 for what the plane cuts, 2 for a cut face, whose hatching has x: its step, y: the width of its lines,
+                    // 3 for dashes along the edges of what the plane cuts
 };
 @group(0) @binding(0) var<uniform> view: View;
 @group(0) @binding(1) var<uniform> paint: Paint;
@@ -75,6 +76,7 @@ struct Line {
     @builtin(position) at: vec4f,
     @location(0) @interpolate(linear) along: vec2f, // pixels along and across, from the start
     @location(1) @interpolate(flat) length: f32,
+    @location(2) of_edge: f32, // millimetres from the start of the edge
 };
 
 fn nearer(place: vec3f) -> vec4f {
@@ -82,26 +84,35 @@ fn nearer(place: vec3f) -> vec4f {
     return view.matrix * vec4f(place + to_eye(place) * (paint.shape.y * view.pixel.x * max(deep, 0.0)), 1);
 }
 
-@vertex fn line_points(@builtin(vertex_index) index: u32, @location(0) first: vec3f, @location(1) last: vec3f) -> Line {
+@vertex fn line_points(@builtin(vertex_index) index: u32, @location(0) first: vec3f, @location(1) last: vec3f,
+                       @location(2) before: f32) -> Line {
     let start = standing(first);
     let end = standing(last);
     var from_place = start;
     var to_place = end;
-    if (paint.shape.w == 1) { // only the part behind the plane of the section
+    if (paint.shape.w == 1 || paint.shape.w == 3) { // only the part behind the plane of the section
         let ahead_a = ahead(start);
         let ahead_b = ahead(end);
-        if (ahead_a > 0 && ahead_b > 0) { return Line(vec4f(0, 0, 2, 1), vec2f(0), 0); }
+        if (ahead_a > 0 && ahead_b > 0) { return Line(vec4f(0, 0, 2, 1), vec2f(0), 0, 0); }
         if (ahead_a > 0) { from_place = mix(start, end, ahead_a / (ahead_a - ahead_b)); }
         if (ahead_b > 0) { to_place = mix(end, start, ahead_b / (ahead_b - ahead_a)); }
     }
+    var from_mm = before + distance(start, from_place);
+    var to_mm = before + distance(start, to_place);
     var a = nearer(from_place);
     var b = nearer(to_place);
     // Nothing in front of the near plane, where z = w; behind the eye the place on the screen would be wrong.
     let over_a = a.z - a.w;
     let over_b = b.z - b.w;
-    if (over_a > 0 && over_b <= 0) { a = mix(a, b, over_a / (over_a - over_b)); }
-    if (over_b > 0 && over_a <= 0) { b = mix(b, a, over_b / (over_b - over_a)); }
-    if (over_a > 0 && over_b > 0) { return Line(vec4f(0, 0, 2, 1), vec2f(0), 0); }
+    if (over_a > 0 && over_b <= 0) {
+        a = mix(a, b, over_a / (over_a - over_b));
+        from_mm = mix(from_mm, to_mm, over_a / (over_a - over_b));
+    }
+    if (over_b > 0 && over_a <= 0) {
+        b = mix(b, a, over_b / (over_b - over_a));
+        to_mm = mix(to_mm, from_mm, over_b / (over_b - over_a));
+    }
+    if (over_a > 0 && over_b > 0) { return Line(vec4f(0, 0, 2, 1), vec2f(0), 0, 0); }
 
     let half = 0.5 * view.size.xy;
     let from_px = a.xy / a.w * half;
@@ -116,11 +127,12 @@ fn nearer(place: vec3f) -> vec4f {
     let place = mix(from_px, to_px, corner.x) + (along * ahead + across * corner.y) * reach;
     let end_point = select(a, b, corner.x > 0.5);
     return Line(vec4f(place / half * end_point.w, end_point.z, end_point.w),
-                vec2f(corner.x * span + ahead * reach, corner.y * reach), span);
+                vec2f(corner.x * span + ahead * reach, corner.y * reach), span, select(from_mm, to_mm, corner.x > 0.5));
 }
 
 // The part of the pixel that is within half the width of the line.
 @fragment fn line_colour(in: Line) -> @location(0) vec4f {
+    if (paint.shape.w == 3 && fract(in.of_edge / view.pixel.y) > 0.5) { discard; }
     let away = distance(in.along, vec2f(clamp(in.along.x, 0.0, in.length), 0));
     let covered = clamp(0.5 * paint.shape.x - away + 0.5, 0.0, 1.0) * paint.colour.a;
     if (covered <= 0) { discard; }

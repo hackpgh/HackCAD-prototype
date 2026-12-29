@@ -137,6 +137,15 @@ inline bool hasColour(const QImage &image, const QPointF &at, const QColor &colo
     return false;
 }
 
+// A row of a test for each way to draw the bodies; its column is an int, "display".
+inline void everyDisplay() {
+    QTest::addColumn<int>("display");
+    QTest::newRow("shaded") << int(render::Display::shaded);
+    QTest::newRow("shaded with edges") << int(render::Display::shaded_edges);
+    QTest::newRow("wireframe") << int(render::Display::wireframe);
+    QTest::newRow("x-ray") << int(render::Display::xray);
+}
+
 // The box around all that is not background.
 inline QRect shape(const QImage &image, const QColor &background) {
     QRect found;

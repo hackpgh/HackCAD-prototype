@@ -56,14 +56,20 @@ struct Dots {
     std::uint32_t hovered = 0, selected = 0;
 };
 
+/** What the display of a view leaves of the opacity of a body: 1 where it draws it as it is. */
+float fade_of(const View &view, const std::string &id, const Body &body);
+
+/** The view with the colours that its display gives the bodies; nothing when they keep those they have. */
+std::optional<View> dressed(const Scene &scene, const View &view);
+
 /** The View of the shaders for a view of a scene. */
 ViewData view_data(const Scene &scene, const View &view);
 
 /**
  * All Paints of a style, at a scale; from PAINTS on two for each layer, its fill and its lines; and from LOOKS on the BodyPaints of each
- * of View::colours, in their order; after them one for each of View::face_colours.
+ * of View::colours, in their order; after them one for each of View::face_colours. The view is one that is dressed().
  */
-std::vector<PaintData> paint_table(const View &view);
+std::vector<PaintData> paint_table(const Scene &scene, const View &view);
 
 /** The first Stand, for all that is where its mesh has it, and one for each other body of a scene, in their order. */
 std::vector<StandData> stand_table(const Scene &scene);

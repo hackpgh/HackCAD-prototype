@@ -5,14 +5,18 @@
 #include "assembly_scene.h"
 #include "assembly_work.h"
 #include "detail.h"
+#include "see_through.h"
 #include "viewport_fixture.h"
 #include "waiting.h"
 #include "workspace_frame.h"
+
+#include "../core/timing.h"
 
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QScopeGuard>
 #include <QtTest>
 
 #include <algorithm>
@@ -132,15 +136,28 @@ void AssemblyScaleTest::fiveHundredParts() {
 
     QElapsedTimer all;
     std::vector<double> times;
-    for (all.start(); all.elapsed() < 10'000;) {
-        time.start();
-        auto camera = view.camera();
-        camera.orbit({SIDE * APART / 2, INSTANCES / SIDE * APART / 2, 0}, 3, times.size() % 2 == 0 ? 0.25 : -0.25);
-        view.setCamera(camera);
-        QVERIFY(!view.offScreen().isNull());
-        times.push_back(since(time));
-    }
-    const auto turned = within(times, "turned");
+    // With `isLive` the window has its turn between two pictures, as when a member turns the view, so that the search for what is in
+    // front starts and ends; it draws none itself, which would count every picture twice.
+    const auto turn = [&](const char *what, int forMs, bool isLive) {
+        times.clear();
+        app.window.setUpdatesEnabled(!isLive);
+        const auto again = qScopeGuard([&] { app.window.setUpdatesEnabled(true); });
+        for (all.start(); all.elapsed() < forMs;) {
+            time.start();
+            auto camera = view.camera();
+            camera.orbit({SIDE * APART / 2, INSTANCES / SIDE * APART / 2, 0}, 3, times.size() % 2 == 0 ? 0.25 : -0.25);
+            view.setCamera(camera);
+            if (view.offScreen().isNull())
+                return 0.0;
+            if (isLive) {
+                emit view.drawn();
+                QCoreApplication::processEvents();
+            }
+            times.push_back(since(time));
+        }
+        return within(times, what);
+    };
+    const auto turned = turn("turned", 10'000, false);
     qInfo("a frame while turning: %zu triangles, %zu bodies lighter", view.renderer().last_frame().triangles, view.renderer().last_frame().lighter);
 
     // It slides along a post of its neighbour (C3): what is measured is the time until the solved place is on the screen.
@@ -156,25 +173,69 @@ void AssemblyScaleTest::fiveHundredParts() {
     const double low = height();
     double onScreen = low;
     connect(&view, &Viewport::drawn, this, [&] { onScreen = height(); });
+    const auto drag = [&](const char *what) {
+        times.clear();
+        for (all.start(); all.elapsed() < 5'000;) {
+            const double way = 1 + double(times.size() % 300);
+            time.start();
+            work.preview({way, way, way}); // only the part of it along the post is taken
+            while (std::abs(onScreen - low - way) > 1e-3 && time.elapsed() < 1000)
+                QCoreApplication::processEvents();
+            if (std::abs(onScreen - low - way) > 1e-3)
+                return 0.0;
+            times.push_back(since(time));
+        }
+        work.preview({}); // back among the others, wherever the time ran out
+        if (!QTest::qWaitFor([&] { return std::abs(onScreen - low) <= 1e-3; }))
+            return 0.0;
+        return within(times, what);
+    };
     work.choose({QStringLiteral("inst-250")});
     QTRY_VERIFY(!work.isPreparing());
-    times.clear();
-    for (all.start(); all.elapsed() < 5'000;) {
-        const double way = 1 + double(times.size() % 300);
+    const auto dragged = drag("dragged");
+    // With a part among the others chosen, from low down, so that many are in front of it (R-VIEW-008), and in the other displays.
+    work.choose({QStringLiteral("inst-237")}); // in the middle of its row
+    QTRY_VERIFY(!work.isPreparing());
+    const auto &seeThrough = *app.window.findChild<SeeThrough *>();
+    view.setCamera({{SIDE * APART / 2, INSTANCES / SIDE * APART / 2, 0}, 30, 10, 1700, true});
+    emit view.drawn();
+    QTRY_VERIFY(!seeThrough.isLooking() && seeThrough.count() > 0);
+    const auto behind = turn("turned with parts in front see-through", 5'000, true);
+    QTRY_VERIFY(!seeThrough.isLooking());
+    qInfo("parts in front: %d", seeThrough.count());
+    const double answer = timing::best_within(100, [&] {
+        auto camera = view.camera();
+        camera.orbit({SIDE * APART / 2, INSTANCES / SIDE * APART / 2, 0}, 5, 0);
+        view.setCamera(camera);
         time.start();
-        work.preview({way, way, way}); // only the part of it along the post is taken
-        while (std::abs(onScreen - low - way) > 1e-3 && time.elapsed() < 1000)
-            QCoreApplication::processEvents();
-        QVERIFY2(std::abs(onScreen - low - way) <= 1e-3, qPrintable(QString::number(onScreen - low - way)));
-        times.push_back(since(time));
+        emit view.drawn();
+        QCoreApplication::processEvents(); // starts it
+        return QTest::qWaitFor([&] { return !seeThrough.isLooking(); }, 20000) ? since(time) : 1e9;
+    });
+    qInfo("the parts in front after a turn: %.0f ms", answer);
+    work.choose({QStringLiteral("inst-250")});
+    QTRY_VERIFY(!work.isPreparing());
+    view.setCamera({{SIDE * APART / 2, INSTANCES / SIDE * APART / 2, 0}, -60, 10, 1700, true}); // it is the last of its row, seen from the left
+    emit view.drawn();
+    QTRY_VERIFY(!seeThrough.isLooking() && seeThrough.count() > 0);
+    const auto draggedBehind = drag("dragged with parts in front see-through");
+    double lateInDisplays = 0; // the share of late ones, in the best of three runs: the graphics chip is shared with other programs
+    for (const auto &[display, what] : {std::pair{render::Display::xray, "turned in x-ray"}, {render::Display::wireframe, "turned in wireframe"}}) {
+        view.setDisplay(display);
+        lateInDisplays = std::max({lateInDisplays, timing::best_within(0.05, [&] { return 1 - turn(what, 5'000, false); }, 3),
+                                   timing::best_within(0.05, [&] { return 1 - drag("dragged in it"); }, 3)});
     }
-    const auto dragged = within(times, "dragged");
+    view.setDisplay(render::Display::shaded_edges);
     time.start();
     QVERIFY2(runCommand(app.project, "move_instances", R"({"instances":["inst-250"],"by":[1,0,0,0,1,0,0,0,1,0,0,5]})"), qPrintable(app.project.problem()));
     qInfo("letting go: %.0f ms", since(time));
     QVERIFY(view.renderer().mistakes().empty());
     QVERIFY2(turned >= 0.95, "fewer than 95% of the frames while turning took 33 ms or less");
+    QVERIFY2(behind >= 0.95, "fewer than 95% of the frames with see-through parts took 33 ms or less");
+    QVERIFY2(lateInDisplays <= 0.05, "fewer than 95% of the frames or steps in x-ray or wireframe took 33 ms or less");
+    QVERIFY2(answer <= 100, "the parts in front were not found within 100 ms"); // R-VIEW-008 C3
     QVERIFY2(dragged >= 0.95, "fewer than 95% of the steps of a drag took 33 ms or less");
+    QVERIFY2(draggedBehind >= 0.95, "fewer than 95% of the steps of a drag behind see-through parts took 33 ms or less");
 }
 
 QTEST_MAIN(AssemblyScaleTest)

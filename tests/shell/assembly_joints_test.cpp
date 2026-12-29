@@ -1,6 +1,7 @@
 // Joints between placed parts in the Assembly workspace: the panel, moving a jointed part, the joints that are made or offered by
 // themselves, and Make it move (DLG-ASM-01, SCR-ASM-01 E1, E3, E5, E7; R-ASM-004 to R-ASM-007).
 #include "assembly_fixture.h"
+#include "boxes.h"
 #include "length_field.h"
 #include "library_details.h"
 #include "library_drag.h"
@@ -14,6 +15,7 @@
 #include "mate_panel.h"
 #include "mate_rows.h"
 #include "model_tree.h"
+#include "theme.h"
 #include "tool_register.h"
 #include "value_field.h"
 
@@ -155,6 +157,35 @@ private slots:
         QCOMPARE(app.work.mates().mates.size(), 0);
         COMPARE_POINT(app.shift(u"inst-2"_s), 100, 0, 0);
         QVERIFY(!app.joints().isVisible());
+    }
+
+    void joinsInEveryDisplay_data() { everyDisplay(); }
+    void joinsInEveryDisplay() { // R-VIEW-007 C3: a tool takes what is in front, and the arrow of the joint is over the parts
+        QFETCH(int, display);
+        Joined app;
+        app.view.setDisplay(render::Display(display));
+        app.action("assembly-joint").trigger();
+        app.click(app.ofPost());
+        app.click(app.ofPlate());
+        QVERIFY(app.panel.pick(MatePanel::Moving) && app.panel.pick(MatePanel::Still));
+        QCOMPARE(app.panel.pick(MatePanel::Moving)->words, u"Post · straight edge"_s);
+        QCOMPARE(app.panel.pick(MatePanel::Still)->words, u"Plate · straight edge"_s);
+        QVERIFY(app.tried());
+        savePicture(app.window, u"joint-%1"_s.arg(display));
+        const auto image = app.view.offScreen().convertToFormat(QImage::Format_RGB32);
+        const double ratio = double(image.width()) / app.view.width();
+        const auto accent = viewColours(app.view.palette()).accent;
+        int arrow = 0; // of the way that it slides, beside Plate
+        for (int x = -15; x < 0; ++x)
+            arrow += hasColour(image, app.seen({double(x), 0, 10}) * ratio, accent, 2);
+        QVERIFY2(arrow > 10, qPrintable(QString::number(arrow)));
+        app.press(Qt::Key_Escape);
+        // The top of Plate, and not its underside that shows through it.
+        app.action("assembly-joint").trigger();
+        app.click(app.seen({20, 20, 10}));
+        QVERIFY(app.panel.pick(MatePanel::Moving));
+        QCOMPARE(app.panel.pick(MatePanel::Moving)->words, u"Plate · top face"_s);
+        QVERIFY(app.panel.pick(MatePanel::Moving)->pick["name"_L1]["path"_L1].toString().endsWith(u"/end"_s));
     }
 
     void notWhileARebuildWaits() { // R-HIST-016 C3
@@ -323,8 +354,11 @@ private slots:
         COMPARE_POINT(app.shift(u"inst-1"_s), 10, 0, 0);
     }
 
+    void offersWhatFits_data() { everyDisplay(); }
     void offersWhatFits() { // R-ASM-006 TC-2
+        QFETCH(int, display);
         Dropping app;
+        app.view.setDisplay(render::Display(display));
         app.drop();
         QCOMPARE(app.offers.count(), 4);
         QVERIFY2(app.hint().contains(u"1 of 5 holes fits"_s) && app.hint().contains(u"(1 of 4)"_s), qPrintable(app.hint()));

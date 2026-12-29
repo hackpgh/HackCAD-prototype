@@ -58,7 +58,10 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
     m_settle.setSingleShot(true);
     m_settle.setInterval(SETTLE_MS);
     connect(&m_settle, &QTimer::timeout, this, qOverload<>(&QWidget::update)); // with the full meshes
-    connect(&selection, &Selection::changed, this, qOverload<>(&QWidget::update));
+    connect(&selection, &Selection::changed, this, [this] {
+        lookThrough();
+        update();
+    });
     connect(&m_project, &Project::opened, this, [this] {
         m_selection.clear(); // the other project may use the same IDs
         m_untouched = true;
@@ -227,7 +230,7 @@ void Viewport::setBody(const QString &id, const hc_mesh *mesh) {
 void Viewport::setBodies(const render::Scene &scene) {
     const bool wasEmpty = m_scene.bodies().empty();
     m_scene = scene;
-    m_scene.set_cut(m_cut);
+    dress(m_scene);
     bodiesChanged(wasEmpty);
 }
 
@@ -283,7 +286,7 @@ void Viewport::setShowsBodies(bool shows) {
 void Viewport::setStandIn(std::optional<render::Scene> scene) {
     m_standIn = std::move(scene);
     if (m_standIn)
-        m_standIn->set_cut(m_cut);
+        dress(*m_standIn);
     filter();
     forgetPicks();
     update();
@@ -299,7 +302,7 @@ void Viewport::setOwnScene(std::optional<render::Scene> scene) {
     const auto before = ids();
     m_ownScene = std::move(scene);
     if (m_ownScene)
-        m_ownScene->set_cut(m_cut);
+        dress(*m_ownScene);
     filter();
     forgetPicks();
     if (m_untouched && ids() != before) // what only moved stays where the member sees it
@@ -320,19 +323,59 @@ void Viewport::setCut(const std::optional<render::Cut> &cut) {
     if (cut == m_cut)
         return;
     m_cut = cut;
-    applyCut();
+    dressAll();
     forgetPicks();
     if (std::exchange(m_hovered, std::nullopt)) // it may be on the hidden side now; the next move of the pointer says
         emit hoverChanged();
     update();
 }
 
-/** Gives every scene the plane. */
-void Viewport::applyCut() {
-    m_scene.set_cut(m_cut);
+void Viewport::setDisplay(render::Display display) {
+    if (std::exchange(m_display, display) == display)
+        return;
+    lookThrough();
+    m_hit.reset(); // the next move of the pointer says
+    if (std::exchange(m_hovered, std::nullopt))
+        emit hoverChanged();
+    update();
+}
+
+void Viewport::setInFront(std::set<std::string> bodies) {
+    if (bodies == m_inFront)
+        return;
+    m_inFront = std::move(bodies);
+    lookThrough();
+    update();
+}
+
+/** Works out what is seen through, from the display, the selection and what is in front of it, and tells the scenes. */
+void Viewport::lookThrough() {
+    render::SeenThrough seen{.all = m_display == render::Display::xray || m_display == render::Display::wireframe, .faint = {}, .behind = {}};
+    if (!seen.all && !m_inFront.empty()) {
+        for (const auto &item : m_selection.items())
+            seen.behind.insert(item.body);
+        if (!seen.behind.empty())
+            std::ranges::set_difference(m_inFront, seen.behind, std::inserter(seen.faint, seen.faint.end()));
+    }
+    if (seen == m_seen)
+        return;
+    m_seen = std::move(seen);
+    m_clicks = {};
+    dressAll();
+}
+
+/** Gives a scene the plane, and what is seen through. */
+void Viewport::dress(render::Scene &scene) const {
+    scene.set_cut(m_cut);
+    scene.set_seen_through(m_seen);
+}
+
+/** Gives them to every scene. */
+void Viewport::dressAll() {
+    dress(m_scene);
     for (auto *shown : {&m_standIn, &m_ownScene})
         if (*shown)
-            (*shown)->set_cut(m_cut);
+            dress(**shown);
     filter();
 }
 
@@ -590,6 +633,8 @@ render::View Viewport::view() {
                   colour(colours.hoverEdge), colour(colours.accentFace), colour(colours.accent), colour(colours.plane), colour(colours.planeEdge)};
     view.hovered = m_hovered;
     view.selected = m_selection.items();
+    view.display = m_display;
+    view.in_front = m_seen.faint;
     view.origin_planes = framed().bodies().empty();
     m_layers.draw(view, colours);
     if (m_drag == Drag::Box)
@@ -639,9 +684,13 @@ QImage Viewport::offScreen() {
 
 QImage Viewport::wholePicture() {
     const auto cut = std::exchange(m_cut, std::nullopt);
-    applyCut();
+    const auto display = std::exchange(m_display, render::Display::shaded_edges);
+    const auto seen = std::exchange(m_seen, {});
+    dressAll();
     auto picture = offScreen();
     m_cut = cut;
-    applyCut();
+    m_display = display;
+    m_seen = seen;
+    dressAll();
     return picture;
 }

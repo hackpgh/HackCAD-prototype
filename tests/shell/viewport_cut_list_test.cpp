@@ -171,8 +171,8 @@ void ViewportCutListTest::aRowAndItsParts() {
     QCOMPARE(on.selected(), QStringList({u"extrude-1"_s, u"extrude-2"_s, u"extrude-3"_s, u"extrude-4"_s}));
     QCOMPARE(on.chosenRows(), QStringList{u"Leg 1"_s});
 
-    // The front apron, in its middle as it is seen.
-    const auto at = on.view().camera().project({21 * INCH, 0.25 * INCH, 27 * INCH}, {double(on.view().width()), double(on.view().height())}).at;
+    // The front apron, beside its middle: there it stands before a chosen leg, which a click through it would take.
+    const auto at = on.view().camera().project({14 * INCH, 0.25 * INCH, 27 * INCH}, {double(on.view().width()), double(on.view().height())}).at;
     QTest::mouseMove(&on.view(), QPoint(int(at.x), int(at.y)));
     QTest::mouseClick(&on.view(), Qt::LeftButton, {}, QPoint(int(at.x), int(at.y)));
     settleLayout();

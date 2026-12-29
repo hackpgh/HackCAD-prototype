@@ -1,5 +1,7 @@
 #include "view_pictures.h"
 
+#include "renderer.h"
+
 #include <QPainter>
 #include <QPainterPath>
 #include <QPalette>
@@ -17,6 +19,40 @@ void drawCube(QPainter &painter, const QPalette &palette) {
     painter.drawPolygon(QPolygonF{{10, 2}, {17, 6}, {17, 14}, {10, 18}, {3, 14}, {3, 6}});
     painter.drawPolyline(QPolygonF{{3, 6}, {10, 10}, {17, 6}});
     painter.drawLine(QPointF(10, 10), QPointF(10, 18));
+}
+
+void drawDisplay(QPainter &painter, const QPalette &palette, render::Display display) {
+    using render::Display;
+    // Not from the corner as drawCube(), where the edges behind would lie on those in front.
+    const QPolygonF front{{2, 7}, {13, 7}, {13, 18}, {2, 18}}, top{{2, 7}, {7, 2}, {18, 2}, {13, 7}}, side{{13, 7}, {18, 2}, {18, 13}, {13, 18}};
+    const auto fill = [&](const QPolygonF &face, double strength) {
+        auto colour = palette.color(QPalette::ButtonText);
+        colour.setAlphaF(static_cast<float>(strength));
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(colour);
+        painter.drawPolygon(face);
+    };
+    if (display != Display::wireframe) {
+        const bool isPlain = display == Display::shaded; // lines have to stand out from what is filled
+        const bool isEven = display == Display::xray;
+        fill(front, isPlain ? 0.6 : isEven ? 0.3 : 0.2);
+        fill(top, isPlain ? 0.3 : isEven ? 0.3 : 0.1);
+        fill(side, isPlain ? 1 : isEven ? 0.3 : 0.24);
+    }
+    if (display == Display::shaded)
+        return;
+    auto pen = linePen(palette);
+    pen.setWidthF(1.4);
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(pen);
+    for (const auto &face : {front, top, side})
+        painter.drawPolygon(face);
+    if (display == Display::shaded_edges)
+        return;
+    pen.setWidthF(1.0); // those behind
+    painter.setPen(pen);
+    for (const auto &to : {QPointF(2, 18), QPointF(7, 2), QPointF(18, 13)})
+        painter.drawLine(QPointF(7, 13), to);
 }
 
 void drawHand(QPainter &painter, const QPalette &palette) {

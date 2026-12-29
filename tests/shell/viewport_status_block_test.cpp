@@ -89,6 +89,7 @@ private slots:
     void aSourceThatGoes();
     void aLostSource();
     void underThePreview();
+    void besideTheCornerOfALowView();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportStatusBlockTest)
@@ -299,6 +300,30 @@ void ViewportStatusBlockTest::underThePreview() {
     on.press(Qt::Key_B); // it comes down when the block closes
     QVERIFY(views.preview()->y() > above);
     check();
+}
+
+// UXR-SHELL-007: where a table leaves the view no height for the view cube, its buttons and the pill, the pill stands beside them.
+void ViewportStatusBlockTest::besideTheCornerOfALowView() {
+    Block on;
+    on.refer("sketch-2");
+    const auto &corner = on.view.corner();
+    const auto apart = [&on] { return on.view.rect().bottomRight() - on.pill().geometry().bottomRight(); };
+    const auto usual = apart();
+    const int high = on.view.height();
+    on.view.setMinimumHeight(0);
+    on.view.resize(on.view.width(), corner.geometry().bottom() + scaled(20));
+    QVERIFY(!on.pill().geometry().intersects(corner.geometry()));
+    QVERIFY(on.pill().geometry().right() < corner.x() && on.view.rect().contains(on.pill().geometry()));
+    QCOMPARE(apart().y(), usual.y());
+    on.view.resize(on.view.width(), high);
+    QCOMPARE(apart(), usual);
+
+    QWidget table(on.view.parentWidget()); // which has no room below the view and lies over its lower edge
+    table.setGeometry(on.view.x(), on.view.geometry().bottom() - scaled(39), on.view.width(), scaled(80));
+    table.show();
+    on.view.resize(on.view.width(), high - 1);
+    on.view.resize(on.view.width(), high);
+    QTRY_COMPARE(apart(), usual + QPoint(0, scaled(40)));
 }
 
 QTEST_MAIN(ViewportStatusBlockTest)

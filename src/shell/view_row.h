@@ -8,10 +8,14 @@
 
 #include <QAbstractButton>
 
+#include <cstdint>
 #include <functional>
 #include <optional>
 
 class QPainter;
+namespace render {
+enum class Display : std::uint8_t;
+}
 
 /**
  * A button that is only a picture, without a frame and a background until it is pointed at, has the focus or is on (R-VIEW-015 C4).
@@ -52,7 +56,7 @@ private:
 };
 
 /**
- * The row SCR-SHELL-06.E11: the switch of the corner widget, E8, "Pan", E9, "Orbit", E10, and the projection, E2 (R-VIEW-015). It
+ * The row SCR-SHELL-06.E11: the switch of the corner widget, E8, "Pan", E9, "Orbit", E10, the projection, E2, and how the bodies are drawn, E3 (R-VIEW-015). It
  * owns their place, look, names and tooltips; what a click does is connected by others. The view passes it the pointer, as to all in
  * its corner. All places are those of the row.
  */
@@ -71,10 +75,17 @@ public:
     /** The button for perspective and orthographic. */
     ViewButton &projection() const { return *m_projection; }
 
+    /** The button for how the bodies are drawn (R-VIEW-007 C4). */
+    ViewButton &display() const { return *m_display; }
+
     /** Says which widget a click on swap() brings. */
     void offerWidget(CornerWidget widget);
     /** Says which projection is on. */
     void showProjection(bool perspective);
+    /** Says how the bodies are drawn. */
+    void showDisplay(render::Display display);
+    /** What a display is called. */
+    static QString nameOf(render::Display display);
     /** Whether the key O changes the projection now; otherwise the tooltip does not name it (R-VIEW-015 C7). */
     void setProjectionKey(bool works);
 
@@ -108,7 +119,7 @@ private:
 
     QWidget &m_view;
     QList<ViewButton *> m_buttons; // from left to right
-    ViewButton *m_swap, *m_pan, *m_orbit, *m_projection;
+    ViewButton *m_swap, *m_pan, *m_orbit, *m_projection, *m_display;
     ViewButton *m_pressed = nullptr;
     bool m_perspective = true, m_projectionKey = true;
 };

@@ -16,6 +16,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -176,6 +177,22 @@ struct Renderer::Inside::Pen {
 
     void faces() const;
     void edges() const;
+    /** The Paint of one of View::face_colours. */
+    std::size_t face_paint(std::size_t number) const { return LOOKS + BODY_PAINTS * view.colours.size() + number; }
+    /** The faces of a body that have a colour of their own: the number of it by where the triangles of the face begin. */
+    using Coloured = std::map<std::uint32_t, std::size_t>;
+    /** One body that shows what is behind it. */
+    struct Clear {
+        const std::string &id;
+        const Placed &body;
+        std::size_t paints;
+        double depth; ///< Of the middle of its box.
+        const Coloured *coloured;
+    };
+    void clear_depths(std::span<const Clear> bodies) const;
+    void own_faces(const Clear &clear) const;
+    void clear_faces(std::span<const Clear> bodies) const;
+    void clear_edges(std::span<const Clear> bodies) const;
     void clear_bodies() const;
     void layers() const;
     void labels(std::size_t from, std::size_t to) const;

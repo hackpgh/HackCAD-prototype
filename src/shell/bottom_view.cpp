@@ -110,7 +110,8 @@ void BottomView::draw(render::View &view, const ViewColours &colours) {
     m_job.cancelIfOutdated(); // so that it stops early
     if (!shows)
         return;
-    drawGhosts(view, colours);
+    if (view.display == render::Display::shaded || view.display == render::Display::shaded_edges) // the others show all edges themselves
+        drawGhosts(view, colours);
 
     paintTexts(colours);
     m_places = arrange(view);

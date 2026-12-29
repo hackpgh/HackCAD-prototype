@@ -5,8 +5,13 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
+#include <numeric>
+#include <span>
 #include <string>
+#include <string_view>
+#include <vector>
 
 namespace render {
 
@@ -64,6 +69,8 @@ void Renderer::Inside::Pen::cut_edges(const std::string &id) const {
 }
 
 void Renderer::Inside::Pen::faces() const {
+    if (view.display == Display::wireframe)
+        return;
     pass.SetPipeline(in.surfaces);
     for (const auto &[id, body] : scene.bodies()) {
         const auto own = look(id);
@@ -73,14 +80,13 @@ void Renderer::Inside::Pen::faces() const {
         triangles(in.upload(body.body), all_triangles(*body));
         cut_faces(id, own.paints + (own.paints ? std::size_t{OWN_CAP} : std::size_t{CAP}));
     }
-    std::size_t paint = LOOKS + BODY_PAINTS * view.colours.size();
-    for (const FaceColour &face : view.face_colours) { // over the face of its body, as the marks are
+    for (std::size_t i = 0; i < view.face_colours.size(); ++i) { // over the face of its body, as the marks are
+        const FaceColour &face = view.face_colours[i];
         const auto body = scene.bodies().find(face.body);
         if (body != scene.bodies().end() && !look(face.body).clear && face.face < body->second->faces.size()) {
-            use(paint, stand(face.body));
+            use(face_paint(i), stand(face.body));
             triangles(in.upload(body->second.body), body->second->faces[face.face]);
         }
-        ++paint;
     }
     for (const auto &[id, body] : scene.bodies())
         if (!look(id).clear)
@@ -90,7 +96,7 @@ void Renderer::Inside::Pen::faces() const {
 void Renderer::Inside::Pen::edges() const {
     pass.SetPipeline(in.lines);
     for (const auto &[id, body] : scene.bodies()) {
-        if (look(id).clear)
+        if (look(id).clear || view.display == Display::shaded)
             continue;
         use(EDGE, stand(id));
         segments(in.upload(body.body), all_segments(*body));
@@ -110,43 +116,107 @@ void Renderer::Inside::Pen::edges() const {
             mark_edges(id, HOVER_EDGE, SELECTED_EDGE);
 }
 
+/** How near some see-through bodies are, and no colour. */
+void Renderer::Inside::Pen::clear_depths(std::span<const Clear> bodies) const {
+    pass.SetPipeline(in.depths);
+    for (const Clear &clear : bodies) {
+        use(clear.paints + OWN_FACE, stand(clear.id));
+        triangles(in.upload(clear.body.body), all_triangles(*clear.body));
+        cut_faces(clear.id, clear.paints + OWN_CAP);
+    }
+}
+
+/** The faces of one of them, those with a colour of their own in that: each only once, so that its opacity is that of the others. */
+void Renderer::Inside::Pen::own_faces(const Clear &clear) const {
+    const Uploaded &mine = in.upload(clear.body.body);
+    std::uint32_t done = 0;
+    if (clear.coloured)
+        for (const auto &[first, number] : *clear.coloured) {
+            const Range &face = clear.body->faces[view.face_colours[number].face];
+            triangles(mine, {done, first - done});
+            use(face_paint(number), stand(clear.id));
+            triangles(mine, face);
+            use(clear.paints + OWN_FACE, stand(clear.id));
+            done = first + face.count;
+        }
+    triangles(mine, {done, all_triangles(*clear.body).count - done});
+}
+
+/** Their faces with what is marked of them. */
+void Renderer::Inside::Pen::clear_faces(std::span<const Clear> bodies) const {
+    pass.SetPipeline(in.glass);
+    for (const Clear &clear : bodies) {
+        const auto whole = std::ranges::find_if(marked.rbegin(), marked.rend(), [&](const Marked &m) {
+            return m.item->body == clear.id && m.item->kind == Kind::body; // its colour then takes the place of the body's own
+        });
+        use(clear.paints + (whole == marked.rend() ? OWN_FACE : whole->selected ? OWN_SELECTED_FACE : OWN_HOVER_FACE), stand(clear.id));
+        if (whole == marked.rend()) {
+            own_faces(clear);
+            mark_faces(clear.id, clear.paints + OWN_HOVER_FACE, clear.paints + OWN_SELECTED_FACE);
+        } else {
+            triangles(in.upload(clear.body.body), all_triangles(*clear.body));
+        }
+        cut_faces(clear.id, clear.paints + OWN_CAP);
+    }
+}
+
+/** Their edges with what is marked of them. */
+void Renderer::Inside::Pen::clear_edges(std::span<const Clear> bodies) const {
+    pass.SetPipeline(in.lines);
+    for (const Clear &clear : bodies) {
+        if (view.display != Display::shaded || view.in_front.contains(clear.id)) {
+            use(clear.paints + OWN_EDGE, stand(clear.id));
+            segments(in.upload(clear.body.body), all_segments(*clear.body));
+            cut_edges(clear.id);
+        }
+        mark_edges(clear.id, clear.paints + OWN_HOVER_EDGE, clear.paints + OWN_SELECTED_EDGE);
+    }
+}
+
 /**
- * The bodies that show what is behind them. First how near they are, then their colour only where they are nearest: so each lies over
- * the picture once, however many of its faces are behind one another, and its opacity is the same everywhere.
+ * The bodies that show what is behind them. In the shaded displays first how near they are, then their colour only where they are
+ * nearest: so each lies over the picture once, however many of its faces are behind one another, and its opacity is the same
+ * everywhere. What is in front of the selection comes after the others and one by one from the back, so that each is seen through the
+ * next. In x-ray every face counts, and nothing hides an edge.
  */
 void Renderer::Inside::Pen::clear_bodies() const {
     if (std::ranges::none_of(view.colours, [](const auto &entry) { return entry.second.alpha < 1; }))
         return;
-    const auto each = [&](const auto &draw) {
-        for (const auto &[id, body] : scene.bodies())
-            if (const auto own = look(id); own.clear)
-                draw(id, body, own.paints);
-    };
-    using Shape = Placed;
-    pass.SetPipeline(in.depths);
-    each([&](const std::string &id, const Shape &body, std::size_t paints) {
-        use(paints + OWN_FACE, stand(id));
-        triangles(in.upload(body.body), all_triangles(*body));
-        cut_faces(id, paints + OWN_CAP);
-    });
-    pass.SetPipeline(in.glass);
-    each([&](const std::string &id, const Shape &body, std::size_t paints) {
-        const auto whole = std::ranges::find_if(marked.rbegin(), marked.rend(), [&](const Marked &m) {
-            return m.item->body == id && m.item->kind == Kind::body; // its colour then takes the place of the body's own
-        });
-        use(paints + (whole == marked.rend() ? OWN_FACE : whole->selected ? OWN_SELECTED_FACE : OWN_HOVER_FACE), stand(id));
-        triangles(in.upload(body.body), all_triangles(*body));
-        if (whole == marked.rend())
-            mark_faces(id, paints + OWN_HOVER_FACE, paints + OWN_SELECTED_FACE);
-        cut_faces(id, paints + OWN_CAP);
-    });
-    pass.SetPipeline(in.lines);
-    each([&](const std::string &id, const Shape &body, std::size_t paints) {
-        use(paints + OWN_EDGE, stand(id));
-        segments(in.upload(body.body), all_segments(*body));
-        cut_edges(id);
-        mark_edges(id, paints + OWN_HOVER_EDGE, paints + OWN_SELECTED_EDGE);
-    });
+    const bool see_all = view.display == Display::xray || view.display == Display::wireframe;
+    std::map<std::string_view, Coloured> coloured;
+    for (std::size_t i = 0; i < view.face_colours.size(); ++i) {
+        const FaceColour &face = view.face_colours[i];
+        const auto body = scene.bodies().find(face.body);
+        if (body != scene.bodies().end() && face.face < body->second->faces.size() && body->second->faces[face.face].count > 0)
+            coloured[face.body].insert_or_assign(body->second->faces[face.face].first, i); // the last one counts
+    }
+    std::vector<Clear> others, from_the_back;
+    for (const auto &[id, body] : scene.bodies())
+        if (const auto own = look(id); own.clear) {
+            const auto faces = coloured.find(id);
+            (see_all || view.in_front.contains(id) ? from_the_back : others)
+                .push_back({id, body, own.paints, view.camera.project(body.at.point((body->bounds.low + body->bounds.high) * 0.5), view.size).depth,
+                            faces == coloured.end() ? nullptr : &faces->second});
+        }
+    std::vector<std::size_t> order(from_the_back.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    std::ranges::stable_sort(order, [&](std::size_t a, std::size_t b) { return from_the_back[a].depth > from_the_back[b].depth; });
+    const auto one = [&](std::size_t i) { return std::span<const Clear>(&from_the_back[i], 1); };
+    if (see_all) {
+        for (const std::size_t i : order)
+            if (view.display == Display::xray || from_the_back[i].body->segments.empty())
+                clear_faces(one(i));
+        clear_edges(from_the_back);
+        return;
+    }
+    clear_depths(others);
+    clear_faces(others);
+    clear_edges(others);
+    for (const std::size_t i : order) {
+        clear_depths(one(i));
+        clear_faces(one(i));
+        clear_edges(one(i));
+    }
 }
 
 void Renderer::Inside::Pen::layers() const {

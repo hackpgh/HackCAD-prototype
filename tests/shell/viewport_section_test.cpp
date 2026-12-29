@@ -1,7 +1,7 @@
 // The section view in the window: R-VIEW-006 TC-1 and TC-2, SCR-SHELL-07 S1 to S3, I1 to I3 and A1.
 #include "viewport_fixture.h"
 
-#include "export_job.h"
+#include "exported.h"
 #include "length_field.h"
 #include "section_mode.h"
 #include "tool_register.h"
@@ -9,13 +9,11 @@
 
 #include <QAbstractButton>
 #include <QAction>
-#include <QFile>
 #include <QLabel>
 #include <QMenu>
 #include <QTemporaryDir>
 #include <QToolButton>
 
-#include <atomic>
 #include <cmath>
 #include <optional>
 
@@ -105,17 +103,6 @@ struct Sectioned : Opened {
         const auto hit = view.scene().pick(view.camera(), size(), {at.x(), at.y()});
         return hit ? std::optional(hit->item) : std::nullopt;
     }
-    QByteArray stl() {
-        const QTemporaryDir folder;
-        const std::atomic<bool> stop = false;
-        auto report = makeExport(project.takeExport(exportRequest({u"extrude-1"_s, u"extrude-2"_s}, u"normal"_s)), stop);
-        if (!report.made)
-            return {};
-        const auto end = writeExport(*report.made, {.project = u"box"_s, .format = u"stl"_s, .slicer = {}, .folder = folder.path(), .onePerBody = false, .names = {}},
-                                     [](std::size_t, double) { return false; });
-        QFile file(folder.filePath(end.files.value(0).name));
-        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
-    }
 
     Vec3 middle;
 };
@@ -175,7 +162,7 @@ void ViewportSectionTest::aWallMeasuredOnScreen() {
 void ViewportSectionTest::onlyAView() {
     Sectioned on;
     on.post();
-    const auto whole = on.stl();
+    const auto whole = exportedStl(on.project);
     QVERIFY(whole.size() > 1000);
     const QTemporaryDir folder;
     QVERIFY(on.project.save(folder.filePath(u"box.hackcad"_s)));
@@ -191,7 +178,7 @@ void ViewportSectionTest::onlyAView() {
     QVERIFY(!on.under(place)); // the post is hidden, wholly
     on.click(on.seen(place));
     QVERIFY(on.selected().empty());
-    QCOMPARE(on.stl(), whole);
+    QCOMPARE(exportedStl(on.project), whole);
 
     QVERIFY(!on.mode().chip().isVisible());
     on.press(u"sectionDone"_s);

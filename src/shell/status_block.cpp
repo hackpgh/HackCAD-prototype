@@ -27,6 +27,15 @@ namespace {
 // At 100 %, as in the mockup.
 constexpr int MARGIN = 12, GAP = 8, WIDE = 440, HIGHEST = 180, PILL = 28;
 
+/** How far down a view can be seen: in a window without room for both, the table under it lies over its lower edge. */
+int seenHeight(const QWidget &view) {
+    int height = view.height();
+    for (const auto *each : view.parentWidget() ? view.parentWidget()->findChildren<QWidget *>(Qt::FindDirectChildrenOnly) : QList<QWidget *>())
+        if (each != &view && !each->isHidden() && !each->isWindow() && each->y() > view.y() && each->geometry().intersects(view.geometry()))
+            height = std::min(height, each->y() - view.y());
+    return height;
+}
+
 } // namespace
 
 StatusBlock::StatusBlock(const ModeHost &host, const SketchMode &sketch)
@@ -64,7 +73,7 @@ StatusBlock::StatusBlock(const ModeHost &host, const SketchMode &sketch)
     connect(&m_leave, &QTimer::timeout, this, &StatusBlock::collapse);
     connect(&host.tools, &ToolRegister::activeChanged, this, &StatusBlock::collapse);
     connect(&m_sketch, &SketchMode::changed, this, &StatusBlock::followTool);
-    for (QWidget *each : {static_cast<QWidget *>(&m_view), static_cast<QWidget *>(m_pill), static_cast<QWidget *>(m_panel)})
+    for (QWidget *each : {static_cast<QWidget *>(&m_view), static_cast<QWidget *>(&m_view.corner()), static_cast<QWidget *>(m_pill), static_cast<QWidget *>(m_panel)})
         each->installEventFilter(this);
     whenScaled(*this, [this] { place(); });
     join(host.modes);
@@ -146,13 +155,20 @@ void StatusBlock::show() {
     emit moved();
 }
 
-/** The pill in the lower right corner, and the list over it, which stays clear of the middle of the view (UXR-SHELL-007). */
+/**
+ * The pill in the lower right corner, beside the view cube and its buttons where the view is too low for both, and the list over it, which
+ * stays clear of the middle of the view (UXR-SHELL-007).
+ */
 void StatusBlock::place() {
     if (!m_pill || !m_panel)
         return;
     const int margin = scaled(MARGIN), gap = scaled(GAP);
     m_pill->resize(m_pill->sizeHint());
-    m_pill->move(m_view.width() - m_pill->width() - margin, m_view.height() - m_pill->height() - margin);
+    QRect at({m_view.width() - m_pill->width() - margin, seenHeight(m_view) - m_pill->height() - margin}, m_pill->size());
+    const auto &corner = m_view.corner();
+    if (corner.isVisibleTo(&m_view) && at.adjusted(0, -gap, 0, 0).intersects(corner.geometry())) // a low view, as beside a table: next to the corner
+        at.moveLeft(std::max(margin, corner.x() - gap - at.width()));
+    m_pill->move(at.topLeft());
     if (m_hasList) {
         const int wide = std::min(scaled(WIDE), m_view.width() - 2 * margin), frame = 2 * (scaled(8) + m_panel->frameWidth());
         m_sections->activate();
@@ -203,10 +219,14 @@ bool StatusBlock::eventFilter(QObject *watched, QEvent *event) {
     if (watched == &m_view) {
         if (type == QEvent::Resize) {
             place();
+            QMetaObject::invokeMethod(this, &StatusBlock::place, Qt::QueuedConnection); // what is under the view gets its place after it
         } else if (type == QEvent::MouseMove && m_isEntered) { // off the block without a word, as when the list became shorter
             m_isEntered = false;
             m_leave.start();
         }
+    } else if (watched == &m_view.corner()) { // which the view places after its own size
+        if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::ShowToParent || type == QEvent::HideToParent)
+            place();
     } else if (watched == m_list) {
         if (type == QEvent::LayoutRequest) // other rows, or rows of another height
             place();

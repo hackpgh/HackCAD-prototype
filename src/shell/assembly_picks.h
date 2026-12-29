@@ -48,7 +48,6 @@ private:
     /** A drag of what is chosen. */
     struct Drag {
         QPointF pressed;
-        QString unit;        ///< What was pressed.
         render::Vec3 from;   ///< The point under the pointer then.
         render::Vec3 normal; ///< Of the plane that it follows.
         render::Vec3 way;    ///< How far it was dragged.

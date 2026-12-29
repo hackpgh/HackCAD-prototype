@@ -58,6 +58,7 @@ private slots:
     void theBlankIsSeen();
     void theZeroAndItsExplanation();
     void theZeroIsDragged();
+    void aPointIsPicked_data() { everyDisplay(); }
     void aPointIsPicked();
     void escapeLeavesNothing();
     void aSheetOfTheLibrary();
@@ -206,9 +207,18 @@ void ViewportCamTest::theZeroIsDragged() {
 
 // DLG-CAM-01 E4, I2
 void ViewportCamTest::aPointIsPicked() {
+    QFETCH(int, display);
     Shop shop;
     QVERIFY(shop.openPanel());
     shop.look(StandardView::top, 20 * INCH, false);
+    shop.view().setDisplay(render::Display(display));
+    const auto picture = shop.view().capture().convertToFormat(QImage::Format_RGB32);
+    const auto colours = viewColours(shop.view().palette());
+    const double ratio = double(picture.width()) / shop.view().width();
+    const auto marker = *shop.layer().marker();
+    const auto edge = (*shop.layer().placeAt(-1, 1, true) + *shop.layer().placeAt(0, 1, true)) / 2;
+    QVERIFY(hasColour(picture, (marker[0] + marker[1]) / 2 * ratio, colours.axes[0].strong, 3)); // the zero and the blank are over all
+    QVERIFY(hasColour(picture, edge * ratio, colours.reference, 3));
     shop.click(*shop.layer().placeAt(1, -1, true));
     QVERIFY(shop.in<QRadioButton>(u"zero-front_right"_s).isChecked());
     QVERIFY(apart(shop.layer().marker()->front(), *shop.layer().placeAt(1, -1, true)) < 0.5);

@@ -34,19 +34,21 @@ const QString AXES_TIP = u"Show axes: drag them to turn the model freely"_s;
 const QString CUBE_TIP = u"Show view cube: click a side to look at it"_s;
 const QString PERSPECTIVE_TIP = u"Perspective: far things look smaller.\nClick for a flat view (O)"_s;
 const QString ORTHOGRAPHIC_TIP = u"Flat view (orthographic): parallel edges stay parallel.\nClick for perspective (O)"_s;
+const QString DISPLAY_TIP = u"Shaded with edges: the faces and the edges you can see.\nClick to choose how the model is drawn"_s;
 
 // A window with a block of 100 mm in it and the buttons of the row in their order.
 struct Row : Opened {
     QAbstractButton *swap = part<QAbstractButton>(u"E8"_s), *pan = part<QAbstractButton>(u"E9"_s);
     QAbstractButton *orbit = part<QAbstractButton>(u"E10"_s), *projection = part<QAbstractButton>(u"E2"_s);
+    QAbstractButton *display = part<QAbstractButton>(u"E3"_s);
     QWidget *cube = part<QWidget>(u"E1"_s), *axes = part<QWidget>(u"E7"_s);
-    std::array<QAbstractButton *, 4> buttons{swap, pan, orbit, projection};
+    std::array<QAbstractButton *, 5> buttons{swap, pan, orbit, projection, display};
 
     explicit Row(QSize size = {1280, 800}) : Opened(R"("width":100,"depth":100,"distance":100)", size) {
         look(StandardView::front, {50, 50, 50}, 300);
     }
     template <typename Part> Part *part(const QString &name) const { return window.findChild<Part *>(u"SCR-SHELL-06."_s + name); }
-    bool found() const { return swap && pan && orbit && projection && cube && axes; }
+    bool found() const { return swap && pan && orbit && projection && display && cube && axes; }
     QRect placeOf(const QWidget *widget) const { return {widget->mapTo(&view, QPoint()), widget->size()}; }
     QRect row() const {
         QRect all;
@@ -239,6 +241,13 @@ void ViewportRowTest::picturesOfWhatTheyStandFor() {
     on.projection->click();
     QCOMPARE(looks(on.projection), perspective);
     QCOMPARE(looks(on.swap), axes);
+    std::vector<QImage> displays; // a picture for every way to draw the model (SCR-SHELL-06 E3)
+    for (const auto display : {render::Display::shaded, render::Display::shaded_edges, render::Display::wireframe, render::Display::xray}) {
+        on.view.corner().row().showDisplay(display);
+        displays.push_back(looks(on.display));
+        for (std::size_t i = 0; i + 1 < displays.size(); ++i)
+            QVERIFY2(changedPixels(displays[i], displays.back()) > 15, qPrintable(u"%1 and %2: %3"_s.arg(i).arg(displays.size() - 1).arg(changedPixels(displays[i], displays.back()))));
+    }
 }
 
 void ViewportRowTest::seenOverTheModel_data() {
@@ -383,7 +392,7 @@ void ViewportRowTest::toolTipsByKeyboard() {
     QVERIFY(on.found());
     QVERIFY(QTest::qWaitForWindowActive(&on.window));
     on.view.setFocus();
-    const std::pair<QAbstractButton *, QString> expected[] = {{on.swap, AXES_TIP}, {on.pan, PAN_TIP}, {on.orbit, ORBIT_TIP}, {on.projection, PERSPECTIVE_TIP}};
+    const std::pair<QAbstractButton *, QString> expected[] = {{on.swap, AXES_TIP}, {on.pan, PAN_TIP}, {on.orbit, ORBIT_TIP}, {on.projection, PERSPECTIVE_TIP}, {on.display, DISPLAY_TIP}};
     for (const auto &[button, text] : expected) {
         QTest::keyClick(on.window.focusWidget(), Qt::Key_Tab);
         QCOMPARE(on.window.focusWidget(), button);
@@ -393,7 +402,7 @@ void ViewportRowTest::toolTipsByKeyboard() {
         QVERIFY(!shown->geometry().intersects(QRect(on.view.mapToGlobal(on.row().topLeft()), on.row().size())));
     }
     QTest::keyClick(on.window.focusWidget(), Qt::Key_Backtab);
-    QTRY_COMPARE(tip(), ORBIT_TIP);
+    QTRY_COMPARE(tip(), PERSPECTIVE_TIP);
     on.view.setFocus();
     QTRY_VERIFY(tip().isEmpty());
 }
@@ -475,19 +484,19 @@ void ViewportRowTest::namesAndTabOrder() {
     QVERIFY(on.found());
     QVERIFY(QTest::qWaitForWindowActive(&on.window));
     const auto name = [](QAbstractButton *button) { return QAccessible::queryAccessibleInterface(button)->text(QAccessible::Name); };
-    const auto names = [&] { return QStringList{name(on.swap), name(on.pan), name(on.orbit), name(on.projection)}; };
-    QCOMPARE(names(), (QStringList{u"Show axes"_s, u"Pan"_s, u"Orbit"_s, u"Perspective"_s}));
+    const auto names = [&] { return QStringList{name(on.swap), name(on.pan), name(on.orbit), name(on.projection), name(on.display)}; };
+    QCOMPARE(names(), (QStringList{u"Show axes"_s, u"Pan"_s, u"Orbit"_s, u"Perspective"_s, u"Shaded with edges"_s}));
     on.swap->click();
     on.projection->click();
-    QCOMPARE(names(), (QStringList{u"Show view cube"_s, u"Pan"_s, u"Orbit"_s, u"Orthographic"_s}));
+    QCOMPARE(names(), (QStringList{u"Show view cube"_s, u"Pan"_s, u"Orbit"_s, u"Orthographic"_s, u"Shaded with edges"_s}));
     on.view.setFocus();
     QList<QWidget *> order;
-    for (int i = 0; i < 10; ++i) {
+    for (int i = 0; i < 11; ++i) {
         QTest::keyClick(on.window.focusWidget(), Qt::Key_Tab);
         order << on.window.focusWidget();
     }
     QVERIFY(order[5]->objectName().startsWith(u"axisBall"_s)); // the balls of the widget come first
-    QCOMPARE(order.mid(6), (QList<QWidget *>{on.swap, on.pan, on.orbit, on.projection}));
+    QCOMPARE(order.mid(6), (QList<QWidget *>{on.swap, on.pan, on.orbit, on.projection, on.display}));
 }
 
 QTEST_MAIN(ViewportRowTest)

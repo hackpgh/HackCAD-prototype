@@ -16,6 +16,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -93,11 +94,22 @@ struct Layer {
 /** How many layers a view can have; more are left out. */
 inline constexpr std::size_t LAYERS = 32;
 
+/** How the bodies are drawn (R-VIEW-007 C1). Layers, labels and the origin planes look the same in all of them. */
+enum class Display : std::uint8_t {
+    shaded,       ///< Faces without edges, but for the marked ones.
+    shaded_edges, ///< Faces with the edges that they do not hide.
+    wireframe,    ///< All edges and no faces; a body without any edge, such as a ball, is drawn as in x-ray, or nobody would see it.
+    xray,         ///< See-through faces with all edges.
+};
+
+/** How opaque the faces are in x-ray (R-VIEW-007 C2), and those of what is in front of the selection (R-VIEW-008 C1). */
+inline constexpr float XRAY_ALPHA = 0.3F, IN_FRONT_ALPHA = 0.12F;
+
 /** A face that has a colour of its own over that of its body, such as the filament of its slot (R-PRT-004 C1). */
 struct FaceColour {
     std::string body;
     std::uint32_t face = 0; ///< As Scene::Body::faces counts them.
-    Colour colour;          ///< Opaque; the face of a see-through body keeps the body's colour.
+    Colour colour;          ///< Opaque; on a see-through body it is drawn as see-through as that.
 };
 
 /** How a scene is shown. */
@@ -108,6 +120,8 @@ struct View {
     Style style;
     std::map<std::string, Colour> colours; ///< Of single bodies by their ID, instead of that of the style; see-through with an alpha below 1.
     std::vector<FaceColour> face_colours;  ///< Over those of their bodies.
+    Display display = Display::shaded_edges;
+    std::set<std::string> in_front; ///< The bodies drawn faint and with dashed edges, by their ID; in the two shaded displays only.
     std::optional<Item> hovered;
     std::vector<Item> selected;
     bool origin_planes = false;

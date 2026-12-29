@@ -11,6 +11,7 @@
 #include "cam_mode.h"
 #include "circuit_export_mode.h"
 #include "cut_list_mode.h"
+#include "display_mode.h"
 #include "drawers_mode.h"
 #include "drawing_mode.h"
 #include "edge_profile_mode.h"
@@ -44,6 +45,7 @@
 #include "reference_status.h"
 #include "repair_mode.h"
 #include "section_mode.h"
+#include "see_through.h"
 #include "shape_mode.h"
 #include "shell_mode.h"
 #include "sketch_copy_mode.h"
@@ -98,8 +100,11 @@ void buildModes(const ModeHost &host) {
     new PrintPrep(host); // after BedLine, whose Orient it opens, and ExportMode, whose dialog its Export 3MF opens
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
-    new ReferenceStatus(host, *new StatusBlock(host, sketch->mode()), sketch->mode()); // before StepViews, whose preview stands over it
+    auto *status = new StatusBlock(host, sketch->mode()); // before StepViews, whose preview stands over it
+    new ReferenceStatus(host, *status, sketch->mode());
+    new SeeThrough(host, *status);
     new StepViews(host);
+    new DisplayMode(host); // after StepViews, whose "Bring into view" comes right after "Zoom to fit"
     new AssemblyMode(host); // after StatusBlock, where it says what is simplified
     new DrawingMode(host); // the Drawing workspace: its page over the view, its bar and the chosen view's properties
     // After ImportMode, for its cards, and after the modes that have a hint of their own for the model.

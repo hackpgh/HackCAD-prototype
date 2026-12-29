@@ -54,15 +54,20 @@ TEST(drawing, shapes_are_in_the_plane) {
 }
 
 TEST(drawing, an_arc_goes_counter_clockwise_from_its_start) {
+    const auto points = render::arc_points({0, 0}, {10, 0}, 4, 0, std::numbers::pi / 2); // a quarter of an ellipse
+    EXPECT_NEAR(points.front().x, 10, 1e-5);
+    EXPECT_NEAR(points.front().y, 0, 1e-5);
+    EXPECT_NEAR(points.back().x, 0, 1e-5);
+    EXPECT_NEAR(points.back().y, 4, 1e-5);
     Drawing drawing(Plane{});
-    drawing.arc({0, 0}, {10, 0}, 4, 0, std::numbers::pi / 2); // a quarter of an ellipse
-    const auto body = drawing.body();
+    drawing.arc({0, 0}, {10, 0}, 4, 0, std::numbers::pi / 2);
+    const auto body = drawing.body(); // which begins an edge at the end that comes first in space
     ASSERT_TRUE(body);
-    const auto &first = body->segments.front(), &last = body->segments.back();
-    EXPECT_NEAR(first.from[0], 10, 1e-5);
-    EXPECT_NEAR(first.from[1], 0, 1e-5);
-    EXPECT_NEAR(last.to[0], 0, 1e-5);
-    EXPECT_NEAR(last.to[1], 4, 1e-5);
+    EXPECT_EQ(body->segments.size(), points.size() - 1);
+    EXPECT_NEAR(body->bounds.low.x, 0, 1e-5);
+    EXPECT_NEAR(body->bounds.low.y, 0, 1e-5);
+    EXPECT_NEAR(body->bounds.high.x, 10, 1e-5);
+    EXPECT_NEAR(body->bounds.high.y, 4, 1e-5);
 }
 
 TEST(drawing, a_line_can_be_dashed) {

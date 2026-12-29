@@ -5,10 +5,13 @@
 #include "interface_scale.h"
 #include "screen_check.h"
 #include "screen_states.h"
+#include "see_through.h"
+#include "selection.h"
 #include "settings_dialog.h"
 #include "shard.h"
 #include "short_label.h"
 #include "start_window.h"
+#include "status_block.h"
 #include "theme.h"
 #include "viewport.h"
 #include "waiting.h"
@@ -230,11 +233,43 @@ QString sizesOf(const QWidget &window) {
 }
 
 /** A screen in the smallest window. Dialogs take the size they need. */
+/** Lets a window settle, with what the status block says about the parts in front of a selection, which is found beside the window. */
+bool settled(StartWindow *window) {
+    settleLayout();
+    if (!window || window->selection().items().empty() || !window->viewport().isVisible())
+        return true;
+    if (!drawnAnew(window->viewport()))
+        return false;
+    const bool ended = QTest::qWaitFor([window] { return std::ranges::none_of(window->findChildren<SeeThrough *>(), &SeeThrough::isLooking); }, 20000);
+    settleLayout();
+    return ended;
+}
+
+/**
+ * Chooses anew what is chosen while parts in front of it are see-through: those stay so a little longer than they would be found, against
+ * flicker, which a window that was just opened knows nothing of.
+ */
+bool chosenAnew(StartWindow *window) {
+    if (!window || window->viewport().inFront().empty())
+        return true;
+    auto &block = *window->findChild<StatusBlock *>();
+    const bool wasExpanded = block.isExpanded();
+    const auto items = window->selection().items();
+    window->selection().clear(); // which closes the list
+    window->selection().set(items);
+    const bool isSettled = settled(window);
+    if (wasExpanded && !block.isExpanded())
+        block.pill().click();
+    settleLayout();
+    return isSettled;
+}
+
 Opened openSmall(const QString &screen, const QString &state) {
     auto opened = openScreen(screen, state);
     if (opened.window)
         takePicture(*opened.window, SMALLEST);
-    settleLayout();
+    if (!settled(qobject_cast<StartWindow *>(opened.window.get())))
+        opened.window.reset();
     return opened;
 }
 
@@ -312,7 +347,7 @@ void AppearanceTest::everyScreen() {
     const bool isDialog = screen.startsWith(u"DLG");
     for (const int percent : {100, 125, 150, 175, 200, 150, 200, 175, 125}) {
         setInterfaceScale(percent);
-        settleLayout();
+        QVERIFY(settled(qobject_cast<StartWindow *>(&window)));
         const auto problems = problemsOf(window);
         QVERIFY2(problems.isEmpty(), qPrintable(u"At %1 %:\n   "_s.arg(percent) + problems.join(u"\n   "_s)));
         if (!isScreen)
@@ -320,6 +355,8 @@ void AppearanceTest::everyScreen() {
         const bool fits = window.width() <= window.screen()->size().width() && window.height() <= window.screen()->size().height();
         QVERIFY2(fits, qPrintable(u"At %1 %: %2x%3"_s.arg(percent).arg(window.width()).arg(window.height())));
         const auto fresh = openSmall(screen, state);
+        QVERIFY(fresh.window);
+        QVERIFY(chosenAnew(qobject_cast<StartWindow *>(&window)));
         if (isDialog)
             QCOMPARE(sizesOf(window), sizesOf(*fresh.window));
         // a line of text may move what is below it, and what stands beside shapes goes with a camera that was set at another size
@@ -328,7 +365,7 @@ void AppearanceTest::everyScreen() {
         QVERIFY2(others.isEmpty(), qPrintable(u"Changed to %1 % and opened so:\n   "_s.arg(percent) + others.join(u"\n   "_s)));
     }
     setInterfaceScale(100);
-    settleLayout();
+    QVERIFY(settled(qobject_cast<StartWindow *>(&window)) && chosenAnew(qobject_cast<StartWindow *>(&window)));
     const auto others = differences(placesIn(window), atFirst, scaled(24));
     QVERIFY2(others.isEmpty() || !isScreen, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
 }

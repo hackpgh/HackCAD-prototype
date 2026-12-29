@@ -12,12 +12,15 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace render {
@@ -66,6 +69,7 @@ public:
     /** A straight piece of an edge, as the graphics device reads it. */
     struct Segment {
         float from[3], to[3];
+        float start = 0; ///< How far along its edge it begins, in mm, for dashes that go on over the pieces of a curve.
     };
 
     /** Copies a mesh. */
@@ -82,6 +86,12 @@ public:
     std::vector<Vec3> corners;            ///< The points where edges end; vertex n is corners[n - 1].
     std::vector<std::vector<std::uint32_t>> face_edges; ///< By face number: the edges around it.
     Bounds bounds;
+
+    /**
+     * Goes over the triangles that may matter: `enters` is asked for a box around some of them whether to look into it, and `take` gets
+     * the place in `triangles` where each one begins. Ends, with true, as soon as `take` returns true. Any thread may call it.
+     */
+    bool walk(const std::function<bool(const Bounds &)> &enters, const std::function<bool(std::uint32_t)> &take) const;
 
     /** Lighter versions of the mesh, from the finest to the coarsest, made when first asked for (detail.h). */
     const std::vector<Level> &levels() const;
@@ -111,6 +121,14 @@ Bounds box_of(const Placed &placed);
 std::shared_ptr<const Body> moved(const Body &body, const Placement &at);
 /** The body with its mesh moved to where it stands: a copy, unless it stays where it is. */
 inline std::shared_ptr<const Body> in_place(const Placed &placed) { return placed.at.stays() ? placed.body : moved(*placed, placed.at); }
+
+/** What a view shows although something is in front of it, which changes what the pointer finds. */
+struct SeenThrough {
+    bool all = false;              ///< In x-ray and wireframe: nothing hides anything.
+    std::set<std::string> faint;   ///< The bodies drawn see-through because they are in front of those in `behind`.
+    std::set<std::string> behind;  ///< The bodies of the selection.
+    bool operator==(const SeenThrough &) const = default;
+};
 
 /** The bodies in the view. */
 class Scene {
@@ -160,8 +178,21 @@ public:
     /**
      * What is under a pixel: a vertex, else an edge, at most `reach` pixels away, else the face. Only what the camera
      * sees counts. A cut face is in the way of what is behind it and is nothing to point at itself.
+     *
+     * With seen_through(): of what is under a faint body, that of the selection (R-VIEW-008 C6), otherwise the faint body itself; and
+     * when all is seen through, the first of pick_all().
      */
     std::optional<Hit> pick(const Camera &camera, const Size &size, const Vec2 &at, double reach = REACH) const;
+    /**
+     * All that is under a pixel, however much is in front of it: the vertices and then the edges within `reach`, the nearest to the
+     * pixel first, then the faces from the front to the back (R-VIEW-007 C3). Of a body the faces that look towards the eye; one
+     * that looks away only when none is in front of it, as in a body that a section has opened. A cut face hides nothing.
+     */
+    std::vector<Hit> pick_all(const Camera &camera, const Size &size, const Vec2 &at, double reach = REACH) const;
+    /** Tells what the view shows although something is in front of it. */
+    void set_seen_through(SeenThrough what) { through_ = std::move(what); }
+    /** What was told. */
+    const SeenThrough &seen_through() const { return through_; }
     /** The point of a face under a pixel. */
     std::optional<Vec3> surface(const Camera &camera, const Size &size, const Vec2 &at) const;
     /** How far along a ray the first face is, when one is nearer than `limit`. Any thread may ask it of its own copy of the scene. */
@@ -178,10 +209,17 @@ public:
 
 private:
     struct Found;
-    Found nearest(const Ray &ray, double limit) const;
+    /** `without` are bodies that are not looked at. */
+    Found nearest(const Ray &ray, double limit, const std::set<std::string> &without = {}) const;
+    struct Candidate;
+    /** The vertices, or the edges, that are within reach of a pixel, seen or not. */
+    std::vector<Candidate> corners_near(const Camera &camera, const Size &size, const Vec2 &at, double reach) const;
+    std::vector<Candidate> edges_near(const Camera &camera, const Size &size, const Vec2 &at, double reach) const;
+    std::optional<Hit> pick_seen(const Camera &camera, const Size &size, const Vec2 &at, double reach, const std::set<std::string> &without) const;
 
     std::map<std::string, Placed> bodies_;
     std::optional<Cut> cut_;
+    SeenThrough through_;
     mutable std::optional<std::shared_ptr<const Slice>> slice_; // nothing until it is asked for
 };
 

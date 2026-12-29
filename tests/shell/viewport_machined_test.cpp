@@ -1,5 +1,6 @@
 // The tool Mark as machined in the window (R-MACH-006, SCR-MACH-04): the green faces with their finish, the list, marks that are
 // taken away, another finish, and a mark whose face is gone.
+#include "boxes.h"
 #include "../core/marked_plate_commands.h"
 #include "app_window.h"
 #include "drawing_window.h"
@@ -24,6 +25,8 @@
 #include <QRadioButton>
 #include <QTreeWidget>
 #include <QtTest>
+
+#include <algorithm>
 
 namespace {
 
@@ -56,6 +59,12 @@ struct Shop {
     QPoint front() const { return seen({30, 0, 10}); }
     QPoint bore() const { return seen({30, 41, 18}); } // its wall at the back
     void click(const QPoint &at) const { QTest::mouseClick(&view, Qt::LeftButton, {}, at); }
+    // The pointer goes where no face is highlighted below it. An event of its own: QTest sends none when the pointer is there already.
+    void away() const {
+        const QPoint at(3, 3);
+        QMouseEvent move(QEvent::MouseMove, at, view.mapToGlobal(at), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+        QApplication::sendEvent(&view, &move);
+    }
     void hover(int row) const {
         list().scrollToItem(list().topLevelItem(row));
         const QPoint at(5, list().visualItemRect(list().topLevelItem(row)).center().y());
@@ -91,6 +100,7 @@ struct Shop {
     }
 };
 
+int greenness(const QColor &colour) { return colour.green() - std::max(colour.red(), colour.blue()); }
 bool isGreen(const QColor &colour) { return colour.green() > colour.red() + 15 && colour.green() > colour.blue() + 15; }
 
 } // namespace
@@ -105,6 +115,8 @@ private slots:
         }
     }
     void greenWithItsFinishAndHighlighted();
+    void inEveryDisplay_data() { everyDisplay(); }
+    void inEveryDisplay();
     void selectedFacesInOneStep();
     void clickedAgainOrInTheList();
     void anotherFinish();
@@ -139,6 +151,43 @@ void ViewportMachinedTest::greenWithItsFinishAndHighlighted() {
     shop.hover(1);
     QTRY_VERIFY(shop.colour(shop.bore()) != before);
     QCOMPARE(shop.colour(shop.top()), other);
+}
+
+// R-VIEW-007 and R-VIEW-008: the tool takes the face in front, its finish is written there, and its green shows wherever faces do.
+void ViewportMachinedTest::inEveryDisplay() {
+    QFETCH(int, display);
+    const bool hasFaces = render::Display(display) != render::Display::wireframe;
+    Shop shop;
+    QVERIFY(shop.isMade);
+    shop.view.setDisplay(render::Display(display));
+    const QPoint beside = shop.seen({50, 20, 20}); // away from what is written on the top
+    const auto before = shop.colour(beside), front = shop.colour(shop.front());
+    QVERIFY(shop.start());
+    shop.click(shop.top());
+    QVERIFY(shop.settled());
+    QCOMPARE(shop.list().topLevelItemCount(), 1);
+    QVERIFY2(shop.list().topLevelItem(0)->text(0).contains(u"top"_s, Qt::CaseInsensitive), qPrintable(shop.list().topLevelItem(0)->text(0)));
+    shop.at<QPushButton>(u"machinedOk"_s).click();
+    QVERIFY(shop.settled());
+    shop.window.selection().clear();
+    shop.away();
+    savePicture(shop.window, u"machined-%1"_s.arg(display));
+    shop.picture();
+    QCOMPARE(shop.mode.labels(), QStringList{u"Ra 3.2"_s});
+    const auto isTinted = [&] { return greenness(shop.colour(beside)) >= greenness(before) + 5; };
+    QCOMPARE(isTinted(), hasFaces);
+    QCOMPARE(shop.colour(shop.front()), front);
+
+    auto &show = *shop.window.findChild<QAction *>(u"showMachinedFaces"_s);
+    const auto marked = shop.picture();
+    show.trigger();
+    QVERIFY(shop.picture() != marked); // at least what is written
+    QCOMPARE(shop.colour(beside), before);
+    show.trigger();
+    if (hasFaces) { // and faint, as a part in front of the selection
+        shop.view.setInFront({"extrude-1"});
+        QVERIFY(isTinted());
+    }
 }
 
 void ViewportMachinedTest::selectedFacesInOneStep() {
@@ -227,7 +276,7 @@ void ViewportMachinedTest::keys() {
     QTest::keyClick(&shop.view, Qt::Key_Return);
     QVERIFY(shop.panel.isHidden());
     QVERIFY(shop.settled());
-    QTest::mouseMove(&shop.view, QPoint(3, 3)); // the face below the pointer is highlighted
+    shop.away();
     shop.picture();
     QCOMPARE(shop.mode.labels(), QStringList{u"Ra 3.2"_s});
     QVERIFY(isGreen(shop.colour(shop.top())));

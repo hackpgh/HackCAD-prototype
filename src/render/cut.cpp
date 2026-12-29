@@ -154,7 +154,8 @@ std::shared_ptr<const Body> cap(const Body &body, const Cut &cut) {
     for (const auto &[a, b] : outline.pieces) {
         const Vec3 from = plane.at(a), to = plane.at(b);
         made->segments.push_back({{static_cast<float>(from.x), static_cast<float>(from.y), static_cast<float>(from.z)},
-                                  {static_cast<float>(to.x), static_cast<float>(to.y), static_cast<float>(to.z)}});
+                                  {static_cast<float>(to.x), static_cast<float>(to.y), static_cast<float>(to.z)},
+                                  0});
     }
     made->edges = {Range{}, Range{0, static_cast<std::uint32_t>(made->segments.size())}};
     return made;

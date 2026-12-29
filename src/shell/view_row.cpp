@@ -3,6 +3,7 @@
 #include "axis_widget.h"
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "renderer.h"
 #include "theme.h"
 #include "view_pictures.h"
 
@@ -132,7 +133,8 @@ void ViewButton::paintEvent(QPaintEvent *) {
 
 ViewRow::ViewRow(QWidget &view, QWidget *parent)
     : QWidget(parent), m_view(view), m_swap(add(QLatin1StringView("SCR-SHELL-06.E8"))), m_pan(add(QLatin1StringView("SCR-SHELL-06.E9"))),
-      m_orbit(add(QLatin1StringView("SCR-SHELL-06.E10"))), m_projection(add(QLatin1StringView("SCR-SHELL-06.E2"))) {
+      m_orbit(add(QLatin1StringView("SCR-SHELL-06.E10"))), m_projection(add(QLatin1StringView("SCR-SHELL-06.E2"))),
+      m_display(add(QLatin1StringView("SCR-SHELL-06.E3"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-06.E11"), tr("View buttons"));
 #ifdef Q_OS_MACOS
     const auto orbitTip = tr("Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)");
@@ -145,6 +147,7 @@ ViewRow::ViewRow(QWidget &view, QWidget *parent)
     m_orbit->setLook([](QPainter &painter, const QPalette &palette) { drawTurning(painter, palette); }, tr("Orbit"), orbitTip);
     offerWidget(CornerWidget::Axes);
     describeProjection();
+    showDisplay(render::Display::shaded_edges);
     whenScaled(*this, [this] { place(); });
 }
 
@@ -194,6 +197,30 @@ void ViewRow::describeProjection() {
         m_projection->setLook(&drawFloorGrid, tr("Perspective"), tr("Perspective: far things look smaller.\nClick for a flat view%1").arg(key), GRID_HALO);
     else
         m_projection->setLook(&drawFlatGrid, tr("Orthographic"), tr("Flat view (orthographic): parallel edges stay parallel.\nClick for perspective%1").arg(key), GRID_HALO);
+}
+
+QString ViewRow::nameOf(render::Display display) {
+    switch (display) {
+    case render::Display::shaded: return tr("Shaded");
+    case render::Display::wireframe: return tr("Wireframe");
+    case render::Display::xray: return tr("X-ray");
+    case render::Display::shaded_edges: break;
+    }
+    return tr("Shaded with edges");
+}
+
+void ViewRow::showDisplay(render::Display display) {
+    const auto says = [display] {
+        switch (display) {
+        case render::Display::shaded: return tr("Shaded: only the faces.");
+        case render::Display::wireframe: return tr("Wireframe: only the edges, also those behind. Click again at the same place to reach what is behind.");
+        case render::Display::xray: return tr("X-ray: see through everything. Click again at the same place to reach what is behind.");
+        case render::Display::shaded_edges: break;
+        }
+        return tr("Shaded with edges: the faces and the edges you can see.");
+    }();
+    m_display->setLook([display](QPainter &painter, const QPalette &palette) { drawDisplay(painter, palette, display); }, nameOf(display),
+                       tr("%1\nClick to choose how the model is drawn").arg(says));
 }
 
 ViewButton *ViewRow::buttonAt(const QPointF &at) const {

@@ -171,6 +171,27 @@ public:
     void setCut(const std::optional<render::Cut> &cut);
     /** The plane of setCut(). */
     const std::optional<render::Cut> &cut() const { return m_cut; }
+    /** Draws the bodies in another way (R-VIEW-007). The camera, the selection and the model stay as they are. */
+    void setDisplay(render::Display display);
+    /** How the bodies are drawn. */
+    render::Display display() const { return m_display; }
+    /** Draws these bodies see-through while something else is selected, in the shaded displays: they are in front of it (R-VIEW-008). */
+    void setInFront(std::set<std::string> bodies);
+    /** The bodies that setInFront() has drawn see-through now. */
+    const std::set<std::string> &inFront() const { return m_seen.faint; }
+    /**
+     * What a click at a place takes. In x-ray and wireframe every click at the same place takes what is behind what the last one took,
+     * and after the last the first again (R-VIEW-007 C3); otherwise as render::Scene::pick().
+     */
+    std::optional<render::Hit> pickAt(const QPointF &at) const;
+    /** All that clicks at a place can take, in that order. */
+    std::vector<render::Hit> hitsAt(const QPointF &at) const;
+    /** A click took pickAt(): the next one at this place goes on behind it. */
+    void goBehind(const QPointF &at);
+    /** The click before is part of a double-click: pickAt() is what that one took. */
+    void goBack();
+    /** Tells what of setOwnScene() counts as one thing for clicks in x-ray and wireframe, by the ID of a body; empty for what cannot be taken. */
+    void setUnits(std::function<QString(const std::string &body)> unitOf) { m_unitOf = std::move(unitOf); }
     /** The meshes whose points a sketch snaps to (R-XCH-008 C6). */
     void setSnapBodies(std::set<std::string> meshes) { m_snapBodies = std::move(meshes); }
     const std::set<std::string> &snapBodies() const { return m_snapBodies; }
@@ -189,7 +210,7 @@ public:
     QImage capture();
     /** Draws the same scene off-screen, at the size of the view. */
     QImage offScreen();
-    /** The same without the plane of setCut(): the project as it is, for its picture in a list. */
+    /** The same without the plane of setCut(), shaded with edges and with nothing see-through: the project as it is, for its picture in a list. */
     QImage wholePicture();
 
     QPaintEngine *paintEngine() const override;
@@ -246,7 +267,10 @@ private:
     /** What is selected in and framed: the bodies of the project, or the scene shown for them. */
     const render::Scene &framed() const { return m_ownScene ? *m_ownScene : m_scene; }
     void filter();
-    void applyCut();
+    void dress(render::Scene &scene) const;
+    void dressAll();
+    void lookThrough();
+    bool isAtLastClick(const QPointF &at) const;
     void forgetPicks();
     render::Size viewSize() const { return {double(width()), double(height())}; }
     render::Vec3 modelCentre() const;
@@ -278,6 +302,17 @@ private:
     render::Scene m_shown; ///< unfiltered() without m_hidden; empty while nothing is hidden.
     std::optional<render::Cut> m_cut; ///< Of all these scenes.
     bool m_showsBodies = true;
+    render::Display m_display = render::Display::shaded_edges;
+    std::set<std::string> m_inFront; ///< What setInFront() gave; m_seen has those of them that count now.
+    render::SeenThrough m_seen;      ///< Of all these scenes.
+    /** The place of the last click, how the model was seen then, and how many clicks were made there. */
+    struct Clicks {
+        QPointF at;
+        render::Camera camera;
+        std::size_t count = 0;
+    };
+    Clicks m_clicks;
+    std::function<QString(const std::string &)> m_unitOf;
 
     render::Camera m_camera;
     CameraTurn m_turn{m_camera, *this};

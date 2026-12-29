@@ -318,6 +318,7 @@ void Renderer::Inside::make_pipelines() {
         return result;
     };
     const std::array two_points{attribute(wgpu::VertexFormat::Float32x3, 0, 0), attribute(wgpu::VertexFormat::Float32x3, 12, 1)};
+    const std::array piece_of_edge{two_points[0], two_points[1], attribute(wgpu::VertexFormat::Float32, 24, 2)};
     const std::array two_fours{attribute(wgpu::VertexFormat::Float32x4, 0, 0), attribute(wgpu::VertexFormat::Float32x4, 16, 1)};
     surfaces = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), true, 1);
     glass = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), false, 1);
@@ -327,8 +328,8 @@ void Renderer::Inside::make_pipelines() {
     depths = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), true, 1);
     target.blend = &blend;
     target.writeMask = wgpu::ColorWriteMask::All;
-    lines = make("line_points", "line_colour", plain, true, two_points, sizeof(Body::Segment), false, 0);
-    over = make("line_points", "line_colour", plain, true, two_points, sizeof(Body::Segment), false, 0, wgpu::CompareFunction::Always);
+    lines = make("line_points", "line_colour", plain, true, piece_of_edge, sizeof(Body::Segment), false, 0);
+    over = make("line_points", "line_colour", plain, true, piece_of_edge, sizeof(Body::Segment), false, 0, wgpu::CompareFunction::Always);
     flats = make("flat_points", "flat_colour", with_image, true, two_fours, sizeof(FlatData), false, 0);
 
     make_buffers();
@@ -460,7 +461,7 @@ void Renderer::Inside::resize_canvas(std::uint32_t width, std::uint32_t height) 
 
 /** Writes the view and the paints, which the shaders read. */
 void Renderer::Inside::write_tables(const Scene &scene, const View &view) {
-    const auto paint = paint_table(view);
+    const auto paint = paint_table(scene, view);
     const auto standing = stand_table(scene);
     if (paint.size() > paint_room || standing.size() > stand_room) { // more bodies with a colour or a place of their own than before
         paint_room = std::max(paint_room, 2 * paint.size());
@@ -513,10 +514,12 @@ void Renderer::Inside::record_pass(const wgpu::TextureView &target, const Scene 
 }
 
 void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width, std::uint32_t height, const Scene &whole,
-                            const View &view) {
+                            const View &wanted) {
     // While the camera moves, lighter meshes where the model has too many triangles (R-APP-912 C2 to C4).
-    const std::optional<Lightened> light = view.moving ? std::optional(lighten(whole, view.camera, view.size)) : std::nullopt;
+    const std::optional<Lightened> light = wanted.moving ? std::optional(lighten(whole, wanted.camera, wanted.size)) : std::nullopt;
     const Scene &scene = light ? light->scene : whole;
+    const std::optional<View> in_display = dressed(scene, wanted);
+    const View &view = in_display ? *in_display : wanted;
     frame = {.triangles = 0, .lighter = light ? light->lighter : 0, .bodies = {}};
     for (const auto &[id, body] : scene.bodies()) {
         frame.triangles += body->triangles.size() / 3;

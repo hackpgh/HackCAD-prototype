@@ -3519,6 +3519,17 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>DisplayMode</name>
+    <message>
+        <source>How the model is drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DrawerSection</name>
     <message>
         <source>Section of a drawer in its cabinet: %1, %2</source>
@@ -13366,6 +13377,30 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>SeeThrough</name>
+    <message>
+        <source>See-through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 see-through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts in front are see-through: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>a part, one of its bodies</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SeenFrom</name>
     <message>
         <source>With inner edges</source>
@@ -19596,6 +19631,43 @@ Click for a flat view%1</source>
     <message>
         <source>Flat view (orthographic): parallel edges stay parallel.
 Click for perspective%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wireframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X-ray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaded with edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaded: only the faces.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wireframe: only the edges, also those behind. Click again at the same place to reach what is behind.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X-ray: see through everything. Click again at the same place to reach what is behind.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaded with edges: the faces and the edges you can see.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+Click to choose how the model is drawn</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

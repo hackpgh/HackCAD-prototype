@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <string>
 #include <utility>
 
 namespace {
@@ -61,13 +62,14 @@ AssemblyPicks::AssemblyPicks(Project &project, AssemblyWork &work, Viewport &vie
     setShown(false);
     connect(&work, &AssemblyWork::choiceChanged, this, [this] { m_nudged.clear(); });
     view.addLayer(*this, Rank::Assembly);
+    view.setUnits([&work](const std::string &body) { return AssemblyList::unitIn(assembly_scene::pathOf(body), work.open()); });
     view.keep(*this);
 }
 
 AssemblyPicks::~AssemblyPicks() = default;
 
 QString AssemblyPicks::unitAt(const QPointF &at) const {
-    const auto hit = m_view.scene().pick(m_view.camera(), sizeOf(m_view), vec(at));
+    const auto hit = m_view.pickAt(at);
     return hit ? AssemblyList::unitIn(assembly_scene::pathOf(hit->item.body), m_work.open()) : QString();
 }
 
@@ -105,20 +107,26 @@ Vec3 AssemblyPicks::planeOf() const {
 bool AssemblyPicks::press(const QMouseEvent &event, bool twice) {
     if (!isShown() || event.button() != Qt::LeftButton || event.modifiers() != Qt::NoModifier)
         return false;
-    const auto unit = unitAt(event.position());
     if (twice) {
+        m_view.goBack(); // a click and then the double-click
+        const auto unit = unitAt(event.position());
         if (unit.isEmpty() && !m_work.open().isEmpty())
             m_work.closeGroup();
         else if (!m_work.list().groupAt(unit).isEmpty())
             m_work.openGroup(unit);
-        else
+        else {
+            m_view.goBehind(event.position()); // as it was, for the view
             return false;
+        }
         return true;
     }
-    if (unit.isEmpty() || !m_work.chosen().contains(unit))
+    const auto hits = m_view.hitsAt(event.position()); // in x-ray also a chosen one behind others
+    const auto hit = std::ranges::find_if(hits, [this](const render::Hit &one) {
+        return m_work.chosen().contains(AssemblyList::unitIn(assembly_scene::pathOf(one.item.body), m_work.open()));
+    });
+    if (hit == hits.end())
         return false; // a drag that begins elsewhere turns the view
-    const auto hit = m_view.scene().pick(m_view.camera(), sizeOf(m_view), vec(event.position()));
-    m_drag = Drag{.pressed = event.position(), .unit = unit, .from = hit->point, .normal = planeOf(), .way = {}, .moves = false};
+    m_drag = Drag{.pressed = event.position(), .from = hit->point, .normal = planeOf(), .way = {}, .moves = false};
     return true;
 }
 
@@ -142,7 +150,7 @@ bool AssemblyPicks::release(const QMouseEvent &) {
     if (drag->moves)
         m_work.moveBy(drag->way, drag->from);
     else
-        m_work.choose({drag->unit}); // a click on one of several
+        click(drag->pressed); // on one of several, or to go on behind it
     return true;
 }
 
@@ -162,6 +170,7 @@ bool AssemblyPicks::click(const QPointF &at) {
     } else {
         m_work.choose(unit.isEmpty() ? QStringList() : QStringList{unit});
     }
+    m_view.goBehind(at);
     return true;
 }
 

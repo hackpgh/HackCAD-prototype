@@ -428,6 +428,13 @@
         "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)": "after a click on it; viewport_row_test checks it"
       }
     },
+    "E3": {
+      "except": {
+        "Shaded": "in the menu under it; viewport_display_test checks its items",
+        "Wireframe": "in the menu under it; viewport_display_test checks its items",
+        "X-ray": "in the menu under it; viewport_display_test checks its items"
+      }
+    },
     "E4": {
       "state": "bottom view"
     },
@@ -478,6 +485,13 @@
     },
     "E3": {
       "in": "E2"
+    },
+    "E5": {
+      "state": "a part in front",
+      "except": {
+        "1 see-through": "in E1, the pill; viewport_see_through_test checks it",
+        "3 more": "only for more than 12 parts; viewport_see_through_test checks it"
+      }
     }
   },
   "DLG-HELP-01": {

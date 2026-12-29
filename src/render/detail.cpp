@@ -226,6 +226,7 @@ std::optional<Level> level_of(const Body &full, const Lists &around, const Clust
     double error = error_of(full, around, clusters, *light, mesh.cluster);
     for (std::size_t edge = 0; edge < full.edges.size(); ++edge) {
         light->edges[edge].first = static_cast<std::uint32_t>(light->segments.size());
+        double along = 0;
         for (std::uint32_t s = full.edges[edge].first; s < full.edges[edge].first + full.edges[edge].count; ++s) {
             const Vec3 from = point_of(full.segments[s].from), to = point_of(full.segments[s].to);
             const Vec3 new_from = clusters.moved(from), new_to = clusters.moved(to);
@@ -233,7 +234,9 @@ std::optional<Level> level_of(const Body &full, const Lists &around, const Clust
             if (new_from == new_to)
                 continue;
             light->segments.push_back({{static_cast<float>(new_from.x), static_cast<float>(new_from.y), static_cast<float>(new_from.z)},
-                                       {static_cast<float>(new_to.x), static_cast<float>(new_to.y), static_cast<float>(new_to.z)}});
+                                       {static_cast<float>(new_to.x), static_cast<float>(new_to.y), static_cast<float>(new_to.z)},
+                                       static_cast<float>(along)});
+            along += length(new_to - new_from);
         }
         light->edges[edge].count = static_cast<std::uint32_t>(light->segments.size()) - light->edges[edge].first;
     }

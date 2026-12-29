@@ -4,12 +4,14 @@
 #include "screen_part.h"
 
 #include <QApplication>
+#include <QLineF>
 #include <QMouseEvent>
 #include <QWheelEvent>
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -36,12 +38,57 @@ double stepsOf(const QPointF &angle) { return (std::abs(angle.y()) >= std::abs(a
 /** Whether a press at a place is for the view cube or the axis widget, or for the buttons under it. */
 bool Viewport::isOnCorner(const QPointF &at) const { return m_corner->isVisibleTo(this) && m_corner->contains(m_corner->mapFromParent(at)); }
 
+/** Whether a click at a place goes on where the last one was: the hand may shake, but the model is seen as it was. */
+bool Viewport::isAtLastClick(const QPointF &at) const {
+    return m_clicks.count > 0 && m_clicks.camera == m_camera && QLineF(m_clicks.at, at).length() <= scaled(STILL);
+}
+
+std::vector<render::Hit> Viewport::hitsAt(const QPointF &at) const {
+    const double reach = scaled(render::Scene::REACH);
+    if (!m_seen.all) {
+        const auto hit = scene().pick(m_camera, viewSize(), vec(at), reach);
+        return hit ? std::vector{*hit} : std::vector<render::Hit>{};
+    }
+    auto hits = scene().pick_all(m_camera, viewSize(), vec(at), reach);
+    if (!m_ownScene || !m_unitOf)
+        return hits;
+    std::set<QString> met; // of one thing only the first that is hit
+    std::erase_if(hits, [&](const render::Hit &hit) {
+        const auto unit = m_unitOf(hit.item.body);
+        return unit.isEmpty() || !met.insert(unit).second;
+    });
+    return hits;
+}
+
+std::optional<render::Hit> Viewport::pickAt(const QPointF &at) const {
+    const auto hits = hitsAt(at);
+    if (hits.empty())
+        return std::nullopt;
+    return hits[isAtLastClick(at) ? m_clicks.count % hits.size() : 0];
+}
+
+void Viewport::goBehind(const QPointF &at) {
+    if (!m_seen.all)
+        return;
+    if (isAtLastClick(at))
+        ++m_clicks.count;
+    else
+        m_clicks = {.at = at, .camera = m_camera, .count = 1};
+}
+
+void Viewport::goBack() {
+    if (m_clicks.count > 0)
+        --m_clicks.count;
+}
+
 /** Highlights what is under a place, or nothing. */
 void Viewport::hoverAt(const std::optional<QPointF> &at) {
     m_corner->hover(at ? std::optional(m_corner->mapFromParent(*at)) : std::nullopt);
     showPointer();
     const auto place = at && !isOnCorner(*at) && !m_modes->isOn() ? at : std::nullopt;
-    m_hit = place && !m_layers.coversModel() ? scene().pick(m_camera, viewSize(), vec(*place), scaled(render::Scene::REACH)) : std::nullopt;
+    if (!place || !isAtLastClick(*place))
+        m_clicks = {}; // clicks elsewhere begin with what is in front
+    m_hit = place && !m_layers.coversModel() ? pickAt(*place) : std::nullopt;
     m_layers.hover(place);
     const auto now = m_hit ? std::optional(m_hit->item) : std::nullopt;
     if (now == m_hovered)
@@ -185,6 +232,7 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
             select({*m_hovered});
         else if (!shift && !m_layers.keepsSelection())
             m_selection.clear();
+        goBehind(m_pressed);
     }
     if (drag == Drag::Button)
         m_corner->row().release(m_corner->row().mapFrom(this, at));
@@ -210,6 +258,7 @@ void Viewport::mouseDoubleClickEvent(QMouseEvent *event) {
     if (event->button() != Qt::LeftButton || m_modes->isOn() || isOnCorner(event->position()))
         return mousePressEvent(event); // quick clicks in the corner all count, and so do quick drags
     m_drag = Drag::None; // the release that follows selects nothing
+    goBack();
     hoverAt(event->position());
     if (!m_hovered)
         return;
@@ -219,6 +268,7 @@ void Viewport::mouseDoubleClickEvent(QMouseEvent *event) {
     if (m_hovered->kind == Kind::face)
         items = {{m_hovered->body, Kind::body, 0}};
     m_selection.set(std::move(items));
+    goBehind(event->position());
 }
 
 void Viewport::leaveEvent(QEvent *) { hoverAt(std::nullopt); }

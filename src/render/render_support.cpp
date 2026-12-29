@@ -10,6 +10,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -49,6 +50,27 @@ std::pair<double, double> depths(const Camera &camera, const std::vector<Bounds>
 
 } // namespace
 
+float fade_of(const View &view, const std::string &id, const Body &body) {
+    if (view.display == Display::xray || (view.display == Display::wireframe && body.segments.empty()))
+        return XRAY_ALPHA;
+    return view.display != Display::wireframe && view.in_front.contains(id) ? IN_FRONT_ALPHA : 1;
+}
+
+std::optional<View> dressed(const Scene &scene, const View &view) {
+    if (view.display != Display::xray && view.display != Display::wireframe && view.in_front.empty())
+        return std::nullopt;
+    std::optional<View> result;
+    for (const auto &[id, body] : scene.bodies()) {
+        const float fade = fade_of(view, id, *body);
+        if (fade == 1)
+            continue;
+        if (!result)
+            result = view;
+        result->colours.try_emplace(id, view.style.face).first->second.alpha *= fade;
+    }
+    return result;
+}
+
 ViewData view_data(const Scene &scene, const View &view) {
     std::vector<Bounds> boxes;
     for (const auto &[id, body] : scene.bodies())
@@ -67,6 +89,8 @@ ViewData view_data(const Scene &scene, const View &view) {
     put(data.back, camera.back());
     put(data.eye, camera.perspective ? camera.eye() : Vec3{}, camera.perspective ? 1 : 0);
     put(data.pixel, {(camera.perspective ? 2 * HALF_VIEW : camera.height) / view.size.height, 0, 0});
+    constexpr double DASH = 10; // the least length of a dash with its gap, in units of the desktop; it doubles rather than crawl while zooming
+    data.pixel[1] = static_cast<float>(std::exp2(std::ceil(std::log2(DASH * view.scale * camera.height / view.size.height))));
     const Slice *const slice = scene.slice();
     if (slice)
         put(data.cut, slice->cut.normal, slice->cut.distance);
@@ -75,9 +99,9 @@ ViewData view_data(const Scene &scene, const View &view) {
     return data;
 }
 
-std::vector<PaintData> paint_table(const View &view) {
+std::vector<PaintData> paint_table(const Scene &scene, const View &view) {
     std::vector<PaintData> paint(LOOKS + BODY_PAINTS * view.colours.size() + view.face_colours.size());
-    enum class Under : std::uint8_t { nothing, the_cut, hatching }; // what the shaders do with it: shape.w
+    enum class Under : std::uint8_t { nothing, the_cut, hatching, dashes }; // what the shaders do with it: shape.w
     const auto mix = [&](std::size_t which, const Colour &c, double line_width, double towards_eye, bool lit, Under under = Under::the_cut) {
         paint[which] = {{c.red, c.green, c.blue, c.alpha},
                         {static_cast<float>(line_width * view.scale), static_cast<float>(towards_eye * view.scale), lit ? 1.0F : 0.0F,
@@ -89,12 +113,12 @@ std::vector<PaintData> paint_table(const View &view) {
     mix(FACE, style.face, 0, 0, true);
     mix(HOVER_FACE, style.hover_face, 0, 0, true);
     mix(SELECTED_FACE, style.selected_face, 0, 0, true);
-    const auto edges = [&](std::size_t plain, std::size_t hovered, std::size_t selected, float alpha) {
+    const auto edges = [&](std::size_t plain, std::size_t hovered, std::size_t selected, float alpha, Under under = Under::the_cut) {
         const auto seen = [alpha](Colour c) {
             c.alpha *= alpha;
             return c;
         };
-        mix(plain, seen(style.edge), 1.3, 1, false);
+        mix(plain, seen(style.edge), 1.3, 1, false, under);
         mix(hovered, style.hover_edge, 2, 1.5, false);
         mix(selected, style.selected_edge, 3.5, 1.5, false);
     };
@@ -118,12 +142,19 @@ std::vector<PaintData> paint_table(const View &view) {
         mix(own + OWN_FACE, colour, 0, 0, true);
         mix(own + OWN_HOVER_FACE, as_clear(style.hover_face), 0, 0, true);
         mix(own + OWN_SELECTED_FACE, as_clear(style.selected_face), 0, 0, true);
-        edges(own + OWN_EDGE, own + OWN_HOVER_EDGE, own + OWN_SELECTED_EDGE, colour.alpha);
+        const Body *const drawn = scene.find(body);
+        const float fade = drawn ? fade_of(view, body, *drawn) : 1; // of its faces only
+        edges(own + OWN_EDGE, own + OWN_HOVER_EDGE, own + OWN_SELECTED_EDGE, std::min(colour.alpha / fade, 1.0F),
+              fade == IN_FRONT_ALPHA ? Under::dashes : Under::the_cut);
         hatched(own + OWN_CAP, colour);
         own += BODY_PAINTS;
     }
-    for (const FaceColour &face : view.face_colours)
-        mix(own++, face.colour, 0, 0, true);
+    for (const FaceColour &face : view.face_colours) {
+        Colour shown = face.colour;
+        if (const auto body = view.colours.find(face.body); body != view.colours.end())
+            shown.alpha = body->second.alpha;
+        mix(own++, shown, 0, 0, true);
+    }
     return paint;
 }
 
@@ -160,7 +191,7 @@ Dots corner_dots(const Scene &scene, const std::vector<Marked> &marked) {
         const Placed &body = scene.bodies().at(item->body);
         const Vec3 p = body.at.point(body->corners[item->number - 1]);
         const float x = static_cast<float>(p.x), y = static_cast<float>(p.y), z = static_cast<float>(p.z);
-        dots.corners.push_back({{x, y, z}, {x, y, z}});
+        dots.corners.push_back({{x, y, z}, {x, y, z}, 0});
         ++(selected ? dots.selected : dots.hovered);
     }
     return dots;
