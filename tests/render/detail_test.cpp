@@ -119,10 +119,10 @@ TEST(Detail, LighterMeshesAreUsedOnlyWhereTheirOutlineIsWithinAPixel) {
     EXPECT_GT(shown.lighter, 0U);
     EXPECT_LE(shown.worst, render::OUTLINE_PIXELS);
     for (const auto &[id, body] : shown.scene.bodies()) {
-        const auto &full = *scene.bodies().at(id);
-        if (body.get() == &full)
+        const auto &full = *scene.bodies().at(id).body;
+        if (body.body.get() == &full)
             continue;
-        const auto level = std::ranges::find_if(full.levels(), [&](const auto &l) { return l.body == body; });
+        const auto level = std::ranges::find_if(full.levels(), [&](const auto &l) { return l.body == body.body; });
         ASSERT_NE(level, full.levels().end());
         // A pixel is smallest at the point of the body nearest to the eye.
         double smallest = 1e9;

@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "core/assembly/instance.h"
 #include "core/drawing/sheet.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/netlist.h"
@@ -140,12 +141,15 @@ struct Model {
     std::shared_ptr<const json::Object> cut_list = {};
     /** What a member chose for the printed plans: `plan_set_kept` in the schema, read by core/plans/choice.h; null when nobody did. */
     std::shared_ptr<const json::Object> plan_set = {};
+    /** The placed parts and sub-assemblies, in the order they were placed (M-ASM-1), and the sub-assemblies; core/assembly/instances.h reads them. */
+    std::vector<std::shared_ptr<const assembly::Instance>> instances = {};
+    std::vector<std::shared_ptr<const assembly::SubAssembly>> assemblies = {};
 };
 
-/** A part, a feature, a parameter, a sheet, the netlist, a layout or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
+/** A part, a feature, a parameter, a sheet, the netlist, a layout, an instance, a sub-assembly or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
  * `laidStock`, `variants`, `buildOrder`, `cutList` and `planSet`, as events name them. */
 struct Entity {
-    std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout` or `setting`.
+    std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `netlist`, `layout`, `instance`, `assembly` or `setting`.
     std::string id;
 
     /** Same kind and same ID. */

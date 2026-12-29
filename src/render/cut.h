@@ -15,6 +15,7 @@
 namespace render {
 
 class Body;
+struct Placed;
 
 /** A plane that hides all that is in front of it, which is the side its normal points to. */
 struct Cut {
@@ -36,7 +37,7 @@ struct Cut {
 /** What a cut makes of the bodies of a scene. */
 struct Slice {
     Cut cut;
-    std::map<std::string, std::shared_ptr<const Body>, std::less<>> caps; ///< The cut faces with their outline, by the ID of the body.
+    std::map<std::string, Placed, std::less<>> caps; ///< The cut faces with their outline, by the ID of the body, each where its body stands.
 };
 
 /**

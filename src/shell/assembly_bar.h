@@ -1,0 +1,45 @@
+/**
+ * @file
+ * The toolbar of the Assembly workspace (SCR-ASM-01 E1).
+ */
+#pragma once
+
+#include "search_index.h"
+
+#include <QList>
+#include <QString>
+#include <QWidget>
+
+class AssemblyWork;
+class QAction;
+class QMenu;
+class ToolStrip;
+
+/** The tools of the assembly that are built: Insert, with the parts and sub-assemblies of the project, New sub-assembly, Open, Dissolve and Export
+ *  assembly. */
+class AssemblyBar : public QWidget {
+    Q_OBJECT
+public:
+    /** A toolbar for an assembly, which must live longer. */
+    explicit AssemblyBar(AssemblyWork &work, QWidget *parent = nullptr);
+    ~AssemblyBar() override;
+
+    /** The tools for the command search. */
+    QList<SearchEntry> searchEntries(bool isShown) const;
+    /** Does what one of these entries stands for; false when it is none of them. */
+    bool use(const QString &entry);
+
+signals:
+    /** Export assembly was chosen. */
+    void exportWanted();
+
+private:
+    void showTools();
+    void listSources();
+    QList<QAction *> tools() const { return {m_insert, m_group, m_open, m_dissolve, m_export}; }
+
+    AssemblyWork &m_work;
+    QMenu *m_sources;
+    QAction *m_insert, *m_group, *m_open, *m_dissolve, *m_export;
+    ToolStrip *m_strip;
+};

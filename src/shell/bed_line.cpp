@@ -198,7 +198,7 @@ void BedLine::draw(render::View &view, const ViewColours &colours) {
     const auto &red = colours.ghostFailed;
     for (const auto &id : std::as_const(m_unfit))
         if (const auto found = m_viewport.scene().bodies().find(id.toStdString()); found != m_viewport.scene().bodies().end())
-            view.layers.push_back({.body = found->second,
+            view.layers.push_back({.body = render::in_place(found->second),
                                    .fill = {},
                                    .line = render::Colour{red.redF(), red.greenF(), red.blueF(), 1},
                                    .width = 3,

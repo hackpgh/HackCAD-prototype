@@ -5,6 +5,7 @@
 #include "core/assembly/assembly.h"
 
 #include "core/assembly/build_order.h"
+#include "core/assembly/instance_commands.h"
 #include "core/assembly/scene.h"
 #include "core/assembly/test_fit.h"
 #include "core/eval/model_steps.h"
@@ -107,11 +108,16 @@ bool never() { return false; }
 
 } // namespace
 
-std::vector<core::Command> commands() { return {{"fix_fit", &fix_fit, &core::always_needs_bodies}, {"set_build_order", &set_order}}; }
+std::vector<core::Command> commands() {
+    auto all = instance_commands();
+    all.insert(all.end(), {{"fix_fit", &fix_fit, &core::always_needs_bodies}, {"set_build_order", &set_order}});
+    return all;
+}
 
 std::vector<core::NamedView> views() {
     return {{"test_fit", [](const core::Session &session, const json::Value &args) { return test_fit(*session.document().snapshot(), args, &never); }, true},
-            {"build_order", [](const core::Session &session, const json::Value &args) { return build_order(*session.document().snapshot(), args, &never); }, true}};
+            {"build_order", [](const core::Session &session, const json::Value &args) { return build_order(*session.document().snapshot(), args, &never); }, true},
+            {"assembly", &instances_view}};
 }
 
 std::vector<core::ApartView> apart_views() { return {{"test_fit", &test_fit}, {"build_order", &build_order}}; }

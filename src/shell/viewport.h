@@ -151,6 +151,11 @@ public:
      * part at a step of its history while a sketch is open (R-HIST-016 C2).
      */
     void setStandIn(std::optional<render::Scene> scene);
+    /**
+     * Shows a scene of its own, in which one also selects and which the view frames, as the instances of the assembly (R-ASM-001), or
+     * the bodies of the project again with none. What setStandIn() gives lies over it.
+     */
+    void setOwnScene(std::optional<render::Scene> scene);
     /** Shows the bodies, or leaves them out so that nothing of them is drawn, hovered or picked; the camera and the selection stay. */
     void setShowsBodies(bool shows);
     /** Leaves out the bodies with these IDs, and shows every other one: for the reference parts that the member has hidden. */
@@ -235,7 +240,9 @@ private:
     void takeBodies(const QStringList &changed, const QStringList &removed);
     void bodiesChanged(bool wasEmpty);
     /** What there is to show, before anything of it is hidden. */
-    const render::Scene &unfiltered() const { return m_standIn ? *m_standIn : m_scene; }
+    const render::Scene &unfiltered() const { return m_standIn ? *m_standIn : framed(); }
+    /** What is selected in and framed: the bodies of the project, or the scene shown for them. */
+    const render::Scene &framed() const { return m_ownScene ? *m_ownScene : m_scene; }
     void filter();
     void applyCut();
     void forgetPicks();
@@ -264,6 +271,7 @@ private:
     render::Scene m_scene;
     render::Scene m_none;       ///< What is shown of it while the bodies are hidden.
     std::optional<render::Scene> m_standIn; ///< What is shown instead of it, when anything is.
+    std::optional<render::Scene> m_ownScene; ///< What setOwnScene() gave.
     std::set<std::string> m_hidden, m_snapBodies;
     render::Scene m_shown; ///< unfiltered() without m_hidden; empty while nothing is hidden.
     std::optional<render::Cut> m_cut; ///< Of all these scenes.

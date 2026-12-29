@@ -4,6 +4,7 @@
  */
 #include "hackcad/hc_api.h"
 
+#include "core/assembly/instances.h"
 #include "core/context.h"
 #include "core/disk.h"
 #include "core/exchange/files.h"
@@ -317,6 +318,8 @@ hc_status hc_take_export(hc_context *context, const char *request, hc_export **t
         } else if (const auto shown = context->worker.shown()) {
             if (given.member("parts"))
                 ids = bodies_of(*shown, parts);
+            else if (const auto *whole = given.member("assembly"); whole && *whole->as<bool>())
+                ids = assembly::all_placed(*model);
             sources = exchange::sources(*model, *shown, ids, !given.member("parts") && ids.size() == 1); // that one is picked by hand
         }
         *taken = new hc_export{std::move(sources), *exchange::find_quality(text_of(given, "quality")), {}, {}, {}, std::move(model), {}, variant != nullptr,

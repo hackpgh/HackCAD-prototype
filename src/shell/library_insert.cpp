@@ -38,7 +38,11 @@ LibraryInsert::LibraryInsert(Project &project, LibraryRail &rail, ModelTree &tre
 bool LibraryInsert::insert(const LibraryInsertion &insertion) {
     const auto &parts = m_rail.parts();
     const auto args = parts && !m_project.isClosed() ? arguments(*parts, insertion) : QJsonObject();
-    return !args.isEmpty() && m_project.execute(commandText(QStringLiteral("insert_part"), args, newId()));
+    if (args.isEmpty())
+        return false;
+    if (const auto isPlaced = m_placing ? m_placing(args) : std::nullopt)
+        return *isPlaced;
+    return m_project.execute(commandText(QStringLiteral("insert_part"), args, newId()));
 }
 
 QJsonObject LibraryInsert::arguments(const LibraryParts &parts, const LibraryInsertion &insertion) {

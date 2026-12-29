@@ -21,6 +21,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <set>
@@ -240,11 +242,11 @@ void Viewport::bodiesChanged(bool wasEmpty) {
                    });
                });
     };
-    std::erase_if(items, [&](const Item &item) { return !m_scene.has(item) && !isStep(item); });
+    std::erase_if(items, [&](const Item &item) { return !framed().has(item) && !isStep(item); });
     m_selection.set(std::move(items));
     filter();
     forgetPicks();
-    if (wasEmpty && !m_scene.bodies().empty())
+    if (wasEmpty && !framed().bodies().empty())
         m_untouched = true;
     if (m_untouched)
         fitAtOnce();
@@ -287,6 +289,24 @@ void Viewport::setStandIn(std::optional<render::Scene> scene) {
     update();
 }
 
+void Viewport::setOwnScene(std::optional<render::Scene> scene) {
+    const auto ids = [this] {
+        std::vector<std::string> found;
+        for (const auto &one : framed().bodies())
+            found.push_back(one.first);
+        return found;
+    };
+    const auto before = ids();
+    m_ownScene = std::move(scene);
+    if (m_ownScene)
+        m_ownScene->set_cut(m_cut);
+    filter();
+    forgetPicks();
+    if (m_untouched && ids() != before) // what only moved stays where the member sees it
+        fitAtOnce();
+    update();
+}
+
 void Viewport::setHidden(std::set<std::string> bodies) {
     if (bodies == m_hidden)
         return;
@@ -310,8 +330,9 @@ void Viewport::setCut(const std::optional<render::Cut> &cut) {
 /** Gives every scene the plane. */
 void Viewport::applyCut() {
     m_scene.set_cut(m_cut);
-    if (m_standIn)
-        m_standIn->set_cut(m_cut);
+    for (auto *shown : {&m_standIn, &m_ownScene})
+        if (*shown)
+            (*shown)->set_cut(m_cut);
     filter();
 }
 
@@ -336,7 +357,7 @@ void Viewport::forgetPicks() {
 }
 
 Vec3 Viewport::modelCentre() const {
-    const auto bounds = m_scene.bounds().value_or(render::ORIGIN_PLANES);
+    const auto bounds = framed().bounds().value_or(render::ORIGIN_PLANES);
     return (bounds.low + bounds.high) * 0.5;
 }
 
@@ -354,36 +375,45 @@ Vec3 Viewport::pivotAt(const QPointF &at) const {
 
 std::vector<Vec3> Viewport::pointsToFit() const {
     std::vector<Vec3> points;
-    const auto add_body = [&](const render::Body &body) {
-        for (const auto &vertex : body.vertices)
-            points.push_back(vec(vertex.position));
+    const auto add_body = [&](const render::Placed &body) {
+        for (const auto &vertex : body->vertices)
+            points.push_back(body.at.point(vec(vertex.position)));
     };
     for (const Item &item : m_selection.items()) {
-        const auto *body = m_scene.find(item.body);
-        if (!body || !m_scene.has(item))
+        const auto found = framed().bodies().find(item.body);
+        if (found == framed().bodies().end() || !framed().has(item))
             continue;
+        const auto &body = found->second;
         if (item.kind == Kind::body)
-            add_body(*body);
+            add_body(body);
         if (item.kind == Kind::vertex)
-            points.push_back(body->corners[item.number - 1]);
+            points.push_back(body.at.point(body->corners[item.number - 1]));
         if (item.kind == Kind::face) {
             const auto range = body->faces[item.number];
             for (auto i = range.first; i < range.first + range.count; ++i)
-                points.push_back(vec(body->vertices[body->triangles[i]].position));
+                points.push_back(body.at.point(vec(body->vertices[body->triangles[i]].position)));
         }
         if (item.kind == Kind::edge) {
             const auto range = body->edges[item.number];
             for (auto i = range.first; i < range.first + range.count; ++i) {
-                points.push_back(vec(body->segments[i].from));
-                points.push_back(vec(body->segments[i].to));
+                points.push_back(body.at.point(vec(body->segments[i].from)));
+                points.push_back(body.at.point(vec(body->segments[i].to)));
             }
         }
     }
     if (!points.empty())
         return points;
-    for (const auto &[id, body] : m_scene.bodies())
-        if (!m_hidden.contains(id))
-            add_body(*body);
+    // Among many bodies the boxes around them tell where the model ends nearly as well, without a look at millions of points.
+    constexpr std::size_t MANY = 50;
+    const bool isLarge = framed().bodies().size() > MANY;
+    for (const auto &[id, body] : framed().bodies()) {
+        if (m_hidden.contains(id))
+            continue;
+        if (isLarge)
+            std::ranges::copy(render::corners_of(body), std::back_inserter(points));
+        else
+            add_body(body);
+    }
     if (points.empty()) {
         constexpr double R = render::ORIGIN_PLANES.high.x;
         for (const double a : {-R, R})
@@ -560,7 +590,7 @@ render::View Viewport::view() {
                   colour(colours.hoverEdge), colour(colours.accentFace), colour(colours.accent), colour(colours.plane), colour(colours.planeEdge)};
     view.hovered = m_hovered;
     view.selected = m_selection.items();
-    view.origin_planes = m_scene.bodies().empty();
+    view.origin_planes = framed().bodies().empty();
     m_layers.draw(view, colours);
     if (m_drag == Drag::Box)
         addBox(view);

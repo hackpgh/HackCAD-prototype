@@ -26,6 +26,11 @@ struct alignas(256) PaintData {
     float colour[4], shape[4];
 };
 
+/** The Stand of the shaders, at the same steps as a Paint. */
+struct alignas(256) StandData {
+    float rows[12];
+};
+
 /** Which Paint is for what. */
 enum Paint : std::uint32_t {
     FACE, HOVER_FACE, SELECTED_FACE, EDGE, HOVER_EDGE, SELECTED_EDGE, HOVER_DOT, SELECTED_DOT, PLANE, PLANE_EDGE, CAP, PAINTS
@@ -59,6 +64,9 @@ ViewData view_data(const Scene &scene, const View &view);
  * of View::colours, in their order; after them one for each of View::face_colours.
  */
 std::vector<PaintData> paint_table(const View &view);
+
+/** The first Stand, for all that is where its mesh has it, and one for each other body of a scene, in their order. */
+std::vector<StandData> stand_table(const Scene &scene);
 
 /** Where the Paints of single bodies begin in the table. */
 inline constexpr std::size_t LOOKS = PAINTS + 2 * LAYERS;

@@ -9,6 +9,7 @@
 #include "walk.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -184,21 +185,25 @@ inline Walk sketch() {
     // What chance has left out by step 250 takes the place of a command of a type that came before.
     walk.waiting.emplace_back([](const Step &step, const std::string &chosen) -> std::optional<std::string> {
         const auto type_of = [](const std::string &command) { return *json::parse(command)->member("type")->as<std::string>(); };
-        const bool attached = step.types.count("attach_sketch") > 0;
-        if (step.number <= 250 || !step.types.count(type_of(chosen)) || (attached && step.types.count("add_rule")))
+        // The kinds of change_of_sketch() that always give the same command, in its order.
+        static constexpr std::array<const char *, 6> TURNS = {"attach_sketch", "draw_shape", "edit_sketch", "set_construction", "drag_sketch", "lock_position"};
+        static constexpr std::array<const char *, 5> OF_RULES = {"add_rule", "remove_rules", "hide_rules", "place_label", "change_rule"};
+        const auto left_out = [&](const std::string &type) { return !step.types.count(type); };
+        const auto missing = std::find_if(TURNS.begin(), TURNS.end(), left_out);
+        if (step.number <= 250 || left_out(type_of(chosen)) || (missing == TURNS.end() && std::none_of(OF_RULES.begin(), OF_RULES.end(), left_out)))
             return std::nullopt;
         std::optional<std::string> command;
         for (const auto &part : step.model.parts)
             for (const auto &feature : part->features) {
                 if (feature->type != "sketch")
                     continue;
-                if (!attached)
-                    return change_of_sketch(*feature, 0, "", false, top_of_a_body(step.model));
-                const auto rule = change_of_rule(*feature, true); // a rule taken away makes room for the one to add
-                if (type_of(rule) == "add_rule")
-                    return rule;
-                if (type_of(rule) == "remove_rules")
-                    command = rule;
+                if (missing != TURNS.end())
+                    return change_of_sketch(*feature, static_cast<std::size_t>(missing - TURNS.begin()), "9", false, top_of_a_body(step.model));
+                for (const bool remove : {true, false})
+                    if (const auto rule = change_of_rule(*feature, remove); left_out(type_of(rule)))
+                        return rule;
+                if (const auto rule = change_of_rule(*feature, true); left_out("add_rule") && type_of(rule) == "remove_rules")
+                    command = rule; // a rule taken away makes room for the one to add
             }
         return command;
     });

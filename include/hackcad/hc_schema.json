@@ -137,6 +137,13 @@
         { "$ref": "#/$defs/command:edit_joint" },
         { "$ref": "#/$defs/command:fix_fit" },
         { "$ref": "#/$defs/command:set_build_order" },
+        { "$ref": "#/$defs/command:insert_instance" },
+        { "$ref": "#/$defs/command:set_instance" },
+        { "$ref": "#/$defs/command:move_instances" },
+        { "$ref": "#/$defs/command:delete_instances" },
+        { "$ref": "#/$defs/command:create_assembly" },
+        { "$ref": "#/$defs/command:regroup_instances" },
+        { "$ref": "#/$defs/command:dissolve_assembly" },
         { "$ref": "#/$defs/command:set_cut_list" },
         { "$ref": "#/$defs/command:set_plan_set" },
         { "$ref": "#/$defs/command:start_turning" },
@@ -3334,6 +3341,130 @@
         }
       }
     },
+    "command:insert_instance": {
+      "description": "Places a part, a sub-assembly or a component of the library in the assembly (R-ASM-001 C1), as one step of undo: only its source and its place are kept. Give one of `part`, `assembly` and `library`. A component of the library becomes a part of the project first, unless one like it is there. Refused for a sub-assembly that would contain itself, with the way it does.",
+      "properties": {
+        "type": { "const": "insert_instance" },
+        "args": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "assembly": { "$ref": "#/$defs/id" },
+            "library": {
+              "type": "object",
+              "required": ["file"],
+              "additionalProperties": false,
+              "properties": {
+                "file": { "description": "The component's file as text, as the library has it.", "type": "string", "minLength": 1 },
+                "size": { "type": "string" },
+                "as": { "$ref": "#/$defs/library_mode" },
+                "settings": { "$ref": "#/$defs/library_settings" }
+              }
+            },
+            "into": { "description": "The sub-assembly to put it in. Missing for the assembly of the project.", "$ref": "#/$defs/id" },
+            "at": { "description": "Its place in what it is put into. Missing for the origin.", "$ref": "#/$defs/import_place" },
+            "name": { "$ref": "#/$defs/name" },
+            "mode": { "$ref": "#/$defs/instance_mode" }
+          }
+        }
+      }
+    },
+    "command:set_instance": {
+      "description": "Changes what is given of one instance: its name, place, mode, whether it is hidden, or the part that it places. The name of a sub-assembly that stands at one place goes with that of its instance.",
+      "properties": {
+        "type": { "const": "set_instance" },
+        "args": {
+          "type": "object",
+          "required": ["instance"],
+          "additionalProperties": false,
+          "properties": {
+            "instance": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/name" },
+            "at": { "$ref": "#/$defs/import_place" },
+            "mode": { "$ref": "#/$defs/instance_mode" },
+            "hidden": { "type": "boolean" },
+            "part": { "description": "Another part at the same place; also for an instance whose source is gone.", "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:move_instances": {
+      "description": "Moves instances that are side by side, as one step of undo.",
+      "properties": {
+        "type": { "const": "move_instances" },
+        "args": {
+          "type": "object",
+          "required": ["instances", "by"],
+          "additionalProperties": false,
+          "properties": {
+            "instances": { "$ref": "#/$defs/ids" },
+            "by": { "description": "The motion, in the axes of what they are in.", "$ref": "#/$defs/import_place" }
+          }
+        }
+      }
+    },
+    "command:delete_instances": {
+      "description": "Takes instances out of the assembly; their sources stay. A sub-assembly that then stands nowhere goes too.",
+      "properties": {
+        "type": { "const": "delete_instances" },
+        "args": {
+          "type": "object",
+          "required": ["instances"],
+          "additionalProperties": false,
+          "properties": {
+            "instances": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:create_assembly": {
+      "description": "Makes a sub-assembly of instances that are side by side, which stay where they are (R-ASM-002 C1), or an empty one.",
+      "properties": {
+        "type": { "const": "create_assembly" },
+        "args": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/name" },
+            "instances": { "$ref": "#/$defs/ids" },
+            "into": { "description": "For an empty one: the sub-assembly to put it in.", "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:regroup_instances": {
+      "description": "Moves instances into another sub-assembly or out of one; each stays where it is seen. Refused when a sub-assembly would contain itself, with the way it does (R-ASM-002 C5).",
+      "properties": {
+        "type": { "const": "regroup_instances" },
+        "args": {
+          "type": "object",
+          "required": ["instances"],
+          "additionalProperties": false,
+          "properties": {
+            "instances": { "$ref": "#/$defs/ids" },
+            "from": { "description": "Where they are seen now: the path of the sub-assembly. Missing for the assembly of the project.", "$ref": "#/$defs/instance_path" },
+            "into": { "description": "The path of the sub-assembly to put them in. Missing for the assembly of the project.", "$ref": "#/$defs/instance_path" }
+          }
+        }
+      }
+    },
+    "command:dissolve_assembly": {
+      "description": "Puts what a sub-assembly contains in its place, each where it is (R-ASM-002 C6). Where the sub-assembly stands at other places too, it stays there.",
+      "properties": {
+        "type": { "const": "dissolve_assembly" },
+        "args": {
+          "type": "object",
+          "required": ["instance"],
+          "additionalProperties": false,
+          "properties": {
+            "instance": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
     "command:set_cut_list": {
       "description": "How the cut list counts (R-WOOD-017 C3, R-WOOD-018 C2). What is left out stays as it is. Refused for a waste that is not from 0 to 100 and for a kerf that no saw has.",
       "properties": {
@@ -4133,6 +4264,32 @@
       }
     },
     "title_cell": { "enum": ["part", "material", "scale", "units", "tolerance", "drawnBy", "date", "sheet"] },
+    "instance_mode": { "description": "What an instance is for the lists and exports: a `part`, a `reference` that is only looked at, or a `footprint` that cuts into others.", "enum": ["part", "reference", "footprint"] },
+    "instance_path": { "description": "The way to an instance through the sub-assemblies: the IDs of the instances with / between them, such as inst-4/inst-2.", "type": "string" },
+    "instance": {
+      "description": "One placing of a source (M-ASM-1, R-ASM-001 C1): never its geometry. `parent` is the sub-assembly it belongs to; missing in the assembly of the project. A source that this version does not know, or that is gone, is kept and reported as missing. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "name", "source", "at"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "parent": { "$ref": "#/$defs/id" },
+        "source": {
+          "type": "object",
+          "required": ["kind", "id"],
+          "properties": { "kind": { "description": "`part` or `assembly`; others are kept.", "type": "string", "minLength": 1 }, "id": { "type": "string" } }
+        },
+        "at": { "$ref": "#/$defs/import_place" },
+        "mode": { "$ref": "#/$defs/instance_mode" },
+        "hidden": { "type": "boolean" }
+      }
+    },
+    "sub_assembly": {
+      "description": "A sub-assembly (R-ASM-002): the instances that have it as `parent` belong to it. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } }
+    },
     "sheet": {
       "description": "A drawing sheet (M-DRW-1): its views, where they are and at what scale, and the cells of its title block that were typed over; never their lines (R-DRW-003 C4). Fields that are not listed are kept.",
       "type": "object",
@@ -4487,7 +4644,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList` or `planSet` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList` or `planSet` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout", "instance", "assembly"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -4550,6 +4707,8 @@
         "cutList": { "description": "How the cut list counts, once a member chose something (R-WOOD-017 C3, R-WOOD-018 C2). Missing for a waste of 20 percent, the kerf of the saw and parts that keep their grain.", "$ref": "#/$defs/cut_list_kept" },
         "variants": { "description": "The table of variants (R-PRM-014). Missing when no parameter varies and there is no row.", "$ref": "#/$defs/variant_table" },
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
+        "instances": { "description": "What the assembly places (M-ASM-1). Missing when there is nothing.", "type": "array", "items": { "$ref": "#/$defs/instance" } },
+        "assemblies": { "description": "The sub-assemblies (R-ASM-002). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sub_assembly" } },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
         "layouts": { "description": "The layouts of the circuit, in the order they were made (M-ELEC-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/layout" } }
@@ -5681,6 +5840,7 @@
     "query:sheet_layout": { "description": "The arguments of the view `sheet_layout` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:joints": { "description": "The arguments of the view `joints` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:test_fit": { "description": "The arguments of the view `test_fit` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:assembly": { "description": "The arguments of the view `assembly` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:build_order": { "description": "The arguments of the view `build_order` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:text_outlines": {
       "description": "The arguments of the view `text_outlines` of hc_query(): words while they are typed.",
@@ -7041,6 +7201,7 @@
       "properties": {
         "bodies": { "$ref": "#/$defs/ids" },
         "parts": { "description": "Instead of `bodies`: all bodies of these parts; with `variant`, those of the variant, of all parts when missing.", "$ref": "#/$defs/ids" },
+        "assembly": { "description": "Instead of `bodies`: every part of the assembly at its place, with the geometry of its source, whatever the view shows; not what is only for reference. An ID in `bodies` such as inst-4/inst-2:extrude-1 names one of them.", "type": "boolean" },
         "variant": { "description": "A row of the table of variants (R-PRM-016): the bodies are built with its values when hc_make_export() is called, and stay apart on one plate in a 3MF file.", "$ref": "#/$defs/id" },
         "quality": { "$ref": "#/$defs/export_quality" }
       }
@@ -8956,6 +9117,61 @@
             }
           }
         }
+      }
+    },
+    "view:assembly": {
+      "description": "What hc_query() gives for `assembly` (R-ASM-001, R-ASM-002): the instances and sub-assemblies as kept, the parts that can be placed with their bodies and process, and `placed`: every part that is seen, with the path to it, its source and its place in the project. `missing` tells in plain words why nothing can be shown; `parts` counts what a sub-assembly comes to, `sourcesUsed` the different sources seen.",
+      "type": "object",
+      "required": ["instances", "assemblies", "sources", "placed", "sourcesUsed"],
+      "additionalProperties": false,
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "kind", "source", "at", "mode"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "parent": { "$ref": "#/$defs/id" },
+              "kind": { "type": "string" },
+              "source": { "type": "string" },
+              "at": { "$ref": "#/$defs/import_place" },
+              "mode": { "$ref": "#/$defs/instance_mode" },
+              "hidden": { "type": "boolean" },
+              "missing": { "type": "string" }
+            }
+          }
+        },
+        "assemblies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "parts"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "parts": { "type": "integer", "minimum": 0 } }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "name", "process", "bodies"],
+            "additionalProperties": false,
+            "properties": { "part": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "process": { "description": "Of its first body; empty when it has none.", "type": "string" }, "bodies": { "$ref": "#/$defs/ids" } }
+          }
+        },
+        "placed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "source", "at"],
+            "additionalProperties": false,
+            "properties": { "path": { "$ref": "#/$defs/instance_path" }, "source": { "type": "string" }, "at": { "$ref": "#/$defs/import_place" }, "missing": { "type": "boolean" }, "hidden": { "type": "boolean" } }
+          }
+        },
+        "sourcesUsed": { "type": "integer", "minimum": 0 }
       }
     },
     "view:build_order": {

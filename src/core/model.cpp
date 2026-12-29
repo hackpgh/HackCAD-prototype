@@ -1,5 +1,7 @@
 #include "core/model.h"
 
+#include "core/assembly/instances.h"
+#include "core/exchange/import_commands.h"
 #include "core/params/names.h"
 #include "core/params/parameters.h"
 #include "core/schema.h"
@@ -137,6 +139,35 @@ std::optional<Refusal> read_circuit(const json::Value &document, Model &model, s
     return std::nullopt;
 }
 
+/** Reads the placed parts and the sub-assemblies (M-ASM-1), which files from older HackCADs do not have. */
+std::optional<Refusal> read_assembly(const json::Value &document, Model &model, std::set<std::string> &seen) {
+    if (const auto *groups = document.member("assemblies"))
+        for (const auto &value : *groups->as<json::Array>()) {
+            auto group = assembly::sub_assembly_of(value);
+            if (!was_given(group.id, "assembly", model) || !seen.insert(group.id).second)
+                return Refusal{"`id` of a sub-assembly is used twice or does not fit `lastNumbers`: " + group.id};
+            model.assemblies.push_back(std::make_shared<const assembly::SubAssembly>(std::move(group)));
+        }
+    if (const auto *instances = document.member("instances"))
+        for (const auto &value : *instances->as<json::Array>()) {
+            auto one = assembly::instance_of(value);
+            if (!was_given(one.id, "inst", model) || !seen.insert(one.id).second)
+                return Refusal{"`id` of an instance is used twice or does not fit `lastNumbers`: " + one.id};
+            if (const auto wrong = exchange::not_a_place(*value.member("at")))
+                return Refusal{one.id + ": " + wrong->reason};
+            model.instances.push_back(std::make_shared<const assembly::Instance>(std::move(one)));
+        }
+    return assembly::wrong_in(model);
+}
+
+/** The items of a list as JSON. */
+template <typename T> json::Value written(const std::vector<std::shared_ptr<const T>> &list) {
+    json::Array all;
+    for (const auto &item : list)
+        all.push_back(to_json(*item));
+    return {std::move(all)};
+}
+
 /** Adds the items of a list (parameters, sheets) that were added, replaced or removed, as entities of a kind. */
 template <typename T>
 void compare_list(const std::vector<std::shared_ptr<const T>> &before, const std::vector<std::shared_ptr<const T>> &after,
@@ -212,6 +243,8 @@ Changes compare(const Model &before, const Model &after) {
         list.push_back({"netlist", (after.netlist ? after.netlist : before.netlist)->id});
     }
     compare_list(before.layouts, after.layouts, "layout", result);
+    compare_list(before.instances, after.instances, "instance", result);
+    compare_list(before.assemblies, after.assemblies, "assembly", result);
     return result;
 }
 
@@ -299,6 +332,10 @@ json::Value to_json(const Model &model) {
             geometry.emplace(hash, json::Value{*kept->second});
     if (!geometry.empty())
         known.emplace("geometry", json::Value{std::move(geometry)});
+    if (!model.instances.empty())
+        known.emplace("instances", written(model.instances));
+    if (!model.assemblies.empty())
+        known.emplace("assemblies", written(model.assemblies));
     if (!model.sheets.empty()) {
         json::Array sheets;
         for (const auto &sheet : model.sheets)
@@ -343,7 +380,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
 
     Model model;
     model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "print", "variants", "geometry", "sheets", "netlist", "layouts",
-                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet"});
+                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "instances", "assemblies"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
@@ -420,6 +457,8 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
             model.sheets.push_back(std::make_shared<const drawing::Sheet>(std::move(sheet)));
         }
     if (auto refused = read_circuit(document, model, seen))
+        return *refused;
+    if (auto refused = read_assembly(document, model, seen))
         return *refused;
     params::settle_all(model);
     return model;

@@ -244,12 +244,12 @@ void Renderer::Inside::make_pipelines() {
     module_settings.nextInChain = &source;
     const wgpu::ShaderModule shaders = device.CreateShaderModule(&module_settings);
 
-    std::array<wgpu::BindGroupLayoutEntry, 2> entries;
-    for (std::uint32_t i = 0; i < 2; ++i) {
+    std::array<wgpu::BindGroupLayoutEntry, 3> entries;
+    for (std::uint32_t i = 0; i < entries.size(); ++i) {
         entries[i].binding = i;
         entries[i].visibility = wgpu::ShaderStage::Vertex | wgpu::ShaderStage::Fragment;
         entries[i].buffer.type = wgpu::BufferBindingType::Uniform;
-        entries[i].buffer.hasDynamicOffset = i == 1;
+        entries[i].buffer.hasDynamicOffset = i > 0;
     }
     wgpu::BindGroupLayoutDescriptor layout_settings;
     layout_settings.entryCount = entries.size();
@@ -344,13 +344,17 @@ void Renderer::Inside::make_buffers() {
     };
     view_buffer = room(sizeof(ViewData));
     paint_buffer = room(sizeof(PaintData) * paint_room);
-    std::array<wgpu::BindGroupEntry, 2> bound;
+    stand_buffer = room(sizeof(StandData) * stand_room);
+    std::array<wgpu::BindGroupEntry, 3> bound;
     bound[0].binding = 0;
     bound[0].buffer = view_buffer;
     bound[0].size = sizeof(ViewData);
     bound[1].binding = 1;
     bound[1].buffer = paint_buffer;
     bound[1].size = sizeof(PaintData);
+    bound[2].binding = 2;
+    bound[2].buffer = stand_buffer;
+    bound[2].size = sizeof(StandData);
     wgpu::BindGroupDescriptor group;
     group.layout = paint_layout;
     group.entryCount = bound.size();
@@ -457,10 +461,20 @@ void Renderer::Inside::resize_canvas(std::uint32_t width, std::uint32_t height) 
 /** Writes the view and the paints, which the shaders read. */
 void Renderer::Inside::write_tables(const Scene &scene, const View &view) {
     const auto paint = paint_table(view);
-    if (paint.size() > paint_room) { // more bodies with a colour of their own than before
-        paint_room = 2 * paint.size();
+    const auto standing = stand_table(scene);
+    if (paint.size() > paint_room || standing.size() > stand_room) { // more bodies with a colour or a place of their own than before
+        paint_room = std::max(paint_room, 2 * paint.size());
+        stand_room = std::max(stand_room, 2 * standing.size());
         make_buffers();
     }
+    own_paints.clear();
+    for (const auto &[id, colour] : view.colours)
+        own_paints.emplace(id, LOOKS + BODY_PAINTS * own_paints.size());
+    stands.clear();
+    for (const auto &[id, body] : scene.bodies())
+        if (!body.at.stays())
+            stands.emplace(id, stands.size() + 1);
+    queue.WriteBuffer(stand_buffer, 0, standing.data(), standing.size() * sizeof(StandData));
     const ViewData data = view_data(scene, view);
     queue.WriteBuffer(view_buffer, 0, &data, sizeof data);
     queue.WriteBuffer(paint_buffer, 0, paint.data(), paint.size() * sizeof(PaintData));
@@ -524,7 +538,7 @@ void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width
     record_pass(target, scene, view, marked, dots, flat.size());
     if (light) // the full meshes stay on the device for when the camera stops
         for (const auto &[id, body] : whole.bodies())
-            if (const auto kept = bodies.find(body.get()); kept != bodies.end())
+            if (const auto kept = bodies.find(body.body.get()); kept != bodies.end())
                 kept->second.used = true;
     std::erase_if(bodies, [](const auto &entry) { return !entry.second.used; });
     std::erase_if(images, [](const auto &entry) { return !entry.second.used; });

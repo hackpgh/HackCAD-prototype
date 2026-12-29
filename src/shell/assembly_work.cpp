@@ -1,0 +1,356 @@
+#include "assembly_work.h"
+
+#include "project.h"
+#include "selection.h"
+#include "sketch_command.h"
+#include "viewport.h"
+
+#include <QJsonArray>
+
+#include <algorithm>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <set>
+#include <utility>
+#include <vector>
+
+namespace {
+
+using Qt::StringLiterals::operator""_s;
+using Qt::StringLiterals::operator""_L1;
+
+/** Between what is there and what is placed beside it, in millimetres. */
+constexpr double GAP = 20;
+
+QJsonArray idsOf(const QStringList &paths) {
+    QJsonArray ids;
+    for (const auto &path : paths)
+        ids.append(AssemblyList::lastOf(path));
+    return ids;
+}
+
+bool isIn(const QString &path, const QString &group) { return group.isEmpty() || path == group || path.startsWith(group + u'/'); }
+
+} // namespace
+
+AssemblyWork::AssemblyWork(Project &project, Selection &selection, Viewport &view, QObject *parent)
+    : QObject(parent), m_project(project), m_selection(selection), m_view(view),
+      m_levels(
+          [](const Bodies &bodies, const JobToken &token) {
+              for (const auto &body : bodies) {
+                  if (token.isCancelled())
+                      return false;
+                  body->levels();
+              }
+              return true;
+          },
+          [this](const Bodies &) { return m_isShown; },
+          [this](const Bodies &bodies, bool) {
+              m_look.ready.insert(bodies.begin(), bodies.end());
+              show();
+          },
+          QThread::LowPriority) {
+    connect(&project, &Project::opened, this, [this] {
+        m_open.clear();
+        m_chosen.clear();
+        m_unfolded.clear();
+        read();
+    });
+    connect(&project, &Project::changed, this, &AssemblyWork::read);
+    connect(&project, &Project::bodiesChanged, this, [this] {
+        if (m_isShown)
+            show();
+    });
+    connect(&selection, &Selection::changed, this, &AssemblyWork::follow);
+    read();
+}
+
+AssemblyWork::~AssemblyWork() = default;
+
+void AssemblyWork::setShown(bool shown) {
+    if (std::exchange(m_isShown, shown) == shown)
+        return;
+    m_look.by = {};
+    m_look.dragged.clear();
+    m_selection.clear(); // what is selected in Model is no part of the assembly, and the other way round
+    if (shown) {
+        read();
+    } else {
+        m_levels.cancel();
+        m_chosen.clear();
+        m_view.setOwnScene(std::nullopt);
+        emit choiceChanged();
+    }
+    emit stateChanged();
+}
+
+QStringList AssemblyWork::missing() const {
+    QStringList paths;
+    for (const auto &place : m_list.places)
+        if (place.missing && !place.hidden)
+            paths << place.path;
+    return paths;
+}
+
+QStringList AssemblyWork::known(const QStringList &paths) const {
+    QStringList found;
+    for (const auto &path : paths) {
+        QString group;
+        const auto way = path.split(u'/', Qt::SkipEmptyParts);
+        const bool stands = !way.isEmpty() && std::ranges::all_of(way, [&](const QString &id) {
+            const auto *one = m_list.instance(id);
+            const bool fits = one && one->parent == group;
+            group = fits && one->isGroup() ? one->source : QString();
+            return fits;
+        });
+        if (stands)
+            found << path;
+    }
+    return found;
+}
+
+void AssemblyWork::read() {
+    const auto answer = m_project.isClosed() ? std::nullopt : m_project.query(u"assembly"_s);
+    m_list = AssemblyList::read(answer.value_or(QByteArray()));
+    while (!m_open.isEmpty() && (known({m_open}).isEmpty() || m_list.groupAt(m_open).isEmpty()))
+        m_open = AssemblyList::parentOf(m_open);
+    const auto still = known(m_chosen);
+    const bool otherChoice = still != m_chosen;
+    m_chosen = still;
+    emit listChanged();
+    emit stateChanged(); // a source may be missing now
+    if (otherChoice)
+        emit choiceChanged();
+    if (m_isShown)
+        show();
+}
+
+/** The folded sub-assemblies that nobody works on, while somebody works on something (R-ASM-003 C4, C5). */
+QSet<QString> AssemblyWork::idle() const {
+    QSet<QString> found;
+    if (m_open.isEmpty() && m_chosen.isEmpty())
+        return found;
+    const std::function<void(const QString &)> visit = [&](const QString &path) {
+        for (const auto *one : m_list.in(m_list.groupAt(path))) {
+            if (!one->isGroup())
+                continue;
+            const auto here = AssemblyList::join(path, one->id);
+            if (std::ranges::any_of(m_chosen, [&](const QString &chosen) { return isIn(here, chosen); }) || here == m_open)
+                continue;
+            const bool holdsWork = isIn(m_open, here) || std::ranges::any_of(m_chosen, [&](const QString &chosen) { return isIn(chosen, here); });
+            if (holdsWork || m_unfolded.contains(here))
+                visit(here);
+            else
+                found << here;
+        }
+    };
+    visit({});
+    return found;
+}
+
+void AssemblyWork::show() {
+    const auto &bodies = m_view.bodies();
+    std::erase_if(m_look.ready, [&](const auto &body) {
+        return std::ranges::none_of(bodies.bodies(), [&](const auto &one) { return one.second.body == body; });
+    });
+    const auto simplified = idle();
+    const bool isOther = simplified != m_simplified;
+    m_simplified = m_look.simplified = simplified;
+    m_scene = assembly_scene::build(m_list, bodies, m_look);
+    m_view.setOwnScene(m_scene);
+    showChoice();
+    prepare();
+    if (isOther)
+        emit stateChanged();
+}
+
+/** Has the lighter meshes made that are not there yet. */
+void AssemblyWork::prepare() {
+    if (m_simplified.isEmpty())
+        return;
+    std::set<std::shared_ptr<const render::Body>> wanted;
+    for (const auto &source : m_list.sources)
+        for (const auto &id : source.bodies)
+            if (const auto found = m_view.bodies().bodies().find(id.toStdString()); found != m_view.bodies().bodies().end())
+                if (!m_look.ready.contains(found->second.body))
+                    wanted.insert(found->second.body);
+    Bodies bodies(wanted.begin(), wanted.end());
+    if (!bodies.empty() && !(m_levels.isRunning() && *m_levels.input() == bodies))
+        m_levels.start(std::move(bodies));
+}
+
+/** Selects the bodies of the chosen ones, as the view lights them up. */
+void AssemblyWork::showChoice() {
+    std::vector<render::Item> items;
+    if (!m_chosen.isEmpty())
+        for (const auto &one : m_scene.bodies()) {
+            const auto path = assembly_scene::pathOf(one.first);
+            if (std::ranges::any_of(m_chosen, [&](const QString &chosen) { return isIn(path, chosen); }))
+                items.push_back({one.first, render::Kind::body, 0});
+        }
+    m_isTelling = true;
+    m_selection.set(std::move(items));
+    m_isTelling = false;
+}
+
+/** The selection was cleared or set elsewhere, as by Esc: what is chosen follows. */
+void AssemblyWork::follow() {
+    if (!m_isShown || m_isTelling)
+        return;
+    QStringList paths;
+    for (const auto &item : m_selection.items()) {
+        const auto unit = item.body.find(':') == std::string::npos ? QString() : AssemblyList::unitIn(assembly_scene::pathOf(item.body), m_open);
+        if (!unit.isEmpty() && !paths.contains(unit))
+            paths << unit;
+    }
+    choose(paths);
+}
+
+void AssemblyWork::choose(const QStringList &paths) {
+    auto now = known(paths);
+    if (!now.isEmpty()) {
+        const auto parent = AssemblyList::parentOf(now.last());
+        now.removeIf([&](const QString &path) { return AssemblyList::parentOf(path) != parent; });
+        if (!isIn(now.last(), m_open) || now.last() == m_open)
+            m_open = {}; // it is not in the open one, which is closed then
+    }
+    if (now == m_chosen)
+        return m_isShown ? showChoice() : void();
+    m_chosen = now;
+    if (m_isShown)
+        show();
+    emit choiceChanged();
+}
+
+void AssemblyWork::toggle(const QString &path) {
+    auto paths = m_chosen;
+    if (!paths.removeOne(path)) {
+        if (!paths.isEmpty() && AssemblyList::parentOf(paths.first()) != AssemblyList::parentOf(path))
+            paths.clear();
+        paths << path;
+    }
+    choose(paths);
+}
+
+void AssemblyWork::openGroup(const QString &path) {
+    if (path == m_open || (!path.isEmpty() && m_list.groupAt(path).isEmpty()))
+        return;
+    m_open = path;
+    m_chosen.clear();
+    if (m_isShown)
+        show();
+    emit choiceChanged();
+}
+
+void AssemblyWork::closeGroup() {
+    if (m_open.isEmpty())
+        return;
+    const auto was = m_open;
+    m_open = AssemblyList::parentOf(was);
+    m_chosen = {was};
+    if (m_isShown)
+        show();
+    emit choiceChanged();
+}
+
+void AssemblyWork::setUnfolded(const QSet<QString> &paths) {
+    if (std::exchange(m_unfolded, paths) != paths && m_isShown)
+        show();
+}
+
+bool AssemblyWork::run(const QString &type, const QJsonObject &args, const QString &group) {
+    const bool done = m_project.execute(commandText(type, args, group.isEmpty() ? newId() : group));
+    emit said(done ? QString() : m_project.problem());
+    return done;
+}
+
+/** Runs a command that places something, and chooses what it placed. */
+bool AssemblyWork::chooseNew(const QString &type, const QJsonObject &args) {
+    const auto where = m_open;
+    QSet<QString> before;
+    for (const auto &one : std::as_const(m_list.instances))
+        before << one.id;
+    if (!run(type, args))
+        return false;
+    for (const auto *one : m_list.in(m_list.groupAt(where)))
+        if (!before.contains(one->id)) {
+            choose({AssemblyList::join(where, one->id)});
+            break;
+        }
+    return true;
+}
+
+bool AssemblyWork::insert(QJsonObject source) {
+    const auto place = m_list.placementOf(m_open);
+    render::Vec3 to;
+    if (const auto there = assembly_scene::boundsOf(m_scene, m_open.isEmpty() ? QStringList{} : QStringList{m_open})) {
+        to.x = there->high.x + GAP;
+        std::optional<double> left;
+        if (const auto *part = m_list.source(source.value("part"_L1).toString()))
+            for (const auto &id : part->bodies)
+                if (const auto found = m_view.bodies().bodies().find(id.toStdString()); found != m_view.bodies().bodies().end())
+                    left = std::min(left.value_or(found->second->bounds.low.x), found->second->bounds.low.x);
+        to.x -= left.value_or(0);
+    } else {
+        to = place.shift;
+    }
+    render::Placement at;
+    at.turn = {place.turn[0], place.turn[3], place.turn[6], place.turn[1], place.turn[4], place.turn[7], place.turn[2], place.turn[5], place.turn[8]};
+    at.shift = place.back(to); // it stands as its source does, however the open sub-assembly is turned
+    source.insert("at"_L1, numbersOf(at));
+    if (!m_open.isEmpty())
+        source.insert("into"_L1, m_list.groupAt(m_open));
+    return chooseNew(u"insert_instance"_s, source);
+}
+
+bool AssemblyWork::moveBy(const render::Vec3 &way, const QString &group) {
+    if (m_chosen.isEmpty())
+        return false;
+    render::Placement by;
+    by.shift = m_list.placementOf(place()).unturned(way);
+    m_look.by = {};
+    m_look.dragged.clear();
+    const bool done = run(u"move_instances"_s, {{"instances"_L1, idsOf(m_chosen)}, {"by"_L1, numbersOf(by)}}, group);
+    if (!done && m_isShown)
+        show();
+    return done;
+}
+
+void AssemblyWork::preview(const render::Vec3 &way) {
+    m_look.by = way;
+    m_look.dragged = QSet<QString>(m_chosen.begin(), m_chosen.end());
+    m_scene = assembly_scene::build(m_list, m_view.bodies(), m_look);
+    m_view.setOwnScene(m_scene);
+}
+
+bool AssemblyWork::hide(bool isHidden) {
+    const auto step = newId();
+    return std::ranges::all_of(QStringList(m_chosen), [&](const QString &path) {
+        return run(u"set_instance"_s, {{"instance"_L1, AssemblyList::lastOf(path)}, {"hidden"_L1, isHidden}}, step);
+    });
+}
+
+bool AssemblyWork::remove() { return !m_chosen.isEmpty() && run(u"delete_instances"_s, {{"instances"_L1, idsOf(m_chosen)}}); }
+
+bool AssemblyWork::group() {
+    const auto isTaken = [this](const QString &name) {
+        return std::ranges::any_of(m_list.groups, [&](const auto &one) { return one.name == name; });
+    };
+    auto name = tr("Sub-assembly");
+    for (int number = 2; isTaken(name); ++number)
+        name = tr("Sub-assembly %1").arg(number);
+    QJsonObject args{{"name"_L1, name}};
+    const auto where = place();
+    if (!where.isEmpty())
+        args.insert("into"_L1, m_list.groupAt(where));
+    if (!m_chosen.isEmpty())
+        args.insert("instances"_L1, idsOf(m_chosen));
+    if (where != m_open)
+        m_open = where;
+    return chooseNew(u"create_assembly"_s, args);
+}
+
+bool AssemblyWork::choseGroup() const { return m_chosen.size() == 1 && !m_list.groupAt(m_chosen.first()).isEmpty(); }
+
+bool AssemblyWork::dissolve() { return choseGroup() && run(u"dissolve_assembly"_s, {{"instance"_L1, AssemblyList::lastOf(m_chosen.first())}}); }

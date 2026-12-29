@@ -6,9 +6,11 @@
 
 #include "camera.h"
 #include "cut.h"
+#include "placement.h"
 
 #include "hackcad/hc_api.h"
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -100,6 +102,16 @@ private:
     mutable std::once_flag levels_made_;
 };
 
+/** The eight corners of the box of the mesh of a body, where it stands. */
+std::array<Vec3, 8> corners_of(const Placed &placed);
+
+/** The box around a body where it stands: that around the turned box of its mesh, so up to 1.8 times as large for one that is askew. */
+Bounds box_of(const Placed &placed);
+/** A copy of a mesh, moved to a place. */
+std::shared_ptr<const Body> moved(const Body &body, const Placement &at);
+/** The body with its mesh moved to where it stands: a copy, unless it stays where it is. */
+inline std::shared_ptr<const Body> in_place(const Placed &placed) { return placed.at.stays() ? placed.body : moved(*placed, placed.at); }
+
 /** The bodies in the view. */
 class Scene {
 public:
@@ -107,8 +119,10 @@ public:
     static constexpr double REACH = 6;
 
     /** Adds a body, or replaces the one with the same ID. */
-    void set(const std::string &id, std::shared_ptr<const Body> body) {
-        bodies_.insert_or_assign(id, std::move(body));
+    void set(const std::string &id, std::shared_ptr<const Body> body, const Placement &at = {}) { set(id, Placed{std::move(body), at}); }
+    /** The same with its place. */
+    void set(const std::string &id, Placed placed) {
+        bodies_.insert_or_assign(id, std::move(placed));
         slice_.reset();
     }
     /** Takes a body away. */
@@ -122,8 +136,8 @@ public:
         slice_.reset();
     }
     /** All bodies by ID. */
-    const std::map<std::string, std::shared_ptr<const Body>> &bodies() const { return bodies_; }
-    /** The body with an ID, or null. */
+    const std::map<std::string, Placed> &bodies() const { return bodies_; }
+    /** The body with an ID, or null. Its points are those of the mesh; where it stands is told by bodies(). */
     const Body *find(std::string_view id) const;
     /** Whether there is such an item. */
     bool has(const Item &item) const;
@@ -166,7 +180,7 @@ private:
     struct Found;
     Found nearest(const Ray &ray, double limit) const;
 
-    std::map<std::string, std::shared_ptr<const Body>> bodies_;
+    std::map<std::string, Placed> bodies_;
     std::optional<Cut> cut_;
     mutable std::optional<std::shared_ptr<const Slice>> slice_; // nothing until it is asked for
 };

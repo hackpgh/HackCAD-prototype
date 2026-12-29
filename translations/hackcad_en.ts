@@ -252,6 +252,326 @@
     </message>
 </context>
 <context>
+    <name>AssemblyBar</name>
+    <message>
+        <source>Insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New sub-assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dissolve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assembly toolbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places a part or a sub-assembly of this project once more. A change of the part shows wherever it is placed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the chosen parts together, so that they move as one. Without a choice it begins an empty one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the chosen sub-assembly where it stands, to change what is in it. Esc closes it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the chosen sub-assembly apart. Its parts stay where they are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves everything that is placed as one STEP file, for other CAD programs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What can be placed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sub-assemblies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a part in Model first, or choose one in the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in the assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go to Assembly first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place a part first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a sub-assembly first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssemblyList</name>
+    <message>
+        <source>The part that it places is no longer in the project.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What it places is not in the project, or this version of HackCAD cannot show it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssemblyMode</name>
+    <message>
+        <source>Save the assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>STEP files (*.step *.stp)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file could not be made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved as %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Making the STEP file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simplified: %1 sub-assemblies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simplified: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part without a source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts without a source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing is placed yet · Choose Insert to place a part, or insert one from the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag it to move it, or use the arrow keys · Double-click opens it in place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to move, or use the arrow keys, with Shift for larger steps · New sub-assembly puts the chosen parts together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is open: what you choose and insert belongs to it · Esc closes it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part to choose it, with Shift for more · Double-click a sub-assembly to open it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 placed parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a placed part to see where it stands.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They move together. Choose one of them to change its position.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssemblyPicks</name>
+    <message>
+        <source>%1 %2: missing</source>
+        <comment>a triangle, then the name of a part</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssemblyProperties</name>
+    <message>
+        <source>Show in the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placed part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use another part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn about %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placed as</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A reference only shows where something is: it is not in parts lists and exports.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssemblyTree</name>
+    <message>
+        <source>Assembly tree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing is placed yet · Choose Insert in the toolbar, or a part of the library.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts of the assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · 1 part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <comment>the name of a part, and how many of it</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference: not in parts lists and exports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move into</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take out of the sub-assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dissolve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New sub-assembly of these</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssemblyWork</name>
+    <message>
+        <source>Sub-assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sub-assembly %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AxisWidget</name>
     <message>
         <source>X: Right view</source>

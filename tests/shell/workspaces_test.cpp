@@ -102,6 +102,8 @@ void WorkspacesTest::regionsStayWhereTheyAre() {
                 region = app.find(u"SCR-PRINT-01.E4"_s);
             if (number == 4 && app.frame.workspace() == WorkspaceFrame::Drawing) // and the tools of the sheet (#68)
                 region = app.find(u"SCR-DRAW-01.E4"_s);
+            if (number == 4 && app.frame.workspace() == WorkspaceFrame::Assembly) // and those for placed parts (#102)
+                region = app.find(u"SCR-ASM-01.E1"_s);
             QVERIFY2(region, qPrintable(QString::number(number)));
             QVERIFY2(region->isVisible(), qPrintable(QString::number(number)));
             QVERIFY(!region->accessibleName().isEmpty());
@@ -113,10 +115,13 @@ void WorkspacesTest::regionsStayWhereTheyAre() {
             first = places;
         QCOMPARE(places, first);
         QCOMPARE(app.find<QLabel>(u"noParts"_s)->text(), u"No parts yet · Press S and click a plane to start one"_s);
-        QCOMPARE(app.find<QLabel>(u"propertiesText"_s)->text(), u"Select something to see its settings"_s);
+        const auto shown = app.frame.workspace();
+        QCOMPARE(app.find<QLabel>(u"propertiesText"_s)->text(), shown == WorkspaceFrame::Assembly ? u"Choose a placed part to see where it stands."_s
+                                                                                                  : u"Select something to see its settings"_s);
         const auto *tools = app.find<QLabel>(u"noTools"_s);
-        const auto shown = app.frame.workspace(); // Print and Drawing have a bar of their own in the toolbar's place (#50, #68)
-        QCOMPARE(tools->isVisible(), shown != WorkspaceFrame::Model && shown != WorkspaceFrame::Print && shown != WorkspaceFrame::Drawing);
+        // Print, Drawing and Assembly have a bar of their own in the toolbar's place (#50, #68, #102)
+        QCOMPARE(tools->isVisible(), shown != WorkspaceFrame::Model && shown != WorkspaceFrame::Print && shown != WorkspaceFrame::Drawing &&
+                                         shown != WorkspaceFrame::Assembly);
         if (tools->isVisible())
             QVERIFY2(tools->text().endsWith(u" · no tools here yet"), qPrintable(tools->text()));
     }

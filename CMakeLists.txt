@@ -44,7 +44,7 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat
 set_target_properties(hackcad_kernel PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 
 # The core: no Qt. Shells see include/ only.
-add_library(hackcad_core STATIC src/core/assembly/build_order.cpp src/core/assembly/fix_fit.cpp src/core/assembly/scene.cpp src/core/assembly/test_fit.cpp src/core/assembly/views.cpp
+add_library(hackcad_core STATIC src/core/assembly/build_order.cpp src/core/assembly/fix_fit.cpp src/core/assembly/instance_commands.cpp src/core/assembly/instance_views.cpp src/core/assembly/instances.cpp src/core/assembly/scene.cpp src/core/assembly/test_fit.cpp src/core/assembly/views.cpp
     src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
     src/core/attach/commands.cpp src/core/attach/copies.cpp src/core/attach/corner.cpp src/core/attach/named_features.cpp src/core/attach/follow.cpp src/core/attach/overlays.cpp src/core/attach/overlay_commands.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp src/core/attach/sketch_faces.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
@@ -167,6 +167,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h src/shell/sketch_in_place.cpp src/shell/sketch_in_place.h
         src/shell/workspace_tabs.cpp src/shell/workspace_tabs.h src/shell/top_row.cpp src/shell/top_row.h src/shell/type_chip.cpp src/shell/type_chip.h src/shell/library_rail.cpp src/shell/library_rail.h src/shell/library_insert.cpp src/shell/library_insert.h
         src/shell/library_drag.cpp src/shell/library_drag.h src/shell/library_placing.cpp src/shell/library_placing.h src/shell/travel_envelope.cpp src/shell/travel_envelope.h
+        src/shell/assembly_bar.cpp src/shell/assembly_bar.h src/shell/assembly_list.cpp src/shell/assembly_list.h src/shell/assembly_mode.cpp src/shell/assembly_mode.h src/shell/assembly_picks.cpp src/shell/assembly_picks.h
+        src/shell/assembly_properties.cpp src/shell/assembly_properties.h src/shell/assembly_scene.cpp src/shell/assembly_scene.h src/shell/assembly_tree.cpp src/shell/assembly_tree.h src/shell/assembly_work.cpp src/shell/assembly_work.h
         src/shell/stock_cards.cpp src/shell/stock_cards.h src/shell/stock_facts.cpp src/shell/stock_facts.h src/shell/stock_library.cpp src/shell/stock_library.h
         src/shell/fit_list.cpp src/shell/fit_list.h src/shell/fit_picture.cpp src/shell/fit_picture.h src/shell/tolerance_panel.cpp
         src/shell/tolerance_panel.h src/shell/tolerance_mode.cpp src/shell/tolerance_mode.h src/shell/sheet_tolerance.cpp src/shell/sheet_tolerance.h

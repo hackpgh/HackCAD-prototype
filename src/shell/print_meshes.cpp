@@ -34,15 +34,6 @@ render::Vec3 turned(const Placement &at, const render::Vec3 &d) {
     return {at[0] * d.x + at[1] * d.y + at[2] * d.z, at[3] * d.x + at[4] * d.y + at[5] * d.z, at[6] * d.x + at[7] * d.y + at[8] * d.z};
 }
 
-/** The face of each triangle, from the ranges of the body. */
-std::vector<std::uint32_t> facesOf(const render::Body &body) {
-    std::vector<std::uint32_t> faces(body.triangles.size() / 3, 1);
-    for (std::size_t face = 1; face < body.faces.size(); ++face)
-        for (std::uint32_t i = body.faces[face].first; i < body.faces[face].first + body.faces[face].count; i += 3)
-            faces.at(i / 3) = static_cast<std::uint32_t>(face);
-    return faces;
-}
-
 /** A body with the lightest level that is light enough for a picture. */
 const render::Body &light(const render::Body &body) {
     if (body.triangles.size() / 3 <= PICTURE_TRIANGLES)
@@ -71,26 +62,7 @@ std::optional<Placement> placementOf(const QJsonValue &value) {
 render::Vec3 placed(const Placement &at, const render::Vec3 &point) { return turned(at, point) + render::Vec3{at[9], at[10], at[11]}; }
 
 std::shared_ptr<const render::Body> placedBody(const render::Body &body, const Placement &at) {
-    std::vector<float> positions, normals, lines;
-    positions.reserve(body.vertices.size() * 3);
-    normals.reserve(body.vertices.size() * 3);
-    for (const auto &vertex : body.vertices) {
-        add(positions, placed(at, vec(vertex.position)));
-        add(normals, turned(at, vec(vertex.normal)));
-    }
-    const auto faces = facesOf(body);
-    std::vector<std::uint32_t> starts{0}, edges;
-    for (std::size_t edge = 1; edge < body.edges.size(); ++edge)
-        for (std::uint32_t i = body.edges[edge].first; i < body.edges[edge].first + body.edges[edge].count; ++i) {
-            const auto &segment = body.segments.at(i);
-            add(lines, placed(at, vec(segment.from)));
-            add(lines, placed(at, vec(segment.to)));
-            starts.push_back(static_cast<std::uint32_t>(lines.size() / 3));
-            edges.push_back(static_cast<std::uint32_t>(edge));
-        }
-    return std::make_shared<const render::Body>(hc_mesh{body.vertices.size(), positions.data(), normals.data(), faces.size(),
-                                                         body.triangles.data(), faces.data(), edges.size(), starts.data(), edges.data(),
-                                                         lines.data()});
+    return render::moved(body, render::Placement::of(at));
 }
 
 std::shared_ptr<const render::Body> surfaceOf(const QJsonArray &triangles, const QJsonArray &lines, const render::Vec3 &lift) {

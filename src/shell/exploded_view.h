@@ -16,7 +16,6 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <unordered_map>
 
 class Viewport;
 
@@ -94,12 +93,6 @@ private:
     std::optional<double> m_time; ///< In steps; nothing while the slider says where the parts are.
     double m_target = 0;
     bool m_plays = false;
-    bool m_stands = false; ///< The viewport shows the copies.
+    bool m_stands = false; ///< The viewport shows parts out of their place.
     QVariantAnimation m_run;
-
-    struct Copy {
-        std::shared_ptr<const render::Body> of, body;
-        render::Vec3 by;
-    };
-    std::unordered_map<std::string, Copy> m_copies; ///< Those that were shown last, as most of them stay from picture to picture.
 };

@@ -1,6 +1,5 @@
 #include "exploded_view.h"
 
-#include "print_meshes.h"
 #include "viewport.h"
 
 #include <QJsonArray>
@@ -9,7 +8,6 @@
 #include <cmath>
 #include <optional>
 #include <string>
-#include <unordered_map>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -154,9 +152,9 @@ render::Vec3 ExplodedView::offsetOf(qsizetype step) const {
     return (one.offset - one.own) * std::max(0.0, 2 * left - 1) + one.own * left;
 }
 
-/** Copies only what is elsewhere than in the picture before. */
 void ExplodedView::show() {
-    std::unordered_map<std::string, Copy> copies;
+    auto scene = m_viewport.bodies();
+    bool moves = false;
     if (!isTogether() || isMoving())
         for (qsizetype i = 0; i < m_steps.size(); ++i) {
             const auto by = offsetOf(i);
@@ -167,20 +165,13 @@ void ExplodedView::show() {
                 const auto found = m_viewport.bodies().bodies().find(key);
                 if (found == m_viewport.bodies().bodies().end())
                     continue;
-                const auto before = m_copies.find(key);
-                if (before != m_copies.end() && before->second.of == found->second && render::length(before->second.by - by) < NEARLY)
-                    copies.insert(*before);
-                else
-                    copies.emplace(key, Copy{.of = found->second,
-                                             .body = print_meshes::placedBody(*found->second, {1, 0, 0, 0, 1, 0, 0, 0, 1, by.x, by.y, by.z}),
-                                             .by = by});
+                auto placed = found->second;
+                placed.at.shift = placed.at.shift + by;
+                scene.set(key, std::move(placed));
+                moves = true;
             }
         }
-    m_copies = std::move(copies);
-    if (!m_copies.empty()) {
-        auto scene = m_viewport.bodies();
-        for (const auto &[id, copy] : m_copies)
-            scene.set(id, copy.body);
+    if (moves) {
         m_viewport.setStandIn(std::move(scene));
         m_stands = true;
     } else if (std::exchange(m_stands, false)) {

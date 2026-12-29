@@ -85,8 +85,10 @@ struct Shop {
     }
     // How far the picture has moved a body from where the model has it.
     double moved(const QString &body) const {
-        const auto *shown = view().scene().find(body.toStdString()), *real = view().bodies().find(body.toStdString());
-        return shown && real ? render::length(shown->bounds.low - real->bounds.low) : -1;
+        const auto &shown = view().scene().bodies();
+        const auto found = shown.find(body.toStdString());
+        const auto *real = view().bodies().find(body.toStdString());
+        return found != shown.end() && real ? render::length(render::box_of(found->second).low - real->bounds.low) : -1;
     }
     // The part of the height or width of the view, whichever is larger, that a box takes.
     double fills(const render::Bounds &box) const {

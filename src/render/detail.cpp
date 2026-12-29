@@ -269,21 +269,21 @@ std::vector<Level> make_levels(const Body &full) {
 /** How a body is seen. */
 struct Seen {
     const std::string *id = nullptr;
-    const std::shared_ptr<const Body> *full = nullptr;
+    const Placed *full = nullptr;
     double pixel = 0;  ///< Millimetres per pixel where the body is nearest to the eye; 0 when the eye is inside its box.
     double across = 0; ///< How many pixels its box is across.
     const Level *level = nullptr;
-    std::size_t triangles() const { return (level ? level->body : *full)->triangles.size() / 3; }
+    std::size_t triangles() const { return (level ? *level->body : **full).triangles.size() / 3; }
 };
 
 /** Whether the box of a body can be in view, and how it is seen when it is. */
-std::optional<Seen> look_at(const Body &body, const Camera &camera, const Size &size) {
-    const Bounds &b = body.bounds;
+std::optional<Seen> look_at(const Placed &body, const Camera &camera, const Size &size) {
+    const Bounds &b = body->bounds;
     double left = std::numeric_limits<double>::infinity(), top = left, right = -left, bottom = -left, nearest = left;
     std::optional<Vec3> nearest_corner;
     int behind = 0;
     for (int i = 0; i < 8; ++i) {
-        const Vec3 corner{(i & 1) ? b.high.x : b.low.x, (i & 2) ? b.high.y : b.low.y, (i & 4) ? b.high.z : b.low.z};
+        const Vec3 corner = body.at.point({(i & 1) ? b.high.x : b.low.x, (i & 2) ? b.high.y : b.low.y, (i & 4) ? b.high.z : b.low.z});
         const Projected seen = camera.project(corner, size);
         if (camera.perspective && seen.depth <= 0) {
             ++behind;
@@ -342,7 +342,7 @@ Lightened lighten(const Scene &scene, const Camera &camera, const Size &size, st
     }
     std::vector<Seen> seen;
     for (const auto &[id, body] : scene.bodies()) {
-        if (auto one = look_at(*body, camera, size)) {
+        if (auto one = look_at(body, camera, size)) {
             one->id = &id;
             one->full = &body;
             seen.push_back(*one);
@@ -387,7 +387,7 @@ Lightened lighten(const Scene &scene, const Camera &camera, const Size &size, st
     }
     out.triangles = 0;
     for (const auto &one : seen) {
-        out.scene.set(*one.id, one.level ? one.level->body : *one.full);
+        out.scene.set(*one.id, one.level ? Placed{one.level->body, one.full->at} : *one.full);
         out.triangles += one.triangles();
         if (!one.level)
             continue;

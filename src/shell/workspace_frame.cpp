@@ -1,5 +1,6 @@
 #include "workspace_frame.h"
 
+#include "assembly_mode.h"
 #include "command_search.h"
 #include "interface_scale.h"
 #include "library_insert.h"
@@ -94,7 +95,11 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     connect(m_library, &LibraryRail::publishWanted, this, &WorkspaceFrame::publishTemplate);
     connect(m_library, &LibraryRail::measureWanted, this, &WorkspaceFrame::measurePlate);
     connect(m_library, &LibraryRail::projectWanted, this, &WorkspaceFrame::projectWanted);
-    new LibraryInsert(project, *m_library, *m_tree, this); // Insert on the details, and the modes in the tree (SCR-LIB-02)
+    auto *inserting = new LibraryInsert(project, *m_library, *m_tree, this); // Insert on the details, and the modes in the tree (SCR-LIB-02)
+    inserting->setPlacing([this](const QJsonObject &part) {
+        auto *assembly = m_modes.find<AssemblyMode>();
+        return assembly && assembly->isOpen() ? std::optional(assembly->place(part)) : std::nullopt;
+    });
     m_viewport = new Viewport(project, selection, m_area->centre()); // at its final place, as its window cannot move to another one
     m_switch->keepPlacesOf(*m_viewport);
     m_area->centre()->setFocusProxy(m_viewport);

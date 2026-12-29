@@ -1,0 +1,205 @@
+#include "assembly_mode.h"
+
+#include "assembly_bar.h"
+#include "assembly_picks.h"
+#include "assembly_properties.h"
+#include "assembly_tree.h"
+#include "assembly_work.h"
+#include "export_job.h"
+#include "model_tree.h"
+#include "project.h"
+#include "viewport.h"
+#include "workspace_tabs.h"
+
+#include <QBoxLayout>
+#include <QDir>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QTemporaryDir>
+
+#include <cstddef>
+#include <optional>
+
+using Qt::StringLiterals::operator""_s;
+
+namespace {
+
+/** The most sub-assemblies that the status block names; of more it says how many. */
+constexpr int NAMES = 3;
+
+} // namespace
+
+AssemblyMode::AssemblyMode(const ModeHost &host)
+    : m_host(host), m_work(new AssemblyWork(host.project, host.selection, host.viewport, this)),
+      m_picks(new AssemblyPicks(host.project, *m_work, host.viewport, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
+      m_tree(new AssemblyTree(*m_work)), m_properties(new AssemblyProperties(host.project, *m_work)),
+      m_askFile([](QWidget &over, const QString &suggested) {
+          return QFileDialog::getSaveFileName(&over, tr("Save the assembly"), suggested, tr("STEP files (*.step *.stp)"));
+      }),
+      m_saving(&AssemblyMode::makeStep, [](const Taken &) { return true; }, [this](const Taken &, const Made &made) { save(made); }) {
+    setParent(&host.owner);
+    host.addBar(m_bar);
+    host.tree.setTabVisible(host.tree.addTab(m_tree, tr("Assembly")), false);
+    host.properties.insertWidget(host.properties.count() - 1, m_properties); // above the free space
+    connect(&host.workspaces, &WorkspaceSwitch::shown, this, [this](WorkspaceSwitch::Workspace workspace) { show(workspace == WorkspaceSwitch::Assembly); });
+    connect(m_bar, &AssemblyBar::exportWanted, this, &AssemblyMode::saveStep);
+    connect(m_work, &AssemblyWork::said, this, [this](const QString &why) {
+        m_said = why;
+        announce();
+    });
+    connect(m_work, &AssemblyWork::listChanged, this, [this] { announce(); });
+    connect(m_work, &AssemblyWork::choiceChanged, this, [this] {
+        m_said.clear();
+        m_saved.clear();
+        announce();
+    });
+    auto *block = host.modes.find<StatusBlock>();
+    block->add(*this, {.counts = [this] { return counts(); }});
+    connect(m_work, &AssemblyWork::stateChanged, block, &StatusBlock::refresh);
+    join(host.modes);
+}
+
+AssemblyMode::~AssemblyMode() = default;
+
+void AssemblyMode::show(bool isShown) {
+    if (isShown == m_work->isShown())
+        return;
+    m_said.clear();
+    m_work->setShown(isShown);
+    m_picks->setShown(isShown);
+    if (m_tabs && m_tree) {
+        const int tab = m_tabs->indexOf(m_tree);
+        if (isShown)
+            m_tabBefore = m_tabs->currentWidget();
+        m_tabs->setTabVisible(tab, isShown);
+        if (isShown)
+            m_tabs->setCurrentWidget(m_tree);
+        else if (m_tabBefore)
+            m_tabs->setCurrentWidget(m_tabBefore);
+    }
+    if (m_properties)
+        m_properties->refresh();
+    m_host.modes.find<StatusBlock>()->refresh();
+    announce();
+}
+
+bool AssemblyMode::place(const QJsonObject &libraryPart) { return m_work->insert({{u"library"_s, libraryPart}}); }
+
+void AssemblyMode::saveStep() {
+    if (isSaving())
+        return;
+    QString why;
+    const auto taken = m_host.project.takeExport(R"({"assembly":true,"quality":"fine"})", &why);
+    m_said = taken ? QString() : why;
+    m_saved.clear();
+    if (taken)
+        m_saving.start({.bodies = taken, .project = m_host.project.name()});
+    announce();
+}
+
+/** On a thread of its own: the file as bytes, written into a folder that goes again. */
+AssemblyMode::Made AssemblyMode::makeStep(const Taken &taken, const JobToken &token) {
+    const auto report = makeExport(taken.bodies, token.flag());
+    if (!report.made)
+        return {.file = {}, .problem = report.problem};
+    const QTemporaryDir folder;
+    if (!folder.isValid())
+        return {.file = {}, .problem = folder.errorString()};
+    ExportOptions options;
+    options.project = taken.project;
+    options.format = u"ap242"_s;
+    options.folder = folder.path();
+    options.onePerBody = false;
+    const auto end = writeExport(*report.made, options, [&token](std::size_t, double) { return token.isCancelled(); });
+    if (end.files.isEmpty())
+        return {.file = {}, .problem = end.problem};
+    QFile file(QDir(folder.path()).filePath(end.files.first().name));
+    if (!file.open(QIODevice::ReadOnly))
+        return {.file = {}, .problem = file.errorString()};
+    return {.file = file.readAll(), .problem = {}};
+}
+
+void AssemblyMode::save(const Made &made) {
+    if (made.file.isEmpty()) {
+        m_said = made.problem.isEmpty() ? tr("The file could not be made") : made.problem;
+    } else {
+        const auto saved = FileSaving::save(m_host.viewport, m_host.project, m_host.settings, m_askFile, tr("assembly"), [&] { return made.file; }, u"step"_s);
+        m_said = saved.problem;
+        if (!saved.path.isEmpty())
+            m_saved = tr("Saved as %1").arg(QFileInfo(saved.path).fileName());
+    }
+    announce();
+}
+
+std::optional<ModeStatus> AssemblyMode::status() const {
+    if (!isOpen())
+        return {};
+    if (isSaving())
+        return ModeStatus{tr("Making the STEP file…"), {}};
+    return m_saved.isEmpty() ? std::nullopt : std::optional(ModeStatus{m_saved, {}});
+}
+
+QList<StatusBlock::Count> AssemblyMode::counts() const {
+    if (!isOpen())
+        return {};
+    QStringList names;
+    for (const auto &path : m_work->simplified())
+        if (const auto *one = m_work->list().instance(path))
+            names << one->name;
+    names.sort();
+    const int simplified = int(names.size()), missing = int(m_work->missing().size());
+    const auto which = simplified > NAMES ? tr("Simplified: %1 sub-assemblies").arg(simplified) : tr("Simplified: %1").arg(names.join(u", "_s));
+    const auto without = missing == 1 ? tr("1 part without a source") : tr("%1 parts without a source").arg(missing);
+    return {{.count = simplified, .text = which, .spoken = which},
+            {.count = missing, .text = tr("%1 missing").arg(missing), .spoken = without}};
+}
+
+std::optional<QString> AssemblyMode::hint() const {
+    if (!isOpen())
+        return {};
+    if (!m_said.isEmpty())
+        return m_said;
+    if (m_work->list().instances.isEmpty())
+        return tr("Nothing is placed yet · Choose Insert to place a part, or insert one from the library");
+    if (!m_work->chosen().isEmpty())
+        return m_work->choseGroup() ? tr("Drag it to move it, or use the arrow keys · Double-click opens it in place")
+                                    : tr("Drag to move, or use the arrow keys, with Shift for larger steps · New sub-assembly puts the chosen parts together");
+    if (const auto *open = m_work->list().instance(m_work->open()))
+        return tr("%1 is open: what you choose and insert belongs to it · Esc closes it").arg(open->name);
+    return tr("Click a part to choose it, with Shift for more · Double-click a sub-assembly to open it");
+}
+
+std::optional<QString> AssemblyMode::name() const {
+    if (!isOpen())
+        return {};
+    const auto &chosen = m_work->chosen();
+    if (chosen.size() > 1)
+        return tr("%1 placed parts").arg(chosen.size());
+    const auto *one = m_work->list().instance(chosen.isEmpty() ? m_work->open() : chosen.first());
+    return one ? one->name : tr("Assembly");
+}
+
+std::optional<QString> AssemblyMode::properties() const {
+    if (!isOpen())
+        return {};
+    if (m_work->chosen().size() == 1)
+        return QString();
+    return m_work->chosen().isEmpty() ? tr("Choose a placed part to see where it stands.") : tr("They move together. Choose one of them to change its position.");
+}
+
+QWidget *AssemblyMode::bar() const { return m_bar; }
+bool AssemblyMode::isOpen() const { return m_work->isShown(); }
+bool AssemblyMode::wantsEscape() const { return isOpen() && (!m_work->chosen().isEmpty() || !m_work->open().isEmpty()); }
+
+void AssemblyMode::escape() {
+    if (m_picks->cancel())
+        return;
+    if (!m_work->chosen().isEmpty())
+        m_work->choose({});
+    else
+        m_work->closeGroup();
+}
+
+QList<SearchEntry> AssemblyMode::searchEntries() const { return m_bar ? m_bar->searchEntries(isOpen()) : QList<SearchEntry>(); }
+bool AssemblyMode::useEntry(const QString &entry) { return m_bar && m_bar->use(entry); }

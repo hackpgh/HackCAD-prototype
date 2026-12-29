@@ -2,6 +2,7 @@
 // own files; WorkspaceFrame and StartWindow ask the list (workspace_mode.h) and are not changed for it. What only adds to the 3D view
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "artwork_mode.h"
+#include "assembly_mode.h"
 #include "bed_line.h"
 #include "bottom_view.h"
 #include "cabinet_facts.h"
@@ -95,6 +96,7 @@ void buildModes(const ModeHost &host) {
     new HistoryMode(host);
     new ReferenceStatus(host, *new StatusBlock(host, sketch->mode()), sketch->mode()); // before StepViews, whose preview stands over it
     new StepViews(host);
+    new AssemblyMode(host); // after StatusBlock, where it says what is simplified
     new DrawingMode(host); // the Drawing workspace: its page over the view, its bar and the chosen view's properties
     // After ImportMode, for its cards, and after the modes that have a hint of their own for the model.
     const auto *stock = new StockMode(host);

@@ -10,6 +10,10 @@
 #include <QObject>
 #include <QString>
 
+#include <functional>
+#include <optional>
+#include <utility>
+
 class LibraryRail;
 class ModelTree;
 class Project;
@@ -22,9 +26,14 @@ class Project;
 class LibraryInsert : public QObject {
     Q_OBJECT
 public:
+    /** Places a part in the assembly from the arguments that insert_part would get; nothing while the assembly is not shown. */
+    using Placing = std::function<std::optional<bool>(const QJsonObject &arguments)>;
+
     /** Everything given must live longer. */
     LibraryInsert(Project &project, LibraryRail &rail, ModelTree &tree, QObject *parent = nullptr);
 
+    /** Asks this first for every part that is inserted, so that it is placed in the assembly while that is shown. */
+    void setPlacing(Placing placing) { m_placing = std::move(placing); }
     /** Inserts a part of the rail's library; false, with the project's problem, when the core refuses. */
     bool insert(const LibraryInsertion &insertion);
     /** What the command insert_part is given for it: the file, the size, the mode and the changed settings; empty when the library has no such part. */
@@ -42,4 +51,5 @@ private:
     Project &m_project;
     LibraryRail &m_rail;
     ModelTree &m_tree;
+    Placing m_placing;
 };

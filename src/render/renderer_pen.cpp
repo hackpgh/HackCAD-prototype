@@ -5,18 +5,14 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <iterator>
 #include <memory>
 #include <string>
 
 namespace render {
 
 Renderer::Inside::Pen::Look Renderer::Inside::Pen::look(const std::string &body) const {
-    const auto own = view.colours.find(body);
-    if (own == view.colours.end())
-        return {};
-    const auto before = static_cast<std::size_t>(std::distance(view.colours.begin(), own));
-    return {LOOKS + BODY_PAINTS * before, own->second.alpha < 1};
+    const auto own = in.own_paints.find(body);
+    return own == in.own_paints.end() ? Look{} : Look{own->second, view.colours.at(body).alpha < 1};
 }
 
 /** What is marked of a body, over its faces. */
@@ -25,8 +21,8 @@ void Renderer::Inside::Pen::mark_faces(const std::string &id, std::size_t hovere
         if (item->body != id || (item->kind != Kind::face && item->kind != Kind::body))
             continue;
         const auto &body = scene.bodies().at(id);
-        use(is_selected ? selected : hovered);
-        triangles(in.upload(body), item->kind == Kind::face ? body->faces[item->number] : all_triangles(*body));
+        use(is_selected ? selected : hovered, stand(id));
+        triangles(in.upload(body.body), item->kind == Kind::face ? body->faces[item->number] : all_triangles(*body));
     }
 }
 
@@ -36,14 +32,14 @@ void Renderer::Inside::Pen::mark_edges(const std::string &id, std::size_t hovere
         if (item->body != id)
             continue;
         const auto &body = scene.bodies().at(id);
-        use(is_selected ? selected : hovered);
+        use(is_selected ? selected : hovered, stand(id));
         if (item->kind == Kind::edge)
-            segments(in.upload(body), body->edges[item->number]);
+            segments(in.upload(body.body), body->edges[item->number]);
         else if (item->kind == Kind::body)
-            segments(in.upload(body), all_segments(*body));
+            segments(in.upload(body.body), all_segments(*body));
         else if (item->kind == Kind::face)
             for (const std::uint32_t edge : body->face_edges[item->number])
-                segments(in.upload(body), body->edges[edge]);
+                segments(in.upload(body.body), body->edges[edge]);
     }
 }
 
@@ -53,8 +49,8 @@ void Renderer::Inside::Pen::cut_faces(const std::string &id, std::size_t paint) 
     if (!slice)
         return;
     if (const auto face = slice->caps.find(id); face != slice->caps.end()) {
-        use(paint);
-        triangles(in.upload(face->second), all_triangles(*face->second));
+        use(paint, stand(id));
+        triangles(in.upload(face->second.body), all_triangles(*face->second));
     }
 }
 
@@ -64,7 +60,7 @@ void Renderer::Inside::Pen::cut_edges(const std::string &id) const {
     if (!slice)
         return;
     if (const auto face = slice->caps.find(id); face != slice->caps.end())
-        segments(in.upload(face->second), all_segments(*face->second));
+        segments(in.upload(face->second.body), all_segments(*face->second));
 }
 
 void Renderer::Inside::Pen::faces() const {
@@ -73,16 +69,16 @@ void Renderer::Inside::Pen::faces() const {
         const auto own = look(id);
         if (own.clear)
             continue; // clear_bodies()
-        use(own.paints + (own.paints ? std::size_t{OWN_FACE} : std::size_t{FACE}));
-        triangles(in.upload(body), all_triangles(*body));
+        use(own.paints + (own.paints ? std::size_t{OWN_FACE} : std::size_t{FACE}), stand(id));
+        triangles(in.upload(body.body), all_triangles(*body));
         cut_faces(id, own.paints + (own.paints ? std::size_t{OWN_CAP} : std::size_t{CAP}));
     }
     std::size_t paint = LOOKS + BODY_PAINTS * view.colours.size();
     for (const FaceColour &face : view.face_colours) { // over the face of its body, as the marks are
         const auto body = scene.bodies().find(face.body);
         if (body != scene.bodies().end() && !look(face.body).clear && face.face < body->second->faces.size()) {
-            use(paint);
-            triangles(in.upload(body->second), body->second->faces[face.face]);
+            use(paint, stand(face.body));
+            triangles(in.upload(body->second.body), body->second->faces[face.face]);
         }
         ++paint;
     }
@@ -93,11 +89,11 @@ void Renderer::Inside::Pen::faces() const {
 
 void Renderer::Inside::Pen::edges() const {
     pass.SetPipeline(in.lines);
-    use(EDGE);
     for (const auto &[id, body] : scene.bodies()) {
         if (look(id).clear)
             continue;
-        segments(in.upload(body), all_segments(*body));
+        use(EDGE, stand(id));
+        segments(in.upload(body.body), all_segments(*body));
         cut_edges(id);
     }
     if (view.origin_planes) {
@@ -126,11 +122,11 @@ void Renderer::Inside::Pen::clear_bodies() const {
             if (const auto own = look(id); own.clear)
                 draw(id, body, own.paints);
     };
-    using Shape = std::shared_ptr<const Body>;
+    using Shape = Placed;
     pass.SetPipeline(in.depths);
     each([&](const std::string &id, const Shape &body, std::size_t paints) {
-        use(paints + OWN_FACE);
-        triangles(in.upload(body), all_triangles(*body));
+        use(paints + OWN_FACE, stand(id));
+        triangles(in.upload(body.body), all_triangles(*body));
         cut_faces(id, paints + OWN_CAP);
     });
     pass.SetPipeline(in.glass);
@@ -138,16 +134,16 @@ void Renderer::Inside::Pen::clear_bodies() const {
         const auto whole = std::ranges::find_if(marked.rbegin(), marked.rend(), [&](const Marked &m) {
             return m.item->body == id && m.item->kind == Kind::body; // its colour then takes the place of the body's own
         });
-        use(paints + (whole == marked.rend() ? OWN_FACE : whole->selected ? OWN_SELECTED_FACE : OWN_HOVER_FACE));
-        triangles(in.upload(body), all_triangles(*body));
+        use(paints + (whole == marked.rend() ? OWN_FACE : whole->selected ? OWN_SELECTED_FACE : OWN_HOVER_FACE), stand(id));
+        triangles(in.upload(body.body), all_triangles(*body));
         if (whole == marked.rend())
             mark_faces(id, paints + OWN_HOVER_FACE, paints + OWN_SELECTED_FACE);
         cut_faces(id, paints + OWN_CAP);
     });
     pass.SetPipeline(in.lines);
     each([&](const std::string &id, const Shape &body, std::size_t paints) {
-        use(paints + OWN_EDGE);
-        segments(in.upload(body), all_segments(*body));
+        use(paints + OWN_EDGE, stand(id));
+        segments(in.upload(body.body), all_segments(*body));
         cut_edges(id);
         mark_edges(id, paints + OWN_HOVER_EDGE, paints + OWN_SELECTED_EDGE);
     });

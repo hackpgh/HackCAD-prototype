@@ -25,6 +25,14 @@ struct Paint {
 };
 @group(0) @binding(0) var<uniform> view: View;
 @group(0) @binding(1) var<uniform> paint: Paint;
+struct Stand { x: vec4f, y: vec4f, z: vec4f }; // the rows of a turn, each with the shift along its axis
+@group(0) @binding(2) var<uniform> stand: Stand;
+
+// Where a point of the mesh stands in space.
+fn standing(p: vec3f) -> vec3f {
+    let q = vec4f(p, 1);
+    return vec3f(dot(stand.x, q), dot(stand.y, q), dot(stand.z, q));
+}
 
 fn to_eye(place: vec3f) -> vec3f {
     return select(view.back.xyz, normalize(view.eye.xyz - place), view.eye.w > 0.5);
@@ -39,8 +47,10 @@ struct Surface {
     @location(1) place: vec3f,
 };
 
-@vertex fn surface_points(@location(0) place: vec3f, @location(1) normal: vec3f) -> Surface {
-    return Surface(view.matrix * vec4f(place, 1), normal, place);
+@vertex fn surface_points(@location(0) point: vec3f, @location(1) normal: vec3f) -> Surface {
+    let place = standing(point);
+    let turned = vec3f(dot(stand.x.xyz, normal), dot(stand.y.xyz, normal), dot(stand.z.xyz, normal));
+    return Surface(view.matrix * vec4f(place, 1), turned, place);
 }
 
 // A lamp that moves with the camera, up and to the left of it, so that the faces of a box differ in every view.
@@ -72,7 +82,9 @@ fn nearer(place: vec3f) -> vec4f {
     return view.matrix * vec4f(place + to_eye(place) * (paint.shape.y * view.pixel.x * max(deep, 0.0)), 1);
 }
 
-@vertex fn line_points(@builtin(vertex_index) index: u32, @location(0) start: vec3f, @location(1) end: vec3f) -> Line {
+@vertex fn line_points(@builtin(vertex_index) index: u32, @location(0) first: vec3f, @location(1) last: vec3f) -> Line {
+    let start = standing(first);
+    let end = standing(last);
     var from_place = start;
     var to_place = end;
     if (paint.shape.w == 1) { // only the part behind the plane of the section

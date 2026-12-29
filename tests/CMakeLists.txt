@@ -9,7 +9,7 @@ target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
     core/document_work.h core/bore_and_pin.h core/examples/assembly.h core/examples/tolerance.h core/examples/turning.h core/examples/artwork.h core/examples/inlay.h core/walks/assembly.h core/walks/tolerance.h core/walks/turning.h core/walks/artwork.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp core/messages_test.cpp
-    core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
+    core/hc_contract.c core/instances_test.cpp core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/dimension_test.cpp core/dimension_import_test.cpp core/section_test.cpp core/hole_table_test.cpp core/drawing_work.h core/drawing_parts.h core/sheet_work.h core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/variants_test.cpp core/preview_test.cpp core/preview_work.h core/printers_test.cpp core/stock_test.cpp core/stock_cut_test.cpp core/metal_stock_test.cpp core/cabinet_test.cpp core/cabinet_work.h core/glue_up_test.cpp core/joint_test.cpp core/joint_work.h core/assembly_work.h core/build_order_test.cpp core/test_fit_test.cpp core/tolerance_test.cpp core/turning_test.cpp core/turning_work.h core/bed_check_test.cpp core/print_slots_test.cpp core/slot_work.h core/three_mf_test.cpp core/print_orient_test.cpp core/print_shapes.h core/print_pack_test.cpp core/print_process_test.cpp core/cutting_test.cpp core/cutting_files_test.cpp core/cutting_readers.h core/export_test.cpp core/import_test.cpp core/import_work.h core/kept_shape_test.cpp core/damage.h core/stl_reader.h core/process.cpp
@@ -100,7 +100,7 @@ endforeach()
 target_link_libraries(orbit_benchmark PRIVATE hackcad_scene)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
-add_executable(scene_tests render/camera_test.cpp render/cut_test.cpp render/detail_test.cpp render/drawing_test.cpp render/ghosts_test.cpp render/scene_test.cpp render/section_test.cpp)
+add_executable(scene_tests render/camera_test.cpp render/cut_test.cpp render/detail_test.cpp render/drawing_test.cpp render/ghosts_test.cpp render/placement_test.cpp render/scene_test.cpp render/section_test.cpp)
 target_include_directories(scene_tests PRIVATE "${PROJECT_SOURCE_DIR}/src") # ghosts_test makes its shapes with the kernel
 target_link_libraries(scene_tests PRIVATE hackcad_scene hackcad_core hackcad_warnings)
 hackcad_add_core_tests(scene_tests)
@@ -226,6 +226,12 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(library_placing_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(library_placing_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(library_placing_test)
+    add_executable(assembly_test shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_test.cpp)
+    target_link_libraries(assembly_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(assembly_test)
+    add_executable(assembly_scale_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/assembly_scale_test.cpp)
+    target_link_libraries(assembly_scale_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(assembly_scale_test)
     add_executable(stock_shelf_test shell/app_window.h shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/stock_shelf_test.cpp)
     target_compile_definitions(stock_shelf_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(stock_shelf_test PRIVATE hackcad_shell hackcad_warnings)

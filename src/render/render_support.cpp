@@ -52,7 +52,7 @@ std::pair<double, double> depths(const Camera &camera, const std::vector<Bounds>
 ViewData view_data(const Scene &scene, const View &view) {
     std::vector<Bounds> boxes;
     for (const auto &[id, body] : scene.bodies())
-        boxes.push_back(body->bounds);
+        boxes.push_back(box_of(body));
     if (view.origin_planes)
         boxes.push_back({{-view.plane_half, -view.plane_half, -view.plane_half}, {view.plane_half, view.plane_half, view.plane_half}});
     for (const Layer &layer : view.layers)
@@ -127,6 +127,20 @@ std::vector<PaintData> paint_table(const View &view) {
     return paint;
 }
 
+std::vector<StandData> stand_table(const Scene &scene) {
+    std::vector<StandData> stands;
+    const auto add = [&stands](const Placement &at) {
+        const auto &t = at.turn;
+        const std::array rows{t[0], t[1], t[2], at.shift.x, t[3], t[4], t[5], at.shift.y, t[6], t[7], t[8], at.shift.z};
+        std::ranges::transform(rows, stands.emplace_back().rows, [](double number) { return static_cast<float>(number); });
+    };
+    add({});
+    for (const auto &[id, body] : scene.bodies())
+        if (!body.at.stays())
+            add(body.at);
+    return stands;
+}
+
 std::vector<Marked> marked_items(const Scene &scene, const View &view) {
     std::vector<Marked> marked;
     for (const Item &item : view.selected)
@@ -143,7 +157,8 @@ Dots corner_dots(const Scene &scene, const std::vector<Marked> &marked) {
     for (const auto &[item, selected] : marked) {
         if (item->kind != Kind::vertex)
             continue;
-        const Vec3 &p = scene.find(item->body)->corners[item->number - 1];
+        const Placed &body = scene.bodies().at(item->body);
+        const Vec3 p = body.at.point(body->corners[item->number - 1]);
         const float x = static_cast<float>(p.x), y = static_cast<float>(p.y), z = static_cast<float>(p.z);
         dots.corners.push_back({{x, y, z}, {x, y, z}});
         ++(selected ? dots.selected : dots.hovered);

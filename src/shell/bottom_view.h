@@ -53,7 +53,7 @@ public:
     const render::Ghosts *ghosts() const { return m_shows && isCurrent() ? m_ghosts.get() : nullptr; }
 
 private:
-    using Bodies = std::map<std::string, std::shared_ptr<const render::Body>>;
+    using Bodies = std::map<std::string, render::Placed>;
     /** A text as a picture for the renderer. */
     struct Text {
         std::shared_ptr<const render::Image> image;

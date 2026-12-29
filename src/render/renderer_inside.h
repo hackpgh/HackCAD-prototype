@@ -66,10 +66,13 @@ struct Renderer::Inside {
     std::uint32_t surface_width = 0, surface_height = 0;
     Canvas canvas;
 
-    wgpu::Buffer view_buffer, paint_buffer, extra_buffer, flat_buffer;
+    wgpu::Buffer view_buffer, paint_buffer, stand_buffer, extra_buffer, flat_buffer;
     wgpu::BindGroup paints;
     wgpu::BindGroupLayout paint_layout, image_layout;
     std::size_t paint_room = LOOKS + 16 * BODY_PAINTS; ///< How many Paints the buffer has room for.
+    std::size_t stand_room = 16;                       ///< The same for the Stands.
+    std::map<std::string, std::size_t, std::less<>> own_paints; ///< The first of the BodyPaints of each of View::colours.
+    std::map<std::string, std::size_t, std::less<>> stands; ///< Which Stand a body has; none when it is where its mesh has it.
     wgpu::RenderPipeline surfaces, glass, through, lines, over, flats;
     wgpu::RenderPipeline depths; ///< Draws no colour, only how near a surface is.
     std::map<const Body *, Uploaded> bodies;
@@ -94,7 +97,7 @@ struct Renderer::Inside {
         surfaces = glass = through = depths = lines = over = flats = nullptr;
         paints = nullptr;
         paint_layout = image_layout = nullptr;
-        view_buffer = paint_buffer = extra_buffer = flat_buffer = nullptr;
+        view_buffer = paint_buffer = stand_buffer = extra_buffer = flat_buffer = nullptr;
         canvas = {};
         surface_width = surface_height = 0;
         surface = nullptr;
@@ -132,9 +135,15 @@ struct Renderer::Inside::Pen {
     const View &view;
     const std::vector<Marked> &marked;
 
-    void use(std::size_t which) const {
-        const auto offset = static_cast<std::uint32_t>(which * sizeof(PaintData));
-        pass.SetBindGroup(0, in.paints, 1, &offset);
+    /** Draws from now on with a Paint, and with a Stand: 0 for what is where its mesh has it. */
+    void use(std::size_t which, std::size_t stand = 0) const {
+        const std::array offsets{static_cast<std::uint32_t>(which * sizeof(PaintData)), static_cast<std::uint32_t>(stand * sizeof(StandData))};
+        pass.SetBindGroup(0, in.paints, offsets.size(), offsets.data());
+    }
+    /** The Stand of a body. */
+    std::size_t stand(const std::string &body) const {
+        const auto found = in.stands.find(body);
+        return found == in.stands.end() ? 0 : found->second;
     }
     void triangles(const Uploaded &mine, const Range &range) const {
         if (range.count == 0)
@@ -162,6 +171,7 @@ struct Renderer::Inside::Pen {
     void mark_edges(const std::string &id, std::size_t hovered, std::size_t selected) const;
 
     void cut_faces(const std::string &id, std::size_t paint) const;
+    /** In the Paint and the Stand in use, which are those of the body. */
     void cut_edges(const std::string &id) const;
 
     void faces() const;

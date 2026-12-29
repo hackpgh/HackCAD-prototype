@@ -62,7 +62,7 @@ std::string block_step(double x, double y, double z) {
     return step_text::written({step_text::alone(step_text::made(kernel::box(x, y, z)))});
 }
 
-std::string assembly() {
+std::string step_assembly() {
     const auto plate = step_text::made(kernel::box(40, 30, 5)), screw = step_text::cylinder(1.5, 10);
     std::vector<kernel::StepOut> bodies{{.part = "Plate", .name = "Plate", .colour = "#1f6fd6", .shape = plate, .source = "plate", .at = {}}};
     for (int i = 0; i < 4; ++i) {
@@ -160,7 +160,7 @@ TEST(importing, a_step_file_in_inches_becomes_a_part) {
 TEST(importing, an_assembly_gives_a_part_for_each_product) {
     Work work;
     work.good(commands::part("Plate"));
-    work.good(imports::command("Bracket.STP", assembly(), "part"));
+    work.good(imports::command("Bracket.STP", step_assembly(), "part"));
     ASSERT_EQ(work.model().parts.size(), 3u);
     EXPECT_EQ(work.model().parts[1]->name, "Plate 2") << "the project has a Plate";
     EXPECT_EQ(work.model().parts[2]->name, "M3 screw");
@@ -366,7 +366,7 @@ class Imported : public testing::Test {
 } // namespace
 
 TEST_F(Imported, a_file_goes_through_the_interface_and_the_project) {
-    put(folder_.path("Gehäuse.stp"), assembly());
+    put(folder_.path("Gehäuse.stp"), step_assembly());
     ASSERT_EQ(read(folder_.path("Gehäuse.stp")), HC_OK) << hc_last_error();
     const char *text = nullptr;
     ASSERT_EQ(hc_report_import(import_.get(), &text), HC_OK);

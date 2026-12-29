@@ -255,9 +255,11 @@ Ghosts find_ghosts(const Scene &scene, const std::atomic<bool> &cancelled) {
         return ghosts;
 
     std::vector<Piece> pieces;
-    for (const auto &[id, body] : scene.bodies()) {
+    std::vector<std::shared_ptr<const Body>> standing; // which the pieces point into
+    for (const auto &[id, placed] : scene.bodies()) {
         if (cancelled)
             return ghosts;
+        const auto &body = standing.emplace_back(in_place(placed));
         const Surroundings around(*body);
         const auto pockets = around.pockets();
         for (std::uint32_t edge = 1; edge < body->edges.size(); ++edge) {

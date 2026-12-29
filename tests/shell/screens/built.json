@@ -1571,5 +1571,18 @@
     "E7": {},
     "E8": {},
     "E9": {}
+  },
+  "SCR-ASM-01": {
+    "E1": {
+      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly"]
+    },
+    "E2": {
+      "except": {
+        "Gantry · 24 parts": "an example count; assembly_test insertsFromTheToolbar and groupsAndDissolves check the words"
+      }
+    },
+    "E9": {
+      "state": "simplified"
+    }
   }
 }

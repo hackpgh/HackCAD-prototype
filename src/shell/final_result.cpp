@@ -147,7 +147,7 @@ void FinalResult::compare() {
     m_outline.clear();
     const auto &now = m_viewport.bodies();
     for (const auto &[id, body] : m_before.bodies())
-        if (const auto *same = now.find(id); same != body.get())
+        if (const auto *same = now.find(id); same != body.body.get())
             addGone(*body, same, m_outline);
     m_dashes.reset();
     if (const auto bounds = m_before.bounds(); bounds && !m_outline.empty()) {

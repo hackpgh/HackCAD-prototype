@@ -1,5 +1,6 @@
 #include "core/exchange/shapes.h"
 
+#include "core/assembly/instances.h"
 #include "core/attach/attachment.h"
 #include "core/bodies.h"
 #include "core/eval/model_imports.h"
@@ -9,9 +10,12 @@
 
 #include <algorithm>
 #include <array>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace core::exchange {
@@ -70,6 +74,37 @@ std::vector<std::string> shown_threads(const eval::Solid &solid, const std::vect
     return result;
 }
 
+/** The bodies of an assembly at their places (R-ASM-003 C6): each one shape of its source, whole, whatever the view shows of it. */
+void add_placed(const Model &model, const eval::Results &built, const std::vector<std::string> &ids, bool by_hand, std::vector<Source> &all) {
+    std::map<std::string, Source, std::less<>> known; // each source once, however often it is placed
+    for (const auto &id : ids) {
+        const auto place = assembly::placed_in(id);
+        const auto at = place ? assembly::stands(model, place->path) : std::nullopt;
+        if (!at)
+            continue;
+        auto found = known.find(place->body);
+        if (found == known.end()) {
+            auto of = sources(model, built, {place->body}, by_hand);
+            if (of.empty())
+                continue;
+            found = known.emplace(place->body, std::move(of.front())).first;
+        }
+        Source one = found->second;
+        one.id = id;
+        if (const auto instance = assembly::find(model, std::string_view(place->path).substr(place->path.rfind('/') + 1)))
+            one.name = instance->name;
+        one.data = "placed " + place->body;
+        one.at = *at;
+        if (one.solid) {
+            const auto placed = assembly::placed(*one.solid, *at);
+            one.solid = placed ? *placed : nullptr;
+            if (!placed)
+                one.problem = placed.failure().reason;
+        }
+        all.push_back(std::move(one));
+    }
+}
+
 } // namespace
 
 std::vector<Source> sources(const Model &model, const eval::Results &built, const std::vector<std::string> &ids, bool by_hand) {
@@ -102,6 +137,7 @@ std::vector<Source> sources(const Model &model, const eval::Results &built, cons
             one.problem = body.failed.empty() ? "It has no shape." : "The step " + body.failed + " failed.";
         result.push_back(one);
     }
+    add_placed(model, built, ids, by_hand, result);
     return result;
 }
 

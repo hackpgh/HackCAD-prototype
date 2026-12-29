@@ -343,6 +343,21 @@
     },
     "not_in_mockup": []
   },
+  "SCR-ASM-01": {
+    "title": "Assembly workspace",
+    "clauses": {
+      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly; later also Joint, Position, Links, Motion, Explode, Interference, Print BOM",
+      "E2": "Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show \"Gantry · 24 parts\"",
+      "E3": "Joints list | joints and links | Type mark, the two part names and limits; \"added automatically\" on joints made for touching parts",
+      "E4": "Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited",
+      "E5": "Joint suggestion | connectors | Ghost of the part in place with \"Enter to accept · Tab for next (1 of 4)\"",
+      "E6": "Process filter | chips | Row of chips above the tree; several can be on, and \"Showing 12 of 31\" appears beside them",
+      "E7": "Make it move | selected part in Model | Button in the part's menu and properties; opens this workspace with the Joint panel and the part already picked",
+      "E8": "Placement count | part constraints | In the status block: \"6 placed · 2 free\"",
+      "E9": "Properties of a placed part | the chosen instance | Name, \"Made from\", \"Position X\", \"Position Y\", \"Position Z\", \"Turn about X\", \"Turn about Y\", \"Turn about Z\", \"Placed as\" with Part and Reference, \"Show in the view\""
+    },
+    "not_in_mockup": []
+  },
   "SCR-DRAW-01": {
     "title": "Drawing workspace",
     "clauses": {
