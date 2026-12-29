@@ -24,7 +24,7 @@ A-PROF-1 | architecture | active | pending r3 | ARCH.1 | Type, printer and machi
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
-A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
+A-SOLV-1 | architecture | active | pending r7 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | pending r14 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | pending r4 | ARCH.1 | Woodworking
@@ -54,7 +54,7 @@ M-PART-1 | model | active | 0.21.2 r1 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.21.1 r1 | ARCH.2 | Printer profile and plate
-M-SKT-1 | model | active | 0.21.1 r6 | ARCH.2 | Sketch
+M-SKT-1 | model | active | pending r7 | ARCH.2 | Sketch
 M-STOCK-1 | model | active | pending r3 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
@@ -353,7 +353,7 @@ R-SKT-010 | requirements | active | 0.8.12 r1 | REQ.SKT | Obvious rules are adde
 R-SKT-011 | requirements | active | 0.8.12 r1 | REQ.SKT | Closed outlines become regions
 R-SKT-012 | requirements | active | 0.10.1 r2 | REQ.SKT | Splines and rounded sketch corners
 R-SKT-013 | requirements | active | 0.9.3 r1 | REQ.SKT | Offset, trim and extend
-R-SKT-014 | requirements | active | 0.9.3 r1 | REQ.SKT | Mirrored and patterned shapes follow the original
+R-SKT-014 | requirements | active | pending r2 | REQ.SKT | Mirrored and patterned shapes follow the original
 R-SKT-015 | requirements | active | 0.2.0 r0 | REQ.SKT | Enter and leave sketch mode
 R-SKT-016 | requirements | active | 0.10.4 r1 | REQ.SKT | The sketch shows free, defined and in conflict
 R-SKT-017 | requirements | active | 0.2.0 r0 | REQ.SKT | Every rule is listed in plain words

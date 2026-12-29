@@ -147,7 +147,7 @@ A double-click on a spline adds a point there. Delete or Backspace takes selecte
 
 ## Known limits
 
-- **Tools:** Sketch pattern is shown disabled and says that it comes later. [Text](decoration.md) has a page of its own. The drawing tools are not
+- **Tools:** [Text](decoration.md) and [Sketch pattern](sketch-patterns.md) have pages of their own. The drawing tools are not
   in the command search.
 - **Deleting:** a shape goes away with Trim, when nothing crosses it. There is no Delete for selected shapes.
 - The shape that an undo took away did not exist for the document, so its number may be given to the next one.

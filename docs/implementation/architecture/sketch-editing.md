@@ -6,7 +6,7 @@ title: Changing a sketch
 
 How Fillet, Offset, Trim and Mirror change what is drawn, what happens to the rules, and why no number is given out twice. It realizes part of A-SOLV-1,
 A-DOC-1 and A-UI-1, implements R-SKT-012, R-SKT-013 and C1 of R-SKT-014, and builds I8 and I13 to I16 of SCR-SKETCH-01. The tools that draw, the spline
-among them, are on [Drawing in a sketch](sketch-drawing.md).
+among them, are on [Drawing in a sketch](sketch-drawing.md), and [Patterns in a sketch](sketch-patterns.md) have a page of their own.
 
 ## One function for the preview and the change
 
@@ -77,7 +77,6 @@ When trim or fillet changes which entities are around an area, its region gets a
 
 ## Known limits
 
-- **Sketch pattern** is not built (R-SKT-014.C2 to C8). It stays disabled and says so.
 - **Splines and ellipses** cannot be offset, and not trimmed where something crosses them; the tool says so (R-SKT-013.C1 and C5). Only lines and arcs can be extended.
 - **Changing a distance or radius later:** double-click its number and [type on the label](dimensions.md#typing-on-the-label), or use its menu ([Sizes with names](sketch-rules.md#sizes-with-names)).
 - Where a line and an arc are tangent and the original of an offset changes so that they no longer are, the copy can open at that joint.

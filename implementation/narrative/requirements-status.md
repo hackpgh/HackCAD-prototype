@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (80)
+## Partly implemented (79)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -64,7 +64,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-SKT-013 | Offset, trim and extend | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
-| R-SKT-014 | Mirrored and patterned shapes follow the original | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
 | R-SKT-015 | Enter and leave sketch mode | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
@@ -235,7 +234,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (188)
+## Implemented (189)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -348,6 +347,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-010 | Obvious rules are added while drawing | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-011 | Closed outlines become regions | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-012 | Splines and rounded sketch corners | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
+| R-SKT-014 | Mirrored and patterned shapes follow the original | 0.9.3 | 0.9.3 | 2026-12-28 | #166 |
 | R-SKT-016 | The sketch shows free, defined and in conflict | 0.10.4 | 0.10.4 | 2026-12-16 | #20 |
 | R-SKT-018 | Rule marks beside the geometry can be filtered and hidden | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-019 | Only the rules that fit the selection are offered | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |

@@ -4,7 +4,7 @@ title: A bolt circle
 verifies: [C3, C4]
 ---
 
-Framework: GoogleTest.
+Framework: GoogleTest, `sketch_pattern.around_a_centre`.
 
 **Given** a circle at (20,0).
 

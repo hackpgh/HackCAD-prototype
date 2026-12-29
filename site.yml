@@ -152,6 +152,7 @@ nav:
       - The section view: implementation/architecture/section-view.md
       - Drawing in a sketch: implementation/architecture/sketch-drawing.md
       - Changing a sketch: implementation/architecture/sketch-editing.md
+      - Patterns in a sketch: implementation/architecture/sketch-patterns.md
       - Rules of a sketch: implementation/architecture/sketch-rules.md
       - Dimensions of a sketch: implementation/architecture/dimensions.md
       - Corners of a shape: implementation/architecture/corners.md

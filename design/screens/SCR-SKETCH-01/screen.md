@@ -2,19 +2,19 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.17.1
-rev: 24
+version: pending
+rev: 25
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-APP-6 (I1), F-SKT-3 (E5 E6 E14 S2 S9 S11 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6), F-SKT-12 (E17 E18 E19 S13 S14 I21 I22 A5)]
-satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4, F-SKT-3.AC7, F-SKT-1.AC8, F-SKT-3.AC8, F-SKT-1.AC9, F-SKT-2.AC9, F-SKT-1.AC11, F-SKT-12.AC1, F-SKT-12.AC2, F-SKT-12.AC3, F-SKT-12.AC4, F-SKT-12.AC5, F-SKT-12.AC6, F-SKT-1.AC12, F-SKT-1.AC13]
+satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-2.AC7, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4, F-SKT-3.AC7, F-SKT-1.AC8, F-SKT-3.AC8, F-SKT-1.AC9, F-SKT-2.AC9, F-SKT-1.AC11, F-SKT-12.AC1, F-SKT-12.AC2, F-SKT-12.AC3, F-SKT-12.AC4, F-SKT-12.AC5, F-SKT-12.AC6, F-SKT-1.AC12, F-SKT-1.AC13]
 source: [SRC-44, SRC-43, SRC-41, SRC-38, SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
-hash: 005dbdf3ae6c
-pins: [definition@0.12.1]
+hash: 02d960b5ce4e
+pins: [definition@0.12.3]
 refs: [DLG-SHELL-03, DLG-SKETCH-01, DLG-SKETCH-03, DLG-SKETCH-06, SCR-MODEL-01, SCR-MODEL-04, SCR-SKETCH-02, SCR-SKETCH-03]
 ---
 
-E1: Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text and Sketch pattern are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does
+E1: Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; every tool has a tooltip with its name, its key and what it does
 E2: Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch
 E3: Sketch canvas | the open sketch, seen straight on, with a grid in project units, its axes (E19) and its origin marked (E18) | click selects, drag moves geometry within its rules, Shift-click adds to the selection
 E4: Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas; each field is drawn as a field, with a frame, its label before it ("Width", "Sides") and its value selected while the pointer sets it, so that it plainly takes typing; a count such as Sides has small − and + buttons after it, and Up and Down step it by one while the pointer draws (I20)
@@ -67,6 +67,7 @@ I20: Polygon: click the centre, then a corner; while the corner follows the poin
 I21: right-click the origin mark, a point of the sketch or an empty place ▸ Set origin here (the point, or the nearest grid crossing for an empty place), or ▸ Set origin… which opens DLG-SKETCH-06; the origin changes at once as one undo step, and no shape moves; Set origin here is disabled with its reason where the origin is already ("It is here already") and while the plane is seen from the side ("Turn the view to the sketch first"); a line or a curve has neither, as it is no point
 I22: right-click the origin mark when it is local ▸ Reset origin, or the Reset button of DLG-SKETCH-06: the origin goes back to the plane's own 0,0 as one undo step
 I23: only the sketch can be picked: with no tool on, the faces, edges, corners and bodies of the model neither light up nor are selected; a click, a double-click or a box drag on them does what it does on an empty place of the canvas; a box drawn to the right selects the shapes of the sketch that lie in it as a whole, one drawn to the left also those that it crosses, and none while a tool is on; while Project, From part, Pick a new source or the picking of a new face is on, what the tool can take lights up and is picked, and this ends with the tool; Measure reads the model as outside a sketch
+I24: Sketch pattern: begin with a selection, or click the shapes and press Enter; it makes 3 in a row at once, with "× 3" beside the last copy, and selects the shapes, so that the Pattern section of the panel (SCR-SKETCH-02.E10) opens for the count, the spacing, a second direction or a circle; copies follow their originals and cannot be dragged, and the hint bar of a selected copy says so; right-click a copy ▸ Break link to the pattern makes it a shape of its own and leaves the other copies linked, ▸ Select the originals selects what it repeats; Text, and a copy itself, cannot be repeated, and the hint bar says why
 S11: state rule hovered: the pointer rests on a glyph (E5) or a row of SCR-SKETCH-02 → the geometry the rule ties together is drawn 4 px wide in the hover colour over a 12 px halo of the hover colour at 35 % opacity, each point it ties is a 9 px dot of the hover colour ringed in the background colour, and the rest of the sketch, its glyphs and its size labels are drawn at 35 % opacity, except the marks of rules that fight; the rule's glyph and its row are lit together; it ends when the pointer leaves
 S12: state final result: the sketch feeds later steps → the view shows the finished part, not the sketch alone, with the Result / At this step switch of SCR-MODEL-04 in the banner; a drag runs each move at once and the rebuild waits until the pointer rests (about 150 ms) or is released, and after a rebuild of over 1 s only on release, with the hint "Large part: it rebuilds when you let go"
 S13: state local origin: the member set an origin other than the plane's 0,0 → E18 sits there with the letter O, E17 reads 0 at it, the grid and the axes of E19 go through it, the project's own lines in the plane stay where they are, and the plane's own 0,0 keeps a smaller cross in the grid colour; the status bar says nothing more

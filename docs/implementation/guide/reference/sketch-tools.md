@@ -18,7 +18,7 @@ title: "Sketch tools"
 | Trim | T (hold) | Click a piece or drag across several to remove them | Extends with Shift |
 | Fillet | — | Click a corner, then type the radius | Rounds the corner and keeps it as a construction point, so sizes to it stay |
 | Mirror | — | Select items (Enter when done), then click a line | Adds Symmetric rules, so both sides stay matched |
-| Sketch pattern | — | Select items: linear or circular | For holes on a bolt circle, slats, vents |
+| Sketch pattern | — | Select shapes, or click them and press Enter: 3 in a row appear. Then set count, spacing, a second direction or a circle in the right panel | For holes on a bolt circle, slats, vents. The count includes the original and can be a parameter. Copies follow the original; right-click one ▸ Break link to the pattern makes it independent |
 | Construction | X | Toggle any item | Dashed helpers: centrelines, reference circles |
 | DXF / SVG drawing | — | Not a sketch tool: drop the file on a face of a part | Engrave or Inlay opens with it; see [Engrave / emboss](features-and-modifiers.md) |
 | Finish sketch | Esc | — | Back to the model; a blue dot marks a sketch that's not fully defined |

@@ -4,7 +4,7 @@ title: Count from a parameter
 verifies: [C7]
 ---
 
-Framework: Qt Test.
+Framework: Qt Test, `viewport_sketch_pattern_test` (`theCountComesFromAParameter`).
 
 **Given** the parameter vents = 5 and a slot with a linear pattern.
 

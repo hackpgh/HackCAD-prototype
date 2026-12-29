@@ -4,7 +4,7 @@ title: A grid of holes
 verifies: [C2, C4, C5]
 ---
 
-Framework: GoogleTest.
+Framework: GoogleTest, `sketch_pattern.a_grid_follows_its_original`.
 
 **Given** a Ø3.4 circle at (0,0).
 

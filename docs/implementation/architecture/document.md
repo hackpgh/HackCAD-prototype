@@ -63,7 +63,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `parameter_paste` | The same as the command `paste_parameters` | What that command would do with each name, or why it cannot |
 | `expression` | `formula`; optional `kind`, `parameter`, `owner` (whose scope counts), `create` (parameters to count as made) | What a formula that is being typed comes to, or the reason, the position of the mistake and the names that are `unknown` |
 | `shared_size` | `places`: each a `feature` and a `field` | Why [one parameter cannot give these sizes](parameters.md#from-a-typed-text-to-a-body); nothing when it can |
-| `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
+| `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions`, the `crossings` of outlines and its `patterns` |
 | `stock` | `{}` | The [stocks of the project](stock.md#in-a-project) with their sizes as text, the parts made of each, and what each is used for |
 | `stock_cuts` | `{}` | The [parts cut from a stock](stock-cuts.md#what-is-kept-and-where): stock, finished size, grain and saw of each, and the note of a part that a [joint](joinery.md) made longer |
 | `joints` | `{}` | The [joints](joinery.md#what-is-kept-and-where) with their parts, warnings and hardware, and the note and full length of each part that got longer |
@@ -244,6 +244,10 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `restate_rule` | `feature`, `rule`, and `type` for radius or diameter, or `flip` for another angle; nothing moves | Undo Sketch 1 |
 | `set_corners` | `feature`, `entity` (a line of the closed shape), and one of `preset`, `own`, `join`, `corner` with `to`, or `group` with `finish`; `value` with a preset or a group ([Corners of a shape](corners.md#the-command-set_corners)) | Undo Sketch 1 |
 | `set_polygon_sides` | `feature`, `entity` (a side or the construction circle), `sides` ([A polygon after it is drawn](polygons.md)) | Undo Sketch 1 |
+| `add_sketch_pattern` | `feature`, `entities`; optional `count`, `spacing`, `angle` or `line`, the same with `2` for a grid, or `circular` with `total` and `centre` or `about`, `create` ([Patterns in a sketch](sketch-patterns.md)) | Undo Sketch 1 |
+| `change_sketch_pattern` | `feature`, `pattern`, and what changes of these | Undo Sketch 1 |
+| `break_pattern_link` | `feature`, and `entity` (a copy) or `pattern` (all of its copies) | Undo Sketch 1 |
+| `delete_sketch_pattern` | `feature`, `pattern`: the copies go, the originals stay | Undo Sketch 1 |
 | `turn_polygon` | `feature`, `entity`; optional `angle`, which a rule then holds, and `create`; without an angle it turns by half a corner ([A polygon after it is drawn](polygons.md)) | Undo Sketch 1 |
 | `remove_rules` | `feature`, `rules` | Undo Sketch 1 |
 | `hide_rules` | `feature`, `rules`, `hidden`; only their marks | Undo Sketch 1 |
@@ -283,7 +287,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `edge_profiles` | `features/edge_profile_commands.cpp`: `add_edge_profile`, `edit_edge_profile` ([Edge profile](edge-profiles.md)) | none | `tests/core/examples/edge_profiles.h` |
 | `variants` | `params/variant_commands.cpp`: `vary_parameter`, `add_variant`, `change_variant`, `delete_variant`, `move_variant`, `use_variant` ([Variants and batch export](variants.md)) | `variants`, `batch_files`; `variant_shapes` (read apart) | `tests/core/examples/variants.h` |
 | `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp`, `attach/overlay_commands.cpp` ([Another sketch in the open one](reference-overlays.md)) | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
-| `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
+| `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp`, `sketch/pattern_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
 | `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps`, and `replace_step` (`history/replace_step.cpp`) | `history/views.cpp`: `history`, `history_move`; `history/face_steps.cpp`: `face_steps`, `step_settings`; `history/step_shapes.cpp`: `step_shapes` (also read apart) | `tests/core/examples/history.h` |
 | `measure` | none | `measure_views.cpp`: `measure` ([Measure](measure.md)) | `tests/core/examples/measure.h` |

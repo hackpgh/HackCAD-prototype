@@ -4,7 +4,7 @@ title: Break one link
 verifies: [C8]
 ---
 
-Framework: GoogleTest.
+Framework: GoogleTest, `sketch_pattern.a_copy_is_broken_out`.
 
 **Given** the four-hole pattern.
 

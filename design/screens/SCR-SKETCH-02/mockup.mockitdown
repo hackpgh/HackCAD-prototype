@@ -28,6 +28,16 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
   }
   .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
   VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 6) { Text("Pattern 1 · × 12").bold(); Callout(10) }
+    HStack(spacing: 6) { Label("Kind").frame(width: 50); ComboBox(items: ["Linear"], currentText: "Linear") }
+    HStack(spacing: 6) { Label("Along").frame(width: 50); ComboBox(items: ["Horizontal"], currentText: "Horizontal") }
+    HStack(spacing: 6) { Label("Count").frame(width: 50); LineEdit("slats").frame(width: 80) }
+    HStack(spacing: 6) { Label("Spacing").frame(width: 50); LineEdit("1 1/2").frame(width: 80) }
+    Toggle("Second direction", isOn: false)
+    HStack(spacing: 4) { PushButton("Break all links"); PushButton("Remove copies") }
+  }
+  .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E10")
+  VStack(alignment: .leading, spacing: 5) {
     HStack(spacing: 6) { Text("References").bold(); Callout(9) }
     HStack(spacing: 4) { Text("Case openings").font(.caption); Spacer(); PushButton("Hide").frame(width: 50); PushButton("⋯").frame(width: 30) }
   }

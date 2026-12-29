@@ -1328,6 +1328,8 @@ A hovered rule must be seen at a glance (S11, SRC-38). The thin highlight that w
 
 **The model is a background (SRC-44).** A click beside a shape used to select the face behind it, although nothing in a sketch works on a selected face. Now the model cannot be picked while a sketch is open, unless a tool asks for one of its edges or faces. The face the sketch lies on has a light tint (E20) in the colour that planes have everywhere, which none of the sketch's own marks use, so it reads as the paper and not as a region.
 
+**Sketch pattern.** The tool makes a useful row at once instead of asking for every number first, as a newcomer sees what a pattern is from three copies more quickly than from an empty form. Everything else is a property of the pattern and stays changeable in the panel. The label "× n" stands beside the last copy, so the count can be read without selecting anything.
+
 **Mockup.**
 
 ```mockitdown
@@ -1411,7 +1413,7 @@ SketchWindow() tools: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text and Sketch pattern are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does |
+| Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; every tool has a tooltip with its name, its key and what it does |
 | Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
 | Sketch canvas | the open sketch, seen straight on, with a grid in project units, its axes (E19) and its origin marked (E18) | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
 | Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas; each field is drawn as a field, with a frame, its label before it ("Width", "Sides") and its value selected while the pointer sets it, so that it plainly takes typing; a count such as Sides has small − and + buttons after it, and Up and Down step it by one while the pointer draws (I20) |
@@ -1459,6 +1461,7 @@ SketchWindow() tools: {
 - right-click the origin mark, a point of the sketch or an empty place ▸ Set origin here (the point, or the nearest grid crossing for an empty place), or ▸ Set origin… which opens DLG-SKETCH-06; the origin changes at once as one undo step, and no shape moves; Set origin here is disabled with its reason where the origin is already ("It is here already") and while the plane is seen from the side ("Turn the view to the sketch first"); a line or a curve has neither, as it is no point
 - right-click the origin mark when it is local ▸ Reset origin, or the Reset button of DLG-SKETCH-06: the origin goes back to the plane's own 0,0 as one undo step
 - only the sketch can be picked: with no tool on, the faces, edges, corners and bodies of the model neither light up nor are selected; a click, a double-click or a box drag on them does what it does on an empty place of the canvas; a box drawn to the right selects the shapes of the sketch that lie in it as a whole, one drawn to the left also those that it crosses, and none while a tool is on; while Project, From part, Pick a new source or the picking of a new face is on, what the tool can take lights up and is picked, and this ends with the tool; Measure reads the model as outside a sketch
+- Sketch pattern: begin with a selection, or click the shapes and press Enter; it makes 3 in a row at once, with "× 3" beside the last copy, and selects the shapes, so that the Pattern section of the panel (SCR-SKETCH-02.E10) opens for the count, the spacing, a second direction or a circle; copies follow their originals and cannot be dragged, and the hint bar of a selected copy says so; right-click a copy ▸ Break link to the pattern makes it a shape of its own and leaves the other copies linked, ▸ Select the originals selects what it repeats; Text, and a copy itself, cannot be repeated, and the hint bar says why
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
 
@@ -1473,6 +1476,8 @@ The list in the right panel that says, in sentences, which rules hold the sketch
 **References.** A sketch shown as a reference is not one of the open sketch's own shapes, so it has no group among the rules. It is listed above them by name, because a hidden reference has nothing left in the canvas to click, and a reference whose source was deleted has to say so somewhere.
 
 **The angle of a polygon (SRC-44).** Which way a polygon points could be chosen only with the click that drew it. The Polygon section now has the angle too, and a button for the change that is wanted most: from a corner on top to a flat side on top. Where a rule already holds the direction, the section says which one, instead of making two rules that fight.
+
+**Patterns.** A pattern has no rules in the list: its copies follow their originals by construction, so a long pattern does not fill the list with rules that nobody made. The Pattern section takes their place, and it opens from an original as well as from a copy.
 
 **Mockup.**
 
@@ -1506,6 +1511,16 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
     HStack(spacing: 6) { Label("Angle").frame(width: 50); LineEdit("30°").frame(width: 80); PushButton("Turn") }
   }
   .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E8")
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 6) { Text("Pattern 1 · × 12").bold(); Callout(10) }
+    HStack(spacing: 6) { Label("Kind").frame(width: 50); ComboBox(items: ["Linear"], currentText: "Linear") }
+    HStack(spacing: 6) { Label("Along").frame(width: 50); ComboBox(items: ["Horizontal"], currentText: "Horizontal") }
+    HStack(spacing: 6) { Label("Count").frame(width: 50); LineEdit("slats").frame(width: 80) }
+    HStack(spacing: 6) { Label("Spacing").frame(width: 50); LineEdit("1 1/2").frame(width: 80) }
+    Toggle("Second direction", isOn: false)
+    HStack(spacing: 4) { PushButton("Break all links"); PushButton("Remove copies") }
+  }
+  .padding(5).background(.surface).border(.separator).cornerRadius(3).id("E10")
   VStack(alignment: .leading, spacing: 5) {
     HStack(spacing: 6) { Text("References").bold(); Callout(9) }
     HStack(spacing: 4) { Text("Case openings").font(.caption); Spacer(); PushButton("Hide").frame(width: 50); PushButton("⋯").frame(width: 30) }
@@ -1555,6 +1570,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 - state source lost: the sketch that a reference shows was deleted → its row in E9 reads "Case openings · source lost", its lines stay as they were last seen, still violet and dashed, and of its menu Move, Turn and Mirror are grey
 - state angle held: a rule such as "Line 1 is horizontal" already sets which way the polygon points → Angle shows the angle in grey and takes no typing, Turn is grey, and a line under them names the rule in the words of its row in E3: "Held by: Line 1 is horizontal"; removing that rule makes both available; a corner that only lies on a locked point leaves both available, and an angle that would take it off the point is refused (S9)
 - state angle refused: an angle outside 0° to less than 360°, or one the other rules do not allow → the reason under Angle, such as "The polygon can't turn to 20° around its centre", with the rule in the way; the polygon does not change
+- state pattern value refused: a count that is not a whole number from 1 to 1000, a spacing of 0, or a value that puts copies exactly on their originals → the reason under the field or the section, and the pattern does not change; when a parameter comes to such a value, the pattern keeps the last count it had, the section shows the reason, and "× n" in the canvas takes the colour of a conflict
 
 **Elements.**
 
@@ -1571,6 +1587,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 | Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled "Name"; renames the sketch as SCR-MODEL-01.I6 does (I3) |
 | Polygon section | the selected polygon's number of sides, width and angle | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading "Polygon", then "Sides" (3 to 64, with − and + buttons) "Width" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) and "Angle" (of its first corner, from the sketch's x axis, anticlockwise, taken in the same way), with the button "Turn" after it (I4, I7) |
 | References section | the heading "References" and a row for each sketch shown as a reference in the open one: its name, a Hide or Show button and a "⋯" button | above E1, below E8; only while the open sketch shows a reference; "⋯" opens the menu of I5 |
+| Pattern section | the pattern of the selected shapes | below E8 and above E9, only while shapes of one pattern are selected, an original or a copy, and no tool is on: heading "Pattern 1 · × 12", then "Kind" (Linear or Circular); for Linear "Along" (Horizontal, Vertical, a line of the sketch or Pick a line…), "Count" and "Spacing", the checkbox "Second direction" and, while it is on, the same three again; for Circular "Around" (Origin of the sketch, a point of the sketch or Pick a point…), "Count" and "Angle", 360° at first; below them the buttons "Break all links" and "Remove copies"; the count includes the original, and Count, Spacing and Angle take a number, a parameter or a formula as SCR-PARAM-02 does |
 
 </div>
 
@@ -1583,6 +1600,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 - "⋯" in E9, or a right-click on a line of the reference in the canvas, opens Copy into sketch, Move reference, Turn reference 90°, Mirror reference, Hide reference (or Show reference) and Remove reference; with some of its lines selected in the canvas also Copy the selected lines into sketch; each is one undo step
 - Move reference lets the pointer carry the reference by its point nearest to the click; it snaps to points of the sketch's own shapes and to the origin; R turns it by 90°, M mirrors it, a click or Enter places it and Esc leaves it where it was; the hint row reads "Click where the reference goes · R turns it, M mirrors it · Esc leaves it where it was"
 - in E8, Enter or leaving Angle turns the polygon at once about its centre to the angle typed, keeping its centre, width and sides, as one undo step, and the angle is then a size that holds it, listed among its rules; Enter on the angle shown holds it there, leaving the field unchanged does not; Turn turns it by half the angle between two corners, 30° for a hexagon, which changes a corner at the top into a flat side; Turn polygon… in the right-click menu of a polygon's side selects the polygon and puts the cursor in Angle
+- in E10, Enter, leaving a field or a choice changes the pattern at once as one undo step; Pick a line… and Pick a point… wait for one click in the canvas and Esc keeps what the pattern has; a copy that remains after a change of the count stays the same shape for the rules and features that use it; Break all links makes every copy a shape of its own, and Remove copies takes the copies away and leaves the originals
 
 ### SCR-SKETCH-03 Corners panel { #scr-sketch-03 }
 

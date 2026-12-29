@@ -57,6 +57,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [The section view](architecture/section-view.md)
 - [Drawing in a sketch](architecture/sketch-drawing.md)
 - [Changing a sketch](architecture/sketch-editing.md)
+- [Patterns in a sketch](architecture/sketch-patterns.md)
 - [Rules of a sketch](architecture/sketch-rules.md)
 - [Dimensions of a sketch](architecture/dimensions.md)
 - [Corners of a shape](architecture/corners.md)
