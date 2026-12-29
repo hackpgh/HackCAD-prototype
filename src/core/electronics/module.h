@@ -15,12 +15,12 @@
 
 namespace core::electronics {
 
-/** The commands `add_layout`, `add_electronic_part`, `delete_electronic_part`, `add_net`, `add_to_net` and `connect_pins`, and those of a milled board (boards.h). */
+/** The commands `add_layout`, `add_electronic_part`, `delete_electronic_part`, `add_net`, `add_to_net` and `connect_pins`, and those of milled and proto boards (boards.h). */
 std::vector<Command> commands();
 
-/** The view `netlist` and those of a milled board. */
+/** The view `netlist` and those of milled and proto boards. */
 std::vector<NamedView> views();
-/** Those of a milled board that work beside the window. */
+/** Those of the boards that work beside the window. */
 std::vector<ApartView> apart_views();
 
 /** The netlist as the view `netlist` gives it. */

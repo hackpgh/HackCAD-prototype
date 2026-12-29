@@ -48,7 +48,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Proto boards are not built yet</source>
+        <source>You place the parts next.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the type and the size.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1269,6 +1273,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Breadboard layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This board has copper on the bottom only.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1321,6 +1333,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 parts, %2 nets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Delete and re-route %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1345,11 +1365,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Open %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Traces and the design check are for boards that are milled. The holes of this board join its parts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Type the heights that are missing, or go on without them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Drag a rectangle from the centre, or type the size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The rings show the holes that the legs go into · Click puts the part down · R turns it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a part from the Parts shelf onto the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point at a hole to see what it is joined to. Drag a part to move it, or one of its legs to stretch it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1452,11 +1492,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Board with holes, seen from the top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Board to 3D</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Back to 3D</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show the board as a solid with its parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go back to the model. The board stays in the model tree</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1663,6 +1715,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Parts to place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 / %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1735,6 +1791,10 @@
     </message>
     <message>
         <source>%1 at X %2, Y %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is picked up. Move it with the arrow keys, R turns it, Enter puts it down.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1841,6 +1901,94 @@
     </message>
     <message>
         <source>the keep-out area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Column %1, row %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Column %1, rows %2–%3</source>
+        <comment>holes of a breadboard</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strip %1, columns %2–%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1</source>
+        <comment>one hole of a perfboard</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Milled board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perfboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stripboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bus-pattern board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Breadboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bottom %1 rail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>top %1 rail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 leg</source>
+        <comment>a leg of the part %1</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 leg %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <comment>holes, and what is in them</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>free</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Both legs land in free holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All %1 legs land in free holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 legs land in free holes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5980,6 +6128,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>HoleSheet</name>
+    <message>
+        <source>%1 (no net)</source>
+        <comment>%1 is + or −, a rail of the board</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>HoleTool</name>
     <message>
         <source>Click a corner or a round edge of the view: the table is measured from there</source>
@@ -8416,6 +8572,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Netlist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 (open)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8497,6 +8657,10 @@ Travel %3</source>
     </message>
     <message>
         <source>Tags, separated by commas, such as openings, screws:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11241,6 +11405,164 @@ Drag it to another place, or press Alt and an arrow key</source>
     <name>PropertiesName</name>
     <message>
         <source>Process:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProtoFields</name>
+    <message>
+        <source>Delete this board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deletes this layout. The parts and their connections stay in the circuit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placement</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>such as 220 Ω</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole of the first leg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole of the second leg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Span</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First leg in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second leg in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take off the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Power rails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · 1 hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 to %2, %3 holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Net of the %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no net</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProtoTypes</name>
+    <message>
+        <source>Type of proto board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size in holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Breadboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>5-hole rows, power rails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perfboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every pad is separate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stripboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copper strips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bus-pattern board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rows and rails, soldered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full breadboard, 63 columns, 830 holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Half</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Half breadboard, 30 columns, 400 holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mini</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mini breadboard, 17 columns, 170 holes, no power rails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use 1 to %1 holes.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

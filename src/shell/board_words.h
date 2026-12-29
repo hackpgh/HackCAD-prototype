@@ -26,4 +26,16 @@ QString rulesText(const Project &project, const QJsonObject &rules);
 /** The result of the check, such as "1 error · 2 unrouted" (R-ELEC-010 C7). */
 QString resultText(qsizetype errors, qsizetype unrouted);
 
+/** What is joined in a group of holes, such as "Column 19, rows f–j: LDR1 leg, R2 leg · A0" (R-ELEC-005 C4). */
+QString joinedText(const QJsonObject &joined);
+
+/** How the legs of a part land, such as "All 30 legs land in free holes" (R-ELEC-004 C8); from an answer of `hole_preview`. */
+QString legsText(const QJsonObject &preview);
+
+/** What a kind of board is called, by its type in the project: "Perfboard" (R-ELEC-003 C1). */
+QString typeText(const QString &type);
+
+/** A rail of a board as it is called in a text: "top + rail". */
+QString railText(const QString &rail);
+
 } // namespace board_words

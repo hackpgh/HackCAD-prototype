@@ -2,6 +2,7 @@
  * @file
  * The milled boards of a project among its parts and features (R-ELEC-011 C2): the part "Board" has a feature `board`, which makes the
  * solid, and a feature `board_component` for each part on it. The commands are in board_commands.cpp.
+ * What a proto board has instead, parts in holes, is in proto_commands.cpp and proto_views.cpp.
  */
 #pragma once
 
@@ -33,22 +34,33 @@ std::optional<Refusal> begin_board(Model &model, Layout &layout, const json::Val
  */
 void follow_deleted(const Model &before, Model &model);
 
-/** Takes the bodies of an electronic part off the boards, and all copper of nets that are not in the netlist any longer. */
+/** Takes an electronic part off all boards, and the copper and rails of nets that are not in the netlist any longer. */
 void forget_part(Model &model, const Netlist &netlist, const std::string &designator);
 
-/** Gives the copper of one net to another, which it was merged into. */
+/** Gives the copper, wires and rails of one net to another, which it was merged into. */
 void merge_copper(Model &model, const std::string &from, const std::string &into);
+
+/** The part of the netlist that goes on a board: the one `args.part` names, or a new one of the library part `args.library`. */
+std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Value &args);
+
+/** Fills in a new proto board from the arguments of `add_layout` (R-ELEC-003 C1, C5, C7). */
+std::optional<Refusal> begin_proto(const Model &model, Layout &layout, const json::Value &args);
 
 /** The commands `place_on_board` and `change_trace`, which the previews try on a copy of the model. */
 std::variant<Applied, Refusal> place_on_board(const Model &before, const json::Value &args);
 std::variant<Applied, Refusal> change_trace(const Model &before, const json::Value &args);
 
-/** The commands of a milled board. */
+/** The commands of a milled board, and those of a proto board. */
 std::vector<Command> board_commands();
+std::vector<Command> proto_commands();
 
 /** The views `board`, `board_check`, `trace_preview` and `spot_preview`. */
 std::vector<NamedView> board_views();
 /** Those that can be read apart. */
 std::vector<ApartView> board_apart_views();
+
+/** The views `proto_board`, `joined_holes` and `hole_preview`, and that they can be read apart. */
+std::vector<NamedView> proto_views();
+std::vector<ApartView> proto_apart_views();
 
 } // namespace core::electronics

@@ -37,7 +37,6 @@ QToolButton *layerButton(const QString &words, const QString &tip, const QString
 } // namespace
 
 BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(new BoardPaper) {
-    nameScreenPart(*this, "SCR-ELEC-02"_L1, tr("Circuit board"));
     if (needsWindow) { // over a picture that the graphics card draws into the view's own window
         setAttribute(Qt::WA_DontCreateNativeAncestors);
         setAttribute(Qt::WA_NativeWindow);
@@ -46,7 +45,6 @@ BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(n
     setBackgroundRole(QPalette::Window);
     setCursor(Qt::ArrowCursor);
     setAcceptDrops(true);
-    m_paper->setAccessibleName(tr("Board, seen from the top"));
     m_paper->setObjectName(u"boardPaper"_s);
 
     m_message = new QWidget;
@@ -73,6 +71,7 @@ BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(n
     connect(m_paper, &BoardPaper::layersChanged, this, &BoardPage::showLayers);
     view.installEventFilter(this);
     showLayers();
+    showKind(false, tr("Circuit board"));
 }
 
 // trace: SCR-ELEC-02.E4, E16
@@ -88,7 +87,7 @@ QWidget *BoardPage::makeStrip() {
     row->addWidget(m_boards);
     connect(m_boards, &QComboBox::activated, this, [this](int index) { emit boardChosen(m_boards->itemData(index).toString()); });
 
-    auto *layers = new QWidget;
+    auto *layers = m_layers = new QWidget;
     nameScreenPart(*layers, "SCR-ELEC-02.E4"_L1, tr("Layers"));
     auto *inner = new QHBoxLayout(layers);
     setScaledMargins(*inner, 0);
@@ -107,9 +106,7 @@ QWidget *BoardPage::makeStrip() {
     whole->setToolTip(tr("Show the whole board"));
     whole->setAutoDefault(false);
     row->addWidget(whole);
-    auto *solid = new QPushButton(tr("Board to 3D"));
-    nameScreenPart(*solid, "SCR-ELEC-02.E16"_L1, tr("Board to 3D"));
-    solid->setToolTip(tr("Show the board as a solid with its parts"));
+    auto *solid = m_solid = new QPushButton;
     solid->setAutoDefault(false);
     row->addWidget(solid);
     row->addStretch(1); // the view has its own buttons on the right
@@ -162,6 +159,17 @@ void BoardPage::showBoards(const QList<QPair<QString, QString>> &boards, const Q
         m_boards->addItem(name, id);
     m_boards->setCurrentIndex(m_boards->findData(open));
     m_boards->setVisible(boards.size() > 1);
+}
+
+void BoardPage::showKind(bool isProto, const QString &name) {
+    nameScreenPart(*this, isProto ? "SCR-ELEC-01"_L1 : "SCR-ELEC-02"_L1, name);
+    m_paper->setObjectName(isProto ? u"SCR-ELEC-01.E2"_s : u"boardPaper"_s);
+    m_paper->setAccessibleName(isProto ? tr("Board with holes, seen from the top") : tr("Board, seen from the top"));
+    m_layers->setVisible(!isProto);
+    const auto words = isProto ? tr("Back to 3D") : tr("Board to 3D");
+    nameScreenPart(*m_solid, isProto ? "SCR-ELEC-01.E16"_L1 : "SCR-ELEC-02.E16"_L1, words);
+    m_solid->setText(words);
+    m_solid->setToolTip(isProto ? tr("Go back to the model. The board stays in the model tree") : tr("Show the board as a solid with its parts"));
 }
 
 QString BoardPage::said() const { return m_message->isHidden() ? QString() : m_words->text(); }

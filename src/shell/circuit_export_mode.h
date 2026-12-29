@@ -16,8 +16,8 @@
 class QAction;
 
 /**
- * "Export circuit…" in the File menu and "Export circuit" in the search, in an electronics project. Until the breadboard view has its
- * menu (S14a-5), the File menu holds it. It is grey, and says why, while the circuit has no parts.
+ * "Export circuit…" in the File menu and "Export circuit" in the search, in an electronics project. The menu of a board with holes
+ * has it too. It is grey, and says why, while the circuit has no parts.
  */
 class CircuitExportMode : public QObject, public WorkspaceMode {
     Q_OBJECT

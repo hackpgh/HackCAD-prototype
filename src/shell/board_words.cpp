@@ -48,7 +48,74 @@ QString capital(QString text) {
     return text;
 }
 
+/** Holes of the board that lie in one line: "Column 19, rows f–j". */
+QString runText(const QJsonObject &run) {
+    const auto kind = run[u"kind"].toString(), row = run[u"row"].toString(), last = run[u"last_row"].toString(row);
+    const int column = run[u"column"].toInt(), lastColumn = run[u"last_column"].toInt(column);
+    if (kind == "rail"_L1)
+        return capital(railText(run[u"rail"].toString()));
+    if (kind == "column"_L1)
+        return row == last ? Words::tr("Column %1, row %2").arg(column).arg(row) : Words::tr("Column %1, rows %2–%3", "holes of a breadboard").arg(column).arg(row, last);
+    if (kind == "strip"_L1 && column != lastColumn)
+        return Words::tr("Strip %1, columns %2–%3").arg(row).arg(column).arg(lastColumn);
+    return Words::tr("Hole %1", "one hole of a perfboard").arg(row + QString::number(column));
+}
+
+/** The first few, and how many more there are. */
+QString someOf(QStringList all) {
+    constexpr qsizetype MOST = 8;
+    if (const auto more = all.size() - MOST; more > 0) {
+        all.resize(MOST);
+        return Words::tr("%1 and %2 more").arg(all.join(u", "_s)).arg(more);
+    }
+    return all.join(u", "_s);
+}
+
 } // namespace
+
+QString typeText(const QString &type) {
+    if (type == "milled"_L1)
+        return Words::tr("Milled board");
+    if (type == "perfboard"_L1)
+        return Words::tr("Perfboard");
+    if (type == "stripboard"_L1)
+        return Words::tr("Stripboard");
+    if (type == "buspattern"_L1)
+        return Words::tr("Bus-pattern board");
+    return Words::tr("Breadboard");
+}
+
+QString railText(const QString &rail) {
+    const auto sign = rail.endsWith(u'+') ? u"+"_s : u"−"_s;
+    return rail.startsWith("bottom"_L1) ? Words::tr("bottom %1 rail").arg(sign) : Words::tr("top %1 rail").arg(sign);
+}
+
+// trace: R-ELEC-005.C4
+QString joinedText(const QJsonObject &joined) {
+    QStringList places, on, nets;
+    const auto runs = joined[u"runs"].toArray(), legs = joined[u"legs"].toArray(), wires = joined[u"wires"].toArray(), names = joined[u"nets"].toArray();
+    for (const auto &run : runs)
+        places << runText(run.toObject());
+    for (const auto &leg : legs) {
+        const auto name = leg["name"_L1].toString();
+        on << (name.isEmpty() ? Words::tr("%1 leg", "a leg of the part %1").arg(leg["part"_L1].toString()) : Words::tr("%1 leg %2").arg(leg["part"_L1].toString(), name));
+    }
+    if (!wires.isEmpty())
+        on << (wires.size() == 1 ? Words::tr("1 wire") : Words::tr("%1 wires").arg(wires.size()));
+    for (const auto &net : names)
+        nets << net["shown"_L1].toString();
+    const auto text = Words::tr("%1: %2", "holes, and what is in them").arg(someOf(places), on.isEmpty() ? Words::tr("free") : someOf(on));
+    return nets.isEmpty() ? text : Words::tr("%1 · %2").arg(text, nets.join(u", "_s));
+}
+
+// trace: R-ELEC-004.C8
+QString legsText(const QJsonObject &preview) {
+    const auto all = preview[u"legs"].toArray().size();
+    const int good = preview[u"good"].toInt();
+    if (good == all && all == 2)
+        return Words::tr("Both legs land in free holes");
+    return good == all ? Words::tr("All %1 legs land in free holes").arg(all) : Words::tr("%1 of %2 legs land in free holes").arg(good).arg(all);
+}
 
 QString withoutCode(const QString &reason) {
     static const QRegularExpression code(u"^[a-z]+(_[a-z]+)+: "_s);

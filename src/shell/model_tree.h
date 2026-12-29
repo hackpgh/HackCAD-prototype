@@ -60,6 +60,14 @@ public:
     /** Marks these steps, by ID, as inserted library parts: a chip with their mode (UXR-LIB-002 C1), and Insert as in their menus. */
     void showInserted(const QHash<QString, Inserted> &inserted);
 
+    /** A board of the circuit. */
+    struct Board {
+        QString id, name;
+        bool operator==(const Board &) const = default;
+    };
+    /** Lists the circuit and its boards below the parts; the circuit's tooltip is `circuit`. Without boards neither shows. */
+    void showBoards(const QList<Board> &boards, const QString &circuit);
+
     /** What the tree says of the travel box of a machine (SCR-LIB-02 E9). */
     struct Travel {
         bool isShown = true;
@@ -85,6 +93,8 @@ public:
 signals:
     /** A sketch is to be opened: Enter on its row, or Edit sketch in its menu (R-APP-028 C9). */
     void openWanted(const QString &sketch);
+    /** A board is to be opened: Enter or a double click on its row, or Open in its menu (SCR-ELEC-01 I1). */
+    void boardWanted(const QString &layout);
     /** Export for cutting in the menu of a sketch (DLG-EXPORT-02 I1). */
     void cuttingWanted(const QString &sketch);
     /** Edit in the menu of a step that is not a sketch. */
@@ -114,6 +124,7 @@ protected:
 
 private:
     void showParts();
+    void addBoards();
     void showSketches();
     void markRows();
     void markReference(QTreeWidgetItem &row, const QIcon &lock);
@@ -137,6 +148,8 @@ private:
     BodyProcesses *m_processes; ///< Before what lists the rows: it reads a change of the project first.
     ProcessFilter *m_filter;
     QTreeWidget *m_tree = nullptr;
+    QList<Board> m_boards;
+    QString m_circuit;
     QLabel *m_empty;
     QTreeWidget *m_sketches;
     QLabel *m_noSketches;

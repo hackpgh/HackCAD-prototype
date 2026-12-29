@@ -25,7 +25,8 @@ using fields::unknown_entry;
 using kernel::Point2;
 using Known = std::set<std::string, std::less<>>;
 
-const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm"};
+const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads"};
+const Known LEADS = {"shortest", "longest"};
 const Known PIN = {"number", "name", "role"};
 const Known PAD = {"pin", "at", "size", "shape", "hole"};
 const Known BORE = {"at", "size"};
@@ -189,6 +190,12 @@ std::variant<Electronic, Refusal> read_electronic(const json::Value &value) {
         return *refusal;
     if (part.at_edge && part.ports.empty())
         return Refusal{"A connector that belongs on an edge needs a port."};
+    if (const auto *leads = value.member("leads")) {
+        const auto shortest = length(*leads, "shortest"), longest = length(*leads, "longest");
+        if (unknown_entry(*leads, LEADS, "\"leads\"") || !shortest || !longest || *shortest > *longest || part.pads.size() != 2)
+            return Refusal{"The \"leads\" of an electronic part with two pads are the \"shortest\" and \"longest\" way between its holes, in mm."};
+        part.leads = Leads{*shortest, *longest};
+    }
     return part;
 }
 

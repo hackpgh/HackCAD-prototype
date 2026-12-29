@@ -208,6 +208,10 @@
         { "$ref": "#/$defs/command:set_board" },
         { "$ref": "#/$defs/command:place_on_board" },
         { "$ref": "#/$defs/command:take_off_board" },
+        { "$ref": "#/$defs/command:place_in_holes" },
+        { "$ref": "#/$defs/command:set_part_value" },
+        { "$ref": "#/$defs/command:set_rail_net" },
+        { "$ref": "#/$defs/command:delete_layout" },
         { "$ref": "#/$defs/command:add_trace" },
         { "$ref": "#/$defs/command:change_trace" },
         { "$ref": "#/$defs/command:lock_traces" },
@@ -4585,7 +4589,7 @@
       }
     },
     "command:add_layout": {
-      "description": "Adds a layout of the circuit (M-ELEC-2), and the project's netlist when it has none yet (R-ELEC-001 C1). A breadboard has its own size; a perfboard, stripboard or bus-pattern board needs `columns` and `rows`, a milled board `width` and `height` in mm, with rounded `corner`s, or `sketch`, whose one closed profile is its outline (R-ELEC-008 C1, C2).",
+      "description": "Adds a layout of the circuit (M-ELEC-2), and the project's netlist when it has none yet (R-ELEC-001 C1). A breadboard has its own size; a perfboard or stripboard needs `columns` and `rows`, a bus-pattern board `columns`, a milled board `width` and `height` in mm, with rounded `corner`s, or `sketch`, whose one closed profile is its outline (R-ELEC-008 C1, C2).",
       "properties": {
         "type": { "const": "add_layout" },
         "args": {
@@ -4620,6 +4624,21 @@
             "value": { "description": "Such as 220 ohm, written as people write it.", "type": "string" },
             "pins": { "type": "array", "items": { "$ref": "#/$defs/electronic_pin" } },
             "ratings": { "$ref": "#/$defs/ratings" }
+          }
+        }
+      }
+    },
+    "command:set_part_value": {
+      "description": "Writes another value on an electronic part, such as 220 ohm; an empty one takes it off. Its nets and its places on the boards stay (R-ELEC-004 C8).",
+      "properties": {
+        "type": { "const": "set_part_value" },
+        "args": {
+          "type": "object",
+          "required": ["part", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "description": "Its designator.", "type": "string", "minLength": 1 },
+            "value": { "description": "64 bytes at most, as people write it.", "type": "string" }
           }
         }
       }
@@ -4714,7 +4733,7 @@
       }
     },
     "command:take_off_board": {
-      "description": "Takes a part off a milled board; it stays in the circuit.",
+      "description": "Takes a part off a board; it stays in the circuit.",
       "properties": {
         "type": { "const": "take_off_board" },
         "args": {
@@ -4876,8 +4895,60 @@
         }
       }
     },
+    "command:place_in_holes": {
+      "description": "Puts a part into the holes of a proto board, or moves the one that is there (R-ELEC-004): a `part` of the circuit, or a new one of the `library`. `hole` is that of its first leg, needed for a new one, and `to_hole` that of the second lead of a part whose leads are bent by hand. Without `rotation` a new part takes the turn that fits. A part that does not fit is refused, and the refusal begins with the reason: `off_grid`, `off_board`, `hole_used`, `not_straddling`, `shorted` or `lead_span`.",
+      "properties": {
+        "type": { "const": "place_in_holes" },
+        "args": {
+          "type": "object",
+          "required": ["layout"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "part": { "type": "string" },
+            "library": { "type": "string" },
+            "value": { "type": "string" },
+            "hole": { "$ref": "#/$defs/hole" },
+            "to_hole": { "$ref": "#/$defs/hole" },
+            "rotation": { "type": "number", "minimum": -360, "maximum": 360 }
+          }
+        }
+      }
+    },
+    "command:set_rail_net": {
+      "description": "Says which net a power rail of a breadboard or bus-pattern board carries, null for none (R-ELEC-003 C7).",
+      "properties": {
+        "type": { "const": "set_rail_net" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "rail", "net"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "rail": { "$ref": "#/$defs/rail" },
+            "net": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "command:delete_layout": {
+      "description": "Deletes a proto board with what is on it; the circuit and its other boards stay. A milled board is deleted with its part.",
+      "properties": {
+        "type": { "const": "delete_layout" },
+        "args": {
+          "type": "object",
+          "required": ["layout"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "rail": { "description": "A power rail: the upper two, `-` and `+`, or the lower two, as the board lies with column 1 at the left.", "enum": ["-", "+", "bottom-", "bottom+"] },
+    "hole": { "description": "A hole of a proto board: its row and column, such as `a18`, or its rail and the number along it, such as `+3`.", "type": "string", "minLength": 2 },
     "layout_type": { "enum": ["breadboard-full", "breadboard-half", "breadboard-mini", "perfboard", "stripboard", "buspattern", "milled"] },
-    "layout_holes": { "type": "integer", "minimum": 1, "maximum": 1000 },
+    "layout_holes": { "description": "1 to 100; the command refuses another number as `size_out_of_range` (R-ELEC-003 C5).", "type": "integer" },
     "board_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
     "net_role": { "enum": ["supply", "ground", "signal"] },
     "pin_reference": { "description": "A part's designator and a pin number, such as U1.D9.", "type": "string", "minLength": 3 },
@@ -5046,7 +5117,7 @@
       }
     },
     "board_part": {
-      "description": "A part on a milled board with its footprint where it lies. `height` is null when nobody knows it (R-ELEC-011 C4).",
+      "description": "A part on a milled or proto board with its footprint where it lies. `height` is null when nobody knows it (R-ELEC-011 C4).",
       "type": "object",
       "required": ["part", "name", "library", "value", "x", "y", "rotation", "side", "height", "height_typed", "pads", "holes", "outline", "marks"],
       "additionalProperties": false,
@@ -5080,7 +5151,9 @@
         },
         "holes": { "type": "array", "items": { "$ref": "#/$defs/board_flat" } },
         "outline": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
-        "marks": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } }
+        "marks": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } },
+        "legs": { "description": "On a proto board: its pins and their holes.", "type": "array", "items": { "$ref": "#/$defs/proto_leg" } },
+        "span": { "description": "On a proto board: between two leads, in holes; null for other parts.", "type": ["number", "null"] }
       }
     },
     "board_end": {
@@ -5134,7 +5207,8 @@
           }
         },
         "bridges": { "type": "array", "items": { "type": "object", "required": ["from", "to"], "properties": { "from": { "type": "string" }, "to": { "type": "string" } } } },
-        "cuts": { "type": "array", "items": { "type": "string" } }
+        "cuts": { "type": "array", "items": { "type": "string" } },
+        "rails": { "description": "The net on each power rail that has one.", "type": "object", "additionalProperties": { "type": "string" } }
       }
     },
     "sheet_size": { "description": "A sheet of paper (R-DRW-001 C1): Letter 11 x 8.5 in, Tabloid 17 x 11 in, A4 297 x 210 mm, A3 420 x 297 mm, as landscape.", "enum": ["Letter", "Tabloid", "A4", "A3"] },
@@ -8000,15 +8074,7 @@
         "copper": { "type": "integer" },
         "thickness": { "type": "number" },
         "parts": { "type": "array", "items": { "$ref": "#/$defs/board_part" } },
-        "unplaced": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["part", "name", "value", "footprint"],
-            "additionalProperties": false,
-            "properties": { "part": { "type": "string" }, "name": { "type": "string" }, "value": { "type": "string" }, "footprint": { "type": "boolean" } }
-          }
-        },
+        "unplaced": { "$ref": "#/$defs/unplaced_parts" },
         "traces": {
           "type": "array",
           "items": {
@@ -8062,15 +8128,7 @@
             "properties": { "id": { "$ref": "#/$defs/id" }, "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } }
           }
         },
-        "nets": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["id", "shown"],
-            "additionalProperties": false,
-            "properties": { "id": { "$ref": "#/$defs/id" }, "shown": { "type": "string" } }
-          }
-        },
+        "nets": { "$ref": "#/$defs/shown_nets" },
         "airwires": { "type": "array", "items": { "$ref": "#/$defs/board_airwire" } },
         "rules": {
           "type": "object",
@@ -8088,6 +8146,224 @@
         },
         "connections": { "type": "integer", "minimum": 0 },
         "open": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "shown_nets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "shown"],
+        "additionalProperties": false,
+        "properties": { "id": { "$ref": "#/$defs/id" }, "shown": { "type": "string" } }
+      }
+    },
+    "proto_leg": {
+      "description": "A leg in a hole. `name` is that of its pin when it says something.",
+      "type": "object",
+      "required": ["pin", "name", "hole"],
+      "additionalProperties": false,
+      "properties": { "part": { "type": "string" }, "pin": { "type": "string" }, "name": { "type": "string" }, "hole": { "$ref": "#/$defs/hole" } }
+    },
+    "joined": {
+      "description": "Holes that the board, solder bridges or an uncut strip join, never wires (R-ELEC-005 C1), and what is in them; empty lists are left out.",
+      "type": "object",
+      "required": ["runs"],
+      "additionalProperties": false,
+      "properties": {
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "column", "last_column"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["column", "rail", "strip", "pad"] },
+              "rail": { "$ref": "#/$defs/rail" },
+              "column": { "description": "The first; on a rail the number along it.", "type": "integer" },
+              "last_column": { "type": "integer" },
+              "row": { "type": "string" },
+              "last_row": { "type": "string" }
+            }
+          }
+        },
+        "legs": { "type": "array", "items": { "$ref": "#/$defs/proto_leg" } },
+        "wires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["wire", "hole"],
+            "additionalProperties": false,
+            "properties": { "wire": { "description": "Its place in the list of wires, from 0.", "type": "integer" }, "hole": { "$ref": "#/$defs/hole" } }
+          }
+        },
+        "nets": { "$ref": "#/$defs/shown_nets" }
+      }
+    },
+    "query:proto_board": {
+      "description": "The arguments of the view `proto_board`.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": { "layout": { "$ref": "#/$defs/id" } }
+    },
+    "view:proto_board": {
+      "description": "All there is to draw of a proto board (SCR-ELEC-01 E2), in mm from its middle, seen from above with column 1 at the left. The `group` of a hole is its place in `joined`. `problem` says why there are no holes; with an unknown `layout` only these two are there.",
+      "type": "object",
+      "required": ["layout", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "type": { "$ref": "#/$defs/layout_type" },
+        "name": { "type": "string" },
+        "columns": { "type": "integer" },
+        "rows": { "type": "integer" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["hole", "x", "y", "group"],
+            "additionalProperties": false,
+            "properties": { "hole": { "$ref": "#/$defs/hole" }, "x": { "type": "number" }, "y": { "type": "number" }, "group": { "type": "integer", "minimum": 0 } }
+          }
+        },
+        "joined": { "type": "array", "items": { "$ref": "#/$defs/joined" } },
+        "rails": {
+          "description": "The power rails from the top, each with its net or none.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rail", "net", "shown"],
+            "additionalProperties": false,
+            "properties": { "rail": { "$ref": "#/$defs/rail" }, "net": { "type": "string" }, "shown": { "type": "string" } }
+          }
+        },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/board_part" } },
+        "wires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "bends", "colour", "net", "shown"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "bends": { "type": "array", "items": { "type": "string" } },
+              "colour": { "type": "string" },
+              "net": { "type": "string" },
+              "shown": { "type": "string" }
+            }
+          }
+        },
+        "bridges": { "type": "array", "items": { "type": "object", "required": ["from", "to"], "additionalProperties": false, "properties": { "from": { "type": "string" }, "to": { "type": "string" } } } },
+        "cuts": { "type": "array", "items": { "type": "string" } },
+        "unplaced": { "$ref": "#/$defs/unplaced_parts" },
+        "nets": { "$ref": "#/$defs/shown_nets" }
+      }
+    },
+    "query:joined_holes": {
+      "description": "The arguments of the view `joined_holes`.",
+      "type": "object",
+      "required": ["layout", "hole"],
+      "additionalProperties": false,
+      "properties": { "layout": { "$ref": "#/$defs/id" }, "hole": { "$ref": "#/$defs/hole" } }
+    },
+    "view:joined_holes": {
+      "description": "The holes that are joined to one of them, with itself, and what is in them (R-ELEC-005), as `joined` in the view `proto_board`.",
+      "type": "object",
+      "required": ["layout", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "holes": { "type": "array", "items": { "$ref": "#/$defs/hole" } },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "column", "last_column"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["column", "rail", "strip", "pad"] },
+              "rail": { "$ref": "#/$defs/rail" },
+              "column": { "description": "The first; on a rail the number along it.", "type": "integer" },
+              "last_column": { "type": "integer" },
+              "row": { "type": "string" },
+              "last_row": { "type": "string" }
+            }
+          }
+        },
+        "legs": { "type": "array", "items": { "$ref": "#/$defs/proto_leg" } },
+        "wires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["wire", "hole"],
+            "additionalProperties": false,
+            "properties": { "wire": { "description": "Its place in the list of wires, from 0.", "type": "integer" }, "hole": { "$ref": "#/$defs/hole" } }
+          }
+        },
+        "nets": { "$ref": "#/$defs/shown_nets" }
+      }
+    },
+    "query:hole_preview": {
+      "description": "The arguments of the view `hole_preview`: a part as `place_in_holes` takes it, or with its middle at `x` and `y`.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "$ref": "#/$defs/id" },
+        "part": { "type": "string" },
+        "library": { "type": "string" },
+        "hole": { "$ref": "#/$defs/hole" },
+        "to_hole": { "$ref": "#/$defs/hole" },
+        "x": { "$ref": "#/$defs/board_place" },
+        "y": { "$ref": "#/$defs/board_place" },
+        "rotation": { "type": "number", "minimum": -360, "maximum": 360 }
+      }
+    },
+    "view:hole_preview": {
+      "description": "The hole that each leg of a part would go into, and whether it can (R-ELEC-004 C1). `reason` is that of `place_in_holes`, empty when the part fits, and `text` says it in a sentence.",
+      "type": "object",
+      "required": ["problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "part": { "type": "string" },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pin", "hole", "x", "y", "good", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "pin": { "type": "string" },
+              "hole": { "description": "Empty when no hole is there.", "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "good": { "type": "boolean" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "good": { "description": "How many legs land in free holes.", "type": "integer", "minimum": 0 },
+        "reason": { "enum": ["", "off_grid", "off_board", "hole_used", "not_straddling", "shorted", "lead_span"] },
+        "text": { "type": "string" },
+        "rotation": { "type": "number" },
+        "span": { "type": ["number", "null"] },
+        "drawing": { "oneOf": [{ "$ref": "#/$defs/board_part" }, { "type": "null" }] }
+      }
+    },
+    "unplaced_parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["part", "name", "value", "footprint"],
+        "additionalProperties": false,
+        "properties": { "part": { "type": "string" }, "name": { "type": "string" }, "value": { "type": "string" }, "footprint": { "type": "boolean" } }
       }
     },
     "query:board_check": {

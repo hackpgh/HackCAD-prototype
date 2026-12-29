@@ -6,8 +6,10 @@
 #include "interface_scale.h"
 #include "length_field.h"
 #include "operation_panel_parts.h"
+#include "proto_fields.h"
 #include "screen_part.h"
 #include "theme.h"
+#include "translations.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -94,6 +96,8 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     auto *fields = new QWidget;
     auto *rows = operation_panel::panelLayout(*fields);
     m_rules = new BoardRulesFields(project);
+    m_proto = new ProtoFields;
+    m_proto->hide();
     m_part = makePart();
     m_hole = makeHole();
     m_route = makeRoute();
@@ -102,7 +106,7 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_unplacedBox = makeUnplaced();
     m_heightsBox = makeHeights();
     // What is selected comes first, as it is what somebody just clicked.
-    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, m_size, static_cast<QWidget *>(m_rules), m_checkBox})
+    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_proto), m_size, static_cast<QWidget *>(m_rules), m_checkBox})
         rows->addWidget(part);
     rows->addStretch();
     operation_panel::addScrolled(*layout, fields);
@@ -110,6 +114,7 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_buttons = foot.row;
     connect(foot.ok, &QPushButton::clicked, this, &BoardPanel::okWanted);
     connect(foot.cancel, &QPushButton::clicked, this, &BoardPanel::cancelWanted);
+    connect(m_proto, &ProtoFields::commandWanted, this, &BoardPanel::commandWanted);
     connect(m_rules, &BoardRulesFields::rulesWanted, this, [this](const QJsonObject &args) { emit commandWanted(u"set_board_rules"_s, args); });
 }
 
@@ -217,7 +222,7 @@ void BoardPanel::beginNew(const QList<QPair<QString, QString>> &sketches) {
     m_buttons->show();
     m_addHole->hide();
     m_addArea->hide();
-    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_rules), m_checkBox})
+    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_proto), static_cast<QWidget *>(m_rules), m_checkBox})
         part->hide();
 }
 
@@ -403,6 +408,7 @@ QWidget *BoardPanel::makeUnplaced() {
     auto *layout = operation_panel::panelLayout(*box);
     layout->addWidget(operation_panel::headingOf(tr("Not on the board yet")));
     m_unplaced = list(u"boardUnplaced"_s, tr("Parts that are not on the board yet"));
+    showsWordsFrom(*m_unplaced, WordsFrom::data); // as the library calls the parts
     layout->addWidget(m_unplaced);
     const auto choose = [this](const QListWidgetItem *item) { emit placeWanted(item->data(Qt::UserRole).toString()); };
     connect(m_unplaced, &QListWidget::itemClicked, this, choose);
@@ -431,6 +437,20 @@ void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, co
     m_board = board;
     const bool isOther = std::exchange(m_selected, selected) != selected;
     m_buttons->hide();
+    const bool isProto = board.contains(u"joined");
+    m_proto->setVisible(isProto);
+    m_size->setVisible(!isProto);
+    m_unplacedBox->setObjectName(QString());
+    if (isProto) {
+        nameScreenPart(*m_unplacedBox, "SCR-ELEC-01.E7"_L1, tr("Parts to place"));
+        for (auto *part : {m_heightsBox, m_part, m_hole, m_route, static_cast<QWidget *>(m_rules), m_checkBox})
+            part->hide();
+        m_proto->showBoard(board, selected);
+        showUnplaced();
+        if (isOther && !selected.isEmpty())
+            reveal(m_proto);
+        return;
+    }
     m_sizeHeading->show();
     m_addHole->show();
     m_addArea->show();
@@ -460,7 +480,7 @@ void BoardPanel::showParts() {
 
 void BoardPanel::showOnlyHeights(bool only) {
     m_onlyHeights = only;
-    if (!m_isNew)
+    if (!m_isNew && m_proto->isHidden())
         showParts();
 }
 
@@ -576,6 +596,11 @@ void BoardPanel::showHeights() {
         connect(height, &LengthField::lengthChanged, this,
                 [this, part](double length) { emit commandWanted(u"place_on_board"_s, {{u"part"_s, part}, {u"height"_s, length}}); });
     }
+}
+
+void BoardPanel::showHeld(const QJsonObject &preview) {
+    if (!m_proto->isHidden())
+        m_proto->showHeld(preview);
 }
 
 void BoardPanel::revealCheck() { reveal(m_checkBox); }

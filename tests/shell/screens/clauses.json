@@ -30,12 +30,12 @@
     "title": "Add board",
     "clauses": {
       "E1": "Route cards | fixed list: \"Draw a board here\", \"Link a KiCad file\", \"Proto board\", \"Reference board\" | pick one; each card has a picture and one line: \"Mill it in the space\", \"Made by a fab house\", \"Plan and test on a breadboard or perfboard\", \"Type the size of a board you have\"",
-      "E2": "Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active",
+      "E2": "Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active; with Proto board picked the same button is E7",
       "E3": "File picker | `.kicad_pcb`, `.step`, `.stp` | shown for \"Link a KiCad file\"; picking a file links it at once",
-      "E4": "Proto board types | \"Breadboard\" (Full, Half, Mini), \"Perfboard\", \"Stripboard\", \"Bus-pattern board\" | each type shows a thumbnail of its holes and the line \"5-hole rows, power rails\", \"Every pad is separate\", \"Copper strips\", or \"Rows and rails, soldered\"",
-      "E5": "Size fields | \"Columns\" and \"Rows\" in holes | shown for Perfboard, Stripboard and Bus-pattern board; defaults 24 × 18",
+      "E4": "Proto board types | \"Breadboard\" (\"Full\", \"Half\", \"Mini\"), \"Perfboard\", \"Stripboard\", \"Bus-pattern board\" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line \"5-hole rows, power rails\", \"Every pad is separate\", \"Copper strips\", or \"Rows and rails, soldered\"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too",
+      "E5": "Size fields | \"Columns\" and \"Rows\" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18",
       "E6": "Reference board routes | \"Type measurements\", \"Board from photo\" | opens DLG-ELEC-07 on the matching page",
-      "E7": "Add board | — | creates the proto board; the button is disabled until a type and a valid size are chosen"
+      "E7": "Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing"
     },
     "not_in_mockup": []
   },
@@ -441,6 +441,30 @@
       "E6": "Hole table | holes of the chosen view | columns \"Hole\", \"X\", \"Y\", \"Size\", \"Depth\", with the tag of each row beside its hole and \"0,0\" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says \"No holes face this view\"",
       "E7": "Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label; the tolerance of a dimension as in SCR-MACH-02, or for one from the model \"Tolerance in the model…\"; for a finish symbol, and while its tool is on, the finish as in SCR-MACH-04",
       "E8": "Tolerance panel | the picked face or the chosen frame | the name of the face with \"Use as datum\", or \"This is datum A\"; a picture button per characteristic with its name (\"Flatness\", \"Position\"), and one that does not suit the face says why; a sentence that says what the chosen one asks for; value; \"Datums\" with a list each for \"First datum\", \"Second datum\" and \"Third datum\", as many as the characteristic takes"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ELEC-01": {
+    "title": "Breadboard view",
+    "clauses": {
+      "E1": "View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side",
+      "E2": "Proto board | the layout's type and size | the board from above with column 1 at the left, its holes at their real 0.1 in pitch, with column numbers and row letters; a breadboard and a bus-pattern board have row j at the top and row a at the bottom, as on the bench, and rails marked + and − with their net; perfboard and stripboard have row a at the top",
+      "E3": "Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one",
+      "E4": "Part ghost | the part being dragged | a dashed outline over its holes; turns red with one line at the pointer when the drop is not allowed, for example \"Both leads of R1 are in column 18, so it does nothing.\"",
+      "E5": "Joined holes | the hole under the pointer | every hole joined to it opens as a larger light square on one outlined band that runs through them, and a tooltip reads \"Column 19, rows f–j: LDR1 leg, R2 leg · A0\", with the net name at the end if it has one, or \"free\" when nothing is in them",
+      "E6": "Placement panel | the selected part | value (for example 220 Ω), span (\"R1 · 4 holes\"), the hole of each leg of a two-legged part, which can be typed, or the holes used, \"Turn 90°\" and \"Take off the board\"; above them \"Both legs land in free holes\", or for a larger part how many of its legs do, as in All 30 legs land in free holes",
+      "E7": "Parts to place | parts in the netlist that are not on this layout | heading \"Not on the board yet\"; pick a part, then click a hole; the list empties as parts land",
+      "E8": "Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading \"Wires × 2 · 7 to go\"",
+      "E9": "Wire style | \"Flat jumper\" or \"Flexible\" | applies to the next wire; flat wires lie straight and show their length in inches",
+      "E10": "Promote | \"Milled board\", \"Perfboard\" | opens DLG-ELEC-02",
+      "E11": "Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them",
+      "E12": "Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard",
+      "E13": "Underside | a toggle beside the view switcher | shows the board turned over, labelled \"Underside (flipped on X)\", with top parts as ghosts",
+      "E14": "Status block | unmade connections of this layout | lower right; reads \"7 unmade\", then \"0 unmade\" when the layout is complete",
+      "E15": "Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with \"The circuit has no parts yet.\", while the netlist has no parts",
+      "E16": "Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree",
+      "E17": "Power rails | the nets of the circuit | heading \"Power rails\" with a list of nets for each rail, \"no net\" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected",
+      "E18": "Delete this board | — | takes the layout away; its parts stay in the circuit"
     },
     "not_in_mockup": []
   },

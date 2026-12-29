@@ -6,6 +6,7 @@
 #include "core/electronics/board.h"
 #include "core/electronics/board_shape.h"
 #include "core/electronics/boards.h"
+#include "core/electronics/change_layout.h"
 #include "core/electronics/copper.h"
 #include "core/electronics/placed.h"
 #include "core/electronics/rules.h"
@@ -55,18 +56,7 @@ std::string name_of(const Netlist &netlist, const std::string &net) {
 
 /** Changes the milled board that `args.layout` names; `change(result, layout)` returns why not. */
 template <typename Change> Outcome with_board(const Model &before, const json::Value &args, Change change) {
-    const auto id = text_of(args, "layout");
-    const auto place = project_commands::place(before.layouts, id);
-    if (place == before.layouts.size())
-        return project_commands::unknown("layout", id);
-    if (is_proto_board(before.layouts[place]->type))
-        return Refusal{"The " + type_name(before.layouts[place]->type) + " is not a milled board."};
-    Applied result{before, "Board"};
-    Layout layout = *before.layouts[place];
-    if (std::optional<Refusal> refused = change(result, layout))
-        return *refused;
-    result.model.layouts[place] = std::make_shared<const Layout>(std::move(layout));
-    return result;
+    return change_layout(before, args, Boards::milled, "Board", change);
 }
 
 /** Whether a feature is of a type and belongs to a layout, and to a part on it when one is named. */
@@ -138,7 +128,24 @@ Outcome set_board(const Model &before, const json::Value &args) {
     return with_board(before, args, [&](Applied &result, Layout &layout) { return take_form(result.model, layout, args); });
 }
 
-/** The part of the netlist that goes on the board: the one named, or a new one of a library part. */
+/** Gives a part on a board its body, in the part of the project that has the board. */
+void add_body(Applied &result, const Layout &layout, const std::string &designator) {
+    auto &model = result.model;
+    if (has_feature(model, [&](const Feature &one) { return belongs(one, "board_component", layout.id, designator); }))
+        return;
+    for (std::size_t i = 0; i < model.parts.size(); ++i)
+        if (std::any_of(model.parts[i]->features.begin(), model.parts[i]->features.end(), [&](const auto &one) { return belongs(*one, "board", layout.id); })) {
+            const auto library = electronic_part(model, part_named(*model.netlist, designator)->library);
+            Feature feature{"board_component-" + project_commands::next_number(model, "board_component"), "board_component",
+                            project_commands::free_name(model, designator + " " + library->name),
+                            json::Object{{"layout", {layout.id}}, {"part", {designator}}}};
+            project_commands::append(result, i, std::move(feature));
+            return;
+        }
+}
+
+} // namespace
+
 std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Value &args) {
     auto &model = result.model;
     const auto designator = text_of(args, "part"), library = text_of(args, "library");
@@ -175,24 +182,6 @@ std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Va
     model.netlist = std::make_shared<const Netlist>(std::move(netlist));
     return name;
 }
-
-/** Gives a part on a board its body, in the part of the project that has the board. */
-void add_body(Applied &result, const Layout &layout, const std::string &designator) {
-    auto &model = result.model;
-    if (has_feature(model, [&](const Feature &one) { return belongs(one, "board_component", layout.id, designator); }))
-        return;
-    for (std::size_t i = 0; i < model.parts.size(); ++i)
-        if (std::any_of(model.parts[i]->features.begin(), model.parts[i]->features.end(), [&](const auto &one) { return belongs(*one, "board", layout.id); })) {
-            const auto library = electronic_part(model, part_named(*model.netlist, designator)->library);
-            Feature feature{"board_component-" + project_commands::next_number(model, "board_component"), "board_component",
-                            project_commands::free_name(model, designator + " " + library->name),
-                            json::Object{{"layout", {layout.id}}, {"part", {designator}}}};
-            project_commands::append(result, i, std::move(feature));
-            return;
-        }
-}
-
-} // namespace
 
 std::variant<Applied, Refusal> place_on_board(const Model &before, const json::Value &args) {
     return with_board(before, args, [&](Applied &result, Layout &layout) -> std::optional<Refusal> {
@@ -233,7 +222,7 @@ namespace {
 
 Outcome take_off_board(const Model &before, const json::Value &args) {
     const auto designator = text_of(args, "part");
-    return with_board(before, args, [&](Applied &result, Layout &layout) -> std::optional<Refusal> {
+    return change_layout(before, args, Boards::any, "Board", [&](Applied &result, Layout &layout) -> std::optional<Refusal> {
         if (std::erase_if(layout.placements, [&](const Placement &one) { return one.part == designator; }) == 0)
             return Refusal{designator + " is not on this board."};
         erase_features(result.model, [&](const Feature &one) { return belongs(one, "board_component", layout.id, designator); });
@@ -615,15 +604,17 @@ void follow_deleted(const Model &before, Model &model) {
 }
 
 void forget_part(Model &model, const Netlist &netlist, const std::string &designator) {
-    const auto lost = [&](const auto &one) {
-        return std::none_of(netlist.nets.begin(), netlist.nets.end(), [&](const Net &net) { return net.id == one.net; });
+    const auto gone = [&](const std::string &id) {
+        return std::none_of(netlist.nets.begin(), netlist.nets.end(), [&](const Net &net) { return net.id == id; });
     };
+    const auto lost = [&](const auto &one) { return gone(one.net); };
+    const auto lost_rail = [&](const auto &rail) { return gone(rail.second); };
     for (auto &layout : model.layouts) {
         const auto id = layout->id;
         erase_features(model, [&](const Feature &one) { return belongs(one, "board_component", id, designator); });
         auto changed = *layout;
         if (std::erase_if(changed.placements, [&](const Placement &placement) { return placement.part == designator; }) +
-                std::erase_if(changed.board.traces, lost) + std::erase_if(changed.board.vias, lost) > 0)
+                std::erase_if(changed.board.traces, lost) + std::erase_if(changed.board.vias, lost) + std::erase_if(changed.rails, lost_rail) > 0)
             layout = std::make_shared<const Layout>(std::move(changed));
     }
 }
@@ -642,6 +633,11 @@ void merge_copper(Model &model, const std::string &from, const std::string &into
         take(changed.board.traces);
         take(changed.board.vias);
         take(changed.wires);
+        for (auto &[rail, net] : changed.rails)
+            if (net == from) {
+                net = into;
+                any = true;
+            }
         if (any)
             layout = std::make_shared<const Layout>(std::move(changed));
     }

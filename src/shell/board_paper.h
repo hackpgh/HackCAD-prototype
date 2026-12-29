@@ -1,21 +1,26 @@
 /**
  * @file
- * The circuit board as it is drawn (SCR-ELEC-02): seen from the top, in millimetres from its centre.
+ * The circuit board as it is drawn (SCR-ELEC-02), and the board with holes (SCR-ELEC-01): seen from the top, in millimetres from its
+ * centre.
  */
 #pragma once
 
+#include "hole_sheet.h"
+
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QPixmap>
 #include <QPointF>
 #include <QPolygonF>
 #include <QSet>
 #include <QString>
+#include <QTransform>
 #include <QWidget>
 
 #include <optional>
 
 /**
- * Draws what the view `board` of the core gives and takes the pointer and the keys on it. It changes nothing itself: it asks for a
+ * Draws what the view `board` or `proto_board` of the core gives and takes the pointer and the keys on it. It changes nothing itself: it asks for a
  * preview while something is dragged or drawn (previewWanted), and for a command when it is let go (commandWanted). Whoever holds it
  * answers with setPreview(), and after a command with setBoard() or refused().
  */
@@ -93,6 +98,16 @@ public:
     /** Whether a trace is being drawn. */
     bool isRouting() const { return !m_route.isEmpty(); }
 
+    /** Whether the board has holes in a grid, for wires and legs, instead of copper to mill. */
+    bool isProto() const { return !m_sheet.isEmpty(); }
+    const HoleSheet &sheet() const { return m_sheet; }
+    /** The joined holes that are lit; -1 for none. */
+    int litGroup() const;
+    /** The words at the pointer: why a part does not fit, or what is joined to the hole under it; empty when there are none. */
+    QString note() const;
+    /** The hole that the arrow keys went to last; empty before that. */
+    const QString &cursorHole() const { return m_cursor; }
+
     QPointF toWidget(const QPointF &at) const;
     QPointF toBoard(const QPointF &at) const;
     /** What screen readers were told last. */
@@ -105,7 +120,7 @@ public:
 signals:
     /** A command for this board; `layout` is still to be added. */
     void commandWanted(const QString &type, const QJsonObject &args);
-    /** Asks for the view `view` ("spot_preview" or "trace_preview") with these arguments. */
+    /** Asks for the view `view` ("spot_preview", "hole_preview" or "trace_preview") with these arguments. */
     void previewWanted(const QString &view, const QJsonObject &args);
     void selectedChanged();
     void layersChanged();
@@ -124,6 +139,8 @@ protected:
     bool event(QEvent *event) override;
     bool focusNextPrevChild(bool next) override;
     void paintEvent(QPaintEvent *event) override;
+    void leaveEvent(QEvent *event) override;
+    void changeEvent(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
@@ -133,12 +150,12 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
 private:
-    enum class Dragged { None, Part, Segment, Bend, Hole, Outline, Area, View };
+    enum class Dragged { None, Part, Lead, Segment, Bend, Hole, Outline, Area, View };
     /** What the pointer drags since it was pressed. */
     struct Drag {
         Dragged what = Dragged::None;
         QString id;
-        int index = 0;           ///< Of the segment or the bend.
+        int index = 0;           ///< Of the segment, the bend or the lead.
         QPointF from, now;       ///< Points of the board.
         QPoint pressed;          ///< The point of the widget.
         bool started = false;
@@ -174,6 +191,22 @@ private:
     bool wantsKey(const QKeyEvent &event) const;
     double pixel() const { return 1 / m_zoom; } ///< In millimetres.
 
+    // Boards with holes, in board_paper_holes.cpp
+    void readSheet();
+    void hoverHoles(const QPointF &at);
+    void lightHole(const BoardHole *hole);
+    std::optional<Hit> leadAt(const QPointF &at) const;
+    QString partAt(const BoardHole &hole) const;
+    void askHoles();
+    void dropInHoles();
+    void turnInHoles();
+    bool wantsHoleKey(const QKeyEvent &event) const;
+    void pressHoleKey(const QKeyEvent &event);
+    void moveCursor(const BoardHole &hole);
+    void paintHoles(QPainter &painter);
+    void drawNote(QPainter &painter) const;
+
+    void paintBoard(QPainter &painter) const;
     void drawGrid(QPainter &painter) const;
     void drawBoard(QPainter &painter) const;
     void drawLabels(QPainter &painter) const;
@@ -202,4 +235,9 @@ private:
     bool m_isMoved = false;   ///< The member zoomed or moved the view, which is no longer fitted to the widget.
     bool m_previewIsLatest = false;
     bool m_isPinned = false; ///< The end of the trace stays where a click could not finish it, so that a fix can be clicked.
+    HoleSheet m_sheet;       ///< Empty for a board to mill.
+    QString m_over, m_cursor; ///< The hole whose joined holes are lit, and that of the arrow keys.
+    bool m_isByKeys = false; ///< The part that is held follows the arrow keys, not the pointer.
+    QPixmap m_background;    ///< The board with its holes, as it was drawn for m_backgroundView.
+    QTransform m_backgroundView;
 };

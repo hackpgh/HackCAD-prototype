@@ -328,7 +328,7 @@ File led() {
     drawing.disc("5.9 mm", mm(1));
     drawing.disc("5 mm", mm(7.6), join(1));
     return file(facts("led-red", "LED, red, 5 mm", "components",
-                      "Kingbright WP7113ID data sheet, revision V.14A: body, pins 2.54 mm apart, 1.9 V at 10 mA. The hole of 0.9 mm is HackCAD's own" + OUR_COPPER,
+                      "Kingbright WP7113ID data sheet, revision V.14A: body, pins 2.54 mm apart, 1.9 V at 10 mA. The hole of 0.9 mm is HackCAD's own" + OUR_COPPER + "; how far apart the bent leads reach, 0.1 to 0.6 in, is HackCAD's own",
                       {"led", "light", "diode", "5 mm"},
                       {{"prefix", text("D")},
                        {"pins", Value{Array{pin("1", "anode", "anode"), pin("2", "cathode", "cathode")}}},
@@ -336,6 +336,7 @@ File led() {
                        {"pads", Value{Array{ring("1", {-1.27, 0}, 0.9, 1.7), ring("2", {1.27, 0}, 0.9, 1.7)}}},
                        {"outline", circle(5.9)},
                        {"marks", Value{Array{line({{2.5, -1.5}, {2.5, 1.5}})}}},
+                       {"leads", Value{Object{{"shortest", Value{2.54}}, {"longest", Value{15.24}}}}},
                        {"height", Value{8.6}}}),
                 drawing);
 }
@@ -344,13 +345,14 @@ File photoresistor() {
     Drawing drawing("sensor");
     drawing.outline({{-2.55, -2.15}, {2.55, -2.15}, {2.55, 2.15}, {-2.55, 2.15}}, mm(2));
     return file(facts("photoresistor", "Photoresistor, 5 mm", "components",
-                      "Advanced Photonix PDV-P8103 data sheet, revision B: body and leads 3.40 mm apart. The hole of 0.9 mm is HackCAD's own" + OUR_COPPER,
+                      "Advanced Photonix PDV-P8103 data sheet, revision B: body and leads 3.40 mm apart. The hole of 0.9 mm is HackCAD's own" + OUR_COPPER + "; how far apart the bent leads reach, 0.1 to 0.8 in, is HackCAD's own",
                       {"ldr", "light sensor", "photocell", "light dependent resistor"},
                       {{"prefix", text("LDR")},
                        {"pins", Value{Array{pin("1"), pin("2")}}},
                        {"ratings", Value{Object{{"polarity", Value{false}}}}},
                        {"pads", Value{Array{ring("1", {-1.7, 0}, 0.9, 1.8), ring("2", {1.7, 0}, 0.9, 1.8)}}},
                        {"outline", rectangle(5.1, 4.3)},
+                       {"leads", Value{Object{{"shortest", Value{2.54}}, {"longest", Value{20.32}}}}},
                        {"height", Value{2.0}}}),
                 drawing);
 }
@@ -365,7 +367,7 @@ File resistor() {
         drawing.disc_at({side * SPAN / 2, 0}, mm(LEAD), mm(AXIS), join());
     return file(facts("resistor", "Resistor, 0.4 W", "components",
                       "Vishay SFR25 data sheet of 2025-02-11, size 0207: body and leads. The distance of 10.16 mm between the holes and the hole of 0.9 mm are "
-                      "HackCAD's own" + OUR_COPPER,
+                      "HackCAD's own" + OUR_COPPER + "; how far apart the bent leads reach, 0.2 to 1.2 in, is HackCAD's own",
                       {"resistor", "ohm", "axial", "0207"},
                       {{"prefix", text("R")},
                        {"pins", Value{Array{pin("1"), pin("2")}}},
@@ -373,6 +375,7 @@ File resistor() {
                        {"pads", Value{Array{ring("1", {-SPAN / 2, 0}, 0.9, 1.8), ring("2", {SPAN / 2, 0}, 0.9, 1.8)}}},
                        {"outline", rectangle(6.5, 2.5)},
                        {"marks", Value{Array{line({{-SPAN / 2, 0}, {-3.25, 0}}), line({{3.25, 0}, {SPAN / 2, 0}})}}},
+                       {"leads", Value{Object{{"shortest", Value{5.08}}, {"longest", Value{30.48}}}}},
                        {"height", Value{2.5}}}),
                 drawing);
 }

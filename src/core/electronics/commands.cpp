@@ -44,24 +44,13 @@ Outcome keep(Applied result, Netlist netlist) {
     return result;
 }
 
-std::optional<double> given(const json::Value &args, std::string_view name) {
-    const auto *found = args.member(name);
-    return found && found->as<double>() ? std::optional(*found->as<double>()) : std::nullopt;
-}
-
 Outcome add_layout(const Model &before, const json::Value &args) {
     Applied result{before, ""};
     Layout layout;
     layout.type = text_of(args, "type");
-    if (const auto size = fixed_size(layout.type)) {
-        layout.columns = size->first;
-        layout.rows = size->second;
-    } else if (is_proto_board(layout.type)) {
-        const auto columns = given(args, "columns"), rows = given(args, "rows");
-        if (!columns || !rows)
-            return Refusal{"A " + type_name(layout.type) + " needs `args.columns` and `args.rows`."};
-        layout.columns = int(*columns);
-        layout.rows = int(*rows);
+    if (is_proto_board(layout.type)) {
+        if (auto refused = begin_proto(before, layout, args))
+            return *refused;
     } else {
         layout.id = "layout-" + project_commands::next_number(result.model, "layout");
         if (auto refused = begin_board(result.model, layout, args))
@@ -98,6 +87,19 @@ Outcome add_electronic_part(const Model &before, const json::Value &args) {
               .unknown = {}};
     result.name = part.designator;
     netlist.parts.push_back(std::move(part));
+    return keep(std::move(result), std::move(netlist));
+}
+
+/** Writes another value on a part, such as 220 Ω for 10 kΩ; its nets and places stay (R-ELEC-004 C8). */
+Outcome set_part_value(const Model &before, const json::Value &args) {
+    const auto designator = text_of(args, "part");
+    if (!before.netlist || !part_named(*before.netlist, designator))
+        return project_commands::unknown("part", designator);
+    Applied result{before, designator};
+    auto netlist = *before.netlist;
+    for (auto &part : netlist.parts)
+        if (part.designator == designator)
+            part.value = text_of(args, "value");
     return keep(std::move(result), std::move(netlist));
 }
 
@@ -242,10 +244,10 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
 } // namespace
 
 std::vector<Command> commands() {
-    std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"delete_electronic_part", &delete_electronic_part},
+    std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"set_part_value", &set_part_value}, {"delete_electronic_part", &delete_electronic_part},
                              {"add_net", &add_net},       {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
-    for (const auto &one : board_commands())
-        all.push_back(one);
+    for (const auto &some : {board_commands(), proto_commands()})
+        all.insert(all.end(), some.begin(), some.end());
     return all;
 }
 

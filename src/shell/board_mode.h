@@ -66,8 +66,9 @@ private:
     void ask(const QString &why);
     void beginNew();
     void make();
+    void makeProto(const QJsonObject &args);
     void endNew();
-    bool openForTool();
+    bool openForTool(bool needsCopper = false);
     void open(const QString &layout);
     void showPage();
     void close();
@@ -91,7 +92,13 @@ private:
     void reroute(const QJsonObject &what);
     void showMenu(const QString &id, const QPoint &at, const QPointF &place);
     void hold(const QJsonObject &what);
-    QList<QPair<QString, QString>> boards() const;
+    /** The boards of the project, as ID and name; only those to mill, or all. */
+    QList<QPair<QString, QString>> boards(bool onlyMilled = false) const;
+    bool isProto() const { return m_board.contains(u"joined"); }
+    /** What kind of board is open: "Perfboard". */
+    QString kindName() const;
+    void showProtoMenu(const QString &id, const QPoint &at);
+    void followProject();
     QList<QPair<QString, QString>> sketches() const;
 
     const ModeHost m_host;
@@ -108,6 +115,7 @@ private:
     bool m_asksHeights = false;   ///< Board to 3D was clicked, and parts have no height.
     bool m_opened = false;        ///< This opened the properties of a narrow window.
     bool m_hasPreviewWords = false;
+    QString m_spoken; ///< What the preview said last about the holes.
     std::optional<Question> m_next; ///< Asked while the last preview was still worked out.
-    ApartReader m_reader, m_checker, m_trace, m_spot; ///< Last, as they deliver to what is above.
+    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs; ///< Last, as they deliver to what is above.
 };

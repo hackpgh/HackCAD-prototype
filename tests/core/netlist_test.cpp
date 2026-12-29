@@ -100,6 +100,18 @@ TEST(netlist, numbering_parts) {
     EXPECT_EQ(netlist(work).parts.back().value, "1 kΩ");
 }
 
+// R-ELEC-004 C8: another value is typed on a part that is there; its nets stay.
+TEST(netlist, another_value_on_a_part) {
+    Work work;
+    build(work);
+    const auto nets = netlist(work).nets.size();
+    work.good(make("set_part_value", R"({"part":"R1","value":"220 Ω"})"));
+    EXPECT_EQ(core::electronics::part_named(netlist(work), "R1")->value, "220 Ω");
+    EXPECT_EQ(netlist(work).nets.size(), nets);
+    EXPECT_NE(work.run(make("set_part_value", R"({"part":"Q1","value":"1"})")).find("Q1"), std::string::npos);
+    EXPECT_NE(work.run(make("set_part_value", R"({"part":"R1","value":")" + std::string(65, '1') + R"("})")).find("64"), std::string::npos);
+}
+
 // R-ELEC-001 TC-3
 TEST(netlist, merging_and_refusing) {
     Work work;

@@ -5,6 +5,7 @@
  * the member lets go (UXR-ELEC-003). They give kinds and values; the window words them.
  */
 #include "core/electronics/board_check.h"
+#include "core/electronics/board_json.h"
 #include "core/electronics/board_shape.h"
 #include "core/electronics/boards.h"
 #include "core/electronics/copper.h"
@@ -34,19 +35,6 @@ using kernel::Point2;
 using Stop = std::function<bool()>;
 
 constexpr double GUIDE_REACH = 0.5; ///< A part snaps to the middle of another one within this (R-ELEC-008 C10).
-
-json::Value optional_json(const std::optional<double> &value) { return value ? json::Value{*value} : json::Value{}; }
-
-json::Value flat_json(const Flat &flat) { return {json::Object{{"points", points_json(flat.core)}, {"radius", {flat.radius}}}}; }
-
-/** What the member reads for a net; empty for none. */
-std::string shown(const Model &model, const std::string &net) {
-    if (model.netlist)
-        for (const auto &one : model.netlist->nets)
-            if (one.id == net)
-                return shown_name(one);
-    return {};
-}
 
 json::Value airwire_json(const Model &model, const Airwire &wire) {
     return {json::Object{{"net", {wire.net}},
@@ -88,49 +76,6 @@ json::Value rules_json(const Board &board) {
                          {"bit", std::move(bit)}}};
 }
 
-json::Value part_json(const Model &model, const PlacedPart &part) {
-    json::Array pads, holes, marks;
-    for (const auto &pad : part.pads)
-        pads.push_back({json::Object{{"pin", {pad.pin}},
-                                     {"net", {pad.net}},
-                                     {"shown", {shown(model, pad.net)}},
-                                     {"copper", flat_json(pad.copper)},
-                                     {"hole", pad.hole ? flat_json(*pad.hole) : json::Value{}},
-                                     {"top", {pad.hole || pad.top}},
-                                     {"bottom", {pad.hole || !pad.top}}}});
-    for (const auto &hole : part.holes)
-        holes.push_back(flat_json(hole));
-    for (const auto &mark : part.marks)
-        marks.push_back(points_json(mark));
-    const auto *listed = model.netlist ? part_named(*model.netlist, part.part) : nullptr;
-    return {json::Object{{"part", {part.part}},
-                         {"name", {part.library->name}},
-                         {"library", {part.library->id}},
-                         {"value", {listed ? listed->value : std::string()}},
-                         {"x", {part.spot.at.x}},
-                         {"y", {part.spot.at.y}},
-                         {"rotation", {part.rotation}},
-                         {"side", {part.spot.top ? "top" : "bottom"}},
-                         {"height", optional_json(part.height())},
-                         {"height_typed", {part.spot.height.has_value()}},
-                         {"pads", {std::move(pads)}},
-                         {"holes", {std::move(holes)}},
-                         {"outline", points_json(part.outline)},
-                         {"marks", {std::move(marks)}}}};
-}
-
-/** The parts of the circuit that are not on the board, with their names from the library. */
-json::Value unplaced_json(const Model &model, const Layout &layout) {
-    json::Array result;
-    for (const auto &one : model.netlist ? model.netlist->parts : std::vector<Part>()) {
-        if (std::any_of(layout.placements.begin(), layout.placements.end(), [&](const Placement &placed) { return placed.part == one.designator; }))
-            continue;
-        const auto library = electronic_part(model, one.library);
-        result.push_back({json::Object{{"part", {one.designator}}, {"name", {library ? library->name : one.library}}, {"value", {one.value}}, {"footprint", {library != nullptr}}}});
-    }
-    return {std::move(result)};
-}
-
 json::Value copper_json(const Model &model, const Board &board, const char *what) {
     json::Array result;
     if (what == std::string_view("traces"))
@@ -169,7 +114,7 @@ json::Value read_board(const Model &model, const json::Value &args) {
     const auto &board = layout->board;
     const auto shape = shape_of(model, *layout);
     const auto *form = std::get_if<BoardShape>(&shape);
-    json::Array cut_outs, parts, holes, areas, nets, wires;
+    json::Array cut_outs, parts, holes, areas, wires;
     if (form)
         for (const auto &one : form->cut_outs)
             cut_outs.push_back(points_json(one.corners));
@@ -180,8 +125,6 @@ json::Value read_board(const Model &model, const json::Value &args) {
         holes.push_back({json::Object{{"id", {one.id}}, {"x", {one.at.x}}, {"y", {one.at.y}}, {"diameter", {one.diameter}}}});
     for (const auto &one : board.keep_outs)
         areas.push_back({json::Object{{"id", {one.id}}, {"points", points_json(one.points)}}});
-    for (const auto &one : model.netlist ? model.netlist->nets : std::vector<Net>())
-        nets.push_back({json::Object{{"id", {one.id}}, {"shown", {shown_name(one)}}}});
     const auto open = airwires(model, placed, copper_of(*layout, placed));
     for (const auto &one : open)
         wires.push_back(airwire_json(model, one));
@@ -201,7 +144,7 @@ json::Value read_board(const Model &model, const json::Value &args) {
                          {"vias", copper_json(model, board, "vias")},
                          {"holes", {std::move(holes)}},
                          {"keep_outs", {std::move(areas)}},
-                         {"nets", {std::move(nets)}},
+                         {"nets", nets_json(model)},
                          {"airwires", {std::move(wires)}},
                          {"rules", rules_json(board)},
                          {"connections", {double(model.netlist ? connections(*model.netlist) : 0)}},

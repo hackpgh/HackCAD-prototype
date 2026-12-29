@@ -7,7 +7,8 @@
  * keeps them, `pads`, `outline` (the corners of the body seen from above, drawn on the silkscreen), `marks` (lines that show which
  * way round it goes), `holes` (drilled without copper: `at` and `size`), `height` above the board, `ports` (`name`, `at`,
  * `direction` outward, `width`, `height`), `edge` true for a connector whose first port belongs on the edge of a board, and `warm`
- * true for a part that gets warm. A pad has the `pin` it belongs to, `at`, `size` along x and y, `shape` round, oval or rect, and
+ * true for a part that gets warm; `leads` with the `shortest` and `longest` way between the holes of a part whose two leads are bent
+ * by hand (R-ELEC-004 C4). A pad has the `pin` it belongs to, `at`, `size` along x and y, `shape` round, oval or rect, and
  * `hole`, two numbers, the same for a round hole and different for a slot; a surface pad has none. All in mm in the frame of the
  * part: seen from the side it is on, x to the right, y up.
  */
@@ -51,6 +52,11 @@ struct Port {
     double width = 0, height = 0; ///< Of the opening.
 };
 
+/** How far apart the holes can be that the two leads of a part reach, in mm. */
+struct Leads {
+    double shortest = 0, longest = 0;
+};
+
 /** What the file says of a part as an electronic one. */
 struct Electronic {
     std::string prefix;
@@ -64,6 +70,7 @@ struct Electronic {
     std::vector<Port> ports;
     bool at_edge = false; ///< A connector: near the edge of a board it turns outward and sits on it (R-ELEC-008 C6).
     bool warm = false;
+    std::optional<Leads> leads; ///< Nothing for a part whose legs are stiff.
 };
 
 /** Reads the member `electronic` of a library file; refused with the fault named. */

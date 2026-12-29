@@ -16,6 +16,7 @@
 class BoardRulesFields;
 class LengthField;
 class Project;
+class ProtoFields;
 class QComboBox;
 class QDoubleSpinBox;
 class QFormLayout;
@@ -45,6 +46,8 @@ public:
 
     /** Shows a board, and in it what is selected. */
     void showBoard(const QJsonObject &board, const QString &selected, const QList<QPair<QString, QString>> &sketches);
+    /** Says how the legs of the part that is held or dragged land, from `hole_preview`; empty when there is none. */
+    void showHeld(const QJsonObject &preview);
     /** Shows the answer of the check; empty while it was not asked for. */
     void showCheck(const QJsonObject &check);
     /** Scrolls to the result of the check, as selecting something scrolls to its fields. */
@@ -127,6 +130,7 @@ private:
     QWidget *m_connectionsRow;
 
     BoardRulesFields *m_rules;
+    ProtoFields *m_proto; ///< In place of the other sections for a board with holes.
     QLabel *m_sizeHeading, *m_result;
     QListWidget *m_findings;
     QListWidget *m_unplaced;

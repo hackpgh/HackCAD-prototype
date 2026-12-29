@@ -140,6 +140,9 @@ QStringList namesIn(const Project &project) {
     for (const auto &list : {assembly[u"instances"], assembly[u"assemblies"]})
         for (const auto &one : list.toArray())
             names << one[u"name"].toString();
+    const auto circuit = QJsonDocument::fromJson(project.query(u"netlist"_s).value_or(QByteArray())).object();
+    for (const auto &net : circuit[u"nets"].toArray())
+        names << net[u"name"].toString() << net[u"shown"].toString();
     names.removeAll(QString());
     names.removeDuplicates();
     std::sort(names.begin(), names.end(), [](const QString &a, const QString &b) { return a.size() > b.size(); }); // "Extrude 12" before "Extrude 1"

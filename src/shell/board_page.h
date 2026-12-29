@@ -1,6 +1,6 @@
 /**
  * @file
- * The page of a circuit board over the 3D view (SCR-ELEC-02): the layers, the board, and what is wrong with a fix beside it.
+ * The page of a circuit board over the 3D view (SCR-ELEC-02), and of a board with holes (SCR-ELEC-01): the layers, the board, and what is wrong with a fix beside it.
  */
 #pragma once
 
@@ -15,6 +15,7 @@ class BoardPaper;
 class QComboBox;
 class QHBoxLayout;
 class QLabel;
+class QPushButton;
 class QToolButton;
 struct LibraryInsertion;
 
@@ -36,6 +37,8 @@ public:
     void showPage(bool shown);
     /** Lists the boards of the project, as ID and name; the list shows when there are several. */
     void showBoards(const QList<QPair<QString, QString>> &boards, const QString &open);
+    /** Whether it is a board with holes, which has no layers and is no body in 3D; `name` says which kind. */
+    void showKind(bool isProto, const QString &name);
     /** Says something below the board, with buttons for what helps; empty words take the row away. */
     void say(const QString &words, const QList<BoardFix> &fixes = {});
     /** What is said now. */
@@ -64,6 +67,8 @@ private:
     BoardPaper *m_paper;
     QToolButton *m_top = nullptr, *m_bottom = nullptr, *m_other = nullptr, *m_silk = nullptr, *m_drill = nullptr;
     QComboBox *m_boards = nullptr;
+    QWidget *m_layers = nullptr;
+    QPushButton *m_solid = nullptr;
     QWidget *m_message = nullptr;
     QLabel *m_words = nullptr;
     QHBoxLayout *m_fixes = nullptr;

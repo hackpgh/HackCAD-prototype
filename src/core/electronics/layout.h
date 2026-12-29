@@ -2,8 +2,8 @@
  * @file
  * A layout of the circuit as the document keeps it (M-ELEC-2): a breadboard, perfboard, stripboard, bus-pattern board or milled
  * board with where parts sit and the wires, bridges and cuts on it. It names the project's netlist and holds no connections of its
- * own (M-ELEC-2 I1). Placing parts and drawing wires on a proto board come with the proto-board and wire tools; a layout keeps what a
- * file gives it. What only a milled board has is in board.h.
+ * own (M-ELEC-2 I1). Where the holes of a proto board are is in holes.h, how parts go into them in legs.h; what only a milled board has
+ * is in board.h. Drawing wires comes with its own tools; until then a layout keeps the wires that a file gives it.
  */
 #pragma once
 
@@ -13,6 +13,8 @@
 #include "core/refusal.h"
 
 #include <cstddef>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -68,6 +70,7 @@ struct Layout {
     std::vector<Wire> wires;
     std::vector<Bridge> bridges;
     std::vector<std::string> cuts; ///< Holes where a strip of a stripboard is cut (M-ELEC-2 F9).
+    std::map<std::string, std::string, std::less<>> rails = {}; ///< The ID of the net on each power rail that has one, by its name (holes.h).
     json::Object unknown = {};
     Board board = {}; ///< Of a milled board only.
 };

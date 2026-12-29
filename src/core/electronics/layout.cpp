@@ -105,6 +105,12 @@ json::Value to_json(const Layout &layout) {
                         {"wires", {std::move(wires)}},
                         {"bridges", {std::move(bridges)}},
                         {"cuts", text_list(layout.cuts)}};
+    if (!layout.rails.empty()) {
+        json::Object rails;
+        for (const auto &[rail, net] : layout.rails)
+            rails.emplace(rail, json::Value{net});
+        fields.emplace("rails", json::Value{std::move(rails)});
+    }
     if (!is_proto_board(layout.type))
         fields.emplace("board", to_json(layout.board));
     return joined(layout.unknown, std::move(fields));
@@ -127,7 +133,11 @@ std::variant<Layout, Refusal> layout_of(const json::Value &value) {
                   .bridges = {},
                   .cuts = texts(value.member("cuts")),
                   .unknown = others(value, {"id", "type", "netlist", "columns", "rows", "width", "height", "placements", "wires",
-                                            "bridges", "cuts"})};
+                                            "bridges", "cuts", "rails"})};
+    if (const auto *rails = value.member("rails"); rails && rails->as<json::Object>())
+        for (const auto &[rail, net] : *rails->as<json::Object>())
+            if (const auto *id = net.as<std::string>(); id && !id->empty())
+                layout.rails.emplace(rail, *id);
     if (!is_proto_board(layout.type)) {
         auto board = board_of(value.member("board"));
         if (auto *refusal = std::get_if<Refusal>(&board))

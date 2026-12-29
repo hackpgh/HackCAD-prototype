@@ -67,9 +67,16 @@ json::Value read_netlist(const Model &model) {
 std::vector<NamedView> views() {
     auto all = board_views();
     all.insert(all.begin(), {"netlist", &read_now});
+    const auto proto = proto_views();
+    all.insert(all.end(), proto.begin(), proto.end());
     return all;
 }
 
-std::vector<ApartView> apart_views() { return board_apart_views(); }
+std::vector<ApartView> apart_views() {
+    auto all = board_apart_views();
+    const auto proto = proto_apart_views();
+    all.insert(all.end(), proto.begin(), proto.end());
+    return all;
+}
 
 } // namespace core::electronics

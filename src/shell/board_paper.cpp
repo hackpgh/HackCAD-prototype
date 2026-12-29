@@ -1,5 +1,6 @@
 #include "board_paper.h"
 
+#include "board_drawing.h"
 #include "interface_scale.h"
 #include "theme.h"
 
@@ -22,24 +23,16 @@
 #include <utility>
 
 using namespace Qt::StringLiterals;
+using namespace board_drawing;
 
 namespace {
 
-const QColor BOARD(0xbf, 0xe3, 0xcb), BOARD_EDGE(0x3f, 0x8f, 0x5d), TOP(0xc4, 0x78, 0x2f), BOTTOM(0x8a, 0x4a, 0x6b), INK(0x25, 0x2b, 0x33), OTHER_SIDE(0x4a, 0x50, 0x58),
-    AIRWIRE(0x1f, 0x6f, 0xd0), HOLE(0xf7, 0xf8, 0xfa), HOLE_EDGE(0x6b, 0x4a, 0x20), WRONG(0xc6, 0x28, 0x28), GUIDE(0xb0, 0x20, 0x90);
+const QColor BOARD(0xbf, 0xe3, 0xcb), BOARD_EDGE(0x3f, 0x8f, 0x5d), TOP(0xc4, 0x78, 0x2f), BOTTOM(0x8a, 0x4a, 0x6b), OTHER_SIDE(0x4a, 0x50, 0x58),
+    HOLE(0xf7, 0xf8, 0xfa), HOLE_EDGE(0x6b, 0x4a, 0x20), GUIDE(0xb0, 0x20, 0x90);
 constexpr double GRID = 0.5;    ///< Bends snap to this, in mm.
 constexpr double STEP = 0.1;    ///< What is dragged moves in these steps, in mm.
 constexpr double REACH = 6;     ///< How far beside a trace or a hole a click still takes it, in pixels.
 constexpr double LEAST_ZOOM = 0.3, MOST_ZOOM = 200;
-
-QPointF pointOf(const QJsonValue &value) { return {value[0].toDouble(), value[1].toDouble()}; }
-
-QPolygonF pointsOf(const QJsonValue &value) {
-    QPolygonF result;
-    for (const auto &point : value.toArray())
-        result << pointOf(point);
-    return result;
-}
 
 QJsonArray jsonOf(const QPolygonF &points) {
     QJsonArray result;
@@ -49,9 +42,6 @@ QJsonArray jsonOf(const QPolygonF &points) {
 }
 
 double rounded(double value, double step) { return std::round(value / step) * step; }
-/** Without what binary numbers add to a step, as the values are shown. */
-double exact(double value) { return std::round(value * 1000) / 1000; }
-QPointF exact(const QPointF &at) { return {exact(at.x()), exact(at.y())}; }
 
 /** All within `radius` of a point, of a line, or of the inside of a polygon. */
 QPainterPath pathOf(const QPolygonF &points, double radius) {
@@ -87,8 +77,6 @@ QPointF nearestOn(const QPointF &from, const QPointF &to, const QPointF &at) {
 
 double distance(const QPointF &a, const QPointF &b) { return QLineF(a, b).length(); }
 
-QPen lineOf(const QColor &colour, double width, Qt::PenStyle style = Qt::SolidLine) { return {colour, width, style, Qt::RoundCap, Qt::RoundJoin}; }
-
 bool isTop(const QJsonObject &of, QStringView key) { return of[key].toString() == "top"_L1; }
 
 } // namespace
@@ -112,6 +100,8 @@ void BoardPaper::changed() {
 void BoardPaper::setBoard(const QJsonObject &board) {
     const bool isOther = board[u"layout"] != m_board[u"layout"];
     m_board = board;
+    if (isOther)
+        m_over = m_cursor = QString();
     if (isOther) {
         m_drag = {};
         m_held = {};
@@ -123,6 +113,7 @@ void BoardPaper::setBoard(const QJsonObject &board) {
         m_preview = {};
         m_waits = Waits::Nothing;
     }
+    readSheet();
     if (!m_selected.isEmpty() && !stops().contains(m_selected))
         select({});
     if (!m_isMoved)
@@ -205,6 +196,7 @@ void BoardPaper::hold(const QJsonObject &what) {
 
 void BoardPaper::carryTo(const QPointF &at) {
     m_pointer = toBoard(at);
+    m_isByKeys = false;
     ask();
     update();
 }
@@ -351,12 +343,15 @@ void BoardPaper::fit() {
         wide = box.width();
         high = box.height();
         m_middle = box.center();
+    } else if (isProto()) {
+        wide = m_sheet.size().width();
+        high = m_sheet.size().height();
     } else if (!m_new.isEmpty()) {
         wide = std::max(wide, m_new.width());
         high = std::max(high, m_new.height());
     }
-    const double margin = 2 * scaled(32.0);
-    m_zoom = std::clamp(std::min((width() - margin) / std::max(wide, 1.0), (height() - margin) / std::max(high, 1.0)), LEAST_ZOOM, MOST_ZOOM);
+    const double margin = 2 * scaled(32.0), beside = isProto() ? 2 * scaled(70.0) : margin; // for the names of the rails
+    m_zoom = std::clamp(std::min((width() - beside) / std::max(wide, 1.0), (height() - margin) / std::max(high, 1.0)), LEAST_ZOOM, MOST_ZOOM);
     update();
 }
 
@@ -395,6 +390,9 @@ void BoardPaper::wheelEvent(QWheelEvent *event) {
 
 BoardPaper::Hit BoardPaper::hitAt(const QPointF &at) const {
     const double reach = REACH * pixel();
+    if (isProto())
+        if (const auto lead = leadAt(at))
+            return *lead;
     // The bends of the selected trace come first, as they are small.
     if (const auto points = pointsOf(trace(m_selected)[u"points"]); points.size() > 2)
         for (int i = 1; i + 1 < points.size(); ++i)
@@ -508,7 +506,9 @@ QJsonObject BoardPaper::dragArgs() const {
 // trace: UXR-ELEC-003.C3
 void BoardPaper::ask() {
     m_previewIsLatest = false;
-    if (isHolding()) {
+    if (isProto()) {
+        askHoles();
+    } else if (isHolding()) {
         auto args = m_held;
         args[u"x"_s] = exact(rounded(m_pointer.x(), STEP));
         args[u"y"_s] = exact(rounded(m_pointer.y(), STEP));
@@ -531,6 +531,10 @@ void BoardPaper::ask() {
 /** What is dragged or held is let go, now that the core has said where it lands. */
 void BoardPaper::drop() {
     m_waits = Waits::Nothing;
+    if (isProto()) {
+        dropInHoles();
+        return;
+    }
     const bool isPart = isHolding() || m_drag.what == Dragged::Part;
     if (isPart && m_preview.contains(u"x")) {
         auto args = isHolding() ? m_held : QJsonObject{{u"part"_s, m_drag.id}};
@@ -606,6 +610,7 @@ void BoardPaper::mousePressEvent(QMouseEvent *event) {
     }
     if (isHolding()) {
         m_pointer = at;
+        m_isByKeys = false;
         ask();
         putDown();
         return;
@@ -660,6 +665,7 @@ void BoardPaper::mouseMoveEvent(QMouseEvent *event) {
     }
     if (isHolding()) {
         m_pointer = at;
+        m_isByKeys = false;
         ask();
         update();
         return;
@@ -672,8 +678,11 @@ void BoardPaper::mouseMoveEvent(QMouseEvent *event) {
         update();
         return;
     }
-    if (m_drag.what == Dragged::None)
+    if (m_drag.what == Dragged::None) {
+        if (isProto())
+            hoverHoles(at);
         return;
+    }
     if (!m_drag.started && (event->pos() - m_drag.pressed).manhattanLength() < 4)
         return;
     m_drag.started = true;
@@ -703,7 +712,7 @@ void BoardPaper::mouseReleaseEvent(QMouseEvent *event) {
             const auto at = toBoard(event->position());
             const auto hit = hitAt(at);
             select(hit.id);
-            if (!hit.id.isEmpty())
+            if (!hit.id.isEmpty() || isProto())
                 emit menuWanted(hit.id, event->globalPosition().toPoint(), at);
         }
         return;
@@ -750,6 +759,8 @@ bool BoardPaper::wantsKey(const QKeyEvent &event) const {
         return false;
     if (event.key() == Qt::Key_Escape) // gives up what is drawn before it ends the tool
         return isBusy();
+    if (isProto())
+        return wantsHoleKey(event);
     const auto text = event.text();
     if (m_drag.what == Dragged::Outline)
         return !text.isEmpty() && text[0].isDigit();
@@ -807,6 +818,10 @@ void BoardPaper::keyPressEvent(QKeyEvent *event) {
     }
     if (event->key() == Qt::Key_Escape) {
         giveUp();
+        return;
+    }
+    if (isProto()) {
+        pressHoleKey(*event);
         return;
     }
     const double step = event->modifiers().testFlag(Qt::ShiftModifier) ? 0.1 : 1.0;
@@ -902,6 +917,28 @@ void BoardPaper::paintEvent(QPaintEvent *) {
     QPainter painter(this);
     painter.fillRect(rect(), viewColours(palette()).background);
     painter.setRenderHint(QPainter::Antialiasing);
+    if (isProto())
+        paintHoles(painter);
+    else
+        paintBoard(painter);
+    if (hasFocus()) {
+        painter.setPen(QPen(palette().color(QPalette::Highlight), scaled(2.0)));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRect(QRectF(rect()).adjusted(1, 1, -1, -1));
+    }
+}
+
+void BoardPaper::leaveEvent(QEvent *event) {
+    QWidget::leaveEvent(event);
+    lightHole(nullptr);
+}
+
+void BoardPaper::changeEvent(QEvent *event) {
+    QWidget::changeEvent(event);
+    m_background = {}; // other colours or letters
+}
+
+void BoardPaper::paintBoard(QPainter &painter) const {
     painter.save();
     painter.translate(toWidget({}));
     painter.scale(m_zoom, -m_zoom);
@@ -920,11 +957,6 @@ void BoardPaper::paintEvent(QPaintEvent *) {
     drawOver(painter);
     painter.restore();
     drawLabels(painter);
-    if (hasFocus()) {
-        painter.setPen(QPen(palette().color(QPalette::Highlight), scaled(2.0)));
-        painter.setBrush(Qt::NoBrush);
-        painter.drawRect(QRectF(rect()).adjusted(1, 1, -1, -1));
-    }
 }
 
 void BoardPaper::drawGrid(QPainter &painter) const {
@@ -1039,16 +1071,16 @@ void BoardPaper::drawHoles(QPainter &painter) const {
 void BoardPaper::drawPart(QPainter &painter, const QJsonObject &part, bool isGhost) const {
     const bool top = isTop(part, u"side"), isChosen = !isGhost && part[u"part"].toString() == m_selected;
     const auto outline = pointsOf(part[u"outline"]);
-    const bool isWrong = isGhost && !m_preview[u"faults"].toArray().isEmpty();
+    const bool isWrong = isGhost && (!m_preview[u"faults"].toArray().isEmpty() || !m_preview[u"reason"].toString().isEmpty());
     const auto colour = isWrong ? WRONG : isChosen || isGhost ? AIRWIRE : top ? INK : OTHER_SIDE;
-    painter.setPen(lineOf(colour, (isChosen || isGhost ? 2.5 : 1.3) * pixel(), top ? Qt::SolidLine : Qt::DashLine));
-    painter.setBrush(isGhost ? QBrush(QColor(255, 255, 255, 90)) : QBrush(Qt::NoBrush));
+    painter.setPen(lineOf(colour, (isChosen || isGhost ? 2.5 : 1.3) * pixel(), top && !(isGhost && isProto()) ? Qt::SolidLine : Qt::DashLine));
+    painter.setBrush(isGhost ? QBrush(QColor(255, 255, 255, 90)) : isProto() ? QBrush(QColor(255, 255, 255, 215)) : QBrush(Qt::NoBrush));
     painter.drawPolygon(outline);
     painter.setBrush(Qt::NoBrush);
     const auto marks = part[u"marks"].toArray();
     for (const auto &mark : marks)
         painter.drawPolyline(pointsOf(mark));
-    if (!isGhost)
+    if (!isGhost || isProto()) // where its legs land is marked on the holes
         return;
     painter.setPen(lineOf(colour, pixel()));
     const auto pads = part[u"pads"].toArray();

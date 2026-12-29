@@ -89,5 +89,23 @@ TEST(library_electronic, faults_are_refused_with_their_reasons) {
     EXPECT_NE(refused([](json::Object &part) { part["pads"] = parsed(R"([{"pin":"1","at":[0,0],"size":[2,2],"shape":"round","hole":[2,2]}])"); }).find("smaller"), std::string::npos);
     EXPECT_NE(refused([](json::Object &part) { part["outline"] = parsed("[[0,0],[1,1]]"); }).find("outline"), std::string::npos);
     EXPECT_NE(refused([](json::Object &part) { part["height"] = {-1.0}; }).find("height"), std::string::npos);
+    EXPECT_NE(refused([](json::Object &part) { part["leads"] = parsed(R"({"shortest":9,"longest":5})"); }).find("two pads"), std::string::npos);
+    const auto three = changed(builtin("potentiometer"), [](json::Value &file) {
+        std::get<json::Object>(at(file, "electronic").content)["leads"] = parsed(R"({"shortest":5,"longest":9})");
+    });
+    EXPECT_NE(refusal_of(three).find("two pads"), std::string::npos);
     EXPECT_NE(refused([](json::Object &part) { part["edge"] = {true}; }).find("port"), std::string::npos);
+}
+
+// How far the bent leads of the parts with two leads reach on a grid of holes (R-ELEC-004 C4), and no others.
+TEST(library_electronic, bent_leads_say_how_far_they_reach) {
+    std::set<std::string> bent;
+    for (const auto &part : library::builtin_library().parts)
+        if (part.electronic && part.electronic->leads) {
+            bent.insert(part.id);
+            EXPECT_LT(part.electronic->leads->shortest, part.electronic->leads->longest) << part.id;
+        }
+    EXPECT_EQ(bent, (std::set<std::string>{"led-red", "photoresistor", "resistor"}));
+    EXPECT_DOUBLE_EQ(builtin("resistor").electronic->leads->shortest, 5.08);
+    EXPECT_DOUBLE_EQ(builtin("resistor").electronic->leads->longest, 30.48);
 }

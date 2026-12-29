@@ -1,5 +1,5 @@
 // The module electronics (src/core/electronics/commands.cpp): a half breadboard, which makes the netlist, a resistor and an LED, a
-// net, a pin added to it, a connection, a milled board drawn from end to end, and the LED deleted.
+// net, a pin added to it, a connection, parts in its holes and a net on its rail, a milled board drawn from end to end, and the LED and the breadboard deleted.
 #pragma once
 
 #include "example.h"
@@ -15,6 +15,9 @@ inline Set electronics() {
              {"add_net", R"({"name":"LED_A","role":"signal","pins":["R1.2"]})"},
              {"add_to_net", R"({"net":"net-1","pin":"D1.1"})"},
              {"connect_pins", R"({"from":"R1.1","to":"D1.2"})"},
+             {"place_in_holes", R"({"layout":"layout-1","part":"R1","hole":"a5","to_hole":"a9"})"},
+             {"place_in_holes", R"({"layout":"layout-1","library":"arduino-nano","value":"Nano","hole":"d12","rotation":90})"},
+             {"set_rail_net", R"({"layout":"layout-1","rail":"bottom+","net":"net-1"})"},
              {"add_layout", R"({"type":"milled","width":70,"height":50})"},
              {"set_board", R"({"layout":"layout-2","width":60,"height":40,"corner":3,"copper":2,"thickness":1.6})"},
              {"place_on_board", R"({"layout":"layout-2","part":"R1","x":-10,"y":0})"},
@@ -30,7 +33,9 @@ inline Set electronics() {
              {"change_trace", R"({"layout":"layout-2","trace":"trace-1","segment":0,"by":{"x":1,"y":0}})"},
              {"lock_traces", R"({"layout":"layout-2","traces":["trace-1"],"locked":false})"},
              {"delete_board_items", R"({"layout":"layout-2","items":["via-1","keepout-1"]})"},
-             {"delete_electronic_part", R"({"part":"D1"})"}}};
+             {"set_part_value", R"({"part":"R1","value":"220 Ω"})"},
+             {"delete_electronic_part", R"({"part":"D1"})"},
+             {"delete_layout", R"({"layout":"layout-1"})"}}};
 }
 
 } // namespace examples
