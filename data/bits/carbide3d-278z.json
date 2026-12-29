@@ -1,0 +1,56 @@
+{
+  "id": "carbide3d-278z",
+  "name": "Carbide 3D #278Z",
+  "type": "flat",
+  "flute": "upcut",
+  "unit": "in",
+  "diameter": 0.25,
+  "cuttingLength": 0.75,
+  "reach": 0.75,
+  "shank": 0.25,
+  "flutes": 1,
+  "cutting": {
+    "acrylic": {
+      "chipLoad": 0.00114,
+      "depthPerPass": 0.06,
+      "speed": 19000,
+      "note": "Chart for the Shapeoko 3, acrylic."
+    },
+    "hdpe": {
+      "chipLoad": 0.00125,
+      "depthPerPass": 0.125,
+      "speed": 21280,
+      "note": "Chart for the Shapeoko 3, HDPE."
+    },
+    "polycarbonate": {
+      "chipLoad": 0.00108,
+      "depthPerPass": 0.08,
+      "speed": 17000,
+      "note": "Chart for the Shapeoko 3, polycarbonate."
+    },
+    "aluminium": {
+      "chipLoad": 0.00057,
+      "depthPerPass": 0.03,
+      "speed": 17500,
+      "note": "Chart for the Shapeoko 3, 6061 aluminium."
+    },
+    "brass": {
+      "chipLoad": 0.00049,
+      "depthPerPass": 0.02,
+      "speed": 17000,
+      "note": "Chart for the Shapeoko 3, 360 brass."
+    }
+  },
+  "sources": {
+    "size": {
+      "source": "Carbide 3D, product page and tool file for Fusion 360 (https://carbide3d.com/files/fusion360/Carbide3D.json). No reach is stated, so the cutting length counts as the reach",
+      "link": "https://shop.carbide3d.com/products/278z-25-single-flute-zrn",
+      "date": "2026-12-28"
+    },
+    "numbers": {
+      "source": "Carbide 3D, Shapeoko 3 Feeds & Speeds, chart for the 1/4 in bits #201 and #202, archived September 2020",
+      "link": "https://web.archive.org/web/20200922022604/https://docs.carbide3d.com/support/supportfiles/S3_feeds_250.pdf",
+      "date": "2026-12-28"
+    }
+  }
+}

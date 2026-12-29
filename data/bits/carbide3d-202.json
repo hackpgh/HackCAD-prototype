@@ -1,0 +1,68 @@
+{
+  "id": "carbide3d-202",
+  "name": "Carbide 3D #202",
+  "type": "ball",
+  "unit": "in",
+  "diameter": 0.25,
+  "cornerRadius": 0.125,
+  "cuttingLength": 0.75,
+  "reach": 0.75,
+  "shank": 0.25,
+  "flutes": 2,
+  "cutting": {
+    "softwood": {
+      "chipLoad": 0.00119,
+      "depthPerPass": 0.25,
+      "speed": 21000,
+      "note": "Chart for the Shapeoko 3, pine. The chart goes 0.4 in deep; one diameter is the careful end."
+    },
+    "hardwood": {
+      "chipLoad": 0.00114,
+      "depthPerPass": 0.1,
+      "speed": 18950,
+      "note": "Chart for the Shapeoko 3, mahogany."
+    },
+    "plywood": {
+      "chipLoad": 0.00176,
+      "depthPerPass": 0.25,
+      "speed": 18950,
+      "note": "Chart for the Shapeoko 3, plywood."
+    },
+    "mdf": {
+      "chipLoad": 0.00157,
+      "depthPerPass": 0.25,
+      "speed": 17000,
+      "note": "Chart for the Shapeoko 3, MDF. The chart goes 0.3 in deep; one diameter is the careful end."
+    },
+    "acrylic": {
+      "chipLoad": 0.00114,
+      "depthPerPass": 0.06,
+      "speed": 19000,
+      "note": "Chart for the Shapeoko 3, acrylic."
+    },
+    "hdpe": {
+      "chipLoad": 0.00125,
+      "depthPerPass": 0.125,
+      "speed": 21280,
+      "note": "Chart for the Shapeoko 3, HDPE."
+    },
+    "polycarbonate": {
+      "chipLoad": 0.00108,
+      "depthPerPass": 0.08,
+      "speed": 17000,
+      "note": "Chart for the Shapeoko 3, polycarbonate."
+    }
+  },
+  "sources": {
+    "size": {
+      "source": "Carbide 3D, product page and tool file for Fusion 360 (https://carbide3d.com/files/fusion360/Carbide3D.json). No reach is stated, so the cutting length counts as the reach. The page says 2 flutes and the tool file 3",
+      "link": "https://shop.carbide3d.com/products/202-25-ball-cutter",
+      "date": "2026-12-28"
+    },
+    "numbers": {
+      "source": "Carbide 3D, Shapeoko 3 Feeds & Speeds, chart for the 1/4 in bits #201 and #202, archived September 2020",
+      "link": "https://web.archive.org/web/20200922022604/https://docs.carbide3d.com/support/supportfiles/S3_feeds_250.pdf",
+      "date": "2026-12-28"
+    }
+  }
+}

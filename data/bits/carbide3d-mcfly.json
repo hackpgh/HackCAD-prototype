@@ -1,0 +1,37 @@
+{
+  "id": "carbide3d-mcfly",
+  "name": "Carbide 3D McFly",
+  "type": "surfacing",
+  "unit": "in",
+  "diameter": 1.0,
+  "cuttingLength": 0.39,
+  "reach": 0.39,
+  "shank": 0.25,
+  "flutes": 4,
+  "cutting": {
+    "softwood": {
+      "chipLoad": 0.00094,
+      "depthPerPass": 0.02,
+      "speed": 16000,
+      "note": "Numbers of the maker for this cutter in wood."
+    },
+    "hardwood": {
+      "chipLoad": 0.00094,
+      "depthPerPass": 0.02,
+      "speed": 16000,
+      "note": "Numbers of the maker for this cutter in wood."
+    }
+  },
+  "sources": {
+    "size": {
+      "source": "Carbide 3D, product page: 0.02 in deep, 16000 rpm, 60 in/min, for wood only",
+      "link": "https://shop.carbide3d.com/products/mcflycutter",
+      "date": "2026-12-28"
+    },
+    "numbers": {
+      "source": "Carbide 3D, product page: 0.02 in deep, 16000 rpm, 60 in/min, for wood only",
+      "link": "https://shop.carbide3d.com/products/mcflycutter",
+      "date": "2026-12-28"
+    }
+  }
+}

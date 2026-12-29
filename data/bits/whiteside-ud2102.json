@@ -1,0 +1,50 @@
+{
+  "id": "whiteside-ud2102",
+  "name": "Whiteside UD2102",
+  "type": "flat",
+  "flute": "compression",
+  "unit": "in",
+  "diameter": 0.25,
+  "cuttingLength": 1.0,
+  "reach": 1.25,
+  "shank": 0.25,
+  "flutes": 2,
+  "cutting": {
+    "softwood": {
+      "chipLoad": 0.00119,
+      "depthPerPass": 0.25,
+      "speed": 21000,
+      "note": "Chart for the Shapeoko 3, pine. The chart goes 0.4 in deep; one diameter is the careful end. The maker does not state how long the upcut tip is; a pass shallower than the tip lifts the top edge."
+    },
+    "hardwood": {
+      "chipLoad": 0.00114,
+      "depthPerPass": 0.1,
+      "speed": 18950,
+      "note": "Chart for the Shapeoko 3, mahogany. The maker does not state how long the upcut tip is; a pass shallower than the tip lifts the top edge."
+    },
+    "plywood": {
+      "chipLoad": 0.00176,
+      "depthPerPass": 0.25,
+      "speed": 18950,
+      "note": "Chart for the Shapeoko 3, plywood. The maker does not state how long the upcut tip is; a pass shallower than the tip lifts the top edge."
+    },
+    "mdf": {
+      "chipLoad": 0.00157,
+      "depthPerPass": 0.25,
+      "speed": 17000,
+      "note": "Chart for the Shapeoko 3, MDF. The chart goes 0.3 in deep; one diameter is the careful end. The maker does not state how long the upcut tip is; a pass shallower than the tip lifts the top edge."
+    }
+  },
+  "sources": {
+    "size": {
+      "source": "Whiteside, tool file for Fusion 360 of October 2019, sizes compared with the catalogue of 2027",
+      "link": "https://www.whitesiderouterbits.com/pages/fusion-360-tool-files",
+      "date": "2026-12-28"
+    },
+    "numbers": {
+      "source": "Carbide 3D, Shapeoko 3 Feeds & Speeds, chart for the 1/4 in bits #201 and #202, archived September 2020",
+      "link": "https://web.archive.org/web/20200922022604/https://docs.carbide3d.com/support/supportfiles/S3_feeds_250.pdf",
+      "date": "2026-12-28"
+    }
+  }
+}

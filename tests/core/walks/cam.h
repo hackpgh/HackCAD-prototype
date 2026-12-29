@@ -1,6 +1,6 @@
 // The changes of the module cam in the random walk: after step 200, a job for a body, its name, a second setup, two operations and
-// what can be done with them, each once in the place of a new name, another printer or another order of the parameters, which no
-// later change of the walk needs.
+// what can be done with them, each once in the place of a new name, another printer, other units or another order of the parameters,
+// which no later change of the walk needs.
 #pragma once
 
 #include "core/cam/job.h"
@@ -29,8 +29,10 @@ inline Walk cam() {
     Walk walk{.module = "cam", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.waiting.emplace_back([done = std::make_shared<int>(0)](const Step &step, const std::string &chosen) -> std::optional<std::string> {
         const auto type = *json::parse(chosen)->member("type")->as<std::string>();
-        const bool is_spare = type == "rename_feature" || type == "rename_part" || type == "set_printer" || type == "arrange_parameters";
-        if (*done == 11 || step.number <= 200 || !step.types.count(type) || !is_spare)
+        // the printer that the walk of the module print sets after step 440 is needed there
+        const bool is_spare = type == "rename_feature" || type == "rename_part" || (type == "set_printer" && step.number <= 440) || type == "arrange_parameters" ||
+                              type == "set_units";
+        if (*done == 12 || step.number <= 200 || !step.types.count(type) || !is_spare)
             return std::nullopt;
         const auto made = [&](const char *type, const std::string &args) {
             *done += 1;
@@ -60,11 +62,11 @@ inline Walk cam() {
         case 5:
             if (!needs(static_cast<std::size_t>(*done) - 4))
                 break;
-            return made("add_operation", R"({"setup":")" + setups[0].id + R"(","type":"drill","settings":{"depth":3}})");
+            return made("add_operation", R"({"setup":")" + setups[0].id + R"(","type":"drill","tool":"bit-)" + std::to_string(*done) + R"(","settings":{"depth":3}})");
         case 6:
             if (!needs(2))
                 break;
-            return made("change_operation", R"({"operation":")" + setups[0].operations[0].id + R"(","settings":{"depth":4}})");
+            return made("change_operation", R"({"operation":")" + setups[0].operations[0].id + R"(","tool":"bit-6","settings":{"depth":4}})");
         case 7:
             if (!needs(2))
                 break;
@@ -74,6 +76,10 @@ inline Walk cam() {
                 break;
             return made("delete_operation", R"({"operation":")" + setups[0].operations[0].id + R"("})");
         case 9:
+            if (!needs(0) || job.tools.empty() || job.tools.front().number == 1)
+                break;
+            return made("renumber_tools", R"({"job":")" + job.id + R"("})");
+        case 10:
             if (!needs(0))
                 break;
             return made("delete_setup", R"({"setup":")" + setups[1].id + R"("})");

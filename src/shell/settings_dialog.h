@@ -19,7 +19,7 @@ class QStackedWidget;
 class TesterReports;
 
 /**
- * The settings, DLG-SHELL-03, of which the pages "Appearance", "Navigation", "Learning", "Files", "Tester reports" and "Network" are built. A choice applies
+ * The settings, DLG-SHELL-03, of which the pages "Appearance", "Navigation", "Learning", "Files", "Tester reports", "Network" and "Tool library" are built. A choice applies
  * at once.
  */
 class SettingsDialog : public QDialog {
@@ -50,6 +50,7 @@ private:
     QWidget *learningPage();
     QWidget *filesPage();
     QWidget *networkPage();
+    QWidget *toolsPage();
     FolderRow addFolder(class QFormLayout &form, const QString &title, const char *name, QString (*folder)(const Settings &),
                         void (Settings::*choose)(const QString &));
     void showFolder();

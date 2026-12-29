@@ -29,6 +29,14 @@ QPushButton *buttonOf(const QString &text, const QString &name) {
     return button;
 }
 
+QLabel *noteOf(const QString &name, WordsFrom from) {
+    auto *note = new QLabel;
+    note->setObjectName(name);
+    note->setWordWrap(true);
+    showsWordsFrom(*note, from);
+    return note;
+}
+
 QVBoxLayout *columnIn(QWidget &widget) {
     auto *column = new QVBoxLayout(&widget);
     setScaledMargins(*column, 0);
@@ -40,7 +48,8 @@ QVBoxLayout *columnIn(QWidget &widget) {
 
 JobOverview::JobOverview(QWidget *parent)
     : QWidget(parent), m_empty(new QWidget), m_job(new QWidget), m_jobs(new QComboBox), m_line(new QLabel), m_note(new QLabel), m_next(quietLabel({})),
-      m_setups(new SetupTree) {
+      m_tools(noteOf(u"camTools"_s, WordsFrom::data)), m_gap(noteOf(u"camToolGap"_s, WordsFrom::core)), m_posted(new QLabel),
+      m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)), m_setups(new SetupTree) {
     auto *both = columnIn(*this);
     both->addWidget(m_empty);
     both->addWidget(m_job);
@@ -72,9 +81,20 @@ JobOverview::JobOverview(QWidget *parent)
     nameScreenPart(*m_setups, "SCR-CAM-01.E3"_L1, tr("Setups"));
     column->addWidget(m_setups);
     m_next->setObjectName(u"camNext"_s);
-    m_next->setText(tr("No operations yet · Pocket, Contour and the other cuts come in a later version"));
+    m_next->setText(tr("Plan a cut picks its bit and speeds. The shapes to cut and the toolpaths come in a later version."));
     m_next->setWordWrap(true);
     column->addWidget(m_next);
+    auto *cutting = buttonOf(tr("Plan a cut"), u"camPlanCut"_s);
+    column->addWidget(cutting);
+    connect(cutting, &QPushButton::clicked, this, &JobOverview::cutWanted);
+    m_tools->setAccessibleName(tr("Tools of this job"));
+    m_posted->setObjectName(u"camPostedOld"_s);
+    m_posted->setWordWrap(true);
+    m_posted->setText(tr("The posted files no longer match this job. Post them again before you cut."));
+    for (auto *label : {m_tools, m_gap, m_posted})
+        column->addWidget(label);
+    column->addWidget(m_renumber);
+    connect(m_renumber, &QPushButton::clicked, this, &JobOverview::renumberWanted);
     auto *buttons = new QWidget;
     nameScreenPart(*buttons, "SCR-CAM-01.E9"_L1, tr("Buttons of the job"));
     auto *row = new QHBoxLayout(buttons);
@@ -95,7 +115,7 @@ JobOverview::JobOverview(QWidget *parent)
     showJobs({}, {});
 }
 
-// trace: R-CAM-001.C3, C7
+// trace: R-CAM-001.C3, C7, R-CAM-008.C7, C9
 void JobOverview::showJobs(const QList<CamJob> &jobs, const QString &shown) {
     const auto job = std::ranges::find(jobs, shown, &CamJob::id);
     const bool hasJob = job != jobs.end();
@@ -121,5 +141,15 @@ void JobOverview::showJobs(const QList<CamJob> &jobs, const QString &shown) {
     m_note->setVisible(!m_note->text().isEmpty());
     colourWords(*m_note, isWrong ? wrongColour(palette()) : checkColour(palette()));
     m_setups->showSetups(job->setups);
-    m_next->setVisible(std::ranges::all_of(job->setups, [](const CamSetup &setup) { return setup.operations.isEmpty(); }));
+    QStringList tools;
+    for (const auto &tool : job->tools)
+        tools << tr("T%1 %2").arg(tool.number).arg(tool.name);
+    m_tools->setText(tools.join(u'\n'));
+    m_tools->setVisible(!tools.isEmpty());
+    m_gap->setText(job->gap);
+    colourWords(*m_posted, wrongColour(palette()));
+    colourWords(*m_gap, checkColour(palette()));
+    m_posted->setVisible(job->isPostOld);
+    m_gap->setVisible(!job->gap.isEmpty());
+    m_renumber->setVisible(!job->gap.isEmpty());
 }

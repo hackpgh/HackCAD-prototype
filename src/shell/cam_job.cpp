@@ -12,7 +12,8 @@ render::Vec3 vectorOf(const QJsonValue &read) { return {read["x"_L1].toDouble(),
 
 CamOperation operationOf(const QJsonObject &read) {
     CamOperation operation{.id = read["id"_L1].toString(), .name = read["name"_L1].toString(), .type = read["type"_L1].toString(),
-                           .tool = read["tool"_L1].toString(), .problem = read["problem"_L1].toString()};
+                           .problem = read["problem"_L1].toString(), .tool = read["tool"_L1].toString(), .toolName = read["toolName"_L1].toString(),
+                           .toolNumber = read["toolNumber"_L1].toInt(), .need = read["need"_L1].toObject(), .settings = read["settings"_L1].toObject()};
     const auto state = read["state"_L1].toString();
     operation.state = !read["on"_L1].toBool(true) ? OperationState::Off
                       : state == "problem"_L1     ? OperationState::Problem
@@ -46,6 +47,13 @@ CamJob CamJob::from(const QJsonObject &read) {
     job.isTooLarge = read["fit"_L1].toString() == "large"_L1;
     job.blank = read["blank"_L1].toObject();
     job.zero = read["zero"_L1].toObject();
+    job.material = read["material"_L1].toObject();
+    for (const auto &tool : read["tools"_L1].toArray())
+        job.tools << CamTool{.number = tool["number"_L1].toInt(), .id = tool["id"_L1].toString(), .name = tool["name"_L1].toString(),
+                             .kind = tool["kind"_L1].toString(), .drawer = tool["drawer"_L1].toString()};
+    job.gap = read["gap"_L1].toString();
+    job.postKey = read["postKey"_L1].toString();
+    job.isPostOld = read["posted"_L1].toString() == "out_of_date"_L1;
     const auto refusals = read["refusals"_L1].toObject();
     job.noSimulation = refusals["simulate"_L1].toString();
     job.noPost = refusals["post"_L1].toString();

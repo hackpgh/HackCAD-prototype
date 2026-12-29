@@ -922,6 +922,120 @@
     </message>
 </context>
 <context>
+    <name>BitEditor</name>
+    <message>
+        <source>The bit is there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Numbers for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shop name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn it off for a bit that is known but lost, broken or lent. It is then not recommended.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unit of the sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle of the tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cutting length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far it goes in before the collet touches the work.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chip load</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much each cutting edge takes off per turn, as the maker of the bit gives it. Without it HackCAD works out no feed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth per pass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spindle speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In turns per minute.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: “%2” is not a number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BitLibrary</name>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BitPicture</name>
     <message>
         <source>A round %1 bit leaves inside corners with a radius of %2</source>
@@ -933,6 +1047,185 @@
     </message>
     <message>
         <source>R%1 corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BitWords</name>
+    <message>
+        <source>Flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ball</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bull nose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>V-bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tapered ball</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Countersink</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Surfacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Upcut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downcut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compression</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Straight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Softwood</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hardwood</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plywood</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acrylic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HDPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Polycarbonate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aluminium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circuit board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the top of the blank flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pocket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clears a closed shape down to a flat floor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts around a shape to free it from the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes a hole as wide as the drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Widens a hole to an exact size by circling inside it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the cone that a screw head sinks into</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts a thread into a drilled hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Engrave</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Follows thin lines at one depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>V-carve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts letters and shapes with a V, deeper where they are wider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Relief, rough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clears most of the material above a carved surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Relief, finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Follows a carved surface closely</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1947,11 +2240,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click the point on the blank where you touch off the bit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Click a corner of the blank to put the zero there, or drag the zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the bit and how fast it cuts. The shapes to cut come in a later version.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2445,6 +2746,288 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Prints each sheet on a page of its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CutPanel</name>
+    <message>
+        <source>%1 · not in the space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It counts for all cuts of this job.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Narrowest place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the narrowest place is that the bit has to go through.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inside corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The radius of the tightest inside corner. A bit makes no corner tighter than half its width.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The diameter of the hole.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw head</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The diameter of the screw head.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the engraved lines are to be.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>such as 82°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle of the cone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the cut goes in all.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why this bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the tool library with the sizes that this cut needs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How fast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gentle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empty it to work the number out again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spindle speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Feed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plunge feed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth per pass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the bit goes at once. A deep cut is made in several passes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chip load</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much each cutting edge takes off per turn. It comes with the bit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nobody has cut with these numbers here yet. They come from the makers of the bits, and the limits from the published data of the machine, not from measuring yours. Start with Gentle on a piece of scrap.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the stock · not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the stock · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recommended is %1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the recommended bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Safe choice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fast: %1 % above the published feed, which is %2 at this spindle speed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This feed is %1 % above the published one, which is %2 at this spindle speed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fast: %1 % above what the chip load of this bit gives, which is %2 at this spindle speed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This feed is %1 % above what the chip load of this bit gives, which is %2 at this spindle speed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 pass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n passes</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>spindle speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>feed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plunge feed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limited by the machine: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its maker names no speed for this material, so it is the usual one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its maker names no depth per pass. Type one, and start shallow.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1, checked %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5789,7 +6372,23 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No operations yet · Pocket, Contour and the other cuts come in a later version</source>
+        <source>Renumber tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plan a cut picks its bit and speeds. The shapes to cut and the toolpaths come in a later version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plan a cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tools of this job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The posted files no longer match this job. Post them again before you cut.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5822,6 +6421,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>You can plan and simulate on this machine, but not post: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>T%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10881,6 +11484,33 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>RateField</name>
+    <message>
+        <source>%1 rpm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm/min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in/min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a number over 0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This machine can do at most %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This machine can do no less than %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>RebuildLine</name>
     <message>
         <source>Rebuilding: %1 of %2 steps</source>
@@ -12122,6 +12752,10 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Tool library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Theme</source>
         <extracomment>The last texts are other names that people may search for, with commas between them</extracomment>
         <translation type="unfinished"></translation>
@@ -12207,6 +12841,10 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>bits, router bits, cutters, end mills, drawer, chip load, feeds, speeds, CNC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Check for updates</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12256,6 +12894,14 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Windows that are open now change when HackCAD starts again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bits for machining: which ones are in the drawers, their sizes, and how fast they cut.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the tool library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12454,11 +13100,19 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 · T%2 %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 · %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit and speeds…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -16707,6 +17361,166 @@ Drag it to another place, or press Alt and an arrow key</source>
     <name>ToolCard</name>
     <message>
         <source>Key %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolLibraryDialog</name>
+    <message>
+        <source>Not in the space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No drawer given</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>the type of a bit and which way its chips go</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tool library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shop name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show this type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All types</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show this size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space bits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All bits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The starter set of HackCAD, from the data of the makers. It does not say what your space has: open a drawer, compare the bit, then add it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tools of this job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renumber tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starts a bit that is in no list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chosen bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nobody has cut with these numbers here yet. Compare the bit in your hand with the sizes above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>T%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect the space library to see what is in the drawers: Settings, Files, Space folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space folder cannot be reached. This is the copy of %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space folder cannot be reached, and there is no copy of its bits yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking in the space folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sizes from %1, checked %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speeds from %1, checked %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the bit to a library first, so that others know that it is there.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -27,6 +27,15 @@ QString exactLength(const Project &project, double length) {
     return (shown.rounded ? decimals(project, length) : shown.text) + (isMetric ? QStringLiteral(" mm") : QStringLiteral(" in"));
 }
 
+void markField(QLineEdit &field, bool isWrong) {
+    QPalette colours; // the window's, or black on amber in both themes
+    if (isWrong) {
+        colours.setColor(QPalette::Base, QColor(0xffc107));
+        colours.setColor(QPalette::Text, Qt::black);
+    }
+    field.setPalette(colours);
+}
+
 LengthField::LengthField(Project &project, QWidget *parent) : QLineEdit(parent), m_project(project) {
     connect(this, &QLineEdit::editingFinished, this, &LengthField::read);
     connect(&project, &Project::unitsChanged, this, [this] {
@@ -93,10 +102,5 @@ void LengthField::showProblem(const QString &problem) {
     const auto explained = m_explanation.isEmpty() || !problem.isEmpty() ? QString() : m_explanation + u'\n';
     setToolTip((explained + hint).toHtmlEscaped().replace(u'\n', QLatin1StringView("<br>"))); // or a typed "<b>" would be a format
     setAccessibleDescription(explained + hint);
-    QPalette colours; // the window's, or black on amber in both themes
-    if (!problem.isEmpty()) {
-        colours.setColor(QPalette::Base, QColor(0xffc107));
-        colours.setColor(QPalette::Text, Qt::black);
-    }
-    setPalette(colours);
+    markField(*this, !problem.isEmpty());
 }

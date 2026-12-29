@@ -107,6 +107,12 @@ std::vector<ProfileFile> embedded_files(std::string_view bytes);
 /** The JSON of a file, without the byte order mark some editors write; the reason when it cannot be read or is not JSON. */
 std::variant<json::Value, std::string> json_of(const ProfileFile &file);
 
+/**
+ * A name as an ID and a file name: `baltic-birch-18-mm` from "Baltic birch, 18 mm", at most 48 characters.
+ * @param otherwise the ID when nothing of the name can be in one
+ */
+std::string id_of_name(std::string_view name, std::string_view otherwise);
+
 /** The built-in types, changed and extended by the files. A faulty file is ignored as a whole. */
 Profiles make_profiles(const std::vector<ProfileFile> &files);
 

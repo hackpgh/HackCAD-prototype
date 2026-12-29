@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "core/cam/bit.h"
 #include "core/json.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
@@ -57,6 +58,7 @@ struct Operation {
     json::Array geometry; ///< The faces and edges it cuts by their names, as `operation_geometry` in the schema.
     std::string tool;     ///< The ID of a tool; empty while none is chosen.
     json::Object settings; ///< Depths in mm and the other fields of `operation_settings` in the schema; one that is missing is not set.
+    json::Object need = {}; ///< What the cut asks of its bit, as `cam_need` in the schema (R-CAM-006 C1).
     bool on = true;
     json::Object unknown = {};
 };
@@ -71,6 +73,13 @@ struct Setup {
     json::Object unknown = {};
 };
 
+/** A bit of a job with its number (R-CAM-008 C7). Numbers stay as they are until somebody asks for new ones, so there can be gaps. */
+struct Tool {
+    int number = 1;
+    std::string id;            ///< Of the bit in the library.
+    std::optional<Bit> bit = {}; ///< As it was when it was chosen; nothing when only its ID was given.
+};
+
 /** A job. */
 struct Job {
     std::string id; ///< Such as `job-1`.
@@ -80,6 +89,8 @@ struct Job {
     Blank blank;
     Zero zero;
     std::vector<Setup> setups; ///< In the order they are cut; at least one.
+    std::string material = {}; ///< One of MATERIALS; empty to go by the stock.
+    std::vector<Tool> tools = {}; ///< The bits that its operations use, each once, by number.
     json::Object unknown = {};
 
     bool operator==(const Job &other) const;
@@ -91,6 +102,7 @@ json::Value to_json(const Zero &zero);
 json::Value to_json(const Pin &pin);
 json::Value to_json(const Operation &operation);
 json::Value to_json(const Setup &setup);
+json::Value to_json(const Tool &tool);
 json::Value to_json(const Job &job);
 
 /** Read what to_json() gave, which the schema has checked already. */
@@ -98,7 +110,23 @@ Blank blank_of(const json::Value &value);
 Zero zero_of(const json::Value &value);
 Pin pin_of(const json::Value &value);
 Operation operation_of(const json::Value &value);
+Tool tool_of(const json::Value &value);
 Job job_of(const json::Value &value);
+
+/** The bit of a job with an ID, or null. */
+const Tool *tool_in(const Job &job, std::string_view id);
+
+/** The same to change it; a bit that the job does not have yet gets the number after the highest. */
+Tool &tool_for(Job &job, const std::string &id);
+
+/** Drops the bits that no operation uses and numbers a new one after the highest, so that the others keep theirs. */
+void sort_out_tools(Job &job);
+
+/** Numbers the bits from 1 without gaps, in the order that the operations use them first (R-CAM-008 C7). */
+void renumber_tools(Job &job);
+
+/** What says that numbers are missing, such as `Tool numbers skip from T4 to T6`; empty when none is. */
+std::string gap_text(const Job &job);
 
 /** The name of the setup with a place in a job: `A` for the first, `AA` after `Z`. */
 std::string setup_name(std::size_t place);

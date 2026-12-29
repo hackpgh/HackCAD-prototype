@@ -40,6 +40,10 @@ hackcad_embed(screw_holes.inc "${PROJECT_SOURCE_DIR}/data/holes/screw-holes.json
 hackcad_embed(saws.inc "${PROJECT_SOURCE_DIR}/data/saws/table-saw.json")
 # The built-in machine (R-CAM-004 C6).
 hackcad_embed(machines.inc "${PROJECT_SOURCE_DIR}/data/machines/shapeoko-3-xl.json")
+# The starter set of the tool library (R-CAM-005, R-CAM-007); each file names its sources.
+file(GLOB HACKCAD_BIT_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/bits/*.json")
+list(SORT HACKCAD_BIT_FILES)
+hackcad_embed(bits.inc ${HACKCAD_BIT_FILES})
 # The templates of the start screen and the built-in sample projects (R-APP-015 C5, R-LIB-011 C4).
 file(GLOB HACKCAD_STARTER_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/starters/*.json")
 list(SORT HACKCAD_STARTER_FILES)

@@ -29,6 +29,20 @@ namespace {
 class PanelWords {
     Q_DECLARE_TR_FUNCTIONS(OperationPanel)
 };
+/** A form whose rows over the whole width are as high as their text needs. Qt keeps the heights that it worked out for another width. */
+class WideRowForm : public QFormLayout {
+public:
+    using QFormLayout::QFormLayout;
+
+    void setGeometry(const QRect &rect) override {
+        if (hasHeightForWidth()) {
+            heightForWidth(rect.width() + 1); // it works them out again only for a width that is not the last one
+            heightForWidth(rect.width());
+        }
+        QFormLayout::setGeometry(rect);
+    }
+};
+
 } // namespace
 
 QVBoxLayout *panelLayout(QWidget &panel) {
@@ -39,7 +53,7 @@ QVBoxLayout *panelLayout(QWidget &panel) {
 }
 
 QFormLayout *formOf(QWidget &fields) {
-    auto *form = new QFormLayout(&fields);
+    auto *form = new WideRowForm(&fields);
     form->setContentsMargins(0, 0, 0, 0);
     form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);

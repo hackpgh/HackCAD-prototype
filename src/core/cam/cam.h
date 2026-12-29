@@ -10,6 +10,9 @@
 #include "core/commands.h"
 #include "core/queries.h"
 
+#include <functional>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace core::cam {
@@ -18,6 +21,9 @@ namespace core::cam {
 std::vector<Command> commands();
 std::vector<NamedView> views();
 std::vector<ApartView> apart_views();
+
+/** The view `bit_choice` (R-CAM-006 to R-CAM-008): `query:bit_choice` and `view:bit_choice` in the schema. */
+json::Value bit_choice(const Model &model, const json::Value &args, const std::function<bool()> &stop);
 
 /**
  * Finds what an operation cuts in the body as it is now and brings its names up to date.

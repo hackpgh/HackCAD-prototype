@@ -1,11 +1,13 @@
 #include "settings_dialog.h"
 
+#include "bit_library.h"
 #include "camera_keys.h"
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "space_approval.h"
 #include "steady_scroll_area.h"
 #include "tester_reports_page.h"
+#include "tool_library_dialog.h"
 #include "translations.h"
 
 #include <QCheckBox>
@@ -125,6 +127,7 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     if (reports)
         addPage(QLatin1StringView("DLG-SHELL-03.E5"), tr("Tester reports"), *new TesterReportsPage(*reports));
     addPage(QLatin1StringView("DLG-SHELL-03.E6"), tr("Network"), *networkPage());
+    addPage(QLatin1StringView("DLG-SHELL-03.E9"), tr("Tool library"), *toolsPage());
     m_list->setCurrentRow(0);
 
     auto *layout = new QHBoxLayout(this);
@@ -180,6 +183,7 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
             entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
             entry("askForApproval", tr("Ask for approval"), tr("Files"), tr("space library, review, admin, publish, share, moderate, permission")),
             entry("profileFolder", tr("Member profile folder"), tr("Files"), tr("my settings, roaming, user folder")),
+            entry("openToolLibrary", tr("Tool library"), tr("Tool library"), tr("bits, router bits, cutters, end mills, drawer, chip load, feeds, speeds, CNC")),
             entry("checkUpdates", tr("Check for updates"), tr("Network"), tr("update, new version, upgrade, internet, online, offline, privacy"))};
 }
 
@@ -299,6 +303,27 @@ QWidget *SettingsDialog::languageChoice() {
     });
     show();
     return m_language;
+}
+
+/** The bits of the space and of the member, in a window of their own. */
+QWidget *SettingsDialog::toolsPage() {
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*layout, 12);
+    layout->addWidget(explanation(tr("The bits for machining: which ones are in the drawers, their sizes, and how fast they cut.")));
+    auto *opening = new QPushButton(tr("Open the tool library"));
+    opening->setObjectName(QStringLiteral("openToolLibrary"));
+    opening->setAutoDefault(false);
+    layout->addWidget(opening, 0, Qt::AlignLeft);
+    connect(opening, &QPushButton::clicked, this, [this] {
+        auto *bits = new BitLibrary(m_settings, this);
+        auto *library = new ToolLibraryDialog(*bits, this);
+        connect(library, &QDialog::finished, library, &QObject::deleteLater);
+        connect(library, &QObject::destroyed, bits, &QObject::deleteLater);
+        library->open();
+    });
+    return page;
 }
 
 /** The two ways to move the camera, each with a picture. */

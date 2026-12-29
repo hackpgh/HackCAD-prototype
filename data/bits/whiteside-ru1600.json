@@ -1,0 +1,78 @@
+{
+  "id": "whiteside-ru1600",
+  "name": "Whiteside RU1600",
+  "type": "flat",
+  "flute": "upcut",
+  "unit": "in",
+  "diameter": 0.125,
+  "cuttingLength": 0.5,
+  "reach": 1.0,
+  "shank": 0.25,
+  "flutes": 2,
+  "cutting": {
+    "softwood": {
+      "chipLoad": 0.002,
+      "depthPerPass": 0.03,
+      "speed": 21000,
+      "note": "Lowest chip load of LMT Onsrud, depth of the Nomad 883 chart, pine; the speed is that of the 1/4 in bit in the Shapeoko 3 chart."
+    },
+    "hardwood": {
+      "chipLoad": 0.002,
+      "depthPerPass": 0.014,
+      "speed": 18950,
+      "note": "Lowest chip load of LMT Onsrud, depth of the Nomad 883 chart, mahogany; the speed is that of the 1/4 in bit in the Shapeoko 3 chart."
+    },
+    "plywood": {
+      "chipLoad": 0.002,
+      "depthPerPass": 0.034,
+      "speed": 18950,
+      "note": "Lowest chip load of LMT Onsrud, depth of the Nomad 883 chart, plywood; the speed is that of the 1/4 in bit in the Shapeoko 3 chart."
+    },
+    "mdf": {
+      "chipLoad": 0.002,
+      "depthPerPass": 0.017,
+      "speed": 17000,
+      "note": "Lowest chip load of LMT Onsrud, depth of the Nomad 883 chart, MDF; the speed is that of the 1/4 in bit in the Shapeoko 3 chart."
+    },
+    "acrylic": {
+      "chipLoad": 0.002,
+      "depthPerPass": 0.019,
+      "speed": 19000,
+      "note": "Lowest chip load of LMT Onsrud, depth of the Nomad 883 chart, acrylic; the speed is that of the 1/4 in bit in the Shapeoko 3 chart."
+    },
+    "hdpe": {
+      "chipLoad": 0.002,
+      "depthPerPass": 0.02,
+      "speed": 21280,
+      "note": "Lowest chip load of LMT Onsrud, depth of the Nomad 883 chart, HDPE; the speed is that of the 1/4 in bit in the Shapeoko 3 chart."
+    },
+    "polycarbonate": {
+      "chipLoad": 0.002,
+      "depthPerPass": 0.013,
+      "speed": 17000,
+      "note": "Lowest chip load of LMT Onsrud, depth of the Nomad 883 chart, polycarbonate; the speed is that of the 1/4 in bit in the Shapeoko 3 chart."
+    }
+  },
+  "sources": {
+    "size": {
+      "source": "Whiteside, tool file for Fusion 360 of October 2019, sizes compared with the catalogue of 2027",
+      "link": "https://www.whitesiderouterbits.com/pages/fusion-360-tool-files",
+      "date": "2026-12-28"
+    },
+    "numbers": {
+      "source": "LMT Onsrud, cutting data recommendations: the lowest chip load of the range for the diameter. Made for industrial machines",
+      "link": "https://onsrud.com/forms/cutting-data-recommendations.asp",
+      "date": "2026-12-28"
+    },
+    "depth": {
+      "source": "Carbide 3D, Nomad 883 chart for 1/8 in bits, archived September 2020. The Nomad is a smaller machine",
+      "link": "https://web.archive.org/web/20200922013444/https://docs.carbide3d.com/support/supportfiles/Nomad883_feeds_125.pdf",
+      "date": "2026-12-28"
+    },
+    "speed": {
+      "source": "Carbide 3D, Shapeoko 3 Feeds & Speeds, chart for the 1/4 in bits #201 and #202, archived September 2020",
+      "link": "https://web.archive.org/web/20200922022604/https://docs.carbide3d.com/support/supportfiles/S3_feeds_250.pdf",
+      "date": "2026-12-28"
+    }
+  }
+}

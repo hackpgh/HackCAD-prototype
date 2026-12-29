@@ -50,6 +50,9 @@ struct HoleSize {
 /** All sizes, the screws first, in the order of the list. */
 const std::vector<HoleSize> &hole_sizes();
 
+/** What the tables call a drill of a diameter in mm, such as `#7`, `F` or `17/64`; empty when they have no name for it. */
+std::string drill_named(double diameter);
+
 /** The size with an ID; null when there is none. */
 const HoleSize *hole_size(std::string_view id);
 

@@ -1,0 +1,46 @@
+{
+  "id": "carbide3d-302",
+  "name": "Carbide 3D #302",
+  "type": "v_bit",
+  "unit": "in",
+  "diameter": 0.5,
+  "angle": 60,
+  "cuttingLength": 0.25,
+  "reach": 0.25,
+  "shank": 0.25,
+  "flutes": 2,
+  "cutting": {
+    "softwood": {
+      "chipLoad": 0.00133,
+      "speed": 18000,
+      "note": "Chip load of the Whiteside 1541 in the maker's own tool file, which names no material. No depth was published."
+    },
+    "hardwood": {
+      "chipLoad": 0.00133,
+      "speed": 18000,
+      "note": "Chip load of the Whiteside 1541 in the maker's own tool file, which names no material. No depth was published."
+    },
+    "plywood": {
+      "chipLoad": 0.00133,
+      "speed": 18000,
+      "note": "Chip load of the Whiteside 1541 in the maker's own tool file, which names no material. No depth was published."
+    },
+    "mdf": {
+      "chipLoad": 0.00133,
+      "speed": 18000,
+      "note": "Chip load of the Whiteside 1541 in the maker's own tool file, which names no material. No depth was published."
+    }
+  },
+  "sources": {
+    "size": {
+      "source": "Carbide 3D, product page and tool file for Fusion 360 (https://carbide3d.com/files/fusion360/Carbide3D.json). No reach is stated, so the cutting length counts as the reach. The page says 0.5 in of cutting diameter, the tool file 0.4375 in for the 60° bit and 0.25 in of cutting length",
+      "link": "https://shop.carbide3d.com/products/302-v-bit-cutter-60",
+      "date": "2026-12-28"
+    },
+    "numbers": {
+      "source": "Whiteside, tool file for Fusion 360 of October 2019, sizes compared with the catalogue of 2027",
+      "link": "https://www.whitesiderouterbits.com/pages/fusion-360-tool-files",
+      "date": "2026-12-28"
+    }
+  }
+}

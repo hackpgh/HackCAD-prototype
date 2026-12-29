@@ -1,9 +1,6 @@
 #include "core/stock/library.h"
 
 #include "core/disk.h"
-#include "core/in_time.h"
-#include "core/library/space.h"
-#include "core/library/space_files.h"
 #include "core/params/parameters.h"
 
 #include <algorithm>
@@ -275,23 +272,6 @@ std::optional<std::vector<core::ProfileFile>> files_in(const std::string &folder
 
 std::string_view unit_text(core::Units units) { return units == core::Units::mm ? " mm" : " in"; }
 
-/** `baltic-birch-18-mm` from "Baltic birch, 18 mm". */
-std::string id_from(std::string_view name) {
-    std::string result;
-    for (const char c : name) {
-        const char lower = c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c;
-        if ((lower >= 'a' && lower <= 'z') || (lower >= '0' && lower <= '9'))
-            result += lower;
-        else if (!result.empty() && result.back() != '-')
-            result += '-';
-        if (result.size() == 48)
-            break;
-    }
-    while (result.ends_with('-'))
-        result.pop_back();
-    return result.empty() ? "stock" : result;
-}
-
 std::string trimmed(const std::string &text) {
     const auto first = text.find_first_not_of(" \t\r\n");
     return first == std::string::npos ? std::string() : text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1);
@@ -398,7 +378,7 @@ std::vector<std::string> alloys_of(const Entry &entry) {
 
 Entry in_alloy(const Entry &entry, const std::string &alloy) {
     auto result = entry;
-    result.id += "-" + id_from(alloy);
+    result.id += "-" + core::id_of_name(alloy, "stock");
     result.name += ", " + alloy;
     result.material = alloy;
     return result;
@@ -437,30 +417,15 @@ const Library &builtin_library() {
     return loaded;
 }
 
-std::optional<SpaceFiles> read_space(const std::string &space_folder) {
-    auto files = files_in(space_folder);
-    if (!files)
-        return std::nullopt;
-    const auto refusal = refuse_space(space_folder);
-    return SpaceFiles{*std::move(files), refusal ? refusal->reason : std::string()};
-}
+std::optional<SpaceFiles> read_space(const std::string &space_folder) { return library::read_space_files(space_folder, &files_in, &refuse_space); }
 
 Library load_library(const Reading &reading, const ReadSpace &read) {
     auto result = builtin_library();
-    if (!reading.space.empty()) {
-        std::optional<SpaceFiles> space;
-        if (reading.try_space)
-            space = core::in_time<SpaceFiles>([read, folder = reading.space] { return read(folder); }, reading.patience);
-        result.state = space ? "reached" : reading.try_space ? "offline" : "waiting";
-        result.refused = space ? space->refused : "The space folder cannot be reached.";
-        if (space && !reading.cache.empty())
-            library::write_copy(reading.cache, reading.space, space->files); // without it, only the next time offline is poorer
-        if (!space && !reading.cache.empty())
-            if (auto copy = library::read_copy(reading.cache, reading.space))
-                space = SpaceFiles{*std::move(copy)};
-        if (space)
-            add_layer(result, space->files, Owner::space);
-    }
+    auto space = library::read_space_layer(reading, read);
+    result.state = std::move(space.state);
+    result.refused = std::move(space.refused);
+    if (space.files)
+        add_layer(result, *space.files, Owner::space);
     if (!reading.member.empty())
         if (const auto own = files_in(reading.member))
             add_layer(result, *own, Owner::member);
@@ -513,7 +478,7 @@ std::optional<core::Refusal> save(const std::string &folder, const Change &chang
         const auto *like = change.base ? &*change.base : find(known, change.like);
         if (!like)
             return core::Refusal{"There is no stock " + change.like + "."};
-        const auto wanted = id_from(name);
+        const auto wanted = core::id_of_name(name, "stock");
         own_id = wanted;
         for (int number = 2; find(known, own_id); ++number)
             own_id = wanted + "-" + std::to_string(number);
@@ -525,7 +490,7 @@ std::optional<core::Refusal> save(const std::string &folder, const Change &chang
         content = *found->content.as<json::Object>();
         file = found->file;
     } else {
-        file = id_from(own_id) + ".json";
+        file = core::id_of_name(own_id, "stock") + ".json";
     }
     content["id"] = {own_id};
     const auto unit = content.contains("unit") && content["unit"].as<std::string>() && *content["unit"].as<std::string>() == "in" ? INCH : 1.0;
@@ -560,21 +525,7 @@ std::optional<core::Refusal> remove(const std::string &folder, std::string_view 
     return std::nullopt;
 }
 
-std::optional<core::Refusal> refuse_space(const std::string &space_folder) {
-    std::error_code error;
-    if (space_folder.empty())
-        return core::Refusal{"There is no space folder."};
-    if (!std::filesystem::is_directory(disk::native(space_folder), error))
-        return core::Refusal{"The space folder cannot be reached."};
-    if (library::space_files::asks_for_approval(space_folder)) {
-        if (!library::may_approve(space_folder))
-            return core::Refusal{"Your space approves what everyone uses. Keep the sizes in your own library, or ask an admin of the space."};
-        return std::nullopt;
-    }
-    if (!library::space_files::may_write(space_folder, FOLDER))
-        return core::Refusal{"You cannot write to the space folder."};
-    return std::nullopt;
-}
+std::optional<core::Refusal> refuse_space(const std::string &space_folder) { return library::refuse_space_folder(space_folder, FOLDER, "Keep the sizes in your own library"); }
 
 std::string length_text(double length, core::Units units) { return plain_length(length, units) + std::string(unit_text(units)); }
 

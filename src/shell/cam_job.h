@@ -26,7 +26,10 @@ struct BlankPlace {
 enum class OperationState { NeedsBit, NoToolpath, Problem, Off };
 
 struct CamOperation {
-    QString id, name, type, tool, problem;
+    QString id, name, type, problem;
+    QString tool, toolName;    ///< The ID of its bit and its name; empty while none is chosen.
+    int toolNumber = 0;        ///< The T-number in the job; 0 without a bit.
+    QJsonObject need, settings; ///< As the commands take them.
     OperationState state = OperationState::NeedsBit;
 };
 
@@ -38,12 +41,23 @@ struct CamSetup {
     std::optional<BlankPlace> place; ///< Nothing while the blank cannot be placed.
 };
 
+/** A bit of a job with its T-number (R-CAM-008 C7). */
+struct CamTool {
+    int number = 0;
+    QString id, name, kind, drawer;
+};
+
 struct CamJob {
     QString id, name, body, bodyName, line, size, problem;
     QString machine, machineName;
     bool isFound = false, isTooLarge = false;
     QJsonObject blank, zero;
     QList<CamSetup> setups;
+    QJsonObject material;  ///< Its `id` as chosen, empty for that of the stock.
+    QList<CamTool> tools;  ///< In the order of their numbers.
+    QString gap;           ///< What is wrong with the numbers of the tools; empty when they run from T1 on.
+    QString postKey;       ///< Of what a posted file would hold now; it is different after anything of it changed.
+    bool isPostOld = false; ///< The files that were posted no longer match the job.
     QString noSimulation, noPost; ///< Why it cannot be simulated or posted; empty when nothing of the job is in the way.
 
     static CamJob from(const QJsonObject &read);

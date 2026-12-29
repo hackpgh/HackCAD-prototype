@@ -18,13 +18,12 @@
 #pragma once
 
 #include "core/json.h"
+#include "core/library/space_layer.h"
 #include "core/model.h"
 #include "core/profiles.h"
 #include "core/refusal.h"
 #include "core/units.h"
 
-#include <chrono>
-#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -71,25 +70,14 @@ struct Library {
     std::string refused = {}; ///< Why this member cannot change the stocks of the space; empty when they can.
 };
 
-/** What was read from a space folder. */
-struct SpaceFiles {
-    std::vector<core::ProfileFile> files;
-    std::string refused = {}; ///< As in Library.
-};
-
-/** Reads the stocks of a space folder; nothing when it is not there. */
-using ReadSpace = std::function<std::optional<SpaceFiles>(const std::string &space_folder)>;
+using SpaceFiles = library::SpaceFiles;
+using ReadSpace = library::ReadSpaceFiles;
 
 /** The real ReadSpace. */
 std::optional<SpaceFiles> read_space(const std::string &space_folder);
 
 /** Where the stocks are read; folders in UTF-8, empty for none. */
-struct Reading {
-    std::string space = {}, member = {};
-    std::string cache = {}; ///< The file with the local copy of the space's stocks.
-    bool try_space = true;  ///< False to take the copy at once.
-    std::chrono::milliseconds patience = std::chrono::seconds(2);
-};
+using Reading = library::LayerReading;
 
 /** Whether a stock is a bar, plate, tube or angle of metal (R-MACH-001): it has no grain, no length and no board feet. */
 bool is_metal(std::string_view form);

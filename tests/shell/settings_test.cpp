@@ -314,7 +314,7 @@ void SettingsTest::theMenuOpensIt() {
             pages << list->item(row)->text();
         dialog.close();
     }));
-    QCOMPARE(pages, (QStringList{u"Appearance"_s, u"Navigation"_s, u"Learning"_s, u"Files"_s, u"Network"_s}));
+    QCOMPARE(pages, (QStringList{u"Appearance"_s, u"Navigation"_s, u"Learning"_s, u"Files"_s, u"Network"_s, u"Tool library"_s}));
 }
 
 QTEST_MAIN(SettingsTest)

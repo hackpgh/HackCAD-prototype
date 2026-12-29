@@ -271,7 +271,8 @@
       "E5": "Page \"Tester reports\" | DLG-HELP-02 | —",
       "E6": "Page \"Network\": \"Check for updates\" switch | the member's settings | off at first; under it \"When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and the kind of system\"; a line says \"HackCAD sends nothing unless you ask it to\"",
       "E7": "Checkbox \"Bring a chosen step into view\" on page \"Navigation\", under the table \"Mouse and trackpad\" | the member's setting | checked at first; below it the line \"When you choose a step, the view moves to it without zooming in. Shift+F does it any time.\"; unchecked, choosing a step leaves the view where it is",
-      "E8": "Checkbox \"Ask for approval\" on page \"Files\", under \"Space folder\" | the space library's setting, the same for everyone in the space | not checked at first; below it the line \"New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder.\"; for who may not change it, shown as it is set and disabled, its tip saying \"Only an admin of the space library can change this\"; disabled without a space folder, its tip saying \"Choose a space folder first\", until the folder has answered (\"The space folder has not answered yet\") and while it cannot be reached (\"The space folder can't be reached\"); a change that is refused is taken back, with the reason in a line below; command search leads to it, or to \"Space folder\" while it is disabled"
+      "E8": "Checkbox \"Ask for approval\" on page \"Files\", under \"Space folder\" | the space library's setting, the same for everyone in the space | not checked at first; below it the line \"New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder.\"; for who may not change it, shown as it is set and disabled, its tip saying \"Only an admin of the space library can change this\"; disabled without a space folder, its tip saying \"Choose a space folder first\", until the folder has answered (\"The space folder has not answered yet\") and while it cannot be reached (\"The space folder can't be reached\"); a change that is refused is taken back, with the reason in a line below; command search leads to it, or to \"Space folder\" while it is disabled",
+      "E9": "Page \"Tool library\" | the space library and the member's own | the line \"The bits for machining: which ones are in the drawers, their sizes, and how fast they cut.\" and the button \"Open the tool library\", which opens SCR-CAM-06; command search leads to it"
     },
     "not_in_mockup": []
   },
@@ -371,21 +372,6 @@
     },
     "not_in_mockup": []
   },
-  "SCR-CAM-01": {
-    "title": "CAM workspace",
-    "clauses": {
-      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover",
-      "E2": "Job line | job | Machine name, blank size and a fit mark, such as \"Shapeoko 3 XL · 21 × 15 in · fits\"",
-      "E3": "Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Move up, Move down, Turn off or Turn on, and Delete",
-      "E4": "Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)",
-      "E5": "Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre",
-      "E6": "Stock outline | job stock | Translucent blank around the part, with its size on hover",
-      "E7": "Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength",
-      "E8": "Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth",
-      "E9": "Job buttons | job | Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line"
-    },
-    "not_in_mockup": []
-  },
   "SCR-ASM-01": {
     "title": "Assembly workspace",
     "clauses": {
@@ -398,6 +384,49 @@
       "E7": "Make it move | selected part in Model | Button in the part's menu and properties; opens this workspace with the Joint panel and the part already picked",
       "E8": "Placement count | part constraints | In the status block: \"6 placed · 2 free\"",
       "E9": "Properties of a placed part | the chosen instance | Name, \"Made from\", \"Position X\", \"Position Y\", \"Position Z\", \"Turn about X\", \"Turn about Y\", \"Turn about Z\", \"Placed as\" with Part and Reference, \"Show in the view\""
+    },
+    "not_in_mockup": []
+  },
+  "SCR-CAM-01": {
+    "title": "CAM workspace",
+    "clauses": {
+      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover",
+      "E2": "Job line | job | Machine name, blank size and a fit mark, such as \"Shapeoko 3 XL · 21 × 15 in · fits\"",
+      "E3": "Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Bit and speeds…, Move up, Move down, Turn off or Turn on, and Delete",
+      "E4": "Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)",
+      "E5": "Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre",
+      "E6": "Stock outline | job stock | Translucent blank around the part, with its size on hover",
+      "E7": "Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength",
+      "E8": "Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth",
+      "E9": "Job buttons | job | Plan a cut, Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line",
+      "E10": "Tools of the job | job | Below the setup list, each bit that the cuts use with its number, such as T1 1/4 in flat upcut; with a gap in the numbers the line which are skipped and Renumber tools; when the job was posted before that, the line that the posted files no longer match and have to be posted again"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-CAM-02": {
+    "title": "Operation panel",
+    "clauses": {
+      "E1": "Name and kind of cut | operation | The first field chooses the kind and the second gives it a name, which is such as \"Pocket\" until one is typed; one line below explains the kind in plain words, such as clearing a closed shape down to a flat floor",
+      "E2": "What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. They are typed; from the issues of the toolpaths on they come from the model, shown in purple if from a parameter, a typed value replacing the model's for this operation with Reset to model",
+      "E3": "Recommended bit | tool library | Picture, shop name such as \"1/4 in flat upcut\", and below it drawer and kind, such as \"B3 · 1/4 in flat upcut\", with \"Use this tool\" and \"Choose another\"",
+      "E4": "Why line | recommendation | One sentence that names the limit that decided, such as \"It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out.\"",
+      "E5": "How fast | presets, bit, material and machine | \"Gentle\", \"Normal\" and \"Fast\", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass, with the number of passes and the chip load; a feed above the published one says so below it, such as \"Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed.\"; a value held back says \"Limited by the machine\" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet",
+      "E6": "Missing bit card | recommendation | \"No 82° countersink at least 0.385 in wide in the space library.\", for each bit that could stand in its effect, such as \"A 90° V-bit leaves the screw head about 0.01 in proud.\", with \"Use 90° V-bit · Safe choice\", and \"Add bit\"",
+      "E7": "Tabs | contour only | On, number, width and height; tabs can be dragged along the outline. Not built yet (#92)",
+      "E8": "Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit. Not built yet (#92)",
+      "E9": "Material | job | What the bit cuts, for all cuts of the job: as the stock, or one of the materials that the bits have numbers for; without one there is no feed",
+      "E10": "OK and Cancel | operation | Add cut for a new one, Save for one that exists, and Cancel; an operation can be kept without a bit and then needs one"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-CAM-06": {
+    "title": "Tool library",
+    "clauses": {
+      "E1": "Space bits | space library and the member's own | Shop name, drawer, type, diameter and flutes, with a picture; filter by type and size above the table",
+      "E2": "All bits | starter set | The same list for bits that nobody has added, marked \"Not in the space\"; above it the line that this is the starter set of HackCAD, from the data of the makers, and does not say what the space has",
+      "E3": "Bit editor | bit | \"Shop name\", \"Drawer\", \"The bit is there\", \"Type\", \"Cut\", the unit of the sizes, \"Diameter\", angle or corner radius where the type has one, \"Cutting length\", \"Reach\", \"Shank\", \"Flutes\", and for each material \"Chip load\", \"Depth per pass\" and \"Spindle speed\"; below them where the sizes and speeds come from and when that was read",
+      "E4": "Job tools | job | The numbers of this job, such as T1 1/4 in flat upcut, with \"Renumber tools\" and, when they have a gap, a line such as \"Tool numbers skip from T3 to T5\"",
+      "E5": "Buttons | bit | Add bit, Remove, Keep in with My library or Space library, Save (Add to library for a bit of the starter set), Close, and Use this bit when the library was opened for a cut; always in view, only E3 scrolls"
     },
     "not_in_mockup": []
   },

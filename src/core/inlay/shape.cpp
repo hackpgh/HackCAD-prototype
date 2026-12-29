@@ -1,5 +1,6 @@
 #include "core/inlay/shape.h"
 
+#include "core/cam/bit_library.h"
 #include "core/inlay/rings.h"
 
 #include <algorithm>
@@ -144,14 +145,14 @@ std::optional<Reached> reached(const kernel::Profile &shape, double bit) {
 
 // trace: R-WOOD-015.C4
 std::optional<double> best_bit(const kernel::Profile &shape) {
-    for (const double bit : BITS) {
+    for (const double bit : core::cam::flat_widths()) {
         const auto found = reached(shape, bit);
         if (!found)
             return std::nullopt;
         if (found->missed.empty())
             return bit;
     }
-    return BITS.back();
+    return core::cam::flat_widths().back();
 }
 
 // trace: R-WOOD-015.C2, C3

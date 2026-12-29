@@ -155,7 +155,7 @@ TEST(InlayShape, letters_are_followed) {
         // A plus sign with wide and narrow arms, turned, so that no edge is level.
         auto shape = Profile{polygon({{-3, -20}, {3, -20}, {3, -2}, {20, -2}, {20, 2}, {3, 2}, {3, 20}, {-3, 20}, {-3, 2}, {-20, 2}, {-20, -2}, {-3, -2}}), {}, {}};
         shape.outer = core::artwork::moved(shape.outer, core::artwork::turned(angle * 57));
-        for (const double bit : BITS) {
+        for (const double bit : {6.35, 3.175, 1.5875}) {
             const auto pair = pair_of(shape, bit, 0.0508);
             ASSERT_TRUE(pair) << angle << " " << bit;
             EXPECT_EQ(pair->pocket.size(), 1U) << angle << " " << bit;

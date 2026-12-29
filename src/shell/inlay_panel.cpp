@@ -1,5 +1,6 @@
 #include "inlay_panel.h"
 
+#include "bit_library.h"
 #include "bit_picture.h"
 #include "drawing_fields.h"
 #include "parameters.h"
@@ -131,8 +132,8 @@ InlayPanel::InlayPanel(Project &project, const StockLibrary &library, std::funct
     m_form->addRow(m_radiusRow);
     m_parts.append({m_radiusRow, "SCR-WOOD-07.E4"_L1});
     m_bit->addItem(tr("As large as the shape lets it"), QString());
-    for (const auto *width : {"1/4 in", "1/8 in", "1/16 in"})
-        m_bit->addItem(QLatin1StringView(width), QString::fromLatin1(width));
+    for (const auto &width : starterFlatWidths())
+        m_bit->addItem(width, width);
     m_bit->setAccessibleName(tr("Smallest bit"));
     m_bit->setToolTip(tr("The bit that cuts the corners of the pocket and of the insert"));
     m_bit->installEventFilter(this);

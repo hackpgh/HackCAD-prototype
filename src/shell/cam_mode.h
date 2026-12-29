@@ -9,22 +9,27 @@
 #include "machine_library.h"
 #include "workspace_mode.h"
 
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QPointer>
 #include <QString>
 #include <QTimer>
 
+#include <functional>
 #include <optional>
 
+class BitLibrary;
 class BlankLayer;
 class CamBar;
+class CutPanel;
 class JobOverview;
 class JobPanel;
+class ToolLibraryDialog;
 
 /**
  * Makes the tool Job setup work and fills the CAM tab: its bar, the job with its setups in the properties panel, and the blank with its
- * zero in the view. The core works out in the background what the jobs are and what a job that is being set up would be.
+ * zero in the view. A cut has its own panel, with the bit and the speeds. The core works out in the background what the jobs are and what a job that is being set up would be.
  */
 class CamMode : public QObject, public WorkspaceMode {
     Q_OBJECT
@@ -40,6 +45,11 @@ public:
     JobOverview &overview() const;
     BlankLayer &layer() const { return *m_layer; }
     MachineLibrary &machines() const { return *m_machines; }
+    BitLibrary &bits() const { return *m_bits; }
+    CutPanel &cut() const;
+
+    /** The files of this job were just posted as it is now; it says so when they no longer match (R-CAM-008 C9). */
+    void setPosted(const QString &job);
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override { return !m_refused.isEmpty(); }
@@ -56,6 +66,11 @@ private:
     void open(bool isNew);
     void close();
     void accept();
+    void openCut(const QString &operation);
+    void acceptCut();
+    void openLibrary(const std::function<void(ToolLibraryDialog &)> &start);
+    void showMachine();
+    void renumber();
     void ask();
     void read();
     void take(const QJsonObject &answer);
@@ -63,22 +78,27 @@ private:
     void showBlank();
     void offerStocks();
     const CamJob *job() const;
-    bool run(const QString &type, const QJsonObject &args);
+    bool run(const QString &type, const QJsonObject &args, const QString &group = {});
     void setZero(const QJsonObject &zero);
 
     const ModeHost m_host;
     QPointer<CamBar> m_bar;
     QPointer<JobOverview> m_overview;
     QPointer<JobPanel> m_panel;
+    QPointer<CutPanel> m_cut;
+    QPointer<ToolLibraryDialog> m_library;
     BlankLayer *m_layer;
     MachineLibrary *m_machines;
+    BitLibrary *m_bits;
     QList<CamJob> m_jobs;
     QString m_job;             ///< The ID of the job that is shown.
+    QHash<QString, QString> m_posted; ///< By job, the key of what was posted.
     QString m_refused;         ///< Why the last change was not made.
     QJsonObject m_plan;        ///< Of the job that is being set up.
     bool m_isNew = false;      ///< The job that was just made is the one to show.
     bool m_isSettingUp = false;
+    bool m_isCutting = false;  ///< The panel of a cut is open.
     bool m_isRailOpened = false; ///< The panel opened the properties over the view, and closes them again.
     QTimer m_soon;             ///< Several changes in a row are read once.
-    ApartReader m_reader, m_planner; ///< Last, as they deliver to what is above.
+    ApartReader m_reader, m_planner, m_chooser; ///< Last, as they deliver to what is above.
 };

@@ -12,7 +12,7 @@
 
 /**
  * Setup A, setup B and so on, each with its operations in the order they are cut: number, name and bit, and a mark for one that lacks
- * something. Alt+Up and Alt+Down move an operation, Delete takes one or a setup away, and so does the menu. It changes nothing itself.
+ * something. A double click or Enter opens an operation, Alt+Up and Alt+Down move an operation, Delete takes one or a setup away, and so does the menu. It changes nothing itself.
  */
 class SetupTree : public QTreeWidget {
     Q_OBJECT
@@ -33,6 +33,8 @@ signals:
     void moveWanted(const QString &operation, int to);
     void deleteOperationWanted(const QString &operation);
     void deleteSetupWanted(const QString &setup);
+    /** The bit and the speeds of an operation are to be shown. */
+    void openWanted(const QString &operation);
     /** An operation is to be cut, or left out. */
     void onWanted(const QString &operation, bool on);
 

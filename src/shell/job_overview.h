@@ -16,7 +16,7 @@ class QPushButton;
 class SetupTree;
 
 /**
- * The line of the job with its machine and its blank, what is wrong with it, its setups, and buttons for a new job and to delete this
+ * The line of the job with its machine and its blank, what is wrong with it, its setups, its tools with their numbers, and buttons for a new job and to delete this
  * one; a list to choose from while there are several jobs. Without a job it says what one is for and offers Job setup.
  */
 class JobOverview : public QWidget {
@@ -32,12 +32,17 @@ signals:
     void setupWanted();
     void newWanted();
     void deleteWanted();
+    /** A new cut is to be planned in the chosen setup. */
+    void cutWanted();
+    /** The tools are to be numbered from T1 on. */
+    void renumberWanted();
     /** Another job is to be shown. */
     void jobChosen(const QString &job);
 
 private:
     QWidget *m_empty, *m_job;
     QComboBox *m_jobs;
-    QLabel *m_line, *m_note, *m_next;
+    QLabel *m_line, *m_note, *m_next, *m_tools, *m_gap, *m_posted;
+    QPushButton *m_renumber;
     SetupTree *m_setups;
 };

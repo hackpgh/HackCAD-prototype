@@ -2,7 +2,9 @@
 
 #include "core/json_fields.h"
 
+#include <algorithm>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -43,6 +45,16 @@ Setup setup_of(const json::Value &value) {
             .pins = list_of(value, "pins", &pin_of),
             .operations = list_of(value, "operations", &operation_of),
             .unknown = others(value, {"id", "name", "flip", "pins", "operations"})};
+}
+
+/** The IDs of the bits that the operations use, each once, in the order they come first. */
+std::vector<std::string> used_bits(const Job &job) {
+    std::vector<std::string> result;
+    for (const auto &setup : job.setups)
+        for (const auto &operation : setup.operations)
+            if (!operation.tool.empty() && std::ranges::find(result, operation.tool) == result.end())
+                result.push_back(operation.tool);
+    return result;
 }
 
 } // namespace
@@ -107,19 +119,34 @@ json::Value to_json(const Operation &operation) {
                         {"on", {operation.on}}};
     if (!operation.tool.empty())
         object.emplace("tool", text(operation.tool));
+    if (!operation.need.empty())
+        object.emplace("need", json::Value{operation.need});
     return joined(operation.unknown, std::move(object));
 }
 
 Operation operation_of(const json::Value &value) {
-    const auto *geometry = value.member("geometry"), *settings = value.member("settings");
+    const auto *geometry = value.member("geometry"), *settings = value.member("settings"), *need = value.member("need");
     return {.id = text_of(value, "id"),
             .name = text_of(value, "name"),
             .type = text_of(value, "type"),
             .geometry = geometry ? *geometry->as<json::Array>() : json::Array{},
             .tool = text_of(value, "tool"),
             .settings = settings ? *settings->as<json::Object>() : json::Object{},
+            .need = need ? *need->as<json::Object>() : json::Object{},
             .on = yes(value, "on", true),
-            .unknown = others(value, {"id", "name", "type", "geometry", "tool", "settings", "on"})};
+            .unknown = others(value, {"id", "name", "type", "geometry", "tool", "settings", "need", "on"})};
+}
+
+json::Value to_json(const Tool &tool) {
+    json::Object object{{"number", {static_cast<double>(tool.number)}}, {"id", text(tool.id)}};
+    if (tool.bit)
+        object.emplace("bit", to_json(*tool.bit));
+    return {std::move(object)};
+}
+
+Tool tool_of(const json::Value &value) {
+    const auto *bit = value.member("bit");
+    return {.number = static_cast<int>(number_of(value, "number", 1)), .id = text_of(value, "id"), .bit = bit ? std::optional(bit_of(*bit)) : std::nullopt};
 }
 
 json::Value to_json(const Setup &setup) {
@@ -127,13 +154,18 @@ json::Value to_json(const Setup &setup) {
 }
 
 json::Value to_json(const Job &job) {
-    return joined(job.unknown, {{"id", text(job.id)},
-                                {"name", text(job.name)},
-                                {"machine", {json::Object{{"id", text(job.machine.id)}, {"name", text(job.machine.name)}}}},
-                                {"body", text(job.body)},
-                                {"blank", to_json(job.blank)},
-                                {"zero", to_json(job.zero)},
-                                {"setups", list_json(job.setups)}});
+    json::Object object{{"id", text(job.id)},
+                        {"name", text(job.name)},
+                        {"machine", {json::Object{{"id", text(job.machine.id)}, {"name", text(job.machine.name)}}}},
+                        {"body", text(job.body)},
+                        {"blank", to_json(job.blank)},
+                        {"zero", to_json(job.zero)},
+                        {"setups", list_json(job.setups)}};
+    if (!job.material.empty())
+        object.emplace("material", text(job.material));
+    if (!job.tools.empty())
+        object.emplace("tools", list_json(job.tools));
+    return joined(job.unknown, std::move(object));
 }
 
 Job job_of(const json::Value &value) {
@@ -145,7 +177,52 @@ Job job_of(const json::Value &value) {
             .blank = blank_of(*value.member("blank")),
             .zero = zero_of(*value.member("zero")),
             .setups = list_of(value, "setups", &setup_of),
-            .unknown = others(value, {"id", "name", "machine", "body", "blank", "zero", "setups"})};
+            .material = text_of(value, "material"),
+            .tools = list_of(value, "tools", &tool_of),
+            .unknown = others(value, {"id", "name", "machine", "body", "blank", "zero", "setups", "material", "tools"})};
+}
+
+const Tool *tool_in(const Job &job, std::string_view id) {
+    const auto found = std::ranges::find(job.tools, id, &Tool::id);
+    return found == job.tools.end() ? nullptr : &*found;
+}
+
+Tool &tool_for(Job &job, const std::string &id) {
+    if (const auto known = std::ranges::find(job.tools, id, &Tool::id); known != job.tools.end())
+        return *known;
+    const auto last = std::ranges::max_element(job.tools, {}, &Tool::number);
+    const int number = last == job.tools.end() ? 1 : last->number + 1;
+    job.tools.push_back({.number = number, .id = id});
+    return job.tools.back();
+}
+
+void sort_out_tools(Job &job) {
+    const auto used = used_bits(job);
+    std::erase_if(job.tools, [&](const Tool &tool) { return std::ranges::find(used, tool.id) == used.end(); });
+    for (const auto &id : used)
+        tool_for(job, id);
+}
+
+// trace: R-CAM-008.C7
+void renumber_tools(Job &job) {
+    const auto used = used_bits(job);
+    for (auto &tool : job.tools)
+        tool.number = static_cast<int>(std::ranges::find(used, tool.id) - used.begin()) + 1;
+    std::ranges::sort(job.tools, {}, &Tool::number);
+}
+
+std::string gap_text(const Job &job) {
+    std::vector<int> numbers;
+    for (const auto &tool : job.tools)
+        numbers.push_back(tool.number);
+    std::ranges::sort(numbers);
+    int before = 0;
+    for (const int number : numbers) {
+        if (number != before + 1)
+            return before == 0 ? "Tool numbers start at T" + std::to_string(number) : "Tool numbers skip from T" + std::to_string(before) + " to T" + std::to_string(number);
+        before = number;
+    }
+    return {};
 }
 
 std::string setup_name(std::size_t place) {

@@ -1,0 +1,180 @@
+/**
+ * The view `bit_choice`: what the panel of a cut shows (SCR-CAM-02). Which bit suits, why, what others change, and the numbers of
+ * the three presets with the bit that is chosen. It changes nothing: a bit only counts once a command gives it to the operation.
+ */
+#include "core/cam/bit_library.h"
+#include "core/cam/cam.h"
+#include "core/cam/choice.h"
+#include "core/cam/feeds.h"
+#include "core/cam/machine.h"
+#include "core/cam/material.h"
+#include "core/eval/plan.h"
+#include "core/json_fields.h"
+#include "core/stock/library.h"
+
+#include <cmath>
+#include <cstdio>
+#include <functional>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace core::cam {
+namespace {
+
+using json_fields::text_of;
+
+json::Value text(std::string value) { return {std::move(value)}; }
+
+json::Object object_in(const json::Value &args, const char *name) {
+    const auto *found = args.member(name);
+    const auto *object = found ? found->as<json::Object>() : nullptr;
+    return object ? *object : json::Object{};
+}
+
+std::vector<Bit> bits_in(const json::Value &args) {
+    std::vector<Bit> result;
+    if (const auto *given = args.member("bits"))
+        for (const auto &one : *given->as<json::Array>())
+            result.push_back(bit_of(one));
+    return result;
+}
+
+/** A chip load is far thinner than what length_text() rounds to. */
+std::string chip_text(double chip_load, Units units) {
+    char written[48];
+    std::snprintf(written, sizeof written, units == Units::mm ? "%.3f mm" : "%.4f in", units == Units::mm ? chip_load : chip_load / 25.4);
+    return written;
+}
+
+// trace: R-CAM-007.C5, R-CAM-007.C15
+json::Value numbers_json(const Numbers &numbers, std::optional<double> depth, Units units) {
+    json::Object said{{"speed", text(stock::decimals(std::round(numbers.speed)) + " rpm")}};
+    json::Object result{{"speed", {numbers.speed}},
+                        {"speedLimited", {numbers.speed_limited}},
+                        {"feedLimited", {numbers.feed_limited}},
+                        {"plungeLimited", {numbers.plunge_limited}},
+                        {"usualSpeed", {numbers.usual_speed}}};
+    const auto put = [&](const char *name, const std::optional<double> &value, std::string (*show)(double, Units)) {
+        if (!value)
+            return;
+        result.emplace(name, json::Value{*value});
+        said.emplace(name, text(show(*value, units)));
+    };
+    put("feed", numbers.feed, &feed_text);
+    put("plunge", numbers.plunge, &feed_text);
+    put("plainFeed", numbers.plain_feed, &feed_text);
+    result.emplace("over", json::Value{static_cast<double>(numbers.over)});
+    put("chipLoad", numbers.chip_load, &chip_text);
+    put("depth", numbers.depth, &stock::length_text);
+    if (numbers.depth && depth)
+        result.emplace("passes", json::Value{std::ceil(*depth / *numbers.depth - 1e-6)});
+    result.emplace("texts", json::Value{std::move(said)});
+    return {std::move(result)};
+}
+
+/** The question that stands in for a feed (R-CAM-007 C8). */
+std::string question(const Bit &bit, const Material &material) {
+    if (material.id.empty())
+        return "Choose the material. How fast a bit may go depends on it.";
+    return bit.name + " has no chip load for " + word_for(MATERIALS, material.id) + ". Look up what its maker says each cutting edge may take off, and enter it with the bit.";
+}
+
+json::Array words_json(const auto &words) {
+    json::Array result;
+    for (const auto &one : words)
+        result.push_back({json::Object{{"id", text(std::string(one.id))}, {"name", text(std::string(one.name))}}});
+    return result;
+}
+
+/** The numbers of a bit in a material, the three presets and where they come from. */
+void put_numbers(json::Object &result, const Bit &bit, const Material &material, const json::Object &settings, const Need &need, const Limits &limits, Units units) {
+    const auto chosen = text_of(json::Value{settings}, "preset");
+    json::Array presets;
+    for (const auto &preset : PRESETS)
+        presets.push_back({json::Object{{"id", text(std::string(preset.id))}, {"name", text(std::string(preset.name))}, {"numbers", numbers_json(numbers(bit, material.id, preset.id, {}, limits), need.depth, units)}}});
+    result.emplace("presets", json::Value{std::move(presets)});
+    const auto now = numbers(bit, material.id, chosen, typed_in(settings), limits);
+    result.emplace("numbers", numbers_json(now, need.depth, units));
+    if (!now.chip_load)
+        result.emplace("ask", text(question(bit, material)));
+    const auto cutting = bit.cutting.find(material.id);
+    if (cutting == bit.cutting.end() || cutting->second.note.empty())
+        return; // somebody typed these numbers, so the sources of the bit do not speak for them
+    result.emplace("note", text(cutting->second.note));
+    if (const auto sources = bit.unknown.find("sources"); sources != bit.unknown.end())
+        result.emplace("sources", sources->second);
+}
+
+} // namespace
+
+json::Value bit_choice(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
+    const auto bits = bits_in(args);
+    const auto *given = args.member("machine");
+    const auto limits = given ? limits_of(machine_of(*given)) : Limits{};
+    const auto plan = eval::plan_of(model);
+
+    // An operation that is there says what it needs; what the panel sends counts over it.
+    const Job *job = nullptr;
+    const Operation *operation = nullptr;
+    const auto job_id = text_of(args, "job"), operation_id = text_of(args, "operation");
+    for (const auto &one : model.jobs) {
+        if (one->id == job_id)
+            job = one.get();
+        for (const auto &setup : one->setups)
+            for (const auto &found : setup.operations)
+                if (!operation_id.empty() && found.id == operation_id) {
+                    job = one.get();
+                    operation = &found;
+                }
+    }
+    auto material = job ? material_of(model, plan, *job) : Material{};
+    if (const auto chosen = text_of(args, "material"); !chosen.empty())
+        material = {.id = chosen, .sheet = material.sheet || chosen == "plywood" || chosen == "mdf"};
+    auto type = text_of(args, "type");
+    if (type.empty() && operation)
+        type = operation->type;
+    const auto wanted = args.member("need") || !operation ? object_in(args, "need") : operation->need;
+    const auto settings = args.member("settings") || !operation ? object_in(args, "settings") : operation->settings;
+    const auto need = need_of(type, wanted, settings, material.id, material.sheet);
+
+    json::Object result{{"material", {json::Object{{"id", text(material.id)}, {"name", text(word_for(MATERIALS, material.id))}, {"stock", text(material.stock)}, {"sheet", {material.sheet}}}}},
+                        {"materials", {words_json(MATERIALS)}},
+                        {"needed", text(std::string())}};
+    std::vector<std::string> used;
+    if (job)
+        for (const auto &tool : job->tools)
+            used.push_back(tool.id);
+    // trace: R-CAM-006.C5, R-CAM-006.C6, R-CAM-008.C1
+    const auto best = best_bit(bits, need, used, true, model.units);
+    if (stop())
+        return {json::Object{{"stopped", {true}}}};
+    json::Array others;
+    if (best) {
+        result.emplace("recommended", json::Value{json::Object{{"bit", library_json(*best->bit)}, {"reason", text(best->reason)}}});
+    } else {
+        result.insert_or_assign("needed", text(needed_text(need, model.units)));
+        if (const auto suggested = best_bit(bits, need, used, false, model.units))
+            result.emplace("suggested", library_json(*suggested->bit));
+        for (const auto &one : substitutes(bits, need, model.units))
+            others.push_back({json::Object{{"bit", library_json(*one.bit)}, {"effect", {one.effect}}, {"text", text(one.text)}, {"safe", {others.empty()}}}});
+    }
+    result.emplace("substitutes", json::Value{std::move(others)});
+
+    // The numbers are those of the bit that is chosen, which the job knows even without the library, or else of the one that is named.
+    auto tool = text_of(args, "tool");
+    if (tool.empty() && operation)
+        tool = operation->tool;
+    const Bit *bit = tool.empty() ? (best ? best->bit : nullptr) : find(bits, tool);
+    if (const auto *kept = !bit && job ? tool_in(*job, tool) : nullptr; kept && kept->bit)
+        bit = &*kept->bit;
+    if (bit) {
+        result.emplace("bit", library_json(*bit));
+        result.emplace("problem", text(harm_of(*bit, need, model.units).value_or(std::string())));
+        put_numbers(result, *bit, material, settings, need, limits, model.units);
+    }
+    return {std::move(result)};
+}
+
+} // namespace core::cam

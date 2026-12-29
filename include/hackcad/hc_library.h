@@ -98,6 +98,33 @@ const char *hc_machines_text(const hc_machines *machines);
 /** Frees the profiles; null does nothing. */
 void hc_free_machines(hc_machines *machines);
 
+/** The bits of the tool library (R-CAM-005). Nothing in them changes. */
+typedef struct hc_bits hc_bits;
+
+/**
+ * Reads the tool library: the starter set that is built in, then the files in the folder `bits` of a space's shared folder and those of
+ * the member's own folder; one with an ID that is there already takes its place. The space folder is read on another thread for at most
+ * `patienceMs`; while it is away its bits come from the local copy `cache`. Belongs to no context and can be called on any thread.
+ * @param reading `stock_reading` in the schema
+ * @return null with the reason in hc_last_error() when `reading` is not one. Free it with hc_free_bits()
+ */
+hc_bits *hc_load_bits(const char *reading);
+
+/** The bits as JSON: `bit_library` in the schema. The text lives as long as the bits. */
+const char *hc_bits_text(const hc_bits *bits);
+
+/** Frees the bits; null does nothing. */
+void hc_free_bits(hc_bits *bits);
+
+/**
+ * Keeps a bit in the library of the member or of the space, or takes it out. Each bit is one file, written whole in one step. Belongs to
+ * no context; the folder may be slow.
+ * @param change `bit_library_change` in the schema
+ * @return HC_BAD_COMMAND, with the reason in hc_last_error(), when it is refused: a size that cannot be right, or a space folder that is
+ * away, that cannot be written to or whose changes need an approval that this member cannot give
+ */
+hc_status hc_change_bit_library(const char *change);
+
 /**
  * Reads the printer profiles (R-PRT-001): the built-in ones, then the files in the folder `printers` of a space's shared folder,
  * then those in `printers` of the member's own folder; a profile with the ID of one before takes its place. A faulty file is

@@ -9,7 +9,6 @@
 #include "core/schema.h"
 #include "core/stock/library.h"
 
-#include <chrono>
 #include <optional>
 #include <string>
 #include <utility>
@@ -35,12 +34,7 @@ hc_stock *hc_load_stock(const char *reading) {
             return fail(HC_BAD_ARGUMENT, "What to read is not JSON.");
         if (const auto problem = schema::check(*given, *schema::definition("stock_reading")))
             return fail(HC_BAD_ARGUMENT, problem->c_str());
-        stock::Reading wanted{.space = text_of(*given, "space"), .member = text_of(*given, "member"), .cache = text_of(*given, "cache")};
-        if (const auto *tried = given->member("trySpace"))
-            wanted.try_space = *tried->as<bool>();
-        if (const auto *patience = given->member("patienceMs"))
-            wanted.patience = std::chrono::milliseconds(static_cast<long long>(*patience->as<double>()));
-        result = new hc_stock{json::write(stock::to_json(stock::load_library(wanted)))};
+        result = new hc_stock{json::write(stock::to_json(stock::load_library(library::reading_of(*given))))};
         return HC_OK;
     });
     return result;

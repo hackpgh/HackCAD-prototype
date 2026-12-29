@@ -267,6 +267,22 @@ std::variant<json::Value, std::string> json_of(const ProfileFile &file) {
     return *std::move(value);
 }
 
+std::string id_of_name(std::string_view name, std::string_view otherwise) {
+    std::string result;
+    for (const char c : name) {
+        const char lower = c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c;
+        if ((lower >= 'a' && lower <= 'z') || (lower >= '0' && lower <= '9'))
+            result += lower;
+        else if (!result.empty() && result.back() != '-')
+            result += '-';
+        if (result.size() == 48)
+            break;
+    }
+    while (result.ends_with('-'))
+        result.pop_back();
+    return result.empty() ? std::string(otherwise) : result;
+}
+
 Profiles make_profiles(const std::vector<ProfileFile> &files) {
     auto result = only_built_in();
     std::map<std::string, std::string> file_of; // by the ID in it

@@ -1,6 +1,8 @@
 #include "core/bodies.h"
 #include "core/cam/cam.h"
+#include "core/cam/choice.h"
 #include "core/cam/machine.h"
+#include "core/cam/material.h"
 #include "core/eval/plan.h"
 #include "core/json_fields.h"
 #include "core/session.h"
@@ -44,9 +46,19 @@ std::string name_of_body(const Model &model, const eval::Plan &plan, const std::
     return body ? body_name(model, id, body->name, body->part) : id;
 }
 
-/** The key of a job: another one as soon as anything differs that a toolpath or a simulation comes from (R-CAM-003 C6). Names are none of it. */
-std::string key_of(Job job, const Placed &placed, const Machine *machine) {
+/** The key of a job: another one as soon as anything differs that a toolpath or a simulation comes from (R-CAM-003 C6). Names and the numbers of bits are none of it. */
+std::string key_of(Job job, const Placed &placed, const Machine *machine, const Material &material) {
     job.name.clear();
+    job.material = material.id;
+    for (auto &tool : job.tools) {
+        tool.number = 0;
+        if (tool.bit) {
+            tool.bit->name.clear();
+            tool.bit->drawer.clear();
+            tool.bit->unknown.clear();
+        }
+    }
+    std::ranges::sort(job.tools, {}, &Tool::id);
     for (auto &setup : job.setups) {
         setup.name.clear();
         for (auto &operation : setup.operations)
@@ -60,25 +72,55 @@ std::string key_of(Job job, const Placed &placed, const Machine *machine) {
     return eval::text_of(hash.key());
 }
 
+/** The key of the files of a job: also another one when a bit gets another number or name, which its files say (R-CAM-008 C9). */
+std::string post_key_of(const Job &job, const std::string &key) {
+    eval::Hasher hash;
+    hash.add(key);
+    for (const auto &tool : job.tools)
+        hash.add(std::to_string(tool.number)).add(tool.id).add(tool.bit ? tool.bit->name : std::string());
+    return eval::text_of(hash.key());
+}
+
+/** Whether something that was made with a key is one of the job as it is now. */
+const char *state_of(const json::Value *made, const std::string &job, const std::string &key) {
+    const auto *kept = made ? made->member(job) : nullptr;
+    return !kept ? "none" : *kept->as<std::string>() == key ? "current" : "out_of_date";
+}
+
+json::Value tool_json(const Tool &tool) {
+    return {json::Object{{"number", {static_cast<double>(tool.number)}},
+                         {"id", text(tool.id)},
+                         {"name", text(tool.bit ? tool.bit->name : tool.id)},
+                         {"kind", text(tool.bit ? kind_text(*tool.bit) : std::string())},
+                         {"drawer", text(tool.bit ? tool.bit->drawer : std::string())}}};
+}
+
 /** What stands in the way of an operation: no bit, or a face or an edge that is not there any more. */
-json::Value operation_json(const Model &model, const Job &job, const Operation &operation) {
+json::Value operation_json(const Model &model, const Job &job, const Operation &operation, const Material &material) {
     auto geometry = operation.geometry;
-    const auto problem = operation.on ? renew_geometry(model, job.body, geometry) : std::nullopt;
+    auto problem = operation.on ? renew_geometry(model, job.body, geometry) : std::nullopt;
+    const auto *tool = tool_in(job, operation.tool);
+    if (operation.on && !problem && tool && tool->bit)
+        problem = harm_of(*tool->bit, need_of(operation.type, operation.need, operation.settings, material.id, material.sheet), model.units);
     return {json::Object{{"id", text(operation.id)},
                          {"name", text(operation.name)},
                          {"type", text(operation.type)},
                          {"tool", text(operation.tool)},
+                         {"toolNumber", {static_cast<double>(tool ? tool->number : 0)}},
+                         {"toolName", text(tool && tool->bit ? tool->bit->name : operation.tool)},
                          {"on", {operation.on}},
+                         {"need", {operation.need}},
+                         {"settings", {operation.settings}},
                          {"state", text(problem ? "problem" : operation.tool.empty() ? "needs_bit" : "no_toolpath")},
                          {"problem", text(problem.value_or(std::string()))}}};
 }
 
-json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed) {
+json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed, const Material &material) {
     json::Array pins, operations;
     for (const auto &pin : setup.pins)
         pins.push_back(to_json(pin));
     for (const auto &operation : setup.operations)
-        operations.push_back(operation_json(model, job, operation));
+        operations.push_back(operation_json(model, job, operation, material));
     json::Object result{{"id", text(setup.id)},
                         {"name", text(setup.name)},
                         {"flip", text(setup.flip)},
@@ -117,7 +159,7 @@ Texts texts_of(const std::optional<Box> &blank, Units units) {
     return {.size = size_text(size.x, size.y, units), .thickness = stock::length_text(size.z, units)};
 }
 
-json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job, const std::vector<Machine> &machines, const json::Value *simulated) {
+json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job, const std::vector<Machine> &machines, const json::Value &args) {
     const auto *machine = find(machines, job.machine.id);
     const auto placed = place(model, job.body, job.blank);
     auto problem = placed.problem;
@@ -133,11 +175,13 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
     for (const auto &one : no_post.empty() ? blocking : std::vector<Blocker>{})
         no_post += (no_post.empty() ? "not ready: " : ", ") + one.name + " " + one.reason;
 
-    const auto key = key_of(job, placed, machine);
-    const auto *kept = simulated ? simulated->member(job.id) : nullptr;
-    json::Array setups;
+    const auto material = material_of(model, plan, job);
+    const auto key = key_of(job, placed, machine, material), post_key = post_key_of(job, key);
+    json::Array setups, tools;
+    for (const auto &tool : job.tools)
+        tools.push_back(tool_json(tool));
     for (const auto &setup : job.setups)
-        setups.push_back(setup_json(model, job, setup, placed));
+        setups.push_back(setup_json(model, job, setup, placed, material));
     json::Object result{
         {"id", text(job.id)},
         {"name", text(job.name)},
@@ -152,8 +196,13 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
         {"problem", text(problem.empty() ? fit.text : problem)},
         {"line", text(line_of(job.machine.name, machine, size, problem, fit.state))},
         {"setups", {std::move(setups)}},
+        {"material", {json::Object{{"id", text(material.id)}, {"name", text(word_for(MATERIALS, material.id))}, {"stock", text(material.stock)}, {"sheet", {material.sheet}}}}},
+        {"tools", {std::move(tools)}},
+        {"gap", text(gap_text(job))},
         {"key", text(key)},
-        {"simulation", text(!kept ? "none" : *kept->as<std::string>() == key ? "current" : "out_of_date")},
+        {"simulation", text(state_of(args.member("simulated"), job.id, key))},
+        {"postKey", text(post_key)},
+        {"posted", text(state_of(args.member("posted"), job.id, post_key))},
         {"refusals", {json::Object{{"simulate", text(no_simulation)}, {"post", text(no_post)}}}}};
     if (placed.blank)
         result.emplace("box", box_json(*placed.blank));
@@ -167,7 +216,7 @@ json::Value jobs_apart(const Model &model, const json::Value &args, const std::f
     for (const auto &job : model.jobs) {
         if (stop())
             return {json::Object{{"stopped", {true}}}};
-        jobs.push_back(job_json(model, plan, *job, machines, args.member("simulated")));
+        jobs.push_back(job_json(model, plan, *job, machines, args));
     }
     return {json::Object{{"jobs", {std::move(jobs)}}}};
 }
@@ -215,11 +264,12 @@ bool never() { return false; }
 
 json::Value jobs_view(const Session &session, const json::Value &args) { return jobs_apart(*session.document().snapshot(), args, &never); }
 json::Value plan_view(const Session &session, const json::Value &args) { return plan_apart(*session.document().snapshot(), args, &never); }
+json::Value choice_view(const Session &session, const json::Value &args) { return bit_choice(*session.document().snapshot(), args, &never); }
 
 } // namespace
 
-std::vector<NamedView> views() { return {{"jobs", &jobs_view}, {"job_plan", &plan_view}}; }
+std::vector<NamedView> views() { return {{"jobs", &jobs_view}, {"job_plan", &plan_view}, {"bit_choice", &choice_view}}; }
 
-std::vector<ApartView> apart_views() { return {{"jobs", &jobs_apart}, {"job_plan", &plan_apart}}; }
+std::vector<ApartView> apart_views() { return {{"jobs", &jobs_apart}, {"job_plan", &plan_apart}, {"bit_choice", &bit_choice}}; }
 
 } // namespace core::cam

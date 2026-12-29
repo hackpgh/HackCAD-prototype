@@ -144,6 +144,15 @@ const std::vector<HoleSize> &hole_sizes() {
     return all;
 }
 
+std::string drill_named(double diameter) {
+    constexpr double SAME = 0.00005 * 25.4; // the tables give inches with four decimals; 5.1 mm is not a #7
+    for (const auto &size : hole_sizes())
+        for (const auto *drill : {&size.tap, &size.close, &size.normal, &size.loose})
+            if (!drill->name.empty() && std::abs(drill->diameter - diameter) <= SAME)
+                return drill->name;
+    return {};
+}
+
 const HoleSize *hole_size(std::string_view id) {
     const auto &all = hole_sizes();
     const auto found = std::find_if(all.begin(), all.end(), [&](const HoleSize &size) { return size.id == id; });

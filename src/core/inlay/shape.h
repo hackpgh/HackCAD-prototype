@@ -13,9 +13,6 @@
 
 namespace inlay {
 
-/** The diameters of straight bits that are chosen from, in mm, the largest first (C4): 1/4, 1/8 and 1/16 in. */
-inline constexpr std::array<double, 3> BITS{6.35, 3.175, 1.5875};
-
 /** How much smaller the insert is on every side, in mm (C2). */
 struct Fit {
     const char *id;
@@ -36,7 +33,7 @@ struct Reached {
 /** Looks at the pocket and at the insert, whose notches the same bit cuts; nothing for a shape that crosses itself. */
 std::optional<Reached> reached(const kernel::Profile &shape, double bit);
 
-/** The largest of BITS that misses nothing, else the smallest one (C4); nothing for a shape that crosses itself. */
+/** The largest flat bit of the tool library's starter set (core::cam::flat_widths()) that misses nothing, else the smallest one (C4); nothing for a shape that crosses itself. */
 std::optional<double> best_bit(const kernel::Profile &shape);
 
 /** The outlines of both parts. */

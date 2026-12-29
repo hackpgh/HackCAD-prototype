@@ -203,6 +203,9 @@
         "Mouse and trackpad": "the table above it; bringStepIntoViewSetting in settings_test checks the place"
       }
     },
+    "E9": {
+      "state": "page Tool library"
+    },
     "E8": {
       "state": "page Files",
       "except": {
@@ -1654,6 +1657,27 @@
       ]
     },
     "E9": {}
+  },
+  "SCR-CAM-02": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {
+      "except": {
+        "Limited by the machine": "only for a number that the machine holds back; aNumberThatTheMachineCannotDo in viewport_cut_test checks it",
+        "Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed.": "only once Fast is chosen; fastSaysThatItIsAboveThePublishedFeed in viewport_cut_test checks it"
+      }
+    },
+    "E6": {
+      "state": "needs a bit"
+    }
+  },
+  "SCR-CAM-06": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {}
   },
   "DLG-ELEC-01": {
     "E1": {},

@@ -1,5 +1,6 @@
 #include "core/attach/body.h"
 #include "core/cam/cam.h"
+#include "core/cam/feeds.h"
 #include "core/drawing/change_sheet.h"
 #include "core/json_fields.h"
 #include "core/naming/stored.h"
@@ -33,6 +34,7 @@ template <typename Change> Outcome with_job_at(const Model &before, std::size_t 
     Job job = *before.jobs[place];
     if (Problem refused = change(job, result))
         return *refused;
+    sort_out_tools(job);
     if (job == *before.jobs[place])
         return Refusal{SAME_ALREADY};
     result.model.jobs[place] = std::make_shared<const Job>(std::move(job));
@@ -114,6 +116,8 @@ void take_job(Job &job, const json::Value &args) {
         job.blank = blank_of(*blank);
     if (const auto *zero = args.member("zero"))
         job.zero = zero_of(*zero);
+    if (auto material = field_in<std::string>(args, "material"))
+        job.material = *std::move(material);
 }
 
 Setup new_setup(Model &model, const Job &job) { return {.id = "setup-" + next_number(model, "setup"), .name = setup_name(job.setups.size())}; }
@@ -206,12 +210,40 @@ void take_settings(json::Object &settings, const json::Value &args) {
         }
 }
 
+/** Gives an operation a bit of the library, which the job keeps a copy of; one that cannot be right is refused. */
+Problem take_bit(Job &job, Operation &operation, const json::Value &given) {
+    auto bit = bit_of(given);
+    if (auto problem = problem_of(bit))
+        return Refusal{*std::move(problem)};
+    operation.tool = bit.id;
+    tool_for(job, operation.tool).bit = std::move(bit);
+    return {};
+}
+
+/** Another bit or a preset means other numbers: what was typed over the ones before does not count for them. */
+void forget_typed_numbers(json::Object &settings) {
+    for (const auto *name : {"feed", "plungeFeed", "spindleSpeed", "depthPerPass"})
+        settings.erase(name);
+}
+
 /** The fields of an operation that `add_operation` and `change_operation` share. */
-Problem take_operation(const Model &model, const Job &job, Operation &operation, const json::Value &args) {
+Problem take_operation(const Model &model, Job &job, Operation &operation, const json::Value &args) {
     if (auto name = field_in<std::string>(args, "name"))
         operation.name = *std::move(name);
-    if (auto tool = field_in<std::string>(args, "tool"))
-        operation.tool = *std::move(tool);
+    const auto tool = operation.tool;
+    if (auto id = field_in<std::string>(args, "tool"))
+        operation.tool = *std::move(id);
+    if (const auto *bit = args.member("bit"))
+        if (auto refused = take_bit(job, operation, *bit))
+            return refused;
+    const auto *settings = args.member("settings");
+    if (operation.tool != tool || (settings && settings->member("preset")))
+        forget_typed_numbers(operation.settings);
+    if (settings)
+        if (auto problem = limit_problem(*settings->as<json::Object>(), limits_in(args), model.units))
+            return Refusal{*std::move(problem)};
+    if (auto need = field_in<json::Object>(args, "need"))
+        operation.need = *std::move(need);
     if (const auto on = field_in<bool>(args, "on"))
         operation.on = *on;
     take_settings(operation.settings, args);
@@ -246,7 +278,7 @@ Outcome add_operation(const Model &before, const json::Value &args) {
 }
 
 Outcome change_operation(const Model &before, const json::Value &args) {
-    return with_operation(before, args, [&](const Job &job, Setup &setup, std::size_t place, Applied &) { return take_operation(before, job, setup.operations[place], args); });
+    return with_operation(before, args, [&](Job &job, Setup &setup, std::size_t place, Applied &) { return take_operation(before, job, setup.operations[place], args); });
 }
 
 Outcome move_operation(const Model &before, const json::Value &args) {
@@ -267,6 +299,14 @@ Outcome move_operation(const Model &before, const json::Value &args) {
 Outcome delete_operation(const Model &before, const json::Value &args) {
     return with_operation(before, args, [](const Job &, Setup &setup, std::size_t place, Applied &) -> Problem {
         setup.operations.erase(setup.operations.begin() + static_cast<std::ptrdiff_t>(place));
+        return {};
+    });
+}
+
+/** A gap is the only reason to do this: numbers that are right are refused as no change. */
+Outcome renumber(const Model &before, const json::Value &args) {
+    return with_job(before, args, [](Job &job, Applied &) -> Problem {
+        renumber_tools(job);
         return {};
     });
 }
@@ -309,7 +349,8 @@ std::vector<Command> commands() {
             {"add_operation", &add_operation, &names_geometry},
             {"change_operation", &change_operation, &names_geometry},
             {"move_operation", &move_operation},
-            {"delete_operation", &delete_operation}};
+            {"delete_operation", &delete_operation},
+            {"renumber_tools", &renumber}};
 }
 
 } // namespace core::cam

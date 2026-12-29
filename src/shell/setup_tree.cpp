@@ -52,6 +52,11 @@ SetupTree::SetupTree(QWidget *parent) : QTreeWidget(parent) {
     setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
     showsWordsFrom(*this, WordsFrom::data);
     connect(this, &QTreeWidget::currentItemChanged, this, &SetupTree::setupChosen);
+    setExpandsOnDoubleClick(false);
+    connect(this, &QTreeWidget::itemDoubleClicked, this, [this](const QTreeWidgetItem *item) {
+        if (item->parent())
+            emit openWanted(idOf(item));
+    });
 }
 
 QString SetupTree::idOf(const QTreeWidgetItem *item) { return item ? item->data(0, ID).toString() : QString(); }
@@ -69,8 +74,8 @@ void SetupTree::showSetups(const QList<CamSetup> &setups) {
             for (const auto &operation : setup.operations) {
                 const auto [state, mark] = stateOf(operation);
                 auto name = tr("%1 %2").arg(++number).arg(operation.name);
-                if (!operation.tool.isEmpty())
-                    name = tr("%1 · %2").arg(name, operation.tool);
+                if (operation.toolNumber > 0)
+                    name = tr("%1 · T%2 %3").arg(name).arg(operation.toolNumber).arg(operation.toolName);
                 auto *line = new QTreeWidgetItem(row, {tr("%1 · %2").arg(name, state)});
                 line->setData(0, ID, operation.id);
                 line->setData(0, IS_ON, operation.state != OperationState::Off);
@@ -127,6 +132,8 @@ void SetupTree::keyPressEvent(QKeyEvent *event) {
     const bool isAlt = event->modifiers().testFlag(Qt::AltModifier);
     if (isAlt && (event->key() == Qt::Key_Up || event->key() == Qt::Key_Down))
         move(event->key() == Qt::Key_Up ? -1 : 1);
+    else if ((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) && currentItem() && currentItem()->parent())
+        emit openWanted(idOf(currentItem()));
     else if (event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace)
         remove();
     else
@@ -144,6 +151,7 @@ void SetupTree::contextMenuEvent(QContextMenuEvent *event) {
     if (const auto *setup = item->parent()) {
         const int at = setup->indexOfChild(const_cast<QTreeWidgetItem *>(item));
         const bool isOn = item->data(0, IS_ON).toBool();
+        menu->addAction(tr("Bit and speeds…"), this, [this, id = idOf(item)] { emit openWanted(id); });
         menu->addAction(tr("Move up"), this, [this] { move(-1); })->setEnabled(at > 0);
         menu->addAction(tr("Move down"), this, [this] { move(1); })->setEnabled(at + 1 < setup->childCount());
         menu->addAction(isOn ? tr("Turn off") : tr("Turn on"), this, [this, id = idOf(item), isOn] { emit onWanted(id, !isOn); });

@@ -156,6 +156,7 @@
         { "$ref": "#/$defs/command:change_operation" },
         { "$ref": "#/$defs/command:move_operation" },
         { "$ref": "#/$defs/command:delete_operation" },
+        { "$ref": "#/$defs/command:renumber_tools" },
         { "$ref": "#/$defs/command:start_turning" },
         { "$ref": "#/$defs/command:add_artwork" },
         { "$ref": "#/$defs/command:edit_artwork" },
@@ -3524,7 +3525,8 @@
             "travel": { "description": "How far the machine moves, from its profile; a size that is missing is not known (R-CAM-002 C7). It is not kept.", "$ref": "#/$defs/reach" },
             "body": { "description": "What is cut.", "$ref": "#/$defs/id" },
             "blank": { "$ref": "#/$defs/blank" },
-            "zero": { "$ref": "#/$defs/work_zero" }
+            "zero": { "$ref": "#/$defs/work_zero" },
+            "material": { "$ref": "#/$defs/cam_material" }
           }
         }
       }
@@ -3544,7 +3546,8 @@
             "travel": { "description": "How far the machine moves, from its profile; a size that is missing is not known (R-CAM-002 C7). It is not kept.", "$ref": "#/$defs/reach" },
             "body": { "description": "What is cut.", "$ref": "#/$defs/id" },
             "blank": { "$ref": "#/$defs/blank" },
-            "zero": { "$ref": "#/$defs/work_zero" }
+            "zero": { "$ref": "#/$defs/work_zero" },
+            "material": { "$ref": "#/$defs/cam_material" }
           }
         }
       }
@@ -3625,6 +3628,9 @@
             "name": { "$ref": "#/$defs/name" },
             "geometry": { "$ref": "#/$defs/operation_geometry" },
             "tool": { "description": "The ID of a bit; empty for none.", "type": "string" },
+            "bit": { "description": "The bit instead of its ID: the job keeps a copy of it. Another bit takes typed numbers away.", "$ref": "#/$defs/bit" },
+            "need": { "$ref": "#/$defs/cam_need" },
+            "limits": { "$ref": "#/$defs/cam_limits" },
             "settings": { "$ref": "#/$defs/operation_settings" },
             "on": { "type": "boolean" }
           }
@@ -3644,6 +3650,9 @@
             "name": { "$ref": "#/$defs/name" },
             "geometry": { "$ref": "#/$defs/operation_geometry" },
             "tool": { "description": "The ID of a bit; empty for none.", "type": "string" },
+            "bit": { "description": "The bit instead of its ID: the job keeps a copy of it. Another bit takes typed numbers away.", "$ref": "#/$defs/bit" },
+            "need": { "$ref": "#/$defs/cam_need" },
+            "limits": { "$ref": "#/$defs/cam_limits" },
             "settings": { "$ref": "#/$defs/operation_settings_change" },
             "on": { "type": "boolean" }
           }
@@ -3679,6 +3688,125 @@
           }
         }
       }
+    },
+    "command:renumber_tools": {
+      "description": "Numbers the bits of a job from 1 without gaps, in the order that its operations use them first (R-CAM-008 C7).",
+      "properties": {
+        "type": { "const": "renumber_tools" },
+        "args": {
+          "type": "object",
+          "required": ["job"],
+          "additionalProperties": false,
+          "properties": {
+            "job": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "cam_material": { "description": "What a job is cut from; empty to go by its stock (R-CAM-007).", "enum": ["", "softwood", "hardwood", "plywood", "mdf", "acrylic", "hdpe", "polycarbonate", "aluminium", "brass", "steel", "circuit_board"] },
+    "cam_need": {
+      "description": "What a cut asks of its bit, in mm and degrees (R-CAM-006 C1): the width of the `narrowest` place, the radius of the tightest inside `corner`, the width of an engraved `line`, the diameter of a `hole` and of the screw `head`, and the `angle` of a countersink. One that is missing is not known.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "narrowest": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "corner": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "line": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "hole": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "head": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "angle": { "type": "number", "exclusiveMinimum": 0, "maximum": 180 }
+      }
+    },
+    "cam_limits": {
+      "description": "What the machine can do, from its profile: feeds in mm/min and spindle speeds in rpm. Typed numbers beyond them are refused (R-CAM-007 C9). It is not kept.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "feedXY": { "type": "number" }, "feedZ": { "type": "number" }, "lowest": { "type": "number" }, "highest": { "type": "number" } }
+    },
+    "cam_preset": { "enum": ["gentle", "normal", "fast"] },
+    "bit": {
+      "description": "A bit of the tool library (M-CAM-3, R-CAM-005): a file in `bits` of the folder of the space or of a member, or built in. Lengths are in its `unit`, as they were entered. `inDrawer` is false for one that is known and not there. Whether its sizes can be right is checked after this, with the field named. Fields that are not listed are kept; `sources` says where the sizes and numbers of a built-in bit come from.",
+      "type": "object",
+      "required": ["id", "name", "type", "unit", "diameter", "cuttingLength", "reach", "shank", "flutes"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "enum": ["flat", "ball", "bull_nose", "v_bit", "tapered_ball", "drill", "countersink", "surfacing", "tap"] },
+        "flute": { "enum": ["", "upcut", "downcut", "compression", "straight"] },
+        "unit": { "enum": ["in", "mm"] },
+        "diameter": { "type": "number" },
+        "angle": { "description": "Of the whole tip, in degrees.", "type": "number" },
+        "cornerRadius": { "type": "number" },
+        "cuttingLength": { "type": "number" },
+        "reach": { "description": "How far it goes in before the holder touches.", "type": "number" },
+        "shank": { "type": "number" },
+        "flutes": { "type": "number" },
+        "drawer": { "type": "string" },
+        "inDrawer": { "type": "boolean" },
+        "cutting": {
+          "description": "By material: `chipLoad`, what each cutting edge takes off per turn, and `depthPerPass` in the unit of the bit, `speed` in rpm, and a `note`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": { "chipLoad": { "type": "number" }, "depthPerPass": { "type": "number" }, "speed": { "type": "number" }, "note": { "type": "string" } }
+          }
+        },
+        "sources": { "$ref": "#/$defs/bit_sources" }
+      }
+    },
+    "bit_sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["source", "link", "date"],
+        "additionalProperties": false,
+        "properties": { "source": { "type": "string" }, "link": { "type": "string" }, "date": { "description": "When it was checked.", "type": "string" } }
+      }
+    },
+    "library_bit": {
+      "description": "A bit as hc_load_bits() gives it: a `bit` with whose it is (`owner`, `file`), whether the space or the member has it (`owned`), its words and its diameter in mm (`width`).",
+      "allOf": [{ "$ref": "#/$defs/bit" }],
+      "required": ["owner", "file", "owned", "typeName", "kind", "size", "width"],
+      "properties": {
+        "owner": { "enum": ["builtIn", "space", "member"] }, "file": { "type": "string" }, "owned": { "type": "boolean" },
+        "typeName": { "type": "string" }, "kind": { "type": "string" }, "size": { "type": "string" }, "width": { "type": "number" }
+      }
+    },
+    "bit_library": {
+      "description": "What hc_load_bits() gives (R-CAM-005): the owned bits first, by their drawers, then the rest of the starter set, and the files that were ignored. `state` and `refused` as in `stock_library`; `copied` is the day of the local copy when its bits are shown.",
+      "type": "object",
+      "required": ["bits", "problems", "state", "refused", "copied"],
+      "additionalProperties": false,
+      "properties": {
+        "bits": { "type": "array", "items": { "$ref": "#/$defs/library_bit" } },
+        "problems": {
+          "type": "array",
+          "items": { "type": "object", "required": ["file", "reason"], "additionalProperties": false, "properties": { "file": { "type": "string" }, "reason": { "type": "string" } } }
+        },
+        "state": { "enum": ["none", "reached", "offline", "waiting"] },
+        "refused": { "type": "string" },
+        "copied": { "type": "string" }
+      }
+    },
+    "bit_library_change": {
+      "description": "What hc_change_bit_library() takes: `save` a `bit`, a new one when its ID is empty, or `remove` the one with an `id`. `to` says whose folder it is.",
+      "type": "object",
+      "required": ["do", "to", "folder"],
+      "additionalProperties": false,
+      "properties": {
+        "do": { "enum": ["save", "remove"] },
+        "to": { "enum": ["mine", "space"] },
+        "folder": { "type": "string" },
+        "id": { "type": "string" },
+        "bit": { "$ref": "#/$defs/bit" }
+      }
+    },
+    "job_tool": {
+      "description": "A bit of a job with its number, and a copy of it as it was when it was chosen (R-CAM-008 C7).",
+      "type": "object",
+      "required": ["number", "id"],
+      "additionalProperties": false,
+      "properties": { "number": { "type": "integer", "minimum": 1, "maximum": 1000000 }, "id": { "$ref": "#/$defs/id" }, "bit": { "$ref": "#/$defs/bit" } }
     },
     "machine_ref": {
       "description": "The machine of a job: which profile it is, and its name for when that is gone (R-CAM-001 C6).",
@@ -3760,6 +3888,7 @@
         "side": { "description": "On which side of an outline the bit runs.", "enum": ["outside", "inside", "on"] },
         "stepover": { "description": "The distance between two rows, in percent of the width of the bit (R-CAM-010).", "type": "number", "minimum": 5, "maximum": 90 },
         "depthPerPass": { "description": "In mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "preset": { "description": "How hard it cuts; `normal` when missing. Feed, speed and depth come from it and the bit unless they are typed (R-CAM-007).", "$ref": "#/$defs/cam_preset" },
         "tabs": { "$ref": "#/$defs/tabs" },
         "feed": { "description": "In mm/min, as `plungeFeed`.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
         "plungeFeed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
@@ -3776,6 +3905,7 @@
         "stepover": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 5, "maximum": 90 }] },
         "depthPerPass": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "tabs": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/tabs" }] },
+        "preset": { "description": "Takes typed numbers away.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/cam_preset" }] },
         "feed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "plungeFeed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "spindleSpeed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] }
@@ -3792,6 +3922,7 @@
         "geometry": { "$ref": "#/$defs/operation_geometry" },
         "tool": { "$ref": "#/$defs/id" },
         "settings": { "type": "object" },
+        "need": { "$ref": "#/$defs/cam_need" },
         "on": { "type": "boolean" }
       }
     },
@@ -3818,7 +3949,9 @@
         "body": { "$ref": "#/$defs/id" },
         "blank": { "$ref": "#/$defs/blank" },
         "zero": { "$ref": "#/$defs/work_zero" },
-        "setups": { "description": "At least one (R-CAM-001 C1).", "type": "array", "items": { "$ref": "#/$defs/cam_setup" } }
+        "setups": { "description": "At least one (R-CAM-001 C1).", "type": "array", "items": { "$ref": "#/$defs/cam_setup" } },
+        "material": { "$ref": "#/$defs/cam_material" },
+        "tools": { "description": "The bits that its operations use; missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/job_tool" } }
       }
     },
     "command:set_plan_set": {
@@ -6732,12 +6865,29 @@
       "properties": { "choice": { "$ref": "#/$defs/plan_set_kept" }, "project": { "type": "string" }, "counted": { "type": "boolean" } }
     },
     "query:jobs": {
-      "description": "The arguments of the view `jobs` of hc_query(): the machine profiles that there are, and by job the `key` it had when it was simulated last.",
+      "description": "The arguments of the view `jobs` of hc_query(): the machine profiles that there are, and by job the `key` it had when it was `simulated` last and the `postKey` when its files were `posted` last.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } },
-        "simulated": { "type": "object", "additionalProperties": { "type": "string" } }
+        "simulated": { "type": "object", "additionalProperties": { "type": "string" } },
+        "posted": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "query:bit_choice": {
+      "description": "The arguments of the view `bit_choice` of hc_query(): the bits of the library, the machine, and the operation with what somebody chose or typed for it so far: `type`, `need`, `settings` and `material` count over those of the `operation`. `tool` is the bit whose numbers are wanted; without it that of the operation, or else the recommended one.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } },
+        "machine": { "$ref": "#/$defs/machine_file" },
+        "job": { "type": "string" },
+        "operation": { "type": "string" },
+        "type": { "$ref": "#/$defs/operation_type" },
+        "need": { "$ref": "#/$defs/cam_need" },
+        "settings": { "type": "object" },
+        "material": { "$ref": "#/$defs/cam_material" },
+        "tool": { "type": "string" }
       }
     },
     "query:job_plan": {
@@ -10911,7 +11061,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "body", "bodyName", "machine", "blank", "zero", "size", "thickness", "fit", "problem", "line", "setups", "key", "simulation", "refusals"],
+            "required": ["id", "name", "body", "bodyName", "machine", "blank", "zero", "size", "thickness", "fit", "problem", "line", "setups", "material", "tools", "gap", "key", "simulation", "postKey", "posted", "refusals"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
@@ -10947,10 +11097,12 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": ["id", "name", "type", "tool", "on", "state", "problem"],
+                        "required": ["id", "name", "type", "tool", "toolNumber", "toolName", "on", "need", "settings", "state", "problem"],
                         "additionalProperties": false,
                         "properties": {
                           "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "type": { "type": "string" }, "tool": { "type": "string" }, "on": { "type": "boolean" },
+                          "toolNumber": { "description": "0 without a bit.", "type": "integer" }, "toolName": { "type": "string" },
+                          "need": { "$ref": "#/$defs/cam_need" }, "settings": { "$ref": "#/$defs/operation_settings" },
                           "state": { "enum": ["problem", "needs_bit", "no_toolpath"] },
                           "problem": { "type": "string" }
                         }
@@ -10960,6 +11112,20 @@
                   }
                 }
               },
+              "material": { "$ref": "#/$defs/resolved_material" },
+              "tools": {
+                "description": "The bits of the job, which its setup sheet lists (R-CAM-008 C8).",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["number", "id", "name", "kind", "drawer"],
+                  "additionalProperties": false,
+                  "properties": { "number": { "type": "integer" }, "id": { "type": "string" }, "name": { "type": "string" }, "kind": { "type": "string" }, "drawer": { "type": "string" } }
+                }
+              },
+              "gap": { "description": "What says that tool numbers are missing; empty when none is.", "type": "string" },
+              "postKey": { "description": "Changes with everything that the files of the job say.", "type": "string" },
+              "posted": { "description": "Whether the files that `posted` named are those of the job as it is now.", "enum": ["none", "current", "out_of_date"] },
               "key": { "type": "string" },
               "simulation": { "description": "Whether the simulation that `simulated` named is one of the job as it is now.", "enum": ["none", "current", "out_of_date"] },
               "refusals": {
@@ -10973,6 +11139,62 @@
             }
           }
         }
+      }
+    },
+    "resolved_material": {
+      "description": "What a job is cut from: one of `cam_material`, its word, and the `stock` that says it when nobody chose it.",
+      "type": "object",
+      "required": ["id", "name", "stock", "sheet"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "stock": { "type": "string" }, "sheet": { "type": "boolean" } }
+    },
+    "cut_numbers": {
+      "description": "The numbers of a cut (R-CAM-007): `speed` in rpm, `feed` and `plunge` in mm/min, `chipLoad` and `depth` of a pass in mm, the number of `passes`, their `texts`, and which of them the machine limited. Without a chip load there is no feed. `usualSpeed`: the bit has no speed for this material. `plainFeed` is what the chip load of the bit gives at this speed, and `over` how many percent the feed lies above it.",
+      "type": "object",
+      "required": ["speed", "speedLimited", "feedLimited", "plungeLimited", "usualSpeed", "over", "texts"],
+      "additionalProperties": false,
+      "properties": {
+        "speed": { "type": "number" }, "feed": { "type": "number" }, "plunge": { "type": "number" }, "chipLoad": { "type": "number" }, "depth": { "type": "number" }, "passes": { "type": "integer" },
+        "speedLimited": { "type": "boolean" }, "feedLimited": { "type": "boolean" }, "plungeLimited": { "type": "boolean" }, "usualSpeed": { "type": "boolean" },
+        "plainFeed": { "type": "number" }, "over": { "type": "integer", "minimum": 0 },
+        "texts": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "view:bit_choice": {
+      "description": "What hc_query() gives for `bit_choice` (R-CAM-006 to R-CAM-008): the owned bit that suits best and why, or what is `needed`, one of the starter set as an example of it (`suggested`) and the owned bits that can stand in, the `safe` choice first. With a `bit`: why it would spoil the part, its numbers now and by preset, or what to `ask` when it has no chip load. `note` and `sources` say where the numbers for this material come from; they are missing when somebody typed them. Only `stopped` when a read was stopped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "material": { "$ref": "#/$defs/resolved_material" },
+        "materials": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "name": { "type": "string" } } } },
+        "needed": { "type": "string" },
+        "recommended": { "type": "object", "required": ["bit", "reason"], "additionalProperties": false, "properties": { "bit": { "$ref": "#/$defs/library_bit" }, "reason": { "type": "string" } } },
+        "suggested": { "$ref": "#/$defs/library_bit" },
+        "substitutes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["bit", "effect", "text", "safe"],
+            "additionalProperties": false,
+            "properties": { "bit": { "$ref": "#/$defs/library_bit" }, "effect": { "description": "In mm.", "type": "number" }, "text": { "type": "string" }, "safe": { "type": "boolean" } }
+          }
+        },
+        "bit": { "$ref": "#/$defs/library_bit" },
+        "problem": { "type": "string" },
+        "presets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "numbers"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/cam_preset" }, "name": { "type": "string" }, "numbers": { "$ref": "#/$defs/cut_numbers" } }
+          }
+        },
+        "numbers": { "$ref": "#/$defs/cut_numbers" },
+        "ask": { "type": "string" },
+        "note": { "type": "string" },
+        "sources": { "$ref": "#/$defs/bit_sources" }
       }
     },
     "view:job_plan": {
