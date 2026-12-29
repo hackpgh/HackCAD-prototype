@@ -155,8 +155,7 @@ the side, dashed where the thread is hidden (`threads` of a view in `sheet`).
 `import_plan` collects the sizes that drive the part, leaves out reference dimensions and those already on the sheet, and joins equal
 holes and radii into one with a count, such as "4X Ø6". Each size goes to a view that shows it at its true length: first one where it is
 visible, then the one with the fewest dimensions. A section or a detail takes only what the other views do not show as well. Lengths stack outside the outline, 10 mm from it and 8 mm apart on paper; labels
-neither overlap nor cover a visible edge. Sizes of machined faces go first: the placement does that, but a face cannot be marked as
-machined before #87.
+neither overlap nor cover a visible edge. Sizes measured to a face that is [marked as machined](machined-faces.md) go first.
 
 What finds no place is listed with the reason. Always listed are where holes stand, which the hole table says, and for now the
 callouts of slotted holes (queued, #344). A depth that none of the views shows is listed too; with a section through it, the next import places it
@@ -171,7 +170,7 @@ there.
   lines, tangent edges and reference bodies; a change is one undo step. For a chosen dimension they say what it measures.
 - **The toolbar (E4).** `DrawingBar` takes the place of the toolbar, always as high as the hidden toolbar would be (with pictures, or names only in a low
   window: `WorkspaceFrame::giveToolbarPlace()`), and has the tools that are built: Section, Detail, Dimension (D), Import model
-  dims, Hole table and Export PDF. All are in the command search as well.
+  dims, Hole table, Finish symbol, Tolerance (both on the page [Machined faces and geometric tolerances](machined-faces.md)) and Export PDF. All are in the command search as well.
 - **Dimension (I2, S3, S7).** `DimensionTool` lights up the edge or corner under the pointer, asks the core what the picks measure, and
   shows the dimension at the pointer until a click places it. Esc takes back the last pick, then ends the tool. A dimension can be
   dragged, and removed with Delete. One that lost its edge offers Pick another edge and Remove beside the hint bar, a likely one also
@@ -221,7 +220,7 @@ around it:
   may have other fonts, and then another file.
 - **Words that can be found (C4).** The variants of letters that a font puts in by itself (a raised colon between digits, joined letters)
   are off on sheets, as they have no text in the PDF: "1:2" could not be searched. Spaces are named as spaces.
-- **Dimensions that need a look (R-DRW-004 C4, C8).** The view `sheet` with `exported` leaves them out and lists them as `leftOut`. The
+- **Dimensions and geometric tolerances that need a look (R-DRW-004 C4, C8, R-DRW-011 C6).** The view `sheet` with `exported` leaves them out and lists them as `leftOut`. The
   dialog counts them, and Show me selects the first one on its sheet.
 
 The sheets are read one after the other beside the window, and Export PDF waits for all of them. The file is written whole or not at
@@ -237,8 +236,7 @@ snowman, is drawn but cannot be searched. A printed page has not been measured w
 One built clause has no test yet: the refusal of a hole table on a section, a detail or an isometric view (R-DRW-008 C8, #360).
 
 The other tools of E4 (Add view, queued as #342, and Note, #343;
-Finish symbol #87, and Cut list on a sheet; the [cut list](cut-list.md) itself is a tool of the Model workspace), E8 of SCR-DRAW-01, the label of a view, its
-state S6, the callout of a slotted hole (R-DRW-009 C6, #344), pictures of the sheets in the sheet list and in New sheet (#345), casting views (they are
+and Cut list on a sheet; the [cut list](cut-list.md) itself is a tool of the Model workspace), the label of a view, the callout of a slotted hole (R-DRW-009 C6, #344), pictures of the sheets in the sheet list and in New sheet (#345), casting views (they are
 drawn as plain parts), and filling "drawn by" from the member (R-DRW-003 C1).
 
 ## Tests

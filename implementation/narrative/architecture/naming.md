@@ -99,6 +99,7 @@ Only parts of the same form are compared, so a flat face is never a guess for a 
 | A [sketch on a face](sketches.md#when-the-face-moves-or-disappears) | Follows | Stays where it was and is marked | Stays where it was and is marked |
 | A [projected edge](projected-edges.md#following-the-source) | Follows | Stays where it was and is marked | Stays where it was and is marked |
 | A [dimension on a drawing sheet](drawings.md#dimensions) | Follows | Keeps its last value, is marked and left out of exports | Keeps its last value, is marked and left out of exports |
+| A [mark on a face](machined-faces.md#what-is-kept), machined or datum | Follows, on every piece of a divided face | Listed as to check, shown nowhere | Listed as gone, shown nowhere; a tolerance that needs it is left out of exports |
 
 Accepting a guess is a command like any other, so undo takes it back. The fingerprint is renewed whenever the part is found, and left alone while it is likely or lost: the old place is what a person
 wants to see then.

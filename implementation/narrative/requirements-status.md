@@ -91,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (128)
+## Not started (125)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -145,8 +145,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-037 | Height map for shallow cuts | — | 0.3.0 |  |  |
 | R-CAM-038 | Mill this board | — | 0.3.0 |  |  |
 | R-CAM-039 | Touching nets block posting | — | 0.2.0 |  |  |
-| R-DRW-010 | General tolerance block and finish symbols | — | 0.2.0 |  |  |
-| R-DRW-011 | Datums and basic geometric tolerances | — | 0.2.0 |  |  |
 | R-DRW-012 | Add a view to a sheet | — | 0.21.0 |  |  |
 | R-DRW-013 | Notes on a sheet | — | 0.21.0 |  |  |
 | R-DRW-014 | Pictures of the sheets in the sheet list | — | 0.21.0 |  |  |
@@ -193,7 +191,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-047 | Printable build sheet | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
 | R-LIB-017 | Electronics modules with real holes and ports | — | 0.2.0 |  |  |
-| R-MACH-006 | Mark faces as machined | — | 0.2.0 |  |  |
 | R-MACH-007 | Pattern linked to the finished part, in three states | — | 0.2.0 |  |  |
 | R-MACH-008 | Shrink from a sourced list | — | 0.2.0 |  |  |
 | R-MACH-009 | Mirror warning and casting title block | — | 0.2.0 |  |  |
@@ -224,7 +221,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (199)
+## Implemented (202)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -265,6 +262,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-008 | Hole table | 0.21.1 | 0.21.1 | 2026-12-28 | #86 |
+| R-DRW-010 | General tolerance block and finish symbols | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
+| R-DRW-011 | Datums and basic geometric tolerances | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-008 | Board outline, layers and parts | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
@@ -320,6 +319,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MACH-003 | ISO 286 fits | 0.2.0 | 0.2.0 | 2026-12-28 | #85 |
 | R-MACH-004 | Threads and tap drills | 0.2.0 | 0.2.0 | 2026-12-28 | #86 |
 | R-MACH-005 | Clearance holes, counterbores and countersinks | 0.2.0 | 0.2.0 | 2026-12-28 | #86 |
+| R-MACH-006 | Mark faces as machined | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

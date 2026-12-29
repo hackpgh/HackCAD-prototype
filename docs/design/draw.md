@@ -99,13 +99,13 @@
 1. The member selects the top view and clicks Hole table.
 2. The member clicks Import model dims; fits and tolerances come along.
 3. The member checks the general tolerance in the title block.
-4. The member selects a face and clicks Tolerance ▸ Datum, then a bore and Tolerance ▸ Position.
+4. The member clicks Tolerance, a face and "Use as datum", then the bore and "Position", types the value and clicks OK.
 5. The member exports the sheet.
 
 **Alternatives and exceptions.**
 
 - **1a** the view has no holes → "No holes face this view"
-- **4a** no datum exists yet → the panel asks for a datum face first
+- **4a** no datum exists yet → the panel asks to click the faces to measure from, and each one gets a letter
 
 **Postconditions and record.** The sheet has a hole table, callouts, finish symbols and tolerances that follow the model.
 
@@ -203,12 +203,12 @@ flowchart TD
   N3{"the view has no holes?"}
   N4["The member clicks Import model dims; fits and tolerances come along"]
   N5["The member checks the general tolerance in the title block"]
-  N6["The member selects a face and clicks Tolerance ▸ Datum, then a bore and…"]
+  N6["The member clicks Tolerance, a face and Use as datum, then the bore and Position"]
   N7{"no datum exists yet?"}
   N8["The member exports the sheet"]
   N9(["The sheet has a hole table, callouts, finish symbols and tolerances that…"]):::done
   N10(["'No holes face this view'"]):::done
-  N11(["the panel asks for a datum face first"]):::done
+  N11(["the panel asks to click the faces to measure from; each gets a letter"]):::done
   N1 --> N2
   N2 --> N3
   N3 -- "yes" --> N10
@@ -346,7 +346,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
   hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths"); PushButton("Add a section"); PushButton("Not on this sheet") }.id("E5"); Callout(5) }) tools: {
   HBoxLayout(spacing: 4) {
     ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table")
-    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Plan set"); ToolButton("Export PDF")
+    ToolButton("Finish symbol"); ToolButton("Tolerance", checked: true); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Plan set"); ToolButton("Export PDF")
   }
   .id("E4")
   Callout(4)
@@ -384,6 +384,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
   Separator()
   HBoxLayout { Callout(8); Label("Tolerance") }
   VBoxLayout(spacing: 8) {
+    HStack { Text("Bore 2").bold(); Spacer(); PushButton("Use as datum") }
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
       Characteristic(picture: "SCR-DRAW-01/flatness.svg", name: "Flatness")
       Characteristic(picture: "SCR-DRAW-01/circularity.svg", name: "Circularity")
@@ -392,9 +393,10 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
       Characteristic(picture: "SCR-DRAW-01/position.svg", name: "Position", selected: true)
       Characteristic(picture: "SCR-DRAW-01/runout.svg", name: "Runout")
     }
+    Text("The axis of the hole or pin lies in a round zone of this diameter around its exact place.").font(.caption)
     FormLayout {
       FormRow("Value:") { LineEdit("0.1 mm").state(.focused) }
-      FormRow("Datums:") { ComboBox(items: ["A", "B"], currentText: "A"); ComboBox(items: ["A", "B"], currentText: "B") }
+      FormRow("Datums:") { ComboBox(items: ["A", "B"], currentText: "A"); ComboBox(items: ["A", "B"], currentText: "B"); ComboBox(items: ["–", "A", "B"], currentText: "–") }
     }
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
@@ -410,10 +412,10 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 
 - state no sheets: → "No drawings yet · Click New sheet to draw a part"
 - state updating: the model changed → views show their last lines with a small spinner; the sheet stays usable
-- state for review: a dimension or frame lost its edge → amber with an exclamation circle; chosen, the hint bar says "The edge this measured is gone", or "The size this showed is gone" for one that came from the model, with the choices "Pick another edge" and "Remove"
+- state for review: a dimension or frame lost its edge → amber with an exclamation circle; chosen, the hint bar says "The edge this measured is gone", or "The size this showed is gone" for one that came from the model, with the choices "Pick another edge" and "Remove"; a frame says "The face this belongs to is gone" with "Pick another face" and "Remove"
 - state source missing: the drawn part was deleted → the sheet keeps its last views in grey with "The part was deleted"
 - state section drawing: after Section → the line across the view follows the pointer with its letter and arrows showing the looking direction, and the hint bar says what to click next; after Detail → a circle with its letter follows it; a click that cannot be used is answered there, for example "Click on a view of the part" or "The line does not cross the part"
-- state unknown datum: a frame refers to a removed datum → amber, as S3
+- state unknown datum: a frame refers to a removed datum → amber, as S3; chosen, the hint bar says "Datum A is gone" with the choices "Pick a face for datum A" and "Remove"
 - state to check: only an edge like the one that was measured was found → amber with its last value, as S3; chosen, the hint bar asks "The edge this measured has changed · Is this still the one?" with the choices "Pick another edge", "Remove" and "Keep it"
 
 **Elements.**
@@ -425,11 +427,11 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 | Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours |
 | Sheet list | all sheets | a column on the left of the sheet: thumbnails with names and the paper size; "New sheet" at the end; a sheet's menu has "Delete sheet" |
 | Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it |
-| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Finish symbol", "Note", "Cut list", "Export PDF"; "Plan set" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and "Turning template" (DLG-WOOD-02) while the project has a turned part |
+| Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Finish symbol", "Tolerance", "Note", "Cut list", "Export PDF"; "Plan set" (DLG-WOOD-03) in a project whose type or tool set has the plans, as Woodworking; and "Turning template" (DLG-WOOD-02) while the project has a turned part |
 | Suggestion line | hint bar | "This part has hidden depths" with the buttons "Add a section", which starts Section with a line through the largest of them, and "Not on this sheet", after which the sheet does not say it again |
 | Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth", with the tag of each row beside its hole and "0,0" at the point they are measured from; can be dragged like a view; a hole keeps its tag while its size stays, and a tag is never given twice; one that is higher than the sheet goes on beside itself; when the part loses its last hole it says "No holes face this view" |
-| Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label; the tolerance of a dimension as in SCR-MACH-02, or for one from the model "Tolerance in the model…" |
-| Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums |
+| Properties panel | the selected view, dimension, hole table or symbol | scale from the scales of the document's units, hidden lines, tangent edges and reference bodies on or off, label; the tolerance of a dimension as in SCR-MACH-02, or for one from the model "Tolerance in the model…"; for a finish symbol, and while its tool is on, the finish as in SCR-MACH-04 |
+| Tolerance panel | the picked face or the chosen frame | the name of the face with "Use as datum", or "This is datum A"; a picture button per characteristic with its name ("Flatness", "Position"), and one that does not suit the face says why; a sentence that says what the chosen one asks for; value; "Datums" with a list each for "First datum", "Second datum" and "Third datum", as many as the characteristic takes |
 
 </div>
 
@@ -449,6 +451,8 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
 - Add view: opens a menu with "Front", "Back", "Left", "Right", "Top", "Bottom" and "Isometric"; the outline of the chosen view follows the pointer, snaps into line with a view it belongs beside, and a click places it at the sheet's scale and chooses it; Alt places it freely; Esc ends the tool
 - Note: a click on empty paper starts a text there; a click on an edge first makes an arrow to it, and the next click places the text; type in place, Enter for a new line, a click beside it or Ctrl/Cmd+Enter to finish, Esc to take it back; an empty note is not kept; double-click edits a note, a drag moves it, Delete removes it; a note whose edge is gone is amber as in S3
 - a sheet's picture is brought up to date shortly after the sheet changed, without holding up the work; until the first one is ready it shows an empty sheet of the right shape
+- Finish symbol: a click on a face, where a view shows it from the side as a line or a circle, marks it as machined with the finish of the properties; the symbol is on the sheet at once; faces marked in the model have theirs already, and the hint bar says how many marked faces no view of the sheet shows from the side; Esc ends the tool
+- Tolerance: click a face as in I15, choose what must be right; for one that needs datums, a click on another face takes it as the next datum and gives it the next free letter; OK places the frame and chooses it, a drag moves it, Delete removes the chosen frame, finish symbol or datum; Esc takes back the face, then ends the tool
 
 ## UX requirements
 

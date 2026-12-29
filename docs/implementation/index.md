@@ -29,6 +29,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Metal stock](architecture/metal-stock.md)
 - [Machining jobs](architecture/machining-jobs.md)
 - [Tolerances and fits](architecture/tolerances.md)
+- [Machined faces and geometric tolerances](architecture/machined-faces.md)
 - [Assembly](architecture/assembly.md)
 - [Joinery](architecture/joinery.md)
 - [Cabinets, drawers and panels from boards](architecture/cabinets.md)

@@ -162,8 +162,8 @@ R-DRW-006 | requirements | active | 0.21.0 r1 | REQ.DRW | Section and detail vie
 R-DRW-007 | requirements | active | 0.21.0 r1 | REQ.DRW | Suggest a section for hidden depths
 R-DRW-008 | requirements | active | pending r3 | REQ.DRW | Hole table
 R-DRW-009 | requirements | active | 0.21.0 r2 | REQ.DRW | Hole and thread callouts
-R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
-R-DRW-011 | requirements | active | 0.2.0 r0 | REQ.DRW | Datums and basic geometric tolerances
+R-DRW-010 | requirements | active | pending r1 | REQ.DRW | General tolerance block and finish symbols
+R-DRW-011 | requirements | active | pending r1 | REQ.DRW | Datums and basic geometric tolerances
 R-DRW-012 | requirements | active | 0.21.0 r0 | REQ.DRW | Add a view to a sheet
 R-DRW-013 | requirements | active | 0.21.0 r0 | REQ.DRW | Notes on a sheet
 R-DRW-014 | requirements | active | 0.21.0 r0 | REQ.DRW | Pictures of the sheets in the sheet list

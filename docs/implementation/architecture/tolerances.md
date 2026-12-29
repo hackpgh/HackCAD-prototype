@@ -79,7 +79,7 @@ That a second person compares the table with a printed standard and signs it (R-
 - **A dimension placed by hand** on an edge of a view measures the drawing and does not show the tolerance that the model has there. Bring the
   dimension in from the model for that.
 - **Nothing was made and measured yet** with these limits.
-- Threads (#86), and finish marks and geometric tolerances (#87) are not part of this.
+- Threads are on the page [Holes and threads](holes.md), and finish marks and geometric tolerances on [Machined faces and geometric tolerances](machined-faces.md).
 
 ## Revision history
 

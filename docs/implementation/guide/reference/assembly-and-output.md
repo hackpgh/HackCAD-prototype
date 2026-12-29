@@ -103,7 +103,7 @@ Each project type shows its own tools first. Every tool is still reachable from 
 | Electronics | Board, Place part, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; later Cutout, Boss; with the Electronics tool set above |
 | Machining | Metal bar (from the shelf Metal stock); Tolerance (with ISO 286 fits), Mark as machined; casting: Make pattern, Shrink, Draft check, Core check, Machining allowance, and the Show switch (Finished, Pattern, As-cast) |
 | CAM tab | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet; so far Job setup and Add setup work, the others come in later versions |
-| Drawing tab | New sheet, Add view, Section, Dimension, Import model dims, Fit, Finish symbol, Note, Cut list, Export PDF |
+| Drawing tab | New sheet, Add view, Section, Dimension, Import model dims, Finish symbol, Tolerance, Note, Cut list, Export PDF |
 
 ## Project-wide tools
 

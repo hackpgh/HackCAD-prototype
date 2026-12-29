@@ -493,6 +493,7 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "6 faces selected", 
       RadioButton("Ra 1.6")
       RadioButton("Ra 3.2", checked: true)
       RadioButton("Ra 6.3  ·  visible tool marks")
+      HStack(spacing: 6) { RadioButton("Another value"); LineEdit("3.2 µm").disabled() }
     }
     .id("E1")
     HStack(spacing: 8) { Head(title: "Faces"); Callout(2) }
@@ -500,6 +501,7 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "6 faces selected", 
       FaceRow(name: "Inner face"); FaceRow(name: "Wheel boss 1"); FaceRow(name: "Wheel boss 2"); FaceRow(name: "Wheel boss 3"); FaceRow(name: "Wheel boss 4"); FaceRow(name: "Bearing bore")
     }
     .background(.surface).border(.separator).id("E2")
+    HBoxLayout { PushButton("Remove mark"); Spacer() }
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
@@ -520,17 +522,19 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "6 faces selected", 
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Finish | — | "Ra 0.8", "Ra 1.6", "Ra 3.2", "Ra 6.3" with "smooth as ground" to "visible tool marks" |
-| Faces list | marked faces | name and finish; hover highlights |
+| Finish | — | "Ra 0.8", "Ra 1.6", "Ra 3.2", "Ra 6.3" with "smooth as ground" to "visible tool marks", and "Another value" with a field for Ra in µm; Ra 3.2 is chosen at first |
+| Faces list | marked faces | name and finish, with "Remove mark" below for the chosen one; hover highlights; empty it says "No face is marked yet · Click the faces in the model that a machine will cut to size"; a mark whose face is gone or changed stays in the list and says so |
 | Tint and symbol | marked faces in the view | pale green with a small finish symbol |
 
 </div>
 
 **Entry and exit.**
 
-- entry: select faces ▸ "Mark as machined"
+- entry: select faces ▸ "Mark as machined", or start the tool and click the faces; from another workspace the tool goes to Model; OK marks them with the finish
 - click a marked face again in the tool → removes its mark
-- "Show machined faces" in the view menu → tint on or off
+- "Show machined faces" in the view menu → tint on or off; on at first
+- choose a marked face in the list → the finish shows its own and changes it
+- marks to check are said in the status bar, "1 machined face to check"; a click there opens the list
 
 ### SCR-MACH-05 Casting { #scr-mach-05 }
 

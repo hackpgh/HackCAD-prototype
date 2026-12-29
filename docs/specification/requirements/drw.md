@@ -131,7 +131,7 @@ Equal holes share one callout with a count. Threads are drawn the simplified way
 
 **Requires:** R-DRW-003, R-MACH-006
 
-**Requirement.** A shop drawing says in its title block how exact the part must be where nothing else is written: "Unless stated: ±0.1 mm, angles ±0.5°", or ±0.005 in for inch drawings. The member can change it for a sheet. Dimensions with their own tolerance or fit keep it. Each face marked as machined carries the finish symbol with its roughness, such as Ra 3.2, once, in a view that shows the face from the side. Removing the mark removes the symbol.
+**Requirement.** A shop drawing says in its title block how exact the part must be where nothing else is written: "Unless stated: ±0.1 mm, angles ±0.5°", or ±0.005 in for inch drawings. The member can change it for a sheet. Dimensions with their own tolerance or fit keep it. Each face marked as machined carries the finish symbol with its roughness, such as Ra 3.2, once, in a view that shows the face from the side. Removing the mark removes the symbol. A cone, a ball or a slanted face is not a line or a circle in any view, so it gets no symbol; the tool Finish symbol says how many marked faces are without one. Small text on the sheet names the standard of the symbols, so that the shop knows how to read them.
 
 **Rationale.** ±0.1 for machined faces is the value in SRC-22#p19. The inch and angle values are assumed, as common shop defaults. The template for castings, with two tolerances, is in R-MACH-009.
 
@@ -143,9 +143,9 @@ Equal holes share one callout with a count. Threads are drawn the simplified way
 
 **Requires:** R-DRW-004
 
-**Requirement.** A face, or the axis of a hole or shaft, can be a datum, labelled A, B, C and so on (I, O and Q are skipped). Six geometric tolerances are offered: flatness and circularity, which stand alone, and perpendicularity, parallelism, position and runout, which need at least one datum. Only those that make sense for the picked face can be chosen. The frame shows the symbol, the value (with ⌀ when the position of an axis is meant) and up to three datum letters. The value must be more than zero. If the face or a datum disappears, the frame turns amber and is left out of exports until it is repaired.
+**Requirement.** A face, or the axis of a hole or shaft, can be a datum, labelled A, B, C and so on (I, O and Q are skipped). Six geometric tolerances are offered: flatness and circularity, which stand alone, and perpendicularity, parallelism, position and runout, which need at least one datum. Only those that make sense for the picked face can be chosen. The frame shows the symbol, the value (with ⌀ when an axis is meant) and up to three datum letters. The value must be more than zero. A frame that could not be measured is refused with a sentence that says why: perpendicularity to a datum the face is not square to, or a runout with a flat first datum. Small text on the sheet names the standard. If the face or a datum disappears, the frame turns amber and is left out of exports until it is repaired.
 
-**Rationale.** MC-4 asks for "basic GD&T symbols" and is a Should; the set of six is assumed. Symbols and frames follow ASME Y14.5 (ISO 1101 uses the same ones).
+**Rationale.** MC-4 asks for "basic GD&T symbols" and is a Should; the set of six is assumed. Symbols and frames follow ASME Y14.5 (edition of 2018); ISO 1101 uses the same symbols for these six.
 
 **Verification.** GoogleTest for the rules; Qt Test for the panel.
 

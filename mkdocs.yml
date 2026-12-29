@@ -140,6 +140,7 @@ nav:
       - Metal stock: implementation/architecture/metal-stock.md
       - Machining jobs: implementation/architecture/machining-jobs.md
       - Tolerances and fits: implementation/architecture/tolerances.md
+      - Machined faces and geometric tolerances: implementation/architecture/machined-faces.md
       - Assembly: implementation/architecture/assembly.md
       - Joinery: implementation/architecture/joinery.md
       - Cabinets, drawers and panels from boards: implementation/architecture/cabinets.md

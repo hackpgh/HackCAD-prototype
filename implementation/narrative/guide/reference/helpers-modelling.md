@@ -34,6 +34,8 @@ These helpers came from walking the tutorials as a new member. Each one saves a 
 | Use this stock | Every stock card; or double-click | Sets the card as the selected part's stock (UF-28) |
 | Metal stock | Library rail: a shape, a size and an alloy; double-click or drag the size | Starts Metal bar with the bar in the view; type its length and press Enter. Of a plate you type the width too |
 | Tolerance | Machining toolbar; click a face, a dimension or a row of the list | Type ±, plus and minus or limits; on a hole or shaft pick a fit by what it does, such as Sliding H7/g6. The smallest and largest size are shown |
+| Mark as machined | Machining toolbar; click the faces that a machine will cut to size | Choose a finish, from smooth as ground to visible tool marks. The faces turn pale green and get their finish symbol on drawings |
+| Tolerance on a sheet | Drawing toolbar; click a face where a view shows it as a line or a circle | Say what must be right (flat, round, square, parallel, in its place, turning true), type a value, and click the faces to measure from; they get the letters A, B, C |
 | Standard holes | Hole tool (H); Hole wizard in a Machining project | Pick Metric, UNC or UNF and a size: tap drill, clearance, counterbore and countersink are filled in. Type over any size; Back to standard returns it. It warns when a drill would come out the other side |
 | Grain arrow | Stock panel | Shows live on the part; options are named by edge, such as along the 20 in side (UF-29) |
 | Cabinet panel list | After Cabinet | Lists every panel made, with Edit joint and Edit panel; hover highlights it (UF-02) |

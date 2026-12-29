@@ -35,6 +35,7 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "6 faces selected", 
       RadioButton("Ra 1.6")
       RadioButton("Ra 3.2", checked: true)
       RadioButton("Ra 6.3  ·  visible tool marks")
+      HStack(spacing: 6) { RadioButton("Another value"); LineEdit("3.2 µm").disabled() }
     }
     .id("E1")
     HStack(spacing: 8) { Head(title: "Faces"); Callout(2) }
@@ -42,6 +43,7 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "6 faces selected", 
       FaceRow(name: "Inner face"); FaceRow(name: "Wheel boss 1"); FaceRow(name: "Wheel boss 2"); FaceRow(name: "Wheel boss 3"); FaceRow(name: "Wheel boss 4"); FaceRow(name: "Bearing bore")
     }
     .background(.surface).border(.separator).id("E2")
+    HBoxLayout { PushButton("Remove mark"); Spacer() }
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }

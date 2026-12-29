@@ -20,7 +20,7 @@ DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
 DLG-EXPORT-01 | screens | active | 0.17.2 r9 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.16.12 r2 | - | Cutting file options
-DLG-EXPORT-03 | screens | active | 0.17.1 r3 | - | PDF options
+DLG-EXPORT-03 | screens | active | pending r4 | - | PDF options
 DLG-EXPORT-04 | screens | active | 0.16.6 r3 | - | Import
 DLG-EXPORT-05 | screens | active | 0.16.5 r0 | - | Move a reference
 DLG-HELP-01 | screens | active | 0.4.9 r2 | - | Report a problem
@@ -65,7 +65,7 @@ FL-CAM-05 | flows | active | 0.16.7 r0 | - | Mill a circuit board
 FL-CAM-06 | flows | active | 0.16.7 r0 | - | Machine a casting held in a vise
 FL-DRAW-01 | flows | active | 0.1.0 r0 | - | Make and finish a sheet
 FL-DRAW-02 | flows | active | 0.16.7 r0 | - | Change the model and bring the sheet along
-FL-DRAW-03 | flows | active | 0.16.7 r0 | - | Finish a shop drawing with holes and tolerances
+FL-DRAW-03 | flows | active | pending r1 | - | Finish a shop drawing with holes and tolerances
 FL-ELEC-01 | flows | active | 0.1.0 r0 | - | Get a board into the project
 FL-ELEC-02 | flows | active | 0.1.0 r0 | - | Wire the next connection
 FL-ELEC-03 | flows | active | 0.1.0 r0 | - | From breadboard to a clean board
@@ -149,7 +149,7 @@ SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
-SCR-DRAW-01 | screens | active | pending r11 | - | Drawing workspace
+SCR-DRAW-01 | screens | active | pending r12 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | pending r2 | - | Board view
 SCR-ELEC-03 | screens | active | 0.4.0 r1 | - | Schematic view
@@ -169,7 +169,7 @@ SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start scre
 SCR-MACH-01 | screens | active | pending r2 | - | Metal stock shelf
 SCR-MACH-02 | screens | active | pending r2 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | pending r2 | - | Hole wizard: threads and screws
-SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
+SCR-MACH-04 | screens | active | pending r4 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.16.9 r15 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.15.4 r8 | - | History bar
@@ -233,7 +233,7 @@ UC-CAM-05 | usecases | active | 0.1.0 r0 | - | Post a job and try it in air
 UC-CAM-06 | usecases | active | 0.16.7 r1 | - | Machine a casting held in a vise
 UC-DRAW-01 | usecases | active | 0.17.1 r2 | - | Draw a part and take it to the bench
 UC-DRAW-02 | usecases | active | 0.17.1 r3 | - | Change the model and bring the sheet along
-UC-DRAW-03 | usecases | active | 0.16.7 r2 | - | Finish a shop drawing with holes and tolerances
+UC-DRAW-03 | usecases | active | pending r3 | - | Finish a shop drawing with holes and tolerances
 UC-ELEC-01 | usecases | active | 0.16.7 r1 | - | Fit an enclosure around a board
 UC-ELEC-02 | usecases | active | 0.1.0 r0 | - | Link a KiCad board or draw a simple one
 UC-ELEC-03 | usecases | active | 0.1.0 r0 | - | Plan and test a circuit on a breadboard

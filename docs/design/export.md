@@ -535,7 +535,7 @@ VStack(alignment: .leading, spacing: 12) {
 **States.**
 
 - state no sheets: → "There's no drawing yet" with "New drawing", which opens DLG-DRAW-01; E1 and E2 are not there
-- state dimension to review: a dimension lost its edge → amber "1 dimension needs a look", or "3 dimensions need a look", with "Show me", which closes the dialog and selects the first of them on its sheet; exporting is still possible, without them; one whose edge only looks alike counts too
+- state dimension to review: a dimension lost its edge, or a geometric tolerance its face or datum → amber "1 dimension needs a look", "3 dimensions need a look", "1 tolerance needs a look" or "3 dimensions and tolerances need a look", with "Show me", which closes the dialog and selects the first of them on its sheet; exporting is still possible, without them; one whose edge only looks alike counts too
 - state cannot write: the PDF is open in another program → "Close ‹file› in the other program, or save under another name"; when the folder takes no files, "Nothing can be saved in ‹folder›. Choose another folder"; the dialog stays open
 
 **Elements.**

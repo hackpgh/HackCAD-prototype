@@ -29,7 +29,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
   hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths"); PushButton("Add a section"); PushButton("Not on this sheet") }.id("E5"); Callout(5) }) tools: {
   HBoxLayout(spacing: 4) {
     ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table")
-    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Plan set"); ToolButton("Export PDF")
+    ToolButton("Finish symbol"); ToolButton("Tolerance", checked: true); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Plan set"); ToolButton("Export PDF")
   }
   .id("E4")
   Callout(4)
@@ -67,6 +67,7 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
   Separator()
   HBoxLayout { Callout(8); Label("Tolerance") }
   VBoxLayout(spacing: 8) {
+    HStack { Text("Bore 2").bold(); Spacer(); PushButton("Use as datum") }
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
       Characteristic(picture: "SCR-DRAW-01/flatness.svg", name: "Flatness")
       Characteristic(picture: "SCR-DRAW-01/circularity.svg", name: "Circularity")
@@ -75,9 +76,10 @@ AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø2
       Characteristic(picture: "SCR-DRAW-01/position.svg", name: "Position", selected: true)
       Characteristic(picture: "SCR-DRAW-01/runout.svg", name: "Runout")
     }
+    Text("The axis of the hole or pin lies in a round zone of this diameter around its exact place.").font(.caption)
     FormLayout {
       FormRow("Value:") { LineEdit("0.1 mm").state(.focused) }
-      FormRow("Datums:") { ComboBox(items: ["A", "B"], currentText: "A"); ComboBox(items: ["A", "B"], currentText: "B") }
+      FormRow("Datums:") { ComboBox(items: ["A", "B"], currentText: "A"); ComboBox(items: ["A", "B"], currentText: "B"); ComboBox(items: ["–", "A", "B"], currentText: "–") }
     }
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
