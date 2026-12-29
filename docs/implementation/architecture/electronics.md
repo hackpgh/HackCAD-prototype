@@ -26,7 +26,7 @@ flowchart LR
 | `netlist` | `id` (`netlist-1`), `parts` and `nets`. At most one per project: the first layout or the first part makes it, empty (R-ELEC-001 C1). |
 | a part | `designator` (`R1`), `prefix` (`R`), `library`, `value`, `pins` (number, name, role) and `ratings`, of which an unknown one is `null` (C2) |
 | a net | `id` (`net-3`, never reused), `name` (empty for a net nobody named, shown as `N3`), `role` (`supply`, `ground` or `signal`) and `pins` such as `U1.D9` (C3) |
-| `layouts` | each with `id`, `type` (`breadboard-full`, `breadboard-half`, `breadboard-mini`, `perfboard`, `stripboard`, `buspattern`, `milled`), the `netlist` it shows, `columns` and `rows` of a proto board or `width` and `height` in mm of a milled board, and its `placements`, `wires`, `bridges` and `cuts` |
+| `layouts` | each with `id`, `type` (`breadboard-full`, `breadboard-half`, `breadboard-mini`, `perfboard`, `stripboard`, `buspattern`, `milled`), the `netlist` it shows, `columns` and `rows` of a proto board or `width` and `height` in mm of a milled board with [all that is drawn on it](circuit-boards.md), and its `placements`, `wires`, `bridges` and `cuts` |
 
 Everything a newer HackCAD writes that this one does not know is kept as it was read, on the netlist, each part, net, layout,
 placement, wire and bridge.
@@ -41,12 +41,14 @@ Each change is one command, so one Undo (C8).
 
 | Command | Arguments | What it does |
 |---|---|---|
-| `add_layout` | `type`; `columns` and `rows` for a perfboard, stripboard or bus-pattern board; `width` and `height` for a milled board | A layout of the project's netlist, which it makes when there is none. Breadboards have their size: full 63 × 10, half 30 × 10, mini 17 × 10. |
+| `add_layout` | `type`; `columns` and `rows` for a perfboard, stripboard or bus-pattern board; `width` and `height`, or `sketch`, for a milled board, with `corner`, `copper` and `thickness` | A layout of the project's netlist, which it makes when there is none. Breadboards have their size: full 63 × 10, half 30 × 10, mini 17 × 10. A milled board also gets a part with [its body](circuit-boards.md). |
 | `add_electronic_part` | `library`, `prefix`, `pins`; optional `value`, `ratings` | A part numbered with its prefix and the lowest free number: R1, R2, then R1 again after R1 is deleted (C4) |
 | `delete_electronic_part` | `part` | Takes its pins off their nets and the part off every layout. A net nobody named goes when it has no pins left; a named net stays (C9). |
 | `add_net` | `pins`; optional `name`, `role` (default `signal`) | A net. A net without a name needs a pin. |
 | `add_to_net` | `net`, `pin` | Puts a pin that is on no net onto a net |
 | `connect_pins` | `from`, `to`; optional `keep` | Joins two pins: a new net when neither is on one, the other's net when one is, and the two nets merged when both are (C6) |
+
+On a [milled board](circuit-boards.md) the copper follows the nets: it goes with a net that goes, and takes the other's ID when two are merged.
 
 A merged net keeps the older net's ID, and its place in the list; it keeps the name when one of the nets has one. When both have one,
 `connect_pins` refuses with `net_name_conflict: connecting A to B would join the nets 5V and GND; say which name to keep.` unless `keep`

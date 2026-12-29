@@ -10,13 +10,13 @@ A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
 A-DOC-1 | architecture | active | pending r7 | ARCH.1 | Document store and command log
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
-A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
+A-ELEC-1 | architecture | active | pending r1 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
 A-EVAL-1 | architecture | active | 0.21.3 r7 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
-A-LIB-1 | architecture | active | pending r6 | ARCH.1 | Component library
+A-LIB-1 | architecture | active | pending r7 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | pending r2 | ARCH.1 | Parameter engine
@@ -45,9 +45,9 @@ M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
 M-DOC-1 | model | active | pending r8 | ARCH.2 | Document
 M-DRW-1 | model | active | pending r2 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.21.1 r1 | ARCH.2 | Electronic part and net
-M-ELEC-2 | model | active | 0.21.1 r1 | ARCH.2 | Board and breadboard layout
+M-ELEC-2 | model | active | pending r2 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | pending r4 | ARCH.2 | Feature
-M-LIB-1 | model | active | pending r5 | ARCH.2 | Library component
+M-LIB-1 | model | active | pending r6 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.21.2 r1 | ARCH.2 | Part
@@ -174,10 +174,10 @@ R-ELEC-004 | requirements | active | 0.2.0 r0 | REQ.ELEC | Placing parts on the 
 R-ELEC-005 | requirements | active | 0.2.0 r0 | REQ.ELEC | Joined holes shown on hover
 R-ELEC-006 | requirements | active | 0.2.0 r0 | REQ.ELEC | Wires, solder bridges and strip cuts
 R-ELEC-007 | requirements | active | 0.2.0 r0 | REQ.ELEC | Open connections and the next wire
-R-ELEC-008 | requirements | active | 0.2.0 r0 | REQ.ELEC | Board outline, layers and parts
-R-ELEC-009 | requirements | active | 0.2.0 r0 | REQ.ELEC | Trace rules from the milling bit
-R-ELEC-010 | requirements | active | 0.2.0 r0 | REQ.ELEC | Hand-drawn traces and the board design check
-R-ELEC-011 | requirements | active | 0.2.0 r0 | REQ.ELEC | Board to 3D
+R-ELEC-008 | requirements | active | pending r1 | REQ.ELEC | Board outline, layers and parts
+R-ELEC-009 | requirements | active | pending r1 | REQ.ELEC | Trace rules from the milling bit
+R-ELEC-010 | requirements | active | pending r1 | REQ.ELEC | Hand-drawn traces and the board design check
+R-ELEC-011 | requirements | active | pending r1 | REQ.ELEC | Board to 3D
 R-ELEC-012 | requirements | active | 0.2.0 r0 | REQ.ELEC | Route assist
 R-ELEC-013 | requirements | active | 0.2.0 r0 | REQ.ELEC | Controller template and the KiCad suggestion
 R-ELEC-014 | requirements | active | 0.2.0 r0 | REQ.ELEC | Three views of one netlist
@@ -398,7 +398,7 @@ R-SKT-055 | requirements | active | 0.20.3 r1 | REQ.SKT | Rulers along the edges
 R-SKT-056 | requirements | active | 0.20.4 r1 | REQ.SKT | A sketch has an origin that the member can set
 R-SKT-057 | requirements | active | 0.21.0 r0 | REQ.SKT | Only the sketch can be picked while it is open
 R-SKT-058 | requirements | active | 0.21.1 r1 | REQ.SKT | A polygon can be turned after it is drawn
-R-TYPE-001 | requirements | active | pending r5 | REQ.TYPE | The four built-in project types
+R-TYPE-001 | requirements | active | pending r6 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions

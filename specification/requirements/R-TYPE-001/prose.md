@@ -3,7 +3,7 @@
 | | Woodworking | 3D print | Electronics | Machining |
 |---|---|---|---|---|
 | Units | inch fractions | mm | mm | decimal inches |
-| Shelves | Lumber, Sheet goods, Hardware, Router bases | Printer profiles, Hardware | Boards, Controls, Power, Motion | Metal stock, Profiles, Motion, Hardware |
+| Shelves | Lumber, Sheet goods, Hardware, Router bases | Printer profiles, Hardware | Boards, Components, Controls, Power, Motion | Metal stock, Profiles, Motion, Hardware |
 | Exports | PDF, CSV, DXF | STL, 3MF | G-code, STL | PDF, DXF, STEP |
 | Tools first | cut from stock, panel from boards, joinery, cabinet, drawers, arrange, exploded view | split with pins, shell, draft, fits, colour, orient | board, place part, route, enclosure | hole wizard, thread, pocket, chamfer, tolerance |
 

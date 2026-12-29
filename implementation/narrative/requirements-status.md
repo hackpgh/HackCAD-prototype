@@ -91,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (136)
+## Not started (132)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -159,10 +159,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-005 | Joined holes shown on hover | — | 0.2.0 |  |  |
 | R-ELEC-006 | Wires, solder bridges and strip cuts | — | 0.2.0 |  |  |
 | R-ELEC-007 | Open connections and the next wire | — | 0.2.0 |  |  |
-| R-ELEC-008 | Board outline, layers and parts | — | 0.2.0 |  |  |
-| R-ELEC-009 | Trace rules from the milling bit | — | 0.2.0 |  |  |
-| R-ELEC-010 | Hand-drawn traces and the board design check | — | 0.2.0 |  |  |
-| R-ELEC-011 | Board to 3D | — | 0.2.0 |  |  |
 | R-ELEC-012 | Route assist | — | 0.2.0 |  |  |
 | R-ELEC-013 | Controller template and the KiCad suggestion | — | 0.2.0 |  |  |
 | R-ELEC-014 | Three views of one netlist | — | 0.2.0 |  |  |
@@ -232,7 +228,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (191)
+## Implemented (195)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -271,6 +267,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-008 | Hole table | 0.21.1 | 0.21.1 | 2026-12-28 | #86 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
+| R-ELEC-008 | Board outline, layers and parts | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
+| R-ELEC-009 | Trace rules from the milling bit | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
+| R-ELEC-010 | Hand-drawn traces and the board design check | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
+| R-ELEC-011 | Board to 3D | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
 | R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.3 | 0.21.3 | 2026-12-28 | #82 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |

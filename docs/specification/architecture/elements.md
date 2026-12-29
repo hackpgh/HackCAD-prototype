@@ -467,6 +467,8 @@ The same component reads and writes the space folder and turns a part into a sha
 
 A text that is about to be saved, sent or published is read in one place, `space_files::sendable_part()` (`space_files.h`, #357): it reads the part and then refuses what may not be put in a library, so that what may be sent is stated once.
 
+**Electronic parts.** A library file may have the member `electronic` (`src/core/library/electronic.h`, #116): what a circuit board needs to know of the part. The project keeps the same file, so pads and bodies stay as they were when the library changes. The word footprint means two things here: what a part cuts into its host, and the pads of an electronic part. The code calls the second pads.
+
 **Stock.** Lumber, sheet goods and metal are entries of data, not parametric parts (`src/core/stock/library.h`, #73, #84): a table in `data/stock`, then the files in `stock` of the space folder and of the member's own, each replacing only what it names. The space folder is read on a thread of its own for at most two seconds, with a local copy to fall back on.
 
 **Level.** component · **Realizes.** F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9
@@ -481,6 +483,7 @@ A text that is about to be saved, sent or published is read in one place, `space
 | P9 | provides: the space library — the shared parts read in the background with a local copy, requests and approval, earlier versions, suggestions and samples |
 | P10 | provides: shapes — the outline of a part seen from the top, the front or the side, with its rules, for a sketch |
 | P11 | provides: `hc_measured_plate` — what is known of a plate that a member measures: the measure that comes next, what cannot be, its holes, and the finished part for My library |
+| P12 | provides: electronic parts — pins, pads, silkscreen, holes, height and ports for a circuit board |
 | P4 | provides: footprints — the cut a part makes in its host |
 | P5 | provides: publish — turn a part into a template with chosen parameters exposed and the rest locked |
 | P6 | provides: stock items — lumber, sheet goods and metal in its shapes and alloys, with nominal and actual sizes, built in, of the space and of the member, through `hc_load_stock` and `hc_change_stock_library` |
@@ -774,13 +777,14 @@ The module also derives wiring lists, pin maps, build sheets and machine configu
 | P3 | provides: view differences — connections still to make and connections the netlist does not have |
 | P4 | provides: design check — clearance, width, shorts, unconnected pins, part safety rules, with a fix for each |
 | P5 | provides: KiCad link — outline, holes, component bodies and connectors, reloaded when the file changes |
+| P9 | provides: the common form of a board — outline, thickness, holes, and components with place, height, ports and warmth, from which its solid and later its enclosure are made |
 | P6 | provides: board to 3D and enclosure features — standoffs, port cutouts and lid, for drawn, linked and measured boards |
 | P7 | provides: wiring list, pin map, build sheet and machine configuration export |
 | P8 | provides: copper, drill and outline layers for milling |
 | U1 | uses A-DOC-1 — electronics commands |
 | U2 | uses A-EVAL-1 — registers board and enclosure feature types |
 | U3 | uses A-LIB-1 — electronic parts, footprints and proto board hole maps |
-| U4 | uses A-PROF-1 — milling bit limits that set trace width and clearance |
+| U4 | uses A-PROF-1 — milling bit limits that set trace width and clearance; until the machine's bits are kept, the bit is typed at the board |
 | U5 | uses A-ASM-1 — part positioning constraints and case openings |
 | U6 | uses A-MOT-1 — steps per mm, steps per degree and travel limits for the machine configuration |
 | U7 | uses A-DRW-1 — 1:1 build sheet and schematic graphics |

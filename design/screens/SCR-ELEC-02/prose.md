@@ -1,1 +1,9 @@
 The board view is where a one- or two-layer board is drawn, routed and checked. The same view shows boards linked from KiCad, with editing turned off.
+
+The view covers the 3D view of the Model workspace; the panel on the right belongs to it. The four tools Board, Place part, Route and Design check open it, and Board to 3D or any other tool goes back to the model.
+
+The colours are our own: bare board green, top copper orange, bottom copper plum, guides magenta, faults red, connections still open blue. Parts on the bottom have a dashed outline, so that a side is never told by its colour alone. The size and corner of a new board are our own values too.
+
+In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5).
+
+The picture also shows what later issues add: the switcher, Assist, jumpers, overlaps, gaps, the case and KiCad.

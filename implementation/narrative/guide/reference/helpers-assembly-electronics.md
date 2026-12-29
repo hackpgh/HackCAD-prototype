@@ -39,6 +39,9 @@ title: "Helpers: assembly and electronics"
 | Finger notch | Port cutouts | Adds a notch to press a push-push card (UF-64) |
 | Paste pin list | Wiring list | Pastes connections; wires show in the model as thin lines (UF-76) |
 | Firmware choice | Export config | FluidNC, Marlin or a custom script (UF-20) |
+| Board you draw | Board | Size, one or two copper layers, parts from the library, traces, vias and holes on a page over the 3D view; a connector dropped by the edge turns outward |
+| Bit rules | Rules of a board | The kind of bit and its depth give the smallest trace and gap; a smaller value is refused with the one that works |
+| Design check | Board | Each fault in one sentence with the measured and the needed value; a click zooms to it. Open connections are counted apart |
 | Proto board | Add a board | Breadboard, perfboard, stripboard or bus-pattern board. Parts snap to holes; holes glow green or red; hovering a hole lights every hole joined to it (UF-92, UF-93) |
 | Wire (W) | Proto board | Click two holes. Flat jumper (snapped to 0.1 in) or flexible lead; colour follows the net (UF-94) |
 | Solder bridge, strip cut | Perfboard, stripboard | Click between two pads to bridge them; click a hole to cut the strip. Edited from the underside view (UF-94) |

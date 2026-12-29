@@ -49,6 +49,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Drawing sheets](architecture/drawings.md)
 - [Files for the laser cutter](architecture/cutting.md)
 - [The project netlist and the circuit file](architecture/electronics.md)
+- [Circuit boards](architecture/circuit-boards.md)
 - [Names of faces and edges](architecture/naming.md)
 - [Sketch solver](architecture/sketch-solver.md)
 - [Sketches on planes and faces](architecture/sketches.md)

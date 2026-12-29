@@ -843,7 +843,7 @@ VStack(alignment: .leading, spacing: 18) {
 
 **States.**
 
-- state start: nothing picked → Continue is disabled and the hint bar reads "Pick how you want to make the board."
+- state start: nothing picked → Continue is disabled and the line beside it reads "Pick how you want to make the board."
 - state size not valid: a size outside 1 to 100 holes → the field is outlined in red with "Use 1 to 100 holes."
 - state file not supported: the file is from another KiCad version → "This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10. In KiCad, choose File ▸ Export ▸ STEP and link that file." with Choose another file (the numbers come from the file and the app)
 - state file not readable: the file is damaged or is not a board → "HackCAD couldn't read a board in this file." with the first problem found and Choose another file
@@ -855,7 +855,7 @@ VStack(alignment: .leading, spacing: 18) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have" |
-| Continue | — | enabled once a card is picked; "Draw a board here" closes the dialog and opens the Board view on a millimetre grid with the outline tool active |
+| Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active |
 | File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once |
 | Proto board types | "Breadboard" (Full, Half, Mini), "Perfboard", "Stripboard", "Bus-pattern board" | each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered" |
 | Size fields | "Columns" and "Rows" in holes | shown for Perfboard, Stripboard and Bus-pattern board; defaults 24 × 18 |
@@ -866,7 +866,7 @@ VStack(alignment: .leading, spacing: 18) {
 
 **Entry and exit.**
 
-- entry: Board in the Electronics toolbar, or "Board" in command search
+- entry: Board in the Electronics toolbar, or "Board" in command search; also Place part, a part of the library, Route and Design check while the project has no board, with a line that says why
 - exit: drawing opens SCR-ELEC-02; a linked file opens SCR-ELEC-02 with the panel of SCR-ELEC-04
 - exit: a proto board opens SCR-ELEC-01; Netlist (if the project has none yet) and "Breadboard layout" appear in the model tree
 - exit: a reference board opens DLG-ELEC-07
@@ -1693,7 +1693,17 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 
 **Kind:** — · **Use cases:** [UC-ELEC-01](#uc-elec-01), [UC-ELEC-02](#uc-elec-02), [UC-ELEC-04](#uc-elec-04), [UC-ELEC-05](#uc-elec-05), [UC-ELEC-08](#uc-elec-08), [UC-ELEC-09](#uc-elec-09) · **Status:** draft
 
-**Purpose.** The board view is where a one- or two-layer board is drawn, routed and checked. The same view shows boards linked from KiCad, with editing turned off.
+**Purpose.**
+
+The board view is where a one- or two-layer board is drawn, routed and checked. The same view shows boards linked from KiCad, with editing turned off.
+
+The view covers the 3D view of the Model workspace; the panel on the right belongs to it. The four tools Board, Place part, Route and Design check open it, and Board to 3D or any other tool goes back to the model.
+
+The colours are our own: bare board green, top copper orange, bottom copper plum, guides magenta, faults red, connections still open blue. Parts on the bottom have a dashed outline, so that a side is never told by its colour alone. The size and corner of a new board are our own values too.
+
+In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5).
+
+The picture also shows what later issues add: the switcher, Assist, jumpers, overlaps, gaps, the case and KiCad.
 
 **Mockup.**
 
@@ -1710,7 +1720,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
   HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
   ToolButton("Auto layout ▾").id("E10"); Callout(10)
   ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
-  ToolButton("Board to 3D").id("E16"); Callout(16)
   ToolButton("Mill this board").disabled().id("E17"); Callout(17)
 } left: {
   Label("Model tree")
@@ -1726,7 +1735,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       TreeWidgetItem("microSD socket")
       TreeWidgetItem("Power switch")
       TreeWidgetItem("J1 jumper")
-      TreeWidgetItem("Connections 63 / 64", hasChildren: true) { Callout(19) }.id("E19")
     }
     TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
     TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
@@ -1739,11 +1747,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     ViewStrip {
       ViewSwitcher(view: "Board").id("E1"); Callout(1)
       Spacer()
-      HBoxLayout(spacing: 10) {
-        CheckBox("Top copper", checked: true); CheckBox("Bottom copper", checked: true); CheckBox("Silkscreen", checked: true); CheckBox("Drill", checked: true)
+      HBoxLayout(spacing: 4) {
+        PushButton("Top copper", default: true); PushButton("Bottom copper"); PushButton("Other side", default: true); PushButton("Silkscreen", default: true); PushButton("Drill", default: true)
       }
       .id("E4")
       Callout(4)
+      PushButton("Fit"); PushButton("Board to 3D").id("E16"); Callout(16)
     }
     ZStack {
       ZStack { ZStack { ZStack { BoardPicture(picture: "SCR-ELEC-02/board.svg", height: 592).id("E9") }.id("E11") }.id("E12") }.id("E13")
@@ -1763,12 +1772,13 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     HBoxLayout(spacing: 4) {
       VBoxLayout(spacing: 4) {
         HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("220 mm"); Label("Height:"); LineEdit("88 mm") }
-        HBoxLayout(spacing: 4) { Label("Corner radius:").frame(width: 84); LineEdit("22 mm") }
+        HBoxLayout(spacing: 4) { Label("Corner radius:").frame(width: 84); LineEdit("22 mm"); Label("Thickness:"); LineEdit("1.6 mm") }
+        HBoxLayout(spacing: 4) { PushButton("Add hole"); PushButton("Keep-out area") }
       }
       .id("E2")
       Callout(2)
     }
-    HBoxLayout(spacing: 4) { Label("Layers:"); ComboBox(items: ["1 (single-sided)", "2 (double-sided)"], currentText: "2 (double-sided)").id("E3"); Callout(3) }
+    HBoxLayout(spacing: 4) { Label("Copper layers:"); ComboBox(items: ["1 (single-sided)", "2 (double-sided)"], currentText: "2 (double-sided)").id("E3"); Callout(3) }
     Separator()
     HBoxLayout { Label("U2 ADC").bold(); Callout(5) }
     GridLayout(columns: 2, spacing: 4) {
@@ -1776,21 +1786,24 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       HBoxLayout(spacing: 4) { Label("Y:"); LineEdit("22 mm") }
       HBoxLayout(spacing: 4) { Label("Rotation:"); LineEdit("0°") }
       HBoxLayout(spacing: 4) { Label("Side:"); ComboBox(items: ["Top", "Bottom"], currentText: "Top") }
+      HBoxLayout(spacing: 4) { Label("Height:"); LineEdit("3 mm") }
+      PushButton("Take off the board")
     }
     .id("E5")
     Separator()
     HBoxLayout { Label("Rules").bold(); Callout(6) }
     VBoxLayout(spacing: 3) {
-      Label("Width 0.6 mm  ·  Clearance 0.4 mm")
+      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm"); Label("Clearance:"); LineEdit("0.4 mm") }
       Text("From the 30° V-bit at 0.1 mm").foregroundStyle(.secondary)
+      PushButton("Change bit")
     }
     .id("E6")
     Separator()
     HBoxLayout { Label("Route · SCL").bold(); Callout(7) }
     VBoxLayout(spacing: 4) {
       Label("U2 SCL to Pi GPIO 3")
-      HBoxLayout(spacing: 4) { PushButton("Assist"); PushButton("Lock trace"); PushButton("Via") }
-      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm") }
+      HBoxLayout(spacing: 4) { PushButton("Assist"); PushButton("Lock"); PushButton("Delete") }
+      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm"); Label("Layer:"); ComboBox(items: ["Top copper", "Bottom copper"], currentText: "Top copper") }
     }
     .id("E7")
     Separator()
@@ -1801,7 +1814,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     }
     .id("E15")
     Separator()
-    HBoxLayout { Label("Design check").bold(); Callout(8) }
+    HBoxLayout(spacing: 4) { HBoxLayout(spacing: 4) { Label("Connections made:"); Label("63 / 64") }.id("E19"); Callout(19) }
+    HBoxLayout { PushButton("Design check"); Callout(8) }
     VBoxLayout(spacing: 4) {
       Text("⚠ 1 error · 1 unrouted").foregroundStyle(.red).bold()
       ListWidget { ListWidgetItem("SDA and 5V overlap"); ListWidgetItem("SCL is not routed") }
@@ -1818,8 +1832,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 
 **States.**
 
-- state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size."
-- state no bit chosen: the project has no machine and bit → the rules read "0.6 / 0.4 mm · not checked against a bit" with Choose bit
+- state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size", with OK and Cancel below the fields
+- state no bit chosen: the project has no machine and bit → the rules read 0.6 mm and 0.4 mm with "Not checked against a bit" and "Choose bit"
 - state all routed and no errors: → green tick and "0 errors · 0 unrouted"
 - state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Make jumper
 - state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost
@@ -1835,36 +1849,36 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Element | Content source | Behaviour |
 |---|---|---|
 | View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01 |
-| Outline fields | width, height and corner radius | typed while the outline is dragged; Tab moves to the next field |
+| Outline fields | outline (a rectangle, or a sketch of the project), width, height, corner radius and thickness; "Add hole" and "Keep-out area" | typed while the outline is dragged, and a typed value stays while the drag goes on; Tab moves to the next field; a new board starts with 100 × 60 mm and 3 mm corners |
 | Layers | 1 or 2 copper layers | "1 (single-sided)" or "2 (double-sided)" |
-| Layer switch | Top copper, Bottom copper, Silkscreen, Drill | shows or hides a layer; the active copper layer is drawn on top, and X swaps top and bottom |
-| Part panel | the selected part | X, Y, Rotation and Side (Top, Bottom); X and Y are measured from the board's centre |
-| Rules | width and clearance from the bit | "Width 0.6 mm", "Clearance 0.4 mm", with "From the 30° V-bit at 0.1 mm"; a smaller value is refused with the smallest allowed |
-| Route panel | the selected net | its connections, Assist, Lock trace, Via, and Width |
-| Design check result | the last check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place |
-| Airwires | connections not yet made | dashed blue lines |
+| Layers | "Top copper", "Bottom copper", "Other side", "Silkscreen", "Drill" | the pressed copper layer is the one that is drawn on: it is on top and cannot be hidden, and X swaps the two; Other side shows or hides the copper of the other side; a board with one copper layer has it on the bottom, and Top copper then offers a second layer; Fit beside them shows the whole board |
+| Part panel | the selected part | X, Y, Rotation, Side (Top, Bottom), Height and Take off the board; X and Y are measured from the board's centre to the middle of the part, for a control to the middle of its shaft or lever |
+| Rules | width and clearance from the bit | two fields, below them "From the 30° V-bit at 0.1 mm" and "Change bit" with the kind, angle, tip or diameter and depth of the bit; a smaller value is refused with the smallest allowed, which a button takes |
+| Route panel | the selected trace, via or keep-out area, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing |
+| Design check result | the last check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place and offers what repairs it |
+| Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper |
 | Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05 |
 | Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it |
 | Case outline ghost | the case, or the template's case if there is none yet | violet dashed outline labelled REF around the board; not selectable for editing |
 | Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction |
 | Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper |
 | Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor" |
-| Board to 3D | — | makes the board a solid with component bodies and lists parts without a known height |
+| Board to 3D | on the strip above the board | shows the board as a solid with component bodies, and lists parts without a known height |
 | Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them |
 | Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit |
-| Connections row in the tree | connections made of the total | "Connections 9 / 10"; trace segments are listed only when the row is expanded |
+| Connections made | connections made of the total | "9 / 10" in the panel of the board |
 | KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Board in the switcher, a board in the tree, promotion, or Add board
-- drag parts from the library; dashed guides appear when centres line up with another part; a connector within 3 mm of the outline snaps to it
-- F puts the selected part on the other side; R turns it by 90°
-- with Route, click a pad, click to bend, and finish on a pad; V drops a via on a two-layer board
+- entry: Board in the switcher, a board in the tree or its step, promotion, or Board, Place part, Route and Design check in the toolbar; a tool that is not of the board shows the model again
+- drag parts from the library, or click one that is not on the board yet; dashed guides appear when centres line up with another part within 0.5 mm; a connector within 3 mm of the outline turns outward and snaps to it
+- F puts the selected part on the other side; R turns it by 90°, also before it is put down
+- with Route, click a pad, click to bend, and finish on a pad; Shift keeps to 45°, Backspace takes the last bend back, Esc gives the trace up; V drops a via on a two-layer board; a pad of another net is refused with the reason, and one that no net joins offers "Connect and finish"
 - Assist routes the selected net; clicking a bend afterwards lets the member move it
-- drag a trace segment to move it; right-click a net ▸ Delete and re-route, or Lock trace; Tidy routing re-routes every trace that is not locked
+- drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked
 - dragging a part never blocks; releasing it keeps the new place
 - J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back
 - with a part selected, Place from case, then click a screen window or button hole in the case

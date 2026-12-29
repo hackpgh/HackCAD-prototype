@@ -30,6 +30,7 @@ catalogue's shelves, such as `hardware` or `motion`), `exposed` (the open settin
 them, `sizes` (rows of formulas by setting), `connectors` (`axis` or `seat`, a point and a direction), `footprint` (cylinders, cones
 and slots, which with a `corner` are rounded recesses, in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `process`,
 and the `screw` of a router base). A part that comes in one size has no `sizes`.
+`electronic` makes it a part for [circuit boards](circuit-boards.md): pins, pads, holes, outline, height and ports (#116).
 The part's frame: the seat on z = 0, the axis along z, what goes into the host below.
 
 Three things let a part follow a length that people set (#66):
@@ -265,3 +266,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 11 | 2026-12-26 | The shelves Lumber and Sheet goods have cards of their own (#73) |
 | 12 | 2026-12-27 | The details at 200 % (audit, #371) |
 | 13 | 2026-12-28 | Router bases, insert plates and Measure from my plate (#83) |
+| 14 | 2026-12-28 | Electronic parts with pads and pins (#116) |

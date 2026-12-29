@@ -10,7 +10,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
   HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
   ToolButton("Auto layout ▾").id("E10"); Callout(10)
   ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
-  ToolButton("Board to 3D").id("E16"); Callout(16)
   ToolButton("Mill this board").disabled().id("E17"); Callout(17)
 } left: {
   Label("Model tree")
@@ -26,7 +25,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       TreeWidgetItem("microSD socket")
       TreeWidgetItem("Power switch")
       TreeWidgetItem("J1 jumper")
-      TreeWidgetItem("Connections 63 / 64", hasChildren: true) { Callout(19) }.id("E19")
     }
     TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
     TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
@@ -39,11 +37,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     ViewStrip {
       ViewSwitcher(view: "Board").id("E1"); Callout(1)
       Spacer()
-      HBoxLayout(spacing: 10) {
-        CheckBox("Top copper", checked: true); CheckBox("Bottom copper", checked: true); CheckBox("Silkscreen", checked: true); CheckBox("Drill", checked: true)
+      HBoxLayout(spacing: 4) {
+        PushButton("Top copper", default: true); PushButton("Bottom copper"); PushButton("Other side", default: true); PushButton("Silkscreen", default: true); PushButton("Drill", default: true)
       }
       .id("E4")
       Callout(4)
+      PushButton("Fit"); PushButton("Board to 3D").id("E16"); Callout(16)
     }
     ZStack {
       ZStack { ZStack { ZStack { BoardPicture(picture: "SCR-ELEC-02/board.svg", height: 592).id("E9") }.id("E11") }.id("E12") }.id("E13")
@@ -63,12 +62,13 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     HBoxLayout(spacing: 4) {
       VBoxLayout(spacing: 4) {
         HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("220 mm"); Label("Height:"); LineEdit("88 mm") }
-        HBoxLayout(spacing: 4) { Label("Corner radius:").frame(width: 84); LineEdit("22 mm") }
+        HBoxLayout(spacing: 4) { Label("Corner radius:").frame(width: 84); LineEdit("22 mm"); Label("Thickness:"); LineEdit("1.6 mm") }
+        HBoxLayout(spacing: 4) { PushButton("Add hole"); PushButton("Keep-out area") }
       }
       .id("E2")
       Callout(2)
     }
-    HBoxLayout(spacing: 4) { Label("Layers:"); ComboBox(items: ["1 (single-sided)", "2 (double-sided)"], currentText: "2 (double-sided)").id("E3"); Callout(3) }
+    HBoxLayout(spacing: 4) { Label("Copper layers:"); ComboBox(items: ["1 (single-sided)", "2 (double-sided)"], currentText: "2 (double-sided)").id("E3"); Callout(3) }
     Separator()
     HBoxLayout { Label("U2 ADC").bold(); Callout(5) }
     GridLayout(columns: 2, spacing: 4) {
@@ -76,21 +76,24 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       HBoxLayout(spacing: 4) { Label("Y:"); LineEdit("22 mm") }
       HBoxLayout(spacing: 4) { Label("Rotation:"); LineEdit("0°") }
       HBoxLayout(spacing: 4) { Label("Side:"); ComboBox(items: ["Top", "Bottom"], currentText: "Top") }
+      HBoxLayout(spacing: 4) { Label("Height:"); LineEdit("3 mm") }
+      PushButton("Take off the board")
     }
     .id("E5")
     Separator()
     HBoxLayout { Label("Rules").bold(); Callout(6) }
     VBoxLayout(spacing: 3) {
-      Label("Width 0.6 mm  ·  Clearance 0.4 mm")
+      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm"); Label("Clearance:"); LineEdit("0.4 mm") }
       Text("From the 30° V-bit at 0.1 mm").foregroundStyle(.secondary)
+      PushButton("Change bit")
     }
     .id("E6")
     Separator()
     HBoxLayout { Label("Route · SCL").bold(); Callout(7) }
     VBoxLayout(spacing: 4) {
       Label("U2 SCL to Pi GPIO 3")
-      HBoxLayout(spacing: 4) { PushButton("Assist"); PushButton("Lock trace"); PushButton("Via") }
-      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm") }
+      HBoxLayout(spacing: 4) { PushButton("Assist"); PushButton("Lock"); PushButton("Delete") }
+      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm"); Label("Layer:"); ComboBox(items: ["Top copper", "Bottom copper"], currentText: "Top copper") }
     }
     .id("E7")
     Separator()
@@ -101,7 +104,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     }
     .id("E15")
     Separator()
-    HBoxLayout { Label("Design check").bold(); Callout(8) }
+    HBoxLayout(spacing: 4) { HBoxLayout(spacing: 4) { Label("Connections made:"); Label("63 / 64") }.id("E19"); Callout(19) }
+    HBoxLayout { PushButton("Design check"); Callout(8) }
     VBoxLayout(spacing: 4) {
       Text("⚠ 1 error · 1 unrouted").foregroundStyle(.red).bold()
       ListWidget { ListWidgetItem("SDA and 5V overlap"); ListWidgetItem("SCL is not routed") }

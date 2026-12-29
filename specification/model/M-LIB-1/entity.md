@@ -3,13 +3,13 @@ id: M-LIB-1
 title: Library component
 status: active
 version: pending
-rev: 5
+rev: 6
 page: ARCH.2
 slot: entities
 order: 8
 level: entity
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3]
-hash: 5eb9e7deb0e5
+hash: 920520a9804f
 refs: [M-PART-1, R-LIB-018]
 ---
 
@@ -22,7 +22,7 @@ F6: sizes: list<Row> · optional — named sizes such as M3 × 8, each a formula
 F7: connectors: list<Connector> — named frames of kind axis or seat, each with a point and a direction in the part's frame; the point is numbers, or formulas of the settings for one that moves with a length, except for a seat
 F8: footprint: list<Cut> · optional — cylinders, cones and rounded recesses (width, length, corner radius), in formulas of the settings, cut into the host, each once or as many times as a setting says, one step after the other
 F9: metadata: map — dimension source, standard, tags, BOM name, supplier part, owner, licence, whether it is bought, its process: print or cut, and the screw of a router base
-F10: electrical: map · optional — pins with their roles, and ratings
+F10: electronic: map · optional — of a part of a circuit: its designator's letters, pins with number, name and role, ratings, pads with their size, shape and hole, the outline and marks of its silkscreen, holes without copper, height above the board, ports (openings with a place, direction and size), the edge that a connector puts on the board's outline, and whether it runs warm; in mm, in the part's frame, seen from above. Not the footprint of F8, which cuts a host
 F11: format: integer — the file format, 1; a newer one is refused
 F12: name: string — what the rail shows
 F13: machine: map · optional — of a machine, which is inserted as a Reference only: its travel box from the smallest to the largest position of each axis, and its feet, in the part's frame

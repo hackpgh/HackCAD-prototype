@@ -152,6 +152,9 @@ erDiagram
     string file
     map size
     string netlist
+    number thickness
+    list_Hole_ holes
+    list_Area_ keepOuts
   }
   Feature {
     string id PK
@@ -176,7 +179,7 @@ erDiagram
     list_Connector_ connectors
     list_Cut_ footprint
     map metadata
-    map electrical
+    map electronic
     integer format
     string name
     map machine
@@ -523,7 +526,7 @@ A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 boa
 | F7 | connectors: list<Connector> — named frames of kind axis or seat, each with a point and a direction in the part's frame; the point is numbers, or formulas of the settings for one that moves with a length, except for a seat |
 | F8 | footprint: list<Cut> · optional — cylinders, cones and rounded recesses (width, length, corner radius), in formulas of the settings, cut into the host, each once or as many times as a setting says, one step after the other |
 | F9 | metadata: map — dimension source, standard, tags, BOM name, supplier part, owner, licence, whether it is bought, its process: print or cut, and the screw of a router base |
-| F10 | electrical: map · optional — pins with their roles, and ratings |
+| F10 | electronic: map · optional — of a part of a circuit: its designator's letters, pins with number, name and role, ratings, pads with their size, shape and hole, the outline and marks of its silkscreen, holes without copper, height above the board, ports (openings with a place, direction and size), the edge that a connector puts on the board's outline, and whether it runs warm; in mm, in the part's frame, seen from above. Not the footprint of F8, which cuts a host |
 | F11 | format: integer — the file format, 1; a newer one is refused |
 | F12 | name: string — what the rail shows |
 | F13 | machine: map · optional — of a machine, which is inserted as a Reference only: its travel box from the smallest to the largest position of each axis, and its feet, in the part's frame |
@@ -806,7 +809,7 @@ An electronic part and the nets its pins are on. All the nets together are the p
 
 #### M-ELEC-2 — Board and breadboard layout
 
-One physical layout of the circuit: a milled board, perfboard, stripboard, bus-pattern board or breadboard, or a reference board linked from KiCad or typed from measurements. Several can exist for the same netlist (SRC-15#p47). It holds where parts sit and how copper, wires, bridges and cuts run. It becomes a part with component bodies, so it can be placed in an assembly and enclosed.
+One physical layout of the circuit: a milled board, perfboard, stripboard, bus-pattern board or breadboard, or a reference board linked from KiCad or typed from measurements. Several can exist for the same netlist (SRC-15#p47). Pads are not kept here: they follow from the library part and where it sits. It holds where parts sit and how copper, wires, bridges and cuts run. A milled board becomes a part with component bodies, so it can be placed in an assembly and enclosed.
 
 **Level.** entity · **Realizes.** F-ELEC-1, F-ELEC-2, F-ELEC-3, F-ELEC-4, F-ELEC-9
 
@@ -814,19 +817,22 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 |---|---|
 | F1 | id: string · key — for example board-1 |
 | F2 | type: enum — breadboard-full, breadboard-half, breadboard-mini, perfboard, stripboard, buspattern or milled; linked and measured boards are to come |
-| F3 | outline: OutlineRef — sketch, standard size or linked outline |
-| F4 | layers: int — 1 or 2 copper layers |
-| F5 | placements: list<Placement> — part designator, the hole of each pin and rotation |
-| F6 | traces: list<Trace> · optional — net, layer, width, points and locked flag; also vias and pads |
+| F3 | outline: OutlineRef — of a milled board a rectangle with a corner radius around the board's centre, or the ID of a closed sketch; for others the standard size, or a linked outline |
+| F4 | layers: int — 1 or 2 copper layers; one is on the bottom |
+| F5 | placements: list<Placement> — part designator, rotation, and the hole of each pin on a proto board, or X and Y from the board's centre, the side and a typed height on a milled one |
+| F6 | traces: list<Trace> · optional — net, layer, width, points and locked flag; also vias with net, place, hole and ring |
 | F7 | wires: list<BoardWire> · optional — from hole to hole, with the holes it bends over, flat or flexible, colour and net |
 | F8 | bridges: list<HolePair> · optional — solder bridges on perfboard |
 | F9 | cuts: list<Hole> · optional — strip cuts on stripboard |
-| F10 | rules: map — width and clearance, taken from the milling bit and depth |
+| F10 | rules: map — the milling bit (kind, angle and tip or diameter, depth) and a typed width and clearance; the values in force are worked out from them and not kept |
 | F11 | file: string · optional — linked file entry, for a KiCad board |
 | F12 | size: map — columns and rows of a proto board, or width and height of a milled one |
 | F13 | netlist: string — the ID of the project's netlist |
+| F14 | thickness: number · optional — of a milled board in mm, 1.6 unless typed |
+| F15 | holes: list<Hole> · optional — mounting holes of a milled board: place and diameter |
+| F16 | keepOuts: list<Area> · optional — corners of areas without copper |
 | R1 | parts: → M-ELEC-1 (0..*) — what is placed on it |
-| R2 | body: → M-PART-1 (0..1) — its 3D form with component bodies |
+| R2 | body: → M-PART-1 (0..1) — its 3D form: a part with one step for the board and one for each component |
 | R3 | promotedFrom: → M-ELEC-2 (0..1) — the breadboard it was promoted from |
 | I1 | A layout MUST NOT store connections of its own beyond its copper, wires and bridges |
 | I2 | Copper or wire that joins two nets MUST be reported as an extra connection |

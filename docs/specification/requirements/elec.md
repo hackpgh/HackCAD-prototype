@@ -149,18 +149,20 @@ The Wires panel ticks each connection when it is made. The status block shows th
 
 **Requires:** R-ELEC-001
 
-**Requirement.** A board drawn in HackCAD has an outline, one or two copper layers, silkscreen on both sides, and a drill layer. It is 1.6 mm thick unless the member says otherwise. More than two copper layers are refused.
+**Requirement.** A board drawn in HackCAD has an outline, one or two copper layers, silkscreen on both sides, and a drill layer. It is 1.6 mm thick unless the member says otherwise. More than two copper layers are refused. A board with one copper layer has it on the bottom, so that parts with legs stand on the side without copper.
 
 - The outline is a rectangle with rounded corners (radius up to half the shorter side) or a closed sketch. Width, height and radius can be typed while dragging, with Tab between them.
-- Parts come from the library with their footprint: pads, drills, silkscreen outline, pin numbers and names. Their position is measured from the board's centre, for example X −92, Y 22, and is exact.
+- Parts come from the library with their footprint: pads, drills, silkscreen outline, pin numbers and names. Their position is measured from the board's centre to the middle of the part, for example X −92, Y 22, and is exact. For a control, such as a stick or a potentiometer, it is the middle of the shaft or lever, because that is where the opening of the case goes.
 - A part can be on the top or the bottom. On the bottom its footprint is mirrored and its surface pads are on the bottom copper. It is drawn dashed while the top is shown.
-- A connector dropped within 3 mm of the edge turns to face outward and sits on the outline.
+- A connector whose middle is dropped within 3 mm of the edge turns to face outward and sits on the outline.
 - Dashed guides appear when a part lines up with another to within 0.5 mm.
 - Vias exist only on two-layer boards. Keep-out areas stay free of copper, and copper inside them is a design error.
 
 The board appears in the tree with the CNC chip.
 
-**Rationale.** The limit of two layers keeps the board tool small; larger designs use KiCad (SRC-15#p61). The centre as zero point follows from the tutorial's X −92 on a 220 mm board. The 3 mm, 0.5 mm and 1.6 mm values are assumed.
+The library comes with 13 electronic parts: three controller boards, an LED, a resistor and a photoresistor, four controls, and three sockets for power. Their sizes come from the makers' data sheets, and each part names its sheet. The copper ring around a hole is HackCAD's own size where the sheet gives none. A size that no source states, such as the height of a Raspberry Pi Pico on its pins, is left out and asked for.
+
+**Rationale.** The limit of two layers keeps the board tool small; larger designs use KiCad (SRC-15#p61). The centre as zero point follows from the tutorial's X −92 on a 220 mm board. The 3 mm, 0.5 mm and 1.6 mm values are assumed. Footprint collections are not copied, because of their licences and because their sizes would come without a source.
 
 **Verification.** Core tests check the outline area, placement, mirroring and refusals. A shell test draws the handheld's board as in steps 3 to 5 of its tutorial.
 
@@ -179,7 +181,9 @@ The smallest clearance between traces is twice that width, but never under 0.4 m
 
 A 30° V-bit with a 0.1 mm tip, 0.1 mm deep, cuts 0.154 mm wide. The rules are then 0.6 mm traces with 0.4 mm clearance. A 60° bit with a 0.2 mm tip, 0.15 mm deep, cuts 0.373 mm wide, which gives 0.75 mm for both.
 
-Changing the machine, bit or depth changes the rules. Existing traces are not altered, but those that no longer fit are listed. A member can ask for more room, never for less. Without a bit the board uses 0.6 and 0.4 mm and says they are not checked. The panel shows where the numbers come from: "From the 30° V-bit at 0.1 mm".
+The member types the bit at the board: its kind, angle, tip width or diameter, and depth. The bits of the machine are not used yet, because HackCAD has no tool library until CAM is built.
+
+Changing the bit or depth changes the rules. A width or clearance that was typed and that the new bit cannot make becomes the smallest one. Existing traces are not altered, but those that no longer fit are listed. A member can ask for more room, never for less. Without a bit the board uses 0.6 and 0.4 mm and says they are not checked. The panel shows where the numbers come from: "From the 30° V-bit at 0.1 mm".
 
 **Rationale.** SRC-28#p13 gives 0.4 mm as the common minimum for hobby milling, 0.5 to 0.6 mm as safer, and "at least twice the bit width" for clearance. The handheld tutorial uses 0.6 and 0.4 mm with a 30° V-bit. The tip widths, depths and rounding are assumed.
 
@@ -191,7 +195,9 @@ Changing the machine, bit or depth changes the rules. Existing traces are not al
 
 **Requires:** R-ELEC-009
 
-**Requirement.** A member draws a trace from pad to pad with bends between. A trace belongs to one net and one copper side, and keeps the width of the rules. Hand-drawn traces are locked, which means that automatic tools never move them; any trace can be locked or unlocked. Segments can be dragged, bends added, and a net deleted or re-routed. Each of these is one undo step.
+**Requirement.** A member draws a trace from pad to pad with bends between. A trace belongs to one net and one copper side, and keeps the width of the rules. Hand-drawn traces are locked, which means that automatic tools never move them; any trace can be locked or unlocked. Segments can be dragged, bends added, and a net deleted or re-routed. Each of these is one undo step. A trace to a pin that is on no net asks first whether to connect it.
+
+Moving a part leaves its traces where they are, and the connections that are now open show as airwires again. Traces that stretch with the part, and jumpers, come with route assist (R-ELEC-012, R-ELEC-018).
 
 A connection counts as made when copper, vias or jumpers join its pins. The rest are drawn as dashed blue airwires.
 
@@ -201,7 +207,9 @@ Design check lists errors with their place and values:
 - a trace narrower than the bit allows;
 - a drill hole closer than 1 mm to the edge or 0.5 mm to another hole;
 - a part or pad beyond the outline, or two parts overlapping on one side;
-- copper in a keep-out area.
+- copper in a keep-out area;
+- a hole without copper through a trace, via or pad;
+- a surface pad on a side that has no copper.
 
 Open connections are counted separately. A finished board reads "0 errors · 0 unrouted".
 
@@ -217,9 +225,9 @@ Open connections are counted separately. A finished board reads "0 errors · 0 u
 
 **Requirement.** Board to 3D turns a board into a part of the project: one solid for the board with its holes, and one body for each component at its real height, on the right side.
 
-This works the same for every kind of board: drawn here, linked from KiCad, a proto board, or a reference board described by measurements. All of them are first put in one common form (outline, thickness, holes, components with height, ports and whether they run warm). Enclosures use that same form.
+This works the same for every kind of board: drawn here, linked from KiCad, a proto board, or a reference board described by measurements. All of them are first put in one common form (outline, thickness, holes, components with height, ports and whether they run warm). Enclosures use that same form. For now it is made of a board that is drawn here and of one that is typed by its size and mounting holes; proto boards and boards from KiCad join when they are built.
 
-A component uses its library model, or a box of its size. If its height is not known, it becomes a flat 1 mm box and is listed so that the member can type the height. After the board is edited, its solid follows, and joints, sketches and openings on its holes and ports stay attached.
+A component uses its library model, or a box of its size. If its height is not known, it becomes a flat box of 1 mm and is listed so that the member can type the height. After the board is edited, its solid follows, and joints, sketches and openings on its holes and ports stay attached.
 
 **Rationale.** The case is designed around these bodies, so every opening comes from real parts (SRC-19#p11). One common form means the enclosure tools are written once. The 1 mm height is assumed. The source's handheld has 17 bodies, which depends on its library parts; the test uses the smaller night light.
 

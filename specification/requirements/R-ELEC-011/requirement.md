@@ -2,8 +2,8 @@
 id: R-ELEC-011
 title: Board to 3D
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.ELEC
 slot: reqs
 order: 11
@@ -11,8 +11,9 @@ source: [F-ELEC-2.C7, F-ELEC-2.AC6, SRC-15#p8, SRC-19#p11]
 requires: [R-ELEC-008]
 constrained_by: [A-ELEC-1, A-EVAL-1, A-KERN-1, A-UI-1]
 design: [SCR-ELEC-02.E16, SCR-ELEC-02.S8]
-hash: 66d9541cdaa6
+hash: 593e8c208bfc
 pins: [specification@0.21.3]
+refs: [A-ELEC-1, A-EVAL-1, A-UI-1]
 ---
 
 C1: A-ELEC-1 MUST describe any board (drawn, linked, proto or reference) in one common form: outline, thickness, holes, and per component its body, position, side, height, ports and whether it runs warm.
