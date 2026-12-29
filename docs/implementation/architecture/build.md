@@ -164,7 +164,10 @@ Several builds and test runs may share one computer, so a test must not depend o
   holds the limit, at most 8 times. The limit is that of the requirement. Other programs only add to a time, and code that is too slow is so in
   every run. Each run has to do the work anew, with another value for example, so that no cache answers it.
 - **A test that fails only now and then can be right.** Pictures that came late did take the parts of Test fit back together
-  ([Test fit](test-fit.md)): that was a fault of the app.
+  ([Test fit](test-fit.md)): that was a fault of the app. So was a count of the step pictures that was too high: some were
+  drawn from old shapes and then again (#393).
+- **Make the rare order of events happen on purpose.** Send the second change at the signal that the first has got as far as it must, not some
+  milliseconds later; `viewport_step_views_test` does both.
 
 To try a test under pressure on a Mac, start it with `taskpolicy -b`: it then runs on the slow cores and its files are written late.
 A test of speed can rightly fail there, for those cores are slower than the computer that its limit is meant for: `shell.library_placing_test` does.

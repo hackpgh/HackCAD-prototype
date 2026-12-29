@@ -100,7 +100,8 @@ drawing as layers of the view over the shape before it (C9): `drawSketch()` (`sk
 rectangle, its regions and its shapes, drawn in `plane`, `accent` at 15 % and `accent`; an empty sketch is its plane alone. `StepPictures` reads each
 sketch with `readSketch()` when the shapes come and keeps a hash of its drawing. A picture is kept in a `QCache` of 600 by the step's `key` (and, for a
 sketch, that hash), the camera, the size and the theme (C4), so after an edit only the changed steps are drawn again.
-Nothing is begun while a rebuild runs, and the steps in sight on the bar come first (`Timeline::visibleSteps()`, C5). Until its new picture comes, a step
+Nothing is begun while a rebuild runs or while the new shapes are still being read (`mayDraw()`), and the steps in sight on the bar come first
+(`Timeline::visibleSteps()`, C5). Pictures of the shapes from before the change would only be drawn a second time (V1, #393). Until its new picture comes, a step
 keeps the old one with a small turning wheel (C6, S7).
 
 `TimelineStep` (`timeline_step.h`) is a step of the bar: with pictures on, the picture shown at 128 × 88 px above the name; a failed step has a red frame,
@@ -236,3 +237,4 @@ the Used by strip turns red.
 | 9 | 2026-12-25 | The pointer and key handling of the timeline, with dragging, is in `timeline_input.cpp`; nothing changed in what it does (#356, refactor) |
 | 10 | 2026-12-27 | Shell exists; the queued refactor of the history view (audit, #371) |
 | 11 | 2026-12-28 | Step pictures that come late no longer take the pulled-apart parts out of the view (#368) |
+| 12 | 2026-12-28 | Step pictures wait until the new shapes are read, so that none is drawn twice (#393) |

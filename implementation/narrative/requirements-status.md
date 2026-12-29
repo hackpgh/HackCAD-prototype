@@ -296,7 +296,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-004 | Name faces and edges by how they were made | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
-| R-HIST-011 | Draw a picture of every step | 0.16.0 | 0.16.0 | 2026-12-18 | #253 |
+| R-HIST-011 | Draw a picture of every step | 0.16.0 | 0.16.0 | 2026-12-28 | #393 |
 | R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-014 | List the steps built on an open sketch | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
