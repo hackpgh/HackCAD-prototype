@@ -28,11 +28,11 @@ VStack(alignment: .leading, spacing: 18) {
       }
       .frame(width: 786).id("E4")
       HBoxLayout(spacing: 8) {
-        HBoxLayout(spacing: 8) { Label("Columns:"); SpinBox(value: 24).frame(width: 70); Label("Rows:"); SpinBox(value: 18).frame(width: 70); Label("holes").foregroundStyle(.secondary) }.id("E5")
+        HBoxLayout(spacing: 8) { Label("Columns:"); SpinBox(value: 24).frame(width: 70); Label("Rows:"); SpinBox(value: 18).frame(width: 70) }.id("E5")
         Callout(5)
         Spacer()
       }
-      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Add board", default: true).id("E7"); Callout(7) }
+      HBoxLayout(spacing: 8) { Label("You place the parts next.").foregroundStyle(.secondary); Spacer(); PushButton("Cancel"); PushButton("Add board", default: true).id("E7"); Callout(7) }
     }
     .padding(16)
   }
@@ -44,8 +44,8 @@ VStack(alignment: .leading, spacing: 18) {
       Label("Pick a .kicad_pcb, .step or .stp file").foregroundStyle(.secondary)
       HBoxLayout(spacing: 6) { LineEdit("pocket-arcade.kicad_pcb"); PushButton("Browse…"); Callout(3) }.id("E3")
     }
-    OtherState(when: "Breadboard is picked", width: 130) {
-      ComboBox(items: ["Full", "Half", "Mini"], currentText: "Half")
+    OtherState(when: "Breadboard is picked", width: 230) {
+      HBoxLayout(spacing: 6) { PushButton("Full"); PushButton("Half", default: true); PushButton("Mini") }
     }
   }
   OtherState(when: "Reference board is picked", width: 340) {

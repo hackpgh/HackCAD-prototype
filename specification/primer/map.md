@@ -45,7 +45,7 @@ M-CAM-3 | model | active | pending r1 | ARCH.2 | Cutting tool
 M-DOC-1 | model | active | pending r8 | ARCH.2 | Document
 M-DRW-1 | model | active | pending r2 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.21.1 r1 | ARCH.2 | Electronic part and net
-M-ELEC-2 | model | active | pending r2 | ARCH.2 | Board and breadboard layout
+M-ELEC-2 | model | active | pending r3 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | pending r4 | ARCH.2 | Feature
 M-LIB-1 | model | active | pending r6 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
@@ -169,9 +169,9 @@ R-DRW-013 | requirements | active | 0.21.0 r0 | REQ.DRW | Notes on a sheet
 R-DRW-014 | requirements | active | 0.21.0 r0 | REQ.DRW | Pictures of the sheets in the sheet list
 R-ELEC-001 | requirements | active | 0.20.18 r2 | REQ.ELEC | Project netlist
 R-ELEC-002 | requirements | active | 0.20.18 r1 | REQ.ELEC | Circuit export for HackBench
-R-ELEC-003 | requirements | active | 0.2.0 r0 | REQ.ELEC | Proto board types and their joined holes
-R-ELEC-004 | requirements | active | 0.2.0 r0 | REQ.ELEC | Placing parts on the holes
-R-ELEC-005 | requirements | active | 0.2.0 r0 | REQ.ELEC | Joined holes shown on hover
+R-ELEC-003 | requirements | active | pending r1 | REQ.ELEC | Proto board types and their joined holes
+R-ELEC-004 | requirements | active | pending r1 | REQ.ELEC | Placing parts on the holes
+R-ELEC-005 | requirements | active | pending r1 | REQ.ELEC | Joined holes shown on hover
 R-ELEC-006 | requirements | active | 0.2.0 r0 | REQ.ELEC | Wires, solder bridges and strip cuts
 R-ELEC-007 | requirements | active | 0.2.0 r0 | REQ.ELEC | Open connections and the next wire
 R-ELEC-008 | requirements | active | pending r1 | REQ.ELEC | Board outline, layers and parts

@@ -91,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (121)
+## Not started (118)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -144,9 +144,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-012 | Add a view to a sheet | — | 0.21.0 |  |  |
 | R-DRW-013 | Notes on a sheet | — | 0.21.0 |  |  |
 | R-DRW-014 | Pictures of the sheets in the sheet list | — | 0.21.0 |  |  |
-| R-ELEC-003 | Proto board types and their joined holes | — | 0.2.0 |  |  |
-| R-ELEC-004 | Placing parts on the holes | — | 0.2.0 |  |  |
-| R-ELEC-005 | Joined holes shown on hover | — | 0.2.0 |  |  |
 | R-ELEC-006 | Wires, solder bridges and strip cuts | — | 0.2.0 |  |  |
 | R-ELEC-007 | Open connections and the next wire | — | 0.2.0 |  |  |
 | R-ELEC-012 | Route assist | — | 0.2.0 |  |  |
@@ -217,7 +214,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (206)
+## Implemented (209)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -266,6 +263,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-011 | Datums and basic geometric tolerances | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
+| R-ELEC-003 | Proto board types and their joined holes | 0.2.0 | 0.2.0 | 2026-12-28 | #119 |
+| R-ELEC-004 | Placing parts on the holes | 0.2.0 | 0.2.0 | 2026-12-28 | #119 |
+| R-ELEC-005 | Joined holes shown on hover | 0.2.0 | 0.2.0 | 2026-12-28 | #119 |
 | R-ELEC-008 | Board outline, layers and parts | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
 | R-ELEC-009 | Trace rules from the milling bit | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
 | R-ELEC-010 | Hand-drawn traces and the board design check | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |

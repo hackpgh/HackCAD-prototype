@@ -11,7 +11,7 @@ kept by [the project netlist](electronics.md).
 
 ## What a member can do
 
-- **Board** in the toolbar of an electronics project asks how the board is to be made. "Draw it here" is built; the other cards are grey and say so.
+- **Board** in the toolbar of an electronics project asks how the board is to be made. "Draw a board here" is described on this page, **Proto board** on [its own](proto-boards.md); the other two cards are grey and say so.
 - The page of the board lies over the 3D view. The properties beside it start with width, height, corner radius, thickness and the number of
   copper layers. The outline may also be a closed profile of a sketch; what is cut out of it is cut out of the board. What is
   selected, and the result of the check, is scrolled into view there.
@@ -158,7 +158,7 @@ These values are HackCAD's own, and no paper backs them:
 - **Two heights are unknown**, those of the Pico and the Pi Zero, because they depend on the headers. The panel asks.
 - **Keep-out areas are rectangles in the window**, and a via is moved by deleting it and setting it again.
 - The maker of the analog stick does not say which contacts of its switch are joined. Check them with a meter.
-- Import from KiCad, breadboards and the outline of a bought board wait on their cards in the dialog.
+- Import from KiCad and the outline of a bought board wait on their cards in the dialog.
 
 ## Tests
 
@@ -174,3 +174,4 @@ These values are HackCAD's own, and no paper backs them:
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-28 | The page: boards drawn here, their rules, check and body, and 13 electronic parts (#116) |
+| 2 | 2026-12-28 | Proto board can be picked in the dialog and has its own page (#119) |

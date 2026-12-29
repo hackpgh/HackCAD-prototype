@@ -814,11 +814,11 @@ VStack(alignment: .leading, spacing: 18) {
       }
       .frame(width: 786).id("E4")
       HBoxLayout(spacing: 8) {
-        HBoxLayout(spacing: 8) { Label("Columns:"); SpinBox(value: 24).frame(width: 70); Label("Rows:"); SpinBox(value: 18).frame(width: 70); Label("holes").foregroundStyle(.secondary) }.id("E5")
+        HBoxLayout(spacing: 8) { Label("Columns:"); SpinBox(value: 24).frame(width: 70); Label("Rows:"); SpinBox(value: 18).frame(width: 70) }.id("E5")
         Callout(5)
         Spacer()
       }
-      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Add board", default: true).id("E7"); Callout(7) }
+      HBoxLayout(spacing: 8) { Label("You place the parts next.").foregroundStyle(.secondary); Spacer(); PushButton("Cancel"); PushButton("Add board", default: true).id("E7"); Callout(7) }
     }
     .padding(16)
   }
@@ -830,8 +830,8 @@ VStack(alignment: .leading, spacing: 18) {
       Label("Pick a .kicad_pcb, .step or .stp file").foregroundStyle(.secondary)
       HBoxLayout(spacing: 6) { LineEdit("pocket-arcade.kicad_pcb"); PushButton("Browse…"); Callout(3) }.id("E3")
     }
-    OtherState(when: "Breadboard is picked", width: 130) {
-      ComboBox(items: ["Full", "Half", "Mini"], currentText: "Half")
+    OtherState(when: "Breadboard is picked", width: 230) {
+      HBoxLayout(spacing: 6) { PushButton("Full"); PushButton("Half", default: true); PushButton("Mini") }
     }
   }
   OtherState(when: "Reference board is picked", width: 340) {
@@ -855,12 +855,12 @@ VStack(alignment: .leading, spacing: 18) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have" |
-| Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active |
+| Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active; with Proto board picked the same button is E7 |
 | File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once |
-| Proto board types | "Breadboard" (Full, Half, Mini), "Perfboard", "Stripboard", "Bus-pattern board" | each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered" |
-| Size fields | "Columns" and "Rows" in holes | shown for Perfboard, Stripboard and Bus-pattern board; defaults 24 × 18 |
+| Proto board types | "Breadboard" ("Full", "Half", "Mini"), "Perfboard", "Stripboard", "Bus-pattern board" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too |
+| Size fields | "Columns" and "Rows" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18 |
 | Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page |
-| Add board | — | creates the proto board; the button is disabled until a type and a valid size are chosen |
+| Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing |
 
 </div>
 
@@ -868,7 +868,7 @@ VStack(alignment: .leading, spacing: 18) {
 
 - entry: Board in the Electronics toolbar, or "Board" in command search; also Place part, a part of the library, Route and Design check while the project has no board, with a line that says why
 - exit: drawing opens SCR-ELEC-02; a linked file opens SCR-ELEC-02 with the panel of SCR-ELEC-04
-- exit: a proto board opens SCR-ELEC-01; Netlist (if the project has none yet) and "Breadboard layout" appear in the model tree
+- exit: a proto board opens SCR-ELEC-01; Netlist and "Breadboard layout" ("Perfboard", "Stripboard" and "Bus-pattern board" for the others, with a number when there are several) appear in the model tree
 - exit: a reference board opens DLG-ELEC-07
 - Esc or Cancel closes the dialog and changes nothing
 
@@ -1581,14 +1581,13 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
     }
   }
   .frame(maxHeight: .infinity)
-  HBoxLayout { Callout(7); Label("Parts to place") }
-  ListWidget { ListWidgetItem("C1 100 nF"); ListWidgetItem("C2 10 µF") }.id("E7")
   Label("Library")
   ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts").selected(); ListWidgetItem("Proto") }
 } viewport: {
   VBoxLayout(spacing: 0) {
     ViewStrip {
       ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
+      PushButton("Fit"); PushButton("Back to 3D").id("E16"); Callout(16)
       PushButton("Underside").id("E13"); Callout(13)
       Spacer()
       Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
@@ -1602,11 +1601,18 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   }
   .frame(width: 904, height: 682).id("E11")
 } right: {
-  HBoxLayout { Callout(6); Label("Resistor R1").bold() }
-  FormLayout {
-    FormRow("Value:") { LineEdit("220 Ω") }
-    FormRow("Span:") { Label("R1 · 4 holes") }
-    FormRow("Holes:") { Label("b18 – b22") }
+  HBoxLayout { Callout(7); Label("Not on the board yet").bold() }
+  ListWidget { ListWidgetItem("C1 100 nF"); ListWidgetItem("C2 10 µF") }.id("E7")
+  HBoxLayout { Callout(6); Label("R1 Resistor, 0.4 W").bold() }
+  VBoxLayout(spacing: 4) {
+    Label("Both legs land in free holes")
+    FormLayout {
+      FormRow("Value") { LineEdit("220 Ω") }
+      FormRow("Span") { Label("R1 · 4 holes") }
+      FormRow("First leg in") { LineEdit("b18") }
+      FormRow("Second leg in") { LineEdit("b22") }
+    }
+    HBoxLayout(spacing: 6) { PushButton("Turn 90°"); PushButton("Take off the board") }
   }
   .padding(6).id("E6")
   Separator()
@@ -1635,6 +1641,19 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   OtherState(when: "While R1 is dragged over the holes", width: 578) {
     ZStack { Image("SCR-ELEC-01/drag.svg").resizable().frame(width: 556, height: 122).id("E3") }.id("E4")
   }
+  OtherState(when: "Further down in the panel", width: 260) {
+    VBoxLayout(spacing: 4) {
+      HBoxLayout { Callout(17); Label("Power rails").bold() }
+      FormLayout {
+        FormRow("top − rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "GND") }
+        FormRow("top + rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "5V") }
+        FormRow("bottom − rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "no net") }
+        FormRow("bottom + rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "no net") }
+      }
+    }
+    .id("E17")
+    HBoxLayout { PushButton("Delete this board").id("E18"); Callout(18) }
+  }
   OtherState(when: "Promote menu", width: 130) { Label("Milled board"); Label("Perfboard") }
   OtherState(when: "Tools on a perfboard or bus-pattern board", width: 260) {
     HBoxLayout { ToolButton("Wire"); ToolButton("Bridge"); Spacer() }
@@ -1652,7 +1671,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 - state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick
 - state extra wire: a wire joins pins that the netlist does not → the wire has a red outline and the marker "Extra connection"
 - state two named nets: a wire would join 5V and GND → the wire is not added, and the hint bar reads "This wire would join 5V and GND. Nothing was added."
-- state rail without a name: a part uses a rail that has no net → the rail shows "+ (no net)"
+- state rail without a name: a rail has no net → the rail shows "+ (no net)", and Power rails in the panel offers the nets of the circuit
+- state not for milling: Route or Design check is started while a board with holes is shown → "Traces and the design check are for boards that are milled. The holes of this board join its parts.", with a button that opens the milled board when the project has one
 
 **Elements.**
 
@@ -1661,12 +1681,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 | Element | Content source | Behaviour |
 |---|---|---|
 | View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side |
-| Proto board | the layout's type and size | holes drawn at their real 0.1 in pitch with column numbers and row letters; rails marked + and − |
+| Proto board | the layout's type and size | the board from above with column 1 at the left, its holes at their real 0.1 in pitch, with column numbers and row letters; a breadboard and a bus-pattern board have row j at the top and row a at the bottom, as on the bench, and rails marked + and − with their net; perfboard and stripboard have row a at the top |
 | Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one |
-| Part ghost | the part being dragged | turns red with one line at the pointer when the drop is not allowed, for example "Both leads of R1 are in column 18, so it does nothing." |
-| Joined holes | the hole under the pointer | every hole joined to it lights up, and a tooltip reads "Column 19, rows f–j: LDR1 leg, R2 leg", with the net name if it has one |
-| Placement panel | the selected part | value (for example 220 Ω), span ("R1 · 4 holes"), the holes used, and for a new part "All 30 legs land in free holes" |
-| Parts to place | parts in the netlist that are not on this layout | pick a part, then click a hole; the list empties as parts land |
+| Part ghost | the part being dragged | a dashed outline over its holes; turns red with one line at the pointer when the drop is not allowed, for example "Both leads of R1 are in column 18, so it does nothing." |
+| Joined holes | the hole under the pointer | every hole joined to it opens as a larger light square on one outlined band that runs through them, and a tooltip reads "Column 19, rows f–j: LDR1 leg, R2 leg · A0", with the net name at the end if it has one, or "free" when nothing is in them |
+| Placement panel | the selected part | value (for example 220 Ω), span ("R1 · 4 holes"), the hole of each leg of a two-legged part, which can be typed, or the holes used, "Turn 90°" and "Take off the board"; above them "Both legs land in free holes", or for a larger part how many of its legs do, as in All 30 legs land in free holes |
+| Parts to place | parts in the netlist that are not on this layout | heading "Not on the board yet"; pick a part, then click a hole; the list empties as parts land |
 | Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading "Wires × 2 · 7 to go" |
 | Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight and show their length in inches |
 | Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02 |
@@ -1674,14 +1694,17 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 | Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard |
 | Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts |
 | Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete |
-| Export circuit | — | in the view's menu, and until the view is built in the File menu and the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts |
+| Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts |
+| Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree |
+| Power rails | the nets of the circuit | heading "Power rails" with a list of nets for each rail, "no net" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected |
+| Delete this board | — | takes the layout away; its parts stay in the circuit |
 
 </div>
 
 **Entry and exit.**
 
-- entry: adding a proto board, double-clicking "Breadboard layout" in the tree, or Breadboard in the switcher
-- drag a part from the library or pick it in Parts to place; release or click to drop it; R turns it by 90°
+- entry: adding a proto board, double-clicking "Breadboard layout" in the tree or pressing Enter on it, Place part, or Breadboard in the switcher; with more than one board the list in the strip of the view changes between them
+- drag a part from the library or pick it in Parts to place; release or click to drop it; R turns it by 90°; a part that sits is dragged to other holes, and Delete takes it off the board
 - drag a lead of a two-lead part to another hole within its reach to stretch it
 - W starts the Wire tool; click a hole, optional holes to bend at, then the last hole; the next connection then lights up; Tab skips to the following one; Esc stops
 - with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail

@@ -148,6 +148,7 @@ nav:
       - Files for the laser cutter: implementation/architecture/cutting.md
       - The project netlist and the circuit file: implementation/architecture/electronics.md
       - Circuit boards: implementation/architecture/circuit-boards.md
+      - Breadboards and other proto boards: implementation/architecture/proto-boards.md
       - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md
       - Sketches on planes and faces: implementation/architecture/sketches.md

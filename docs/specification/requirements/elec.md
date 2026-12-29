@@ -62,13 +62,13 @@ The same circuit always gives the same bytes. A project without parts exports no
 | Breadboard, mini | 17 columns, 170 holes | the same, without rails |
 | Perfboard | 1–100 × 1–100 holes, 24 × 18 to start | nothing, every pad is separate |
 | Stripboard | the same | one strip per row, along the columns |
-| Bus-pattern board | 1–100 columns | like a breadboard with rails, but soldered |
+| Bus-pattern board | 1–100 columns, ten rows | like a breadboard with rails, but soldered |
 
 The two halves of a breadboard are 7.62 mm apart (from row e to row f), so a chip or an Arduino Nano can straddle the channel. Sizes outside the limits are refused, and the dialog keeps Add board disabled.
 
-A project can hold several layouts of the same circuit. Each has its own placements and wires, and each starts with the circuit's parts listed under Parts to place. On a new breadboard the top + rail takes the main supply net and the top − rail the main ground net, when the circuit has them. Other rails have no net until something gives them one.
+A project can hold several layouts of the same circuit. Each has its own placements and wires, and each starts with the circuit's parts listed under Parts to place. On a new breadboard the top + rail takes the main supply net and the top − rail the main ground net, when the circuit has them. Other rails have no net until a leg with a net is put into them or the member picks one under Power rails in the panel. A board that is added before the circuit has nets starts without them, and they are not filled in later. A proto board can be deleted; the circuit stays.
 
-**Rationale.** The map of joined holes is what makes the shorted-part warning, the hover help and the count of open connections possible. The hole counts are those of common boards and are assumed, as are the size limits and the 24 × 18 start size. Some full-size breadboards have rails that are split in the middle; the library's is not.
+**Rationale.** The map of joined holes is what makes the shorted-part warning, the hover help and the count of open connections possible. The breadboards are those of BusBoard Prototype Systems, from its data sheets BB830 Rev 7, BB400 Rev 7 and BB170 Rev 4.00 (checked 2026-12-28): hole counts, the place of the rail holes and rails that run through from end to end. The BB830 sheet gives no size in millimetres; 165.1 × 52.7 mm is measured from its drawing. Other makers split the rails of a full board in the middle; on such a board the two halves need a wire that HackCAD does not ask for. The bus-pattern board follows the data sheet SB400 Rev 4.00, without its two extra rails and the pads along its centre line. Perfboard and stripboard have the size of their holes, columns × rows × 2.54 mm. The size limits and the 24 × 18 start size are our own.
 
 **Verification.** Core tests count holes and groups for each type and check spacing. A shell test adds a half breadboard through the dialog as in step 1 of the night light tutorial.
 
@@ -85,13 +85,17 @@ A position is not allowed, and the drop is refused, when:
 - a leg is off the board;
 - a hole is already in use;
 - a two-row part such as a chip does not straddle the centre channel;
+- its legs do not match holes 2.54 mm apart, as with a USB-C socket or a barrel jack: such a part needs an adapter board;
+- the leads of a two-lead part are too short or too long for the two holes;
 - two legs that must stay apart land in holes that are joined, so the part would be shorted.
 
 The ghost then turns red and one sentence says why: "Both leads of R1 are in column 18, so it does nothing." The marks follow the pointer within 50 ms.
 
-Resistors, diodes and other two-lead parts stretch: the second lead can go to any hole within the part's shortest and longest lead span. The span is shown, for example "R1 · 4 holes" from column 18 to column 22. Parts can also be picked from the Parts to place list, which empties as they land. The panel confirms the result, for example "All 30 legs land in free holes".
+Resistors, diodes and other two-lead parts stretch: the second lead can go to any hole within the part's shortest and longest lead span. The span is shown, for example "R1 · 4 holes" from column 18 to column 22. Parts can also be picked from the list Not on the board yet, which empties as they land. The panel confirms the result, for example "All 30 legs land in free holes".
 
 **Rationale.** Standing a resistor in one column is the most common breadboard mistake, and catching it before the drop worked best in the tutorial review (SRC-21#p16). The 50 ms figure is assumed.
+
+Three limits are known. Holes under the body of a part are not blocked, only the holes its legs use. A part that joins two nets by standing in one column with another part is not refused: pointing at the hole shows both nets. On a stripboard a part with two rows of legs across the same strips, such as the Nano, counts as shorted, because strips cannot be cut in the app yet (#127). The shortest and longest lead spans of the resistor, the LED and the photoresistor are our own judgement.
 
 **Verification.** Core tests try each reason with a Nano, a resistor and an LED. Shell tests replay steps 2 to 4 of the night light tutorial.
 
@@ -104,6 +108,8 @@ Resistors, diodes and other two-lead parts stretch: the second lead can go to an
 **Requirement.** Pointing at any hole lights up every hole joined to it: the five holes of a half column, a rail, a piece of strip between two cuts, or pads joined by solder bridges. Wires are not followed, because they lead to other holes that can be pointed at themselves.
 
 A tooltip says which holes these are and what is plugged into them: "Column 19, rows f–j: LDR1 leg, R2 leg". If the holes belong to a net, its name is added. Moving to a hole with the arrow keys gives the same text to a screen reader.
+
+On a stripboard and a perfboard the words are "Strip c, columns 1–24" and "Hole c4". The holes of a rail are counted along the rail, so "−16" is the sixteenth hole and not column 16. Cuts, bridges and wires that a project file holds are counted; the app cannot draw or make them yet (#127).
 
 **Rationale.** The proposals call this the most useful single aid for breadboard work (SRC-28#p10): members see how a breadboard is wired inside without having to learn it first.
 

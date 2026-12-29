@@ -26,14 +26,13 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
     }
   }
   .frame(maxHeight: .infinity)
-  HBoxLayout { Callout(7); Label("Parts to place") }
-  ListWidget { ListWidgetItem("C1 100 nF"); ListWidgetItem("C2 10 µF") }.id("E7")
   Label("Library")
   ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts").selected(); ListWidgetItem("Proto") }
 } viewport: {
   VBoxLayout(spacing: 0) {
     ViewStrip {
       ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
+      PushButton("Fit"); PushButton("Back to 3D").id("E16"); Callout(16)
       PushButton("Underside").id("E13"); Callout(13)
       Spacer()
       Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
@@ -47,11 +46,18 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   }
   .frame(width: 904, height: 682).id("E11")
 } right: {
-  HBoxLayout { Callout(6); Label("Resistor R1").bold() }
-  FormLayout {
-    FormRow("Value:") { LineEdit("220 Ω") }
-    FormRow("Span:") { Label("R1 · 4 holes") }
-    FormRow("Holes:") { Label("b18 – b22") }
+  HBoxLayout { Callout(7); Label("Not on the board yet").bold() }
+  ListWidget { ListWidgetItem("C1 100 nF"); ListWidgetItem("C2 10 µF") }.id("E7")
+  HBoxLayout { Callout(6); Label("R1 Resistor, 0.4 W").bold() }
+  VBoxLayout(spacing: 4) {
+    Label("Both legs land in free holes")
+    FormLayout {
+      FormRow("Value") { LineEdit("220 Ω") }
+      FormRow("Span") { Label("R1 · 4 holes") }
+      FormRow("First leg in") { LineEdit("b18") }
+      FormRow("Second leg in") { LineEdit("b22") }
+    }
+    HBoxLayout(spacing: 6) { PushButton("Turn 90°"); PushButton("Take off the board") }
   }
   .padding(6).id("E6")
   Separator()
@@ -79,6 +85,19 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 } states: {
   OtherState(when: "While R1 is dragged over the holes", width: 578) {
     ZStack { Image("SCR-ELEC-01/drag.svg").resizable().frame(width: 556, height: 122).id("E3") }.id("E4")
+  }
+  OtherState(when: "Further down in the panel", width: 260) {
+    VBoxLayout(spacing: 4) {
+      HBoxLayout { Callout(17); Label("Power rails").bold() }
+      FormLayout {
+        FormRow("top − rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "GND") }
+        FormRow("top + rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "5V") }
+        FormRow("bottom − rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "no net") }
+        FormRow("bottom + rail") { ComboBox(items: ["no net", "GND", "5V"], currentText: "no net") }
+      }
+    }
+    .id("E17")
+    HBoxLayout { PushButton("Delete this board").id("E18"); Callout(18) }
   }
   OtherState(when: "Promote menu", width: 130) { Label("Milled board"); Label("Perfboard") }
   OtherState(when: "Tools on a perfboard or bus-pattern board", width: 260) {
