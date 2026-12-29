@@ -45,7 +45,7 @@ flowchart TD
 | `src/shell/fit_test.h` | Runs the test after every change of a project with joints, beside the window |
 | `src/shell/fit_places.h` | The outlines and labels in the view, and the card with Fix fit and Show |
 | `src/shell/fit_notice.h` | What a new or changed joint left open, while other tools are open |
-| `src/shell/exploded_view.h` | Pulls copies of the bodies apart and moves them; the model knows nothing of it |
+| `src/shell/exploded_view.h` | Pulls copies of the bodies apart and moves them, as the stand-in of the view; the model knows nothing of it |
 
 ## What counts as a gap or an overlap
 
@@ -80,7 +80,9 @@ a blocked step: it says which parts are in the way, and the member decides.
 ## Tests
 
 `tests/core/test_fit_test.cpp` and `tests/core/build_order_test.cpp` have a case for each test case of the requirements that the core can answer.
-`tests/shell/viewport_test_fit_test.cpp` drives the tool, the message, the play and the keys at 100 % and at 200 %. The screens are compared with
+`tests/shell/viewport_test_fit_test.cpp` drives the tool, the message, the play and the keys at 100 % and at 200 %. It also has the pictures of the
+[history](history.md) come after the slider was moved: on a busy computer they did, and put the parts back together in the view while the slider
+stood in the middle (#368). The screens are compared with
 their clauses by `tests/shell/screens/`, in the states that `built.json` lists.
 
 **Time.** The test of 50 parts with 60 joints, after a change of one joint, took 0.13 s: one measurement of the core alone, optimized build, Apple
@@ -110,3 +112,4 @@ proportion.
 | 2 | 2026-12-27 | Queued work named (audit, #371) |
 | 3 | 2026-12-27 | The message is placed by the function that places the other woodworking lines (refactor, #374) |
 | 4 | 2026-12-28 | **Print order** opens the [plan set](plans.md) (#82) |
+| 5 | 2026-12-28 | Parts stay apart when the pictures of the history come late (#368) |

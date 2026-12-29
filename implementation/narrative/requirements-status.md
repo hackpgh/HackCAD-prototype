@@ -8,7 +8,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
+| R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-28 | #368 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-017 | Error coach | 0.20.13 | 0.20.13 | 2026-12-22 | #64 |
 | R-APP-018 | Installers for each system | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
@@ -256,7 +256,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-905 | Memory checks, coverage and comment reports | 0.2.0 | 0.2.0 | 2026-12-14 | #2 |
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.6.1 | 0.6.1 | 2026-12-15 | #168 |
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
-| R-APP-909 | Speed is measured on every change | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
+| R-APP-909 | Speed is measured on every change | 0.17.1 | 0.17.1 | 2026-12-28 | #368 |
 | R-APP-911 | Fast start on the slowest supported computer | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
 | R-APP-912 | Smooth view with large models | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
@@ -410,7 +410,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-009 | Drawers for an opening | 0.21.3 | 0.21.3 | 2026-12-27 | #77 |
 | R-WOOD-010 | Panel from boards | 0.21.2 | 0.21.2 | 2026-12-27 | #81 |
 | R-WOOD-011 | Test fit | 0.21.3 | 0.21.3 | 2026-12-27 | #78 |
-| R-WOOD-012 | Build order in an exploded view | 0.21.3 | 0.21.3 | 2026-12-28 | #82 |
+| R-WOOD-012 | Build order in an exploded view | 0.21.3 | 0.21.3 | 2026-12-28 | #368 |
 | R-WOOD-013 | Turning profile and revolved leg | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
 | R-WOOD-014 | Full-size turning template | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
 | R-WOOD-015 | Inlay pocket and insert | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |

@@ -123,7 +123,8 @@ On Apple silicon, 14 December 2026, optimised core:
   really killed.
 - `session.killed_at_a_random_moment` runs 50 of them at once. It took between 10 and 140 s on the same computer, with the
   processor mostly idle. Simple pauses in a shell script were stretched as well at that time; the cause is not known.
-- `session.autosave_does_not_get_in_the_way` (R-APP-007 TC-2) judges the best of up to 8 runs against 5 ms and prints each.
+- `session.autosave_does_not_get_in_the_way` (R-APP-007 TC-2) judges the best of up to 24 runs against 5 ms and prints each: the changes while the copy is
+  written, and the 20 after it, each have to hold the limit in one of the runs, which need not be the same one (#368).
   Its runs start after a second copy, so that every copy in them goes over `spare`, as in the app from the third copy on.
   `session.a_copy_goes_over_the_space_of_the_one_before` checks with a hard link that the spare's file is the one written
   over, also with a shorter copy, and that a crash is restored from it.

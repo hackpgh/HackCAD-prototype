@@ -177,7 +177,8 @@ rebuilds when you let go" before the hint of the shapes, for everyone, whether o
 banner before Back to latest (`EditBanner::addControl`). It shows while the open sketch has steps built on it (`StepEdit::usedBy()`), and each opening
 starts at Result. At this step gives the view a stand-in (`Viewport::setStandIn`): the bodies after the step just before the first one built on the
 sketch, from `StepPictures`, in place of the bodies of the part; the model, the rollback and picking are untouched, and `Viewport::bodies()` still
-gives the model. Until the pictures are read the view keeps the part.
+gives the model. Until the pictures are read the view keeps the part. It takes away only a stand-in of
+its own: the view has one place for it, and the parts pulled apart by [Test fit](test-fit.md) stand there too (#368).
 
 **The old outline.** When a sketch opens, `FinalResult` keeps the scene of the bodies. After each rebuild it takes the edges of that scene that the
 bodies no longer have (endpoints compared at a thousandth of a millimetre, in either order) and draws them as dashes (`render::dashes`, a dash of a
@@ -234,3 +235,4 @@ the Used by strip turns red.
 | 8 | 2026-12-21 | `step_shapes` and `coach` share `stoppable_how`; nothing changed in what they do (#64, refactor) |
 | 9 | 2026-12-25 | The pointer and key handling of the timeline, with dragging, is in `timeline_input.cpp`; nothing changed in what it does (#356, refactor) |
 | 10 | 2026-12-27 | Shell exists; the queued refactor of the history view (audit, #371) |
+| 11 | 2026-12-28 | Step pictures that come late no longer take the pulled-apart parts out of the view (#368) |

@@ -151,6 +151,24 @@ registers each of them in parts:
 `tests/shell/shard.h` deals the rows out in turn, by `HACKCAD_TEST_SHARD` in the environment (`graphics 2/4`, `plain 1/2`, `others`). A
 program started without it looks at everything. A part prints one skipped row, "looked at by other runs", where a function has none for it.
 
+## Tests on a busy computer
+
+Several builds and test runs may share one computer, so a test must not depend on how fast it goes on (#368).
+
+- **Wait for the thing, not for a time.** `tests/shell/waiting.h` has the ways: `rebuilt()` for the shapes, `ghostsAnswered()` for the ghosts and
+  the messages of their panels, `drawnAnew()` for a new picture of the view and what the window says about it, `settleLayout()` for bars and rows
+  that change size. A fixed wait belongs only where a test shows that something does *not* happen.
+- **Measure positions after the layout has settled.** The hint bar can become higher when it offers other buttons, and the view or the sheet beside
+  it gets smaller in a later round of events.
+- **Judge a time by the shortest of a few runs.** `timing::best_within(limit, once)` in `tests/core/timing.h` repeats a measurement until one run
+  holds the limit, at most 8 times. The limit is that of the requirement. Other programs only add to a time, and code that is too slow is so in
+  every run. Each run has to do the work anew, with another value for example, so that no cache answers it.
+- **A test that fails only now and then can be right.** Pictures that came late did take the parts of Test fit back together
+  ([Test fit](test-fit.md)): that was a fault of the app.
+
+To try a test under pressure on a Mac, start it with `taskpolicy -b`: it then runs on the slow cores and its files are written late.
+A test of speed can rightly fail there, for those cores are slower than the computer that its limit is meant for: `shell.library_placing_test` does.
+
 ## What changes how the tests run
 
 | Setting | Effect |
@@ -177,4 +195,5 @@ program started without it looks at everything. A part prints one skipped row, "
 - `dependency_record` reads the licences of the libraries named in the manifest, not of those they pull in.
 - vcpkg's macOS and Linux triplets with shared libraries are community triplets: Microsoft does not test them with
   every library.
-- **Tests with a time limit can fail on a busy computer** (queued, #368): run the failed test alone before taking it for a fault.
+- **A test with a time limit can still fail on a computer that is busy all the time.** The tight ones judge the shortest of a few runs (#368, see
+  [Tests on a busy computer](#tests-on-a-busy-computer)); if one fails, run it alone before taking it for a fault.
