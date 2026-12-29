@@ -1541,17 +1541,18 @@
           "properties": {
             "part": { "$ref": "#/$defs/id" },
             "kind": { "description": "Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot (R-FEAT-016 C1).", "enum": ["simple", "counterbore", "countersink", "tapped", "insert", "slot"] },
-            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3, #10-32 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "closeness": { "description": "How close a hole is that a screw of the library passes through: `normal` when not given; a thread, an insert and `custom` have none (R-MACH-005 C1, C5).", "enum": ["close", "normal", "loose"] },
             "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
             "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
-            "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "diameter": { "description": "Of the bore: always for `custom`; over a size of the library it is the member's own, for a thread a drill between its minor and its major diameter (R-MACH-004 C4, R-MACH-005 C7).", "$ref": "#/$defs/length_or_formula" },
             "fit": { "description": "A named fit for the body `holds`: clearance, running, slip or press (R-FEAT-023). The bore is then worked out from the round part and the gap whenever the plan is made, never kept as a number (C4); `diameter` is not needed.", "enum": ["clearance", "running", "slip", "press"] },
             "holds": { "description": "The body of the part that goes into a hole with a `fit`; its largest round face gives the size (R-FEAT-023 C1).", "$ref": "#/$defs/id" },
-            "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length_or_formula" },
-            "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "head": { "description": "Of the counterbore or of the countersunk head at the surface: for `custom`, or the member's own over that of the library.", "$ref": "#/$defs/length_or_formula" },
+            "headDepth": { "description": "Of the counterbore: for `custom`, or the member's own over that of the library.", "$ref": "#/$defs/length_or_formula" },
             "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
             "through": { "description": "Through all material in its path (C3); else to `depth`.", "type": "boolean" },
-            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length_or_formula" },
+            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. For a thread of the library it is the depth of the thread, and the drill goes three pitches deeper (R-MACH-004 C2). An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length_or_formula" },
             "length": { "description": "Of a slot: how far the screw may move to each side (plus or minus), so its centres are twice this apart (C6).", "$ref": "#/$defs/length_or_formula" },
             "angle": { "description": "Of a slot: its direction in degrees from the x axis of the face.", "type": "number" },
             "thread": { "description": "Of a tapped hole: `shown` (the default) records it; `modelled` cuts the real thread (R-FEAT-017).", "enum": ["shown", "modelled"] },
@@ -1573,17 +1574,18 @@
           "properties": {
             "feature": { "$ref": "#/$defs/id" },
             "kind": { "description": "Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot (R-FEAT-016 C1).", "enum": ["simple", "counterbore", "countersink", "tapped", "insert", "slot"] },
-            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3, #10-32 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "closeness": { "description": "How close a hole is that a screw of the library passes through: `normal` when not given; a thread, an insert and `custom` have none (R-MACH-005 C1, C5).", "enum": ["close", "normal", "loose"] },
             "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
             "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
-            "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "diameter": { "description": "Of the bore: always for `custom`; over a size of the library it is the member's own, for a thread a drill between its minor and its major diameter (R-MACH-004 C4, R-MACH-005 C7).", "$ref": "#/$defs/length_or_formula" },
             "fit": { "description": "A named fit for the body `holds`: clearance, running, slip or press (R-FEAT-023). The bore is then worked out from the round part and the gap whenever the plan is made, never kept as a number (C4); `diameter` is not needed.", "enum": ["clearance", "running", "slip", "press"] },
             "holds": { "description": "The body of the part that goes into a hole with a `fit`; its largest round face gives the size (R-FEAT-023 C1).", "$ref": "#/$defs/id" },
-            "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length_or_formula" },
-            "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "head": { "description": "Of the counterbore or of the countersunk head at the surface: for `custom`, or the member's own over that of the library.", "$ref": "#/$defs/length_or_formula" },
+            "headDepth": { "description": "Of the counterbore: for `custom`, or the member's own over that of the library.", "$ref": "#/$defs/length_or_formula" },
             "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
             "through": { "description": "Through all material in its path (C3); else to `depth`.", "type": "boolean" },
-            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length_or_formula" },
+            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. For a thread of the library it is the depth of the thread, and the drill goes three pitches deeper (R-MACH-004 C2). An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length_or_formula" },
             "length": { "description": "Of a slot: how far the screw may move to each side (plus or minus), so its centres are twice this apart (C6).", "$ref": "#/$defs/length_or_formula" },
             "angle": { "description": "Of a slot: its direction in degrees from the x axis of the face.", "type": "number" },
             "thread": { "description": "Of a tapped hole: `shown` (the default) records it; `modelled` cuts the real thread (R-FEAT-017).", "enum": ["shown", "modelled"] },
@@ -5188,15 +5190,16 @@
           "required": ["kind", "size", "face", "positions"],
           "properties": {
             "kind": { "description": "Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot (R-FEAT-016 C1).", "enum": ["simple", "counterbore", "countersink", "tapped", "insert", "slot"] },
-            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3, #10-32 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "closeness": { "description": "How close a hole is that a screw of the library passes through: `normal` when not given; a thread, an insert and `custom` have none (R-MACH-005 C1, C5).", "enum": ["close", "normal", "loose"] },
             "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
             "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
-            "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length" },
-            "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length" },
-            "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length" },
+            "diameter": { "description": "Of the bore: always for `custom`; over a size of the library it is the member's own, for a thread a drill between its minor and its major diameter (R-MACH-004 C4, R-MACH-005 C7).", "$ref": "#/$defs/length" },
+            "head": { "description": "Of the counterbore or of the countersunk head at the surface: for `custom`, or the member's own over that of the library.", "$ref": "#/$defs/length" },
+            "headDepth": { "description": "Of the counterbore: for `custom`, or the member's own over that of the library.", "$ref": "#/$defs/length" },
             "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
             "through": { "description": "Through all material in its path (C3); else to `depth`.", "type": "boolean" },
-            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length" },
+            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. For a thread of the library it is the depth of the thread, and the drill goes three pitches deeper (R-MACH-004 C2). An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length" },
             "length": { "description": "Of a slot: how far the screw may move to each side (plus or minus), so its centres are twice this apart (C6).", "$ref": "#/$defs/length" },
             "angle": { "description": "Of a slot: its direction in degrees from the x axis of the face.", "type": "number" },
             "thread": { "description": "Of a tapped hole: `shown` (the default) records it; `modelled` cuts the real thread (R-FEAT-017).", "enum": ["shown", "modelled"] },
@@ -8344,7 +8347,7 @@
     },
     "query:hole_sizes": { "description": "The arguments of the view `hole_sizes` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "view:hole_sizes": {
-      "description": "What hc_query() gives for `hole_sizes`: the screws and heat-set inserts of the library, in the order of the list, all in mm, each with its source (R-FEAT-016 C2). For an insert, `clearance` is the hole it is pressed into and `head` its length.",
+      "description": "What hc_query() gives for `hole_sizes`: the screws and heat-set inserts of the library, in the order of the list, all in mm, each with its source (R-FEAT-016 C2). For an insert, `clearance` is the hole it is pressed into and `head` its length. For a screw, `clearance` is the normal one, `head` the counterbore for a socket head, `drill` the tap drill with the percent of a full thread that it leaves, and `sources` names the standard of each number (R-MACH-004 C1, R-MACH-005 C1, C2).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -8357,11 +8360,30 @@
               "id": { "type": "string" }, "label": { "type": "string" }, "insert": { "type": "boolean" }, "inch": { "type": "boolean" },
               "nominal": { "type": "number" }, "pitch": { "type": "number" }, "clearance": { "type": "number" }, "head": { "type": "number" },
               "headDepth": { "type": "number" }, "flatHead": { "type": "number" }, "sinkAngle": { "type": "number" }, "tapDrill": { "type": "number" },
-              "source": { "type": "string" }
+              "source": { "type": "string" },
+              "series": { "description": "Of its thread; that of the screw for an insert.", "enum": ["metric", "unc", "unf"] },
+              "thread": { "type": "string" }, "minor": { "type": "number" }, "percent": { "type": "number" }, "socketHead": { "type": "number" },
+              "drill": { "$ref": "#/$defs/hole_drill" }, "close": { "$ref": "#/$defs/hole_drill" }, "normal": { "$ref": "#/$defs/hole_drill" },
+              "loose": { "$ref": "#/$defs/hole_drill" },
+              "sources": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "thread": { "type": "string" }, "tapDrill": { "type": "string" }, "clearance": { "type": "string" }, "head": { "type": "string" },
+                  "flatHead": { "type": "string" }
+                }
+              }
             }
           }
         }
       }
+    },
+    "hole_drill": {
+      "description": "A drill that a table names for a hole: its diameter in mm, and its name when it is a number, a letter or a fraction, such as `#7`, `F` or `17/64`.",
+      "type": "object",
+      "required": ["diameter"],
+      "additionalProperties": false,
+      "properties": { "diameter": { "type": "number" }, "name": { "type": "string" } }
     },
     "query:inserted_parts": { "description": "The arguments of the view `inserted_parts` of hc_query(): none.", "type": "object", "additionalProperties": false },
     "view:inserted_parts": {
@@ -8609,7 +8631,10 @@
             "properties": {
               "feature": { "$ref": "#/$defs/id" }, "standard": { "enum": ["ISO metric", "Unified"] }, "size": { "type": "string" },
               "pitch": { "type": "number" }, "hand": { "enum": ["right", "left"] }, "modelled": { "type": "boolean" },
-              "through": { "type": "boolean" }, "depth": { "type": "number" }
+              "through": { "type": "boolean" }, "depth": { "description": "Of the thread.", "type": "number" },
+              "name": { "description": "As a drawing calls it, such as `M5\u00d70.8` or `1/4-20 UNC`.", "type": "string" },
+              "drill": { "description": "The diameter of the drill before the tap.", "type": "number" },
+              "drilled": { "description": "How deep the drill goes in a hole that does not go through, without its point.", "type": "number" }
             }
           }
         }

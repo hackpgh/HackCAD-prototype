@@ -4052,7 +4052,15 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A clearance hole: the screw goes through it freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Counterbore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A round recess, so that the head of a socket head screw is level with the face</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4060,7 +4068,15 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A cone, so that the head of a flat head screw is level with the face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Tapped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A hole drilled for a tap, which cuts the thread that a screw goes into</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4068,7 +4084,15 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A hole for a brass thread that is pressed in with a soldering iron</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Slot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A long hole, in which the screw can move</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4088,15 +4112,51 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Metric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>UNC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>UNF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Metric screws are in mm. UNC are the usual inch screws, with a coarse thread; UNF have a fine one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Screw or insert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Type to search, as M3; Custom lets you type the sizes</source>
+        <source>Type to search, as M3 or 1/4-20; Custom is for a hole without a screw</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Little room: the parts have to be made precisely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The usual choice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Much room: for parts that are not made precisely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closeness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4128,6 +4188,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Back to standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Depth</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4137,6 +4201,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Depth value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4200,11 +4268,71 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make it a through hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>None</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, leaves %2 % of the thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2. %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap drill %1, through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap drill %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap drill %1, %2 deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1, head %2, %3 deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1, head %2, %3°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>own size · standard %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

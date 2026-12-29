@@ -21,6 +21,8 @@ public:
     void showText(const QString &text);
     /** Gives it so many lines at most. */
     void setMostLines(int lines);
+    /** Keeps the height of all its lines: a form with several rows whose height depends on their width shares its room wrongly among them. */
+    void keepAllLines();
     /** What there is room for. */
     QString shownText() const { return shownIn(contentsRect().width()); }
 
@@ -36,7 +38,9 @@ protected:
 private:
     QString shownIn(int width) const;
     void showTip();
+    void fitLines();
 
     Qt::TextElideMode m_leftOut;
     int m_mostLines = 1000; ///< More than any text has.
+    bool m_keepsLines = false;
 };

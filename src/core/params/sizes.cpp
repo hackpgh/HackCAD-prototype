@@ -271,7 +271,9 @@ std::optional<double> stated_size(const Feature &feature, const std::string &fie
     const auto *library = kind && feature.params.contains("size") && text("size") != "custom" ? features::matching_size(text("size"), *kind == features::HoleKind::insert) : nullptr;
     if (!library)
         return size_of(feature, field);
-    const auto form = features::form_of(*kind, *library);
+    if (const auto own = size_of(feature, field)) // typed over the one of the library
+        return own;
+    const auto form = features::form_of(*kind, *library, text("closeness"));
     const double size = field == "diameter" ? form.diameter : field == "head" ? form.head : field == "headDepth" ? form.head_depth : 0;
     return size > 0 ? std::optional(size) : std::nullopt;
 }

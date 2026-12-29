@@ -9,6 +9,7 @@
 #include "panel_status.h"
 #include "tool_panel.h"
 
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QLatin1StringView>
@@ -26,11 +27,14 @@ class QDoubleSpinBox;
 class QFormLayout;
 class QLabel;
 class QPushButton;
+class SentenceButton;
 class ValueField;
+class WrappedLabel;
 
 /**
- * The panel of SCR-MODEL-08: the type with a picture of its section (E1), the screw or insert of the library, searched by typing
- * (E2, A1), its sizes, free only with Custom (E3), the depth or Through (E4), the positions on the face (E5), the thread of a tapped
+ * The panel of SCR-MODEL-08 with the wall charts of SCR-MACH-03: the type with a picture of its section (E1), the standard of the
+ * screw, its size, searched by typing (E2, A1), how close the hole is to it, its sizes, which may be typed over (E3) and are then
+ * marked as the member's own, the depth or Through (E4), what the drill does, the positions on the face (E5), the thread of a tapped
  * hole (E6), the length and direction of a slot (E7), the screw holes of a router base of the library (E8), a red line for what keeps the step from being added, an amber one for what is
  * worth a look (S3, S4), and OK and Cancel. It changes nothing in the project; whoever has it sends add_hole with arguments().
  */
@@ -43,7 +47,7 @@ public:
     void setSizes(const QJsonArray &sizes);
     /** Whether it has the sizes of the library. */
     bool hasSizes() const { return !m_sizes.isEmpty(); }
-    /** Starts again with what a new step has: a simple hole for an M3 screw, through, no position. */
+    /** Starts again with what a new step has: a simple hole, through, no position, for an M3 screw or in inches for a #10-24. */
     void reset();
 
     /** Shows the settings of a step that is opened again (R-HIST-013), with the formulas of its sizes; the face is the mode's. */
@@ -54,8 +58,14 @@ public:
     void setKind(const QString &kind);
     /** The ID of the chosen size, as "M3", "insert-M3" or "custom". */
     QString size() const;
-    /** Chooses a size by its ID. */
+    /** Chooses a size by its ID, in whichever standard it is, with the sizes of that standard. */
     void setSize(const QString &id);
+
+    /** What is drilled in the end, as "Tap drill 4.2 mm, 12.4 mm deep" (SCR-MACH-03 E5); empty for a hole without a screw. */
+    QString result() const { return seriesOf(size()).isEmpty() ? QString() : resultWords(); }
+
+    /** Shows what the ghost says is worth a look, with a through hole on offer when the drill comes out (SCR-MACH-03 S1). */
+    void showCheck(const QString &check);
 
     /** Offers the screw holes of these router bases (R-LIB-016 C2); the row is there while there are some. */
     void offerPatterns(const QList<LibraryParts::Part> &bases);
@@ -92,7 +102,14 @@ protected:
 
 private:
     void listSizes();
-    void showSize();
+    void takeStandard();
+    void findTyped();
+    void showSize(bool keepsDrill = false);
+    void showResult();
+    QString resultWords() const;
+    bool isOwn(const ValueField &field) const;
+    QString closeness() const;
+    QString seriesOf(const QString &size) const;
     void showKind();
     void showPositions();
     void moveLast();
@@ -110,14 +127,18 @@ private:
     QJsonArray m_sizes;
     QList<Place> m_places;
     QList<LibraryParts::Part> m_bases;
-    QButtonGroup *m_kinds;
-    QComboBox *m_size, *m_depthWay, *m_thread, *m_pattern;
+    Project &m_project;
+    QButtonGroup *m_kinds, *m_closeness;
+    QComboBox *m_standard, *m_size, *m_depthWay, *m_thread, *m_pattern;
     ValueField *m_diameter, *m_head, *m_headDepth, *m_depth, *m_length;
     QDoubleSpinBox *m_x, *m_y, *m_direction;
     QLabel *m_count, *m_problem, *m_warning;
+    WrappedLabel *m_result, *m_own;
+    SentenceButton *m_makeThrough;
     QFormLayout *m_sizesForm = nullptr;
     QPushButton *m_ok = nullptr;
-    QWidget *m_fields, *m_depthRow, *m_threadRow, *m_lengthRow, *m_directionRow, *m_xyRow, *m_patternRow;
+    QWidget *m_fields, *m_standardRow, *m_closenessRow, *m_resultRow, *m_ownRow, *m_depthRow, *m_threadRow, *m_lengthRow, *m_directionRow, *m_xyRow, *m_patternRow;
     QList<std::pair<QWidget *, QLatin1StringView>> m_parts;
+    QHash<const ValueField *, QString> m_library; ///< What each field of E3 has by the library; what differs from it is the member's own.
     bool m_filling = false; ///< While the panel fills its own fields: they say nothing.
 };

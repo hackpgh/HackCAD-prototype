@@ -158,7 +158,7 @@ const Registry &registry() {
           .read = &model_inlay::read_inlay,
           .either_way = {}}},
         {"hole",
-         {.version = 1,
+         {.version = 2, // 2: tap drills, clearances and heads of the standards (R-MACH-004, R-MACH-005)
           .evaluate = &model_holes::hole,
           .sizes = {"diameter", "head", "headDepth", "depth", "length"},
           .place = &onto_body_after_uses,
@@ -210,7 +210,7 @@ const Registry &registry() {
           .either_way = {},
           .numbers = {"angle"}}},
         {"split",
-         {.version = 1,
+         {.version = 2, // 2: the sizes of its screws are those of the standards
           .evaluate = &model_splits::split,
           .sizes = {"offset", "clearance", "pinDiameter", "pinLength"},
           .place = &model_splits::place_split,

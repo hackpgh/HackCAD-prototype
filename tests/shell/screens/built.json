@@ -1309,6 +1309,27 @@
     "E5": {},
     "E6": {}
   },
+  "SCR-MACH-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "except": {
+        "#10-24": "with UNC; viewport_hole_test checks it",
+        "1/4-20": "with UNC; viewport_hole_test checks it"
+      }
+    },
+    "E4": {},
+    "E5": {
+      "except": {
+        "Tap drill 4.2 mm, 12.4 mm deep": "of a blind thread; viewport_hole_test checks it"
+      }
+    },
+    "E6": {
+      "except": {
+        "Normal · #2 (0.221 in)": "in inches; viewport_hole_test checks it"
+      }
+    }
+  },
   "SCR-WOOD-01": {
     "E1": {
       "except": {

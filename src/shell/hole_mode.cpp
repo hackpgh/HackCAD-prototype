@@ -20,6 +20,7 @@ using Qt::StringLiterals::operator""_s;
 
 HoleMode::HoleMode(const ModeHost &host) : ModelOperationMode(host), m_library(host.library), m_panel(new HolePanel(host.project, host.properties.parentWidget())) {
     setUp(u"hole"_s, *m_panel, host);
+    alsoBuild(u"hole_wizard"_s); // of a machining project: it starts with a thread (SCR-MACH-03 I1)
     opens(u"hole"_s, u"hole"_s); // R-HIST-013
     connect(m_panel, &HolePanel::accepted, this, [this] { commit(); });
     connect(m_panel, &HolePanel::cancelled, this, [this] { m_tools.endActive(); });
@@ -32,7 +33,7 @@ HoleMode::HoleMode(const ModeHost &host) : ModelOperationMode(host), m_library(h
     connect(&ghost(), &PreviewGhost::changed, this, [this] {
         if (!isOn() || !ghost().isCurrent())
             return;
-        m_panel->warn(ghost().isFailed() ? QString() : ghost().check());
+        m_panel->showCheck(ghost().isFailed() ? QString() : ghost().check());
         m_panel->setAcceptable(!ghost().blocks()); // a hole that misses the part cannot be added (S2)
     });
     connect(&m_library, &LibraryRail::read, this, [this] {
@@ -61,6 +62,8 @@ void HoleMode::begin() {
     }
     offerBases();
     m_panel->reset();
+    if (m_tools.active() == u"hole_wizard"_s)
+        m_panel->setKind(u"tapped"_s);
     m_face = {};
     m_part.clear();
     m_panel->nameParts(true);
@@ -134,7 +137,7 @@ void HoleMode::show() {
     if (!isOn())
         return;
     if (m_panel->positions().isEmpty()) { // no ghost, and nothing to say about one
-        m_panel->warn({});
+        m_panel->showCheck({});
         m_panel->setAcceptable(true);
     }
     present(!m_panel->positions().isEmpty(), [this] { m_panel->enter(); });

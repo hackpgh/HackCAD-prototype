@@ -36,7 +36,7 @@ struct HoleForm {
     double head = 0;        ///< Of the counterbore, or of the countersunk head at the surface.
     double head_depth = 0;  ///< Of the counterbore.
     double sink_angle = 90; ///< Of the countersink.
-    double depth = 0;       ///< Where the bore has its full diameter; ignored when it goes through.
+    double depth = 0;       ///< Where the bore has its full diameter, for a thread where the drill stops; ignored when it goes through.
     bool through = false;   ///< Until it leaves the last material in its path.
     double length = 0;      ///< Of a slot: how far the screw may move to each side (±).
     double angle = 0;       ///< Of a slot: its direction from the face's x axis.
@@ -45,14 +45,18 @@ struct HoleForm {
 /**
  * The sizes of a hole of a type for a screw or an insert (C2, C7): the clearance, the tap drill for Tapped, the insert's hole
  * for Heat-set insert; the counterbore or the flat head. The depth is that of the insert for an insert, else left at 0.
+ * `closeness` is `close`, `normal` or `loose`, of a hole that a screw passes through (R-MACH-005 C1).
  */
-HoleForm form_of(HoleKind kind, const HoleSize &size);
+HoleForm form_of(HoleKind kind, const HoleSize &size, std::string_view closeness = {});
 
 /** How long a 118° drill point is below the bore. */
 double tip_length(double diameter);
 
 /** How deep a countersink is below the surface. */
 double sink_depth(const HoleForm &form);
+
+/** How deep the head goes in: the counterbore or the countersink; 0 for a hole without one. */
+double head_recess(const HoleForm &form);
 
 /** Why the sizes cannot make a hole; nothing when they can. */
 std::optional<kernel::Failure> refused(const HoleForm &form);

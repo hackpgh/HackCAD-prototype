@@ -445,6 +445,18 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MACH-03": {
+    "title": "\"Hole wizard: threads and screws\"",
+    "clauses": {
+      "E1": "Type | — | \"Simple\" (a clearance hole), \"Tapped\", \"Counterbore\", \"Countersink\" as pictures in section, among the types of SCR-MODEL-08",
+      "E2": "Standard | — | \"Metric\", \"UNC\", \"UNF\"; the project's units choose the first; hidden for an insert",
+      "E3": "Size | thread table | \"M5 × 0.8\", \"#10-24\", \"1/4-20\", and Custom for a hole without a screw",
+      "E4": "Depth | — | \"Through\" or a depth; for a tapped hole the depth of the thread",
+      "E5": "Result | — | \"Tap drill 4.2 mm, 12.4 mm deep\" or \"Hole 5.5 mm, head 10 mm, 5 mm deep\"; the share of thread and the standard it is from show on hover",
+      "E6": "Closeness | clearance holes | \"Close · Ø5.3 mm\", \"Normal · Ø5.5 mm\", \"Loose · Ø5.8 mm\"; in inches with the drill's name, \"Normal · #2 (0.221 in)\""
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-01": {
     "title": "Model workspace",
     "clauses": {
@@ -528,9 +540,9 @@
   "SCR-MODEL-08": {
     "title": "Hole",
     "clauses": {
-      "E1": "Type | Simple, Counterbore, Countersink, Tapped, Heat-set insert, Slot | picture of the section beside each, in two columns.",
-      "E2": "Screw or insert | list of sizes from the library, the inserts for Heat-set insert | fills in the diameters; \"Custom\" unlocks them.",
-      "E3": "Sizes | diameter for every type; head for Counterbore and Countersink; depth of head for Counterbore | the library's values in mm, editable only with Custom.",
+      "E1": "Type | Simple, Counterbore, Tapped, Countersink, Slot, Heat-set insert | picture of the section beside each, in two columns.",
+      "E2": "Screw or insert | list of sizes from the library, the inserts for Heat-set insert | fills in the diameters; \"Custom\" is for a hole without a screw. The standard above it and the closeness below it are those of SCR-MACH-03.",
+      "E3": "Sizes | diameter for every type; head for Counterbore and Countersink; depth of head for Counterbore | the library's values in the project's units; a screw's can be typed over and are then marked as the member's own (SCR-MACH-03), an insert's cannot.",
       "E4": "Depth | a list of Through or Depth, with the depth's value beside Depth; Insert length for a Heat-set insert | Through is the default for Simple, Counterbore, Countersink and Slot, a depth of 10 mm for Tapped, the insert's length for Heat-set insert.",
       "E5": "Position | how many holes are placed, with a cross that takes them away, and X and Y in mm of the last one, measured from the project's origin as seen on the face; a pattern (E8) is placed about the middle of a round edge and stays there; for a single hole sketch points and a round edge are not in the panel yet | each click on the same flat face adds a position, and several positions make one step; a click on another face starts again there.",
       "E6": "Thread | Shown only, or Modelled | Tapped only; Shown only is the default.",

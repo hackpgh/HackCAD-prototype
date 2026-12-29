@@ -49,7 +49,21 @@ void WrappedLabel::showText(const QString &text) {
     setText(text);
     setAccessibleName(text);
     setHidden(text.isEmpty());
+    fitLines();
     showTip();
+}
+
+void WrappedLabel::keepAllLines() {
+    m_keepsLines = true;
+    auto policy = sizePolicy();
+    policy.setHeightForWidth(false); // its least height says it instead
+    setSizePolicy(policy);
+    fitLines();
+}
+
+void WrappedLabel::fitLines() {
+    if (m_keepsLines)
+        setMinimumHeight(heightForWidth(width()));
 }
 
 void WrappedLabel::setMostLines(int lines) {
@@ -103,12 +117,14 @@ void WrappedLabel::changeEvent(QEvent *event) {
     QLabel::changeEvent(event);
     if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange) {
         updateGeometry();
+        fitLines();
         showTip();
     }
 }
 
 void WrappedLabel::resizeEvent(QResizeEvent *event) {
     QLabel::resizeEvent(event);
+    fitLines();
     showTip();
 }
 

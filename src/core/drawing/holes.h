@@ -58,7 +58,7 @@ struct FacingHole {
     Measured size;
     double slot = 0;
     bool through = false;
-    double depth = 0;        ///< Of the full diameter.
+    double depth = 0;        ///< Of the full diameter; of the thread for a threaded hole.
 };
 
 /** Those of a view that stands at a place, by size, then from left to right and from bottom to top (C2). */

@@ -403,7 +403,7 @@ std::vector<FacingHole> facing(const std::vector<Hole> &holes, const Place &plac
                        .size = hole.start.size,
                        .slot = hole.slot,
                        .through = hole.open_beyond,
-                       .depth = hole.length});
+                       .depth = hole.thread > 0 ? hole.thread_length : hole.length}); // the drill goes deeper than its thread
     }
     const auto rank = [](const FacingHole &hole) {
         const auto rounded = [](double number) { return std::llround(number * 1e3); };

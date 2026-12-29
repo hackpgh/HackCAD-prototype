@@ -19,6 +19,7 @@
 #include "core/kernel/thread.h"
 #include "core/naming/names.h"
 #include "core/naming/reference.h"
+#include "core/units.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -34,6 +35,10 @@ namespace {
 
 /** What a modelled thread finer than the printer can make says (R-FEAT-017 C5, SCR-MODEL-08 S4). */
 constexpr std::string_view TOO_FINE = "This thread may not print: use a heat-set insert.";
+/** What the drill for a thread says that comes out or almost does; the panel offers a through hole for both (R-MACH-004 C6, SCR-MACH-03 S1). */
+constexpr std::string_view DRILL_COMES_OUT = "The drill comes out the other side.", DRILL_NEARLY_OUT = "The drill leaves less than 1 mm below it.";
+/** This much material stays below a drill for a thread and below a head, in mm (R-MACH-004 C6, R-MACH-005 C6). */
+constexpr double LEFT_BELOW = 1;
 
 using kernel::Error;
 using kernel::Failure;
@@ -63,7 +68,7 @@ features::HoleForm form_of(const Step &step) {
             .head = value(step, "head"),
             .head_depth = value(step, "headDepth"),
             .sink_angle = value(step, "sinkAngle", 90),
-            .depth = value(step, "depth"),
+            .depth = value(step, "drilled", value(step, "depth")),
             .through = reference(step, "through") == "yes",
             .length = value(step, "length"),
             .angle = value(step, "angle")};
@@ -173,8 +178,11 @@ kernel::Result<Solid> hole(const Inputs &inputs) {
             return diameter.failure();
         form.diameter = *diameter;
     }
-    const bool thread = form.kind == features::HoleKind::tapped && reference(inputs.step, "thread") == "modelled";
+    const bool thread = reference(inputs.step, "thread") == "modelled"; // read_hole() takes it for a tapped hole only
     const double bottom = form.depth + (features::is_drilled(form.kind) ? features::tip_length(form.diameter) : 0);
+    const bool tapped = form.kind == features::HoleKind::tapped;
+    const double thread_depth = value(inputs.step, "depth");
+    const double recess = features::head_recess(form);
     Solid body = *inputs.body;
     std::string check;
     for (std::size_t i = 0; i < places->size(); ++i) {
@@ -184,8 +192,13 @@ kernel::Result<Solid> hole(const Inputs &inputs) {
             return room.failure();
         if (!*room)
             return Failure{Error::touches_nothing, "This hole misses the part."};
+        if (recess > **room - LEFT_BELOW + 1e-6) // R-MACH-005 C6
+            return Failure{Error::bad_input, "The recess for the head goes " + core::show_mm(recess) + " mm deep and the part is " + core::show_mm(**room) + " mm" +
+                                                 " thick here: at least 1 mm must stay below the head."};
         if (!form.through && bottom >= **room - 1e-6)
-            check = "Breaks through the other side.";
+            check = tapped ? DRILL_COMES_OUT : "Breaks through the other side.";
+        else if (!form.through && tapped && bottom > **room - LEFT_BELOW + 1e-6 && check.empty())
+            check = DRILL_NEARLY_OUT;
         const auto prefix = inputs.step.id + "/point-" + std::to_string(i + 1);
         const auto tool = features::hole_tool(form, frame, at, *reach + 2, prefix);
         if (!tool)
@@ -195,7 +208,7 @@ kernel::Result<Solid> hole(const Inputs &inputs) {
             return made.failure();
         body = std::move(*made);
         if (thread) {
-            auto cut = threaded(body, inputs, frame, at, form.through ? **room : std::min(form.depth, **room), prefix);
+            auto cut = threaded(body, inputs, frame, at, form.through ? **room : std::min(thread_depth, **room), prefix);
             if (!cut)
                 return cut.failure();
             body = std::move(*cut);
@@ -219,15 +232,25 @@ void read_hole(Step &step, const core::Feature &feature, const core::Model &mode
     const auto *size_id = text_of(params, "size");
     const std::string size = size_id ? *size_id : "custom";
     step.references["size"] = size;
+    std::optional<std::string> wrong_drill; // a parameter can move the member's own drill after the command took it
     if (size != "custom") {
         const auto *found = features::matching_size(size, *kind == features::HoleKind::insert);
         if (!found)
             return refuse(step, Error::bad_input, "The library has no size " + size + ".");
         step.references["size"] = found->id;
-        const auto library = features::form_of(*kind, *found);
-        step.values["diameter"] = library.diameter;
-        step.values["head"] = library.head;
-        step.values["headDepth"] = library.head_depth;
+        const auto *closeness = text_of(params, "closeness");
+        const auto library = features::form_of(*kind, *found, closeness ? *closeness : "normal");
+        const auto standard = [&](const char *name, double size_of_library) {
+            if (!params.contains(name)) // else it is the member's own (R-MACH-004 C4, R-MACH-005 C7)
+                step.values[name] = size_of_library;
+        };
+        standard("diameter", library.diameter);
+        standard("head", library.head);
+        standard("headDepth", library.head_depth);
+        if (*kind == features::HoleKind::tapped) {
+            wrong_drill = features::refused_drill(*found, step.values["diameter"]);
+            step.values["drilled"] = features::drilled_depth(*found, step.values["depth"]);
+        }
         step.values["sinkAngle"] = library.sink_angle;
         if (found->insert && !step.values.contains("depth"))
             step.values["depth"] = library.depth;
@@ -255,6 +278,8 @@ void read_hole(Step &step, const core::Feature &feature, const core::Model &mode
     if (!face)
         return refuse(step, Error::bad_input, "It names no face to start on.");
     step.references["body"] = face->feature;
+    if (wrong_drill) // only now, as the step has to belong to its body to say it there
+        refuse(step, Error::bad_input, *wrong_drill);
     step.picks.push_back({kernel::Part::face, face->path,
                           face->seen ? std::optional<naming::Fingerprint>(*face->seen) : std::nullopt, naming::Takes::plane});
     const auto given = params.find("positions");

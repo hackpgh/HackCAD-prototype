@@ -1,0 +1,81 @@
+{
+  "id": "screw-holes",
+  "checked": "2026-12-28",
+  "note": "A flat head is the size to a sharp edge, so a real head lies level or slightly below the face. The share of thread of a tap drill is (D - d) / (1.299038 P).",
+  "signed": "",
+  "sources": {
+    "iso-262": {"name": "ISO 262", "edition": "ISO 262:1998 and ISO 724:1993, read as IS 4218 (Part 4):2001 and IS 4218 (Part 3):1999", "link": "https://law.resource.org/pub/in/bis/S01/is.4218.4.2001.pdf", "compared": "The basic minor diameter follows from the pitch: D - 1.082532 P, as in ISO 724"},
+    "iso-2306": {"name": "ISO 2306", "edition": "ISO 2306:1972 as a published chart gives it; the standard itself was not read", "link": "https://amesweb.info/Screws/metric-tap-drill-chart.aspx", "compared": "LittleMachineShop tap drill chart, column 75 %: the same but M12, 10.3 there; https://littlemachineshop.com/pages/tap-clearance-drill-sizes"},
+    "iso-273": {"name": "ISO 273", "edition": "ISO 273:1979, read as IS 1821:1987", "link": "https://law.resource.org/pub/in/bis/S01/is.1821.1987.pdf", "compared": "MechaniCalc, https://mechanicalc.com/reference/fastener-size-tables: no difference"},
+    "iso-4762": {"name": "ISO 4762", "edition": "ISO 4762:2004, read as IS 2269:2006; largest plain head", "link": "https://law.resource.org/pub/in/bis/S01/is.2269.2006.pdf", "compared": "bd_warehouse, tables of ISO 4762, has the knurled heads, up to 0.27 mm larger; the heights are the same; https://github.com/gumyr/bd_warehouse"},
+    "is-3406-2": {"name": "IS 3406-2", "edition": "IS 3406 (Part 2):1986 with amendment 1, counterbores for socket head screws", "link": "https://law.resource.org/pub/in/bis/S01/is.3406.2.1986.pdf", "compared": "Unbrako Engineering Guide, page 83, has other sizes, from 0.75 mm less to 0.5 mm more; the standard is followed"},
+    "iso-10642": {"name": "ISO 10642", "edition": "Head to a sharp edge as the Unbrako Engineering Guide, page 40, gives it; the standard itself was not read", "link": "https://www.unbrako.com/images/downloads/engguide.pdf", "compared": "FreeCAD, hole data for ISO 10642: the same, rounded"},
+    "iso-2009": {"name": "ISO 2009", "edition": "ISO 2009, read as IS 1365:2005; largest head to a sharp edge", "link": "https://law.resource.org/pub/in/bis/S01/is.1365.2005.pdf", "compared": "ISO 10642 has no M2 and M2.5; FreeCAD has 4.7 and 5.9 for them; the standard is followed"},
+    "asme-b1-1": {"name": "ASME B1.1", "edition": "Unified threads as NBS Handbook H28 (1969), Part I, table A3.1, gives them, with drills and share of thread", "link": "https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook28-1969p1.pdf", "compared": "H28 lists several drills for a thread; the one kept is that of the Unbrako Engineering Guide, page 82, and of the LittleMachineShop chart, column 75 %, https://littlemachineshop.com/reference/tapdrill.php"},
+    "asme-b18-2-8": {"name": "ASME B18.2.8", "edition": "As a published chart gives it; the standard itself was not read", "link": "https://amesweb.info/Screws/clearance-hole-chart.aspx", "compared": "MechaniCalc, https://mechanicalc.com/reference/fastener-size-tables: no difference but rounding"},
+    "asme-b18-3": {"name": "ASME B18.3", "edition": "Socket heads and flat heads to a sharp edge as the Unbrako Engineering Guide, pages 6 and 14, gives them; the standard itself was not read", "link": "https://www.unbrako.com/images/downloads/engguide.pdf", "compared": "FreeCAD Fasteners workbench, ASME B18.3 tables: the same but the flat head of 1/2, 0.938 there"},
+    "unbrako-82": {"name": "Unbrako Engineering Guide", "edition": "Page 82, counterbores for socket head screws", "link": "https://www.unbrako.com/images/downloads/engguide.pdf", "compared": "No second open source was found"}
+  },
+  "families": [
+    {
+      "series": "metric", "unit": "mm", "sinkAngle": 90,
+      "sources": {"thread": "iso-262", "tapDrill": "iso-2306", "clearance": "iso-273", "head": "iso-4762", "counterbore": "is-3406-2", "flatHead": "iso-10642"},
+      "screws": [
+        {"id": "M2", "nominal": 2, "close": {"size": 2.2}, "normal": {"size": 2.4}, "loose": {"size": 2.6}, "head": 3.8, "height": 2, "counterbore": 4.3, "flatHead": 4.4, "flatHeadSource": "iso-2009"},
+        {"id": "M2.5", "nominal": 2.5, "close": {"size": 2.7}, "normal": {"size": 2.9}, "loose": {"size": 3.1}, "head": 4.5, "height": 2.5, "counterbore": 5, "flatHead": 5.5, "flatHeadSource": "iso-2009"},
+        {"id": "M3", "nominal": 3, "close": {"size": 3.2}, "normal": {"size": 3.4}, "loose": {"size": 3.6}, "head": 5.5, "height": 3, "counterbore": 6, "flatHead": 6.72},
+        {"id": "M4", "nominal": 4, "close": {"size": 4.3}, "normal": {"size": 4.5}, "loose": {"size": 4.8}, "head": 7, "height": 4, "counterbore": 8, "flatHead": 8.96},
+        {"id": "M5", "nominal": 5, "close": {"size": 5.3}, "normal": {"size": 5.5}, "loose": {"size": 5.8}, "head": 8.5, "height": 5, "counterbore": 10, "flatHead": 11.2},
+        {"id": "M6", "nominal": 6, "close": {"size": 6.4}, "normal": {"size": 6.6}, "loose": {"size": 7}, "head": 10, "height": 6, "counterbore": 11, "flatHead": 13.44},
+        {"id": "M8", "nominal": 8, "close": {"size": 8.4}, "normal": {"size": 9}, "loose": {"size": 10}, "head": 13, "height": 8, "counterbore": 15, "flatHead": 17.92},
+        {"id": "M10", "nominal": 10, "close": {"size": 10.5}, "normal": {"size": 11}, "loose": {"size": 12}, "head": 16, "height": 10, "counterbore": 18, "flatHead": 22.4},
+        {"id": "M12", "nominal": 12, "close": {"size": 13}, "normal": {"size": 13.5}, "loose": {"size": 14.5}, "head": 18, "height": 12, "counterbore": 20, "flatHead": 26.88}
+      ],
+      "coarse": [
+        {"id": "M2", "screw": "M2", "pitch": 0.4, "tapDrill": {"size": 1.6}},
+        {"id": "M2.5", "screw": "M2.5", "pitch": 0.45, "tapDrill": {"size": 2.05}},
+        {"id": "M3", "screw": "M3", "pitch": 0.5, "tapDrill": {"size": 2.5}},
+        {"id": "M4", "screw": "M4", "pitch": 0.7, "tapDrill": {"size": 3.3}},
+        {"id": "M5", "screw": "M5", "pitch": 0.8, "tapDrill": {"size": 4.2}},
+        {"id": "M6", "screw": "M6", "pitch": 1, "tapDrill": {"size": 5}},
+        {"id": "M8", "screw": "M8", "pitch": 1.25, "tapDrill": {"size": 6.8}},
+        {"id": "M10", "screw": "M10", "pitch": 1.5, "tapDrill": {"size": 8.5}},
+        {"id": "M12", "screw": "M12", "pitch": 1.75, "tapDrill": {"size": 10.2}}
+      ]
+    },
+    {
+      "series": "unified", "unit": "in", "sinkAngle": 82,
+      "sources": {"thread": "asme-b1-1", "tapDrill": "asme-b1-1", "clearance": "asme-b18-2-8", "head": "asme-b18-3", "counterbore": "unbrako-82", "flatHead": "asme-b18-3"},
+      "screws": [
+        {"id": "#4", "nominal": 0.112, "close": {"size": 0.12, "name": "#31"}, "normal": {"size": 0.1285, "name": "#30"}, "loose": {"size": 0.144, "name": "#27"}, "head": 0.183, "height": 0.112, "counterbore": 0.21875, "flatHead": 0.255},
+        {"id": "#6", "nominal": 0.138, "close": {"size": 0.154, "name": "#23"}, "normal": {"size": 0.1695, "name": "#18"}, "loose": {"size": 0.185, "name": "#13"}, "head": 0.226, "height": 0.138, "counterbore": 0.28125, "flatHead": 0.307},
+        {"id": "#8", "nominal": 0.164, "close": {"size": 0.18, "name": "#15"}, "normal": {"size": 0.196, "name": "#9"}, "loose": {"size": 0.213, "name": "#3"}, "head": 0.27, "height": 0.164, "counterbore": 0.3125, "flatHead": 0.359},
+        {"id": "#10", "nominal": 0.19, "close": {"size": 0.2055, "name": "#5"}, "normal": {"size": 0.221, "name": "#2"}, "loose": {"size": 0.238, "name": "B"}, "head": 0.312, "height": 0.19, "counterbore": 0.375, "flatHead": 0.411},
+        {"id": "1/4", "nominal": 0.25, "close": {"size": 0.265625, "name": "17/64"}, "normal": {"size": 0.28125, "name": "9/32"}, "loose": {"size": 0.296875, "name": "19/64"}, "head": 0.375, "height": 0.25, "counterbore": 0.4375, "flatHead": 0.531},
+        {"id": "5/16", "nominal": 0.3125, "close": {"size": 0.328125, "name": "21/64"}, "normal": {"size": 0.34375, "name": "11/32"}, "loose": {"size": 0.359375, "name": "23/64"}, "head": 0.469, "height": 0.3125, "counterbore": 0.53125, "flatHead": 0.656},
+        {"id": "3/8", "nominal": 0.375, "close": {"size": 0.390625, "name": "25/64"}, "normal": {"size": 0.40625, "name": "13/32"}, "loose": {"size": 0.421875, "name": "27/64"}, "head": 0.562, "height": 0.375, "counterbore": 0.625, "flatHead": 0.781},
+        {"id": "1/2", "nominal": 0.5, "close": {"size": 0.53125, "name": "17/32"}, "normal": {"size": 0.5625, "name": "9/16"}, "loose": {"size": 0.609375, "name": "39/64"}, "head": 0.75, "height": 0.5, "counterbore": 0.8125, "flatHead": 0.937}
+      ],
+      "coarse": [
+        {"id": "#4", "screw": "#4", "perInch": 40, "tapDrill": {"size": 0.089, "name": "#43"}},
+        {"id": "#6", "screw": "#6", "perInch": 32, "tapDrill": {"size": 0.1065, "name": "#36"}},
+        {"id": "#8", "screw": "#8", "perInch": 32, "tapDrill": {"size": 0.136, "name": "#29"}},
+        {"id": "#10", "screw": "#10", "perInch": 24, "tapDrill": {"size": 0.1495, "name": "#25"}},
+        {"id": "1/4", "screw": "1/4", "perInch": 20, "tapDrill": {"size": 0.201, "name": "#7"}},
+        {"id": "5/16", "screw": "5/16", "perInch": 18, "tapDrill": {"size": 0.257, "name": "F"}},
+        {"id": "3/8", "screw": "3/8", "perInch": 16, "tapDrill": {"size": 0.3125, "name": "5/16"}},
+        {"id": "1/2", "screw": "1/2", "perInch": 13, "tapDrill": {"size": 0.421875, "name": "27/64"}}
+      ],
+      "fine": [
+        {"id": "#4-48", "screw": "#4", "perInch": 48, "tapDrill": {"size": 0.0935, "name": "#42"}},
+        {"id": "#6-40", "screw": "#6", "perInch": 40, "tapDrill": {"size": 0.113, "name": "#33"}},
+        {"id": "#8-36", "screw": "#8", "perInch": 36, "tapDrill": {"size": 0.136, "name": "#29"}},
+        {"id": "#10-32", "screw": "#10", "perInch": 32, "tapDrill": {"size": 0.159, "name": "#21"}},
+        {"id": "1/4-28", "screw": "1/4", "perInch": 28, "tapDrill": {"size": 0.213, "name": "#3"}},
+        {"id": "5/16-24", "screw": "5/16", "perInch": 24, "tapDrill": {"size": 0.272, "name": "I"}},
+        {"id": "3/8-24", "screw": "3/8", "perInch": 24, "tapDrill": {"size": 0.332, "name": "Q"}},
+        {"id": "1/2-20", "screw": "1/2", "perInch": 20, "tapDrill": {"size": 0.453125, "name": "29/64"}}
+      ]
+    }
+  ]
+}

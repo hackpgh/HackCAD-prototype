@@ -5,10 +5,12 @@
 #include "parameters.h"
 #include "pictures.h"
 #include "screen_part.h"
+#include "sentence_button.h"
 #include "step_edit.h"
 #include "theme.h"
 #include "value_field.h"
 #include "translations.h"
+#include "wrapped_label.h"
 
 #include <QButtonGroup>
 #include <QComboBox>
@@ -24,6 +26,8 @@
 #include <QLineEdit>
 #include <QPalette>
 #include <QPushButton>
+#include <QRadioButton>
+#include <QStringList>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QtMath>
@@ -32,6 +36,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <iterator>
 #include <utility>
 
 namespace {
@@ -39,24 +44,41 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 using namespace operation_panel;
 
-/** The types of E1: as add_hole names them, and their picture. */
+/** The types of E1: as add_hole names them, and their picture; two to a row, the longer words on the right, so that both fit. */
 struct Type {
     QLatin1StringView kind, picture;
-    const char *words;
+    const char *words, *tip;
 };
 constexpr std::array<Type, 6> TYPES{{
-    {.kind = QLatin1StringView("simple"), .picture = QLatin1StringView("hole-simple"), .words = QT_TRANSLATE_NOOP("HolePanel", "Simple")},
-    {.kind = QLatin1StringView("counterbore"), .picture = QLatin1StringView("hole-bore"), .words = QT_TRANSLATE_NOOP("HolePanel", "Counterbore")},
-    {.kind = QLatin1StringView("countersink"), .picture = QLatin1StringView("hole-sink"), .words = QT_TRANSLATE_NOOP("HolePanel", "Countersink")},
-    {.kind = QLatin1StringView("tapped"), .picture = QLatin1StringView("hole-tapped"), .words = QT_TRANSLATE_NOOP("HolePanel", "Tapped")},
-    {.kind = QLatin1StringView("insert"), .picture = QLatin1StringView("hole-insert"), .words = QT_TRANSLATE_NOOP("HolePanel", "Heat-set insert")},
-    {.kind = QLatin1StringView("slot"), .picture = QLatin1StringView("hole-slot"), .words = QT_TRANSLATE_NOOP("HolePanel", "Slot")},
+    {.kind = QLatin1StringView("simple"), .picture = QLatin1StringView("hole-simple"), .words = QT_TRANSLATE_NOOP("HolePanel", "Simple"),
+     .tip = QT_TRANSLATE_NOOP("HolePanel", "A clearance hole: the screw goes through it freely")},
+    {.kind = QLatin1StringView("counterbore"), .picture = QLatin1StringView("hole-bore"), .words = QT_TRANSLATE_NOOP("HolePanel", "Counterbore"),
+     .tip = QT_TRANSLATE_NOOP("HolePanel", "A round recess, so that the head of a socket head screw is level with the face")},
+    {.kind = QLatin1StringView("tapped"), .picture = QLatin1StringView("hole-tapped"), .words = QT_TRANSLATE_NOOP("HolePanel", "Tapped"),
+     .tip = QT_TRANSLATE_NOOP("HolePanel", "A hole drilled for a tap, which cuts the thread that a screw goes into")},
+    {.kind = QLatin1StringView("countersink"), .picture = QLatin1StringView("hole-sink"), .words = QT_TRANSLATE_NOOP("HolePanel", "Countersink"),
+     .tip = QT_TRANSLATE_NOOP("HolePanel", "A cone, so that the head of a flat head screw is level with the face")},
+    {.kind = QLatin1StringView("slot"), .picture = QLatin1StringView("hole-slot"), .words = QT_TRANSLATE_NOOP("HolePanel", "Slot"),
+     .tip = QT_TRANSLATE_NOOP("HolePanel", "A long hole, in which the screw can move")},
+    {.kind = QLatin1StringView("insert"), .picture = QLatin1StringView("hole-insert"), .words = QT_TRANSLATE_NOOP("HolePanel", "Heat-set insert"),
+     .tip = QT_TRANSLATE_NOOP("HolePanel", "A hole for a brass thread that is pressed in with a soldering iron")},
 }};
 
 constexpr auto CUSTOM = QLatin1StringView("custom");
 
-/** A length of the library as a formula of the field: in mm, whatever the unit of the project. */
-QString millimetres(double value) { return QString::number(value) + u" mm"_s; }
+/** A length of the library as a formula of the field, in the unit of its table, whatever the unit of the project. */
+QString lengthOf(double value, bool inch = false) {
+    return inch ? QString::number(std::round(value / 25.4 * 10000) / 10000) + u" in"_s : QString::number(value) + u" mm"_s;
+}
+
+QString textIn(const QJsonObject &from, const char *name) { return from[QLatin1String(name)].toString(); }
+
+/** A drill as people ask for it: "#7 (0.201 in)", or with its diameter for one without a name: "4.2 mm". */
+QString drillWords(const QJsonObject &drill, bool inch) {
+    const auto size = lengthOf(drill[QLatin1String("diameter")].toDouble(), inch);
+    const auto name = textIn(drill, "name");
+    return name.isEmpty() ? size : u"%1 (%2)"_s.arg(name, size);
+}
 
 /** The screw of a size: "insert-M3" is for an M3 screw. */
 QString screwOf(const QString &id) { return id.startsWith(u"insert-"_s) ? id.mid(7) : id; }
@@ -67,27 +89,31 @@ QDoubleSpinBox *spinBox(double low, double high, const QString &suffix, const QS
     box->setDecimals(2);
     box->setSuffix(suffix);
     box->setAccessibleName(name);
+    whenScaled(*box, [box] { box->setMinimumWidth(scaled(70)); }); // not as wide as its longest number, for which no panel has room
     return box;
 }
 
 } // namespace
 
 HolePanel::HolePanel(Project &project, QWidget *parent)
-    : ToolPanel(parent), m_kinds(new QButtonGroup(this)), m_size(new QComboBox), m_depthWay(new QComboBox), m_thread(new QComboBox),
-      m_pattern(new QComboBox),
+    : ToolPanel(parent), m_project(project), m_kinds(new QButtonGroup(this)), m_closeness(new QButtonGroup(this)), m_standard(new QComboBox),
+      m_size(new QComboBox), m_depthWay(new QComboBox), m_thread(new QComboBox), m_pattern(new QComboBox),
       m_diameter(new ValueField(project, u"length"_s)), m_head(new ValueField(project, u"length"_s)),
       m_headDepth(new ValueField(project, u"length"_s)), m_depth(new ValueField(project, u"length"_s)),
       m_length(new ValueField(project, u"length"_s)), m_x(spinBox(-100000, 100000, u" mm"_s, tr("Position X"))),
       m_y(spinBox(-100000, 100000, u" mm"_s, tr("Position Y"))), m_direction(spinBox(-360, 360, u"°"_s, tr("Direction in degrees"))),
-      m_count(new QLabel), m_problem(new QLabel), m_warning(new QLabel), m_fields(new QWidget) {
+      m_count(new QLabel), m_problem(new QLabel), m_warning(new QLabel), m_result(new WrappedLabel), m_own(new WrappedLabel),
+      m_makeThrough(new SentenceButton), m_fields(new QWidget) {
     auto *layout = panelLayout(*this);
     auto *form = formOf(*m_fields);
     const auto add = [&](const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
         return addPart(m_parts, *form, label, field, row, clause);
     };
     const auto edits = [this] {
-        if (!m_filling)
-            emit edited();
+        if (m_filling)
+            return;
+        showResult();
+        emit edited();
     };
 
     // E1: the types, each with a picture of its section, two to a row.
@@ -100,8 +126,9 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
         button->setCheckable(true);
         button->setAutoRaise(true);
         button->setText(tr(TYPES[i].words));
+        button->setToolTip(tr(TYPES[i].tip));
         button->setIcon(pictureIcon(TYPES[i].picture));
-        whenScaled(*button, [button] { button->setIconSize(scaled(QSize(36, 24))); });
+        whenScaled(*button, [button] { button->setIconSize(scaled(QSize(28, 19))); });
         button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         button->setProperty("kind", QString(TYPES[i].kind));
@@ -109,28 +136,77 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
         grid->addWidget(button, int(i / 2), int(i % 2));
     }
     m_kinds->setExclusive(true);
-    nameScreenPart(*types, QLatin1StringView("SCR-MODEL-08.E1"), tr("Type"));
-    m_parts.append({types, QLatin1StringView("SCR-MODEL-08.E1")});
-    form->addRow(types);
+    nameScreenPart(*types, QLatin1StringView("SCR-MACH-03.E1"), tr("Type"));
+    m_parts.append({types, QLatin1StringView("SCR-MACH-03.E1")});
+    auto *typeRow = rowOf(types);
+    nameScreenPart(*typeRow, QLatin1StringView("SCR-MODEL-08.E1"), tr("Type"));
+    m_parts.append({typeRow, QLatin1StringView("SCR-MODEL-08.E1")});
+    form->addRow(typeRow);
     connect(m_kinds, &QButtonGroup::idClicked, this, [this] {
         showKind();
         emit edited();
     });
 
-    // E2: the screw or insert, searched by typing (A1); Custom frees the sizes.
-    m_size->setEditable(true);
-    m_size->setInsertPolicy(QComboBox::NoInsert);
-    m_size->setAccessibleName(tr("Screw or insert"));
-    m_size->setToolTip(tr("Type to search, as M3; Custom lets you type the sizes"));
-    m_size->completer()->setFilterMode(Qt::MatchContains);
-    m_size->completer()->setCompletionMode(QCompleter::PopupCompletion);
-    add(tr("Screw"), m_size, rowOf(m_size), QLatin1StringView("SCR-MODEL-08.E2"));
-    connect(m_size, &QComboBox::currentIndexChanged, this, [this, edits] {
-        showSize();
+    for (auto *list : {m_standard, m_size, m_thread, m_pattern})
+        mayBeNarrow(*list);
+
+    // SCR-MACH-03 E2: the standard of the thread, which says which sizes there are (R-MACH-004 C1, C7).
+    m_standard->addItem(tr("Metric"), u"metric"_s);
+    m_standard->addItem(tr("UNC"), u"unc"_s);
+    m_standard->addItem(tr("UNF"), u"unf"_s);
+    m_standard->setAccessibleName(tr("Standard"));
+    m_standard->setToolTip(tr("Metric screws are in mm. UNC are the usual inch screws, with a coarse thread; UNF have a fine one"));
+    m_standard->installEventFilter(this);
+    m_standardRow = add(tr("Standard"), m_standard, rowOf(m_standard), QLatin1StringView("SCR-MACH-03.E2"));
+    connect(m_standard, &QComboBox::currentIndexChanged, this, [this, edits] {
+        if (m_filling)
+            return;
+        takeStandard();
         edits();
     });
 
-    // E3: the sizes, from the library unless the size is Custom.
+    // E2: the screw or insert, searched by typing (A1); Custom starts without one.
+    m_size->setEditable(true);
+    m_size->setInsertPolicy(QComboBox::NoInsert);
+    m_size->setAccessibleName(tr("Screw or insert"));
+    m_size->setToolTip(tr("Type to search, as M3 or 1/4-20; Custom is for a hole without a screw"));
+    m_size->completer()->setFilterMode(Qt::MatchContains);
+    m_size->completer()->setCompletionMode(QCompleter::PopupCompletion);
+    auto *sizeOnly = rowOf(m_size);
+    nameScreenPart(*sizeOnly, QLatin1StringView("SCR-MACH-03.E3"), tr("Screw"));
+    m_parts.append({sizeOnly, QLatin1StringView("SCR-MACH-03.E3")});
+    add(tr("Screw"), m_size, rowOf(sizeOnly), QLatin1StringView("SCR-MODEL-08.E2"));
+    connect(m_size, &QComboBox::currentIndexChanged, this, [this, edits] {
+        if (m_filling)
+            return;
+        showSize(true);
+        edits();
+    });
+    connect(m_size->lineEdit(), &QLineEdit::editingFinished, this, &HolePanel::findTyped);
+
+    // SCR-MACH-03 E6: how much room the screw has in the hole (R-MACH-005 C1).
+    auto *closenesses = new QWidget;
+    auto *closenessLayout = new QVBoxLayout(closenesses);
+    setScaledMargins(*closenessLayout, 0);
+    setScaledSpacing(*closenessLayout, 4);
+    for (const auto &[id, tip] : {std::pair{u"close"_s, tr("Little room: the parts have to be made precisely")}, std::pair{u"normal"_s, tr("The usual choice")},
+                                  std::pair{u"loose"_s, tr("Much room: for parts that are not made precisely")}}) {
+        auto *button = new QRadioButton;
+        button->setProperty("closeness", id);
+        button->setProperty("tip", tip);
+        button->installEventFilter(this);
+        m_closeness->addButton(button);
+        closenessLayout->addWidget(button);
+        connect(button, &QRadioButton::toggled, this, [this, edits](bool on) {
+            if (!on || m_filling)
+                return;
+            showSize();
+            edits();
+        });
+    }
+    m_closenessRow = add(tr("Closeness"), m_closeness->buttons().front(), closenesses, QLatin1StringView("SCR-MACH-03.E6"));
+
+    // E3: the sizes, from the library until somebody types over them.
     const auto sizeRow = [&](ValueField *field, const QString &label, const QString &words) {
         field->setLabel(words);
         field->line()->setAccessibleName(label);
@@ -151,6 +227,24 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     sizeRow(m_head, tr("Head"), tr("head"));
     sizeRow(m_headDepth, tr("Depth of head"), tr("depth of the head"));
 
+    // SCR-MACH-03 S2: what is typed over the library, and the way back (UXR-MACH-001 C2).
+    m_own->setObjectName(u"holeOwn"_s);
+    m_own->keepAllLines();
+    auto *back = new QPushButton(tr("Back to standard"));
+    back->setObjectName(u"holeBack"_s);
+    back->setAutoDefault(false);
+    m_ownRow = new QWidget;
+    auto *ownLayout = new QVBoxLayout(m_ownRow);
+    setScaledMargins(*ownLayout, 0);
+    setScaledSpacing(*ownLayout, 4);
+    ownLayout->addWidget(m_own);
+    ownLayout->addWidget(back, 0, Qt::AlignLeft);
+    form->addRow(m_ownRow);
+    connect(back, &QPushButton::clicked, this, [this, edits] {
+        showSize();
+        edits();
+    });
+
     // E4: the depth, or through all.
     m_depthWay->setAccessibleName(tr("Depth"));
     m_depthWay->installEventFilter(this);
@@ -162,13 +256,19 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     setScaledSpacing(*depthLayout, 6);
     depthLayout->addWidget(m_depthWay);
     depthLayout->addWidget(m_depth, 1);
-    m_depthRow = add(tr("Depth"), m_depthWay, depth, QLatin1StringView("SCR-MODEL-08.E4"));
+    nameScreenPart(*depth, QLatin1StringView("SCR-MACH-03.E4"), tr("Depth"));
+    m_parts.append({depth, QLatin1StringView("SCR-MACH-03.E4")});
+    m_depthRow = add(tr("Depth"), m_depthWay, rowOf(depth), QLatin1StringView("SCR-MODEL-08.E4"));
     connect(m_depthWay, &QComboBox::currentIndexChanged, this, [this, edits] {
         m_depth->setVisible(m_depthWay->currentData().toString() == u"depth"_s);
         edits();
     });
     connect(m_depth, &ValueField::entered, this, &HolePanel::accepted);
     connect(m_depth->line(), &QLineEdit::textEdited, this, edits);
+
+    // SCR-MACH-03 E5: what is drilled in the end (R-MACH-004 C2).
+    m_result->keepAllLines();
+    m_resultRow = add(tr("Result"), m_result, rowOf(m_result), QLatin1StringView("SCR-MACH-03.E5"));
 
     // E5: the positions; X and Y are those of the last one.
     auto *clear = crossOf(tr("Take the positions away"));
@@ -203,7 +303,6 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     m_pattern->setAccessibleName(tr("Pattern of a router base"));
     m_pattern->setToolTip(tr("Puts the screw holes of your router about the round opening or the point you click"));
     m_pattern->installEventFilter(this);
-    mayBeNarrow(*m_pattern);
     showsWordsFrom(*m_pattern, WordsFrom::data);
     m_patternRow = add(tr("Pattern"), m_pattern, rowOf(m_pattern), QLatin1StringView("SCR-MODEL-08.E8"));
     connect(m_pattern, &QComboBox::currentIndexChanged, this, [this, edits] {
@@ -240,6 +339,12 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
         label->setWordWrap(true);
         form->addRow(label);
     }
+    m_makeThrough->setText(tr("Make it a through hole"));
+    m_makeThrough->setObjectName(u"holeMakeThrough"_s);
+    m_makeThrough->setAutoDefault(false);
+    form->addRow(m_makeThrough);
+    form->setRowVisible(m_makeThrough, false);
+    connect(m_makeThrough, &QPushButton::clicked, this, [this] { m_depthWay->setCurrentIndex(m_depthWay->findData(u"through"_s)); });
     m_problem->setObjectName(u"holeProblem"_s);
     m_warning->setObjectName(u"holeWarning"_s);
     showsWordsFrom(*m_warning, WordsFrom::core);
@@ -282,10 +387,10 @@ void HolePanel::takePattern() {
         const auto type = kind();
         setKind(type == u"counterbore"_s || type == u"countersink"_s ? type : u"simple"_s);
         const auto screw = base->screw.section(u'-', 0, 0);
-        const bool listed = !screw.isEmpty() && m_size->findData(screw) >= 0;
+        const bool listed = !screw.isEmpty() && !sizeOf(screw).isEmpty();
         setSize(listed ? screw : QString(CUSTOM));
         if (!listed && base->hole > 0)
-            m_diameter->setFormula(millimetres(base->hole));
+            m_diameter->setFormula(lengthOf(base->hole));
         m_depthWay->setCurrentIndex(m_depthWay->findData(u"through"_s));
         m_filling = filling;
     }
@@ -301,17 +406,19 @@ void HolePanel::reset() {
     m_filling = true;
     m_kinds->button(0)->setChecked(true);
     m_thread->setCurrentIndex(0);
-    m_length->setFormula(u"5"_s);
+    const bool metric = m_project.units().id == u"mm"_s; // whose screws come first (R-MACH-004 C7)
+    m_length->setFormula(metric ? u"5"_s : u"0.25"_s);
     m_direction->setValue(0);
-    m_depth->setFormula(u"10"_s);
+    m_depth->setFormula(metric ? u"10"_s : u"0.5"_s);
+    m_closeness->buttons()[1]->setChecked(true);
     m_pattern->setCurrentIndex(0);
     m_places.clear();
     m_filling = false;
     showKind();
-    setSize(u"M3"_s);
+    setSize(metric ? u"M3"_s : u"#10"_s);
     showPositions();
     refuse({});
-    warn({});
+    showCheck({});
     setAcceptable(true);
 }
 
@@ -324,15 +431,14 @@ void HolePanel::load(const Project &project, const QJsonObject &settings, const 
     else if (settings.contains(u"depth"_s))
         m_depthWay->addItem(QString(), u"depth"_s);
     setKind(settings[QLatin1String("kind")].toString());
+    for (auto *button : m_closeness->buttons())
+        if (button->property("closeness").toString() == settings[QLatin1String("closeness")].toString(u"normal"_s))
+            button->setChecked(true);
     setSize(settings[QLatin1String("size")].toString());
     m_filling = true;
-    if (size() == CUSTOM) {
-        m_diameter->setFormula(text("diameter"));
-        if (settings.contains(u"head"_s))
-            m_head->setFormula(text("head"));
-        if (settings.contains(u"headDepth"_s))
-            m_headDepth->setFormula(text("headDepth"));
-    }
+    for (const auto &[field, name] : {std::pair{m_diameter, "diameter"}, std::pair{m_head, "head"}, std::pair{m_headDepth, "headDepth"}})
+        if (settings.contains(QLatin1String(name))) // of a custom hole, or typed over the library
+            field->setFormula(text(name));
     if (settings.contains(u"depth"_s))
         m_depth->setFormula(text("depth"));
     m_thread->setCurrentIndex(std::max(0, m_thread->findData(settings[QLatin1String("thread")].toString(u"shown"_s))));
@@ -348,6 +454,7 @@ void HolePanel::load(const Project &project, const QJsonObject &settings, const 
                          .saved = true});
     }
     m_filling = false;
+    showResult();
     showPositions();
 }
 
@@ -366,6 +473,12 @@ void HolePanel::setKind(const QString &kind) {
 QString HolePanel::size() const { return m_size->currentData().toString(); }
 
 void HolePanel::setSize(const QString &id) {
+    if (const auto series = seriesOf(id); !series.isEmpty() && series != m_standard->currentData().toString()) {
+        const bool filling = std::exchange(m_filling, true);
+        m_standard->setCurrentIndex(m_standard->findData(series));
+        m_filling = filling;
+        listSizes();
+    }
     if (const int found = m_size->findData(id); found >= 0)
         m_size->setCurrentIndex(found);
     showSize();
@@ -378,6 +491,60 @@ QJsonObject HolePanel::sizeOf(const QString &id) const {
     return {};
 }
 
+/** The standard of a screw; empty for an insert, for Custom and for a size that the library does not have. */
+QString HolePanel::seriesOf(const QString &size) const {
+    const auto library = sizeOf(size);
+    return library[QLatin1String("insert")].toBool() ? QString() : textIn(library, "series");
+}
+
+/** Another standard: its screws, starting with the one that is nearest in size to the one before. */
+void HolePanel::takeStandard() {
+    const auto series = m_standard->currentData().toString();
+    const auto before = sizeOf(size())[QLatin1String("nominal")].toDouble();
+    QString nearest;
+    double apart = 1e9;
+    for (const auto &value : std::as_const(m_sizes)) {
+        const auto one = value.toObject();
+        const double by = std::abs(one[QLatin1String("nominal")].toDouble() - before);
+        if (one[QLatin1String("insert")].toBool() || textIn(one, "series") != series || by >= apart)
+            continue;
+        apart = by;
+        nearest = textIn(one, "id");
+    }
+    const bool custom = size() == CUSTOM;
+    listSizes();
+    setSize(custom ? QString(CUSTOM) : nearest);
+}
+
+/** A typed size of another standard is found there, as "#8" or "1/4-28" while the metric ones are listed. */
+void HolePanel::findTyped() {
+    const auto typed = m_size->currentText().simplified();
+    if (typed.isEmpty() || m_size->findText(typed) >= 0) {
+        if (typed.isEmpty())
+            m_size->setEditText(m_size->itemText(m_size->currentIndex()));
+        return;
+    }
+    const bool insert = kind() == u"insert"_s;
+    QString found;
+    for (const auto &value : std::as_const(m_sizes)) {
+        const auto one = value.toObject();
+        if (one[QLatin1String("insert")].toBool() != insert)
+            continue;
+        const auto id = textIn(one, "id"), label = textIn(one, "label");
+        const bool same = screwOf(id).compare(typed, Qt::CaseInsensitive) == 0 || label.compare(typed, Qt::CaseInsensitive) == 0;
+        if (same || (found.isEmpty() && label.startsWith(typed, Qt::CaseInsensitive)))
+            found = id;
+        if (same)
+            break;
+    }
+    if (found.isEmpty() || found == size()) {
+        m_size->setEditText(m_size->itemText(m_size->currentIndex()));
+        return;
+    }
+    setSize(found);
+    emit edited();
+}
+
 /** Lists the inserts for a heat-set insert and the screws for the others, then Custom; the screw stays where it can (I2). */
 void HolePanel::listSizes() {
     const QString screw = screwOf(size());
@@ -386,7 +553,7 @@ void HolePanel::listSizes() {
     m_size->clear();
     for (const auto &value : std::as_const(m_sizes)) {
         const auto size = value.toObject();
-        if (size[QLatin1String("insert")].toBool() == insert)
+        if (size[QLatin1String("insert")].toBool() == insert && (insert || textIn(size, "series") == m_standard->currentData().toString()))
             m_size->addItem(size[QLatin1String("label")].toString(), size[QLatin1String("id")].toString());
     }
     m_size->addItem(tr("Custom"), QString(CUSTOM));
@@ -397,29 +564,110 @@ void HolePanel::listSizes() {
     showSize();
 }
 
-/** Fills the sizes of E3 from the library, or frees them for Custom (C7). */
-void HolePanel::showSize() {
+/**
+ * Fills the sizes of E3 from the library, where they may be typed over (R-MACH-005 C5, C7). Only the drill for a thread that somebody
+ * typed stays for another thread, if `keepsDrill`: the core says when it does not suit (R-MACH-004 C5).
+ */
+void HolePanel::showSize(bool keepsDrill) {
     const bool custom = size() == CUSTOM;
-    for (auto *field : {m_diameter, m_head, m_headDepth})
-        field->setEnabled(custom);
-    if (custom)
-        return; // what stood there is the start of the sizes of its own
     const auto library = sizeOf(size());
-    if (library.isEmpty())
-        return;
-    const auto number = [&](const char *name) { return library[QLatin1String(name)].toDouble(); };
-    const QString type = kind();
-    const bool filling = std::exchange(m_filling, true);
-    m_diameter->setFormula(millimetres(number(type == u"tapped"_s ? "tapDrill" : "clearance")));
-    m_head->setFormula(millimetres(number(type == u"countersink"_s ? "flatHead" : "head")));
-    m_headDepth->setFormula(millimetres(number("headDepth")));
-    m_filling = filling;
+    const bool insert = library[QLatin1String("insert")].toBool(), inch = library[QLatin1String("inch")].toBool() && !insert;
+    for (auto *field : {m_diameter, m_head, m_headDepth})
+        field->setEnabled(!insert); // no standard has the holes of inserts: Custom is for others
+    const bool keeps = keepsDrill && kind() == u"tapped"_s && isOwn(*m_diameter);
+    m_library.clear();
+    if (!custom && !library.isEmpty()) { // with Custom what stood there is the start
+        const auto number = [&](const char *name) { return library[QLatin1String(name)].toDouble(); };
+        const QString type = kind();
+        const auto clearance = insert ? number("clearance") : library[closeness()].toObject()[QLatin1String("diameter")].toDouble();
+        m_library = {{m_diameter, lengthOf(type == u"tapped"_s ? number("tapDrill") : clearance, inch)},
+                     {m_head, lengthOf(number(type == u"countersink"_s ? "flatHead" : "head"), inch)},
+                     {m_headDepth, lengthOf(number("headDepth"), inch)}};
+        const bool filling = std::exchange(m_filling, true);
+        for (auto *field : {m_diameter, m_head, m_headDepth})
+            if (!(keeps && field == m_diameter))
+                field->setFormula(m_library[field]);
+        m_filling = filling;
+    }
+    const auto sources = library[QLatin1String("sources")].toObject();
+    const auto clearance = textIn(sources, "clearance");
+    // UXR-MACH-001 C1: where each value is from.
+    m_diameter->setToolTip(custom || insert ? textIn(library, "source")
+                           : kind() == u"tapped"_s
+                               ? tr("%1, leaves %2 % of the thread").arg(textIn(sources, "tapDrill")).arg(qRound(library[QLatin1String("percent")].toDouble()))
+                               : tr("%1, %2").arg(clearance, m_closeness->checkedButton()->property("word").toString()));
+    m_head->setToolTip(textIn(sources, kind() == u"countersink"_s ? "flatHead" : "head"));
+    m_headDepth->setToolTip(textIn(sources, "head"));
+    m_result->setToolTip(m_head->isVisibleTo(m_fields) ? m_diameter->toolTip() + u" \u00b7 "_s + m_head->toolTip() : m_diameter->toolTip());
+    const auto shown = [&](const char *id) { // "Ø5.5 mm", or the drill by its name
+        const auto drill = library[QLatin1String(id)].toObject();
+        return (textIn(drill, "name").isEmpty() ? u"\u00d8"_s : QString()) + drillWords(drill, inch);
+    };
+    const std::pair<const char *, QString> words[] = {{"close", tr("Close")}, {"normal", tr("Normal")}, {"loose", tr("Loose")}};
+    for (std::size_t i = 0; i < std::size(words); ++i) {
+        auto *button = m_closeness->buttons()[qsizetype(i)];
+        const auto &[id, word] = words[i];
+        button->setProperty("word", word.toLower());
+        button->setText(custom || insert || library.isEmpty() ? word : tr("%1 \u00b7 %2").arg(word, shown(id)));
+        button->setToolTip(tr("%1, %2. %3").arg(clearance, word.toLower(), button->property("tip").toString()));
+    }
+    auto &form = *static_cast<QFormLayout *>(m_fields->layout());
+    form.setRowVisible(m_closenessRow, !custom && !insert && kind() != u"tapped"_s);
+    showResult();
+}
+
+QString HolePanel::closeness() const { return m_closeness->checkedButton()->property("closeness").toString(); }
+
+bool HolePanel::isOwn(const ValueField &field) const {
+    const auto library = m_library.constFind(&field);
+    return library != m_library.constEnd() && field.liveFormula() != *library;
+}
+
+/** What is drilled: "Tap drill #7 (0.201 in), 0.65 in deep" or "Hole 5.5 mm, head 10 mm". */
+QString HolePanel::resultWords() const {
+    const auto library = sizeOf(size());
+    const auto shown = [&](const ValueField &field) { return readFormula(m_project, field.liveFormula(), u"length"_s).shown; };
+    const auto ofLibrary = [&](const ValueField &field) { return isOwn(field) ? shown(field) : m_library[&field]; };
+    if (kind() == u"tapped"_s) {
+        const auto drill = isOwn(*m_diameter) ? shown(*m_diameter) : drillWords(library[QLatin1String("drill")].toObject(), library[QLatin1String("inch")].toBool());
+        if (m_depthWay->currentData().toString() != u"depth"_s)
+            return tr("Tap drill %1, through").arg(drill);
+        const auto below = u"(%1) + 3 * %2 mm"_s.arg(m_depth->liveFormula(), QString::number(library[QLatin1String("pitch")].toDouble(), 'g', 12));
+        const auto deep = readFormula(m_project, below, u"length"_s).shown;
+        return deep.isEmpty() ? tr("Tap drill %1").arg(drill) : tr("Tap drill %1, %2 deep").arg(drill, deep);
+    }
+    if (kind() == u"counterbore"_s)
+        return tr("Hole %1, head %2, %3 deep").arg(ofLibrary(*m_diameter), ofLibrary(*m_head), ofLibrary(*m_headDepth));
+    if (kind() == u"countersink"_s)
+        return tr("Hole %1, head %2, %3\u00b0").arg(ofLibrary(*m_diameter), ofLibrary(*m_head), QString::number(library[QLatin1String("sinkAngle")].toDouble()));
+    return tr("Hole %1").arg(ofLibrary(*m_diameter));
+}
+
+/** Says what is drilled, and which sizes are the member's own (SCR-MACH-03 E5, S2). */
+void HolePanel::showResult() {
+    auto &form = *static_cast<QFormLayout *>(m_fields->layout());
+    const bool charted = !seriesOf(size()).isEmpty();
+    m_result->showText(result());
+    form.setRowVisible(m_resultRow, charted);
+    QStringList standard;
+    for (const auto *field : {m_diameter, m_head, m_headDepth})
+        if (charted && field->isVisibleTo(m_fields) && isOwn(*field))
+            standard << m_library[field];
+    m_own->showText(standard.isEmpty() ? QString() : tr("own size \u00b7 standard %1").arg(standard.join(u", "_s)));
+    form.setRowVisible(m_ownRow, !standard.isEmpty());
+}
+
+void HolePanel::showCheck(const QString &check) {
+    warn(check);
+    // The core says "The drill comes out the other side." or how little it leaves, only of a thread that ends in the part.
+    static_cast<QFormLayout *>(m_fields->layout())->setRowVisible(m_makeThrough, check.contains(u"The drill "_s));
 }
 
 /** Shows the rows the type has: the thread for Tapped, length and direction for a slot, Through for all but an insert. */
 void HolePanel::showKind() {
     const QString type = kind();
     auto &form = *static_cast<QFormLayout *>(m_fields->layout());
+    form.setRowVisible(m_standardRow, type != u"insert"_s);
     form.setRowVisible(m_threadRow, type == u"tapped"_s);
     form.setRowVisible(m_lengthRow, type == u"slot"_s);
     form.setRowVisible(m_directionRow, type == u"slot"_s);
@@ -527,13 +775,16 @@ QJsonObject HolePanel::arguments() const {
         args.insert(QLatin1String(name), field.liveFormula());
         create.append(field.create());
     };
-    if (size() == CUSTOM) {
+    // The step keeps the screw; a size only of a custom hole or where somebody typed over the library.
+    const bool custom = size() == CUSTOM;
+    if (custom || isOwn(*m_diameter))
         put("diameter", *m_diameter);
-        if (type == u"counterbore"_s || type == u"countersink"_s)
-            put("head", *m_head);
-        if (type == u"counterbore"_s)
-            put("headDepth", *m_headDepth);
-    }
+    if ((type == u"counterbore"_s || type == u"countersink"_s) && (custom || isOwn(*m_head)))
+        put("head", *m_head);
+    if (type == u"counterbore"_s && (custom || isOwn(*m_headDepth)))
+        put("headDepth", *m_headDepth);
+    if (m_closenessRow->isVisibleTo(m_fields) && closeness() != u"normal"_s)
+        args.insert(u"closeness"_s, closeness());
     const QString way = m_depthWay->currentData().toString();
     if (way == u"through"_s)
         args.insert(u"through"_s, true);

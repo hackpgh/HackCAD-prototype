@@ -159,7 +159,7 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "DRC, ERC, verify, errors")},
     {"hole_wizard", QT_TRANSLATE_NOOP("ToolWords", "Make holes for standard screws and taps"),
      QT_TRANSLATE_NOOP("ToolWords", "Holes for standard screws"),
-     QT_TRANSLATE_NOOP("ToolWords", "tap, tapped hole, drill, clearance hole, counterbore"), 0, "", NOTHING | FLAT, FLAT},
+     QT_TRANSLATE_NOOP("ToolWords", "tap, tapped hole, drill, clearance hole, counterbore"), 0, "tool-hole", NOTHING | FLAT, FLAT},
     {"thread", QT_TRANSLATE_NOOP("ToolWords", "Cut a thread on a shaft or into a hole"),
      QT_TRANSLATE_NOOP("ToolWords", "Cut a screw thread"),
      QT_TRANSLATE_NOOP("ToolWords", "screw, tap, die, bolt, pitch"), 0, "", NOTHING | ToolRegister::RoundFace, ToolRegister::RoundFace},

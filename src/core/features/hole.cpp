@@ -134,8 +134,9 @@ std::string_view name(HoleKind kind) { return KINDS[static_cast<std::size_t>(kin
 
 bool is_drilled(HoleKind kind) { return kind != HoleKind::insert && kind != HoleKind::slot; }
 
-HoleForm form_of(HoleKind kind, const HoleSize &size) {
-    HoleForm form{.kind = kind, .diameter = kind == HoleKind::tapped ? size.tap_drill : size.clearance};
+// trace: R-MACH-005.C3 R-MACH-005.C4
+HoleForm form_of(HoleKind kind, const HoleSize &size, std::string_view closeness) {
+    HoleForm form{.kind = kind, .diameter = kind == HoleKind::tapped ? size.tap_drill : clearance_of(size, closeness)};
     if (size.insert) {
         form.depth = size.head;
     } else if (kind == HoleKind::countersink) {
@@ -151,6 +152,10 @@ HoleForm form_of(HoleKind kind, const HoleSize &size) {
 double tip_length(double diameter) { return diameter / 2 / std::tan(radians(59)); }
 
 double sink_depth(const HoleForm &form) { return (form.head - form.diameter) / 2 / std::tan(radians(form.sink_angle / 2)); }
+
+double head_recess(const HoleForm &form) {
+    return form.kind == HoleKind::counterbore ? form.head_depth : form.kind == HoleKind::countersink ? sink_depth(form) : 0;
+}
 
 std::optional<Failure> refused(const HoleForm &form) {
     const auto bad = [](std::string reason) { return Failure{kernel::Error::bad_input, std::move(reason)}; };

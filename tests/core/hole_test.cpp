@@ -17,69 +17,10 @@
 
 #include <gtest/gtest.h>
 
-#include "command_work.h"
 #include "commands.h"
+#include "hole_work.h"
 
-namespace {
-
-constexpr double PI = std::numbers::pi;
-const std::string TOP = R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"})";
-
-double radians(double degrees) { return degrees * PI / 180; }
-
-// A block with its corner in the origin, given commands as a member would, and what its body comes to.
-struct Work : commands::Work {
-    mutable eval::Cache cache;
-
-    Work(double width, double depth, double height) {
-        good(commands::part("Box"));
-        good(commands::extrude("part-1", width, depth, height));
-    }
-    std::string hole(const std::string &settings) {
-        return run(commands::make("add_hole", R"({"part":"part-1","face":)" + TOP + "," + settings + "}"));
-    }
-    eval::BodyReport body() const {
-        const auto all = *eval::evaluate(eval::plan_of(model()), {.cache = cache});
-        const auto *found = all.body("extrude-1");
-        EXPECT_NE(found, nullptr);
-        return found ? *found : eval::BodyReport{};
-    }
-    std::shared_ptr<const eval::Solid> solid() const {
-        const auto made = body();
-        EXPECT_TRUE(made.up_to_date) << made.failed;
-        return made.solid;
-    }
-    const kernel::Shape &shape() const {
-        kept = solid();
-        return kept->shape;
-    }
-    mutable std::shared_ptr<const eval::Solid> kept;
-    double volume() const { return kernel::measure(shape())->volume; }
-    // How far down from the top (z = height) a line at (x, y) first meets material; nothing when it meets none.
-    std::optional<double> material(double x, double y, double height) const {
-        const auto along = kernel::crossings(shape(), {x, y, height + 1}, {0, 0, -1});
-        EXPECT_TRUE(along);
-        if (!along || along->empty())
-            return std::nullopt;
-        return along->front() - 1;
-    }
-    // A face of the body by its name.
-    std::optional<kernel::Size> face(const std::string &name) const {
-        const auto made = body();
-        if (!made.solid)
-            return std::nullopt;
-        for (std::size_t i = 0; i < made.solid->faces.size(); ++i)
-            for (const auto &one : made.solid->faces[i])
-                if (one == name)
-                    return *kernel::size_of(made.solid->shape, kernel::Part::face, static_cast<std::uint32_t>(i + 1));
-        ADD_FAILURE() << "no face " << name;
-        return std::nullopt;
-    }
-};
-
-double cone(double radius, double angle) { return radius / std::tan(radians(angle / 2)); }
-
-} // namespace
+using namespace holes;
 
 // R-FEAT-016 TC-1: library sizes on an 80 x 40 x 10 block.
 TEST(hole, sizes_from_the_library) {
@@ -90,12 +31,12 @@ TEST(hole, sizes_from_the_library) {
         EXPECT_NEAR(before - work.volume(), 90.792, 1e-3) << "an M3 clearance hole is 3.4 across, through 10 mm";
     }
     {
-        Work work(80, 40, 10);
+        Work work(80, 40, 20);
         EXPECT_EQ(work.hole(R"("kind":"tapped","size":"M5","depth":8,"positions":[{"x":40,"y":20}])"), "ok");
         const double tip = cone(2.1, 118);
-        EXPECT_NEAR(*work.material(40, 20, 10), 8 + tip, 1e-6) << "a 118 degree point below 8 mm";
-        EXPECT_NEAR(*work.material(42, 20, 10), 8 + cone(0.1, 118), 1e-6) << "the bore is 4.2 across";
-        EXPECT_NEAR(*work.material(42.2, 20, 10), 0, 1e-6);
+        EXPECT_NEAR(*work.material(40, 20, 20), 10.4 + tip, 1e-6) << "a 118 degree point below 8 mm of thread and three pitches";
+        EXPECT_NEAR(*work.material(42, 20, 20), 10.4 + cone(0.1, 118), 1e-6) << "the bore is 4.2 across";
+        EXPECT_NEAR(*work.material(42.2, 20, 20), 0, 1e-6);
     }
     {
         Work work(80, 40, 10);
@@ -110,7 +51,7 @@ TEST(hole, sizes_from_the_library) {
         // ISO 4762 M3: a head 5.5 across and 3 high goes in whole.
         EXPECT_GE(*work.material(42.75, 20, 10), 3) << "the head's edge is below the surface";
         EXPECT_FALSE(work.material(41.65, 20, 10)) << "the screw passes through";
-        EXPECT_NEAR(*work.material(42.9, 20, 10), 3.2, 1e-6) << "the counterbore is 6 across, 3.2 deep";
+        EXPECT_NEAR(*work.material(42.9, 20, 10), 3, 1e-6) << "the counterbore is 6 across, 3 deep";
     }
 }
 
@@ -121,7 +62,7 @@ TEST(hole, countersink) {
     const double at3 = *work.material(43, 20, 10), at4 = *work.material(44, 20, 10);
     const double half = std::atan(1 / (at3 - at4));
     EXPECT_NEAR(2 * half * 180 / PI, 82, 0.01);
-    EXPECT_NEAR(2 * (4 + at4 * std::tan(half)), 0.385 * 25.4, 0.01);
+    EXPECT_NEAR(2 * (4 + at4 * std::tan(half)), 0.411 * 25.4, 0.01);
 }
 
 // R-FEAT-016 TC-3: four holes on a bolt circle centred on a large hole's edge follow it when it moves.
@@ -220,7 +161,7 @@ TEST(hole, thread_shown_only) {
     Work work(80, 40, 20);
     const double before = work.volume();
     EXPECT_EQ(work.hole(R"("kind":"tapped","size":"M5","depth":10,"positions":[{"x":40,"y":20}])"), "ok");
-    EXPECT_NEAR(before - work.volume(), PI * 2.1 * 2.1 * 10 + PI * 2.1 * 2.1 * cone(2.1, 118) / 3, 1e-3) << "only the 4.2 bore";
+    EXPECT_NEAR(before - work.volume(), PI * 2.1 * 2.1 * 12.4 + PI * 2.1 * 2.1 * cone(2.1, 118) / 3, 1e-3) << "only the 4.2 bore, 12.4 deep";
 }
 
 // R-FEAT-017 C3: a modelled thread cuts its flanks into the tapped hole.
