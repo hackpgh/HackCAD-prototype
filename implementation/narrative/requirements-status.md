@@ -83,7 +83,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-25 | #268 |
-| R-VIEW-005 | Status block | 0.21.1 | 0.21.1 | 2026-12-25 | #63 |
+| R-VIEW-005 | Status block | 0.21.1 | 0.21.1 | 2026-12-29 | #107 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-XCH-004 | Write 3MF with colours and slots | 0.21.1 | 0.21.1 | 2026-12-25 | #52 |
@@ -91,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (114)
+## Not started (112)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -205,12 +205,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
-| R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
-| R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (213)
+## Implemented (215)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -393,6 +391,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-017 | Common tools in every project type | 0.21.2 | 0.21.2 | 2026-12-27 | #307 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-006 | Section view in the viewport | 0.21.1 | 0.21.1 | 2026-12-25 | #69 |
+| R-VIEW-007 | Display modes | 0.9.0 | 0.9.0 | 2026-12-28 | #107 |
+| R-VIEW-008 | See-through parts in front of the selection | 0.2.0 | 0.2.0 | 2026-12-28 | #107 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-19 | #268 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-16 | #36 |
 | R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |

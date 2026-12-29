@@ -3,3 +3,5 @@
 **Rationale.** In the coffee table tutorial (SRC-26#p14, step 13) the mechanism moves behind the front apron (UF-80).
 
 **Verification.** Image checks on a small assembly.
+
+**As built (#107).** Model and Assembly fade what is in front; the workspace Motion is not built yet. A part counts as in front when it is nearer to the eye than the selection somewhere on the screen, by more than a small margin; a part that was in front keeps its state within that margin, so nothing flickers. In Assembly a placed part fades as a whole, also inside a folded sub-assembly, whose parts count one by one. The search runs beside the window, which never waits for it.

@@ -65,6 +65,7 @@ The clause asks for 30 frames per second, 33 ms each, on the floor. That is the 
 
 | Test | What it checks |
 |---|---|
+| `viewport_display_test` | A section in each of the four [displays](viewport.md#the-four-displays), and that nothing it took away can be picked |
 | `Cut.*` in `tests/render/cut_test.cpp` | The cut faces of a hollow box and a round part, a plane in a face and beside the model, and that searching, edges and boxes find only what is left |
 | `viewport_section_test` | R-VIEW-006 TC-1 and TC-2 and the panel in the whole window: a wall measured on the screen, that nothing of the project changes, every way in, the arrow, typed offsets, a plane beside the model, a picked and a curved face, Esc and tools, the picture of the project. Needs a graphics device; a second time at 200 % |
 | `orbit_benchmark` | `section_drag_500k`, for the [comparison of times](ci.md#the-comparison-of-times) |

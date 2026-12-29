@@ -97,6 +97,7 @@ withdrawn: ISO 21920-1 adds a bar above, and whether ASME Y14.36-2018 writes the
 
 ## Known limits
 
+- **In Wireframe the green does not show**, as no face is drawn; what is written on the face does. In X-ray both show ([displays](viewport.md#the-four-displays)).
 - **A cone, a ball or a slanted face gets no symbol on a sheet**, as no view shows it as a line or a circle.
 - **Finish symbols and datum letters cannot be dragged**; frames can.
 - **Only these six characteristics**, without the letters M and L in a circle, projected zones and composite frames.
@@ -113,7 +114,7 @@ withdrawn: ISO 21920-1 adds a bar above, and whether ASME Y14.36-2018 writes the
 | `FaceMarks.*` in `tests/core/face_marks_test.cpp` | R-MACH-006 TC-1 and TC-2: six faces in one step, changes, divided and lost faces, the file, what a casting asks |
 | `FinishSymbols.*` in `tests/core/finish_symbols_test.cpp` | R-DRW-010 TC-1 to TC-3: the general tolerance, one symbol for each face, places that cover nothing, a face that no view shows |
 | `GeometricTolerance.*` in `tests/core/geometric_tolerance_test.cpp` | R-DRW-011 TC-1, TC-3 and TC-4: what goes on what, letters, refusals, a lost datum and a lost face, formulas |
-| `viewport_machined_test` | The tool in the window: clicks, list, tint and symbols |
+| `viewport_machined_test` | The tool in the window: clicks, list, tint and symbols, in each display |
 | `sheet_symbols_test` | R-DRW-011 TC-2, and R-DRW-010 TC-3 in the window; repair, dragging, the PDF read back |
 | `screens_test` | SCR-MACH-04, and the panel E8 and state S6 of SCR-DRAW-01 |
 
@@ -122,3 +123,4 @@ withdrawn: ISO 21920-1 adds a bar above, and whether ASME Y14.36-2018 writes the
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-28 | The page: Mark as machined, finish symbols, datums and geometric tolerances (#87) |
+| 2 | 2026-12-29 | What shows in the displays of the view (#107) |

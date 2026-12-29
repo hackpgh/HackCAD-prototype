@@ -34,6 +34,7 @@ flowchart TD
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
+| `src/render/in_front.h` | `find_in_front()`: [which bodies hide something of others](#parts-in-front-of-the-selection) (R-VIEW-008) |
 | `src/render/vec.h` | `Vec2` and `Vec3`: points and directions in millimetres or pixels |
 | `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch and of the ground (`grid_step()`, `grid_span()`, `grid_band()`); `part_in_view()`: the part of an endless line that the view can show |
 | `src/render/ghosts.h` | `find_ghosts()`: the edges of the top that the model hides from below; `dashes()`: lines cut into dashes |
@@ -44,8 +45,10 @@ flowchart TD
 | `src/shell/bottom_view.h` | `BottomView`: the label, the marks and the ghosts of the [view from below](#the-view-from-below), SCR-SHELL-06.E4, E5 and S1 |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the row of buttons under it |
-| `src/shell/view_row.h` | `ViewRow`: the four icon buttons under the widget, their place, look, names and tooltips, SCR-SHELL-06.E11; `ViewButton`: one of them |
-| `src/shell/view_pictures.h` | The pictures on the buttons: the cube, the hand, the turning arrows and the two floor grids of the projection button |
+| `src/shell/view_row.h` | `ViewRow`: the five icon buttons under the widget, their place, look, names and tooltips, SCR-SHELL-06.E11; `ViewButton`: one of them |
+| `src/shell/view_pictures.h` | The pictures on the buttons: the cube, the hand, the turning arrows, the two floor grids of the projection button and the four boxes of the display button |
+| `src/shell/display_mode.h` | `DisplayMode`: [the four displays](#the-four-displays), their menu on the button and in View ▸ Display, and which one each workspace has; SCR-SHELL-06.E3 (R-VIEW-007) |
+| `src/shell/see_through.h` | `SeeThrough`: [the parts in front of the selection](#parts-in-front-of-the-selection) and the line about them in the status block, SCR-SHELL-08.E5 (R-VIEW-008) |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
 | `src/shell/axis_widget.h` | `AxisWidget`: the ring with the balls, SCR-SHELL-06.E7 |
 | `src/shell/bodies_button.h` | `BodiesButton`: the switch that hides the bodies in an open sketch, SCR-SKETCH-01.E13 |
@@ -71,8 +74,8 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 
 The functions of A-REND-1 are `Renderer::start(window)` and `draw(scene, view)` (P1), `Scene::pick(camera, size, point)` (P4) and `Renderer::picture(scene, view)` (P5).
 The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers, the ghosts of the view from below and the plane of the [section view](section-view.md). The ghost of a model tool (#31) is two layers of the view: its faces in the theme's `ghost` colour at 30 %, and its
-edges as dashes over the model (`ghostFailed`, red, when the step cannot be built); see [Extrude, Revolve, Sweep and Loft](model-tools.md). Toolpaths, height fields and display modes are not
-built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; two views link their cameras only in the Split view, where each follows the other's `cameraChanged()`.
+edges as dashes over the model (`ghostFailed`, red, when the step cannot be built); see [Extrude, Revolve, Sweep and Loft](model-tools.md). The view also says which of [four displays](#the-four-displays) is used and which bodies are
+[in front of the selection](#parts-in-front-of-the-selection). Toolpaths and height fields are not built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; two views link their cameras only in the Split view, where each follows the other's `cameraChanged()`.
 `picture()` serves the tests and a window without a display; history step pictures and thumbnails are not built. In the shell (A-UI-1 P5) the corner,
 its row of buttons, the keys and gestures and the selection by click and box are on this page.
 
@@ -257,8 +260,8 @@ place, 84 by 84 at 100 %, so the row under them stays under the pointer.
 
 ### The row of buttons
 
-`ViewRow` holds the switch, Pan, Orbit and the projection, in this order, 24 by 24 each at 100 %, 2 px under the widget. It owns everything about them
-but what a click does: `ViewCorner` connects the switch, `ViewModes` takes Pan and Orbit, and `Viewport` connects the projection.
+`ViewRow` holds the switch, Pan, Orbit, the projection and the display, in this order, 24 by 24 each at 100 %, 2 px under the widget. It owns everything about them
+but what a click does: `ViewCorner` connects the switch, `ViewModes` takes Pan and Orbit, `Viewport` connects the projection, and `DisplayMode` the display.
 `Viewport::placeControls()` only puts the corner in the upper right and keeps the view large enough for it.
 
 - **The pointer.** The corner has no window that the system knows, so the view passes on what the pointer does: `hover()`, `press()`, `drag()`,
@@ -268,14 +271,71 @@ but what a click does: `ViewCorner` connects the switch, `ViewModes` takes Pan a
 - **The projection picture.** A floor grid with four lines each way (`drawFloorGrid()`, `drawFlatGrid()`): narrowing from 14 to 7 px wide in perspective,
   a flat 14 by 10 px grid in orthographic. At 16 px the lines are 1 px thin and lie on the middle of pixels, sideways ones included, so that four lines within
   7 px stay apart; the slanting ones are softer. Its halo is 0.7 px (`GRID_HALO`) instead of 1.3 px, which would fill the gaps between lines.
+- **The display picture.** A box as the display draws it: filled, filled with edges, edges alone, or faint with its hidden edges.
 - **Tooltips.** Qt places a tooltip by the height of the pointer, which differs between systems, and it covered the row. `showToolTip()` moves it to
   6 px under the row, or above it where the screen ends. Tab shows them too. They go when the row is hidden, a button is clicked or its words change. The projection's are two lines (a break after the first sentence), so that they fit the screen at 200 %.
 - **Keys in tooltips.** `setProjectionKey()` takes the key O away from the projection, and out of its tooltip, while a sketch is open, where it belongs to Offset.
 
-A further button, such as the display mode of R-VIEW-007, needs one `add()` in `ViewRow`, a `setLook()` with its picture, name and tooltip, and what it
+A further button needs one `add()` in `ViewRow`, a `setLook()` with its picture, name and tooltip, and what it
 does. The row and the smallest size of the view grow by themselves.
 
 Any other control over the view needs a window of its own in `startGraphics()`, to be hidden in `showProblem()`, and an arrow as its pointer.
+
+## The four displays
+
+Shaded, Shaded with edges (the default), Wireframe and X-ray (R-VIEW-007). `render::View::display` carries the choice to the renderer; `DisplayMode` keeps one
+for each workspace until another project is opened. Nothing of it is saved, and it changes neither the project nor an export.
+
+| Display | Faces | Edges |
+|---|---|---|
+| Shaded | As they are | None, but those of what is selected or under the pointer |
+| Shaded with edges | As they are | Those that can be seen |
+| Wireframe | None | All |
+| X-ray | 30 % of the opacity the body has (`XRAY_ALPHA`) | All |
+
+What it applies to:
+
+- **Every body of the 3D view**: parts, placed parts and folded sub-assemblies, the exploded view, the final result, the variants, a part turned for the
+  print bed, and a finished circuit board with its parts. A section cuts in all four.
+- **Not layers**: the grid, sketches, dimensions, reference pictures, the ghost of a tool, the raw board of a stock and the space of a machine look the same in all
+  four. The origin planes do too.
+- **Not flat pages**: the page of a circuit board, the preview of a cutting job and the sheets of a drawing are not the 3D view.
+- **Not pictures**: those of the steps and of the project always have shading and edges.
+
+Special cases:
+
+- A body without edges, such as a ball or an imported mesh, would be invisible in Wireframe, so it is drawn there as in X-ray.
+- A body that is see-through already, such as a reference, becomes fainter in X-ray, as its own opacity is multiplied.
+- A face with a colour of its own, such as a [machined one](machined-faces.md), keeps it in X-ray and on a part in front of the selection, as faint as the rest of the
+  body. In Wireframe no face is drawn, so such colours do not show; the finish that is written on a machined face does.
+- The ghosts of the [view from below](#the-view-from-below) are left out in Wireframe and X-ray, which show all edges anyway.
+
+## Parts in front of the selection
+
+While something is selected in Model or Assembly in one of the two shaded displays, what covers any of it is drawn with 12 % of its colour
+(`IN_FRONT_ALPHA`) and dashed edges (R-VIEW-008). There is no workspace Motion yet.
+
+```mermaid
+flowchart LR
+  drawn["Viewport::drawn()"] --> look["SeeThrough::look()"]
+  chosen["Selection::changed()"] --> look
+  look -->|"copy of the scene"| find["find_in_front()<br/><small>its own thread</small>"]
+  find --> take["SeeThrough::take()"]
+  take --> view["Viewport::setInFront()"]
+  take --> block["Status block"]
+  take -->|"the view moved on"| look
+```
+
+- **What counts.** `find_in_front()` draws the selected bodies into cells of a pixel, at most 400 on the longer side, and looks whether another body is nearer in one of
+  them. Touching or standing beside is not in front.
+- **During a drag** the search goes on with every new place, one search after the other. Parts that a [joint](assembly-joints.md) takes along are not selected, so
+  they count when they are in front.
+- **No flicker.** A body that was found the last time stays until about two units of the desktop lie between the two on the screen, more when it is far in front.
+- **Whole parts.** In Assembly a placed part fades with all its bodies. The parts of a folded sub-assembly fade, and count, one by one.
+- **Dashes** start at the end of an edge that comes first in space, whatever the direction of the mesh. Otherwise the front and back edge of a board seen straight
+  on, which lie on one another, would fill each other's gaps.
+- **In words.** The [status block](status-block.md) says how many parts are see-through and names the first twelve. In high contrast the 12 % can
+  hardly be seen on black; there the dashes and the words carry it.
 
 ## Layers
 
@@ -408,6 +468,20 @@ a body, so a face, edge or vertex seen through it is still selected. Of two rect
 `pick()` looks for a vertex within 6 units of the desktop, times the [interface scale](window.md#interface-scale), then for an edge, then for a face. Vertices and edges hidden by a face are skipped. An
 `Item` is the ID of a feature, a kind, and the number that the mesh gives the face, edge or vertex.
 
+**Through what is in front.** The first line is about the two shaded displays; the others differ:
+
+| Where | What a click takes |
+|---|---|
+| A see-through part, with the selected part behind it at that place | The selected part, or its face, edge or vertex there |
+| A see-through part anywhere else | The see-through part, which is then selected itself |
+| Wireframe and X-ray | The vertices and edges within reach, hidden ones too, then the faces from the front to the back: each further click at the same place takes the next one, and after the last the first again |
+| The same in Assembly | One placed part or folded sub-assembly after the other |
+
+Moving the pointer away or the camera begins from the front again. A double-click means the body that its first click took. A chosen part in Assembly can be dragged
+although others are in front of it. A tool that asks for a face or an edge takes the first one in all four displays: the joint tool, Mark as machined, the offers for a
+dropped part. The zero and the blank of a [machining job](machining-jobs.md) go by the shape alone and do not depend on the display either. `Scene::pick_all()` gives the list, and `Scene::set_seen_through()` tells
+`pick()` what it may look through.
+
 A tree of boxes over the triangles makes the search short. It is built when a body is searched for the first time.
 
 ## Measured
@@ -437,6 +511,9 @@ This is not the hardware floor of R-APP-024; that computer has not been tried. O
 | `viewport_render_test`, `viewport_camera_test`, `viewport_pick_test` | A graphics device, no display. They share `tests/shell/viewport_fixture.h`; `viewport_render_test` runs a second time at 200 % scale as `shell.viewport_render_test_at_200_percent` |
 | `viewport_buttons_test` | A graphics device, no display. Pan and Orbit in the whole window: moving, the ways out, names and keys; the size of the row at 1280 x 800 with the cube and with the axes (R-VIEW-015 TC-3) |
 | `viewport_row_test` | A graphics device, no display. The row of buttons: place, size, frames, pictures, contrast over the model in three themes, tooltips, names and tab order; a second time at 200 % as `shell.viewport_row_test_at_200_percent` |
+| `InFront.*` in `tests/render/in_front_test.cpp` | Nothing. What is in front, thin, small, touching or beside; the margin against flicker; a section |
+| `viewport_display_test` | A graphics device, no display. R-VIEW-007 TC-1 and TC-2: the four displays in three themes read from the picture, one for each workspace, the two menus, clicks through a housing, double-clicks, and a section; a second time at 200 %. With `HACKCAD_TEST_PICTURES` set to a folder it saves its windows there |
+| `viewport_see_through_test` | A graphics device, no display. R-VIEW-008 TC-1 and TC-2 in Model and Assembly in three themes: fill and dashes, the words, the 100 ms, clicks through the apron, dragging the panel, also along a joint with a part that comes along and in each display, folded sub-assemblies; a second time at 200 % and with the same pictures |
 | `viewport_axes_test` | A graphics device, no display. The axis widget in the whole window: the choice, places and colours, free rotation, back to upright, names and keys |
 | `viewport_bottom_test` | A graphics device, no display. The view from below in the whole window: every way in and out, the marks, the ghosts in three themes, a sketch on the bottom, rebuilds, and that no control is covered; parts of it a second time at 200 % as `shell.viewport_bottom_test_at_200_percent`. With `HACKCAD_BOTTOM_PICTURES` set to a folder, `pictures` saves pictures there |
 | `viewport_drawing_test` | A graphics device, no display. [Drawing in a sketch](sketch-drawing.md) in the whole window |
@@ -480,4 +557,9 @@ Without a device the programs that need one are reported as skipped, with the re
 - R-VIEW-018: tested with made events; the setting is read back by a new `Settings`, not across a real restart.
 - R-VIEW-017: tested with made events. A sketch on a face that a later step changes is drawn a few millimetres elsewhere at the end of the history than
   when rolled back to it, and a face sketch before a failed step falls back to the default plane; the area follows the sketch as it is drawn then.
-- Not built: display modes, looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E3, E6 and A1).
+- R-VIEW-007 C3: only selecting goes on to what is behind; a tool that asks for a face or an edge takes the first one. Two quick clicks count as a double-click.
+- R-VIEW-008: a part that surrounds the selection fades as a whole, also its walls behind the selection.
+- R-VIEW-008 C3: a part that touches the selected one has no gap to it, so once found it can stay see-through after a turn or another size of the window although
+  it hides nothing any more, until the two are apart on the screen or something else is selected.
+- The displays and see-through parts were tested with made events, not yet by hand.
+- Not built: looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E6 and A1).

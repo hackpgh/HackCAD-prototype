@@ -2,29 +2,29 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.16.7
-rev: 14
+version: pending
+rev: 15
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 E12 E13 S1 S2 S4 S5 S6 S7 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 I15 I16 I7 I17 I18 E14 S8 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-1.AC13, F-VIEW-1.AC14, F-VIEW-1.AC15, F-VIEW-1.AC16, F-VIEW-1.AC17, F-VIEW-1.AC18, F-VIEW-1.AC19, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-42, SRC-41, SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35, SRC-36, SRC-38]
-hash: 206c478dbe95
-pins: [definition@0.11.2, design@0.16.15]
+hash: 9d1860023a4c
+pins: [definition@0.12.3]
 refs: [DLG-SHELL-03, SCR-MODEL-01, SCR-MODEL-02]
 ---
 
 E1: View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice
 E2: Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip "Perspective: far things look smaller. Click for a flat view (O)" or "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)"
-E3: Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked
+E3: Display mode button, a box drawn in the current mode | the view | fifth and last in E11; tooltip with the current mode's name and what it shows; its menu, right under the button, lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked; View ▸ Display has the same list
 E4: View label "Bottom (flipped on X)" | the camera | top centre of the viewport, beside the corner widget or at the bottom where there is no room, only in the bottom view
 E5: Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, small letters without a box, only in the bottom view
 E7: Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others
 E8: Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project
 E9: Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Option + drag, Control + scroll)", with Alt and Ctrl on Windows and Linux
 E10: Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)", with Alt on Windows and Linux
-E11: Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on
+E11: Icon row: E8, E9, E10, E2 and E3 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on
 E12: Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane
 E13: View menu item "Show grid" | the member's setting | checked at first; no button in the viewport
 E6: View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked
@@ -42,7 +42,7 @@ I2: middle-drag orbits, Shift+middle-drag pans; "Navigation" in DLG-SHELL-03 off
 I3: 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
 I4: O switches perspective and orthographic; in a sketch O is the Offset tool
 I5: hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; Shift + drag draws the selection box (I16): left to right it selects what is inside the box, right to left also what it crosses, replacing the selection; the box gesture is provisional, to be decided again with testers (SRC-41)
-I6: choosing a display mode or look keeps the camera and the selection
+I6: choosing a display mode or look keeps the camera and the selection; in "Wireframe" and "X-ray" a click takes what is in front, the next click at the same place what is behind it, and after the last one the first again
 I7: Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, for a chosen step what it drew or changed (I17), or the whole model when nothing is selected, filling the viewport; the menu also lists the seven views, "Perspective" and "Bring into view" (E14)
 I8: scrolling, the same in both styles: a plain wheel notch up or down, or a two-finger drag that begins mostly up or down, zooms at the pointer; a two-finger drag that begins mostly sideways pans, following the fingers in both directions until it and its momentum end, and a sideways wheel notch (a tilt wheel, or Shift + wheel on macOS) pans sideways; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
 I9: Option (Alt) + left-drag pans, in both styles, also with Shift held and while E9 or E10 is on, keeping the point under the pointer under it; Option + left click without a drag selects as a plain click does
@@ -58,4 +58,4 @@ I18: Shift+F, or View ▸ Bring into view (E14) → S8 for the chosen steps, els
 A1: arrow keys step through the faces and edges of the hovered body, and each is announced, such as "Top face of Extrude 1"
 A2: the direction is announced after a standard view, such as "Top view"
 A3: each ball of E7 is a button announced with its view, such as "X: Right view"; E8, E9 and E10 come after E1 or E7 in the tab order and are announced with their names and whether E9 or E10 is on
-A4: the buttons of E11 have names without seeing the pictures: "Show axes" or "Show view cube", "Pan", "Orbit", and "Perspective" or "Orthographic"; on and off differ by a frame as well as by colour
+A4: the buttons of E11 have names without seeing the pictures: "Show axes" or "Show view cube", "Pan", "Orbit", "Perspective" or "Orthographic", and the display mode with its name; on and off differ by a frame as well as by colour

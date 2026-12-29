@@ -199,9 +199,9 @@ SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
 SCR-SHELL-05 | screens | active | pending r15 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.16.7 r14 | - | View controls
+SCR-SHELL-06 | screens | active | pending r15 | - | View controls
 SCR-SHELL-07 | screens | active | 0.17.1 r4 | - | Section view panel
-SCR-SHELL-08 | screens | active | 0.17.1 r4 | - | Status block
+SCR-SHELL-08 | screens | active | pending r5 | - | Status block
 SCR-SHELL-09 | screens | active | 0.16.7 r2 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
 SCR-SKETCH-01 | screens | active | pending r25 | - | Sketch mode
@@ -290,7 +290,7 @@ UC-SHELL-01 | usecases | active | 0.1.0 r0 | - | Start a project for my craft
 UC-SHELL-02 | usecases | active | 0.17.1 r1 | - | Get work back after a crash
 UC-SHELL-03 | usecases | active | 0.13.4 r1 | - | Find a tool, switch workspace or change the type
 UC-SHELL-04 | usecases | active | 0.14.0 r3 | - | Look around and inside a model
-UC-SHELL-05 | usecases | active | 0.17.1 r1 | - | Keep the working part visible in an assembly
+UC-SHELL-05 | usecases | active | pending r2 | - | Keep the working part visible in an assembly
 UC-SHELL-06 | usecases | active | 0.10.0 r1 | - | Learn the toolbar from its pictures
 UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish
 UC-SHELL-08 | usecases | active | 0.1.0 r0 | - | Set HackCAD up for the way I work

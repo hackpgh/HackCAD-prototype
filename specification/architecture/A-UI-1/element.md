@@ -3,13 +3,13 @@ id: A-UI-1
 title: Qt desktop shell
 status: active
 version: pending
-rev: 14
+rev: 15
 page: ARCH.1
 slot: elements
 order: 23
 level: container
 realizes: [F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3]
-hash: e2fa5acfa38b
+hash: fc7e7cb1d4fe
 refs: [A-API-1, A-REND-1]
 ---
 
@@ -17,7 +17,7 @@ P1: provides: application window — start screen, workspaces, panels, dialogs a
 P2: provides: tools as interaction — select, preview, commit; each turned into commands
 P3: provides: platform services — credential store, HTTPS transport, file dialogs and shortcuts
 P4: provides: stable object names for every control, for tests and screen readers
-P5: provides: 3D view controls — the view cube or axis widget with the row of icon buttons under it (switch, Pan, Orbit, projection), keys and gestures for the camera, and selection by click and box
+P5: provides: 3D view controls — the view cube or axis widget with the row of icon buttons under it (switch, Pan, Orbit, projection, display mode), keys and gestures for the camera, and selection by click and box
 P6: provides: sketch drawing and editing — the sketch bar, tools, typed sizes, hint bar messages and the lost-face banner, turned into sketch commands
 P7: provides: parameters panel and `=name` value fields, settings (theme, interface scale, units, repository of tester reports) and the report form with its token handling
 P8: provides: modes of the workspace — each mode (the open sketch, the parameters panel, and those that later issues add) says for itself what the hint bar and the properties panel show, which bar it has, what Esc does for it and what it adds to the search and the menus; the window asks the registered modes and names none of them

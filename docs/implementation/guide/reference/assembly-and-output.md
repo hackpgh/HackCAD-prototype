@@ -17,6 +17,25 @@ A dashed box with a triangle is a part that was deleted in Model. Undo brings it
 
 "Simplified: Gantry" at the corner of the view means that a folded sub-assembly is drawn with fewer triangles while you work on something else. It has no effect on files.
 
+## Seeing what is inside
+
+This works in every workspace with a 3D view, not only in Assembly.
+
+**Displays.** The fifth small button under the view cube shows how the model is drawn. Click it and choose, or use View ▸ Display:
+
+| Display | What you see | Good for |
+|---|---|---|
+| Shaded | Faces only | A calm picture of the shape |
+| Shaded with edges | Faces and the edges you can see | Everyday work; HackCAD starts with it |
+| Wireframe | All edges, no faces | Lining things up through the whole model |
+| X-ray | Faint faces and all edges | Finding a part inside a housing |
+
+Each workspace keeps its own display until you open another project. Your model and your files stay as they are.
+
+In Wireframe and X-ray you can click what is behind: click once for the front, wait a moment and click the same place again for the next thing behind it. After the last one it starts at the front again. Two quick clicks count as a double-click.
+
+**Parts in front.** Choose a part that is hidden behind others in Model or Assembly, for example in the tree. What stands in front of it turns see-through with dashed edges, and the pill in the lower-right corner says so, such as `2 see-through`; click it for their names. A click through such a part takes the chosen part behind it. Where the chosen part is not behind it, the click takes the see-through part. Press Esc to choose nothing, and all parts are solid again.
+
 ## Joints
 
 ![The Assembly tab with a joint selected](img/joints.jpg)

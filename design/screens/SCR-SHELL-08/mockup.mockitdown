@@ -52,7 +52,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
           Separator()
           HStack(spacing: 8) { Text("Free parts").bold(); Link("Pi Zero", destination: "#"); Link("LiPo", destination: "#"); Callout(4) }.id("E4").ref("F-VIEW-5.AC3")
           Separator()
-          HStack(spacing: 8) { Text("Parts in front are see-through").id("E5").ref("F-VIEW-4.AC1"); Callout(5) }
+          HStack(spacing: 8) { VStack(alignment: .leading, spacing: 1) { Text("See-through").bold(); Text("Parts in front are see-through: 1"); Text("Case, front shell").font(.caption).foregroundStyle(.secondary) }.id("E5").ref("F-VIEW-4.AC1"); Callout(5) }
         }
         .padding(8).frame(width: 440).background(.surface).border(.separator).cornerRadius(4)
         HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-08/pill.svg").resizable().frame(width: 112, height: 28).id("E1").ref("F-VIEW-5.AC1") }

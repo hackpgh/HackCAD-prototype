@@ -174,7 +174,7 @@
 
 1. In SCR-SHELL-02 the member selects the lift panel; the parts in front of it fade and keep dashed edges.
 2. The member drags the panel, and its mechanism stays visible.
-3. The member clicks the pill in SCR-SHELL-08; it lists references, free parts and "Parts in front are see-through".
+3. The member clicks the pill in SCR-SHELL-08; it lists references, free parts and "Parts in front are see-through: 1" with the names of these parts.
 4. With a sketch open that shows a reference, the member hides it with its eye button.
 5. The member clicks empty space; the selection clears and every part is solid again.
 
@@ -1588,7 +1588,7 @@ macOS has no middle click on a trackpad, and many mice have none either. Two way
 
 If macOS Accessibility zoom is set to use Control with scroll (it is off by default), macOS takes that gesture before HackCAD sees it; the Navigation page in Settings says so, and the Pan button, or Option + left drag in its panning form, still pans.
 
-**One row of icons (SRC-35).** The first build had buttons with words in three rows under the cube: "Show axes", "Pan" and "Orbit", "Perspective". The developer found them overly large and distracting, over the very thing a member looks at. Now four small pictures stand in one row directly under the widget, quiet until they are pointed at, and the words moved into the tooltips. A tooltip says what the button does and names the faster way, so it also teaches the gestures. 24 px is the smallest hit target the accessibility rules allow. The display mode button, which is not built yet, is to join the row as a fifth picture instead of a wide button with the mode's name; that is assumed, not asked.
+**One row of icons (SRC-35).** The first build had buttons with words in three rows under the cube: "Show axes", "Pan" and "Orbit", "Perspective". The developer found them overly large and distracting, over the very thing a member looks at. Now small pictures, four at first and five with the display mode (#107), stand in one row directly under the widget, quiet until they are pointed at, and the words moved into the tooltips. A tooltip says what the button does and names the faster way, so it also teaches the gestures. 24 px is the smallest hit target the accessibility rules allow. The display mode button is the fifth picture instead of a wide button with the mode's name; that is assumed, not asked.
 
 **The projection icon (SRC-36).** The first picture was a box, seen from the front for perspective and at an angle for orthographic. The developer doubted that members would see what it is for, and the box was easily taken for the view cube's picture on the switch. Of two drawn ideas, a floor grid and one box with two kinds of edges, the developer chose the grid, because the two boxes looked too similar. No picture explains this to a beginner, so the tooltip says in plain words what the member sees now and what a click brings.
 
@@ -1696,14 +1696,14 @@ ZStack(alignment: .topLeading) {
 |---|---|---|
 | View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice |
 | Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip "Perspective: far things look smaller. Click for a flat view (O)" or "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)" |
-| Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked |
+| Display mode button, a box drawn in the current mode | the view | fifth and last in E11; tooltip with the current mode's name and what it shows; its menu, right under the button, lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked; View ▸ Display has the same list |
 | View label "Bottom (flipped on X)" | the camera | top centre of the viewport, beside the corner widget or at the bottom where there is no room, only in the bottom view |
 | Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, small letters without a box, only in the bottom view |
 | Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others |
 | Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project |
 | Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Option + drag, Control + scroll)", with Alt and Ctrl on Windows and Linux |
 | Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)", with Alt on Windows and Linux |
-| Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on |
+| Icon row: E8, E9, E10, E2 and E3 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on |
 | Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane |
 | View menu item "Show grid" | the member's setting | checked at first; no button in the viewport |
 | View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
@@ -1718,7 +1718,7 @@ ZStack(alignment: .topLeading) {
 - 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
 - O switches perspective and orthographic; in a sketch O is the Offset tool
 - hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; Shift + drag draws the selection box (I16): left to right it selects what is inside the box, right to left also what it crosses, replacing the selection; the box gesture is provisional, to be decided again with testers (SRC-41)
-- choosing a display mode or look keeps the camera and the selection
+- choosing a display mode or look keeps the camera and the selection; in "Wireframe" and "X-ray" a click takes what is in front, the next click at the same place what is behind it, and after the last one the first again
 - Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, for a chosen step what it drew or changed (I17), or the whole model when nothing is selected, filling the viewport; the menu also lists the seven views, "Perspective" and "Bring into view" (E14)
 - scrolling, the same in both styles: a plain wheel notch up or down, or a two-finger drag that begins mostly up or down, zooms at the pointer; a two-finger drag that begins mostly sideways pans, following the fingers in both directions until it and its momentum end, and a sideways wheel notch (a tilt wheel, or Shift + wheel on macOS) pans sideways; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
 - Option (Alt) + left-drag pans, in both styles, also with Shift held and while E9 or E10 is on, keeping the point under the pointer under it; Option + left click without a drag selects as a plain click does
@@ -1822,7 +1822,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 The one home for anything unusual about the view. It sits in the lower-right corner, where other overlays (the history preview, a tool's picture) stack above it, so the toolbar and the middle of the model stay free. Later areas add their own counts, such as unmade connections on a proto board.
 
-**As built (#63).** E1 to E3 are built. E4 and E5, and the "2 free" in E1, come with assemblies, so the mockup shows more than the app does today. The dashed line of the pill is whole while the pointer or the keys are on it.
+**As built (#63).** E1 to E3 are built, and E5 with #107. E4 and the "2 free" in E1 wait for joints, so the mockup shows more than the app does today. The dashed line of the pill is whole while the pointer or the keys are on it.
 
 **Mockup.**
 
@@ -1881,7 +1881,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
           Separator()
           HStack(spacing: 8) { Text("Free parts").bold(); Link("Pi Zero", destination: "#"); Link("LiPo", destination: "#"); Callout(4) }.id("E4").ref("F-VIEW-5.AC3")
           Separator()
-          HStack(spacing: 8) { Text("Parts in front are see-through").id("E5").ref("F-VIEW-4.AC1"); Callout(5) }
+          HStack(spacing: 8) { VStack(alignment: .leading, spacing: 1) { Text("See-through").bold(); Text("Parts in front are see-through: 1"); Text("Case, front shell").font(.caption).foregroundStyle(.secondary) }.id("E5").ref("F-VIEW-4.AC1"); Callout(5) }
         }
         .padding(8).frame(width: 440).background(.surface).border(.separator).cornerRadius(4)
         HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-08/pill.svg").resizable().frame(width: 112, height: 28).id("E1").ref("F-VIEW-5.AC1") }
@@ -1919,7 +1919,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
 | "References" list | the reference overlays | name, source and "linked" per row, "Source lost" when its source is gone, or "Library part" for the shape of a part, which is linked to nothing; a list too long for the room above E1 scrolls |
 | Row actions: an eye that hides or shows it, "Copy into sketch", "Remove" | — | references are listed only while their sketch is open, so all three can always be used |
 | "Free parts" list | parts not fully placed | a click selects the part |
-| "See-through" line | the view | "Parts in front are see-through" while that is active |
+| "See-through" line | the view | "Parts in front are see-through: 1" with their number, and under it their names, at most 12 and then "3 more", while that is active; E1 says "1 see-through" |
 
 </div>
 

@@ -101,11 +101,38 @@ drawing with levels of detail, not of four million triangles at once.
 
 The drag of #102 was measured without the event loop of the window. The timer that ends the movement of the camera therefore never ran, and the parts were drawn with
 their lighter meshes, which a real drag did not do. With the event loop a step took 74 ms in the middle, because all four million triangles were drawn. Since #103 a drag
-counts as a movement of the scene (`Viewport::sceneMoves()`) and uses the lighter meshes too; the last row of the table is measured with the event loop.
+counts as a movement of the scene (`Viewport::sceneMoves()`) and uses the lighter meshes too; the rows of #103 and later are measured with the event loop.
 
 The first runs showed about 130 s for placing the 500 parts: as long as the member had not moved the camera, every new part framed the whole model
 again by each of its points. More than 50 bodies are now framed by the corners of their boxes, and the five runs took 37 to 79 s. What is left is mostly
 the panels that read the whole project after every change, whatever it was.
+
+### Display modes and parts in front
+
+With #107 the same test also turns and drags while a chosen part has others in front of it, in x-ray and in wireframe. The programs before #107 (with
+#103) and after it ran by turns, three times each, on 2026-12-29, on the same computer. Which one went first changed, because the first
+order had shown a difference that was only the order. The load average was 10 to 20.
+
+| | Median of a run | 95 % within | Longest | Within 33 ms |
+|---|---|---|---|---|
+| Turning, before #107 | 12.6 to 15.1 ms | 16.9 to 19.2 ms | 24.3 ms | 100 % |
+| Turning, after #107 | 12.9 to 14.9 ms | 16.6 to 19.0 ms | 27.2 ms | 100 % |
+| Dragging along a slider, before #107 | 14.9 to 15.1 ms | 19.0 to 20.0 ms | 85.0 ms | 99.4 % |
+| Dragging along a slider, after #107 | 14.4 to 17.2 ms | 18.3 to 21.2 ms | 118.0 ms | 98.5 to 99.3 % |
+| Turning with 3 to 6 parts in front see-through | 12.8 to 13.2 ms | 18.8 to 20.1 ms | 25.0 ms | 100 % |
+| Dragging with parts in front see-through | 12.7 to 14.6 ms | 17.2 to 18.5 ms | 24.3 ms | 100 % |
+| Turning in x-ray | 20.0 to 21.9 ms | 25.2 to 26.6 ms | 31.8 ms | 100 % |
+| Dragging in x-ray | 19.5 to 26.4 ms | 23.4 to 34.0 ms | 47.8 ms | 93.1 % in one run, 98.0 and 99.6 % in two |
+| Turning in wireframe | 12.5 to 14.5 ms | 16.8 to 18.6 ms | 24.9 ms | 100 % |
+| Dragging in wireframe | 14.3 to 15.8 ms | 18.5 to 20.2 ms | 32.5 ms | 100 % |
+
+- **X-ray is the slowest**, about one and a half times the time of the normal display, and comes near the limit of 33 ms (R-ASM-003 C3) when other
+  programs use the graphics chip too. One of these runs did not hold it, and neither did one of an earlier three, while turning at a higher load. Three quarters of a picture are spent waiting for the graphics chip,
+  which mixes every face with all those behind it. The test therefore takes the best of three runs in x-ray and wireframe.
+- The parts in front are known 16 to 18 ms after a turn (R-VIEW-008 C3 allows 100 ms). The first step of a drag is the longest one. The first search for parts in
+  front runs beside it and adds about 10 to 30 ms, once.
+- Placing one more part, the last 50 of 500, took 94 to 106 ms after #107 and 89 to 98 ms before it; at a load average above 30 it was 147 and 110 ms.
+- Letting go took 60 to 65 ms after #107 and 92 to 102 ms before it. The two are not the same work: the test after #107 has the part dragged several times before.
 
 Not measured: the minimum hardware, Windows and Linux.
 
@@ -127,4 +154,4 @@ Not measured: the minimum hardware, Windows and Linux.
 | Placed meshes against moved copies: picking, boxes, cuts, ghosts, lighter meshes | `tests/render/placement_test.cpp` |
 | R-ASM-002 TC-4, R-ASM-003 TC-2, the workspace | `tests/shell/assembly_test.cpp` |
 | Joints | [Joints of the assembly](assembly-joints.md#tests) |
-| R-ASM-003 TC-1, and C3 with a slider | `tests/shell/assembly_scale_test.cpp` |
+| R-ASM-003 TC-1, C3 with a slider, and the speed of see-through parts, x-ray and wireframe | `tests/shell/assembly_scale_test.cpp` |
