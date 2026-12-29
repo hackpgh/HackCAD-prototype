@@ -22,10 +22,10 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", h
   VBoxLayout(spacing: 10) {
     HStack(spacing: 8) { Head(title: "Hole"); Callout(1) }
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-      PictureButton(picture: "SCR-MACH-03/clearance.svg", name: "Clearance", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/clearance.svg", name: "Simple", w: 110, h: 62, width: 124)
       PictureButton(picture: "SCR-MACH-03/tapped.svg", name: "Tapped", w: 110, h: 62, width: 124)
-      PictureButton(picture: "SCR-MACH-03/counterbored.svg", name: "Counterbored", w: 110, h: 62, width: 124, selected: true)
-      PictureButton(picture: "SCR-MACH-03/countersunk.svg", name: "Countersunk", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/counterbored.svg", name: "Counterbore", w: 110, h: 62, width: 124, selected: true)
+      PictureButton(picture: "SCR-MACH-03/countersunk.svg", name: "Countersink", w: 110, h: 62, width: 124)
     }
     .id("E1")
     FormLayout {
@@ -34,9 +34,9 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", h
       FormRow("Depth:") { ComboBox(items: ["Through"], currentText: "Through", editable: true).frame(width: 130).id("E4"); Callout(4) }
     }
     HStack(spacing: 8) { Head(title: "Closeness"); Callout(6) }
-    VStack(alignment: .leading, spacing: 5) { RadioButton("Close  ·  Ø5.3"); RadioButton("Normal  ·  Ø5.5", checked: true); RadioButton("Loose  ·  Ø5.8") }.id("E6")
+    VStack(alignment: .leading, spacing: 5) { RadioButton("Close · Ø5.3 mm"); RadioButton("Normal · Ø5.5 mm", checked: true); RadioButton("Loose · Ø5.8 mm") }.id("E6")
     HStack(spacing: 8) { Head(title: "Result"); Callout(5) }
-    Text("Hole 5.5, head 10").id("E5")
+    Text("Hole 5.5 mm, head 10 mm, 5 mm deep").id("E5")
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }

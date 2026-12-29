@@ -160,7 +160,7 @@ R-DRW-004 | requirements | active | 0.21.0 r1 | REQ.DRW | Dimensions by clicking
 R-DRW-005 | requirements | active | 0.2.0 r0 | REQ.DRW | Import model dimensions
 R-DRW-006 | requirements | active | 0.21.0 r1 | REQ.DRW | Section and detail views on sheets
 R-DRW-007 | requirements | active | 0.21.0 r1 | REQ.DRW | Suggest a section for hidden depths
-R-DRW-008 | requirements | active | 0.21.1 r2 | REQ.DRW | Hole table
+R-DRW-008 | requirements | active | pending r3 | REQ.DRW | Hole table
 R-DRW-009 | requirements | active | 0.21.0 r2 | REQ.DRW | Hole and thread callouts
 R-DRW-010 | requirements | active | 0.2.0 r0 | REQ.DRW | General tolerance block and finish symbols
 R-DRW-011 | requirements | active | 0.2.0 r0 | REQ.DRW | Datums and basic geometric tolerances
@@ -233,7 +233,7 @@ R-FEAT-012 | requirements | active | 0.14.4 r1 | REQ.FEAT | Blend corners smooth
 R-FEAT-013 | requirements | active | 0.19.11 r1 | REQ.FEAT | Hollow a body
 R-FEAT-014 | requirements | active | 0.19.11 r1 | REQ.FEAT | Make a shell with two layers
 R-FEAT-015 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add draft to faces
-R-FEAT-016 | requirements | active | 0.14.3 r1 | REQ.FEAT | Make holes by screw or insert
+R-FEAT-016 | requirements | active | pending r2 | REQ.FEAT | Make holes by screw or insert
 R-FEAT-017 | requirements | active | 0.14.3 r1 | REQ.FEAT | Show or model threads
 R-FEAT-018 | requirements | active | 0.14.5 r1 | REQ.FEAT | Repeat steps or bodies in a line, a circle or along a path
 R-FEAT-019 | requirements | active | 0.20.10 r3 | REQ.FEAT | Mirror a step or body and keep it linked
@@ -292,8 +292,8 @@ R-LIB-019 | requirements | active | 0.21.1 r1 | REQ.LIB | Bring a library part's
 R-MACH-001 | requirements | active | pending r1 | REQ.MACH | Metal stock library
 R-MACH-002 | requirements | active | pending r2 | REQ.MACH | Tolerances on dimensions
 R-MACH-003 | requirements | active | pending r1 | REQ.MACH | ISO 286 fits
-R-MACH-004 | requirements | active | 0.2.0 r0 | REQ.MACH | Threads and tap drills
-R-MACH-005 | requirements | active | 0.2.0 r0 | REQ.MACH | Clearance holes, counterbores and countersinks
+R-MACH-004 | requirements | active | pending r1 | REQ.MACH | Threads and tap drills
+R-MACH-005 | requirements | active | pending r1 | REQ.MACH | Clearance holes, counterbores and countersinks
 R-MACH-006 | requirements | active | 0.2.0 r0 | REQ.MACH | Mark faces as machined
 R-MACH-007 | requirements | active | 0.2.0 r0 | REQ.MACH | Pattern linked to the finished part, in three states
 R-MACH-008 | requirements | active | 0.2.0 r0 | REQ.MACH | Shrink from a sourced list

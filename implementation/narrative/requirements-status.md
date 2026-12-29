@@ -36,7 +36,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-009 | Show a ghost while dragging or typing | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
 | R-FEAT-010 | Fillet edges in groups | 0.14.4 | 0.14.4 | 2026-12-21 | #307 |
 | R-FEAT-014 | Make a shell with two layers | 0.19.11 | 0.19.11 | 2026-12-20 | #41 |
-| R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
+| R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-28 | #86 |
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-FEAT-019 | Mirror a step or body and keep it linked | 0.20.10 | 0.20.10 | 2026-12-21 | #310 |
@@ -91,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (138)
+## Not started (136)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -201,8 +201,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-047 | Printable build sheet | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
 | R-LIB-017 | Electronics modules with real holes and ports | — | 0.2.0 |  |  |
-| R-MACH-004 | Threads and tap drills | — | 0.2.0 |  |  |
-| R-MACH-005 | Clearance holes, counterbores and countersinks | — | 0.2.0 |  |  |
 | R-MACH-006 | Mark faces as machined | — | 0.2.0 |  |  |
 | R-MACH-007 | Pattern linked to the finished part, in three states | — | 0.2.0 |  |  |
 | R-MACH-008 | Shrink from a sourced list | — | 0.2.0 |  |  |
@@ -234,7 +232,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (189)
+## Implemented (191)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -270,7 +268,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
-| R-DRW-008 | Hole table | 0.21.1 | 0.21.1 | 2026-12-25 | #72 |
+| R-DRW-008 | Hole table | 0.21.1 | 0.21.1 | 2026-12-28 | #86 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
@@ -320,6 +318,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MACH-001 | Metal stock library | 0.2.0 | 0.2.0 | 2026-12-28 | #84 |
 | R-MACH-002 | Tolerances on dimensions | 0.2.0 | 0.2.0 | 2026-12-28 | #85 |
 | R-MACH-003 | ISO 286 fits | 0.2.0 | 0.2.0 | 2026-12-28 | #85 |
+| R-MACH-004 | Threads and tap drills | 0.2.0 | 0.2.0 | 2026-12-28 | #86 |
+| R-MACH-005 | Clearance holes, counterbores and countersinks | 0.2.0 | 0.2.0 | 2026-12-28 | #86 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

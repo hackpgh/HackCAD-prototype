@@ -168,7 +168,7 @@ SCR-LIB-02 | screens | active | 0.17.1 r5 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | pending r2 | - | Metal stock shelf
 SCR-MACH-02 | screens | active | pending r2 | - | Tolerance and fit
-SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
+SCR-MACH-03 | screens | active | pending r2 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.16.9 r15 | - | Model workspace
@@ -178,7 +178,7 @@ SCR-MODEL-04 | screens | active | 0.15.11 r4 | - | Editing banner and Used by st
 SCR-MODEL-05 | screens | active | 0.15.8 r5 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.12.3 r2 | - | Fillet and Chamfer
 SCR-MODEL-07 | screens | active | 0.15.6 r2 | - | Shell and Draft
-SCR-MODEL-08 | screens | active | pending r4 | - | Hole
+SCR-MODEL-08 | screens | active | pending r5 | - | Hole
 SCR-MODEL-09 | screens | active | 0.15.10 r3 | - | Fit
 SCR-MODEL-10 | screens | active | 0.17.0 r3 | - | Split, Lip and Two-part enclosure
 SCR-MODEL-11 | screens | active | 0.12.4 r2 | - | Pattern, Mirror and Combine

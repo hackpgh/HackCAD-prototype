@@ -2,8 +2,8 @@
 id: R-MACH-004
 title: Threads and tap drills
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.MACH
 slot: reqs
 order: 4
@@ -11,8 +11,9 @@ source: [F-MACH-3.C1, F-MACH-3.C3, F-MACH-3.AC1, F-MACH-3.AC3, F-MACH-3.AC4]
 constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1, A-DRW-1]
 design: [SCR-MACH-03.E1, SCR-MACH-03.E2, SCR-MACH-03.E3, SCR-MACH-03.E4, SCR-MACH-03.E5, SCR-MACH-03.S1, SCR-MACH-03.S2, SCR-MACH-03.I1, UXR-MACH-001, SCR-MACH-03.I2, SCR-MACH-03.A1]
 requires: [R-DRW-008, R-DRW-009]
-hash: 41b0b8edeb34
+hash: 16d1a881694f
 pins: [specification@0.21.3]
+refs: [A-DRW-1, A-EVAL-1, A-LIB-1, A-UI-1]
 ---
 
 C1: A-LIB-1 MUST hold the threads M2, M2.5, M3, M4, M5, M6, M8, M10 and M12 coarse, UNC and UNF #4, #6, #8, #10, 1/4, 5/16, 3/8 and 1/2 in, each with major diameter, pitch, tap drill and the standard it comes from.

@@ -98,7 +98,7 @@ Check values:
 | 1/4-28 UNF | 28 per inch | 0.213 in (#3) |
 | 3/8-16 UNC | 16 per inch | 0.3125 in (5/16) |
 
-**Rationale.** Diameters and pitches come from ISO 261 and ISO 262 (metric) and ASME B1.1 (UNC and UNF). Tap drills come from the common charts for about 75 % thread; they are recommendations and not part of those standards. All other sizes are **to verify against the standard** and a maker's tap chart when the data file is written. The range of sizes, three pitches and 1 mm are assumed.
+**Rationale.** Diameters and pitches were checked on 2026-12-28: metric ones against ISO 262:1998 and ISO 724:1993, read as the Indian Standards IS 4218-4 and IS 4218-3 that adopt them; UNC and UNF against the US handbook NBS H28 (1969), Part I, table A3.1. The edition of ASME B1.1 in force was not read. The metric tap drills are those of a published chart after ISO 2306:1972 (the standard itself was not read); a second chart agrees but for M12, 10.3 mm instead of 10.2. H28 names several drills for each inch thread; the one that the Unbrako guide and a second shop chart both give is used. They leave from 68 to 80 % of the thread and are recommendations. In steel a larger drill, about 50 %, is easier on the tap: type it as an own size. A drill point adds to the depth, so the warning counts the 118° point too. The range of sizes, three pitches and 1 mm are assumed. Metric fine threads are not in the list.
 
 **Verification.** GoogleTest on the check values; Qt Test for the panel.
 
@@ -108,7 +108,7 @@ Check values:
 
 **Requires:** R-MACH-004
 
-**Requirement.** Choose the screw, and the hole for it follows. A clearance hole comes as Close, Normal or Loose; Normal is the usual one. A counterbore for a socket head screw is as deep as the head is high. A countersink for a flat head is 90° for metric screws and 82° for inch ones, wide enough that the head is flush. Change the screw and all sizes change. Any of them can be typed over and is then marked as the member's own. A head recess that would leave less than 1 mm of material is refused.
+**Requirement.** Choose the screw, and the hole for it follows. A clearance hole comes as Close, Normal or Loose; Normal is the usual one. A counterbore for a socket head screw is as deep as the head is high. A countersink for a flat head is 90° for metric screws and 82° for inch ones, as wide as the head would be with a sharp edge, so a real head, whose edge is a little rounded, is flush or slightly below the face. Change the screw and all sizes change. Any of them can be typed over and is then marked as the member's own; the choice of Close, Normal or Loose and the own sizes are kept with the hole, and choosing another screw brings its standard sizes back. A head recess that would leave less than 1 mm of material is refused.
 
 Check values for ISO 273 clearance holes:
 
@@ -120,7 +120,16 @@ Check values for ISO 273 clearance holes:
 | M6 | 6.4 | 6.6 | 7 |
 | M8 | 8.4 | 9 | 10 |
 
-**Rationale.** SRC-20#p21 says that #10 flat heads are made for 82°. Head sizes come from ISO 4762 and ISO 10642 (metric) and ASME B18.3 (inch); counterbore diameters from DIN 974-1, for example 11 mm for M6. All head and counterbore sizes and the inch clearance holes are **to verify against the standard**. The 1 mm limit is assumed.
+**Rationale.** SRC-20#p21 says that #10 flat heads are made for 82°. The sizes were checked on 2026-12-28, each against a second source where there is one:
+
+- Metric clearance holes: ISO 273:1979, read as IS 1821:1987; no differences.
+- Inch clearance holes: ASME B18.2.8 as a published chart gives it; the standard was not read. Two other tables agree. Older charts have smaller holes.
+- Metric socket heads: ISO 4762:2004, read as IS 2269:2006, the plain head. Knurled heads are up to 0.27 mm wider.
+- Metric counterbores: IS 3406-2:1986, for example 11 mm for M6. DIN 974-1 was not read. The Unbrako guide has other widths, from 0.75 mm less to 0.5 mm more.
+- Metric flat heads: socket flat heads of the Unbrako guide (ISO 10642) from M3; M2 and M2.5 from ISO 2009, read as IS 1365:2005.
+- Inch socket and flat heads: ASME B18.3 as the Unbrako guide gives it; the standard was not read. The inch counterbores are from this guide alone.
+
+The flat heads are those of socket screws. Slotted and cross-recess screws can have other heads, for example 0.385 in instead of 0.411 in for #10; no open source confirmed those, so the member types that size over. The 1 mm limit is assumed.
 
 **Verification.** GoogleTest on the check values and on geometry.
 

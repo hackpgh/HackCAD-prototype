@@ -128,8 +128,8 @@ are left out. `sheet` gives the largest as `hiddenDepth`, with a line that `add_
 ### Hole tables
 
 `add_hole_table` lists the holes that open towards who looks at a flat view, square to it. `holes_of()` finds them on the bodies, not in the
-steps: so every copy of a pattern counts, and a circle that was cut out is a hole as well. What the size is called, such as "M5×0.8", comes from
-the hole step when there is one.
+steps: so every copy of a pattern counts, and a circle that was cut out is a hole as well. What the size is called, such as "M5×0.8" or
+"1/4-20 UNC", comes from the hole step when there is one, and so does the depth of a blind thread; the drill below it goes deeper.
 
 - **Tags.** A letter for each size and type, from small to large, and a number, from left to right and from bottom to top. The table remembers
   which hole has which tag. A hole that moves keeps its tag; one that gets another size gets a new letter; the tag of a hole that is gone is not

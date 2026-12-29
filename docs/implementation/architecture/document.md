@@ -106,9 +106,9 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `step_settings` | `feature` | What a step was given, as its panel shows it when it is opened again, with the formulas of its settings (R-HIST-013) |
 | `edge_pick` | `body`, `edge`; optional `chain` (Tangent chain, on when not given) | The names of the edges a click takes, as `add_fillet` and `add_chamfer` take them ([Fillets and chamfers](rounds.md)) |
 | `inside_edges` | `body` | The names of every inside edge of the body, where its faces meet at more than 180 degrees through the material |
-| `hole_sizes` | `{}` | The screws and heat-set inserts of the library, in mm, each with its source ([Holes and threads](holes.md)) |
+| `hole_sizes` | `{}` | The screws and heat-set inserts of the library, in mm, with thread, tap drill, the clearances close, normal and loose, heads, and the source of each number ([Holes and threads](holes.md)) |
 | `hole_place` | `body`, `face`, `at` | The name of the face as `add_hole` takes it, and where the click is on it; or a `problem` for a face that is not flat |
-| `threads` | `part` | The thread each tapped hole of the part records: standard, size, pitch, hand, modelled or not, depth or `through` |
+| `threads` | `part` | The thread each tapped hole of the part records: standard, size, name, pitch, drill, hand, modelled or not, `depth` and `drilled` depth or `through` |
 | `idler_offer` | `mirror` | Whether Make idler end can be used on the mirror, and why not ([Patterns, mirror and combine](patterns.md)) |
 | `fit` | `holds` (the body that goes in), `fit`, `part` | Its size as `part` text, the gap with its name and source (`from`, `source`, `tested`), the `result` and the `sum` as text, how many `uses` the fit has, the four `fits`, or a `problem` ([Fits and sockets](fits.md)) |
 | `measure` | `picks`: one or two | The size of each pick and, for two, what lies between them, in mm and degrees; `gone` when a picked part no longer exists ([Measure](measure.md)) |

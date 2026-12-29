@@ -368,7 +368,7 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "Bore Ø22 selected"
 
 **Kind:** — · **Use cases:** [UC-MACH-01](#uc-mach-01) · **Status:** draft
 
-**Purpose.** Adds the wall charts to the hole tool; placing and patterning holes stay as they are for every project type.
+**Purpose.** Adds the wall charts to the hole tool; placing and patterning holes stay as they are for every project type, and so do the sizes, the slot and the inserts of SCR-MODEL-08, which is the same panel.
 
 **Mockup.**
 
@@ -397,10 +397,10 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", h
   VBoxLayout(spacing: 10) {
     HStack(spacing: 8) { Head(title: "Hole"); Callout(1) }
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-      PictureButton(picture: "SCR-MACH-03/clearance.svg", name: "Clearance", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/clearance.svg", name: "Simple", w: 110, h: 62, width: 124)
       PictureButton(picture: "SCR-MACH-03/tapped.svg", name: "Tapped", w: 110, h: 62, width: 124)
-      PictureButton(picture: "SCR-MACH-03/counterbored.svg", name: "Counterbored", w: 110, h: 62, width: 124, selected: true)
-      PictureButton(picture: "SCR-MACH-03/countersunk.svg", name: "Countersunk", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/counterbored.svg", name: "Counterbore", w: 110, h: 62, width: 124, selected: true)
+      PictureButton(picture: "SCR-MACH-03/countersunk.svg", name: "Countersink", w: 110, h: 62, width: 124)
     }
     .id("E1")
     FormLayout {
@@ -409,9 +409,9 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", h
       FormRow("Depth:") { ComboBox(items: ["Through"], currentText: "Through", editable: true).frame(width: 130).id("E4"); Callout(4) }
     }
     HStack(spacing: 8) { Head(title: "Closeness"); Callout(6) }
-    VStack(alignment: .leading, spacing: 5) { RadioButton("Close  ·  Ø5.3"); RadioButton("Normal  ·  Ø5.5", checked: true); RadioButton("Loose  ·  Ø5.8") }.id("E6")
+    VStack(alignment: .leading, spacing: 5) { RadioButton("Close · Ø5.3 mm"); RadioButton("Normal · Ø5.5 mm", checked: true); RadioButton("Loose · Ø5.8 mm") }.id("E6")
     HStack(spacing: 8) { Head(title: "Result"); Callout(5) }
-    Text("Hole 5.5, head 10").id("E5")
+    Text("Hole 5.5 mm, head 10 mm, 5 mm deep").id("E5")
     Spacer()
     HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
   }
@@ -424,8 +424,8 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", h
 
 **States.**
 
-- state too deep: the drill would leave the part → amber, "The drill comes out the other side · Make it a through hole?"
-- state own size: a value was typed over → "own size", with "Back to standard"
+- state too deep: the drill with its point would leave the part, or less than 1 mm of it → amber, "The drill comes out the other side." or "The drill leaves less than 1 mm below it.", with the button "Make it a through hole"; OK still works
+- state own size: a value was typed over → "own size · standard 10 mm" below the sizes, with "Back to standard"
 
 **Elements.**
 
@@ -433,18 +433,18 @@ AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", h
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Type | — | "Clearance", "Tapped", "Counterbored", "Countersunk" as pictures in section |
-| Standard | — | "Metric", "UNC", "UNF"; the project's units choose the first |
-| Size | thread table | "M5 × 0.8", "#10-24", "1/4-20" |
-| Depth | — | "Through" or a thread depth |
-| Result | — | "Tap drill 4.2 mm, 12.4 deep" or "Hole 5.5, head 10" |
-| Closeness | clearance holes | "Close", "Normal", "Loose" with the diameter |
+| Type | — | "Simple" (a clearance hole), "Tapped", "Counterbore", "Countersink" as pictures in section, among the types of SCR-MODEL-08 |
+| Standard | — | "Metric", "UNC", "UNF"; the project's units choose the first; hidden for an insert |
+| Size | thread table | "M5 × 0.8", "#10-24", "1/4-20", and Custom for a hole without a screw |
+| Depth | — | "Through" or a depth; for a tapped hole the depth of the thread |
+| Result | — | "Tap drill 4.2 mm, 12.4 mm deep" or "Hole 5.5 mm, head 10 mm, 5 mm deep"; the share of thread and the standard it is from show on hover |
+| Closeness | clearance holes | "Close · Ø5.3 mm", "Normal · Ø5.5 mm", "Loose · Ø5.8 mm"; in inches with the drill's name, "Normal · #2 (0.221 in)" |
 
 </div>
 
 **Entry and exit.**
 
-- entry: H, or "Hole"; the screw sizes follow the plain hole's fields
+- entry: H, "Hole", or "Hole wizard" of a machining project, which opens the same panel with Tapped chosen
 - click points on the face → a hole at each
 
 ### SCR-MACH-04 Mark as machined { #scr-mach-04 }
