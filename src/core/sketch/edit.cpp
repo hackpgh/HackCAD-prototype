@@ -1,5 +1,6 @@
 #include "core/sketch/edit.h"
 
+#include "core/sketch/pattern.h"
 #include "core/sketch/solver.h"
 
 #include <algorithm>
@@ -10,6 +11,8 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <string_view>
+#include <unordered_set>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -29,12 +32,16 @@ Edit edit(const Sketch &sketch, const Ask &ask) {
         if (!sketch.find(id))
             return Refused{"There is no " + id + " in this sketch"};
     auto made = tool->second(sketch, ask);
-    if (const auto *edited = std::get_if<Edited>(&made))
+    if (auto *edited = std::get_if<Edited>(&made)) {
+        adopt(sketch, edited->sketch);
+        if (auto why = settle_patterns(edited->sketch))
+            return Refused{std::move(*why)};
         for (const auto &entity : sketch.entities) { // the lines of a reference are used, and never changed
             const auto *is = entity.overlay ? edited->sketch.find(entity.id) : &entity;
             if (!is || is->numbers != entity.numbers || is->through != entity.through)
                 return Refused{REFERENCE_STAYS};
         }
+    }
     return made;
 }
 
@@ -71,7 +78,8 @@ bool thin(Constraint &rule, const std::function<bool(const Constraint &)> &keep)
 } // namespace
 
 void drop(Edited &from, const std::vector<std::string> &ids) {
-    const auto gone = [&](const std::string &id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); };
+    const std::unordered_set<std::string_view> all(ids.begin(), ids.end());
+    const auto gone = [&](const std::string &id) { return all.contains(id); };
     const auto names = [&](const Constraint &rule) {
         return std::any_of(rule.refs.begin(), rule.refs.end(), [&](const Ref &ref) { return gone(ref.entity); });
     };

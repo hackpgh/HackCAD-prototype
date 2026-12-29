@@ -101,11 +101,13 @@ bool holds_in_place(const sketch::Sketch &sketch, const sketch::Constraint &rule
 /** A sketch of the part as a side sees it, with its rules that do not hold it in place, as numbers. */
 sketch::Sketch seen(const sketch::Sketch &sketch, const Seen &how) {
     auto result = sketch;
+    result.patterns.clear();
     std::set<std::string> swapped; // arcs, which run the other way when seen from behind
     for (auto &entity : result.entities) {
         entity.numbers = seen(entity, how);
         entity.reference = false;
         entity.source.reset();
+        entity.copied.reset(); // a copy in a pattern is a shape like any other here
         if (entity.kind == Kind::arc && how.mirrored())
             swapped.insert(entity.id);
     }

@@ -3,10 +3,12 @@
 #include "core/artwork/text.h"
 #include "core/artwork/words.h"
 #include "core/naming/stored.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/sketch.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <initializer_list>
@@ -15,6 +17,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -37,6 +40,8 @@ json::Value list_of(const std::vector<std::string> &texts) {
         list.push_back({text});
     return {list};
 }
+
+json::Value place_json(const std::array<int, 2> &place) { return number_list({double(place[0]), double(place[1])}); }
 
 json::Object to_json(const Entity &e) {
     const auto &n = e.numbers;
@@ -94,6 +99,8 @@ json::Object to_json(const Entity &e) {
             overlay["lost"] = {true};
         o["overlay"] = {std::move(overlay)};
     }
+    if (e.copied)
+        o["pattern"] = {json::Object{{"id", {e.copied->pattern}}, {"of", {e.copied->of}}, {"place", place_json(e.copied->place)}}};
     return o;
 }
 
@@ -179,6 +186,15 @@ struct Reader {
         out.push_back(*(*list)[1].as<double>());
         return true;
     }
+    bool place(std::string_view name, std::array<int, 2> &out) {
+        std::vector<double> at;
+        if (!pair(name, at))
+            return false;
+        if (!std::all_of(at.begin(), at.end(), [](double one) { return one >= 0 && one < MOST_COPIES && one == std::floor(one); }))
+            return fail(name, "must be two whole numbers from 0 to 999");
+        out = {static_cast<int>(at[0]), static_cast<int>(at[1])};
+        return true;
+    }
     bool flag(std::string_view name, bool &out) {
         const auto *v = get(name);
         if (!v)
@@ -249,6 +265,16 @@ std::variant<Entity, std::string> entity_from(const json::Object &o, const std::
             !read.flag("lost", shown.lost))
             return read.error;
         e.overlay = std::move(shown);
+    }
+    if (const auto *copied = r.error.empty() ? r.get("pattern") : nullptr) {
+        const auto *from = copied->as<json::Object>();
+        if (!from)
+            return "`" + where + ".pattern` must be an object";
+        Reader read{*from, where + ".pattern", {}};
+        Copied copy;
+        if (!read.text("id", copy.pattern) || !read.text("of", copy.of) || !read.place("place", copy.place))
+            return read.error;
+        e.copied = std::move(copy);
     }
     if (!r.error.empty())
         return r.error;
@@ -567,6 +593,104 @@ std::vector<Text> texts_from(const json::Value *value) {
     return all;
 }
 
+json::Object to_json(const Steps &steps) {
+    json::Object o{{"angle", {steps.angle}}, {"count", {double(steps.count)}}, {"spacing", {steps.spacing}}};
+    if (!steps.line.empty())
+        o["line"] = {steps.line};
+    return o;
+}
+
+json::Value patterns_json(const std::vector<Pattern> &all) {
+    json::Array out;
+    for (const auto &pattern : all) {
+        json::Object o{{"id", {pattern.id}}, {"originals", list_of(pattern.originals)}, {"first", {to_json(pattern.first)}}, {"second", {to_json(pattern.second)}},
+                       {"about", number_list({pattern.about[0], pattern.about[1]})}, {"total", {pattern.total}}};
+        if (pattern.circular)
+            o["circular"] = {true};
+        if (pattern.clockwise)
+            o["clockwise"] = {true};
+        if (!pattern.centre.entity.empty())
+            o["centre"] = {to_json(pattern.centre)};
+        json::Array places;
+        for (const auto &place : pattern.out)
+            places.push_back(place_json(place));
+        if (!places.empty())
+            o["out"] = {std::move(places)};
+        out.push_back({std::move(o)});
+    }
+    return {std::move(out)};
+}
+
+/** Reads the steps in one direction; false with the error of `r` filled when they are none. */
+bool steps_from(Reader &r, const char *name, Steps &out) {
+    const auto *o = r.get(name) ? r.get(name)->as<json::Object>() : nullptr;
+    if (!o)
+        return r.fail(name, "must be an object");
+    Reader read{*o, r.where + "." + name, {}};
+    std::vector<double> numbers;
+    if (!read.number("angle", numbers) || !read.number("count", numbers) || !read.number("spacing", numbers) || (read.get("line") && !read.text("line", out.line))) {
+        r.error = read.error;
+        return false;
+    }
+    if (!(numbers[1] >= 1 && numbers[1] <= MOST_COPIES))
+        return r.fail(name, "must have a count from 1 to 1000");
+    out.angle = numbers[0];
+    out.count = static_cast<int>(numbers[1]);
+    out.spacing = numbers[2];
+    return true;
+}
+
+std::variant<Pattern, std::string> pattern_from(const json::Object &o, const std::string &where) {
+    Reader r{o, where, {}};
+    Pattern pattern;
+    std::vector<double> about, total;
+    if (!r.text("id", pattern.id) || !r.texts("originals", pattern.originals) || !r.flag("circular", pattern.circular) || !r.flag("clockwise", pattern.clockwise) ||
+        !steps_from(r, "first", pattern.first) || !steps_from(r, "second", pattern.second) || !r.pair("about", about) || !r.number("total", total))
+        return r.error;
+    pattern.about = {about[0], about[1]};
+    pattern.total = total[0];
+    if (static_cast<long>(pattern.first.count) * (pattern.circular ? 1 : pattern.second.count) > MOST_COPIES)
+        return "`" + where + "` has more than 1000 places";
+    if (const auto *centre = r.get("centre"))
+        if (auto wrong = read_ref(*centre, where + ".centre", pattern.centre))
+            return std::move(*wrong);
+    const auto *out = r.get("out") ? r.get("out")->as<json::Array>() : nullptr;
+    for (const auto &one : out ? *out : json::Array{}) {
+        const json::Object place{{"out", one}};
+        Reader read{place, where, {}};
+        if (!read.place("out", pattern.out.emplace_back()))
+            return read.error;
+    }
+    return pattern;
+}
+
+/** The patterns as the file has them; what is wrong when one cannot be read. A copy without its pattern or its original is an ordinary shape. */
+std::optional<std::string> read_patterns(const json::Value *value, Sketch &sketch) {
+    const auto *list = value ? value->as<json::Array>() : nullptr;
+    for (std::size_t i = 0; list && i < list->size(); ++i) {
+        const auto where = "patterns[" + std::to_string(i) + "]";
+        const auto *o = (*list)[i].as<json::Object>();
+        if (!o)
+            return "`" + where + "` must be an object";
+        auto read = pattern_from(*o, where);
+        if (auto *error = std::get_if<std::string>(&read))
+            return std::move(*error);
+        sketch.patterns.push_back(std::move(std::get<Pattern>(read)));
+    }
+    std::unordered_map<std::string_view, const Entity *> originals;
+    for (const auto &entity : sketch.entities)
+        if (!entity.copied)
+            originals.emplace(entity.id, &entity);
+    for (auto &entity : sketch.entities) {
+        if (!entity.copied)
+            continue;
+        const auto of = originals.find(entity.copied->of);
+        if (!pattern_at(sketch, entity.copied->pattern) || of == originals.end() || of->second->kind != entity.kind)
+            entity.copied.reset();
+    }
+    return {};
+}
+
 } // namespace
 
 json::Object to_json(const Sketch &sketch) {
@@ -586,6 +710,9 @@ json::Object to_json(const Sketch &sketch) {
     keep("lastOverlay", sketch.last_overlay, sketch.overlays);
     if (!sketch.overlays.empty())
         out.emplace("overlays", overlays_json(sketch.overlays));
+    keep("lastPattern", sketch.last_pattern, sketch.patterns);
+    if (!sketch.patterns.empty())
+        out.emplace("patterns", patterns_json(sketch.patterns));
     if (!sketch.corners.empty())
         out.emplace("corners", corners_json(sketch.corners));
     if (!sketch.polygons.empty())
@@ -658,6 +785,10 @@ std::variant<Sketch, std::string> from_json(const json::Object &params) {
         if (entity.overlay)
             entity.reference = entity.construction = true;
     }
+    const auto patterns = params.find("patterns");
+    if (auto wrong = read_patterns(patterns == params.end() ? nullptr : &patterns->second, sketch))
+        return std::move(*wrong);
+    sketch.last_pattern = last("lastPattern", sketch.patterns);
     return sketch;
 }
 

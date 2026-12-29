@@ -152,6 +152,8 @@ QString SketchMode::shapesHint() const {
             return overlay->lost ? tr("The sketch %1 that this reference shows is gone · Right-click to copy or remove it").arg(overlay->name)
                                  : tr("Reference to %1 · It follows that sketch · Right-click for Move, Turn, Mirror, Hide and Copy into sketch").arg(overlay->name);
         }
+    if (const auto &items = m_helpers->picks.items(); !items.isEmpty() && entityOf(m_sketch->entities, items.last().entity).contains(QLatin1String("pattern")))
+        return tr("A copy in a pattern: it follows its original · Right-click breaks its link · Properties changes the pattern");
     if (const auto freedom = sayFreedom(*m_rules, m_helpers->picks.items()); !freedom.isEmpty())
         return tr("%1 · Space shows the rules that fit").arg(freedom);
     if (!m_helpers->picks.items().isEmpty())

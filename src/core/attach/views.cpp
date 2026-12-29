@@ -10,6 +10,7 @@
 #include "core/bodies.h"
 #include "core/naming/words.h"
 #include "core/sketch/args.h"
+#include "core/sketch/pattern_commands.h"
 #include "core/sketch/sketch.h"
 #include "core/sketch/views.h"
 
@@ -78,6 +79,8 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
         result.merge(sketch_views::facts_of(*model, *feature, sketch));
         if (auto texts = sketch_views::texts_of(*model, *feature, part->id, sketch); !texts.empty())
             result.emplace("texts", std::move(texts));
+        if (auto patterns = sketch_views::patterns_of(*model, *feature, part->id, sketch); !patterns.empty())
+            result.emplace("patterns", std::move(patterns));
     }
     return {std::move(result)};
 }

@@ -433,8 +433,7 @@ void ViewportSketchTest::toolsWaitForTheSketch() {
     QVERIFY(!on.mode().isPicking());
     for (const auto *action : on.window.findChild<SketchBar *>()->findChildren<QAction *>(QRegularExpression(u"^sketch-"_s))) {
         const bool isConstruction = action->objectName() == u"sketch-construction"_s;
-        const bool isLater = action->toolTip().endsWith(u"comes in a later version"_s);
-        QVERIFY2(action->isEnabled() != (isLater || isConstruction), qPrintable(action->toolTip()));
+        QVERIFY2(action->isEnabled() != isConstruction, qPrintable(action->toolTip()));
         QCOMPARE(action->toolTip().endsWith(u"Select lines or curves first"_s), isConstruction);
     }
     // Esc clears the selection before it ends the sketch.

@@ -2,6 +2,7 @@
 
 #include "core/params/commands.h"
 #include "core/params/sizes.h"
+#include "core/sketch/pattern.h"
 
 #include <algorithm>
 #include <cmath>
@@ -127,8 +128,12 @@ void keep_formulas(Feature &feature, const sketch::Sketch &drawing, const Kept &
     for (const auto &rule : drawing.constraints)
         if (rule.driving && rule.value)
             driving.insert(rule.id);
-    std::erase_if(feature.formulas, [&](const auto &one) { return !driving.contains(one.first); });
-    std::erase_if(feature.tolerances, [&](const auto &one) { return !driving.contains(one.first); });
+    const auto gone = [&](const auto &one) {
+        const auto field = sketch::asked(one.first); // of a pattern (R-SKT-014 C7)
+        return field ? !sketch::pattern_at(drawing, field->pattern) : !driving.contains(one.first);
+    };
+    std::erase_if(feature.formulas, gone);
+    std::erase_if(feature.tolerances, gone);
 }
 
 } // namespace core::sketch_commands

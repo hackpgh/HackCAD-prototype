@@ -84,6 +84,10 @@
         { "$ref": "#/$defs/command:add_sketch_text" },
         { "$ref": "#/$defs/command:edit_sketch_text" },
         { "$ref": "#/$defs/command:delete_sketch_text" },
+        { "$ref": "#/$defs/command:add_sketch_pattern" },
+        { "$ref": "#/$defs/command:change_sketch_pattern" },
+        { "$ref": "#/$defs/command:break_pattern_link" },
+        { "$ref": "#/$defs/command:delete_sketch_pattern" },
         { "$ref": "#/$defs/command:edit_split" },
         { "$ref": "#/$defs/command:edit_sweep" },
         { "$ref": "#/$defs/command:hide_rules" },
@@ -1902,6 +1906,93 @@
           "required": ["feature", "text"],
           "additionalProperties": false,
           "properties": { "feature": { "$ref": "#/$defs/id" }, "text": { "description": "The ID of its line.", "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:add_sketch_pattern": {
+      "description": "Repeats shapes of a sketch in a line or a grid, or around a centre (R-SKT-014 C2 to C4). The copies are entities with `pattern`, which follow their originals. What is not given starts as three copies side by side with room between them, or as six around the origin of the sketch.",
+      "properties": {
+        "type": { "const": "add_sketch_pattern" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entities"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entities": { "description": "The originals.", "$ref": "#/$defs/ids" },
+            "circular": { "description": "Around a centre; otherwise along one or two directions.", "type": "boolean" },
+            "count": { "description": "How many, the originals included, from 1 to 1000 (C4).", "$ref": "#/$defs/number_or_formula" },
+            "spacing": { "description": "From one copy to the next, along the first direction.", "$ref": "#/$defs/length_or_formula" },
+            "line": { "description": "A line that gives the first direction, from its start to its end.", "$ref": "#/$defs/id" },
+            "angle": { "description": "The first direction in degrees, counter-clockwise from the x axis, instead of a line.", "type": "number" },
+            "count2": { "description": "How many rows along the second direction; 1 is none.", "$ref": "#/$defs/number_or_formula" },
+            "spacing2": { "$ref": "#/$defs/length_or_formula" },
+            "line2": { "$ref": "#/$defs/id" },
+            "angle2": { "type": "number" },
+            "centre": { "description": "The point that a circular pattern goes around: a point, or a place on a shape.", "$ref": "#/$defs/sketch_pattern_centre" },
+            "about": { "description": "The same as coordinates, instead of a point of the sketch.", "$ref": "#/$defs/coordinates" },
+            "total": { "description": "The angle that a circular pattern fills, in degrees: 360 spaces the copies evenly all around, less puts the last copy at its end.", "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:change_sketch_pattern": {
+      "description": "Changes how a pattern repeats; what is not given stays. Rules on a copy that is no more go with it.",
+      "properties": {
+        "type": { "const": "change_sketch_pattern" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "pattern"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "pattern": { "$ref": "#/$defs/id" },
+            "circular": { "description": "Around a centre; otherwise along one or two directions.", "type": "boolean" },
+            "count": { "description": "How many, the originals included, from 1 to 1000 (C4).", "$ref": "#/$defs/number_or_formula" },
+            "spacing": { "description": "From one copy to the next, along the first direction.", "$ref": "#/$defs/length_or_formula" },
+            "line": { "description": "A line that gives the first direction, from its start to its end.", "$ref": "#/$defs/id" },
+            "angle": { "description": "The first direction in degrees, counter-clockwise from the x axis, instead of a line.", "type": "number" },
+            "count2": { "description": "How many rows along the second direction; 1 is none.", "$ref": "#/$defs/number_or_formula" },
+            "spacing2": { "$ref": "#/$defs/length_or_formula" },
+            "line2": { "$ref": "#/$defs/id" },
+            "angle2": { "type": "number" },
+            "centre": { "description": "The point that a circular pattern goes around: a point, or a place on a shape.", "$ref": "#/$defs/sketch_pattern_centre" },
+            "about": { "description": "The same as coordinates, instead of a point of the sketch.", "$ref": "#/$defs/coordinates" },
+            "total": { "description": "The angle that a circular pattern fills, in degrees: 360 spaces the copies evenly all around, less puts the last copy at its end.", "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:break_pattern_link": {
+      "description": "Makes the copies in the place of `entity` ordinary shapes, which follow nothing (R-SKT-014 C8), or every copy of `pattern`, which then is no pattern any more.",
+      "properties": {
+        "type": { "const": "break_pattern_link" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entity": { "description": "A copy.", "$ref": "#/$defs/id" },
+            "pattern": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:delete_sketch_pattern": {
+      "description": "Takes a pattern and its copies away; the originals stay.",
+      "properties": {
+        "type": { "const": "delete_sketch_pattern" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "pattern"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "pattern": { "$ref": "#/$defs/id" }
+          }
         }
       }
     },
@@ -5068,6 +5159,8 @@
             "texts": { "$ref": "#/$defs/sketch_texts" },
             "origin": { "description": "The point that the member set as the origin of the sketch, x and y in mm in the plane's axes; missing while it is the plane's 0,0 (R-SKT-056).", "$ref": "#/$defs/coordinates" },
             "tags": { "description": "What the Sketches panel filters by (R-SKT-038 C4).", "type": "array", "items": { "type": "string" } },
+            "lastPattern": { "description": "The highest number in the ID of a pattern that was ever there.", "type": "number", "minimum": 1 },
+            "patterns": { "$ref": "#/$defs/sketch_patterns" },
             "lastOverlay": { "description": "The highest number in the ID of a reference that was ever there.", "type": "number", "minimum": 1 },
             "overlays": {
               "description": "The other sketches, and the library parts, shown here as references (R-SKT-041, R-LIB-019); each has `sketch` or `part`. Their shapes are in `entities`, each with `overlay`. `flipped`: seen from the other side; `taken`: what was copied into the sketch, by its ID in the other one; `name`: what a sketch that is gone was called, or the part with its size and side.",
@@ -5245,6 +5338,13 @@
               "named": { "$ref": "#/$defs/id" }
             }
           },
+          "pattern": {
+            "description": "Of a copy in a pattern (R-SKT-014), which follows its original: the pattern (`id`), the original (`of`) and the place, which counts from 0 along both directions.",
+            "type": "object",
+            "required": ["id", "of", "place"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "of": { "$ref": "#/$defs/id" }, "place": { "$ref": "#/$defs/coordinates" } }
+          },
           "overlay": {
             "description": "Of a shape of a reference (R-SKT-041), which is `reference` and `construction` too: the reference (`of`) and the shape in the other sketch (`entity`), whether it is construction there, and `lost` when it is there no more and only a constraint keeps it.",
             "type": "object",
@@ -5310,6 +5410,60 @@
           "shapes": { "type": "array", "items": { "$ref": "#/$defs/outlines" } }
         }
       }
+    },
+    "sketch_patterns": {
+      "description": "The patterns of a sketch (R-SKT-014): its `originals`; along `first` and `second` how many and how far apart, in the direction of `line` or at `angle` in degrees; or, when `circular`, `first.count` of them around `centre`, or the coordinates `about` without one, over `total` degrees, `clockwise` when `total` was given below 0. `out`: the places whose copies were taken out or made ordinary shapes. The copies are in `entities`, each with `pattern`.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "originals", "first", "second", "about", "total"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "originals": { "$ref": "#/$defs/ids" },
+          "circular": { "type": "boolean" },
+          "clockwise": { "type": "boolean" },
+          "first": {
+            "type": "object",
+            "required": ["angle", "count", "spacing"],
+            "additionalProperties": false,
+            "properties": {
+              "angle": { "type": "number" },
+              "count": { "type": "number", "minimum": 1, "maximum": 1000 },
+              "spacing": { "type": "number" },
+              "line": { "$ref": "#/$defs/id" }
+            }
+          },
+          "second": {
+            "type": "object",
+            "required": ["angle", "count", "spacing"],
+            "additionalProperties": false,
+            "properties": {
+              "angle": { "type": "number" },
+              "count": { "type": "number", "minimum": 1, "maximum": 1000 },
+              "spacing": { "type": "number" },
+              "line": { "$ref": "#/$defs/id" }
+            }
+          },
+          "about": { "$ref": "#/$defs/coordinates" },
+          "total": { "type": "number" },
+          "centre": { "$ref": "#/$defs/sketch_pattern_centre" },
+          "out": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+        }
+      }
+    },
+    "sketch_pattern_field": {
+      "description": "A number of a pattern: its value, how it is written, and why the value that its formula has now cannot be used, when it cannot; the last one that could is kept.",
+      "type": "object",
+      "required": ["value", "written"],
+      "additionalProperties": false,
+      "properties": { "value": { "type": "number" }, "written": { "type": "string" }, "problem": { "type": "string" } }
+    },
+    "sketch_pattern_centre": {
+      "type": "object",
+      "required": ["entity"],
+      "additionalProperties": false,
+      "properties": { "entity": { "$ref": "#/$defs/id" }, "at": { "enum": ["start", "end", "center"] } }
     },
     "sketch_polygons": {
       "description": "The polygons that the Polygon tool drew, which keep their number of sides (R-SKT-052): each with its construction `circle`, whose centre is the polygon's, and its `sides`, the lines in order from the first corner.",
@@ -7660,6 +7814,42 @@
               "shift": { "$ref": "#/$defs/coordinates" },
               "hidden": { "type": "boolean" },
               "lost": { "description": "Its sketch is gone; its lines stay where they were.", "type": "boolean" }
+            }
+          }
+        },
+        "patterns": {
+          "description": "The patterns (R-SKT-014), missing when there are none. `label` says how many there are, the multiplication sign and the number, and is shown at `at`, a corner of the last copy. `fields` has what a member can type.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "circular", "originals", "copies", "label", "at", "about", "angle", "angle2", "fields"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "circular": { "type": "boolean" },
+              "originals": { "$ref": "#/$defs/ids" },
+              "copies": { "$ref": "#/$defs/ids" },
+              "label": { "type": "string", "minLength": 1 },
+              "at": { "$ref": "#/$defs/coordinates" },
+              "about": { "$ref": "#/$defs/coordinates" },
+              "angle": { "type": "number" },
+              "angle2": { "type": "number" },
+              "line": { "$ref": "#/$defs/id" },
+              "line2": { "$ref": "#/$defs/id" },
+              "centre": { "$ref": "#/$defs/sketch_pattern_centre" },
+              "fields": {
+                "type": "object",
+                "required": ["count", "spacing", "count2", "spacing2", "total"],
+                "additionalProperties": false,
+                "properties": {
+                  "count": { "$ref": "#/$defs/sketch_pattern_field" },
+                  "spacing": { "$ref": "#/$defs/sketch_pattern_field" },
+                  "count2": { "$ref": "#/$defs/sketch_pattern_field" },
+                  "spacing2": { "$ref": "#/$defs/sketch_pattern_field" },
+                  "total": { "$ref": "#/$defs/sketch_pattern_field" }
+                }
+              }
             }
           }
         },

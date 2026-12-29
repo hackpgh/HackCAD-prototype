@@ -17,6 +17,7 @@
 #include "sketch_bar.h"
 #include "sketch_in_place.h"
 #include "sketch_mode.h"
+#include "sketch_pattern_panel.h"
 #include "sketch_shelf.h"
 #include "sketch_text_panel.h"
 #include "tool_register.h"
@@ -56,8 +57,10 @@ SketchPart::SketchPart(const ModeHost &host)
     host.properties.insertWidget(host.properties.indexOf(m_rules), m_corners); // above the rules, SCR-SKETCH-03
     m_polygon = new PolygonPanel(host.project, m_mode->rules(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_corners), m_polygon); // below the Name field, SCR-SKETCH-02.E8
+    m_pattern = new SketchPatternPanel(host.project, m_mode->patterns(), m_mode->rules(), host.properties.parentWidget());
+    host.properties.insertWidget(host.properties.indexOf(m_polygon), m_pattern); // SCR-SKETCH-02.E10
     m_turning = new TurningPanel(host.project, m_mode->turning(), host.properties.parentWidget());
-    host.properties.insertWidget(host.properties.indexOf(m_polygon), m_turning); // below the Name field, SCR-WOOD-06.E4, E5
+    host.properties.insertWidget(host.properties.indexOf(m_pattern), m_turning); // below the Name field, SCR-WOOD-06.E4, E5
     connect(m_turning, &TurningPanel::done, m_mode, &SketchMode::finish);
     m_text = new SketchTextPanel(host, m_mode->text(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_turning), m_text, 1); // in the place of the rules, SCR-SKETCH-05
@@ -167,6 +170,7 @@ SketchPart::~SketchPart() {
     delete m_text.data();
     delete m_turning.data();
     delete m_polygon.data();
+    delete m_pattern.data();
     delete m_overlays.data();
 }
 
@@ -196,6 +200,7 @@ void SketchPart::refresh() {
             shapes << item.entity;
     m_rules->setSelection(shapes);
     m_polygon->select(sketch ? sketch->id : QString(), shapes, !m_mode->tool().isEmpty());
+    m_pattern->select(sketch, shapes, !m_mode->tool().isEmpty());
     m_tree.showOpen(sketch ? sketch->id : QString());
     m_timeline.showOpen(sketch ? sketch->id : QString());
     announce();

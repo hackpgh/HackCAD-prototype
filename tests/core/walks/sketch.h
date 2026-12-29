@@ -115,6 +115,23 @@ inline std::string change_of_text(const core::Feature &sketch) {
                                                   : commands::make("delete_sketch_text", text + "}");
 }
 
+// Repeats line-1 in a row, then gives the pattern another count and spacing, breaks its first copy out and takes it away, in turn (R-SKT-014).
+inline std::string change_of_pattern(const core::Feature &sketch, std::size_t number) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    const auto read = ::sketch::from_json(sketch.params);
+    const auto *drawing = std::get_if<::sketch::Sketch>(&read);
+    if (!drawing || drawing->patterns.empty())
+        return commands::make("add_sketch_pattern", feature + R"(,"entities":["line-1"],"count":3,"spacing":25,"angle":90})");
+    const auto pattern = feature + R"(,"pattern":")" + drawing->patterns.front().id + "\"";
+    if (number % 4 == 2)
+        for (const auto &entity : drawing->entities)
+            if (entity.copied)
+                return commands::make("break_pattern_link", feature + R"(,"entity":")" + entity.id + "\"}");
+    if (number % 4 == 3)
+        return commands::make("delete_sketch_pattern", pattern + "}");
+    return commands::make("change_sketch_pattern", pattern + R"(,"spacing":30,"count":)" + std::to_string(2 + number % 5) + "}");
+}
+
 // Sets the origin of the sketch, or puts it back.
 inline std::string change_of_origin(const core::Feature &sketch) {
     return commands::make("set_origin", R"({"feature":")" + sketch.id + (sketch.params.count("origin") ? "\"}" : R"(","x":12,"y":7})"));
@@ -157,9 +174,34 @@ inline Walk sketch() {
             return of_sketches(step, [](std::size_t number) { return number % 25 == 23; },
                                [&](const core::Feature &feature) { return change_of_polygon(feature, step.number / 25); });
         },
+        [](const Step &step) {
+            return of_sketches(step, [](std::size_t number) { return number % 25 == 13; },
+                               [&](const core::Feature &feature) { return change_of_pattern(feature, step.number / 25); });
+        },
         [](const Step &step) { return of_sketches(step, [](std::size_t number) { return number % 25 == 1; }, change_of_origin); },
         [](const Step &step) { return of_sketches(step, [](std::size_t number) { return number >= 105 && number <= 107; }, change_of_text); },
     };
+    // What chance has left out by step 250 takes the place of a command of a type that came before.
+    walk.waiting.emplace_back([](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        const auto type_of = [](const std::string &command) { return *json::parse(command)->member("type")->as<std::string>(); };
+        const bool attached = step.types.count("attach_sketch") > 0;
+        if (step.number <= 250 || !step.types.count(type_of(chosen)) || (attached && step.types.count("add_rule")))
+            return std::nullopt;
+        std::optional<std::string> command;
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features) {
+                if (feature->type != "sketch")
+                    continue;
+                if (!attached)
+                    return change_of_sketch(*feature, 0, "", false, top_of_a_body(step.model));
+                const auto rule = change_of_rule(*feature, true); // a rule taken away makes room for the one to add
+                if (type_of(rule) == "add_rule")
+                    return rule;
+                if (type_of(rule) == "remove_rules")
+                    command = rule;
+            }
+        return command;
+    });
     return walk;
 }
 

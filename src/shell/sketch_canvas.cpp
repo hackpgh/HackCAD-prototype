@@ -108,6 +108,7 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
     sketch.constraints = json[QLatin1String("constraints")].toArray();
     sketch.crossings = json[QLatin1String("crossings")].toArray();
     sketch.dimensions = json[QLatin1String("dimensions")].toArray();
+    sketch.patterns = json[QLatin1String("patterns")].toArray();
     for (const auto &value : json[QLatin1String("texts")].toArray())
         sketch.texts.push_back({.line = value[QLatin1String("line")].toString(), .words = value[QLatin1String("words")].toString(),
                                 .font = value[QLatin1String("font")].toString(), .align = value[QLatin1String("align")].toString(),

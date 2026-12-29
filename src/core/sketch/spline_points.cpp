@@ -1,5 +1,6 @@
 // Points of a spline that are added and taken away (R-SKT-012 C4).
 #include "core/sketch/edit.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/spline.h"
 
 #include <algorithm>
@@ -18,6 +19,8 @@ Edit add_point(const Sketch &sketch, const Ask &ask) {
     if (ask.entities.size() != 1 || ask.points.size() != 1 || sketch.find(ask.entities[0])->kind != Kind::spline)
         return Refused{"Point at a spline to add a point to it"};
     const auto &spline = *sketch.find(ask.entities[0]);
+    if (spline.copied)
+        return Refused{COPY_STAYS};
     const auto curves = curves_of(sketch, spline);
     std::size_t best = 0;
     double least = INFINITY;
@@ -55,6 +58,8 @@ Edit remove_point(const Sketch &sketch, const Ask &ask) {
     });
     if (spline == sketch.entities.end())
         return Refused{"Select a point of a spline to take it away"};
+    if (spline->copied)
+        return Refused{COPY_STAYS};
     auto left = spline->through;
     const bool closed = left.front() == left.back();
     if (closed)

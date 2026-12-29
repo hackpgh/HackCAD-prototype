@@ -10,6 +10,8 @@
 #include "core/sketch/edit.h"
 #include "core/sketch/lock_position.h"
 #include "core/sketch/measure.h"
+#include "core/sketch/pattern.h"
+#include "core/sketch/pattern_commands.h"
 #include "core/sketch/polygon_turn.h"
 #include "core/sketch/polygons.h"
 #include "core/sketch/solver.h"
@@ -34,15 +36,8 @@ using sketch_args::Changed;
 using sketch_args::names_in;
 using sketch_args::Outcome;
 using sketch_args::point_of;
+using sketch_args::spot_named;
 using sketch_args::text;
-
-/** A spot by its name in the document; the whole entity without one. */
-sketch::Spot spot_named(const json::Value *at) {
-    const auto *name = at ? at->as<std::string>() : nullptr;
-    if (!name)
-        return sketch::Spot::whole;
-    return *name == "start" ? sketch::Spot::start : *name == "end" ? sketch::Spot::end : sketch::Spot::center;
-}
 
 /** The points of a list; the refusal when one of them is none. */
 std::variant<std::vector<sketch::Vec>, Refusal> points_of(const json::Value &args) {
@@ -127,6 +122,8 @@ Outcome set_construction(const Model &before, const json::Value &args) {
                 return Refusal{"`args.entities` names no entity of this sketch: " + id};
             if (entity->overlay)
                 return Refusal{sketch::REFERENCE_STAYS};
+            if (entity->copied)
+                return Refusal{sketch::COPY_STAYS};
             if (sketch::text_at(was, id))
                 return Refusal{"The line of a text stays a helper line."};
             entity->construction = *args.member("construction")->as<bool>();
@@ -216,7 +213,7 @@ std::variant<Applied, Refusal> with_work(const Model &before, const json::Value 
 
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
     auto changed = feature;
-    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons", "texts", "origin", "overlays", "lastOverlay"})
+    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons", "texts", "origin", "overlays", "lastOverlay", "patterns", "lastPattern"})
         changed.params.erase(only_sometimes);
     for (auto &[name, value] : sketch::to_json(drawing))
         changed.params.insert_or_assign(name, std::move(value));
@@ -234,6 +231,8 @@ Outcome with_sketch(const Model &before, const json::Value &args, const std::fun
         return std::move(*refused);
     if (const auto found = attach::feature_of(before, id); attach::is_turning(*found) && !turning::has_centre_line(std::get<sketch::Sketch>(made)))
         return Refusal{"The centre line is the axis of the blank: it stays."};
+    if (auto why = sketch::settle_patterns(std::get<sketch::Sketch>(made)))
+        return Refusal{std::move(*why)};
     sketch::measure(std::get<sketch::Sketch>(made)); // what only measures follows every change
     Applied result{before, {}};
     for (auto &part : result.model.parts)
@@ -303,8 +302,12 @@ bool across_a_face(const json::Value &args) { return args.member("across") != nu
 
 std::vector<Command> commands() {
     return {{"add_rule", &add_rule},
+            {"add_sketch_pattern", &add_sketch_pattern},
             {"add_sketch_text", &add_sketch_text},
+            {"break_pattern_link", &break_pattern_link},
             {"change_rule", &add_rule},
+            {"change_sketch_pattern", &change_sketch_pattern},
+            {"delete_sketch_pattern", &delete_sketch_pattern},
             {"delete_sketch_text", &delete_sketch_text},
             {"drag_sketch", &drag_sketch},
             {"draw_shape", &draw_shape, &across_a_face},

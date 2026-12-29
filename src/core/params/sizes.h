@@ -24,12 +24,13 @@ namespace core::params {
 class Kinds {
   public:
     explicit Kinds(const Feature &feature);
-    Kind of(std::string_view field) const {
-        return angles_.contains(field) ? Kind::angle : numbers_.contains(field) ? Kind::number : Kind::length;
-    }
+    Kind of(std::string_view field) const;
 
     /** Whether it is the angle of a place about another one, such as that of a polygon: from 0° to less than 360° (R-SKT-058). */
     bool turns(std::string_view field) const { return turns_.contains(field); }
+
+    /** Whether a field can have a value; when a formula gives another one, the field keeps what it has. */
+    bool accepts(std::string_view field, const Quantity &value) const;
 
   private:
     std::set<std::string, std::less<>> angles_, turns_;

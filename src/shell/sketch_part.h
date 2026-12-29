@@ -23,6 +23,7 @@ class RuleList;
 class SketchBar;
 class SketchInPlace;
 class SketchMode;
+class SketchPatternPanel;
 class SketchTextPanel;
 class TurningPanel;
 
@@ -73,7 +74,8 @@ private:
     QPointer<SketchInPlace> m_inPlace; ///< The selected sketches in the view, R-SKT-047.
     QPointer<RuleList> m_rules;
     QPointer<CornersPanel> m_corners;
-    QPointer<PolygonPanel> m_polygon; ///< SCR-SKETCH-02.E8
+    QPointer<PolygonPanel> m_polygon;
+    QPointer<SketchPatternPanel> m_pattern; ///< SCR-SKETCH-02.E8
     QPointer<SketchTextPanel> m_text; ///< SCR-SKETCH-05
     QPointer<TurningPanel> m_turning; ///< SCR-WOOD-06
     QPointer<OverlayPanel> m_overlays; ///< SCR-SKETCH-02.E9

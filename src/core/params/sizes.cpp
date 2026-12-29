@@ -7,6 +7,7 @@
 #include "core/sketch/commands.h"
 #include "core/sketch/corner_commands.h"
 #include "core/sketch/measure.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/polygon_turn.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/words.h"
@@ -15,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <numbers>
 #include <optional>
@@ -39,6 +41,25 @@ std::optional<sketch::Sketch> drawing(const Feature &feature) {
     return sketch ? std::optional(std::move(*sketch)) : std::nullopt;
 }
 
+/** Gives the patterns of a sketch their new counts and sizes, and makes the copies; false when nothing changed. */
+bool put_in_patterns(sketch::Sketch &sketch, const std::map<std::string, double> &sizes) {
+    bool differs = false;
+    for (auto &pattern : sketch.patterns) {
+        auto now = pattern; // two fields together may ask for too many copies
+        for (const auto &[key, size] : sizes)
+            if (const auto field = sketch::asked(key); field && field->pattern == pattern.id && std::abs(sketch::value_of(now, field->field) - size) > 1e-9)
+                sketch::put(now, field->field, size);
+        const bool changed = std::any_of(std::begin(sketch::FIELDS), std::end(sketch::FIELDS), [&](auto field) { return sketch::value_of(now, field) != sketch::value_of(pattern, field); });
+        if (changed && !sketch::problem(sketch, now)) {
+            pattern = std::move(now);
+            differs = true;
+        }
+    }
+    if (differs)
+        sketch::arrange(sketch);
+    return differs;
+}
+
 } // namespace
 
 Kinds::Kinds(const Feature &feature) {
@@ -59,10 +80,39 @@ Kinds::Kinds(const Feature &feature) {
     }
 }
 
+Kind Kinds::of(std::string_view field) const {
+    if (const auto of_pattern = sketch::asked(field))
+        switch (of_pattern->field) {
+        case sketch::Asked::Field::count:
+        case sketch::Asked::Field::count2: return Kind::number;
+        case sketch::Asked::Field::total: return Kind::angle;
+        case sketch::Asked::Field::spacing:
+        case sketch::Asked::Field::spacing2: return Kind::length;
+        }
+    return angles_.contains(field) ? Kind::angle : numbers_.contains(field) ? Kind::number : Kind::length;
+}
+
+bool Kinds::accepts(std::string_view field, const Quantity &value) const {
+    if (const auto of_pattern = sketch::asked(field)) {
+        sketch::Pattern any;
+        return !sketch::put(any, of_pattern->field, value.value);
+    }
+    return turns(field) ? fits_turn(value) : fits(value);
+}
+
 Labels::Labels(const Feature &feature) {
-    if (const auto sketch = drawing(feature))
+    static const std::pair<sketch::Asked::Field, const char *> FIELDS[] = {{sketch::Asked::Field::count, "count"},
+                                                                           {sketch::Asked::Field::spacing, "spacing"},
+                                                                           {sketch::Asked::Field::count2, "second count"},
+                                                                           {sketch::Asked::Field::spacing2, "second spacing"},
+                                                                           {sketch::Asked::Field::total, "angle"}};
+    if (const auto sketch = drawing(feature)) {
         for (auto &[id, label] : sketch::labels(*sketch))
             words_.emplace(id, std::move(label.said));
+        for (const auto &pattern : sketch->patterns)
+            for (const auto &[field, word] : FIELDS)
+                words_.emplace(sketch::key_of(pattern.id, field), std::string(word) + " of " + sketch::name_of(pattern));
+    }
 }
 
 std::string Labels::said(const std::string &field) const {
@@ -168,6 +218,8 @@ std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::st
         differs = true;
         turned.push_back(rule);
     }
+    if (put_in_patterns(*sketch, sizes))
+        differs = true;
     if (!differs)
         return std::nullopt;
     for (const auto &rule : turned)
@@ -178,6 +230,8 @@ std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::st
         auto solved = sketch::solve(*sketch);
         if (solved.status == sketch::Status::solved)
             sketch = std::move(solved.sketch);
+        else
+            sketch::lay(*sketch);
     }
     sketch::measure(*sketch);
     return sketch_commands::with_drawing(feature, *sketch);
@@ -188,6 +242,9 @@ std::optional<double> size_of(const Feature &feature, const std::string &field) 
         for (const auto &rule : sketch->constraints)
             if (rule.id == field && rule.value && rule.driving)
                 return std::abs(rule.type == "angle" ? *rule.value / DEGREE : *rule.value);
+        if (const auto of_pattern = sketch::asked(field))
+            if (const auto *pattern = sketch::pattern_at(*sketch, of_pattern->pattern))
+                return sketch::value_of(*pattern, of_pattern->field);
         return std::nullopt;
     }
     // The lengths that its type states (eval::StepType::sizes).

@@ -4,6 +4,7 @@
 #include "core/sketch/args.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/curves.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/polygon_turn.h"
 #include "core/sketch/sizes.h"
 #include "core/sketch/solver.h"
@@ -32,8 +33,8 @@ Vec start(const Entity &line) { return {line.numbers[0], line.numbers[1]}; }
 Vec end(const Entity &line) { return {line.numbers[2], line.numbers[3]}; }
 Vec centre(const Entity &circle) { return {circle.numbers[0], circle.numbers[1]}; }
 
-bool is_side(const Entity *entity) { return entity && entity->kind == Kind::line && !entity->construction; }
-bool is_circle(const Entity *entity) { return entity && entity->kind == Kind::circle && entity->construction && !entity->overlay; }
+bool is_side(const Entity *entity) { return entity && entity->kind == Kind::line && !entity->construction && !entity->copied; }
+bool is_circle(const Entity *entity) { return entity && entity->kind == Kind::circle && entity->construction && !entity->overlay && !entity->copied; }
 
 /** Whether an ID was given before another one: `line-9` before `line-10`. */
 bool earlier(const std::string &a, const std::string &b) { return a.size() != b.size() ? a.size() < b.size() : a < b; }
@@ -266,7 +267,9 @@ std::variant<Applied, Refusal> set_polygon_sides(const Model &before, const json
         auto made = sketch::with_sides(was, *found, *work.args.member("sides")->as<double>());
         if (auto *why = std::get_if<std::string>(&made))
             return Refusal{std::move(*why)};
-        return std::get<sketch::Resided>(std::move(made)).sketch;
+        auto &now = std::get<sketch::Resided>(made).sketch;
+        sketch::adopt(was, now); // a polygon that is repeated is so with its new sides
+        return std::move(now);
     });
 }
 

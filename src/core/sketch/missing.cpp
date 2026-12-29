@@ -37,17 +37,17 @@ class Describer {
         Sets hung;
         for (const auto &rule : sketch_.constraints)
             for (const auto &ref : rule.refs)
-                if (!find(ref.entity).reference && !find(rule.refs[0].entity).reference)
+                if (!find(ref.entity).fixed() && !find(rule.refs[0].entity).fixed())
                     hung.join(ref.entity, rule.refs[0].entity);
         for (const auto &rule : sketch_.constraints) // two that hang on one projected entity do not hang on each other, but may be tied over it
             for (std::size_t i = 1; i < rule.refs.size(); ++i)
-                if (!find(rule.refs[i].entity).reference && !find(rule.refs[i - 1].entity).reference)
+                if (!find(rule.refs[i].entity).fixed() && !find(rule.refs[i - 1].entity).fixed())
                     hung.join(rule.refs[i].entity, rule.refs[i - 1].entity);
         for (std::size_t i = 0; i < sketch_.entities.size(); ++i) {
             const auto &entity = sketch_.entities[i];
             rows_.emplace(entity.id, model.row_of(i));
             places_.emplace(entity.id, i);
-            if (!entity.reference)
+            if (!entity.fixed())
                 ++members_[part_[entity.id] = hung.root(entity.id)];
         }
     }

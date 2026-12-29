@@ -123,7 +123,8 @@ bool SketchConstrain::release(const QMouseEvent &event) {
     auto *helper = menu->addAction(ruleKind(construction).name, this, &SketchConstrain::constructionWanted);
     const auto &items = m_picks.items();
     const bool hasReference = m_sketch && std::any_of(items.begin(), items.end(), [this](const SketchItem &item) {
-        return !overlayOf(entityOf(m_sketch->entities, item.entity)).isEmpty(); // it is a helper already, and nothing here moves it
+        const auto entity = entityOf(m_sketch->entities, item.entity);
+        return !overlayOf(entity).isEmpty() || entity.contains(QLatin1StringView("pattern")); // it is a helper already, or a copy: nothing here moves it
     });
     helper->setEnabled(kinds.contains(construction) && !hasReference);
     auto *lock = menu->addAction(tr("Lock position"), this, [this] { m_rules.lockPosition(m_picks.items()); });

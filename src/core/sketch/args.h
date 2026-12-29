@@ -46,6 +46,14 @@ inline std::optional<sketch::Vec> point_of(const json::Value &value) {
     return sketch::Vec{*numbers[0].as<double>(), *numbers[1].as<double>()};
 }
 
+/** A spot by its name in the document; the whole entity without one. */
+inline sketch::Spot spot_named(const json::Value *at) {
+    const auto *name = at ? at->as<std::string>() : nullptr;
+    if (!name)
+        return sketch::Spot::whole;
+    return *name == "start" ? sketch::Spot::start : *name == "end" ? sketch::Spot::end : sketch::Spot::center;
+}
+
 /** A point as two numbers, x and y. */
 inline json::Value pair(sketch::Vec at) { return {json::Array{{at.x}, {at.y}}}; }
 

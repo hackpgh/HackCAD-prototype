@@ -52,7 +52,7 @@ class Groups {
 
   private:
     const Entity &of(const Ref &ref) const { return *entities_.at(ref.entity); }
-    bool is_fixed(const Ref &ref) const { return of(ref).reference; }
+    bool is_fixed(const Ref &ref) const { return of(ref).fixed(); }
     /** A point that is an entity of its own, and not one of a spline. */
     bool is_lone(const Ref &ref) const { return of(ref).kind == Kind::point && !curved_.count(ref.entity); }
     /** Whether an outline can go on from there. A rectangle is complete as it is. */
@@ -62,7 +62,7 @@ class Groups {
 
     void join_rectangles(const Sketch &sketch) {
         for (const auto &one : rectangles(sketch)) {
-            if (std::any_of(one.outline.begin(), one.outline.end(), [](const Step &step) { return step.entity->reference; }))
+            if (std::any_of(one.outline.begin(), one.outline.end(), [](const Step &step) { return step.entity->fixed(); }))
                 continue;
             for (const auto &step : one.outline) {
                 in_rectangle_.emplace(step.entity->id, sides_.size());
@@ -156,7 +156,7 @@ std::vector<Figure> figures(const Sketch &sketch, const Words &words) {
     std::map<std::string, std::size_t> places; // by root
     std::vector<std::vector<const Entity *>> members;
     for (const auto &entity : sketch.entities) {
-        if (entity.reference)
+        if (entity.fixed())
             continue;
         const auto [place, is_new] = places.emplace(groups.root(entity.id), members.size());
         if (is_new)

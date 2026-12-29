@@ -1,5 +1,7 @@
 #include "core/sketch/part.h"
 
+#include "core/sketch/pattern.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <iterator>
@@ -28,6 +30,20 @@ std::vector<Ref> points_of(const Entity &entity) {
     return {{entity.id, Spot::center}};
 }
 
+namespace {
+
+/** What the place of a copy comes from: its original, and what its pattern runs along or around. */
+std::vector<std::string_view> followed(const Sketch &sketch, const Copied &copy) {
+    std::vector<std::string_view> all{copy.of};
+    if (const auto *pattern = pattern_at(sketch, copy.pattern))
+        for (const auto *id : {&pattern->first.line, &pattern->second.line, &pattern->centre.entity})
+            if (!id->empty())
+                all.push_back(*id);
+    return all;
+}
+
+} // namespace
+
 Sketch hanging_on(const Sketch &sketch, const std::vector<std::string> &some) {
     std::map<std::string_view, std::vector<const Constraint *>> rules; // that name an entity
     for (const auto &rule : sketch.constraints)
@@ -36,6 +52,11 @@ Sketch hanging_on(const Sketch &sketch, const std::vector<std::string> &some) {
     std::map<std::string_view, const Entity *> entities;
     for (const auto &entity : sketch.entities)
         entities[entity.id] = &entity;
+    std::map<std::string_view, std::vector<std::string_view>> copies; // that a rule names, by what they follow
+    for (const auto &entity : sketch.entities)
+        if (entity.copied && rules.count(entity.id))
+            for (const auto id : followed(sketch, *entity.copied))
+                copies[id].push_back(entity.id);
     std::set<std::string_view> in;
     std::vector<std::string_view> next;
     const auto take = [&](std::string_view id) {
@@ -46,9 +67,16 @@ Sketch hanging_on(const Sketch &sketch, const std::vector<std::string> &some) {
         take(id);
     for (std::size_t i = 0; i < next.size(); ++i) {
         const auto id = next[i]; // `next` grows below
-        if (const auto entity = entities.find(id); entity != entities.end())
+        if (const auto entity = entities.find(id); entity != entities.end()) {
             for (const auto &point : entity->second->through)
                 take(point);
+            if (entity->second->copied)
+                for (const auto of : followed(sketch, *entity->second->copied))
+                    take(of);
+        }
+        if (const auto mine = copies.find(id); mine != copies.end())
+            for (const auto copy : mine->second)
+                take(copy);
         if (const auto mine = rules.find(id); mine != rules.end())
             for (const auto *rule : mine->second)
                 for (const auto &ref : rule->refs)
@@ -59,6 +87,9 @@ Sketch hanging_on(const Sketch &sketch, const std::vector<std::string> &some) {
                  [&](const Entity &entity) { return in.count(entity.id); });
     std::copy_if(sketch.constraints.begin(), sketch.constraints.end(), std::back_inserter(part.constraints),
                  [&](const Constraint &rule) { return !rule.refs.empty() && in.count(rule.refs[0].entity); });
+    std::copy_if(sketch.patterns.begin(), sketch.patterns.end(), std::back_inserter(part.patterns), [&](const Pattern &pattern) {
+        return std::any_of(part.entities.begin(), part.entities.end(), [&](const Entity &entity) { return entity.copied && entity.copied->pattern == pattern.id; });
+    });
     return part;
 }
 
@@ -69,6 +100,7 @@ void put_back(Sketch &sketch, const Sketch &part) {
     for (auto &entity : sketch.entities)
         if (const auto to = moved.find(entity.id); to != moved.end())
             entity.numbers = to->second->numbers;
+    lay(sketch); // a part has only the copies that a rule names
 }
 
 } // namespace sketch

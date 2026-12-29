@@ -1,5 +1,6 @@
 // The corner of two lines or arcs, replaced by an arc that goes on from one into the other (R-SKT-012 C5 to C7).
 #include "core/sketch/edit.h"
+#include "core/sketch/pattern.h"
 
 #include <algorithm>
 #include <cmath>
@@ -111,9 +112,12 @@ std::variant<std::vector<Side>, std::string> corner(const Sketch &sketch, Vec pl
         return std::string("Only one line ends here; a fillet needs a corner of two");
     if (all.size() > 2)
         return std::string("More than two lines meet here; a fillet needs a corner of two");
-    for (const auto &side : all)
+    for (const auto &side : all) {
         if (sketch.find(side.corner.entity)->reference)
             return std::string("This corner comes from outside the sketch and can't be changed here");
+        if (sketch.find(side.corner.entity)->copied)
+            return std::string(COPY_STAYS);
+    }
     if (all[0].corner.entity == all[1].corner.entity || std::abs(cross(all[0].away(all[0].from), all[1].away(all[1].from))) <= 1e-5)
         return std::string("There is no corner here: one goes on straight into the other");
     return all;

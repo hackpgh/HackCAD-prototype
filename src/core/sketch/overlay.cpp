@@ -3,6 +3,7 @@
 #include "core/sketch/curves.h"
 #include "core/sketch/edit.h"
 #include "core/sketch/measure.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/placed.h"
 #include "core/sketch/spline.h"
 
@@ -34,27 +35,6 @@ Pair turned(const Affine &map, const Pair &way) { return {map.xx * way[0] + map.
 double direction(const Affine &map, double angle) {
     const auto way = turned(map, {std::cos(angle), std::sin(angle)});
     return std::atan2(way[1], way[0]);
-}
-
-/** A shape after a map that keeps sizes. */
-Entity moved_shape(Entity entity, const Affine &map) {
-    auto &n = entity.numbers;
-    const auto point = [&](std::size_t i) {
-        const auto at = map({n[i], n[i + 1]});
-        n[i] = at[0];
-        n[i + 1] = at[1];
-    };
-    if (entity.kind == Kind::spline)
-        return entity;
-    point(0);
-    if (entity.kind == Kind::line || entity.kind == Kind::ellipse)
-        point(2);
-    if (entity.kind == Kind::arc) { // it still runs anticlockwise, so a mirror makes its end the start
-        const double sweep = n[4] - n[3];
-        n[3] = direction(map, map.mirrors() ? n[4] : n[3]);
-        n[4] = n[3] + sweep;
-    }
-    return entity;
 }
 
 /** The ellipse, or circle, whose centre has two half axes `p` and `q` that need not be square to each other. */
@@ -206,6 +186,26 @@ Overlay &overlay_in(Sketch &sketch, const std::string &id) {
 }
 
 } // namespace
+
+Entity moved_shape(Entity entity, const Affine &map) {
+    auto &n = entity.numbers;
+    const auto point = [&](std::size_t i) {
+        const auto at = map({n[i], n[i + 1]});
+        n[i] = at[0];
+        n[i + 1] = at[1];
+    };
+    if (entity.kind == Kind::spline)
+        return entity;
+    point(0);
+    if (entity.kind == Kind::line || entity.kind == Kind::ellipse)
+        point(2);
+    if (entity.kind == Kind::arc) { // it still runs anticlockwise, so a mirror makes its end the start
+        const double sweep = n[4] - n[3];
+        n[3] = direction(map, map.mirrors() ? n[4] : n[3]);
+        n[4] = n[3] + sweep;
+    }
+    return entity;
+}
 
 Pair Affine::operator()(const Pair &p) const {
     const auto way = turned(*this, p);
@@ -439,6 +439,23 @@ Joined joined(const Sketch &sketch, const Sketch &other) {
         renamed(ids, text.line);
         made.texts.push_back(std::move(text));
     }
+    std::map<std::string, std::string> patterns;
+    for (auto pattern : other.patterns) {
+        const auto was = pattern.id;
+        pattern.id = patterns.emplace(was, "pattern-" + std::to_string(++made.last_pattern)).first->second;
+        for (const auto field : FIELDS)
+            out.rules.emplace(key_of(was, field), key_of(pattern.id, field));
+        for (auto &original : pattern.originals)
+            renamed(ids, original);
+        for (auto *id : {&pattern.first.line, &pattern.second.line, &pattern.centre.entity})
+            renamed(ids, *id);
+        made.patterns.push_back(std::move(pattern));
+    }
+    for (auto &entity : made.entities)
+        if (entity.copied && std::find(out.added.begin(), out.added.end(), entity.id) != out.added.end()) {
+            renamed(patterns, entity.copied->pattern);
+            renamed(ids, entity.copied->of);
+        }
     return out;
 }
 

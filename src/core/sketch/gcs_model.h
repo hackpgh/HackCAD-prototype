@@ -139,7 +139,7 @@ class Model {
     const Sketch &sketch() const { return sketch_; }
 
     /** Whether an entity can move at all. */
-    bool movable(const std::string &id) const { return !sketch_.entities[index_of(id)].reference; }
+    bool movable(const std::string &id) const { return !sketch_.entities[index_of(id)].fixed(); }
 
     // What the translation of a constraint (gcs_rules.cpp) reads: the entity a reference names, as PlaneGCS sees it.
 

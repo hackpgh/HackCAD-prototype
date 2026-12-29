@@ -107,9 +107,9 @@ std::variant<Sketch, std::string> lock_position(const Sketch &sketch, const std:
     Sets hung; // what hangs together: a rule for one shape can put the next in place too
     for (const auto &rule : sketch.constraints)
         for (const auto &ref : rule.refs)
-            if (const auto *entity = sketch.find(ref.entity); entity && !entity->reference)
+            if (const auto *entity = sketch.find(ref.entity); entity && !entity->fixed())
                 for (const auto &other : rule.refs)
-                    if (const auto *with = sketch.find(other.entity); with && !with->reference)
+                    if (const auto *with = sketch.find(other.entity); with && !with->fixed())
                         hung.join(ref.entity, other.entity);
     std::vector<std::string> all;
     for (const auto &figure : wanted)

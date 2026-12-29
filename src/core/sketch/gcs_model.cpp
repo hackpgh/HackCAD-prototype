@@ -401,7 +401,7 @@ int Model::freedoms() const {
 
 
 std::optional<Eigen::MatrixXd> Model::motions_of(std::size_t i, const Eigen::MatrixXd &all) const {
-    if (sketch_.entities[i].reference)
+    if (sketch_.entities[i].fixed())
         return {};
     const auto first = static_cast<Eigen::Index>(first_unknown_[i]);
     return all.middleRows(first, static_cast<Eigen::Index>(sketch_.entities[i].numbers.size()));
@@ -456,7 +456,7 @@ void Model::add_entity(const Entity &e) {
         break;
     }
     shapes_.push_back(s);
-    if (e.reference)
+    if (e.fixed())
         return;
     for (std::size_t k = 0; k < e.numbers.size(); ++k)
         unknowns_.push_back(n + k);

@@ -35,6 +35,11 @@ inline Set sketch() {
                      {"add_sketch_text", R"({"feature":"sketch-1","words":"STOP","height":"5 mm","at":[2,200],"align":"left","turn":30})"},
                      {"edit_sketch_text", R"({"feature":"sketch-1","text":"line-32","words":"HOLD","height":6,"turn":0})"},
                      {"delete_sketch_text", R"({"feature":"sketch-1","text":"line-32"})"},
+                     {"add_sketch_pattern", R"({"feature":"sketch-1","entities":["line-2"],"count":"2 + 1","spacing":"40 mm","angle":90})"},
+                     {"change_sketch_pattern", R"({"feature":"sketch-1","pattern":"pattern-1","count2":2,"spacing2":60,"line2":"line-5"})"},
+                     {"change_sketch_pattern", R"({"feature":"sketch-1","pattern":"pattern-1","circular":true,"total":180,"about":[-90,0]})"},
+                     {"break_pattern_link", R"({"feature":"sketch-1","entity":"line-33"})"},
+                     {"delete_sketch_pattern", R"({"feature":"sketch-1","pattern":"pattern-1"})"},
                  })};
 }
 

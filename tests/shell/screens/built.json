@@ -492,11 +492,7 @@
     "E5": {}
   },
   "SCR-SKETCH-01": {
-    "E1": {
-      "except": {
-        "‹tool› comes in a later version": "the tooltip of a tool that is greyed; viewport_sketch_test and viewport_drawing_test check it"
-      }
-    },
+    "E1": {},
     "E2": {},
     "E4": {
       "state": "drawing a rectangle",
@@ -584,6 +580,14 @@
         "Hide",
         "⋯"
       ]
+    },
+    "E10": {
+      "state": "a pattern",
+      "except": {
+        "Pattern 1 · × 12": "an example count; viewport_sketch_pattern_test checks the words",
+        "Around": "for a circle; viewport_sketch_pattern_test checks it",
+        "Angle": "for a circle; viewport_sketch_pattern_test checks it"
+      }
     }
   },
   "SCR-SKETCH-03": {

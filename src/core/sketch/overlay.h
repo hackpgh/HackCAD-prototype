@@ -31,6 +31,9 @@ struct Affine {
 /** First one map, then the other. */
 Affine then(const Affine &first, const Affine &second);
 
+/** A shape after a map that keeps sizes. A spline has no numbers and stays as it is. */
+Entity moved_shape(Entity entity, const Affine &map);
+
 /** What an overlay shows now. */
 struct Shown {
     /** With the IDs of the other sketch, and `construction` as there. */

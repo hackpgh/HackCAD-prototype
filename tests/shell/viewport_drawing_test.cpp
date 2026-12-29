@@ -408,12 +408,8 @@ void ViewportDrawingTest::toolsAndTheirKeys() {
     on.press(Qt::Key_Q);
     QCOMPARE(on.mode().tool(), u"rectangle"_s);
     QVERIFY(!on.tool(u"arc"_s)->isChecked());
-    for (const auto *name : {"slot", "polygon", "ellipse", "spline", "project", "trim", "fillet", "mirror", "dimension", "text"})
+    for (const auto *name : {"slot", "polygon", "ellipse", "spline", "project", "trim", "fillet", "mirror", "dimension", "text", "pattern"})
         QVERIFY2(on.tool(QLatin1String(name))->isEnabled(), name);
-    const auto *pattern = on.tool(u"pattern"_s);
-    QVERIFY(pattern);
-    QVERIFY(!pattern->isEnabled());
-    QVERIFY2(pattern->toolTip().endsWith(u"comes in a later version"_s), qPrintable(pattern->toolTip()));
     QVERIFY(!on.tool(u"construction"_s)->isEnabled());
     QVERIFY(on.tool(u"construction"_s)->toolTip().endsWith(u"Select lines or curves first"_s));
     on.mode().finish();

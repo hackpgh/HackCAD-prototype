@@ -61,7 +61,7 @@ bool shrunk(const Sketch &before, const Sketch &after) {
 Sketch nudged(Sketch sketch) {
     double turn = 1;
     for (auto &entity : sketch.entities) {
-        if (entity.reference || entity.kind == Kind::spline)
+        if (entity.fixed() || entity.kind == Kind::spline)
             continue;
         const double by = 0.02 * size_of(entity);
         const std::size_t places = entity.kind == Kind::line || entity.kind == Kind::ellipse ? 4 : 2; // numbers that are places
@@ -103,7 +103,7 @@ std::optional<Sketch> turned(const Sketch &sketch, const Constraint &rule) {
     const Vec about = position(sketch, {first, Spot::start}) ? vec(*position(sketch, {first, Spot::start})) : vec(*position(sketch, rule.refs[0]));
     auto out = sketch;
     for (auto &entity : out.entities) {
-        if (entity.reference || entity.kind == Kind::spline || (alone ? entity.id != first : !part.find(entity.id)))
+        if (entity.fixed() || entity.kind == Kind::spline || (alone ? entity.id != first : !part.find(entity.id)))
             continue;
         auto &n = entity.numbers;
         for (std::size_t i = 0; i < (entity.kind == Kind::line || entity.kind == Kind::ellipse ? 4u : 2u); i += 2) {

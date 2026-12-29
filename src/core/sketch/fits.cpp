@@ -4,6 +4,7 @@
 #include "core/sketch/edit.h"
 #include "core/sketch/measure.h"
 #include "core/sketch/part.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/polygon_turn.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
@@ -117,7 +118,7 @@ Rules build(const Sketch &sketch, const std::string &type, const Items &items) {
     // Nothing can be asked of what is projected from elsewhere.
     const bool fixed = std::all_of(all.begin(), all.end(), [&](const Ref &item) {
         const auto *entity = sketch.find(item.entity);
-        return entity && entity->reference;
+        return entity && entity->fixed();
     });
     return fixed || std::any_of(rule.begin(), rule.end(), [&](const Constraint &one) { return problem(sketch, one).has_value(); }) ? Rules{} : rule;
 }
@@ -368,6 +369,8 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
         if (!done) {
             if (wish.single)
                 return Clash{};
+            if (!part.patterns.empty() && solve(part).reason == COPY_FOLLOWS)
+                return Clash{COPY_FOLLOWS};
             const auto without = [&](const std::vector<std::string> &ids, bool patient) -> std::optional<Sketch> {
                 if (wish.looking.stop && wish.looking.stop())
                     return std::nullopt; // the result is not wanted

@@ -67,6 +67,10 @@ void openRules(Opened &opened, const QString &state, bool picking) {
             runCommand(project, "add_rule", R"({"feature":"sketch-1","type":"horizontal","items":[{"entity":"line-6"}]})");
         mode.corners().selectShape({u"line-6"_s});
     }
+    if (state == u"a pattern") { // the hole twice more in a row, selected (E10)
+        runCommand(project, "add_sketch_pattern", R"({"feature":"sketch-1","entities":["circle-1"],"count":3,"spacing":30})");
+        mode.corners().selectShape({u"circle-1"_s});
+    }
     if (state == u"a reference") { // the openings of the case, shown in the pod (E9)
         runCommand(project, "add_sketch", R"({"part":"part-1","entities":[{"id":"circle-1","kind":"circle","center":[30,10],"radius":8}],"constraints":[]})");
         runCommand(project, "rename_feature", R"({"feature":"sketch-2","name":"Case openings"})");
@@ -103,7 +107,7 @@ const ScreenRegistration list([] {
     ScreenSetup screen;
     screen.id = u"SCR-SKETCH-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon"_s, u"a polygon held by a rule"_s, u"a reference"_s};
+    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon"_s, u"a polygon held by a rule"_s, u"a reference"_s, u"a pattern"_s};
     screen.pictureStates = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon held by a rule"_s};
     screen.open = [](Opened &opened, const QString &state) { openRules(opened, state, false); };
     return screen;

@@ -363,6 +363,8 @@ void SketchPicks::drag(const QPointF &at) {
             return emit said(tr("A reference stays with the sketch that it shows. Right-click it to move the whole reference, or to copy it"));
         if (entityOf(m_sketch->entities, m_drag->pick.entity).contains(QLatin1String("source")))
             return emit said(tr("A projected shape follows its part and cannot be dragged. Right-click it to break the link"));
+        if (entityOf(m_sketch->entities, m_drag->pick.entity).contains(QLatin1String("pattern")))
+            return emit said(tr("A copy in a pattern follows its original. Drag the original, or right-click the copy to break its link"));
         m_drag->group = newId();
     }
     const auto to = sight().under(at);

@@ -11412,6 +11412,10 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Repeats shapes in a row, in a grid or around a point, where they follow the originals.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Construction</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11449,10 +11453,6 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>%1 ▾</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 comes in a later version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11935,6 +11935,10 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A copy in a pattern: it follows its original · Right-click breaks its link · Properties changes the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 · Space shows the rules that fit</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12116,6 +12120,194 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>SketchPattern</name>
+    <message>
+        <source>Click the shapes to repeat first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the point that the copies go around: an end, a corner or the centre of a circle · Esc keeps the one it has</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the line whose direction the copies follow · Esc keeps the direction it has</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the shapes to repeat, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n shapes to repeat · Click adds or removes one · Enter makes the copies</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>3 in a row · Set the count, the spacing or a circle under Properties</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break link to the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Break %n links to the pattern</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Select the originals</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchPatternPanel</name>
+    <message>
+        <source>Around</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sketch pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction of the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second direction of the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many, the original included: a number, a parameter or a formula</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From one to the next; a minus sign goes the other way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>count of the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>spacing of the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>count in the second direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>spacing in the second direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>total angle of the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>360° spaces the copies evenly around; less puts the last one at the end of the angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind of pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circular</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre of the pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Origin of the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a point…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeats the row in another direction, as a grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break all links</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every copy becomes a shape of its own that you can change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove copies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the pattern away; the originals stay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a line…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A fixed point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At %1°</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SketchPicks</name>
     <message>
         <source>Hold T and click what you want to remove</source>
@@ -12127,6 +12319,10 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>A projected shape follows its part and cannot be dragged. Right-click it to break the link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A copy in a pattern follows its original. Drag the original, or right-click the copy to break its link</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

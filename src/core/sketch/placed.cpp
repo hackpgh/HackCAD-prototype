@@ -2,6 +2,7 @@
 
 #include "core/sketch/curves.h"
 #include "core/sketch/measure.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/solver.h"
 
 #include <algorithm>
@@ -9,6 +10,7 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <numbers>
 #include <optional>
 #include <utility>
 #include <variant>
@@ -165,6 +167,17 @@ std::variant<Moved, std::string> moved(const Sketch &sketch, const Rigid &move) 
         if (move.mirrors())
             std::reverse(shape.corners.begin(), shape.corners.end());
     }
+    for (auto &pattern : made.patterns) {
+        pattern.about = move(pattern.about);
+        pattern.centre = moved_ref(sketch, pattern.centre, move);
+        pattern.clockwise = pattern.clockwise != move.mirrors();
+        for (auto *steps : {&pattern.first, &pattern.second}) {
+            const double angle = steps->angle * std::numbers::pi / 180;
+            const auto way = move.turned({std::cos(angle), std::sin(angle)});
+            steps->angle = std::atan2(way[1], way[0]) * 180 / std::numbers::pi;
+        }
+    }
+    lay(made); // the copies of arcs in their own words
     if (solve(sketch).status == Status::solved && !stays(made))
         return std::string{"The rules of this sketch do not allow it to be turned that way"};
     return out;

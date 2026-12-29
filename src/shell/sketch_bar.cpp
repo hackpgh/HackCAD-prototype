@@ -27,10 +27,9 @@ const char *const PROJECT_USE =
 const char *const FROM_PART = "project_from_part"; ///< The other way of Project, which has no button of its own.
 const char *const FROM_PART_USE = QT_TRANSLATE_NOOP("SketchBar", "Lists the named features of a part, such as its holes, to project them by name.");
 
-/** The tools in their order, by the ID that names them in the app. What has no use is not built yet. */
+/** The tools in their order, by the ID that names them in the app. */
 struct Tool {
-    const char *id, *name;
-    const char *use = nullptr;
+    const char *id, *name, *use;
     QList<QKeySequence> keys = {};
 };
 const Tool TOOLS[] = {
@@ -61,7 +60,8 @@ const Tool TOOLS[] = {
      QT_TRANSLATE_NOOP("SketchBar", "Rounds a corner of two lines or arcs."), {}},
     {"mirror", QT_TRANSLATE_NOOP("SketchBar", "Mirror"),
      QT_TRANSLATE_NOOP("SketchBar", "Copies shapes to the other side of a line, where they follow the originals."), {}},
-    {"pattern", QT_TRANSLATE_NOOP("SketchBar", "Sketch pattern")},
+    {"pattern", QT_TRANSLATE_NOOP("SketchBar", "Sketch pattern"),
+     QT_TRANSLATE_NOOP("SketchBar", "Repeats shapes in a row, in a grid or around a point, where they follow the originals."), {}},
     {"construction", QT_TRANSLATE_NOOP("SketchBar", "Construction"),
      QT_TRANSLATE_NOOP("SketchBar", "Makes the selected shapes dashed helpers that bound no area, or normal again."), {Qt::Key_X}},
     {"dimension", QT_TRANSLATE_NOOP("SketchBar", "Dimension"),
@@ -106,11 +106,6 @@ SketchBar::SketchBar(QWidget *parent) : QWidget(parent), m_strip(new ToolStrip),
         auto *action = new QAction(QLatin1String(tool.id) == QLatin1String("constrain") ? tr("%1 ▾").arg(name) : name, this);
         action->setObjectName(QLatin1String("sketch-") + QLatin1String(tool.id));
         all.actions << action;
-        if (!tool.use) {
-            action->setToolTip(tr("%1 comes in a later version").arg(name));
-            action->setEnabled(false);
-            continue;
-        }
         QStringList keys;
         for (const auto &key : tool.keys)
             keys << key.toString(QKeySequence::NativeText);

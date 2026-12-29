@@ -165,7 +165,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `outline`: what hc_get_outline() gives.
  * - `parameters`: the parameters with their values and what uses them.
  * - `expression`: what a formula that somebody is typing comes to.
- * - `sketch`: a sketch with the plane it lies on now, or that it lost its face.
+ * - `sketch`: a sketch with the plane it lies on now, or that it lost its face, and its patterns (R-SKT-014).
  * - `sketch_face`: whether a sketch can start on a face, and the planes to offer when it cannot.
  * - `sketch_rules`: the rules of a sketch as sentences, with the names and the state of what is drawn and
  *   what is still free of it.

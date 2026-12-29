@@ -68,6 +68,13 @@ struct Overlaid {
     bool lost = false;         ///< The other sketch has no such shape any more; it stays for the rules on it.
 };
 
+/** Which copy of a pattern an entity is (R-SKT-014). Its numbers are its original's, put in its place: no rule and no drag moves it. */
+struct Copied {
+    std::string pattern;             ///< The ID of the Pattern.
+    std::string of;                  ///< The ID of the original.
+    std::array<int, 2> place = {0, 0}; ///< How many steps in the first and in the second direction, or around the centre. 0, 0 is the original.
+};
+
 /** One piece of geometry. */
 struct Entity {
     std::string id; ///< Given once and never changed, such as `line-3`.
@@ -81,6 +88,11 @@ struct Entity {
     std::optional<Source> source = {};
     /** Of a line of a reference overlay, what it shows. It is reference and construction geometry too: fixed, and in no region. */
     std::optional<Overlaid> overlay = {};
+    /** Of a copy in a pattern, which one. */
+    std::optional<Copied> copied = {};
+
+    /** Whether the solver leaves it where it is: it follows something else. */
+    bool fixed() const { return reference || copied; }
 };
 
 /** Which part of an entity a constraint or a drag means. */
@@ -220,6 +232,28 @@ struct Text {
     std::shared_ptr<const std::vector<kernel::Profile>> shapes = {};
 };
 
+/** One direction of a pattern. */
+struct Steps {
+    std::string line = {};  ///< The ID of the line that it runs along, from its start to its end; empty when only the angle says it.
+    double angle = 0;       ///< From the x axis, anticlockwise, in degrees; that of the line when there is one, as it was last.
+    int count = 1;          ///< The original included.
+    double spacing = 0;     ///< From one to the next, in mm; below 0 it runs the other way.
+};
+
+/** Shapes that are repeated along one or two directions, or around a centre (R-SKT-014 C2, C3). Its copies are entities with Copied. */
+struct Pattern {
+    std::string id;
+    bool circular = false;
+    std::vector<std::string> originals; ///< The points of a spline among them too.
+    Steps first = {};                   ///< Of a circular pattern only its count.
+    Steps second = {};                  ///< With a count of 1 there is none.
+    Ref centre = {};                    ///< The point it goes around; without one it is `about`.
+    std::array<double, 2> about = {0, 0}; ///< Where the centre is, as it was last.
+    bool clockwise = false;             ///< Which way it goes around: that of a sketch that was mirrored.
+    double total = 360;                 ///< In degrees; 360 spaces the copies evenly around, less puts the last one at its end.
+    std::vector<std::array<int, 2>> out = {}; ///< The places without a copy: broken out or removed.
+};
+
 /** Entities and constraints. */
 struct Sketch {
     std::vector<Entity> entities;
@@ -238,6 +272,10 @@ struct Sketch {
     long last_overlay = 0;
     /** The lines of text. */
     std::vector<Text> texts = {};
+    /** The patterns. */
+    std::vector<Pattern> patterns = {};
+    /** The highest number that was given to a pattern, also to one that is gone since. */
+    long last_pattern = 0;
 
     /** The entity with an ID; null when there is none. */
     const Entity *find(std::string_view id) const;

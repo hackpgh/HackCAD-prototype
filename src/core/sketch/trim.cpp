@@ -1,5 +1,6 @@
 // Taking a piece away up to what crosses it, and going on to the next curve (R-SKT-013 C5 to C7).
 #include "core/sketch/edit.h"
+#include "core/sketch/pattern.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
 
@@ -117,6 +118,24 @@ Edit without(const Sketch &sketch, const Entity &entity) {
     return out;
 }
 
+/** Takes away the copies in the place of one, and the place itself: they are the same shape as the original or not there. */
+Edit without_place(const Sketch &sketch, const Copied &copy) {
+    Edited out{sketch};
+    std::vector<std::string> gone;
+    for (const auto &entity : sketch.entities) {
+        if (!entity.copied || entity.copied->pattern != copy.pattern || entity.copied->place != copy.place)
+            continue;
+        gone.push_back(entity.id);
+        for (const auto &curve : curves_of(sketch, entity))
+            out.cut.push_back(curve.corners(curve.from, curve.to));
+    }
+    drop(out, gone);
+    take_out(out.sketch, copy);
+    if (!settle(out, {}))
+        return Refused{"The rules of this sketch don't allow this to be removed"};
+    return out;
+}
+
 /** A circle that is open now is an arc, with what was said about the circle. */
 Edit opened(const Sketch &sketch, const Target &from, const std::vector<Stop> &at) {
     Stop before = at.back(), after = at.front();
@@ -155,6 +174,8 @@ Edit trim(const Sketch &sketch, const Ask &ask) {
     const auto &entity = *at.entity;
     if (entity.reference) // it follows its source, so a piece of it cannot go, but all of it can
         return without(sketch, entity);
+    if (entity.copied)
+        return without_place(sketch, *entity.copied);
     if (entity.kind == Kind::spline) {
         std::size_t count = 0;
         for (const auto &curve : curves_of(sketch, entity))
@@ -244,6 +265,8 @@ Edit extend(const Sketch &sketch, const Ask &ask) {
         return *no;
     if (std::get<Target>(found).entity->reference)
         return Refused{"This comes from outside the sketch and can't be changed here"};
+    if (std::get<Target>(found).entity->copied)
+        return Refused{COPY_STAYS};
     const auto &at = std::get<Target>(found);
     const auto &entity = *at.entity;
     const auto &curve = at.curve;
