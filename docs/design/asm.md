@@ -427,7 +427,11 @@ VStack(alignment: .leading, spacing: 14) {
 
 **Kind:** Workspace · **Use cases:** [UC-ASM-01](#uc-asm-01), [UC-ASM-02](#uc-asm-02), [UC-ASM-03](#uc-asm-03), [UC-ASM-04](#uc-asm-04) · **Status:** draft
 
-**Purpose.** Where parts are put together, joined, moved and checked.
+**Purpose.**
+
+Where parts are put together, joined, moved and checked.
+
+Placing, grouping and moving are built; the joints, positioning, links, motion, exploded view, interference, parts list, filters and Make it move come with their own issues. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.
 
 **Mockup.**
 
@@ -498,15 +502,40 @@ VStack(alignment: .leading, spacing: 14) {
       PushButton("Make it move").id("E7"); Callout(7)
     }
   }
+  OtherState(when: "With a placed part chosen; Open and Dissolve are for a chosen sub-assembly", width: 420) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 4) { ToolButton("Open"); ToolButton("Dissolve"); ToolButton("Export assembly") }
+      HBoxLayout { Callout(9); Label("Properties") }
+      FormLayout {
+        FormRow("Name") { LineEdit("Y rail") }
+        FormRow("Made from") { Text("Y rail") }
+        FormRow("Position X") { LineEdit("0.00 mm") }
+        FormRow("Position Y") { LineEdit("-40.00 mm") }
+        FormRow("Position Z") { LineEdit("0.00 mm") }
+        FormRow("Turn about X") { LineEdit("0°") }
+        FormRow("Turn about Y") { LineEdit("0°") }
+        FormRow("Turn about Z") { LineEdit("90°") }
+        FormRow("Placed as") { ComboBox(items: ["Part", "Reference"], currentText: "Part") }
+        CheckBox("Show in the view", checked: true)
+      }
+      .id("E9")
+    }
+  }
+  OtherState(when: "A part whose source is gone", width: 420) {
+    FormLayout {
+      FormRow("Made from") { Text("Missing") }
+      FormRow("Use another part") { ComboBox(items: ["Choose…"], currentText: "Choose…") }
+    }
+  }
 }
 .padding(4)
 ```
 
 **States.**
 
-- state empty: one part or none → "Drag parts here from the tree or the Library"
+- state empty: nothing is placed → "Nothing is placed yet · Choose Insert in the toolbar, or a part of the library."
 - state simplified: folded groups are drawn simply → the status block says "Simplified: Gantry"
-- state missing source: an instance's source cannot be found → grey outline, red triangle and Find file
+- state missing source: an instance's source cannot be found → dashed outline, a triangle with its name, "1 missing" in the status block, and Use another part in the properties
 
 **Elements.**
 
@@ -514,7 +543,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Assembly toolbar | fixed | Insert, New sub-assembly, Joint, Position, Links, Motion, Explode, Interference, Print BOM |
+| Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly; later also Joint, Position, Links, Motion, Explode, Interference, Print BOM |
 | Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts" |
 | Joints list | joints and links | Type mark, the two part names and limits; "added automatically" on joints made for touching parts |
 | Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited |
@@ -522,6 +551,7 @@ VStack(alignment: .leading, spacing: 14) {
 | Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them |
 | Make it move | selected part in Model | Button in the part's menu and properties; opens this workspace with the Joint panel and the part already picked |
 | Placement count | part constraints | In the status block: "6 placed · 2 free" |
+| Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view" |
 
 </div>
 
@@ -530,7 +560,7 @@ VStack(alignment: .leading, spacing: 14) {
 - entry: the Assembly tab (Ctrl/Cmd+2), or Make it move in Model
 - Dragging a part moves it only as its joints allow; a part held by a fixed joint moves the whole fixed group
 - M opens the Joint panel; Escape leaves it
-- Double-clicking a sub-assembly opens it in place, with the rest dimmed
+- Double-clicking a sub-assembly, in the view or in the tree, opens it in place, with the rest dimmed; Esc closes it
 
 ### SCR-ASM-02 Explode and interference { #scr-asm-02 }
 

@@ -3,7 +3,7 @@
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
-A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
+A-ASM-1 | architecture | active | pending r1 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
@@ -22,7 +22,7 @@ A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | pending r2 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | pending r3 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
-A-REND-1 | architecture | active | 0.20.6 r5 | ARCH.1 | Viewport renderer
+A-REND-1 | architecture | active | pending r6 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | pending r7 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
@@ -36,7 +36,7 @@ ADR-4 | decisions | active | 0.2.0 r0 | ARCH.3 | One WebGPU renderer through Daw
 ADR-5 | decisions | active | 0.2.0 r0 | ARCH.3 | MIT licence, LGPL linked dynamically, no GPL
 ADR-6 | decisions | active | 0.2.0 r0 | ARCH.3 | Stateless evaluation with a command log
 ADR-7 | decisions | active | 0.2.0 r0 | ARCH.3 | App-to-app screenshot baselines
-M-ASM-1 | model | active | 0.2.0 r0 | ARCH.2 | Component instance
+M-ASM-1 | model | active | pending r1 | ARCH.2 | Component instance
 M-ASM-2 | model | active | 0.2.0 r0 | ARCH.2 | Joint
 M-BODY-1 | model | active | 0.21.2 r2 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
@@ -102,7 +102,7 @@ R-APP-913 | requirements | active | 0.2.0 r0 | REQ.APP | All nine tutorials pass
 R-APP-914 | requirements | active | 0.2.0 r0 | REQ.APP | Finished tutorial projects ship in the gallery
 R-APP-915 | requirements | active | 0.4.1 r1 | REQ.APP | Screens match their mockups
 R-APP-916 | requirements | active | 0.6.0 r1 | REQ.APP | Test programs read the model with one read-only query
-R-ASM-001 | requirements | active | 0.2.0 r0 | REQ.ASM | Instances of one source
+R-ASM-001 | requirements | active | pending r1 | REQ.ASM | Instances of one source
 R-ASM-002 | requirements | active | 0.2.0 r0 | REQ.ASM | Sub-assemblies
 R-ASM-003 | requirements | active | 0.2.0 r0 | REQ.ASM | Large assemblies stay quick
 R-ASM-004 | requirements | active | 0.2.0 r0 | REQ.ASM | Joint types and solving

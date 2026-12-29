@@ -622,6 +622,8 @@ Flat placement, such as a button that must line up with a case opening, is a dif
 
 The component also answers questions about the whole: what overlaps, what order it explodes in, and what to buy, print and cut, grouped by fabrication process. The 16 ms target for a dragged joint is assumed from the sketch budget; the sources ask only that 500 parts stay interactive (SRC-15#p21).
 
+**As built.** `src/core/assembly` has the instances and the sub-assemblies: `instance.h` for what the project keeps, `instances.h` for the ways to a part through the sub-assemblies, `instance_commands.cpp` for the commands and `instance_views.cpp` for the view `assembly`. The project keeps two flat lists, `instances` and `assemblies`. The bodies of a part are made once; placing it adds a turn and a shift for the view and for a STEP file, which writes each part once and names it at every place. Joints, positioning, interference, the exploded view and the bill of materials come later, so an instance stays where it is put.
+
 **Level.** component · **Realizes.** F-ASM-1, F-ASM-2, F-ASM-3, F-ASM-4, F-WOOD-8, F-SKT-11
 
 | | Statement |
@@ -826,14 +828,14 @@ It draws shaded faces and edge lines, ghost previews, sketch overlays, section c
 
 Large models are kept smooth by drawing repeated parts once with many transforms and by switching distant parts to lighter meshes.
 
-**As built.** `src/render` holds the camera, the scene with its picking (neither knows WebGPU), the flat drawings of grids and sketches (`drawing.*`), the search for the edges that the bottom view shows as ghosts (`ghosts.*`), which reads the meshes only, and `renderer.cpp`, the only file that knows WebGPU and Dawn. A view is a camera, a size, an interface scale, a style, the hovered and selected items, up to 24 layers, and areas and pictures over the model; the shell draws its view cube, axis widget and other labels as such pictures and areas. Shaded faces and edges are drawn; sections, see-through parts, materials, instancing, lighter meshes for distant parts and the other display modes wait for their stages.
+**As built.** `src/render` holds the camera, the scene with its picking (neither knows WebGPU), the flat drawings of grids and sketches (`drawing.*`), the search for the edges that the bottom view shows as ghosts (`ghosts.*`), which reads the meshes only, and `renderer.cpp`, the only file that knows WebGPU and Dawn. A view is a camera, a size, an interface scale, a style, the hovered and selected items, up to 24 layers, and areas and pictures over the model; the shell draws its view cube, axis widget and other labels as such pictures and areas. Shaded faces and edges are drawn; sections, see-through parts, materials, lighter meshes for distant parts and the other display modes wait for their stages. A body in a scene is a mesh and a placement (`placement.h`), so all placings of a part share one mesh, its lighter levels and its buffers on the graphics device; each placing is still a drawing call of its own.
 
 **Level.** container · **Realizes.** F-VIEW-1, F-VIEW-2, F-VIEW-3, F-VIEW-4, F-VIEW-6, F-HIST-3, F-HIST-5, F-FEAT-2, F-CAM-4
 
 | | Statement |
 |---|---|
 | P1 | provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view |
-| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; a ghost preview as one more body drawn translucent; a colour of its own for a body, see-through when it is (a reference is neutral grey at 40 %), each pixel mixed once; toolpaths, height fields and display modes are not built yet |
+| P2 | provides: scene — bodies, each a mesh and where it stands, so that many placings share one mesh, with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; a ghost preview as one more body drawn translucent; a colour of its own for a body, see-through when it is (a reference is neutral grey at 40 %), each pixel mixed once; toolpaths, height fields and display modes are not built yet |
 | P3 | provides: camera — orbit, pan, zoom, trackball turning and tilt, standard views, perspective and orthographic; linked cameras are not built yet |
 | P4 | provides: `pick(camera, size, point)` of the scene — the vertex, edge or face under the pointer by name, the point of a face, and the bodies inside a rectangle |
 | P5 | provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; the history step pictures are drawn this way (R-HIST-011); file thumbnails are not built yet |

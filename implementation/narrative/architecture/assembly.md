@@ -1,0 +1,121 @@
+---
+title: Assembly
+---
+
+# Assembly
+
+How parts are placed any number of times and put together in sub-assemblies, and how the view stays quick with hundreds of them, as the
+code on `main` is built (#102). It implements R-ASM-001, R-ASM-002 and R-ASM-003 on the screen SCR-ASM-01. Joints, positioning rules, the exploded view,
+interference and the parts list are not built yet, so a placed part stays where it is put.
+
+## What a member can do
+
+- The tab **Assembly** (Ctrl/Cmd+2) shows what is placed. It starts empty: the parts in Model are the patterns, and **Insert** places one of them,
+  or a sub-assembly, as often as needed. While Assembly is shown, Insert in the library places the library part here at once.
+- A placed part is dragged over the ground, or up and sideways when the view looks from the side. The arrow keys, Page Up and Page Down move it by the display
+  step, with Shift by a hundred steps. Its properties have the position, the turns, the name and whether it is a reference.
+- A change to a part in Model shows at every place after the next rebuild. The positions stay.
+- **New sub-assembly** puts the chosen parts together: one row in the tree, such as "Gantry · 24 parts", and one piece to move. A double-click opens it
+  where it stands, with the rest dimmed; Esc closes it. The same sub-assembly can be placed again, and a change in it shows at every place.
+  **Dissolve** takes it apart, and its parts stay where they are.
+- When the part behind a placing is deleted, the place is kept: a dashed box with a triangle and the name, "1 missing" in the status block, and
+  **Use another part** in the properties.
+- **Export assembly** saves a STEP file with every part once and all its places. The sub-assemblies are not in the file: all places are in one list.
+
+## How the parts fit together
+
+```mermaid
+flowchart TD
+  commands["insert_instance, set_instance, move_instances, delete_instances<br/>create_assembly, regroup_instances, dissolve_assembly"] --> model["Model: instances, assemblies<br/><small>two flat lists</small>"]
+  model -->|"view assembly"| list["AssemblyList<br/><small>instances, sources, places</small>"]
+  bodies["Bodies of the parts, made once"] --> scene["assembly_scene<br/><small>mesh + placement for every place</small>"]
+  list --> scene
+  scene --> work["AssemblyWork<br/><small>open, chosen, simplified</small>"]
+  work --> view["Viewport"]
+  work --- picks["AssemblyPicks: pointer and keys"]
+  work --- tree["AssemblyTree"]
+  work --- bar["AssemblyBar"]
+  work --- fields["AssemblyProperties"]
+```
+
+| File | What it does |
+|---|---|
+| `src/core/assembly/instance.h` | What the project keeps of a placing and of a sub-assembly |
+| `src/core/assembly/instances.h` | The ways to every part through the sub-assemblies, loops, sources that are missing |
+| `src/core/assembly/instance_commands.h` | The seven commands |
+| `src/core/assembly/instance_views.cpp` | The view `assembly` |
+| `src/render/placement.h` | `Placement`, a turn and a shift, and `Placed`, a mesh with where it stands |
+| `src/shell/assembly_mode.h` | The workspace: tab, hint, status, properties, STEP file |
+| `src/shell/assembly_work.h` | What is open, chosen and simplified, and the commands that the window gives |
+| `src/shell/assembly_scene.h` | What is drawn for it |
+
+## What the project keeps
+
+```json
+"instances": [{"id": "inst-1", "name": "Y rail", "kind": "part", "source": "part-2", "at": [1,0,0, 0,1,0, 0,0,1, 0,40,0], "mode": "part"}],
+"assemblies": [{"id": "asm-1", "name": "Gantry"}]
+```
+
+An instance has no geometry: its source, the three rows of its turn and its shift in mm, measured in its parent. The parent is the **sub-assembly**, not one
+of its placings, so a sub-assembly that is placed twice has its members once. What is seen is told apart by its way: `inst-4/inst-2` is the member
+`inst-2` in the placing `inst-4`. A face at a place is that way with the lasting name that the face has in the part, so it stays the same face when the part is
+rebuilt; the joints can name faces like this.
+
+- An assembly cannot be placed inside itself. The command says the chain, such as "Gantry, in Frame, in Gantry".
+- A sub-assembly is gone when its last placing is deleted. IDs are never given twice.
+- A deleted part does not delete its placings. They come back when the deletion is undone, or get another part.
+- A placed part shows all bodies of the part, at the size of the part. For two sizes of a library part, insert it twice in the project.
+- A hidden instance is not drawn but is exported; a reference is drawn but not exported.
+
+## One mesh, drawn many times
+
+A body in a scene is a `Placed`: a shared mesh and a placement. The lighter meshes of the mesh and its buffers on the graphics device exist once for
+all places. Picking turns the ray into the place of the part instead of turning the mesh. The exploded view of the plan set, library parts while they are
+placed, the test plate and the variants are drawn the same way. Each place is still one drawing call; the graphics device is not asked to
+draw many places in one call.
+
+A sub-assembly is drawn **simplified** when it is folded in the tree, nothing in it is chosen or open, and something else is. Its parts then
+use the lightest of their meshes that keeps their size within 1 %; the status block says "Simplified: Gantry". Files always come from the exact shapes in the
+core, never from what is drawn.
+
+## Measured
+
+`assembly_scale_test` places 500 parts of 40 sources, 4,248,000 triangles in 40 meshes, turns the camera for 10 s and then drags one part for
+5 s. Five runs on 2026-12-28, each without another test of the same build beside it, on an Apple M5 Pro with 18 cores and macOS 27.3, with a RelWithDebInfo build. Other
+builds kept the computer busy: the load average was 27 to 49. A frame is drawn at 1920 x 1080 and read back into memory, which a window does not do.
+
+| | Median of a run | 95 % within | Longest | Within 33 ms |
+|---|---|---|---|---|
+| A frame while turning | 8.0 to 9.2 ms | 9.6 to 12.4 ms | 27.4 ms | 100 % in every run |
+| A step of a drag | 8.8 to 10.5 ms | 11.4 to 19.8 ms | 153.3 ms | 99.1 % in one run, 100 % in four |
+| Letting go of the part | 103 to 163 ms, once in a run | | | |
+| Placing one more, the last 50 of 500 | 75 to 163 ms | | | |
+
+While the camera turns, all 500 parts are drawn with their lighter meshes, about 500,000 triangles in a frame. The numbers are therefore those of the
+drawing with levels of detail, not of four million triangles at once.
+
+The first runs showed about 130 s for placing the 500 parts: as long as the member had not moved the camera, every new part framed the whole model
+again by each of its points. More than 50 bodies are now framed by the corners of their boxes, and the five runs took 37 to 79 s. What is left is mostly
+the panels that read the whole project after every change, whatever it was.
+
+Not measured: the minimum hardware, Windows and Linux, and the drag of a part with joints, which do not exist yet.
+
+## Limits
+
+- No joints: nothing keeps two parts together but a sub-assembly. The clauses about joints (R-ASM-001 C4 and C7, R-ASM-002 C2, C3 and C6) hold as
+  far as they go without them.
+- Boards and parts of other project files cannot be placed. A project that has such an instance keeps it and shows it as missing.
+- A part cannot be dragged into the assembly out of the tree or the library.
+- Drawings, the cut list, the plan set and the print bed go by the parts in Model, not by how often they are placed.
+- Placing, moving or deleting takes a noticeable moment in a project of 500 parts: about a tenth of a second.
+- A drag has no snapping, and turning is done with the fields in the properties.
+
+## Tests
+
+| What | Where |
+|---|---|
+| R-ASM-001 TC-1 to TC-3, R-ASM-002 TC-1 to TC-3, R-ASM-003 TC-3 as far as the STEP file | `tests/core/instances_test.cpp` |
+| Files with places and sub-assemblies, read back | `tests/core/import_test.cpp` |
+| Placed meshes against moved copies: picking, boxes, cuts, ghosts, lighter meshes | `tests/render/placement_test.cpp` |
+| R-ASM-002 TC-4, R-ASM-003 TC-2, the workspace | `tests/shell/assembly_test.cpp` |
+| R-ASM-003 TC-1 | `tests/shell/assembly_scale_test.cpp` |

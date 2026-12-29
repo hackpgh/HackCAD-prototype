@@ -139,7 +139,7 @@ FL-WOOD-03 | flows | active | 0.16.7 r0 | - | Design a turned leg and print its 
 FL-WOOD-04 | flows | active | 0.16.7 r0 | - | Inlay a compass rose
 FL-WOOD-05 | flows | active | 0.16.7 r0 | - | Cut list, shopping and plans
 FL-WOOD-06 | flows | active | 0.17.2 r1 | - | One project, several shops
-SCR-ASM-01 | screens | active | 0.4.0 r1 | - | Assembly workspace
+SCR-ASM-01 | screens | active | pending r3 | - | Assembly workspace
 SCR-ASM-02 | screens | active | 0.4.0 r1 | - | Explode and interference
 SCR-ASM-03 | screens | active | 0.4.0 r1 | - | Bill of materials
 SCR-ASM-04 | screens | active | 0.4.0 r1 | - | Position panel

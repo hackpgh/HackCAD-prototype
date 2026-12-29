@@ -64,5 +64,30 @@ VStack(alignment: .leading, spacing: 14) {
       PushButton("Make it move").id("E7"); Callout(7)
     }
   }
+  OtherState(when: "With a placed part chosen; Open and Dissolve are for a chosen sub-assembly", width: 420) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 4) { ToolButton("Open"); ToolButton("Dissolve"); ToolButton("Export assembly") }
+      HBoxLayout { Callout(9); Label("Properties") }
+      FormLayout {
+        FormRow("Name") { LineEdit("Y rail") }
+        FormRow("Made from") { Text("Y rail") }
+        FormRow("Position X") { LineEdit("0.00 mm") }
+        FormRow("Position Y") { LineEdit("-40.00 mm") }
+        FormRow("Position Z") { LineEdit("0.00 mm") }
+        FormRow("Turn about X") { LineEdit("0°") }
+        FormRow("Turn about Y") { LineEdit("0°") }
+        FormRow("Turn about Z") { LineEdit("90°") }
+        FormRow("Placed as") { ComboBox(items: ["Part", "Reference"], currentText: "Part") }
+        CheckBox("Show in the view", checked: true)
+      }
+      .id("E9")
+    }
+  }
+  OtherState(when: "A part whose source is gone", width: 420) {
+    FormLayout {
+      FormRow("Made from") { Text("Missing") }
+      FormRow("Use another part") { ComboBox(items: ["Choose…"], currentText: "Choose…") }
+    }
+  }
 }
 .padding(4)

@@ -1,1 +1,3 @@
 Where parts are put together, joined, moved and checked.
+
+Placing, grouping and moving are built; the joints, positioning, links, motion, exploded view, interference, parts list, filters and Make it move come with their own issues. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.

@@ -21,6 +21,7 @@ erDiagram
     bool grounded
     list_PartConstraint_ placement
     bool hidden
+    string name
   }
   Joint {
     string id PK
@@ -536,21 +537,26 @@ A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 boa
 
 #### M-ASM-1 — Component instance
 
-One placed copy of something: a part, a library item, a board, a linked file or a sub-assembly. It stores where it sits and how it was inserted, never the geometry (SRC-15#p45, SRC-15#p47). Flat positioning rules such as "centre on the case window" are kept here too, with the direction they act in: the case drives the part, or the part drives the case (SRC-15#p48).
+One placed copy of something: a part, a library item, a board, a linked file or a sub-assembly. It stores where it sits and how it was inserted, never the geometry (SRC-15#p45, SRC-15#p47).
+
+A sub-assembly has an ID and a name of its own, and its members name it as their parent. Placing it again adds one instance, and what is changed in it changes at every place. A part in it is then seen more than once, and each of these is told by its way there, such as `inst-4/inst-2`; a face on it is that way and the name that the face has in the part.
+
+ Flat positioning rules such as "centre on the case window" are kept here too, with the direction they act in: the case drives the part, or the part drives the case (SRC-15#p48).
 
 **Level.** entity · **Realizes.** F-ASM-1, F-ASM-4, F-LIB-2
 
 | | Statement |
 |---|---|
 | F1 | id: string · key — for example inst-12 |
-| F2 | source: SourceRef — part, library snapshot, board, linked file or sub-assembly, by ID |
-| F3 | size: string · optional — row of the library size table |
-| F4 | mode: enum — reference, part or footprint |
-| F5 | transform: Transform — position and rotation in its parent |
-| F6 | grounded: bool — fixed in space, the starting point of the assembly |
+| F2 | source: SourceRef — a part of the project, also one that came from the library, or a sub-assembly, by ID; a board or a linked file is kept and shown as missing until these can be placed |
+| F3 | size: string · optional — not used so far: an instance has the size of its part, and another size is another part |
+| F4 | mode: enum — part, reference or footprint; footprint is kept but not offered for a placed part yet |
+| F5 | transform: Transform — position and rotation in its parent, as twelve numbers: the three rows of the turn, then the shift in mm |
+| F6 | grounded: bool — fixed in space, the starting point of the assembly; comes with the joints |
 | F7 | placement: list<PartConstraint> · optional — centre on, concentric, distance, align, equal spacing, symmetric, angle or lock, with value and drive direction |
-| F8 | hidden: bool — not drawn |
-| R1 | parent: → M-ASM-1 (0..1) — the sub-assembly it belongs to |
+| F8 | hidden: bool — not drawn, but still exported |
+| F9 | name: string — for example "Y rail" |
+| R1 | parent: → M-ASM-1 (0..1) — the sub-assembly it belongs to, by the ID of the sub-assembly and not of one of its placings; none for the assembly of the project |
 | I1 | A sub-assembly MUST NOT contain itself, directly or through others |
 | I2 | An instance in reference mode MUST be left out of the BOM and exports |
 | I3 | The transform MUST agree with the solved joints and placement rules |

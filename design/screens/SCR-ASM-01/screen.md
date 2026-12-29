@@ -2,18 +2,18 @@
 id: SCR-ASM-01
 title: Assembly workspace
 status: active
-version: 0.4.0
-rev: 1
+version: pending
+rev: 3
 maturity: draft
 area: ASM
 kind: Workspace
 serves: [F-ASM-1, F-ASM-2 (E3 E5 E7 I3), F-ASM-3 (E6), F-ASM-4 (E8)]
 satisfies: [F-ASM-1.AC1, F-ASM-1.AC2, F-ASM-1.AC3, F-ASM-1.AC4, F-ASM-2.AC1, F-ASM-2.AC2, F-ASM-2.AC5, F-ASM-3.AC5, F-ASM-4.AC3, F-ASM-4.AC4]
-hash: 75dff57e3aab
-pins: [definition@0.12.1, design@0.17.1]
+hash: 1a57a6ff64e3
+pins: [definition@0.12.3]
 ---
 
-E1: Assembly toolbar | fixed | Insert, New sub-assembly, Joint, Position, Links, Motion, Explode, Interference, Print BOM
+E1: Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly; later also Joint, Position, Links, Motion, Explode, Interference, Print BOM
 E2: Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts"
 E3: Joints list | joints and links | Type mark, the two part names and limits; "added automatically" on joints made for touching parts
 E4: Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited
@@ -21,12 +21,13 @@ E5: Joint suggestion | connectors | Ghost of the part in place with "Enter to ac
 E6: Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them
 E7: Make it move | selected part in Model | Button in the part's menu and properties; opens this workspace with the Joint panel and the part already picked
 E8: Placement count | part constraints | In the status block: "6 placed · 2 free"
-S1: state empty: one part or none → "Drag parts here from the tree or the Library"
+E9: Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view"
+S1: state empty: nothing is placed → "Nothing is placed yet · Choose Insert in the toolbar, or a part of the library."
 S2: state simplified: folded groups are drawn simply → the status block says "Simplified: Gantry"
-S3: state missing source: an instance's source cannot be found → grey outline, red triangle and Find file
+S3: state missing source: an instance's source cannot be found → dashed outline, a triangle with its name, "1 missing" in the status block, and Use another part in the properties
 I1: entry: the Assembly tab (Ctrl/Cmd+2), or Make it move in Model
 I2: Dragging a part moves it only as its joints allow; a part held by a fixed joint moves the whole fixed group
 I3: M opens the Joint panel; Escape leaves it
-I4: Double-clicking a sub-assembly opens it in place, with the rest dimmed
+I4: Double-clicking a sub-assembly, in the view or in the tree, opens it in place, with the rest dimmed; Esc closes it
 A1: The tree and the Joints list are separate regions in the focus order; a joint is read as "Slider, Carriage on Rail, 0 to 500 millimetres"
-A2: Selected parts can be nudged along a free direction with the arrow keys, by the display step
+A2: Selected parts can be nudged along a free direction with the arrow keys, by the display step, with Shift by a hundred of them; Page Up and Page Down move them up and down

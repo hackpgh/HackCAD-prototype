@@ -3,6 +3,20 @@ title: "Assembly, motion and output"
 ---
 # Assembly, motion and output
 
+## Placing parts
+
+This part is built. Joints, links and the rest of this page describe what is planned, unless a section says otherwise.
+
+1. Make the parts in Model, or insert them from the library.
+2. Open the tab **Assembly** and choose **Insert**. Every part and sub-assembly of the project is in the list. Insert the same part as often as you need it: when you change it in Model, it changes at every place.
+3. Drag a part over the ground. For small steps use the arrow keys, and Page Up and Page Down for height; with Shift the step is a hundred times larger. For exact numbers type the position and the turns in the properties.
+4. Choose several parts with Shift and click **New sub-assembly**. They move as one now. Double-click it to change what is in it, and press Esc to close it. **Dissolve** takes it apart again, with every part where it was.
+5. **Export assembly** saves it all as one STEP file for other CAD programs.
+
+A dashed box with a triangle is a part that was deleted in Model. Undo brings it back, or choose **Use another part** in the properties.
+
+"Simplified: Gantry" at the corner of the view means that a folded sub-assembly is drawn with fewer triangles while you work on something else. It has no effect on files.
+
 ## Joints
 
 ![The Assembly tab with a joint selected](img/joints.jpg)

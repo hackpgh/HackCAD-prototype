@@ -85,6 +85,7 @@ its row of buttons, the keys and gestures and the selection by click and box are
 - Colours come from `viewColours()` in `theme.h`. Tests measure their contrast (UXR-SHELL-002.C3).
 - `View::colours` gives single bodies a colour of their own, such as that of a STEP file. With an alpha below 1 a body is see-through and is drawn after the solid ones, so what lies behind a [reference](import.md#references) stays visible.
 - A project without bodies shows the three origin planes, 100 mm wide, in grey, but not while a sketch is open (`SketchMode::draw()`, R-SKT-054 C4). While [Sketch](sketches.md) asks for a place they are shown in every project, reaching 10 % of the model beyond it on every side (`View::plane_half` from `render::origin_plane_half()`; `origin_planes(half)` keeps the last mesh), and the one under the pointer or a plane button lights up.
+- A body can be placed many times: a `render::Placed` in the scene names a body and where it stands, and all places share its mesh on the graphics card. In the workspace Assembly the view has its own scene (`Viewport::setOwnScene()`), beside the stand-in of a preview. See [Placed parts and sub-assemblies](assembly.md).
 - A `Layer` is a body that is not part of the model, such as the grid and the shapes of an open sketch: not found by `pick()`, with its own colour and width, and on top of
   everything if it has to be. `drawing.h` makes them. A picture has at most 32 (`render::LAYERS`).
 

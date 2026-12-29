@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (79)
+## Partly implemented (82)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -19,6 +19,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-027 | All wording can be translated | 0.21.0 | 0.21.0 | 2026-12-25 | #142 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
+| R-ASM-001 | Instances of one source | 0.2.0 | 0.2.0 | 2026-12-28 | #102 |
+| R-ASM-002 | Sub-assemblies | 0.2.0 | 0.2.0 | 2026-12-28 | #102 |
+| R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-28 | #102 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
@@ -88,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (141)
+## Not started (138)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -98,9 +101,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
-| R-ASM-001 | Instances of one source | — | 0.2.0 |  |  |
-| R-ASM-002 | Sub-assemblies | — | 0.2.0 |  |  |
-| R-ASM-003 | Large assemblies stay quick | — | 0.2.0 |  |  |
 | R-ASM-004 | Joint types and solving | — | 0.2.0 |  |  |
 | R-ASM-005 | Joint limits and dragging | — | 0.2.0 |  |  |
 | R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | — | 0.2.0 |  |  |

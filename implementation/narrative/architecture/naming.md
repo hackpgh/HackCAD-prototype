@@ -133,7 +133,8 @@ A file of a newer HackCAD that is opened all the same keeps its number. Names th
 | All | A name for every face, by giving `follow()` the history of its operation and a function that names what it makes. Roles are short, fixed words. `names_test` runs a list of steps and refuses an unnamed face; add yours |
 | Makes faces from an outline (extrude, revolve, sweep, loft) | The IDs of the pieces and the region as it was chosen. Start and end as roles |
 | Works on chosen edges or faces (fillet, chamfer, shell, draft, hole) | `Step::picks`, with `Takes::several` where all pieces are meant. `Inputs::picks` has them found. Names through `made_from()`, with the stored name |
-| Copies (pattern, mirror, instance) | `copied()` with a place in the pattern that does not change when the pattern grows |
+| Copies (pattern, mirror) | `copied()` with a place in the pattern that does not change when the pattern grows |
+| Placed parts | the way through the sub-assemblies, `inst-4/inst-2`, before the name of the face in the part ([Assembly](assembly.md)) |
 | Divides a body | Which piece is which body, by a name and not by an order |
 | Imports | `import-1/face-7`: the step and the number of the face in the kept shape, which is the same each time. There is no history; a changed file is a new step |
 | Is cut by itself or joined | Nothing: `combine_traced()` gives the history |
