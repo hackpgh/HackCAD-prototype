@@ -10,6 +10,7 @@
 #include "core/kernel/kernel.h"
 #include "core/kernel/motion.h"
 #include "core/library/build.h"
+#include "core/naming/names.h"
 
 #include <algorithm>
 #include <cmath>
@@ -37,6 +38,8 @@ using model_steps::times;
 constexpr std::string_view FOOTPRINT = "footprint", COPIES = "footprint_copies";
 /** Nearer than this, in mm, a part touches a body. */
 constexpr double TOUCHES = 1e-4;
+/** How far, in mm, a mount is sunk to see whether it stands on the body with all of its foot. */
+constexpr double SUNK = 0.05;
 
 /** The IDs in a list with spaces between them. */
 std::vector<std::string> ids_of(std::string_view list) {
@@ -86,6 +89,28 @@ kernel::Result<std::vector<Copy>> places_of(const Inputs &inputs, const library:
     return copies;
 }
 
+/** A piece of the part at the place of a copy, its faces called `name` and their number. */
+kernel::Result<features::Named> named_at(const kernel::Shape &shape, const Copy &copy, const std::string &name) {
+    const auto placed = kernel::placed(shape, copy.at);
+    if (!placed)
+        return placed.failure();
+    features::Named named{placed->shape, {}};
+    for (const auto &from : placed->faces)
+        named.faces.push_back(from.empty() ? std::vector<std::string>{} : std::vector{name + std::to_string(from.front().number)});
+    return named;
+}
+
+/** The volume that two shapes have in common; 0 when they have none. */
+kernel::Result<double> common_volume(const kernel::Shape &a, const kernel::Shape &b) {
+    const auto common = kernel::combine(kernel::Boolean::intersect, a, b);
+    if (!common)
+        return common.failure().error == Error::empty_result ? kernel::Result<double>(0.0) : kernel::Result<double>(common.failure());
+    const auto measured = kernel::measure(*common);
+    if (!measured)
+        return measured.failure();
+    return measured->volume;
+}
+
 /** The host as it is cut so far, and what is needed to cut it. */
 struct Host {
     const Step &step;
@@ -114,24 +139,79 @@ struct Host {
         return *apart <= TOUCHES;
     }
 
+    /** How the faces of a piece of a copy are called: `<step>/cut-1/face-2`, or `add-1` or `trim-1` for the pieces of a mount. */
+    std::string name_of(const Copy &copy, std::string_view piece, std::size_t n) const {
+        return step.id + (copy.label.empty() ? "" : "/copy-" + copy.label) + "/" + std::string(piece) + "-" + std::to_string(n) + "/face-";
+    }
+
+    /** What holds a copy, at its place, its faces named (R-ASM-007 C1). */
+    kernel::Result<features::Named> mount_at(const Copy &copy, const library::MountPieces &pieces) const {
+        std::optional<features::Named> mount;
+        for (std::size_t n = 1; n <= pieces.add.size(); ++n) {
+            auto piece = named_at(pieces.add[n - 1].shape, copy, name_of(copy, "add", n));
+            if (!piece)
+                return piece.failure();
+            if (auto problem = model_steps::join_into(mount, std::move(*piece)))
+                return std::move(*problem);
+        }
+        if (!mount)
+            return Failure{Error::bad_input, "The mount adds nothing."};
+        Solid trimmed{mount->shape, mount->faces};
+        for (std::size_t n = 1; n <= pieces.cut.size(); ++n) {
+            const auto piece = named_at(pieces.cut[n - 1].shape, copy, name_of(copy, "trim", n));
+            if (!piece)
+                return piece.failure();
+            auto made = model_steps::cut_by(trimmed, *piece);
+            if (!made)
+                return made.failure();
+            trimmed = std::move(*made);
+        }
+        return features::Named{trimmed.shape, trimmed.faces};
+    }
+
+    /** Joins what holds a copy to the body; false when it does not stand on the body with all of its foot (C6). */
+    kernel::Result<bool> add_mount(const Copy &copy, const library::MountPieces &pieces) {
+        const auto mount = mount_at(copy, pieces);
+        if (!mount)
+            return mount.failure();
+        // Sunk a little into the seat, what is below it is all in the body when the foot stands on material everywhere.
+        const auto down = times(kernel::turned_by(copy.at, {0, 0, -1}), SUNK);
+        const auto sunk = kernel::moved(mount->shape, down);
+        if (!sunk)
+            return sunk.failure();
+        const auto whole = kernel::measure(mount->shape);
+        const auto above = common_volume(*sunk, mount->shape), inside = common_volume(*sunk, solid.shape);
+        if (!whole)
+            return whole.failure();
+        if (!above)
+            return above.failure();
+        if (!inside)
+            return inside.failure();
+        const double foot = whole->volume - *above;
+        if (*inside < foot * (1 - 1e-3) || foot <= 0)
+            return false;
+        double tolerance = 0;
+        const auto made = kernel::combine_traced(kernel::Boolean::join, solid.shape, mount->shape, &tolerance);
+        if (!made)
+            return made.failure();
+        solid = Solid{made->shape, naming::follow(made->faces, {&solid.faces, &mount->faces}), std::max(tolerance, solid.tolerance)};
+        return true;
+    }
+
     /** Cuts piece `n` of a copy; false when it meets no material. */
     kernel::Result<bool> cut(const Copy &copy, std::size_t n) {
         const auto &piece = cuts[n - 1];
         if (has_hole(bores, kernel::applied(copy.at, piece.at), kernel::turned_by(copy.at, {0, 0, -1}), piece.diameter))
             return true;
-        const auto placed = kernel::placed(piece.shape, copy.at);
-        if (!placed)
-            return placed.failure();
-        features::Named tool{placed->shape, {}};
-        const auto name = step.id + (copy.label.empty() ? "" : "/copy-" + copy.label) + "/cut-" + std::to_string(n) + "/face-";
-        for (const auto &from : placed->faces)
-            tool.faces.push_back(from.empty() ? std::vector<std::string>{} : std::vector{name + std::to_string(from.front().number)});
-        const auto apart = kernel::gap(solid.shape, placed->shape);
+        const auto tool = named_at(piece.shape, copy, name_of(copy, "cut", n));
+        if (!tool)
+            return tool.failure();
+        const auto apart = kernel::gap(solid.shape, tool->shape);
         if (!apart)
             return apart.failure();
         if (*apart > 1e-6)
             return false;
-        auto made = model_steps::cut_by(solid, tool);
+        auto made = model_steps::cut_by(solid, *tool);
         if (!made && made.failure().error == Error::touches_nothing)
             return false;
         if (!made)
@@ -201,7 +281,7 @@ Step copies_step(const Step &like, const Step &made) {
         if (name.starts_with("gap."))
             step.values.emplace(name, value);
     for (const auto &[name, text] : like.references)
-        if (name == "part" || name == "size" || name == "of" || name == "data" || name.starts_with("set."))
+        if (name == "part" || name == "size" || name == "of" || name == "data" || name == "mount" || name.starts_with("set."))
             step.references.emplace(name, text);
     step.data = like.data;
     step.problem = like.problem;
@@ -296,9 +376,29 @@ kernel::Result<Solid> footprint(const Inputs &inputs) {
         return bores.failure();
     const bool chosen = step.type == FOOTPRINT || reference(step, "chosen") == "yes", only = reference(step, "from").empty();
     Host host{step, *part, std::get<std::vector<library::PlacedCut>>(cuts), std::move(*bores), chosen, *inputs.body};
+    const bool mounts = reference(step, "mount") == "yes";
+    if (mounts) {
+        const auto pieces = library::mount_of(*part, reference(step, "size"), model_library::settings_of(step));
+        if (const auto *refusal = std::get_if<core::Refusal>(&pieces))
+            return Failure{Error::bad_input, refusal->reason};
+        for (const auto &copy : *copies) {
+            const auto touched = only ? kernel::Result<bool>(true) : host.touched_by(copy);
+            if (!touched)
+                return touched.failure();
+            if (!*touched)
+                continue;
+            const auto stands = host.add_mount(copy, std::get<library::MountPieces>(pieces));
+            if (!stands)
+                return stands.failure();
+            if (!*stands) // R-ASM-007 C6
+                return Failure{Error::touches_nothing, "What holds " + part->name + " does not stand on the body with all of its foot any longer."};
+        }
+    }
     for (const auto &copy : *copies)
         if (auto problem = host.cut_all(copy, only))
             return std::move(*problem);
+    if (mounts && host.missed > 0)
+        return Failure{Error::touches_nothing, "A hole for " + part->name + " does not meet the body any longer."};
     if (host.missed > 0) // R-LIB-006 C7: reported, and the part stays
         host.solid.check = host.missed == 1 ? std::string("1 hole misses the part.") : std::to_string(host.missed) + " holes miss the part.";
     return std::move(host.solid);
@@ -308,8 +408,21 @@ void read_footprint(Step &step, const core::Feature &feature, const core::Model 
     const auto *of = model_steps::text_of(feature.params, "of");
     const auto owner = of ? core::attach::feature_of(model, *of) : nullptr;
     if (!owner || owner->type != "library_part")
-        return model_steps::refuse(step, Error::lost_reference, "The part whose footprint it is is not there any longer.");
-    model_library::take_part(step, *owner, model, plan);
+        return model_steps::refuse(step, Error::lost_reference, "The part it belongs to is not there any longer.");
+    if (feature.params.contains("joint")) { // of a part placed in Assembly, which stands in a part of its own (R-ASM-006 C5)
+        auto here = feature;
+        for (const char *name : {"part", "size", "as"})
+            if (const auto found = owner->params.find(name); found != owner->params.end())
+                here.params.insert_or_assign(name, found->second);
+        model_library::take_part(step, here, model, plan);
+        model_library::take_settings(step, *owner, model);
+        step.references["own"] = "yes";
+    } else {
+        model_library::take_part(step, *owner, model, plan);
+        model_library::take_settings(step, *owner, model);
+    }
+    if (feature.params.contains("mount"))
+        step.references["mount"] = "yes";
     step.references["of"] = owner->id;
     if (const auto *body = model_steps::text_of(feature.params, "body"))
         step.references["body"] = *body;
@@ -324,6 +437,8 @@ void read_footprint(Step &step, const core::Feature &feature, const core::Model 
 }
 
 void place_footprint(Plan &plan, Step step, std::string_view part) {
+    if (reference(step, "own") == "yes") // its place is its own, not that of the part's body
+        return onto_body(plan, std::move(step), part);
     const auto of = reference(step, "of"), into = reference(step, "body");
     std::vector<std::string> from, after;
     bool copied = false;

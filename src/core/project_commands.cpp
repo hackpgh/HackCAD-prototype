@@ -80,6 +80,24 @@ Outcome rename_part(const Model &before, const json::Value &args) {
     return refused ? Outcome{*refused} : outcome;
 }
 
+/** Brings what a library part cut into other bodies in line with its end: a footprint goes, a mount is turned off (R-ASM-007 C4). */
+void let_go(Model &model, const std::string &gone) {
+    std::vector<std::string> footprints;
+    for (auto &part : model.parts)
+        for (std::size_t i = 0; i < part->features.size(); ++i) {
+            const auto feature = part->features[i];
+            const auto of = feature->params.find("of");
+            if (feature->type != "footprint" || of == feature->params.end() || !of->second.as<std::string>() || *of->second.as<std::string>() != gone)
+                continue;
+            if (feature->params.contains("mount"))
+                replace(part, [&](Part &changed) { replace(changed.features[i], [](Feature &one) { one.suppressed = true; }); });
+            else
+                footprints.push_back(feature->id);
+        }
+    for (const auto &footprint : footprints)
+        model = std::move(std::get<Applied>(erase_feature(model, footprint)).model);
+}
+
 /** Deletes a part with its features and its parameters. */
 Outcome delete_part(const Model &before, const json::Value &args) {
     std::optional<Refusal> refused;
@@ -88,7 +106,15 @@ Outcome delete_part(const Model &before, const json::Value &args) {
         refused = params::delete_part(before, result.model, text(args, "part"));
         electronics::follow_deleted(before, result.model);
     });
-    return refused ? Outcome{*refused} : outcome;
+    if (refused)
+        return *refused;
+    if (auto *done = std::get_if<Applied>(&outcome))
+        for (const auto &part : before.parts)
+            if (part->id == text(args, "part"))
+                for (const auto &feature : part->features)
+                    if (feature->type == "library_part")
+                        let_go(done->model, feature->id);
+    return outcome;
 }
 
 /** Gives a feature another name, which no other feature of the project has (R-APP-028 C5, C7). */
@@ -105,49 +131,14 @@ Outcome rename_feature(const Model &before, const json::Value &args) {
     });
 }
 
-/** Takes one feature out of its part. */
-Outcome erase_feature(const Model &before, const std::string &id) {
-    for (std::size_t p = 0; p < before.parts.size(); ++p) {
-        const auto i = place(before.parts[p]->features, id);
-        if (i == before.parts[p]->features.size())
-            continue;
-        Applied result{before, before.parts[p]->features[i]->name};
-        replace(result.model.parts[p], [&](Part &part) {
-            part.features.erase(part.features.begin() + static_cast<std::ptrdiff_t>(i));
-            if (part.marker && i < *part.marker)
-                --*part.marker; // the bar stays after the same step (R-HIST-008 C3)
-            if (part.marker && *part.marker >= part.features.size())
-                part.marker.reset();
-        });
-        return result;
-    }
-    return unknown("feature", id);
-}
-
-/** The ID of a footprint that a feature has (R-LIB-006 C3); empty when it has none. */
-std::string footprint_of(const Model &model, const std::string &id) {
-    for (const auto &part : model.parts)
-        for (const auto &feature : part->features)
-            if (const auto of = feature->params.find("of");
-                feature->type == "footprint" && of != feature->params.end() && of->second.as<std::string>() && *of->second.as<std::string>() == id)
-                return feature->id;
-    return {};
-}
-
-/** Deletes one feature; a library part with the footprints it cuts into its hosts (R-LIB-006 C3). */
+/** Deletes one feature; a library part with the footprints it cuts into its hosts (R-LIB-006 C3), its mount turned off. */
 Outcome delete_feature(const Model &before, const json::Value &args) {
     const auto &id = text(args, "feature");
     auto outcome = erase_feature(before, id);
-    while (auto *done = std::get_if<Applied>(&outcome)) {
-        const auto footprint = footprint_of(done->model, id);
-        if (footprint.empty())
-            break;
-        auto next = erase_feature(done->model, footprint);
-        std::get<Applied>(next).name = done->name;
-        outcome = std::move(next);
-    }
-    if (auto *done = std::get_if<Applied>(&outcome))
+    if (auto *done = std::get_if<Applied>(&outcome)) {
+        let_go(done->model, id);
         electronics::follow_deleted(before, done->model);
+    }
     return outcome;
 }
 
@@ -189,6 +180,24 @@ Outcome set_type(const Model &before, const json::Value &args) {
 }
 
 } // namespace
+
+Outcome erase_feature(const Model &before, const std::string &id) {
+    for (std::size_t p = 0; p < before.parts.size(); ++p) {
+        const auto i = place(before.parts[p]->features, id);
+        if (i == before.parts[p]->features.size())
+            continue;
+        Applied result{before, before.parts[p]->features[i]->name};
+        replace(result.model.parts[p], [&](Part &part) {
+            part.features.erase(part.features.begin() + static_cast<std::ptrdiff_t>(i));
+            if (part.marker && i < *part.marker)
+                --*part.marker; // the bar stays after the same step (R-HIST-008 C3)
+            if (part.marker && *part.marker >= part.features.size())
+                part.marker.reset();
+        });
+        return result;
+    }
+    return unknown("feature", id);
+}
 
 std::vector<Command> commands() {
     return {{"create_part", &create_part},       {"rename_part", &rename_part}, {"delete_part", &delete_part},

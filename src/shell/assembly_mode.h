@@ -23,6 +23,11 @@ class AssemblyPicks;
 class AssemblyProperties;
 class AssemblyTree;
 class AssemblyWork;
+class MakeItMove;
+class MateKeeping;
+class MateMode;
+class MateOffers;
+class MateRows;
 class ModelTree;
 
 /** Shows the assembly while its tab is chosen, and the parts of the project again afterwards. */
@@ -35,6 +40,14 @@ public:
 
     /** What stands in the assembly, and what is chosen. */
     AssemblyWork &work() const { return *m_work; }
+    /** What keeps the joints true. */
+    MateKeeping &keeping() const { return *m_keeping; }
+    /** The panel "Joint" and its picks in the view. */
+    MateMode &mates() const { return *m_mates; }
+    /** The joints offered for a dropped library part. */
+    MateOffers &offers() const { return *m_offers; }
+    /** What brings a part from Model to its joint. */
+    MakeItMove &makeItMove() const { return *m_makeItMove; }
     /** Places a part of the library, given what insert_part would get; false when the core refuses, and the project has the reason. */
     bool place(const QJsonObject &libraryPart);
     /** Asks for a place and saves the assembly there as a STEP file; it is made beside the window. */
@@ -76,6 +89,10 @@ private:
     ModeHost m_host;
     AssemblyWork *m_work;
     AssemblyPicks *m_picks;
+    MateKeeping *m_keeping;
+    MateMode *m_mates;
+    MateOffers *m_offers;
+    MakeItMove *m_makeItMove;
     QPointer<AssemblyBar> m_bar;
     QPointer<ModelTree> m_tabs;
     QPointer<AssemblyTree> m_tree;

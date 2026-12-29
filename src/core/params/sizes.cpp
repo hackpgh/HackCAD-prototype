@@ -278,12 +278,11 @@ std::optional<double> stated_size(const Feature &feature, const std::string &fie
     return size > 0 ? std::optional(size) : std::nullopt;
 }
 
-std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field,
-                                  bool either_way) {
+std::variant<Taken, Refusal> take_place(Model &model, std::string_view scope, const std::string &formula, Kind field) {
     json::Value kept{json::Object{{"formula", {formula}}, {"typed", {std::string(typed_in(model) == Units::mm ? "mm" : "in")}}}};
     const Names in_model(model);
     if (const auto names = names_in(formula); field == Kind::length && names.size() == 1 && is_single_name(formula))
-        if (const auto *used = in_model.parameter(in_model.meaning(names.front(), part)); used && used->kind == Kind::number) {
+        if (const auto *used = in_model.parameter(in_model.meaning(names.front(), scope)); used && used->kind == Kind::number) {
             // It is a length from now on (R-PRM-002 C5), unless a formula needs it as a number, where it counts in the
             // units it was typed in anyway.
             Model tried = model;
@@ -292,25 +291,33 @@ std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std
             if (lost(model, tried).empty())
                 model = std::move(tried);
         }
-    const auto result = field_value(Names(model), part, kept, field);
+    const auto result = field_value(Names(model), scope, kept, field);
     if (const auto *problem = std::get_if<Problem>(&result))
         return Refusal{problem->reason};
-    const auto &value = std::get<Quantity>(result);
+    return Taken{std::move(kept), std::get<Quantity>(result).value};
+}
+
+std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field,
+                                  bool either_way) {
+    auto taken = take_place(model, part, formula, field);
+    if (std::holds_alternative<Refusal>(taken))
+        return taken;
+    const Quantity value{.kind = field, .value = std::get<Taken>(taken).value};
     if (either_way && field == Kind::length && !fits(value)) {
         auto size = value;
         size.value = std::abs(size.value);
         if (!fits(size))
             return Refusal{"must be more than 0.001 mm and at most 1 km, either way"};
-        return Taken{std::move(kept), value.value};
+        return taken;
     }
     if (either_way && field == Kind::angle) {
         if (!fits_turn(value))
             return Refusal{"must be from 0\xC2\xB0 to less than 360\xC2\xB0"};
-        return Taken{std::move(kept), value.value};
+        return taken;
     }
     if (!fits(value))
         return Refusal{field == Kind::angle ? "must be more than 0\xC2\xB0" : value.value <= 0 ? NOT_POSITIVE : OUT_OF_RANGE};
-    return Taken{std::move(kept), value.value};
+    return taken;
 }
 
 } // namespace core::params

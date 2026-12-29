@@ -95,7 +95,8 @@ void LibraryInsert::showInTree() {
         const auto one = value.toObject();
         inserted.insert(one[QLatin1String("feature")].toString(),
                         {.mode = one[QLatin1String("as")].toString(), .isFree = !one.contains(QLatin1String("joint")), .newer = newer(one),
-                         .isBought = one[QLatin1String("bought")].toBool(), .isMachine = one[QLatin1String("machine")].toBool()});
+                         .isBought = one[QLatin1String("bought")].toBool(), .isMachine = one[QLatin1String("machine")].toBool(),
+                         .hasMount = one[QLatin1String("mount")].toBool()});
     }
     m_tree.showInserted(inserted);
 }

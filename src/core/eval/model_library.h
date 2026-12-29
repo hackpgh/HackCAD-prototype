@@ -5,7 +5,7 @@
  * drawing/sections.cpp, which leaves bolts and shafts uncut, and by the tests.
  *
  * A `library_part` feature has `part` (the ID of a part that the project keeps in Model::library), `size`, `as` (`reference`,
- * `part` or `footprint`), `at` (nine numbers of a turn by rows and three of a shift, in mm), `move` (three numbers in mm added to a
+ * `part`, `footprint` or `mount`), `at` (nine numbers of a turn by rows and three of a shift, in mm), `move` (three numbers in mm added to a
  * joined place) and, when it is joined, `joint`: the `body` it sits on, the flat `face` of that body and the round `hole` in it, by
  * their names, the `connector` of the part that sits on the face, and the `cut` (1 for the first piece of the footprint) whose axis
  * is the hole's; without `cut` the connector's is (R-LIB-005 C6). The formulas of its settings are its own formulas
@@ -59,7 +59,10 @@ kernel::Result<library::Part> part_of(const Step &step);
  */
 kernel::Result<kernel::Motion> placement(const Inputs &inputs, const library::Part &part);
 
-/** What a library part's step and that of its footprint both take from the part's feature. */
+/** What a library part's step and that of its footprint both take from the part's feature: file, size, place and joint. */
 void take_part(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan);
+
+/** Takes the settings of a library part's feature, worked out in the part of the project that it is in. */
+void take_settings(Step &step, const core::Feature &feature, const core::Model &model);
 
 } // namespace eval::model_library

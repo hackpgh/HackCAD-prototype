@@ -32,11 +32,12 @@ public:
     struct Part {
         QString id, name, version, shelf, origin, source, standard, shownSize;
         QString owner; ///< Who published it (R-LIB-009 C5); empty for a part that nobody did.
-        QString mode; ///< How it is inserted unless people choose: `reference`, `part` or `footprint` (R-LIB-004 C4).
+        QString mode; ///< How it is inserted unless people choose: `reference`, `part`, `footprint` or `mount` (R-LIB-004 C4).
         QString process; ///< How it is made: `cut` for a part that is cut to length; empty when it is bought or left to the project.
         QStringList tags, sizes;
         bool sourceStated = false, bought = false;
         bool machine = false; ///< A machine reference: a Reference only (R-LIB-012 C1).
+        bool mount = false;   ///< Brings a mount, so it can be inserted as Part + mount (R-ASM-007).
         QString screw;            ///< Of a router base (R-LIB-016 C1): its screw, as `#8-32`; empty when nobody says.
         double hole = 0;          ///< The diameter of its screw holes, in mm; 0 for none.
         double opening = 0;       ///< The diameter of its centre opening, in mm; 0 for none.

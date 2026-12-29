@@ -120,6 +120,8 @@ At at_of(const kernel::Motion &motion) {
     at[9] = motion.shift.x;
     at[10] = motion.shift.y;
     at[11] = motion.shift.z;
+    for (double &number : at)
+        number += 0.0; // a zero without a sign, so that the same place has the same text
     return at;
 }
 
@@ -148,6 +150,10 @@ json::Value to_json(const Instance &instance) {
         known.insert_or_assign("parent", json::Value{instance.parent});
     if (instance.hidden)
         known.insert_or_assign("hidden", json::Value{true});
+    if (instance.grounded)
+        known.insert_or_assign("grounded", json::Value{true});
+    if (instance.loose)
+        known.insert_or_assign("loose", json::Value{true});
     return {std::move(known)};
 }
 
@@ -168,12 +174,18 @@ Instance instance_of(const json::Value &value) {
                  .at = HERE,
                  .mode = text_or(value, "mode", "part"),
                  .hidden = false,
+                 .grounded = false,
+                 .loose = false,
                  .source_unknown = others(source, {"kind", "id"}),
-                 .unknown = others(value, {"id", "name", "parent", "source", "at", "mode", "hidden"})};
+                 .unknown = others(value, {"id", "name", "parent", "source", "at", "mode", "hidden", "grounded", "loose"})};
     if (const auto at = eval::model_steps::numbers_of(value.member("at"), one.at.size()); !at.empty())
         std::copy(at.begin(), at.end(), one.at.begin());
     if (const auto *hidden = value.member("hidden"))
         one.hidden = *hidden->as<bool>();
+    if (const auto *grounded = value.member("grounded"))
+        one.grounded = *grounded->as<bool>();
+    if (const auto *loose = value.member("loose"))
+        one.loose = *loose->as<bool>();
     return one;
 }
 

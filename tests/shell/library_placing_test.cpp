@@ -8,6 +8,7 @@
 #include "model_tree.h"
 #include "preview_ghost.h"
 #include "theme.h"
+#include "timeline.h"
 #include "travel_envelope.h"
 #include "viewport_fixture.h"
 #include "waiting.h"
@@ -59,8 +60,20 @@ bool writeMotor(const QString &profile) {
     metadata[u"mode"_s] = u"footprint"_s;
     metadata[u"bought"_s] = true;
     part[u"metadata"_s] = metadata;
-    QFile file(QDir(profile).filePath(u"library/nema-17.json"_s));
-    return file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(part).toJson()) > 0;
+    const auto write = [&](const QString &name) {
+        QFile file(QDir(profile).filePath(u"library/%1.json"_s.arg(name)));
+        return file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(part).toJson()) > 0;
+    };
+    if (!write(u"nema-17"_s))
+        return false;
+    // The same with a cheek on each side that holds it.
+    const auto cheek = [](const QString &x) {
+        return QJsonObject{{u"shape"_s, u"slot"_s}, {u"diameter"_s, u"3 mm"_s}, {u"length"_s, u"30 mm"_s}, {u"top"_s, u"20 mm"_s}, {u"depth"_s, u"20 mm"_s}, {u"x"_s, x}, {u"y"_s, u"0 mm"_s}};
+    };
+    part[u"id"_s] = u"held-motor"_s;
+    part[u"name"_s] = u"Held motor"_s;
+    part[u"mount"_s] = QJsonObject{{u"name"_s, u"Motor mount"_s}, {u"add"_s, QJsonArray{cheek(u"24 mm"_s), cheek(u"-24 mm"_s)}}};
+    return write(u"held-motor"_s);
 }
 
 // A project with a plate of 200 × 200 × 12 mm seen from above, and the library with the motor in it.
@@ -134,6 +147,7 @@ struct Placing : Opened {
 };
 
 const LibraryInsertion MOTOR{.part = u"nema-17"_s, .size = u"NEMA 17"_s, .mode = u"footprint"_s, .settings = {}};
+const LibraryInsertion HELD{.part = u"held-motor"_s, .size = u"NEMA 17"_s, .mode = u"mount"_s, .settings = {}};
 const LibraryInsertion SHAPEOKO{.part = u"shapeoko-3-xl"_s, .size = {}, .mode = u"reference"_s, .settings = {}};
 
 } // namespace
@@ -150,6 +164,7 @@ private slots:
     void anythingElseEndsIt();
     void aCardIsDragged();
     void theChipSaysAndChangesTheMode();
+    void aMountIsAStepOfItsOwn();
     void theTravelBoxIsDrawnUntilSwitchedOff();
     void bodiesInTheTravelBoxAreNamed();
 };
@@ -204,6 +219,42 @@ void LibraryPlacingTest::theGhostCutFollowsTheDrag() {
     QCOMPARE(changes.size(), 0);
     QCOMPARE(window.volume(), before);
     QVERIFY(window.inserted().isEmpty());
+}
+
+// R-ASM-007 C1, C5: what holds the part is a step of the body it stands on; without the part, History offers to delete it.
+void LibraryPlacingTest::aMountIsAStepOfItsOwn() {
+    Placing window;
+    const auto before = window.volume();
+    QVERIFY(window.dropPart(HELD, window.onPlate(0, 0)));
+    QTest::keyClick(&window.view, Qt::Key_Return);
+    QVERIFY(rebuilt(window.project));
+    QCOMPARE(window.inserted().size(), 1);
+    const auto part = window.inserted()[0].toObject()[u"feature"_s].toString();
+    const auto isHeld = [&] { return window.volume() > before + 1000; }; // the cheeks have about 3900 mm³, the holes take 1100 to 1300
+    QVERIFY(QTest::qWaitFor(isHeld, 5000));
+
+    auto &history = *window.window.findChild<Timeline *>();
+    QString mount;
+    const auto parts = window.project.history();
+    QVERIFY(parts);
+    for (const auto &one : *parts)
+        for (const auto &step : one.steps)
+            if (step.name == u"Motor mount"_s) {
+                mount = step.id;
+                QVERIFY(step.gone.isEmpty());
+            }
+    QVERIFY(!mount.isEmpty());
+    const std::unique_ptr<QMenu> held(history.menu(mount));
+    QVERIFY(!held->findChild<QAction *>(u"deleteGone"_s));
+
+    QVERIFY(runCommand(window.project, "delete_feature", "{\"feature\":\"" + part.toUtf8() + "\"}"));
+    QVERIFY(rebuilt(window.project));
+    QVERIFY(QTest::qWaitFor([&] { return std::abs(window.volume() - before) < 1; }, 5000));
+    const std::unique_ptr<QMenu> left(history.menu(mount));
+    auto *remove = left->findChild<QAction *>(u"deleteGone"_s);
+    QVERIFY(remove);
+    remove->trigger();
+    QVERIFY(QTest::qWaitFor([&] { return !history.button(mount); }, 5000));
 }
 
 // SCR-LIB-02 I2: the drop changes nothing yet; a click moves the part; Enter adds it, joined to the face, as one step of undo.

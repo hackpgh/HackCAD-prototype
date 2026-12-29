@@ -1,5 +1,6 @@
 #include "core/document.h"
 
+#include "core/assembly/mates.h"
 #include "core/attach/attachment.h"
 #include "core/drawing/dimensions.h"
 #include "core/exchange/references.h"
@@ -63,6 +64,7 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
         return std::move(*refusal);
     auto &applied = std::get<Applied>(outcome);
     attach::settle(*model_, applied.model);
+    assembly::settle(*model_, applied.model);
     drawing::settle(*model_, applied.model);
     if (auto refusal = exchange::refuse_changed_reference(*model_, applied.model))
         return std::move(*refusal);
@@ -73,7 +75,8 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
                     type,
                     std::move(applied.name),
                     group ? *group->as<std::string>() : "",
-                    std::make_shared<const Model>(std::move(applied.model))};
+                    std::make_shared<const Model>(std::move(applied.model)),
+                    applied.follows};
 }
 
 std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command) {
@@ -82,7 +85,8 @@ std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command)
         return std::move(*refusal);
     auto &next = std::get<Prepared>(outcome);
 
-    const bool joins = !group_.empty() && group_ == next.group;
+    const bool follows = next.follows && !done_.empty() && undone_.empty();
+    const bool joins = follows || (!group_.empty() && group_ == next.group);
     Step step{{}, next.type, next.name, model_, next.model, revision_ + 1};
     const auto events = events_.size();
     add_event("command", *model_, *next.model, joins ? &done_.back() : &step, nullptr);
@@ -100,7 +104,8 @@ std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command)
     // Nothing from here on can throw.
     done_.back().after = next.model;
     undone_.clear();
-    group_ = std::move(next.group);
+    if (!follows) // what comes next can still join the command before it
+        group_ = std::move(next.group);
     model_ = std::move(next.model);
     return ++revision_;
 }
@@ -194,6 +199,13 @@ void Document::add_event(const char *cause, const Model &before, const Model &af
     for (const auto &[name, step] : {std::pair{"undo", undo}, {"redo", redo}})
         if (step)
             event.emplace(name, json::Value{json::Object{{"command", {step->type}}, {"name", {step->name}}}});
+    if (std::string_view(cause) == "command")
+        if (const auto notices = assembly::notices(before, after); !notices.empty()) {
+            json::Array texts;
+            for (const auto &text : notices)
+                texts.push_back({text});
+            event.emplace("notices", json::Value{std::move(texts)});
+        }
     events_.push_back({std::move(event)});
 }
 

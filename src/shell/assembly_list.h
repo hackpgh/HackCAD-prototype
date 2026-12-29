@@ -23,9 +23,10 @@ struct AssemblyList {
         QString id, name;
         QString parent;       ///< The sub-assembly that it belongs to; empty for the assembly of the project.
         QString kind, source; ///< `part` or `assembly`, and its ID.
-        QString mode;         ///< `part`, `reference` or `footprint`.
+        QString mode;         ///< `part`, `reference`, `footprint` or `mount`.
         QString missing;      ///< Why its source cannot be shown; empty when it can.
         bool hidden = false;
+        bool still = false;   ///< It is the one that joints leave in its place (R-ASM-004 C10).
         render::Placement at; ///< In its parent.
 
         bool isGroup() const { return kind == QLatin1String("assembly"); }
@@ -79,5 +80,7 @@ private:
     QHash<QString, qsizetype> m_byId, m_sourceById;
 };
 
+/** A place from the twelve numbers that the core writes. */
+render::Placement placementIn(const QJsonValue &value);
 /** The twelve numbers of a place as the core reads them: the rows of its turn, then its shift. */
 QJsonArray numbersOf(const render::Placement &at);

@@ -93,9 +93,12 @@ LibraryPlacing::LibraryPlacing(const ModeHost &host)
 
 LibraryPlacing::~LibraryPlacing() = default;
 
-/** On the Model tab, in a project, while no sketch is open. */
+bool LibraryPlacing::isInAssembly() const { return m_workspaces.workspace() == WorkspaceSwitch::Assembly; }
+
+/** On the Model tab or the Assembly tab, in a project, while no sketch is open. */
 bool LibraryPlacing::canPlace() const {
-    return !m_project.isClosed() && m_tools.held().isEmpty() && m_workspaces.workspace() == WorkspaceSwitch::Model && m_library.parts();
+    const bool isHere = m_workspaces.workspace() == WorkspaceSwitch::Model || (isInAssembly() && m_dropped);
+    return !m_project.isClosed() && m_tools.held().isEmpty() && isHere && m_library.parts();
 }
 
 void LibraryPlacing::begin(const LibraryInsertion &insertion) {
@@ -145,7 +148,7 @@ void LibraryPlacing::moveTo(const QPointF &at) {
     m_face.clear();
     if (const auto hit = faceAt(m_viewport, at)) {
         const auto up = flatNormal(m_viewport.scene(), hit->item);
-        if (const auto name = up ? faceName(hit->item) : QString(); !name.isEmpty()) {
+        if (const auto name = up && !isInAssembly() ? faceName(hit->item) : QString(); !name.isEmpty()) {
             m_body = QString::fromStdString(hit->item.body);
             m_face = name;
         }
@@ -186,7 +189,7 @@ QJsonObject LibraryPlacing::command() const {
 
 /** Asks for the ghost of the holes (E5); only a Footprint on a face cuts any. */
 void LibraryPlacing::preview() {
-    if (isSeated() && m_insertion.mode == u"footprint"_s)
+    if (isSeated() && (m_insertion.mode == u"footprint"_s || m_insertion.mode == u"mount"_s))
         m_ghost->request(u"insert_part"_s, command());
     else if (m_ghost->body() || !m_ghost->isCurrent() || m_ghost->isFailed())
         m_ghost->clear();
@@ -242,6 +245,8 @@ std::optional<QString> LibraryPlacing::hint() const {
     QString said;
     if (isSeated() && m_ghost->isCurrent())
         said = m_ghost->isFailed() ? m_ghost->reason() : m_ghost->check(); // S3
+    if (isInAssembly())
+        return tr("Drop %1 on another part, and HackCAD shows how it fits there").arg(name);
     const auto keys = !m_waits     ? tr("Drop %1 on a face, or beside the model").arg(name)
                       : isSeated() ? tr("Enter adds %1 here · click to move it · Esc takes it off the face").arg(name)
                                    : tr("Enter adds %1 here, free · click to move it · Esc removes it").arg(name);
@@ -308,9 +313,16 @@ bool LibraryPlacing::eventFilter(QObject *watched, QEvent *event) {
     drop.accept();
     moveTo(drop.position());
     if (type == QEvent::Drop) {
-        m_waits = true;
         m_viewport.window()->activateWindow();
         m_viewport.setFocus(); // for Enter and Esc
+        if (isInAssembly()) {
+            const auto part = m_args;
+            const auto place = m_at;
+            cancel();
+            m_dropped(part, place, drop.position());
+            return true;
+        }
+        m_waits = true;
         announce();
     }
     return true;

@@ -247,6 +247,8 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
         if (!part->machine) { // a machine is a Reference only (R-LIB-012 C1)
             m_mode->addItem(tr("Part"), QStringLiteral("part"));
             m_mode->addItem(tr("Footprint"), QStringLiteral("footprint"));
+            if (part->mount)
+                m_mode->addItem(tr("Part + mount"), QStringLiteral("mount"));
         }
         m_mode->setEnabled(m_mode->count() > 1);
         m_mode->setCurrentIndex(std::max(0, m_mode->findData(part->mode))); // preset as the part says (R-LIB-004 C4)
@@ -390,6 +392,8 @@ QString LibraryDetails::explanation(const QString &mode, bool bought, bool cut) 
         return tr("Reference: shows the part to model around it · not in the parts list, not exported");
     if (mode == QLatin1String("footprint"))
         return tr("Footprint: cuts its holes into the part it sits on · in the parts list, not exported");
+    if (mode == QLatin1String("mount"))
+        return tr("Part + mount: cuts its holes and adds what holds it, as a step of its own that can be changed · in the parts list, not exported");
     if (bought)
         return tr("Part: a body of its own, bought · in the parts list, not exported");
     return cut ? tr("Part: a body of its own, cut to length · in the parts list and exported")

@@ -23,6 +23,7 @@ QList<HistoryPart> readHistory(const QByteArray &view) {
                             .needs = {},
                             .needed = {},
                             .condition = {},
+                            .gone = step.value(u"gone").toString(),
                             .off = {}};
             if (const auto condition = step.value(u"condition").toObject(); !condition.isEmpty()) {
                 one.condition = condition.value(u"text").toString();

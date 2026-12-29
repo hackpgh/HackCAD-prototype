@@ -1,6 +1,7 @@
 #include "core/model.h"
 
 #include "core/assembly/instances.h"
+#include "core/assembly/mate.h"
 #include "core/cam/job.h"
 #include "core/exchange/import_commands.h"
 #include "core/params/names.h"
@@ -183,6 +184,16 @@ std::optional<Refusal> read_assembly(const json::Value &document, Model &model, 
                 return Refusal{one.id + ": " + wrong->reason};
             model.instances.push_back(std::make_shared<const assembly::Instance>(std::move(one)));
         }
+    if (const auto *mates = document.member("mates"))
+        for (const auto &value : *mates->as<json::Array>()) {
+            auto one = assembly::mate_of(value);
+            if (!was_given(one.id, "mate", model) || !seen.insert(one.id).second)
+                return Refusal{"`id` of a joint of the assembly is used twice or does not fit `lastNumbers`: " + one.id};
+            for (const auto *place : {value.member("still")->member("frame"), value.member("moving")->member("frame"), value.member("offset")})
+                if (const auto wrong = place ? exchange::not_a_place(*place) : std::nullopt)
+                    return Refusal{one.id + ": " + wrong->reason};
+            model.mates.push_back(std::make_shared<const assembly::Mate>(std::move(one)));
+        }
     return assembly::wrong_in(model);
 }
 
@@ -274,6 +285,7 @@ Changes compare(const Model &before, const Model &after) {
     compare_list(before.layouts, after.layouts, "layout", result);
     compare_list(before.instances, after.instances, "instance", result);
     compare_list(before.assemblies, after.assemblies, "assembly", result);
+    compare_list(before.mates, after.mates, "mate", result);
     return result;
 }
 
@@ -367,6 +379,8 @@ json::Value to_json(const Model &model) {
         known.emplace("instances", written(model.instances));
     if (!model.assemblies.empty())
         known.emplace("assemblies", written(model.assemblies));
+    if (!model.mates.empty())
+        known.emplace("mates", written(model.mates));
     if (!model.sheets.empty()) {
         json::Array sheets;
         for (const auto &sheet : model.sheets)
@@ -417,7 +431,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
 
     Model model;
     model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "print", "variants", "geometry", "sheets", "netlist", "layouts",
-                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "faceMarks", "jobs", "instances", "assemblies"});
+                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "faceMarks", "jobs", "instances", "assemblies", "mates"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))

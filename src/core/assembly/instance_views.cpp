@@ -1,5 +1,6 @@
 #include "core/assembly/instance_commands.h"
 #include "core/assembly/instances.h"
+#include "core/assembly/mates.h"
 #include "core/print/process.h"
 #include "core/session.h"
 
@@ -52,12 +53,15 @@ json::Value instances_view(const core::Session &session, const json::Value & /*a
     for (const auto &[path, count] : counts)
         if (const auto one = find(*model, std::string_view(path).substr(path.rfind('/') + 1)))
             parts_in[one->source] = count;
+    std::map<std::string, std::string> stills;
     for (const auto &one : model->instances) {
         json::Object its{{"id", {one->id}}, {"name", {one->name}}, {"kind", {one->kind}}, {"source", {one->source}}, {"at", numbers(one->at)}, {"mode", {one->mode}}};
         if (!one->parent.empty())
             its.emplace("parent", json::Value{one->parent});
         if (one->hidden)
             its.emplace("hidden", json::Value{true});
+        if (const auto [still, is_new] = stills.try_emplace(one->parent); (is_new ? still->second = still_in(*model, one->parent) : still->second) == one->id)
+            its.emplace("still", json::Value{true});
         if (is_missing(*model, *one))
             its.emplace("missing", json::Value{missing_words(*one)});
         instances.push_back({std::move(its)});

@@ -2,6 +2,7 @@
 // drawing at 1920 x 1080 and reading the picture back, which a window does not have to do.
 #include "assembly_list.h"
 #include "assembly_mode.h"
+#include "assembly_scene.h"
 #include "assembly_work.h"
 #include "detail.h"
 #include "viewport_fixture.h"
@@ -15,8 +16,10 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <set>
+#include <string>
 #include <vector>
 
 namespace {
@@ -33,6 +36,22 @@ double within(std::vector<double> times, const char *what) {
     qInfo("%s: %zu frames, median %.1f ms, 95%% within %.1f ms, longest %.1f ms, %.1f%% within 33 ms", what, times.size(), times[times.size() / 2],
           times[times.size() * 95 / 100], times.back(), share * 100);
     return share;
+}
+
+// A round post of a placed block, as a joint takes it; empty when the block shows none.
+QByteArray postOf(Project &project, const render::Scene &scene, const std::string &instance) {
+    for (const auto &[id, placed] : scene.bodies()) {
+        if (!id.starts_with(instance + ":"))
+            continue;
+        for (int number = 1; number <= 200; ++number) {
+            const QJsonObject asked{{QStringLiteral("body"), QString::fromStdString(assembly_scene::bodyOf(id))}, {QStringLiteral("on"), QStringLiteral("face")}, {QStringLiteral("number"), number}};
+            const auto found = QJsonDocument::fromJson(project.query(QStringLiteral("mate_pick"), QJsonDocument(asked).toJson(QJsonDocument::Compact)).value_or(QByteArray())).object();
+            if (found[QStringLiteral("sort")] == QStringLiteral("line"))
+                return QJsonDocument(QJsonObject{{QStringLiteral("place"), QString::fromStdString(instance)}, {QStringLiteral("on"), QStringLiteral("face")}, {QStringLiteral("name"), found[QStringLiteral("name")]}})
+                    .toJson(QJsonDocument::Compact);
+        }
+    }
+    return {};
 }
 
 // Milliseconds with their fraction.
@@ -124,18 +143,34 @@ void AssemblyScaleTest::fiveHundredParts() {
     const auto turned = within(times, "turned");
     qInfo("a frame while turning: %zu triangles, %zu bodies lighter", view.renderer().last_frame().triangles, view.renderer().last_frame().lighter);
 
+    // It slides along a post of its neighbour (C3): what is measured is the time until the solved place is on the screen.
+    const auto moving = postOf(app.project, work.scene(), "inst-250"), still = postOf(app.project, work.scene(), "inst-249");
+    QVERIFY(!moving.isEmpty() && !still.isEmpty());
+    QVERIFY2(runCommand(app.project, "add_mate", R"({"type":"slider","moving":)" + moving + R"(,"still":)" + still + "}"), qPrintable(app.project.problem()));
+    const auto height = [&] {
+        for (const auto &[id, placed] : work.scene().bodies())
+            if (id.starts_with("inst-250:"))
+                return placed.at.shift.z;
+        return 1e9;
+    };
+    const double low = height();
+    double onScreen = low;
+    connect(&view, &Viewport::drawn, this, [&] { onScreen = height(); });
     work.choose({QStringLiteral("inst-250")});
     QTRY_VERIFY(!work.isPreparing());
     times.clear();
     for (all.start(); all.elapsed() < 5'000;) {
+        const double way = 1 + double(times.size() % 300);
         time.start();
-        work.preview({double(times.size() % 300), 0, 0});
-        QVERIFY(!view.offScreen().isNull());
+        work.preview({way, way, way}); // only the part of it along the post is taken
+        while (std::abs(onScreen - low - way) > 1e-3 && time.elapsed() < 1000)
+            QCoreApplication::processEvents();
+        QVERIFY2(std::abs(onScreen - low - way) <= 1e-3, qPrintable(QString::number(onScreen - low - way)));
         times.push_back(since(time));
     }
     const auto dragged = within(times, "dragged");
     time.start();
-    QVERIFY2(runCommand(app.project, "move_instances", R"({"instances":["inst-250"],"by":[1,0,0,0,1,0,0,0,1,5,0,0]})"), qPrintable(app.project.problem()));
+    QVERIFY2(runCommand(app.project, "move_instances", R"({"instances":["inst-250"],"by":[1,0,0,0,1,0,0,0,1,0,0,5]})"), qPrintable(app.project.problem()));
     qInfo("letting go: %.0f ms", since(time));
     QVERIFY(view.renderer().mistakes().empty());
     QVERIFY2(turned >= 0.95, "fewer than 95% of the frames while turning took 33 ms or less");

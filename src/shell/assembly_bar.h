@@ -15,7 +15,7 @@ class QAction;
 class QMenu;
 class ToolStrip;
 
-/** The tools of the assembly that are built: Insert, with the parts and sub-assemblies of the project, New sub-assembly, Open, Dissolve and Export
+/** The tools of the assembly that are built: Insert, with the parts and sub-assemblies of the project, Joint, New sub-assembly, Open, Dissolve and Export
  *  assembly. */
 class AssemblyBar : public QWidget {
     Q_OBJECT
@@ -32,14 +32,16 @@ public:
 signals:
     /** Export assembly was chosen. */
     void exportWanted();
+    /** Joint was chosen. */
+    void jointWanted();
 
 private:
     void showTools();
     void listSources();
-    QList<QAction *> tools() const { return {m_insert, m_group, m_open, m_dissolve, m_export}; }
+    QList<QAction *> tools() const { return {m_insert, m_joint, m_group, m_open, m_dissolve, m_export}; }
 
     AssemblyWork &m_work;
     QMenu *m_sources;
-    QAction *m_insert, *m_group, *m_open, *m_dissolve, *m_export;
+    QAction *m_insert, *m_joint, *m_group, *m_open, *m_dissolve, *m_export;
     ToolStrip *m_strip;
 };

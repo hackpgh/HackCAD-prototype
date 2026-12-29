@@ -309,6 +309,8 @@ signals:
     void placeWanted(const QString &id, const QString &field);
     /** The document, or what can be undone, is different. */
     void changed();
+    /** What a command did beside what was asked, in words, such as a part that a new limit moved. Comes after changed(). */
+    void noticed(const QStringList &notices);
     /** units() is different; comes before changed(). */
     void unitsChanged();
     /** saveState() is different. */

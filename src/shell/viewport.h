@@ -125,8 +125,10 @@ public:
     void goTo(const Place &place);
     /** Whether the view is still turning. */
     bool isMoving() const { return m_turn.isRunning(); }
-    /** Whether the camera moved in the last SETTLE_MS, so that a large model may be drawn with lighter meshes. */
+    /** Whether the camera or a dragged part moved in the last SETTLE_MS, so that a large model may be drawn with lighter meshes. */
     bool isSettling() const { return m_settle.isActive(); }
+    /** Something in the scene is being moved: like a move of the camera, it may be drawn with lighter meshes until it stands still. */
+    void sceneMoves() { m_settle.start(); }
     /** How long after the camera stops the full meshes come back: well within R-APP-912 C3's 500 ms. */
     static constexpr int SETTLE_MS = 250;
     /** Asks this instead of the system whether less motion is wanted; for tests. */
@@ -279,7 +281,7 @@ private:
 
     render::Camera m_camera;
     CameraTurn m_turn{m_camera, *this};
-    QTimer m_settle; // runs from each move of the camera until it has stood still for SETTLE_MS
+    QTimer m_settle; // runs from each move of the camera, or of a part that is dragged, until it has stood still for SETTLE_MS
     bool m_untouched = true; // the member has not moved the camera, so it goes on framing the model
     Navigation m_navigation = Navigation::SketchUp;
 

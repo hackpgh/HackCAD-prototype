@@ -50,11 +50,12 @@ public:
 
     /** What the tree says of a library part that was inserted (SCR-LIB-02 E8, S5). */
     struct Inserted {
-        QString mode;        ///< `reference`, `part` or `footprint`.
+        QString mode;        ///< `reference`, `part`, `footprint` or `mount`.
         bool isFree = false; ///< Joined to nothing.
         QString newer;       ///< A newer version that the library has, which it may be updated to (R-LIB-007 C6); empty otherwise.
         bool isBought = false;  ///< A bought part is not exported, whatever its mode.
         bool isMachine = false; ///< A machine is a Reference only (R-LIB-012 C1).
+        bool hasMount = false;  ///< Can be a Part + mount (R-ASM-007).
         bool operator==(const Inserted &) const = default;
     };
     /** Marks these steps, by ID, as inserted library parts: a chip with their mode (UXR-LIB-002 C1), and Insert as in their menus. */
@@ -109,6 +110,8 @@ signals:
     void updateWanted(const QString &step);
     /** Hide or Show in the menu of a reference. */
     void hideWanted(const QString &step, bool hidden);
+    /** Make it move in the menu of a part or of a body: it is to be joined to another part in the assembly (R-ASM-006 C8). */
+    void makeItMoveWanted(const QString &id);
     /** Delete in the menu of a step or a sketch. */
     void removeWanted(const QString &step);
     /** A part or something in it was chosen here. */

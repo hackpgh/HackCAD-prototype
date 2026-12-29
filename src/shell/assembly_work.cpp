@@ -36,6 +36,12 @@ bool isIn(const QString &path, const QString &group) { return group.isEmpty() ||
 
 AssemblyWork::AssemblyWork(Project &project, Selection &selection, Viewport &view, QObject *parent)
     : QObject(parent), m_project(project), m_selection(selection), m_view(view),
+      m_pull(project, u"mate_preview"_s,
+             [this](const QJsonObject &answer) {
+                 if (answer["holds"_L1].toBool())
+                     showElsewhere(placedIn(answer));
+                 ask();
+             }),
       m_levels(
           [](const Bodies &bodies, const JobToken &token) {
               for (const auto &body : bodies) {
@@ -71,8 +77,7 @@ AssemblyWork::~AssemblyWork() = default;
 void AssemblyWork::setShown(bool shown) {
     if (std::exchange(m_isShown, shown) == shown)
         return;
-    m_look.by = {};
-    m_look.dragged.clear();
+    stopPreview();
     m_selection.clear(); // what is selected in Model is no part of the assembly, and the other way round
     if (shown) {
         read();
@@ -113,6 +118,7 @@ QStringList AssemblyWork::known(const QStringList &paths) const {
 void AssemblyWork::read() {
     const auto answer = m_project.isClosed() ? std::nullopt : m_project.query(u"assembly"_s);
     m_list = AssemblyList::read(answer.value_or(QByteArray()));
+    m_mates = MateList::read(m_isShown && answer ? m_project.query(u"mates"_s).value_or(QByteArray()) : QByteArray());
     while (!m_open.isEmpty() && (known({m_open}).isEmpty() || m_list.groupAt(m_open).isEmpty()))
         m_open = AssemblyList::parentOf(m_open);
     const auto still = known(m_chosen);
@@ -129,7 +135,7 @@ void AssemblyWork::read() {
 /** The folded sub-assemblies that nobody works on, while somebody works on something (R-ASM-003 C4, C5). */
 QSet<QString> AssemblyWork::idle() const {
     QSet<QString> found;
-    if (m_open.isEmpty() && m_chosen.isEmpty())
+    if (m_isExact || (m_open.isEmpty() && m_chosen.isEmpty()))
         return found;
     const std::function<void(const QString &)> visit = [&](const QString &path) {
         for (const auto *one : m_list.in(m_list.groupAt(path))) {
@@ -157,8 +163,7 @@ void AssemblyWork::show() {
     const auto simplified = idle();
     const bool isOther = simplified != m_simplified;
     m_simplified = m_look.simplified = simplified;
-    m_scene = assembly_scene::build(m_list, bodies, m_look);
-    m_view.setOwnScene(m_scene);
+    draw();
     showChoice();
     prepare();
     if (isOther)
@@ -254,6 +259,11 @@ void AssemblyWork::closeGroup() {
     emit choiceChanged();
 }
 
+void AssemblyWork::setExact(bool isExact) {
+    if (std::exchange(m_isExact, isExact) != isExact && m_isShown)
+        show();
+}
+
 void AssemblyWork::setUnfolded(const QSet<QString> &paths) {
     if (std::exchange(m_unfolded, paths) != paths && m_isShown)
         show();
@@ -266,12 +276,12 @@ bool AssemblyWork::run(const QString &type, const QJsonObject &args, const QStri
 }
 
 /** Runs a command that places something, and chooses what it placed. */
-bool AssemblyWork::chooseNew(const QString &type, const QJsonObject &args) {
+bool AssemblyWork::chooseNew(const QString &type, const QJsonObject &args, const QString &group) {
     const auto where = m_open;
     QSet<QString> before;
     for (const auto &one : std::as_const(m_list.instances))
         before << one.id;
-    if (!run(type, args))
+    if (!run(type, args, group))
         return false;
     for (const auto *one : m_list.in(m_list.groupAt(where)))
         if (!before.contains(one->id)) {
@@ -295,33 +305,95 @@ bool AssemblyWork::insert(QJsonObject source) {
     } else {
         to = place.shift;
     }
-    render::Placement at;
-    at.turn = {place.turn[0], place.turn[3], place.turn[6], place.turn[1], place.turn[4], place.turn[7], place.turn[2], place.turn[5], place.turn[8]};
-    at.shift = place.back(to); // it stands as its source does, however the open sub-assembly is turned
-    source.insert("at"_L1, numbersOf(at));
-    if (!m_open.isEmpty())
-        source.insert("into"_L1, m_list.groupAt(m_open));
-    return chooseNew(u"insert_instance"_s, source);
+    return insert(std::move(source), {.turn = render::Placement().turn, .shift = to}); // it stands as its source does, however the open one is turned
 }
 
-bool AssemblyWork::moveBy(const render::Vec3 &way, const QString &group) {
-    if (m_chosen.isEmpty())
-        return false;
+bool AssemblyWork::insert(QJsonObject source, const render::Placement &place, const QString &group) {
+    source.insert("at"_L1, numbersOf(m_list.placementOf(m_open).undone().then_inside(place)));
+    if (!m_open.isEmpty())
+        source.insert("into"_L1, m_list.groupAt(m_open));
+    return chooseNew(u"insert_instance"_s, source, group);
+}
+
+/** The arguments of `move_instances` for the chosen ones, in the axes of what they are in. */
+QJsonObject AssemblyWork::motion(const render::Vec3 &way, const std::optional<render::Vec3> &grip) const {
+    const auto in = m_list.placementOf(place());
     render::Placement by;
-    by.shift = m_list.placementOf(place()).unturned(way);
+    by.shift = in.unturned(way);
+    QJsonObject args{{"instances"_L1, idsOf(m_chosen)}, {"by"_L1, numbersOf(by)}};
+    if (grip) {
+        const auto point = in.back(*grip);
+        args.insert("grip"_L1, QJsonArray{point.x, point.y, point.z});
+    }
+    return args;
+}
+
+void AssemblyWork::stopPreview() {
+    m_wanted.reset();
+    m_pull.cancel();
     m_look.by = {};
     m_look.dragged.clear();
-    const bool done = run(u"move_instances"_s, {{"instances"_L1, idsOf(m_chosen)}, {"by"_L1, numbersOf(by)}}, group);
+    m_look.moved.clear();
+}
+
+bool AssemblyWork::moveBy(const render::Vec3 &way, const std::optional<render::Vec3> &grip, const QString &group) {
+    if (m_chosen.isEmpty())
+        return false;
+    stopPreview();
+    const bool done = run(u"move_instances"_s, motion(way, grip), group);
     if (!done && m_isShown)
         show();
     return done;
 }
 
-void AssemblyWork::preview(const render::Vec3 &way) {
+void AssemblyWork::draw() {
+    m_scene = assembly_scene::build(m_list, m_view.bodies(), m_look);
+    if (!m_look.dragged.isEmpty() || !m_look.moved.isEmpty())
+        m_view.sceneMoves();
+    m_view.setOwnScene(m_scene);
+}
+
+void AssemblyWork::preview(const render::Vec3 &way, const std::optional<render::Vec3> &grip) {
+    if (way == render::Vec3{}) {
+        stopPreview();
+        return draw();
+    }
+    if (m_mates.isIn(m_list.groupAt(place()))) {
+        m_wanted = QJsonObject{{"type"_L1, u"move_instances"_s}, {"args"_L1, motion(way, grip)}};
+        return ask();
+    }
     m_look.by = way;
     m_look.dragged = QSet<QString>(m_chosen.begin(), m_chosen.end());
-    m_scene = assembly_scene::build(m_list, m_view.bodies(), m_look);
-    m_view.setOwnScene(m_scene);
+    draw();
+}
+
+/** Works out the newest drag as soon as the one before is done, so that a quick pointer never leaves the part behind. */
+void AssemblyWork::ask() {
+    if (m_wanted && !m_pull.isRunning())
+        m_pull.read(*std::exchange(m_wanted, std::nullopt));
+}
+
+void AssemblyWork::showElsewhere(const QHash<QString, render::Placement> &moved) {
+    m_look.moved = moved;
+    if (m_isShown)
+        draw();
+}
+
+QHash<QString, render::Placement> AssemblyWork::placedIn(const QJsonObject &answer) {
+    QHash<QString, render::Placement> moved;
+    for (const auto &one : answer["placed"_L1].toArray())
+        moved.insert(one["instance"_L1].toString(), placementIn(one["at"_L1]));
+    return moved;
+}
+
+const MateList::Mate *AssemblyWork::leading() const {
+    if (m_chosen.size() != 1)
+        return nullptr;
+    for (const auto &one : m_mates.fixedTo(AssemblyList::lastOf(m_chosen.first())))
+        for (const auto *mate : m_mates.of(one))
+            if (mate->type != "fastened"_L1)
+                return mate;
+    return nullptr;
 }
 
 bool AssemblyWork::hide(bool isHidden) {

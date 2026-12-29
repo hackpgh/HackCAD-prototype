@@ -333,6 +333,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New sub-assembly</source>
         <translation type="unfinished"></translation>
     </message>
@@ -359,6 +363,10 @@
     </message>
     <message>
         <source>Places a part or a sub-assembly of this project once more. A change of the part shows wherever it is placed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joins two placed parts, so that one stays with the other, slides on it or turns about it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -403,6 +411,10 @@
     </message>
     <message>
         <source>Choose a sub-assembly first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place two parts first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -519,6 +531,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Stays still</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Placed part</source>
         <translation type="unfinished"></translation>
     </message>
@@ -560,6 +576,14 @@
     </message>
     <message>
         <source>Missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joints leave this part where it is and move the others. To let it move, choose Stays still on another part.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joints leave this part where it is and move the others.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7164,6 +7188,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Part + mount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Screw: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7248,6 +7276,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Part + mount: cuts its holes and adds what holds it, as a step of its own that can be changed · in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Part: a body of its own, bought · in the parts list, not exported</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7270,6 +7302,10 @@ Travel %3</source>
 </context>
 <context>
     <name>LibraryPlacing</name>
+    <message>
+        <source>Drop %1 on another part, and HackCAD shows how it fits there</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Drop %1 on a face, or beside the model</source>
         <translation type="unfinished"></translation>
@@ -7848,6 +7884,17 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>MakeItMove</name>
+    <message>
+        <source>Make it move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes to Assembly and joins this part to another, so that it slides, turns or stays with it</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MarkToggle</name>
     <message>
         <source>Marks in the sketch</source>
@@ -7910,6 +7957,316 @@ Travel %3</source>
     </message>
     <message>
         <source>Select all %1 matching regions?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MateList</name>
+    <message>
+        <source>Turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Across</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tilt forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tilt sideways</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>up to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MateMode</name>
+    <message>
+        <source>face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <comment>a part and what was picked on it</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part that moves, on the edge or the face that it moves along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click what it moves on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter adds the joint · Esc removes the preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MateOffers</name>
+    <message>
+        <source>Looking for what fits here…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter to accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter to accept · Tab for next (%1 of %2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 · Esc leaves it where it was dropped</source>
+        <comment>how a part fits, then the keys</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 of %3)</source>
+        <comment>how a part fits, and which one of the ways it is</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MatePanel</name>
+    <message>
+        <source>Fixed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>holds the part still</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>moves along one line, like a drawer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revolute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>turns around one axis, like a hinge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cylindrical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>slides and turns on one axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Planar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>moves across a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ball</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>turns any way about a point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring them together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other way round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same as first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove this joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moving part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the part so that what you picked on both lies together; without it the part stays where it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns the part round, so that it meets the other from the opposite side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How they meet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes this joint, and one with the same type and limits for each of the other chosen parts, on its own faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joints that contradict each other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type of joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A number, a formula or a parameter, also one of a joined part such as slide.travel; empty for no limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lowest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click it in the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. Click here to pick another in the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also chosen: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MateRows</name>
+    <message>
+        <source>Joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joints of the assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 on %2</source>
+        <comment>the part that moves and the one it moves on</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <comment>a joint and how far it moves</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>a joint and its two parts</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2, %3</source>
+        <comment>a joint, its two parts, and how far it moves</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>added automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not needed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cannot be held</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other joints hold these parts already. It can go without a change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete joint</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8596,6 +8953,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Part + mount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Footprint</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8609,6 +8970,10 @@ Travel %3</source>
     </message>
     <message>
         <source>Footprint · cuts its holes, in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part + mount · cuts its holes and adds what holds it, in the parts list, not exported</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8689,6 +9054,10 @@ Travel %3</source>
     </message>
     <message>
         <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make it move</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -17359,6 +17728,10 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>, after the rollback bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 Right-click to delete it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

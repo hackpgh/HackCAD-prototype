@@ -5,6 +5,8 @@
 #include "core/assembly/instance_commands.h"
 
 #include "core/assembly/instances.h"
+#include "core/assembly/mate_commands.h"
+#include "core/assembly/mates.h"
 #include "core/command_support.h"
 #include "core/exchange/import_commands.h"
 #include "core/library/insert_commands.h"
@@ -12,6 +14,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -103,6 +106,7 @@ void sweep(Model &model) {
     }
     std::erase_if(model.instances, [&](const auto &one) { return !one->parent.empty() && !used.contains(one->parent); });
     std::erase_if(model.assemblies, [&](const auto &one) { return !used.contains(one->id); });
+    sweep_mates(model);
 }
 
 /** The result, or why the instances could not be used then. */
@@ -110,24 +114,6 @@ Outcome checked(Applied result) {
     if (auto wrong = wrong_in(result.model))
         return *wrong;
     return result;
-}
-
-/** Such as `Side plate` or `3 parts`. */
-std::string called(const Model &model, const std::vector<std::string> &ids) {
-    return ids.size() == 1 ? find(model, ids.front())->name : std::to_string(ids.size()) + " parts";
-}
-
-/** Why these instances cannot be changed together: there are none, one is not there, or they are not side by side. */
-std::optional<Refusal> not_together(const Model &model, const std::vector<std::string> &ids) {
-    if (ids.empty())
-        return Refusal{"`args.instances` is empty."};
-    for (const auto &id : ids)
-        if (!find(model, id))
-            return core::project_commands::unknown("instances", id);
-    const auto &parent = find(model, ids.front())->parent;
-    if (std::ranges::any_of(ids, [&](const auto &id) { return find(model, id)->parent != parent; }))
-        return Refusal{"These parts are not in the same sub-assembly."};
-    return std::nullopt;
 }
 
 /** The part that a component of the library is in a part of its own, unchanged and in its own axes: made, unless the project has it. */
@@ -226,8 +212,19 @@ Outcome set_instance(const Model &before, const json::Value &args) {
         const auto read = at_in(*at);
         if (const auto *refused = std::get_if<Refusal>(&read))
             return *refused;
-        one.at = std::get<At>(read);
+        // Joined to others it goes as near as its joints let it.
+        if (auto clash = move(result.model, {id}, kernel::then(back(motion_of(one.at)), motion_of(std::get<At>(read)))))
+            return Refusal{std::move(clash->reason)};
+        one.at = find(result.model, id)->at;
     }
+    if (const auto *grounded = args.member("grounded")) {
+        for (const auto &other : before.instances)
+            if (other->parent == one.parent && other->grounded)
+                change(result.model, other->id, [](Instance &changed) { changed.grounded = false; });
+        one.grounded = *grounded->as<bool>();
+    }
+    if (const auto *loose = args.member("loose"))
+        one.loose = *loose->as<bool>();
     if (const auto *mode = args.member("mode"))
         one.mode = *mode->as<std::string>();
     if (const auto *hidden = args.member("hidden"))
@@ -244,18 +241,12 @@ Outcome set_instance(const Model &before, const json::Value &args) {
     return checked(std::move(result));
 }
 
-/** Moves instances of one sub-assembly together, by a motion in its axes. */
+/** Moves instances of one sub-assembly together, by a motion in its axes, as far as their joints let them. */
 Outcome move_instances(const Model &before, const json::Value &args) {
-    const auto ids = ids_in(args, "instances");
-    if (auto wrong = not_together(before, ids))
-        return *wrong;
-    const auto by = at_in(*args.member("by"));
-    if (const auto *refused = std::get_if<Refusal>(&by))
-        return *refused;
-    Applied result{before, called(before, ids)};
-    for (const auto &id : ids)
-        change(result.model, id, [&](Instance &one) { one.at = at_of(kernel::then(motion_of(one.at), motion_of(std::get<At>(by)))); });
-    return result;
+    auto tried = move_tried(before, args);
+    if (auto *clash = std::get_if<Clash>(&tried))
+        return Refusal{std::move(clash->reason)};
+    return std::get<Applied>(std::move(tried));
 }
 
 Outcome delete_instances(const Model &before, const json::Value &args) {
@@ -286,7 +277,11 @@ Outcome create_assembly(const Model &before, const json::Value &args) {
         change(result.model, id, [&](Instance &one) { one.parent = group.id; });
     Instance placed{.id = "inst-" + next_number(result.model, "inst"), .name = result.name, .parent = parent, .kind = "assembly", .source = group.id};
     result.model.assemblies.push_back(std::make_shared<const SubAssembly>(std::move(group)));
+    const auto still = still_in(before, parent);
+    placed.grounded = std::ranges::find(ids, still) != ids.end();
+    const auto placed_id = placed.id;
     result.model.instances.push_back(std::make_shared<const Instance>(std::move(placed)));
+    mates_grouped(result.model, ids, placed_id);
     return checked(std::move(result));
 }
 
@@ -320,8 +315,10 @@ Outcome regroup_instances(const Model &before, const json::Value &args) {
             one.name = name;
             one.parent = target;
             one.at = at_of(kernel::then(motion_of(one.at), change_of_axes));
+            one.grounded = false;
         });
     }
+    mates_regrouped(result.model, before, ids, path_of("from"), path_of("into"));
     return checked(std::move(result));
 }
 
@@ -336,12 +333,18 @@ Outcome dissolve_assembly(const Model &before, const json::Value &args) {
     Applied result{before, group->name};
     std::erase_if(result.model.instances, [&](const auto &one) { return one->id == id; });
     const bool elsewhere = std::ranges::any_of(result.model.instances, [&](const auto &one) { return one->kind == "assembly" && one->source == group->source; });
+    const bool held_all = still_in(before, group->parent) == id; // then what stays still in it stays still for all
+    const auto inner = still_in(before, group->source);
+    std::map<std::string, std::string> became;
     for (const auto &member : before.instances) {
         if (member->parent != group->source)
             continue;
         Instance one = *member;
-        if (elsewhere)
+        if (elsewhere) {
             one.id = "inst-" + next_number(result.model, "inst");
+            became.emplace(member->id, one.id);
+        }
+        one.grounded = held_all && member->id == inner;
         one.name = free_name(result.model, group->parent, one.name, elsewhere ? std::string() : member->id);
         one.parent = group->parent;
         one.at = at_of(kernel::then(motion_of(one.at), motion_of(group->at)));
@@ -353,6 +356,7 @@ Outcome dissolve_assembly(const Model &before, const json::Value &args) {
         else
             change(result.model, member->id, [&](Instance &changed) { changed = std::move(one); });
     }
+    mates_dissolved(result.model, before, *group, became);
     sweep(result.model);
     return checked(std::move(result));
 }

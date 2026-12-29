@@ -430,8 +430,11 @@ void Project::readDocument(const QJsonArray &events) {
     const auto before = m_features;
     QSet<QString> different;
     bool another = false;
+    QStringList notices;
     for (const auto &value : events) {
         const auto event = value.toObject();
+        for (const auto &text : event[QStringLiteral("notices")].toArray())
+            notices << text.toString();
         m_isOpening = event[QStringLiteral("cause")].toString() == QLatin1String("opened");
         if (m_isOpening) {
             different += m_features; // another document, which may use the same IDs
@@ -476,6 +479,8 @@ void Project::readDocument(const QJsonArray &events) {
     m_redo = step(QStringLiteral("redo"));
     readUnits();
     emit changed();
+    if (!notices.isEmpty())
+        emit noticed(notices);
 }
 
 /** Passes on how far the rebuild is, and which bodies it made. */

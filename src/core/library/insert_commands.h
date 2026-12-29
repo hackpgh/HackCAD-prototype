@@ -52,6 +52,12 @@ ApartView shapes_apart_view();
 std::optional<Refusal> take_settings(Model &model, const std::string &in, const library::Part &part, const std::string &size, Feature &feature,
                                      const json::Value *settings);
 
+/**
+ * Cuts the footprint of a library part, or makes its mount, in a body of another part of the project, where `at` and `joint` say; both
+ * as edit_part takes them (R-ASM-006 C5). Nothing for a part that is inserted as Part or Reference, and nothing twice at one place.
+ */
+void cut_into(Applied &result, const std::string &feature, const std::string &body, const json::Value &at, const json::Value &joint);
+
 /** The inserted parts, each with the version of the copy that the project keeps: view `inserted_parts` (UXR-LIB-002). */
 json::Value inserted_parts(const Model &model);
 

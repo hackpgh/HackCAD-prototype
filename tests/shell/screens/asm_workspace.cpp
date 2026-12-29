@@ -1,5 +1,6 @@
 // The Assembly workspace (SCR-ASM-01) with a slider: a folded gantry, two rails and a bracket. "open" has the gantry open in place,
-// "simplified" a rail chosen while the gantry is drawn simply, "missing" a bracket whose part was deleted, "empty" nothing placed.
+// "simplified" a rail chosen while the gantry is drawn simply, "missing" a bracket whose part was deleted, "empty" nothing placed,
+// "model" a part chosen in Model with Make it move.
 #include "screen_states.h"
 
 #include "assembly_mode.h"
@@ -13,6 +14,7 @@
 #include <QApplication>
 #include <QtTest>
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -49,10 +51,25 @@ void openAssembly(Opened &opened, const QString &state) {
         if (state == u"missing" && !runCommand(project, "delete_part", R"({"part":"part-4"})"))
             return;
     }
+    // The gantry slides on the first rail and the bracket is held by the other, which HackCAD joins to the gantry that lies on it.
+    if (state.isEmpty() &&
+        (!runCommand(project, "add_mate",
+                     R"({"type":"slider","moving":{"place":"inst-3"},"still":{"place":"inst-4","on":"edge","name":{"feature":"extrude-1",)"
+                     R"("path":"extrude-1/line-1/side+extrude-1/region(line-1,line-2,line-3,line-4)/end"}},"limits":{"travel":{"lowest":0,"highest":300}}})") ||
+         !runCommand(project, "add_mate", R"({"type":"fastened","moving":{"place":"inst-6"},"still":{"place":"inst-5"}})")))
+        return;
     auto window = std::make_unique<StartWindow>(project, *opened.settings);
     window->resize(1440, 900);
     window->show();
     auto &frame = *window->findChild<WorkspaceFrame *>();
+    if (state == u"model") {
+        if (!project.waitForRebuild())
+            return;
+        window->selection().set({render::Item{.body = "extrude-2", .kind = render::Kind::body, .number = 0}});
+        settleLayout();
+        opened.window = std::move(window);
+        return;
+    }
     frame.setWorkspace(WorkspaceFrame::Assembly);
     auto &view = window->viewport();
     if (!project.waitForRebuild() || !QTest::qWaitFor([&] { return !view.isMoving(); }))
@@ -68,6 +85,8 @@ void openAssembly(Opened &opened, const QString &state) {
         work.choose({u"inst-6"_s});
     if (!QTest::qWaitFor([&work] { return !work.isPreparing(); }))
         return;
+    if (state.isEmpty() && !QTest::qWaitFor([&work] { return std::ranges::any_of(work.mates().mates, &MateList::Mate::automatic); }))
+        return;
     QApplication::processEvents();
     opened.window = std::move(window);
 }
@@ -76,7 +95,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ASM-01"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"open"_s, u"simplified"_s, u"missing"_s, u"empty"_s};
+    screen.states = QStringList{u"open"_s, u"simplified"_s, u"missing"_s, u"empty"_s, u"model"_s};
     screen.open = openAssembly;
     return screen;
 }());

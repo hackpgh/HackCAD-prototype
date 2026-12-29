@@ -7,6 +7,11 @@
  * settings, place and joint again, so that it needs no result of the part's body, and the gaps of the host's printer or machine
  * as values `gap.<fit>`. When the part has copies already, `from` names the bodies that hold them, and the step cuts them all.
  *
+ * A part inserted as Part + mount (R-ASM-007) has the same feature, named after its Part::mount: its step first joins what holds the
+ * part, then cuts, and fails with the host as it was when that does not stand on the body with all of its foot, or a piece misses it.
+ * A `footprint` with an `at` and a `joint` of its own belongs to a part placed in Assembly (R-ASM-006 C5), whose `library_part` is in
+ * another part of the project: size and settings come from there, the place from the footprint.
+ *
  * A pattern or a mirror of such a part adds to every body of its part of the project that could be a host a step
  * `footprint_copies` with its own ID (Plan's is_added()), which reads from `from` where the copies stand and cuts those that
  * the pattern or mirror made. `hosts` says which bodies the member chose; the others are cut only by a copy that touches them.

@@ -114,9 +114,9 @@ std::variant<PlacedCut, Refusal> cut_of(const Cut &cut, const core::Model &model
 constexpr double MOST_CUTS = 1000;
 
 /** The pieces of a footprint, a repeated one as often as its count says. */
-std::variant<std::vector<PlacedCut>, Refusal> pieces_of(const Part &part, const core::Model &model, const Gaps &gaps = {}) {
+std::variant<std::vector<PlacedCut>, Refusal> pieces_of(const std::vector<Cut> &cuts, const core::Model &model, const Gaps &gaps = {}) {
     std::vector<PlacedCut> result;
-    for (const auto &cut : part.footprint) {
+    for (const auto &cut : cuts) {
         const auto gap = gaps.find(cut.fit);
         const auto count = cut.count.empty() ? 1 : length_in(model, cut.count).value_or(0);
         const auto step_x = length_in(model, cut.step_x), step_y = length_in(model, cut.step_y);
@@ -252,7 +252,7 @@ std::variant<kernel::Shape, Refusal> footprint(const Part &part, std::string_vie
     auto model = model_of(part, size, settings);
     if (auto *refusal = std::get_if<Refusal>(&model))
         return std::move(*refusal);
-    auto pieces = pieces_of(part, std::get<core::Model>(model));
+    auto pieces = pieces_of(part.footprint, std::get<core::Model>(model));
     if (auto *refusal = std::get_if<Refusal>(&pieces))
         return std::move(*refusal);
     std::optional<kernel::Shape> shape;
@@ -268,7 +268,23 @@ std::variant<std::vector<PlacedCut>, Refusal> cuts_of(const Part &part, std::str
     auto model = model_of(part, size, settings);
     if (auto *refusal = std::get_if<Refusal>(&model))
         return std::move(*refusal);
-    return pieces_of(part, std::get<core::Model>(model), gaps);
+    return pieces_of(part.footprint, std::get<core::Model>(model), gaps);
+}
+
+std::variant<MountPieces, Refusal> mount_of(const Part &part, std::string_view size, const Settings &settings) {
+    if (!part.mount)
+        return Refusal{part.name + " has no mount."};
+    auto model = model_of(part, size, settings);
+    if (auto *refusal = std::get_if<Refusal>(&model))
+        return std::move(*refusal);
+    MountPieces pieces;
+    for (const auto &[from, into] : {std::pair{&part.mount->add, &pieces.add}, std::pair{&part.mount->cut, &pieces.cut}}) {
+        auto made = pieces_of(*from, std::get<core::Model>(model));
+        if (auto *refusal = std::get_if<Refusal>(&made))
+            return std::move(*refusal);
+        *into = std::get<std::vector<PlacedCut>>(std::move(made));
+    }
+    return pieces;
 }
 
 std::vector<RoundHole> round_holes_of(const Part &part, std::string_view size) {

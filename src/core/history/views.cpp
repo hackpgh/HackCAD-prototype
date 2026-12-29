@@ -1,5 +1,6 @@
 #include "core/history/history.h"
 
+#include "core/attach/attachment.h"
 #include "core/params/conditions.h"
 #include "core/session.h"
 #include "core/sketch/commands.h"
@@ -45,6 +46,9 @@ json::Value read_history(const Session &session, const json::Value &) {
                     condition.emplace("off", json::Value{true});
                 step.emplace("condition", json::Value{std::move(condition)});
             }
+            if (const auto of = feature->params.find("of"); feature->type == "footprint" && of != feature->params.end() &&
+                                                            of->second.as<std::string>() && !attach::feature_of(*model, *of->second.as<std::string>()))
+                step.emplace("gone", json::Value{"The part that " + feature->name + " belongs to was deleted."}); // R-ASM-007 C4
             if (free_sketch(*model, *feature))
                 step.emplace("free", json::Value{true});
             if (auto value = key_value(*feature); value.as<json::Object>())

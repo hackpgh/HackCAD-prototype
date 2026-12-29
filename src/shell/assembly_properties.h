@@ -47,7 +47,7 @@ private:
     std::array<LengthField *, 3> m_position;
     std::array<QDoubleSpinBox *, 3> m_turn;
     QComboBox *m_mode, *m_other;
-    QCheckBox *m_shown;
+    QCheckBox *m_shown, *m_still;
     QString m_path;
     std::array<double, 3> m_angles{}; ///< As typed, while the turn is still theirs.
     render::Placement m_at;

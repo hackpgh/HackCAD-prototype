@@ -142,6 +142,7 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
                         .sourceStated = one[QLatin1String("sourceStated")].toBool(),
                         .bought = one[QLatin1String("bought")].toBool(),
                         .machine = one[QLatin1String("machine")].toBool(),
+                        .mount = one[QLatin1String("mount")].toBool(),
                         .screw = router[QLatin1String("screw")].toString(),
                         .hole = router[QLatin1String("hole")].toDouble(),
                         .opening = router[QLatin1String("opening")].toDouble(),

@@ -144,6 +144,13 @@
         { "$ref": "#/$defs/command:create_assembly" },
         { "$ref": "#/$defs/command:regroup_instances" },
         { "$ref": "#/$defs/command:dissolve_assembly" },
+        { "$ref": "#/$defs/command:add_mate" },
+        { "$ref": "#/$defs/command:edit_mate" },
+        { "$ref": "#/$defs/command:delete_mates" },
+        { "$ref": "#/$defs/command:repeat_mate" },
+        { "$ref": "#/$defs/command:add_automatic_mates" },
+        { "$ref": "#/$defs/command:settle_mates" },
+        { "$ref": "#/$defs/command:accept_offer" },
         { "$ref": "#/$defs/command:set_cut_list" },
         { "$ref": "#/$defs/command:set_plan_set" },
         { "$ref": "#/$defs/command:add_job" },
@@ -395,7 +402,7 @@
       }
     },
     "library_side": { "description": "From where a library part is looked at, in its own frame (R-LIB-018 C1).", "enum": ["top", "front", "side"] },
-    "library_mode": { "description": "Reference: in neither the parts list nor exports; part: in both; footprint: in the parts list, cuts its holes into the part it sits on (R-LIB-004 C2). Missing for the one the part names.", "enum": ["reference", "part", "footprint"] },
+    "library_mode": { "description": "Reference: in neither the parts list nor exports; part: in both; footprint: in the parts list, cuts its holes into the part it sits on (R-LIB-004 C2); mount: as a part, and what holds it is one step of the part it sits on, with its holes and what is added (R-ASM-007 C1). Missing for the one the part names.", "enum": ["reference", "part", "footprint", "mount"] },
     "library_settings": { "description": "Formulas for the part's open settings, by name; null gives a setting back to its size.", "type": "object", "additionalProperties": { "oneOf": [{ "$ref": "#/$defs/formula" }, { "type": "null" }] } },
     "library_move": { "description": "Three numbers in mm added to a joined place (R-LIB-005 C7).", "type": "array", "items": { "type": "number" } },
     "library_bodies": { "description": "The bodies of its part that its footprint cuts into (R-LIB-006 C6); missing for the one it sits on.", "type": "array", "items": { "$ref": "#/$defs/id" } },
@@ -3422,13 +3429,15 @@
             "at": { "$ref": "#/$defs/import_place" },
             "mode": { "$ref": "#/$defs/instance_mode" },
             "hidden": { "type": "boolean" },
-            "part": { "description": "Another part at the same place; also for an instance whose source is gone.", "$ref": "#/$defs/id" }
+            "part": { "description": "Another part at the same place; also for an instance whose source is gone.", "$ref": "#/$defs/id" },
+            "grounded": { "description": "Whether it is the one that stays still, from which joints are reckoned (R-ASM-004 C10); with true the one before it is let go.", "type": "boolean" },
+            "loose": { "description": "Whether HackCAD leaves it without a joint of its own making, also where it touches others (R-ASM-006 C4, C6).", "type": "boolean" }
           }
         }
       }
     },
     "command:move_instances": {
-      "description": "Moves instances that are side by side, as one step of undo.",
+      "description": "Moves instances that are side by side, as one step of undo. What is joined moves only as its joints let it and stops at their limits (R-ASM-005 C8).",
       "properties": {
         "type": { "const": "move_instances" },
         "args": {
@@ -3437,7 +3446,8 @@
           "additionalProperties": false,
           "properties": {
             "instances": { "$ref": "#/$defs/ids" },
-            "by": { "description": "The motion, in the axes of what they are in.", "$ref": "#/$defs/import_place" }
+            "by": { "description": "The motion, in the axes of what they are in.", "$ref": "#/$defs/import_place" },
+            "grip": { "description": "Where they were taken, in the same axes: a joined part then follows with this point alone, so that it can turn.", "$ref": "#/$defs/mate_point" }
           }
         }
       }
@@ -3500,6 +3510,119 @@
             "instance": { "$ref": "#/$defs/id" }
           }
         }
+      }
+    },
+    "command:add_mate": {
+      "description": "Joins two placed parts of one sub-assembly (R-ASM-004, R-ASM-005). Refused, with the joints in the way, when it contradicts others; then nothing moves. Joints that HackCAD made for the moving part go.",
+      "properties": {
+        "type": { "const": "add_mate" },
+        "args": {
+          "type": "object",
+          "required": ["type", "still", "moving"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "$ref": "#/$defs/mate_type" },
+            "into": { "description": "The sub-assembly that both are in; missing for the assembly of the project.", "$ref": "#/$defs/id" },
+            "still": { "$ref": "#/$defs/mate_pick" },
+            "moving": { "$ref": "#/$defs/mate_pick" },
+            "offset": { "description": "Where the moving frame lies in the still one with all values at 0. Missing: the parts stay where they stand.", "$ref": "#/$defs/import_place" },
+            "align": { "description": "Brings both picks together: line on line, face against face, point on point.", "type": "boolean" },
+            "reverse": { "description": "The other way along the line.", "type": "boolean" },
+            "limits": { "$ref": "#/$defs/mate_limits" },
+            "values": { "description": "Moves it there, as far as limits and other joints let it.", "$ref": "#/$defs/mate_values" }
+          }
+        }
+      }
+    },
+    "command:edit_mate": {
+      "description": "Changes what is given of a joint. The movements that it keeps keep their limits and where they stand. One that HackCAD made becomes the member's own.",
+      "properties": {
+        "type": { "const": "edit_mate" },
+        "args": {
+          "type": "object",
+          "required": ["mate"],
+          "additionalProperties": false,
+          "properties": {
+            "mate": { "$ref": "#/$defs/id" },
+            "type": { "$ref": "#/$defs/mate_type" },
+            "still": { "$ref": "#/$defs/mate_pick" },
+            "moving": { "$ref": "#/$defs/mate_pick" },
+            "offset": { "description": "Where the moving frame lies in the still one with all values at 0. Missing: the parts stay where they stand.", "$ref": "#/$defs/import_place" },
+            "align": { "description": "Brings both picks together: line on line, face against face, point on point.", "type": "boolean" },
+            "reverse": { "description": "The other way along the line.", "type": "boolean" },
+            "limits": { "$ref": "#/$defs/mate_limits" },
+            "values": { "description": "Moves it there, as far as limits and other joints let it.", "$ref": "#/$defs/mate_values" }
+          }
+        }
+      }
+    },
+    "command:delete_mates": {
+      "description": "Takes joints away; the parts stay where they are.",
+      "properties": {
+        "type": { "const": "delete_mates" },
+        "args": {
+          "type": "object",
+          "required": ["mates"],
+          "additionalProperties": false,
+          "properties": {
+            "mates": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:repeat_mate": {
+      "description": "Gives other placings of the moving part the same joint with the same limits (R-ASM-005 C7): each to its own counterpart, or to the same part when it has none.",
+      "properties": {
+        "type": { "const": "repeat_mate" },
+        "args": {
+          "type": "object",
+          "required": ["mate", "instances"],
+          "additionalProperties": false,
+          "properties": {
+            "mate": { "$ref": "#/$defs/id" },
+            "instances": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:add_automatic_mates": {
+      "description": "Holds parts that touch another one and have no joint (R-ASM-006 C6). It belongs to the undo step before it.",
+      "properties": {
+        "type": { "const": "add_automatic_mates" },
+        "args": {
+          "type": "object",
+          "required": ["pairs"],
+          "additionalProperties": false,
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["still", "moving"],
+                "additionalProperties": false,
+                "properties": { "still": { "$ref": "#/$defs/id" }, "moving": { "$ref": "#/$defs/id" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "command:settle_mates": {
+      "description": "Finds the picks of all joints again after shapes have changed and holds the parts there. It belongs to the undo step before it.",
+      "properties": {
+        "type": { "const": "settle_mates" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "command:accept_offer": {
+      "description": "Takes one offer of the view `mate_offers` (R-ASM-006 C4, C5): sets the instance there, holds it with a joint and, for a part inserted as a footprint or with a mount, cuts what it needs into the other body, all in one undo step.",
+      "properties": {
+        "type": { "const": "accept_offer" },
+        "args": { "$ref": "#/$defs/mate_offer" }
       }
     },
     "command:set_cut_list": {
@@ -5371,7 +5494,101 @@
         },
         "at": { "$ref": "#/$defs/import_place" },
         "mode": { "$ref": "#/$defs/instance_mode" },
-        "hidden": { "type": "boolean" }
+        "hidden": { "type": "boolean" },
+        "grounded": { "description": "It stays still, and joints are reckoned from it (R-ASM-004 C10). When none is, the first one does.", "type": "boolean" },
+        "loose": { "description": "Its automatic joint was deleted, so it gets no other.", "type": "boolean" }
+      }
+    },
+    "mate_type": { "description": "The type of a joint (R-ASM-004 C1). `fastened` is what people read as Fixed.", "enum": ["fastened", "revolute", "slider", "cylindrical", "planar", "ball"] },
+    "mate_point": { "type": "array", "items": { "type": "number" } },
+    "mate_on": { "enum": ["part", "face", "edge", "corner"] },
+    "mate_pick": {
+      "description": "What is joined: a placed part, by the way from the sub-assembly of the joint, and what was picked on it; without `on` all of it.",
+      "type": "object",
+      "required": ["place"],
+      "properties": { "place": { "$ref": "#/$defs/instance_path" }, "on": { "$ref": "#/$defs/mate_on" }, "name": { "$ref": "#/$defs/mate_name" } }
+    },
+    "mate_offer": {
+      "description": "Where a library part may sit on another placed part: `at` of the instance in its sub-assembly, and what it is joined to. `cut` tells where its footprint goes, as edit_part takes it.",
+      "type": "object",
+      "required": ["instance", "at", "still"],
+      "additionalProperties": false,
+      "properties": {
+        "instance": { "$ref": "#/$defs/id" },
+        "at": { "$ref": "#/$defs/import_place" },
+        "still": { "$ref": "#/$defs/mate_pick" },
+        "cut": {
+          "type": "object",
+          "required": ["body", "at", "joint"],
+          "additionalProperties": false,
+          "properties": { "body": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/import_place" }, "joint": { "$ref": "#/$defs/library_joint" } }
+        }
+      }
+    },
+    "mate_name": {
+      "description": "The lasting name of what was picked.",
+      "type": "object",
+      "required": ["feature", "path"],
+      "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "type": "string" } }
+    },
+    "mate_values": {
+      "description": "What free movements stand at, in mm or degrees; 0 is where the parts stood when they were joined.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "travel": { "type": "number" }, "turn": { "type": "number" }, "x": { "type": "number" }, "y": { "type": "number" }, "tilt_x": { "type": "number" }, "tilt_y": { "type": "number" } }
+    },
+    "mate_limits": {
+      "description": "The limits of free movements. What is left out stays as it is.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "travel": { "$ref": "#/$defs/mate_limit_ends" }, "turn": { "$ref": "#/$defs/mate_limit_ends" }, "x": { "$ref": "#/$defs/mate_limit_ends" }, "y": { "$ref": "#/$defs/mate_limit_ends" }, "tilt_x": { "$ref": "#/$defs/mate_limit_ends" }, "tilt_y": { "$ref": "#/$defs/mate_limit_ends" } }
+    },
+    "mate_limit_ends": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "lowest": { "$ref": "#/$defs/mate_limit" }, "highest": { "$ref": "#/$defs/mate_limit" } }
+    },
+    "mate_limit": { "description": "In mm or degrees, a formula, or null for no limit.", "type": ["number", "string", "null"] },
+    "mate_end": {
+      "description": "A kept side of a joint: what was picked and its frame in the axes of the part, whose z is the line or the normal. `state` tells that it was not found again: `likely` or `lost`.",
+      "type": "object",
+      "required": ["place"],
+      "properties": {
+        "place": { "$ref": "#/$defs/instance_path" },
+        "on": { "$ref": "#/$defs/mate_on" },
+        "name": { "$ref": "#/$defs/mate_name" },
+        "sort": { "enum": ["whole", "line", "plane", "point"] },
+        "frame": { "$ref": "#/$defs/import_place" },
+        "state": { "enum": ["likely", "lost"] }
+      }
+    },
+    "mate_kept_limits": {
+      "type": "object",
+      "properties": { "travel": { "$ref": "#/$defs/mate_kept_ends" }, "turn": { "$ref": "#/$defs/mate_kept_ends" }, "x": { "$ref": "#/$defs/mate_kept_ends" }, "y": { "$ref": "#/$defs/mate_kept_ends" }, "tilt_x": { "$ref": "#/$defs/mate_kept_ends" }, "tilt_y": { "$ref": "#/$defs/mate_kept_ends" } }
+    },
+    "mate_kept_ends": {
+      "type": "object",
+      "properties": { "lowest": { "$ref": "#/$defs/mate_kept_limit" }, "highest": { "$ref": "#/$defs/mate_kept_limit" } }
+    },
+    "mate_kept_limit": {
+      "type": "object",
+      "required": ["value"],
+      "properties": { "value": { "type": "number" }, "formula": { "$ref": "#/$defs/typed_formula" } }
+    },
+    "mate": {
+      "description": "A joint between two placed parts (M-ASM-2). `parent` is the sub-assembly it belongs to; missing in the assembly of the project. `offset` is where the moving frame lies in the still one with all values at 0. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "type", "still", "moving"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "$ref": "#/$defs/mate_type" },
+        "parent": { "$ref": "#/$defs/id" },
+        "still": { "$ref": "#/$defs/mate_end" },
+        "moving": { "$ref": "#/$defs/mate_end" },
+        "offset": { "$ref": "#/$defs/import_place" },
+        "values": { "$ref": "#/$defs/mate_values" },
+        "limits": { "$ref": "#/$defs/mate_kept_limits" },
+        "automatic": { "description": "HackCAD made it, because the two touch (R-ASM-006 C6).", "type": "boolean" }
       }
     },
     "sub_assembly": {
@@ -5519,7 +5736,8 @@
         "changed": { "$ref": "#/$defs/entities" },
         "removed": { "$ref": "#/$defs/entities" },
         "undo": { "description": "What undo would take back; missing when there is nothing.", "$ref": "#/$defs/step" },
-        "redo": { "description": "What redo would bring back; missing when there is nothing.", "$ref": "#/$defs/step" }
+        "redo": { "description": "What redo would bring back; missing when there is nothing.", "$ref": "#/$defs/step" },
+        "notices": { "description": "What a command did beside what was asked, to be told: such as a part that a new limit moved (R-ASM-005 C5).", "type": "array", "items": { "type": "string" } }
       }
     },
     "event:rebuild_started": {
@@ -5735,7 +5953,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -5801,6 +6019,7 @@
         "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" },
         "instances": { "description": "What the assembly places (M-ASM-1). Missing when there is nothing.", "type": "array", "items": { "$ref": "#/$defs/instance" } },
         "assemblies": { "description": "The sub-assemblies (R-ASM-002). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sub_assembly" } },
+        "mates": { "description": "The joints of the assembly (M-ASM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/mate" } },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
         "jobs": { "description": "The machining jobs, in the order they were made (M-CAM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/cam_job" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
@@ -6057,7 +6276,13 @@
         "params": {
           "type": "object",
           "required": ["of", "body"],
-          "properties": { "of": { "description": "Its step `library_part`.", "$ref": "#/$defs/id" }, "body": { "description": "The body it cuts into.", "$ref": "#/$defs/id" } }
+          "properties": {
+            "of": { "description": "Its step `library_part`.", "$ref": "#/$defs/id" },
+            "body": { "description": "The body it cuts into.", "$ref": "#/$defs/id" },
+            "mount": { "description": "It also adds what holds the part (R-ASM-007).", "type": "boolean" },
+            "at": { "description": "Where it is cut when the part itself stands elsewhere, as one that is joined in the assembly.", "$ref": "#/$defs/import_place" },
+            "joint": { "$ref": "#/$defs/library_joint" }
+          }
         }
       }
     },
@@ -6992,6 +7217,36 @@
     "query:joints": { "description": "The arguments of the view `joints` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:test_fit": { "description": "The arguments of the view `test_fit` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:assembly": { "description": "The arguments of the view `assembly` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:mates": { "description": "The arguments of the view `mates` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:mate_upkeep": { "description": "The arguments of the view `mate_upkeep` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:mate_pick": {
+      "description": "The arguments of the view `mate_pick` of hc_query(): a face, an edge or a corner of a body, by its number.",
+      "type": "object",
+      "required": ["body", "on", "number"],
+      "additionalProperties": false,
+      "properties": { "body": { "$ref": "#/$defs/id" }, "on": { "enum": ["face", "edge", "corner"] }, "number": { "$ref": "#/$defs/count" } }
+    },
+    "query:mate_preview": {
+      "description": "The arguments of the view `mate_preview` of hc_query(): the command to try and its arguments.",
+      "type": "object",
+      "required": ["type", "args"],
+      "additionalProperties": false,
+      "properties": { "type": { "enum": ["add_mate", "edit_mate", "move_instances"] }, "args": { "type": "object" } }
+    },
+    "query:mate_offers": {
+      "description": "The arguments of the view `mate_offers` of hc_query(): the instance that is dropped, the placed part and the face of its body that it is dropped on, by its number in the mesh from 1, where, in the axes of the sub-assembly in mm, and how far from there the rim of a hole may be, in mm (20 px in the view).",
+      "type": "object",
+      "required": ["instance", "place", "body", "face"],
+      "additionalProperties": false,
+      "properties": {
+        "instance": { "$ref": "#/$defs/id" },
+        "place": { "$ref": "#/$defs/instance_path" },
+        "body": { "$ref": "#/$defs/id" },
+        "face": { "type": "number", "minimum": 1 },
+        "at": { "$ref": "#/$defs/mate_point" },
+        "reach": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
     "query:build_order": { "description": "The arguments of the view `build_order` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:text_outlines": {
       "description": "The arguments of the view `text_outlines` of hc_query(): words while they are typed.",
@@ -7299,6 +7554,7 @@
                         "off": { "description": "Present and true while it is not met.", "type": "boolean" }
                       }
                     },
+                    "gone": { "description": "Present for the holes or the mount of a part that was deleted: says so, as people read it (R-ASM-007 C4).", "type": "string" },
                     "free": { "description": "Present and true for a sketch that is not fully defined (R-HIST-008 C7).", "type": "boolean" },
                     "value": {
                       "description": "Its key value; missing for a step without one.",
@@ -10159,6 +10415,7 @@
               "part": { "description": "The ID of the library part.", "type": "string" },
               "version": { "description": "The version of the copy the project keeps (R-LIB-007 C6).", "type": "string" },
               "machine": { "description": "True for a machine, which is only ever a reference (R-LIB-012 C1); missing for any other part.", "type": "boolean" },
+              "mount": { "description": "True for a part that brings a mount, and so can be inserted as `mount` (R-ASM-007); missing for any other part.", "type": "boolean" },
               "size": { "type": "string" },
               "as": { "$ref": "#/$defs/library_mode" },
               "bought": { "type": "boolean" },
@@ -10305,7 +10562,7 @@
       }
     },
     "query:part_matches": {
-      "description": "The arguments of the view `part_matches` of hc_query(): an inserted library part, the face of a body it is dropped on by its number in the mesh from 1, where it was dropped in mm, and how far from there a hole may be, in mm (24 px in the view).",
+      "description": "The arguments of the view `part_matches` of hc_query(): an inserted library part, the face of a body it is dropped on by its number in the mesh from 1, where it was dropped in mm, and how far from there the rim of a hole may be, in mm (24 px in the view).",
       "type": "object",
       "required": ["feature", "body", "face"],
       "additionalProperties": false,
@@ -10899,6 +11156,140 @@
         }
       }
     },
+    "view:mates": {
+      "description": "What hc_query() gives for `mates` (R-ASM-004, R-ASM-005): every joint in words and numbers, and in how many ways each instance that hangs on a joint can move.",
+      "type": "object",
+      "required": ["mates", "free"],
+      "additionalProperties": false,
+      "properties": {
+        "mates": { "type": "array", "items": { "$ref": "#/$defs/mate_shown" } },
+        "free": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instance", "ways"],
+            "additionalProperties": false,
+            "properties": { "instance": { "$ref": "#/$defs/id" }, "ways": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      }
+    },
+    "mate_shown_limit": {
+      "description": "A limit in mm or degrees, and its formula with the names that the parameters have now.",
+      "type": "object",
+      "required": ["value"],
+      "additionalProperties": false,
+      "properties": { "value": { "type": "number" }, "formula": { "type": "string" } }
+    },
+    "mate_shown": {
+      "description": "`problem` says in plain words what is wrong, and `conflicts` names the joints that it contradicts. `axis` is the still frame in the axes of the sub-assembly.",
+      "type": "object",
+      "required": ["id", "type", "name", "words", "still", "moving", "axis", "freedoms"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "$ref": "#/$defs/mate_type" },
+        "parent": { "$ref": "#/$defs/id" },
+        "name": { "description": "Such as `Carriage on Rail`.", "type": "string" },
+        "words": { "description": "Such as `Slider`.", "type": "string" },
+        "still": { "$ref": "#/$defs/mate_end" },
+        "moving": { "$ref": "#/$defs/mate_end" },
+        "axis": { "$ref": "#/$defs/import_place" },
+        "freedoms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "turn", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "turn": { "description": "In degrees; else in mm.", "type": "boolean" },
+              "value": { "type": "number" },
+              "lowest": { "$ref": "#/$defs/mate_shown_limit" },
+              "highest": { "$ref": "#/$defs/mate_shown_limit" }
+            }
+          }
+        },
+        "automatic": { "type": "boolean" },
+        "notNeeded": { "description": "Others already hold all that it holds (R-ASM-004 C7).", "type": "boolean" },
+        "problem": { "type": "string" },
+        "conflicts": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "view:mate_pick": {
+      "description": "What hc_query() gives for `mate_pick`: the lasting name of what was picked, what it is, and the types of joint that take it. `reason` says why no joint can.",
+      "type": "object",
+      "required": ["suits"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/mate_name" },
+        "sort": { "enum": ["line", "plane", "point"] },
+        "words": { "description": "Such as `straight edge`.", "type": "string" },
+        "suits": { "type": "array", "items": { "$ref": "#/$defs/mate_type" } },
+        "reason": { "type": "string" }
+      }
+    },
+    "view:mate_preview": {
+      "description": "What hc_query() gives for `mate_preview`: whether the command would be done, else why not and the joints in the way; and the instances that it moves with their new places. The document stays as it is.",
+      "type": "object",
+      "required": ["holds", "placed"],
+      "additionalProperties": false,
+      "properties": {
+        "holds": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "conflicts": { "$ref": "#/$defs/ids" },
+        "placed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instance", "at"],
+            "additionalProperties": false,
+            "properties": { "instance": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/import_place" } }
+          }
+        },
+        "mate": { "description": "The joint as it would be.", "$ref": "#/$defs/mate_shown" }
+      }
+    },
+    "view:mate_offers": {
+      "description": "What hc_query() gives for `mate_offers` (R-ASM-006 C1 to C3): the places that the part may take there, best first (more of its holes fit, then the diameter nearer, then nearer the drop), each also turned by 90 degrees where that is another place. `accept` is what `accept_offer` takes. `problem` tells why there are none.",
+      "type": "object",
+      "required": ["offers"],
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["words", "turn", "accept"],
+            "additionalProperties": false,
+            "properties": {
+              "words": { "description": "Such as `All 4 holes fit, turned by 90 degrees`.", "type": "string" },
+              "turn": { "description": "About the hole, the face or the shaft, in degrees.", "type": "number" },
+              "accept": { "$ref": "#/$defs/mate_offer" }
+            }
+          }
+        }
+      }
+    },
+    "view:mate_upkeep": {
+      "description": "What hc_query() gives for `mate_upkeep`, which the shell reads after a change: whether `settle_mates` has something to do because shapes changed, and the parts that `add_automatic_mates` would hold (R-ASM-006 C6).",
+      "type": "object",
+      "required": ["behind", "pairs"],
+      "additionalProperties": false,
+      "properties": {
+        "behind": { "type": "boolean" },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["still", "moving"],
+            "additionalProperties": false,
+            "properties": { "still": { "$ref": "#/$defs/id" }, "moving": { "$ref": "#/$defs/id" } }
+          }
+        }
+      }
+    },
     "view:assembly": {
       "description": "What hc_query() gives for `assembly` (R-ASM-001, R-ASM-002): the instances and sub-assemblies as kept, the parts that can be placed with their bodies and process, and `placed`: every part that is seen, with the path to it, its source and its place in the project. `missing` tells in plain words why nothing can be shown; `parts` counts what a sub-assembly comes to, `sourcesUsed` the different sources seen.",
       "type": "object",
@@ -10920,6 +11311,7 @@
               "at": { "$ref": "#/$defs/import_place" },
               "mode": { "$ref": "#/$defs/instance_mode" },
               "hidden": { "type": "boolean" },
+              "still": { "description": "It is the one of its sub-assembly that stays still.", "type": "boolean" },
               "missing": { "type": "string" }
             }
           }
@@ -11783,7 +12175,7 @@
         "required": ["kind", "id", "name", "field", "label", "part"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "enum": ["parameter", "feature", "stock"] },
+          "kind": { "enum": ["parameter", "feature", "stock", "mate"] },
           "id": { "$ref": "#/$defs/id" },
           "name": { "$ref": "#/$defs/name" },
           "field": { "description": "Which value of a feature, such as `distance`, or the ID of a dimension of a sketch; empty for a parameter.", "type": "string" },
@@ -12110,8 +12502,9 @@
               "shownSize": { "description": "The size that its picture shows and its details open with; empty when it has no sizes.", "type": "string" },
               "bought": { "description": "Whether one buys it: its details remind people to check the maker's datasheet (UXR-LIB-001 C2).", "type": "boolean" },
               "process": { "description": "How a body of it is made unless the member chooses (R-LIB-014 C4); empty when the part is bought or leaves it to the project.", "enum": ["", "print", "cut"] },
-              "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint"] },
+              "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint", "mount"] },
               "machine": { "description": "Whether it is a machine, which is only ever a reference (R-LIB-012 C1).", "type": "boolean" },
+              "mount": { "description": "True for a part that brings a mount, and so can be inserted as `mount` (R-ASM-007); missing for any other part.", "type": "boolean" },
               "owner": { "description": "Who published it (R-LIB-009 C5, R-LIB-010 C1); empty when its file names nobody.", "type": "string" },
               "router": {
                 "description": "Of a router base or a measured plate (R-LIB-016 C1, C2): its screw, such as `#8-32`, empty when nobody says; the diameter of its holes and of its centre opening, 0 for none; and the middles of the holes about the bit, `[x, y]`. All in mm.",

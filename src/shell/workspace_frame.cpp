@@ -194,10 +194,17 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
 
 WorkspaceFrame::~WorkspaceFrame() {
     m_modes.onChange({}); // nobody looks any more
-    const auto modes = m_modes.all();
-    for (auto mode = modes.rbegin(); mode != modes.rend(); ++mode)
-        if (const auto *object = dynamic_cast<QObject *>(*mode); object && object->parent() == this) // others have another owner
-            delete *mode; // which takes itself off the list
+    const auto mine = [this](const WorkspaceMode *mode) {
+        const auto *object = dynamic_cast<const QObject *>(mode);
+        return object && object->parent() == this; // others have another owner
+    };
+    for (;;) { // the list is read again each time, as a mode takes itself off it, and those that it owns too
+        const auto modes = m_modes.all();
+        const auto last = std::find_if(modes.rbegin(), modes.rend(), mine);
+        if (last == modes.rend())
+            break;
+        delete *last;
+    }
 }
 
 const QString &WorkspaceFrame::toolSet() const { return m_toolBar->set(); }

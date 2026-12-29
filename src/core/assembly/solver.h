@@ -1,0 +1,111 @@
+/**
+ * @file
+ * The solver for the joints of an assembly (R-ASM-004, R-ASM-005, A-ASM-1 P2): rigid bodies, what holds them together, and where they
+ * go. It knows no model, no instance and no shape. Lengths are in mm and turns in degrees.
+ *
+ * The bodies that hang together make a tree from the one that stays still: what a body can do is what the joint to the one
+ * before it lets it do, so a joint of the tree is held exactly and costs only its free movements. A joint that closes a loop
+ * gives equations between those movements. They are solved by steps of least change from where the bodies stand, in small turns,
+ * so that a mechanism goes on on the side on which it is and never jumps to a mirrored solution.
+ */
+#pragma once
+
+#include "core/kernel/motion.h"
+
+#include <array>
+#include <cstddef>
+#include <limits>
+#include <string_view>
+#include <vector>
+
+namespace assembly::solver {
+
+enum class Type { fastened, revolute, slider, cylindrical, planar, ball };
+
+/** The names of the free movements of a type, in the order of their values: `travel`, `turn`, `x`, `y`, `tilt_x`, `tilt_y`. */
+const std::vector<std::string_view> &freedoms(Type type);
+/** Whether a free movement is a turn, in degrees; else it is a way, in mm. */
+bool is_turn(std::string_view freedom);
+
+using Values = std::array<double, 3>;
+
+/** The smallest and the largest value of a free movement. */
+struct Range {
+    double lowest = -std::numeric_limits<double>::infinity();
+    double highest = std::numeric_limits<double>::infinity();
+};
+
+/**
+ * A joint. Its frame has the axis or the normal along z. With all values at 0 the frame of the moving body lies on that of the
+ * still one.
+ */
+struct Link {
+    std::size_t still = 0, moving = 0; ///< Two different bodies.
+    Type type = Type::fastened;
+    kernel::Motion on_still, on_moving; ///< From the frame to the axes of the body.
+    kernel::Vec3 pivot;                 ///< Of a planar joint: where in the frame of the moving body it turns.
+    std::array<Range, 3> ranges;
+    Values values{};                    ///< Where it stands.
+};
+
+/** The motion from the frame of the moving body to that of the still one. */
+kernel::Motion motion_at(const Link &link, const Values &values);
+/** The values that come closest to a motion between the two frames; turns as close to `before` as whole turns allow. */
+Values values_at(const Link &link, const kernel::Motion &motion, const Values &before);
+/** How far a motion between the two frames is from one that the joint allows: mm, and degrees. */
+struct Miss {
+    double way = 0, turn = 0;
+};
+Miss miss_at(const Link &link, const kernel::Motion &motion);
+
+struct Assembly {
+    std::vector<kernel::Motion> bodies; ///< Where each one stands.
+    std::vector<Link> links;
+    std::size_t still = 0;              ///< The body that never moves.
+};
+
+/** Draws a point of a body towards a place. */
+struct Pull {
+    std::size_t body = 0;
+    kernel::Vec3 point; ///< In the axes of the body.
+    kernel::Vec3 to;
+};
+/** Brings a free movement to a value. */
+struct Drive {
+    std::size_t link = 0, freedom = 0;
+    double value = 0;
+};
+
+struct Solved {
+    bool holds = true;    ///< Whether every joint is held. If not, the bodies and the values are those before.
+    bool arrived = true;  ///< Whether every drive reached its value.
+    std::vector<kernel::Motion> bodies;
+    std::vector<Values> values; ///< Of each link.
+};
+
+/** Puts the bodies where their joints hold them, as close to the values of the links as limits and loops allow. */
+Solved settle(const Assembly &assembly);
+/** The same, and then pulls; each body goes as far as its joints allow. Of bodies that do not hang on the still one, the one of roots() stays. */
+Solved pull(const Assembly &assembly, const std::vector<Pull> &pulls);
+/** The same, and then brings free movements to values, as far as limits and loops allow. */
+Solved drive(const Assembly &assembly, const std::vector<Drive> &drives);
+
+/** The smallest set of links found that cannot hold together: none can be left out. Empty when all hold. `first` is tried first. */
+std::vector<std::size_t> contradiction(const Assembly &assembly, std::size_t first);
+
+/** In how many ways each body can move while all joints hold, from 0 to 6; limits count for nothing. */
+std::vector<std::size_t> free_movements(const Assembly &assembly);
+
+/** The links that close a loop and take no movement away that others have not taken; one with limits is never among them. */
+std::vector<std::size_t> not_needed(const Assembly &assembly);
+
+/**
+ * For each body the one that its joints are reckoned from: the still one where they lead there, else the first that moves on no
+ * other. It keeps its place, itself when nothing joins it.
+ */
+std::vector<std::size_t> roots(const Assembly &assembly);
+
+/** The bodies that hang together with a body by any joint, or by `fastened` ones only, itself included, in rising order. */
+std::vector<std::size_t> joined_to(const Assembly &assembly, std::size_t body, bool fastened_only);
+
+} // namespace assembly::solver

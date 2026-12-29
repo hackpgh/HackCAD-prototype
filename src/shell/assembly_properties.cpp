@@ -62,7 +62,7 @@ render::Placement turnedBy(const render::Placement &at, const std::array<double,
 
 AssemblyProperties::AssemblyProperties(Project &project, AssemblyWork &work, QWidget *parent)
     : QWidget(parent), m_project(project), m_work(work), m_source(new QLabel), m_why(new QLabel), m_mode(new QComboBox), m_other(new QComboBox),
-      m_shown(new QCheckBox(tr("Show in the view"))) {
+      m_shown(new QCheckBox(tr("Show in the view"))), m_still(new QCheckBox(tr("Stays still"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-ASM-01.E9"), tr("Placed part"));
     auto *form = new QFormLayout(this);
     setScaledMargins(*form, 0);
@@ -118,12 +118,15 @@ AssemblyProperties::AssemblyProperties(Project &project, AssemblyWork &work, QWi
     form->addRow(tr("Placed as"), m_mode);
     m_shown->setObjectName(u"assembly-shown"_s);
     form->addRow(m_shown);
+    m_still->setObjectName(u"assembly-still"_s);
+    form->addRow(m_still);
     connect(m_mode, &QComboBox::activated, this, [this] { set(u"mode"_s, m_mode->currentData().toString()); });
     connect(m_other, &QComboBox::activated, this, [this](int row) {
         if (row > 0)
             set(u"part"_s, m_other->currentData().toString());
     });
     connect(m_shown, &QCheckBox::clicked, this, [this](bool isShown) { set(u"hidden"_s, !isShown); });
+    connect(m_still, &QCheckBox::clicked, this, [this] { set(u"grounded"_s, true); });
     connect(&work, &AssemblyWork::listChanged, this, &AssemblyProperties::refresh);
     connect(&work, &AssemblyWork::choiceChanged, this, &AssemblyProperties::refresh);
     refresh();
@@ -177,5 +180,9 @@ void AssemblyProperties::refresh() {
     const int mode = m_mode->findData(one->mode);
     m_mode->setCurrentIndex(mode < 0 ? 0 : mode);
     m_shown->setChecked(!one->hidden);
+    m_still->setChecked(one->still);
+    m_still->setEnabled(!one->still); // one part always does: another takes its place
+    m_still->setToolTip(one->still ? tr("Joints leave this part where it is and move the others. To let it move, choose Stays still on another part.")
+                                   : tr("Joints leave this part where it is and move the others."));
     m_isShowing = false;
 }

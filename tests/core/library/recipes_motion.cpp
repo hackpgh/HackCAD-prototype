@@ -423,6 +423,49 @@ File motor(const Motor &motor) {
     return file(facts, drawing);
 }
 
+/** A wall of a mount beside the part, along y: 2 mm thick, 10 mm long and 8 mm high. */
+Value clamping_wall(double x) {
+    auto wall = cut_at({x, 0}, "2 mm", "8 mm");
+    auto &fields = std::get<Object>(wall.content);
+    fields["shape"] = text("slot");
+    fields["length"] = text("10 mm");
+    fields["top"] = text("8 mm");
+    return wall;
+}
+
+/** The small gear motor of 12 × 10 mm: its boss, screws and shaft into the host, and a mount of two walls that clamp it. */
+File gear_motor() {
+    Drawing drawing("gearmotor");
+    drawing.setting("body", "24 mm");
+    drawing.setting("depth", "10 mm", true);
+    drawing.block("12 mm", "10 mm", "body");
+    drawing.disc("4 mm", "0.7 mm", {.operation = "join", .reverse = true});
+    drawing.disc("3 mm", "10 mm", {.operation = "join", .reverse = true});
+    Facts facts{.id = "gear-motor-n20",
+                .name = "N20 gear motor",
+                .shelf = "motion",
+                .source = "Pololu's drawing of its Micro Metal Gearmotors without encoder, 3 April 2024. Gear motors of other makers have "
+                          "another length and shaft; the screw holes of 2 mm and the two clamping walls of the mount are our own design",
+                .standard = {},
+                .bom = "N20 gear motor",
+                .tags = {"motor", "gear motor", "n20", "metric"},
+                .exposed = {"depth"},
+                .rows = {{"Up to 380:1", {{"body", "24 mm"}}}, {"1000:1", {{"body", "27.5 mm"}}}},
+                .footprint = {fitted(cut("4 mm", "depth"), "slip")},
+                .connectors = axis_and_seat()};
+    // Its two M1.6 threads are not drawn, because the drawing does not say how deep they are.
+    const Place screws[] = {{4.5, 0}, {-4.5, 0}};
+    for (const auto &screw : screws) {
+        facts.footprint.push_back(cut_at(screw, "2 mm", "depth"));
+        facts.connectors.push_back(connector("hole " + std::to_string(facts.footprint.size() - 1), "axis",
+                                             {Value{screw[0]}, Value{screw[1]}, Value{0.0}}, {0, 0, -1}));
+    }
+    facts.connectors.push_back(connector("shaft end", "axis", {Value{0.0}, Value{0.0}, Value{-10.0}}, {0, 0, -1}));
+    facts.top = "below";
+    facts.mount = Object{{"name", text("Motor mount")}, {"add", Value{Array{clamping_wall(7.2), clamping_wall(-7.2)}}}};
+    return file(facts, drawing);
+}
+
 /** A GT2 pulley with a hub for its grub screws, or an idler without one; its teeth are not drawn. */
 File pulley(bool idler) {
     Drawing drawing(idler ? "idler" : "pulley");
@@ -550,6 +593,7 @@ std::vector<File> motion_and_profiles() {
             motor({"14", songyang + "SY35ST28-0504A", 35.2, 26, 22, 2, 5, 21, 28, 0, 3, 3.5, "3.4 mm"}),
             motor({"17", songyang + "SY42STH47-1206A", 42.3, 31, 22, 2, 5, 24, 47, 0, 3, 4.5, "3.4 mm"}),
             motor({"23", songyang + "SY57STH56-2006A", 56.4, 47.14, 38.1, 1.6, 6.35, 20.6, 56, 5, 5, 5, "5 mm"}),
+            gear_motor(),
             pulley(false),
             pulley(true),
             belt(),

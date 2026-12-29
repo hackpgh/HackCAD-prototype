@@ -54,7 +54,7 @@ struct Measured {
 
 /*
  * V1. From the makers' documents (checked 2026-12-25): the motors from Changzhou Songyang's drawings SY35ST28-0504A,
- * SY42STH47-1206A and SY57STH56-2006A, the wheel, the eccentric spacer, the outside of the V-slot and C-beam and the hole spacing of the
+ * SY42STH47-1206A and SY57STH56-2006A, the N20 gear motor from Pololu's drawing of 3 April 2024 (checked 2026-12-28), the wheel, the eccentric spacer, the outside of the V-slot and C-beam and the hole spacing of the
  * nut block from the pages of OpenBuilds, the bearings from ISO 15. Usual sizes, without a maker's document: the MGN rails and
  * carriages, LM8UU, the flange nut, pulleys, idlers and the belt.
  */
@@ -65,6 +65,8 @@ const std::vector<Measured> TABLE = {
      {{15.5, 15.5}, {-15.5, 15.5}, {-15.5, -15.5}, {15.5, -15.5}}, 3.4, 22.4},
     {"stepper-motor-nema-23", "56 mm long", 56.4, 56.4, 20.6, 56, {{"axis", 38.1, -1}, {"axis", 6.35, -10}, {"hole 1", 5, 1}},
      {{23.57, 23.57}, {-23.57, 23.57}, {-23.57, -23.57}, {23.57, -23.57}}, 5, 38.5},
+    {"gear-motor-n20", "Up to 380:1", 12, 10, 10, 24, {{"axis", 4, -0.3}, {"axis", 3, -5}}, {{4.5, 0}, {-4.5, 0}}, 2, 4.4},
+    {"gear-motor-n20", "1000:1", 12, 10, 10, 27.5, {{"axis", 4, -0.3}, {"axis", 3, -5}}, {{4.5, 0}, {-4.5, 0}}, 2, 4.4},
     {"linear-rail-mgn9", "MGN9", 300, 9, 0, 6.5, {{"axis", 3.5, 1}, {"axis", 6, 5}, {"last hole", 3.5, 1}},
      {{0, 0}, {20, 0}, {260, 0}, {280, 0}}, 3.4},
     {"linear-rail-mgn12", "MGN12", 300, 12, 0, 8, {{"axis", 3.5, 1}, {"axis", 6, 5}, {"last hole", 3.5, 1}},
@@ -231,7 +233,7 @@ TEST(motion_shelf, every_part_is_cut_or_bought) {
         ++(sawn ? cut : bought);
     }
     EXPECT_EQ(cut, 8);
-    EXPECT_EQ(bought, 15);
+    EXPECT_EQ(bought, 16);
 }
 
 // F-LIB-1 N2: the process of a part is where it starts; people choose another one for the body, and its own one again.

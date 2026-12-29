@@ -1711,15 +1711,61 @@
   },
   "SCR-ASM-01": {
     "E1": {
-      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly"]
+      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint"]
     },
     "E2": {
       "except": {
         "Gantry · 24 parts": "an example count; assembly_test insertsFromTheToolbar and groupsAndDissolves check the words"
       }
     },
+    "E3": {
+      "except": {
+        "added automatically": "on a joint of two parts that touch; the one of this screen is inside the folded Gantry",
+        "not needed": "on a joint that others make up for; no joint of this screen is one",
+        "cannot be held": "on a joint that does not fit any longer; no joint of this screen is one"
+      }
+    },
+    "E7": {
+      "state": "model"
+    },
     "E9": {
       "state": "simplified"
     }
+  },
+  "DLG-ASM-01": {
+    "E1": {
+      "except": {
+        "Slider": "the first line of its button; assembly_joints_test joinsWhatIsClicked",
+        "moves along one line, like a drawer": "the second line of its button; assembly_joints_test joinsWhatIsClicked"
+      }
+    },
+    "E2": {
+      "except": {
+        "Carriage · straight edge": "right after the click; a joint that is changed says only edge; assembly_joints_test joinsWhatIsClicked",
+        "Click it in the view": "before a click; assembly_joints_test joinsWhatIsClicked"
+      }
+    },
+    "E3": {
+      "except": {
+        "Nothing yet": "before the second click; assembly_joints_test joinsWhatIsClicked"
+      }
+    },
+    "E4": {
+      "words": ["Lowest"]
+    },
+    "E5": {
+      "state": "several",
+      "except": {
+        "Also chosen": "in a line of its own above the button"
+      }
+    },
+    "E6": {
+      "state": "contradiction",
+      "words": ["Remove this joint", "Change Fixed"],
+      "except": {
+        "This slider and Fixed: Carriage on Rail contradict each other, so nothing was moved.": "in the line above the buttons; assembly_joints_test saysWhatContradicts"
+      }
+    },
+    "E7": {}
   }
 }

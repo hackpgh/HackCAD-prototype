@@ -86,6 +86,8 @@ json::Value part_json(const Part &part) {
                          {"mode", text(preset_mode(part))},
                          {"machine", json::Value{part.machine.has_value()}},
                          {"owner", text(part.owner)}};
+    if (part.mount)
+        told.emplace("mount", json::Value{true});
     if (auto router = router_json(part))
         told.emplace("router", std::move(*router));
     return {std::move(told)};

@@ -16,6 +16,7 @@
 #include <QPointF>
 #include <QString>
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -52,6 +53,10 @@ public:
     const PreviewGhost &ghost() const { return *m_ghost; }
     /** Inserts the part where it is; false when none waits, or with the reason beside it when the core refuses. */
     bool accept();
+    /** Takes a part dropped on the Assembly tab: what insert_part would get, its place, and where the pointer is. */
+    using Dropped = std::function<void(const QJsonObject &part, const print_meshes::Placement &place, const QPointF &at)>;
+    /** Who takes such a part; without it the Assembly tab takes no drops. */
+    void setDropped(Dropped dropped) { m_dropped = std::move(dropped); }
     /** Forgets the part; the project was not changed. */
     void cancel();
 
@@ -77,6 +82,7 @@ private:
     };
 
     bool canPlace() const;
+    bool isInAssembly() const;
     void begin(const LibraryInsertion &insertion);
     void moveTo(const QPointF &at);
     void stand(const render::Vec3 &point, const render::Vec3 &up);
@@ -90,6 +96,7 @@ private:
     Viewport &m_viewport;
     LibraryRail &m_library;
     WorkspaceSwitch &m_workspaces;
+    Dropped m_dropped;
     PreviewGhost *m_ghost;
     LibraryInsertion m_insertion;
     QJsonObject m_args;           ///< Of insert_part, without a place; empty while no part is placed.

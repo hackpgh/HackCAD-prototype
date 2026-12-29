@@ -19,15 +19,27 @@ using core::Document;
 using document_work::run;
 using document_work::text;
 
+namespace {
+
+/** Keeps what the document is after a command of `type`: a new undo step, or more of the last one (Applied::follows). */
+void keep(std::vector<std::string> &texts, const Document &document, const std::string &type) {
+    if (type == "add_automatic_mates" || type == "settle_mates")
+        texts.pop_back();
+    texts.push_back(text(document));
+}
+
+} // namespace
+
 // R-APP-002 TC-1
 TEST(document, five_hundred_mixed_changes_there_and_back) {
     walks::Walker walker(walks::all(), 1);
     Document document;
     std::vector<std::string> texts{text(document)};
-    while (texts.size() <= 500) {
+    for (std::size_t number = 1; number <= 500; ++number) {
         const auto model = document.snapshot();
-        run(document, walker.next(*model, texts.size()));
-        texts.push_back(text(document));
+        const auto command = walker.next(*model, number);
+        run(document, command);
+        keep(texts, document, *json::parse(command)->member("type")->as<std::string>());
     }
     const auto &types = walker.types();
     for (const auto &module : core::modules())
@@ -35,7 +47,8 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             EXPECT_TRUE(types.count(command.name)) << "the walk of the module " << module.name << " leaves out the command " << command.name;
     EXPECT_EQ(document.log().size(), 500u);
 
-    for (std::size_t i = 500; i-- > 0;) {
+    const auto steps = texts.size() - 1;
+    for (std::size_t i = steps; i-- > 0;) {
         ASSERT_TRUE(document.undo());
         ASSERT_EQ(text(document), texts[i]) << "after undoing command " << i + 1;
     }
@@ -43,17 +56,17 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
     EXPECT_FALSE(document.undo());
     EXPECT_EQ(text(document), texts[0]);
     EXPECT_EQ(document.revision(), revision);
-    for (std::size_t i = 1; i <= 500; ++i) {
+    for (std::size_t i = 1; i <= steps; ++i) {
         ASSERT_TRUE(document.redo());
         ASSERT_EQ(text(document), texts[i]) << "after redoing command " << i;
     }
     EXPECT_FALSE(document.redo());
-    EXPECT_EQ(text(document), texts[500]);
+    EXPECT_EQ(text(document), texts[steps]);
 
     Document replayed; // R-APP-001 V1, with all command types
     for (const auto &entry : document.log())
         run(replayed, entry);
-    EXPECT_EQ(text(replayed), texts[500]);
+    EXPECT_EQ(text(replayed), texts[steps]);
 }
 
 // The examples of every module (tests/core/examples/), each set in a new document, undone to the start, redone and replayed: a new
@@ -64,16 +77,16 @@ TEST(document, every_example_there_and_back) {
         std::vector<std::string> texts{text(document)};
         for (const auto &[type, args] : set.commands) {
             run(document, commands::make(type, args));
-            texts.push_back(text(document));
+            keep(texts, document, type);
         }
         for (std::size_t i = texts.size() - 1; i-- > 0;) {
             ASSERT_TRUE(document.undo()) << set.module;
-            ASSERT_EQ(text(document), texts[i]) << set.module << ": after undoing " << set.commands[i].first;
+            ASSERT_EQ(text(document), texts[i]) << set.module << ": after undoing step " << i + 1;
         }
         EXPECT_FALSE(document.undo()) << set.module;
         for (std::size_t i = 1; i < texts.size(); ++i) {
             ASSERT_TRUE(document.redo()) << set.module;
-            ASSERT_EQ(text(document), texts[i]) << set.module << ": after redoing " << set.commands[i - 1].first;
+            ASSERT_EQ(text(document), texts[i]) << set.module << ": after redoing step " << i;
         }
         EXPECT_FALSE(document.redo()) << set.module;
 

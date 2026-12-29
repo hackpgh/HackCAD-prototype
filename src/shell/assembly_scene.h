@@ -29,6 +29,8 @@ struct Look {
     /** What is being dragged, by path, and how far, in the project. */
     QSet<QString> dragged;
     render::Vec3 by;
+    /** Instances that stand elsewhere for now, by ID, each in its parent: what a drag or a joint that is tried moves (R-ASM-005 C8). */
+    QHash<QString, render::Placement> moved;
 };
 
 /** How far the outer size of a simplified sub-assembly may be from its own, as a share of it (R-ASM-003 C4). */

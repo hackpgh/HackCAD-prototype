@@ -6,6 +6,13 @@
 #include "assembly_tree.h"
 #include "assembly_work.h"
 #include "export_job.h"
+#include "library_placing.h"
+#include "make_it_move.h"
+#include "mate_keeping.h"
+#include "mate_mode.h"
+#include "mate_notice.h"
+#include "mate_offers.h"
+#include "mate_rows.h"
 #include "model_tree.h"
 #include "project.h"
 #include "viewport.h"
@@ -32,18 +39,27 @@ constexpr int NAMES = 3;
 
 AssemblyMode::AssemblyMode(const ModeHost &host)
     : m_host(host), m_work(new AssemblyWork(host.project, host.selection, host.viewport, this)),
-      m_picks(new AssemblyPicks(host.project, *m_work, host.viewport, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
+      m_picks(new AssemblyPicks(host.project, *m_work, host.viewport, this)), m_keeping(new MateKeeping(host.project, *m_work, this)), m_mates(new MateMode(host, *m_work, this)),
+      m_offers(new MateOffers(host, *m_work, *m_keeping, this)), m_makeItMove(new MakeItMove(host, *m_work, *m_mates, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
       m_tree(new AssemblyTree(*m_work)), m_properties(new AssemblyProperties(host.project, *m_work)),
       m_askFile([](QWidget &over, const QString &suggested) {
           return QFileDialog::getSaveFileName(&over, tr("Save the assembly"), suggested, tr("STEP files (*.step *.stp)"));
       }),
       m_saving(&AssemblyMode::makeStep, [](const Taken &) { return true; }, [this](const Taken &, const Made &made) { save(made); }) {
     setParent(&host.owner);
+    new MateNotice(host, this);
     host.addBar(m_bar);
     host.tree.setTabVisible(host.tree.addTab(m_tree, tr("Assembly")), false);
     host.properties.insertWidget(host.properties.count() - 1, m_properties); // above the free space
     connect(&host.workspaces, &WorkspaceSwitch::shown, this, [this](WorkspaceSwitch::Workspace workspace) { show(workspace == WorkspaceSwitch::Assembly); });
     connect(m_bar, &AssemblyBar::exportWanted, this, &AssemblyMode::saveStep);
+    connect(m_bar, &AssemblyBar::jointWanted, m_mates, &MateMode::openForChosen);
+    connect(m_mates, &MateMode::openChanged, m_offers, &MateOffers::leave);
+    auto *joints = new MateRows(host.project, *m_work);
+    m_tree->addBelow(*joints);
+    connect(joints, &MateRows::editWanted, m_mates, &MateMode::edit);
+    if (auto *placing = host.modes.find<LibraryPlacing>())
+        placing->setDropped([this](const QJsonObject &part, const print_meshes::Placement &place, const QPointF &at) { m_offers->drop(part, place, at); });
     connect(m_work, &AssemblyWork::said, this, [this](const QString &why) {
         m_said = why;
         announce();
@@ -66,6 +82,10 @@ void AssemblyMode::show(bool isShown) {
     if (isShown == m_work->isShown())
         return;
     m_said.clear();
+    if (!isShown) {
+        m_offers->leave();
+        m_mates->close();
+    }
     m_work->setShown(isShown);
     m_picks->setShown(isShown);
     if (m_tabs && m_tree) {

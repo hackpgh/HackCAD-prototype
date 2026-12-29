@@ -428,6 +428,21 @@ TEST(names, every_step_names_every_face) {
     EXPECT_EQ(steps::index_of(body).find(Part::face, "teststep-1/unnamed#1").size(), 1u);
 }
 
+// Part + mount (R-ASM-007): what a mount adds to the plate and takes away.
+TEST(names, of_a_mount) {
+    auto mount = magnet("footprint", 2);
+    auto file = *json::parse(*mount.data);
+    std::get<json::Object>(file.content)["mount"] = *json::parse(
+        R"({"name":"Cup","add":[{"shape":"cylinder","diameter":"12 mm","top":"4 mm","depth":"4 mm","x":"0 mm","y":"0 mm"}],)"
+        R"("cut":[{"shape":"cylinder","diameter":"6 mm","top":"4 mm","depth":"4 mm","x":"0 mm","y":"0 mm"}]})");
+    mount.data = std::make_shared<const std::string>(json::write(file));
+    mount.references["data"] = eval::text_of(eval::sha256(*mount.data));
+    mount.references["mount"] = "yes";
+    const auto all = names_of(built({plate(), mount}), Part::face);
+    EXPECT_EQ(std::ranges::count_if(all, [](const std::string &name) { return name.find("footprint-2/") != std::string::npos; }), 5);
+    EXPECT_TRUE(std::ranges::none_of(all, [](const std::string &name) { return naming::is_weak(name); }));
+}
+
 // A corner of three fillets, and names of names that do not grow without end.
 TEST(names, of_rounded_edges_and_corners) {
     const auto three = built({plate(), steps::picking("fillet", 2, {steps::edge(side(1), side(2)), steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)});

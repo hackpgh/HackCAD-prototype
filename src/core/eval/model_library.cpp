@@ -204,6 +204,9 @@ void take_part(Step &step, const core::Feature &feature, const core::Model &mode
         return model_steps::refuse(step, Error::bad_input, "The project does not keep the file of " + reference(step, "part") + ".");
     step.data = kept->second;
     step.references["data"] = text_of(sha256(*kept->second));
+}
+
+void take_settings(Step &step, const core::Feature &feature, const core::Model &model) {
     std::optional<core::params::Names> names;
     const auto *in = core::attach::part_of(model, feature.id);
     for (const auto &[field, formula] : feature.formulas) {
@@ -243,6 +246,7 @@ kernel::Result<Solid> library_part(const Inputs &inputs) {
 
 void read_library_part(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view /*part*/) {
     take_part(step, feature, model, plan);
+    take_settings(step, feature, model);
     if (const auto found = feature.params.find("bought"); found != feature.params.end() && found->second.as<bool>() && *found->second.as<bool>())
         step.references["bought"] = "yes";
     if (const auto *process = model_steps::text_of(feature.params, "process"))

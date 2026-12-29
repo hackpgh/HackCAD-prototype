@@ -36,6 +36,18 @@ QString holderOf(const QString &path, const QSet<QString> &holders) {
     return {};
 }
 
+/** Where the part at a path stands in the project, with what is moved for now. */
+render::Placement placeOf(const AssemblyList &list, const AssemblyList::Place &place, const QHash<QString, render::Placement> &moved) {
+    const auto way = moved.isEmpty() ? QStringList() : place.path.split(u'/');
+    if (std::ranges::none_of(way, [&](const QString &id) { return moved.contains(id); }))
+        return place.at;
+    render::Placement all;
+    for (const auto &id : way)
+        if (const auto *one = list.instance(id))
+            all = all.then_inside(moved.value(id, one->at));
+    return all;
+}
+
 } // namespace
 
 std::string assembly_scene::idOf(const QString &path, const QString &body) { return (path + u':' + body).toStdString(); }
@@ -56,7 +68,7 @@ render::Scene assembly_scene::build(const AssemblyList &list, const render::Scen
         const auto *source = place.missing || place.hidden ? nullptr : list.source(place.source);
         if (!source)
             continue;
-        auto at = place.at;
+        auto at = placeOf(list, place, look.moved);
         if (!holderOf(place.path, look.dragged).isEmpty())
             at.shift = at.shift + look.by;
         const auto group = holderOf(place.path, look.simplified);

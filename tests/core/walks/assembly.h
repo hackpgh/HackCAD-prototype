@@ -1,8 +1,9 @@
 // The changes of the module assembly in the random walk: the rail of the module joints made too short, made to fit again, and an order
 // for the parts, in turn, after the joints are made and before the other modules use the last steps. Before them
-// a part placed twice, grouped, taken apart and out again, one place left.
+// a part placed three times and joined in every way, and placed twice, grouped, taken apart and out again, one place left.
 #pragma once
 
+#include "core/assembly/mate.h"
 #include "walk.h"
 
 #include <algorithm>
@@ -64,6 +65,43 @@ inline Walk assembly() {
         default:
             return commands::make("delete_instances", R"({"instances":[)" + id(0) + "]}");
         }
+    });
+    walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
+        static constexpr std::size_t FIRST = 132;
+        if (step.number < FIRST || step.number > FIRST + 16 || step.number % 2 != 0 || step.model.parts.empty())
+            return std::nullopt;
+        const auto quoted = [](const std::string &id) { return "\"" + id + "\""; };
+        const auto id = [&](std::size_t place) {
+            const auto &all = step.model.instances;
+            return quoted(all.size() > place ? all[place]->id : "inst-0");
+        };
+        const auto joint = quoted(step.model.mates.empty() ? "mate-0" : step.model.mates.front()->id);
+        switch ((step.number - FIRST) / 2) {
+        case 0:
+        case 1:
+        case 2:
+            return commands::make("insert_instance", R"({"part":")" + step.model.parts.front()->id + R"("})");
+        case 3:
+            return commands::make("add_mate", R"({"type":"fastened","still":{"place":)" + id(0) + R"(},"moving":{"place":)" + id(1) + "}}");
+        case 4:
+            return commands::make("edit_mate", R"({"mate":)" + joint + R"(,"align":true})");
+        case 5:
+            return commands::make("repeat_mate", R"({"mate":)" + joint + R"(,"instances":[)" + id(2) + "]}");
+        case 6:
+            return commands::make("delete_mates", R"({"mates":[)" + joint + "," + quoted(step.model.mates.empty() ? "mate-0" : step.model.mates.back()->id) + "]}");
+        case 7:
+            return commands::make("add_automatic_mates", R"({"pairs":[{"still":)" + id(0) + R"(,"moving":)" + id(1) + "}]}");
+        default:
+            return commands::make("settle_mates", "{}");
+        }
+    });
+    walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
+        if ((step.number != 152 && step.number != 154) || step.model.instances.size() < 3)
+            return std::nullopt;
+        const auto &all = step.model.instances;
+        if (step.number == 154)
+            return commands::make("delete_instances", R"({"instances":[")" + all[0]->id + R"(",")" + all[1]->id + R"(",")" + all[2]->id + "\"]}");
+        return commands::make("accept_offer", R"({"instance":")" + all[2]->id + R"(","at":[1,0,0,0,1,0,0,0,1,0,400,0],"still":{"place":")" + all[0]->id + "\"}}");
     });
     return walk;
 }

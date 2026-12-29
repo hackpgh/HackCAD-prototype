@@ -44,7 +44,7 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat
 set_target_properties(hackcad_kernel PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 
 # The core: no Qt. Shells see include/ only.
-add_library(hackcad_core STATIC src/core/assembly/build_order.cpp src/core/assembly/fix_fit.cpp src/core/assembly/instance_commands.cpp src/core/assembly/instance_views.cpp src/core/assembly/instances.cpp src/core/assembly/scene.cpp src/core/assembly/test_fit.cpp src/core/assembly/views.cpp
+add_library(hackcad_core STATIC src/core/assembly/build_order.cpp src/core/assembly/fix_fit.cpp src/core/assembly/instance_commands.cpp src/core/assembly/instance_views.cpp src/core/assembly/instances.cpp src/core/assembly/mate.cpp src/core/assembly/mate_commands.cpp src/core/assembly/mate_frames.cpp src/core/assembly/mate_views.cpp src/core/assembly/mates.cpp src/core/assembly/offers.cpp src/core/assembly/scene.cpp src/core/assembly/solver.cpp src/core/assembly/test_fit.cpp src/core/assembly/touching.cpp src/core/assembly/views.cpp
     src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
     src/core/attach/commands.cpp src/core/attach/copies.cpp src/core/attach/corner.cpp src/core/attach/named_features.cpp src/core/attach/follow.cpp src/core/attach/overlays.cpp src/core/attach/overlay_commands.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp src/core/attach/sketch_faces.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
@@ -70,7 +70,7 @@ add_library(hackcad_core STATIC src/core/assembly/build_order.cpp src/core/assem
     src/core/artwork/commands.cpp src/core/artwork/drawing.cpp src/core/artwork/dxf.cpp src/core/artwork/font.cpp src/core/artwork/outlines.cpp src/core/artwork/scale.cpp src/core/artwork/stroke.cpp src/core/artwork/svg.cpp src/core/artwork/text.cpp src/core/artwork/views.cpp src/core/artwork/words.cpp src/core/inlay/commands.cpp src/core/inlay/rings.cpp src/core/inlay/shape.cpp
     src/core/turning/commands.cpp src/core/turning/profile.cpp src/core/turning/template.cpp src/core/turning/views.cpp
     src/core/title.cpp src/core/units.cpp src/core/zip.cpp
-    src/core/params/commands.cpp src/core/params/conditions.cpp src/core/params/edits.cpp src/core/params/expression.cpp
+    src/core/params/commands.cpp src/core/params/conditions.cpp src/core/params/edits.cpp src/core/params/expression.cpp src/core/params/joint_limits.cpp
     src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/reuse.cpp src/core/params/sets.cpp src/core/params/stock_sizes.cpp src/core/params/sizes.cpp src/core/params/variant_commands.cpp
     src/core/params/variant_views.cpp src/core/params/variants.cpp src/core/params/views.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${HACKCAD_VERSION}\"")
@@ -120,7 +120,9 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/latest_job.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
         src/shell/choice_button.cpp src/shell/choice_button.h src/shell/compact_button.cpp src/shell/compact_button.h src/shell/extrude_arrow.cpp src/shell/extrude_arrow.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
-        src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/operation_panel_parts.cpp src/shell/operation_panel_parts.h src/shell/condition_row.cpp src/shell/condition_row.h src/shell/tool_panel.h src/shell/matching_card.cpp src/shell/matching_card.h src/shell/named_features_card.cpp src/shell/named_features_card.h
+        src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/operation_panel_parts.cpp src/shell/operation_panel_parts.h src/shell/condition_row.cpp src/shell/condition_row.h src/shell/tool_panel.h src/shell/mate_keeping.cpp src/shell/mate_keeping.h src/shell/mate_mode.cpp src/shell/mate_mode.h src/shell/mate_notice.cpp
+    src/shell/mate_notice.h
+    src/shell/mate_offers.cpp src/shell/mate_offers.h src/shell/mate_panel.cpp src/shell/mate_panel.h src/shell/mate_rows.cpp src/shell/mate_rows.h src/shell/make_it_move.cpp src/shell/make_it_move.h src/shell/matching_card.cpp src/shell/matching_card.h src/shell/named_features_card.cpp src/shell/named_features_card.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/name_field.cpp src/shell/name_field.h src/shell/properties_name.cpp src/shell/properties_name.h src/shell/body_processes.cpp src/shell/body_processes.h src/shell/process_chips.cpp src/shell/process_chips.h src/shell/timeline.cpp src/shell/timeline_history.cpp src/shell/timeline_input.cpp src/shell/timeline.h src/shell/history_mode.cpp src/shell/history_mode.h src/shell/step_pictures.cpp src/shell/step_pictures.h src/shell/timeline_step.cpp src/shell/timeline_step.h src/shell/step_views.cpp src/shell/step_views.h src/shell/status_block.cpp src/shell/status_block.h src/shell/reference_status.cpp src/shell/reference_status.h src/shell/step_framing.cpp src/shell/step_framing.h src/shell/face_menu.cpp src/shell/face_menu.h src/shell/step_edit.cpp src/shell/step_edit.h src/shell/used_by.cpp src/shell/used_by.h src/shell/final_result.cpp src/shell/final_result.h src/shell/split_view.cpp src/shell/split_view.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
@@ -168,7 +170,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h src/shell/sketch_in_place.cpp src/shell/sketch_in_place.h
         src/shell/workspace_tabs.cpp src/shell/workspace_tabs.h src/shell/top_row.cpp src/shell/top_row.h src/shell/type_chip.cpp src/shell/type_chip.h src/shell/library_rail.cpp src/shell/library_rail.h src/shell/library_insert.cpp src/shell/library_insert.h
         src/shell/library_drag.cpp src/shell/library_drag.h src/shell/library_placing.cpp src/shell/library_placing.h src/shell/travel_envelope.cpp src/shell/travel_envelope.h
-        src/shell/assembly_bar.cpp src/shell/assembly_bar.h src/shell/assembly_list.cpp src/shell/assembly_list.h src/shell/assembly_mode.cpp src/shell/assembly_mode.h src/shell/assembly_picks.cpp src/shell/assembly_picks.h
+        src/shell/assembly_bar.cpp src/shell/assembly_bar.h src/shell/assembly_list.cpp src/shell/assembly_list.h src/shell/assembly_mates.cpp src/shell/assembly_mates.h src/shell/assembly_mode.cpp src/shell/assembly_mode.h src/shell/assembly_picks.cpp src/shell/assembly_picks.h
         src/shell/assembly_properties.cpp src/shell/assembly_properties.h src/shell/assembly_scene.cpp src/shell/assembly_scene.h src/shell/assembly_tree.cpp src/shell/assembly_tree.h src/shell/assembly_work.cpp src/shell/assembly_work.h
         src/shell/stock_cards.cpp src/shell/stock_cards.h src/shell/stock_facts.cpp src/shell/stock_facts.h src/shell/stock_library.cpp src/shell/stock_library.h
         src/shell/finish_choice.cpp src/shell/finish_choice.h src/shell/machined_mode.cpp src/shell/machined_mode.h src/shell/machined_panel.cpp src/shell/machined_panel.h

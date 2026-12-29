@@ -196,6 +196,7 @@ struct Facts {
     Object settings = {};     ///< Labels and limits of the open settings.
     Object counts = {};       ///< The settings that count what fits on a length.
     std::string top = {};     ///< `below`: its top is seen from below; empty: from above.
+    std::optional<Object> mount = {}; ///< What holds it on a host (R-ASM-007).
     std::optional<Object> electronic = {}; ///< Its pins and its footprint on a circuit board (R-ELEC-008 C4).
 };
 
@@ -259,6 +260,8 @@ inline File file(const Facts &facts, const Drawing &drawing) {
                  {"metadata", Value{metadata}}};
     if (facts.machine)
         whole["machine"] = Value{*facts.machine};
+    if (facts.mount)
+        whole["mount"] = Value{*facts.mount};
     if (!facts.settings.empty())
         whole["settings"] = Value{facts.settings};
     if (!facts.counts.empty())

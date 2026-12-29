@@ -361,6 +361,8 @@ namespace {
 QString modeName(const QString &mode) {
     if (mode == QLatin1String("reference"))
         return ModelTree::tr("Reference");
+    if (mode == QLatin1String("mount"))
+        return ModelTree::tr("Part + mount");
     return mode == QLatin1String("footprint") ? ModelTree::tr("Footprint") : ModelTree::tr("Part");
 }
 
@@ -370,6 +372,8 @@ QString modeEntry(const QString &mode, const ModelTree::Inserted &inserted) {
         return ModelTree::tr("Reference · not in the parts list, not exported");
     if (mode == QLatin1String("footprint"))
         return ModelTree::tr("Footprint · cuts its holes, in the parts list, not exported");
+    if (mode == QLatin1String("mount"))
+        return ModelTree::tr("Part + mount · cuts its holes and adds what holds it, in the parts list, not exported");
     return inserted.isBought ? ModelTree::tr("Part · in the parts list, not exported") : ModelTree::tr("Part · in the parts list and exported");
 }
 
@@ -427,10 +431,12 @@ void ModelTree::showChip(QTreeWidgetItem &row, const Inserted &inserted) {
 
 /** One entry for each mode that the part can have, the present one checked. */
 void ModelTree::addModes(QMenu &menu, const QString &id, const Inserted &inserted) {
-    for (const auto *mode : {"reference", "part", "footprint"}) {
+    for (const auto *mode : {"reference", "part", "footprint", "mount"}) {
         const auto chosen = QString::fromLatin1(mode);
         if (inserted.isMachine && chosen != QLatin1String("reference"))
             continue; // a machine is a Reference only (R-LIB-012 C1)
+        if (chosen == QLatin1String("mount") && !inserted.hasMount)
+            continue;
         auto *action = menu.addAction(modeEntry(chosen, inserted), this, [this, id, chosen, now = inserted.mode] {
             if (chosen != now)
                 emit modeWanted(id, chosen);
@@ -677,6 +683,9 @@ QMenu *ModelTree::rowMenu(const QString &id) {
     }
     m_processes->addTo(*menu, id);
     addModeMenu(*menu, id);
+    if (type.isEmpty() || m_processes->find(id))
+        menu->addAction(tr("Make it move"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit makeItMoveWanted(id); }); })
+            ->setObjectName(QStringLiteral("makeItMove"));
     auto *rename = menu->addAction(tr("Rename"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { this->rename(id); }); });
     rename->setObjectName(QStringLiteral("rename"));
     rename->setShortcut(QKeySequence(Qt::Key_F2)); // shown in the menu; F2 itself is a key of the lists

@@ -12,7 +12,9 @@
  * (R-LIB-012) also has `machine`: its `travel`, the space in which it moves, `from` and `to` three numbers in mm each, and its
  * `feet`, each `at` two numbers with a `size` along x and y. The part's frame: the seat on z = 0, the axis along z, what goes into
  * the host below it. `top` with the text `below` says that people see the top of the part from below, as of a motor whose shaft goes
- * down into its host (R-LIB-018 C1); without it, from above. `electronic` is what a circuit board needs of a part: see electronic.h.
+ * down into its host (R-LIB-018 C1); without it, from above. `mount` (R-ASM-007) is what holds the part and grows out of its host: a
+ * `name`, such as `Motor mount`, and the pieces that it adds (`add`) and takes from those again (`cut`), each as one of `footprint`.
+ * `electronic` is what a circuit board needs of a part: see electronic.h.
  */
 #pragma once
 
@@ -100,6 +102,12 @@ struct Machine {
     std::vector<Foot> feet;
 };
 
+/** What holds a part and is made with its host (R-ASM-007): pieces that stand on the face, less those cut from them again. */
+struct Mount {
+    std::string name;
+    std::vector<Cut> add, cut;
+};
+
 /** Where a part comes from (M-LIB-1 F4). */
 enum class Origin { builtin, space, user, project }; ///< `project`: the copy that a project keeps (R-LIB-001 C6).
 
@@ -112,12 +120,13 @@ struct Part {
     std::vector<Size> sizes;
     std::vector<Connector> connectors;
     std::vector<Cut> footprint;
+    std::optional<Mount> mount;       ///< For a part that can be inserted as Part + mount.
     std::string source, standard, bom, supplier, owner, licence;
     std::string screw;                ///< Of a router base: the screw that holds the router, such as `#8-32` (R-LIB-016 C1).
     std::vector<std::string> tags;
     bool bought = false;              ///< A part one buys: its details remind people to check the maker's datasheet.
     std::string process;              ///< How it is made: `cut` for a part that is sawn to length, `print`; empty: `bought`, or as the project makes its bodies.
-    std::string mode;                 ///< How it is inserted unless people choose: `reference`, `part`, `footprint`; empty for none.
+    std::string mode;                 ///< How it is inserted unless people choose: `reference`, `part`, `footprint`, `mount`; empty for none.
     std::string date;                 ///< When its owner published this version, YYYY-MM-DD (R-LIB-009 C5); empty for none.
     /** Of a template (R-LIB-009): labels and limits by setting. When there are any, `exposed` names exactly the open settings. */
     std::map<std::string, SettingInfo, std::less<>> settings;

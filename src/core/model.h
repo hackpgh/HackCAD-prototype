@@ -24,6 +24,10 @@
 #include <variant>
 #include <vector>
 
+namespace assembly {
+struct Mate;
+}
+
 namespace core {
 
 namespace cam {
@@ -151,12 +155,13 @@ struct Model {
     /** The placed parts and sub-assemblies, in the order they were placed (M-ASM-1), and the sub-assemblies; core/assembly/instances.h reads them. */
     std::vector<std::shared_ptr<const assembly::Instance>> instances = {};
     std::vector<std::shared_ptr<const assembly::SubAssembly>> assemblies = {};
+    std::vector<std::shared_ptr<const assembly::Mate>> mates = {}; ///< The joints of the assembly, in the order they were made (M-ASM-2); core/assembly/mate.h.
 };
 
-/** A part, a feature, a parameter, a sheet, a job, the netlist, a layout, an instance, a sub-assembly or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
+/** A part, a feature, a parameter, a sheet, a job, the netlist, a layout, an instance, a sub-assembly, a joint of the assembly or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
  * `laidStock`, `variants`, `buildOrder`, `cutList`, `planSet` and `faceMarks`, as events name them. */
 struct Entity {
-    std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `job`, `netlist`, `layout`, `instance`, `assembly` or `setting`.
+    std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `job`, `netlist`, `layout`, `instance`, `assembly`, `mate` or `setting`.
     std::string id;
 
     /** Same kind and same ID. */

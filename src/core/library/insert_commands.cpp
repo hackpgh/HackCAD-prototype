@@ -41,6 +41,9 @@ std::string param(const Feature &feature, const char *name) {
     return text ? *text : std::string();
 }
 
+/** Whether a `footprint` is what holds a part as well as what it cuts (R-ASM-007). */
+bool is_mount(const Feature &feature) { return feature.type == "footprint" && feature.params.contains("mount"); }
+
 /** A text argument; `otherwise` when it is not given. */
 std::string optional_text(const json::Value &args, const char *name, std::string otherwise) {
     const auto *given = args.member(name);
@@ -68,6 +71,8 @@ std::optional<Refusal> not_a_size(const library::Part &part, const std::string &
 
 /** Why a part cannot be inserted in a mode: a machine is only ever a reference (R-LIB-012 C1). */
 std::optional<Refusal> not_a_mode(const library::Part &part, const std::string &mode) {
+    if (mode == "mount" && !part.mount)
+        return Refusal{part.name + " has no mount: it can be a Part, a Reference or a Footprint."};
     if (!part.machine || mode == "reference")
         return std::nullopt;
     return Refusal{part.name + " is a machine: it can only be a Reference, which is not in the parts list and not exported."};
@@ -135,60 +140,92 @@ std::optional<Refusal> take_place(const Model &model, Feature &feature, const js
     return std::nullopt;
 }
 
-/** The footprints of a library part: the ID of each and the body it cuts into. */
-std::vector<std::pair<std::string, std::string>> footprints_of(const Model &model, const std::string &id) {
-    std::vector<std::pair<std::string, std::string>> found;
+/** What a library part cuts into a body, or cuts and adds as its mount. */
+struct OfPart {
+    std::string id, body;
+    bool mount = false;
+    bool own_place = false; ///< Of a part that was placed in Assembly (R-ASM-006 C5).
+};
+
+/** The footprints and mounts of a library part. */
+std::vector<OfPart> footprints_of(const Model &model, const std::string &id) {
+    std::vector<OfPart> found;
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
             if (feature->type == "footprint" && param(*feature, "of") == id)
-                found.emplace_back(feature->id, param(*feature, "body"));
+                found.push_back({feature->id, param(*feature, "body"), is_mount(*feature), feature->params.contains("joint")});
     return found;
 }
 
-/** Deletes a feature as `delete_feature` does. */
-Outcome deleted(const Model &model, const std::string &id) {
-    static const ApplyCommand apply = [] {
-        for (const auto &one : project_commands::commands())
-            if (std::string_view(one.name) == "delete_feature")
-                return one.apply;
-        return ApplyCommand{};
-    }();
-    return apply(model, json::Value{json::Object{{"feature", {id}}}});
+/** The name of what a part cuts into a body, or of what holds it there (R-LIB-006 C1, R-ASM-007 C1). */
+std::string footprint_name(const Model &model, const Feature &feature) {
+    if (param(feature, "as") == "mount")
+        if (const auto part = kept_part(model, feature); part && part->mount)
+            return project_commands::free_name(model, part->mount->name);
+    return project_commands::free_name(model, "Footprint · " + feature.name);
 }
 
 /**
  * Brings the footprints of a library part in line with it (R-LIB-004 C3, R-LIB-006 C1, C6): one in each body of `hosts`, or
- * else in those it cuts already, or else in the body it sits on, when it is a joined Footprint; none when it is not.
+ * else in those it cuts already, or else in the body it sits on, when it is a joined Footprint; none when it is not. A mount is
+ * only in the body that the part sits on (R-ASM-007 C1). One with a place of its own stays as long as the part cuts at all.
  */
 std::optional<Refusal> settle_footprints(Applied &result, const std::string &id, std::optional<std::vector<std::string>> hosts) {
     const auto feature = attach::feature_of(result.model, id); // shared: it outlives the changes below
     const auto joint = feature->params.find("joint");
-    const bool cuts = param(*feature, "as") == "footprint" && joint != feature->params.end();
+    const auto as = param(*feature, "as");
+    const bool mount = as == "mount", cuts = mount || as == "footprint", joined = joint != feature->params.end();
     const auto had = footprints_of(result.model, id);
+    const auto stays = [&](const OfPart &one) { return cuts && one.mount == mount; };
+    if (mount)
+        hosts.reset();
     if (!hosts) {
         hosts.emplace();
-        for (const auto &[footprint, body] : had)
-            hosts->push_back(body);
-        if (hosts->empty() && cuts)
+        if (!mount)
+            for (const auto &one : had)
+                if (!one.own_place)
+                    hosts->push_back(one.body);
+        if (hosts->empty() && joined)
             hosts->push_back(text(joint->second, "body"));
     }
-    if (!cuts)
+    if (!cuts || !joined)
         hosts->clear();
-    for (const auto &[footprint, body] : had)
-        if (std::find(hosts->begin(), hosts->end(), body) == hosts->end()) {
-            auto outcome = deleted(result.model, footprint);
-            result.model = std::move(std::get<Applied>(outcome).model);
+    const auto is_host = [&](const std::string &body) { return std::find(hosts->begin(), hosts->end(), body) != hosts->end(); };
+    std::vector<std::string> kept;
+    for (const auto &one : had) {
+        if (stays(one) && (one.own_place || is_host(one.body))) {
+            if (!one.own_place)
+                kept.push_back(one.body);
+            continue;
         }
+        if (cuts && one.own_place) { // the other of the two: at the same place in the history
+            auto name = footprint_name(result.model, *feature);
+            auto &in = result.model.parts[project_commands::place(result.model.parts, attach::part_of(result.model, one.id)->id)];
+            project_commands::replace(in, [&](Part &part) {
+                project_commands::replace(part.features[project_commands::place(part.features, one.id)], [&](Feature &changed) {
+                    changed.name = std::move(name);
+                    changed.params.erase("mount");
+                    if (mount)
+                        changed.params.insert_or_assign("mount", json::Value{true});
+                });
+            });
+            continue;
+        }
+        result.model = std::move(std::get<Applied>(project_commands::erase_feature(result.model, one.id)).model);
+    }
     for (const auto &body : *hosts) {
-        if (std::any_of(had.begin(), had.end(), [&](const auto &one) { return one.second == body; }))
+        if (std::find(kept.begin(), kept.end(), body) != kept.end())
             continue;
         const auto *in = attach::part_of(result.model, body);
         if (!in)
             return project_commands::unknown("bodies", body);
+        json::Object params{{"of", {id}}, {"body", {body}}};
+        if (mount)
+            params.emplace("mount", json::Value{true});
+        auto name = footprint_name(result.model, *feature);
         const auto number = next_number(result.model, "footprint");
-        Feature footprint{"footprint-" + number, "footprint", project_commands::free_name(result.model, "Footprint · " + feature->name),
-                          json::Object{{"of", {id}}, {"body", {body}}}};
-        append(result, project_commands::place(result.model.parts, in->id), std::move(footprint));
+        append(result, project_commands::place(result.model.parts, in->id),
+               Feature{"footprint-" + number, "footprint", std::move(name), std::move(params)});
     }
     return std::nullopt;
 }
@@ -259,7 +296,7 @@ Outcome insert_part(const Model &before, const json::Value &args) {
     append(result, project_commands::place(model.parts, into), std::move(feature));
     if (auto wrong = settle_footprints(result, id, hosts_of(args)))
         return *wrong;
-    if (!footprints_of(result.model, id).empty()) // one step "Footprint · <part>" (R-LIB-006 C1)
+    if (as == "footprint" && !footprints_of(result.model, id).empty()) // one step "Footprint · <part>" (R-LIB-006 C1)
         result.name = "Footprint · " + result.name;
     return result;
 }
@@ -350,6 +387,23 @@ json::Value read_parts_list(const Session &session, const json::Value & /*args*/
 
 } // namespace
 
+void cut_into(Applied &result, const std::string &id, const std::string &body, const json::Value &at, const json::Value &joint) {
+    const auto feature = attach::feature_of(result.model, id);
+    const auto *in = attach::part_of(result.model, body);
+    const auto as = feature ? param(*feature, "as") : std::string();
+    if (!in || (as != "footprint" && as != "mount"))
+        return;
+    json::Object params{{"of", {id}}, {"body", {body}}, {"at", at}, {"joint", joint}};
+    if (as == "mount")
+        params.emplace("mount", json::Value{true});
+    for (const auto &one : in->features)
+        if (one->type == "footprint" && json::write(json::Value{one->params}) == json::write(json::Value{params}))
+            return;
+    auto name = footprint_name(result.model, *feature);
+    const auto number = next_number(result.model, "footprint");
+    append(result, project_commands::place(result.model.parts, in->id), Feature{"footprint-" + number, "footprint", std::move(name), std::move(params)});
+}
+
 std::vector<Command> commands() {
     auto all = shape_commands();
     all.insert(all.end(), {{"insert_part", &insert_part}, {"edit_part", &edit_part}, {"update_part", &update_part}});
@@ -364,7 +418,7 @@ std::vector<NamedView> views() {
 json::Value inserted_parts(const Model &model) {
     struct Kept {
         std::string version;
-        bool machine = false;
+        bool machine = false, mount = false;
     };
     std::map<std::string, Kept, std::less<>> copies; // that the project keeps, by part
     json::Array list;
@@ -379,20 +433,22 @@ json::Value inserted_parts(const Model &model) {
             const auto id = param(*feature, "part");
             if (!copies.contains(id)) {
                 const auto kept = kept_part(model, *feature);
-                copies.emplace(id, kept ? Kept{kept->version, kept->machine.has_value()} : Kept{});
+                copies.emplace(id, kept ? Kept{kept->version, kept->machine.has_value(), kept->mount.has_value()} : Kept{});
             }
             const auto &copy = copies.find(id)->second;
             if (!copy.version.empty())
                 one.emplace("version", json::Value{copy.version});
             if (copy.machine)
                 one.emplace("machine", json::Value{true});
+            if (copy.mount)
+                one.emplace("mount", json::Value{true});
             json::Object settings;
             for (const auto &[field, formula] : feature->formulas)
                 if (field.starts_with(SETTING))
                     settings.emplace(field.substr(SETTING.size()), json::Value{params::formula_text(formula)});
             json::Array footprints;
-            for (const auto &[footprint, body] : footprints_of(model, feature->id))
-                footprints.push_back({json::Object{{"feature", {footprint}}, {"body", {body}}}});
+            for (const auto &own : footprints_of(model, feature->id))
+                footprints.push_back({json::Object{{"feature", {own.id}}, {"body", {own.body}}}});
             one.emplace("settings", json::Value{std::move(settings)});
             one.emplace("footprints", json::Value{std::move(footprints)});
             list.push_back({std::move(one)});

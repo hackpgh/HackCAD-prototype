@@ -1,5 +1,5 @@
 // The module assembly (src/core/assembly/): the rail of the module joints 2 mm short of its post and made to fit again, and the post first.
-// Then both placed in the assembly, grouped, taken apart and out again.
+// Then the part placed twice in the assembly, grouped, taken apart, joined and out again.
 #pragma once
 
 #include "example.h"
@@ -20,7 +20,16 @@ inline Set assembly() {
     list.push_back({"move_instances", R"({"instances":["inst-1"],"by":[0,1,0,-1,0,0,0,0,1,0,50,0]})"});
     list.push_back({"regroup_instances", R"({"instances":["inst-2"],"from":"inst-3"})"});
     list.push_back({"dissolve_assembly", R"({"instance":"inst-3"})"});
-    list.push_back({"delete_instances", R"({"instances":["inst-1","inst-2"]})"});
+    list.push_back({"insert_instance", R"({"part":"part-1","at":[1,0,0,0,1,0,0,0,1,0,300,0]})"});
+    list.push_back({"add_mate", R"({"type":"slider","still":{"place":"inst-1"},"moving":{"place":"inst-2","on":"face",)"
+                                R"("name":{"feature":"extrude-1","path":"extrude-1/line-1/side"}},"limits":{"travel":{"lowest":0,"highest":"=100 mm"}}})"});
+    list.push_back({"edit_mate", R"({"mate":"mate-1","values":{"travel":20}})"});
+    list.push_back({"repeat_mate", R"({"mate":"mate-1","instances":["inst-4"]})"});
+    list.push_back({"delete_mates", R"({"mates":["mate-1","mate-2"]})"});
+    list.push_back({"add_automatic_mates", R"({"pairs":[{"still":"inst-1","moving":"inst-2"}]})"});
+    list.push_back({"settle_mates", R"({})"});
+    list.push_back({"accept_offer", R"({"instance":"inst-4","at":[1,0,0,0,1,0,0,0,1,0,400,0],"still":{"place":"inst-1"}})"});
+    list.push_back({"delete_instances", R"({"instances":["inst-1","inst-2","inst-4"]})"});
     return {"assembly", std::move(list)};
 }
 

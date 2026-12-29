@@ -21,6 +21,7 @@
 
 namespace {
 
+using Qt::StringLiterals::operator""_L1;
 using render::Vec3;
 
 /** How large the box of a missing part is drawn, in millimetres: nobody knows its size. */
@@ -29,6 +30,8 @@ constexpr double MISSING = 40;
 constexpr int NAMES = 12;
 /** How much of a part shows while another sub-assembly is open. */
 constexpr float DIMMED = 0.25F;
+/** How squarely the view must look on a plane, as the cosine, for a drag to follow it. */
+constexpr double SEEN = 0.35;
 
 render::Colour colour(const QColor &c, float alpha = 1) { return {c.redF(), c.greenF(), c.blueF(), alpha}; }
 render::Vec2 vec(const QPointF &p) { return {p.x(), p.y()}; }
@@ -78,6 +81,27 @@ std::optional<Vec3> AssemblyPicks::wayTo(const QPointF &at) const {
     return ray.from + ray.direction * along - m_drag->from;
 }
 
+/**
+ * The normal of the plane that a drag follows. A joined part follows the pointer best on the plane that its joint moves in: the one that
+ * holds the line of a slider, or the one that a hinge turns in.
+ */
+Vec3 AssemblyPicks::planeOf() const {
+    const auto back = m_view.camera().back();
+    if (const auto *mate = m_work.leading()) {
+        const auto axis = m_work.list().placementOf(m_work.place()).turned(mate->axis.turned({0, 0, 1}));
+        const double slope = render::dot(back, axis);
+        if (mate->type == "slider"_L1 || mate->type == "cylindrical"_L1) {
+            const auto across = back - axis * slope;
+            const double length = render::length(across);
+            return length > 0.1 ? across * (1 / length) : back;
+        }
+        return mate->type != "ball"_L1 && std::abs(slope) > SEEN ? axis : back;
+    }
+    // Over the ground, unless one looks along it: then up and down, and to the side that faces the view.
+    const double length = std::hypot(back.x, back.y);
+    return std::abs(back.z) > SEEN ? Vec3{0, 0, 1} : Vec3{back.x / length, back.y / length, 0};
+}
+
 bool AssemblyPicks::press(const QMouseEvent &event, bool twice) {
     if (!isShown() || event.button() != Qt::LeftButton || event.modifiers() != Qt::NoModifier)
         return false;
@@ -94,12 +118,7 @@ bool AssemblyPicks::press(const QMouseEvent &event, bool twice) {
     if (unit.isEmpty() || !m_work.chosen().contains(unit))
         return false; // a drag that begins elsewhere turns the view
     const auto hit = m_view.scene().pick(m_view.camera(), sizeOf(m_view), vec(event.position()));
-    const auto back = m_view.camera().back();
-    // Over the ground, unless one looks along it: then up and down, and to the side that faces the view.
-    const bool seesGround = std::abs(back.z) > 0.35;
-    const double length = std::hypot(back.x, back.y);
-    m_drag = Drag{.pressed = event.position(), .unit = unit, .from = hit->point,
-                  .normal = seesGround ? Vec3{0, 0, 1} : Vec3{back.x / length, back.y / length, 0}, .way = {}, .moves = false};
+    m_drag = Drag{.pressed = event.position(), .unit = unit, .from = hit->point, .normal = planeOf(), .way = {}, .moves = false};
     return true;
 }
 
@@ -111,7 +130,7 @@ bool AssemblyPicks::move(const QMouseEvent &event) {
     m_drag->moves = true;
     if (const auto way = wayTo(event.position())) {
         m_drag->way = *way;
-        m_work.preview(*way);
+        m_work.preview(*way, m_drag->from);
     }
     return true;
 }
@@ -121,7 +140,7 @@ bool AssemblyPicks::release(const QMouseEvent &) {
     if (!drag)
         return false;
     if (drag->moves)
-        m_work.moveBy(drag->way);
+        m_work.moveBy(drag->way, drag->from);
     else
         m_work.choose({drag->unit}); // a click on one of several
     return true;
@@ -189,7 +208,7 @@ void AssemblyPicks::nudge(int key, bool isLarge) {
         up.x = 0;
     if (right.y != 0)
         up.y = 0;
-    const auto way = [&]() -> Vec3 {
+    auto way = [&]() -> Vec3 {
         switch (key) {
         case Qt::Key_Right: return right;
         case Qt::Key_Left: return right * -1;
@@ -199,9 +218,15 @@ void AssemblyPicks::nudge(int key, bool isLarge) {
         default: return {0, 0, -1};
         }
     }();
+    if (const auto *mate = m_work.leading(); mate && (mate->type == "slider"_L1 || mate->type == "cylindrical"_L1)) {
+        // One step is one step along the line, however it lies.
+        const auto line = m_work.list().placementOf(m_work.place()).turned(mate->axis.turned({0, 0, 1}));
+        if (const double along = render::dot(line, way); std::abs(along) > 0.1)
+            way = line * (along > 0 ? 1 : -1);
+    }
     if (m_nudged.isEmpty())
         m_nudged = newId();
-    m_work.moveBy(way * step, m_nudged);
+    m_work.moveBy(way * step, {}, m_nudged);
 }
 
 void AssemblyPicks::draw(render::View &view, const ViewColours &colours) {

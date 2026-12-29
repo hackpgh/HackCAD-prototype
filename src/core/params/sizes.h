@@ -102,5 +102,7 @@ struct Taken {
  */
 std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field,
                                   bool either_way = false);
+/** The same for a place on a scale, such as the limit of a joint, which may be 0 or below it. */
+std::variant<Taken, Refusal> take_place(Model &model, std::string_view scope, const std::string &formula, Kind field);
 
 } // namespace core::params

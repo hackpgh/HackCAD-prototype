@@ -88,6 +88,7 @@ class Document {
         Entry entry;
         std::string type, name, group;
         std::shared_ptr<const Model> model;
+        bool follows = false; ///< As in Applied.
     };
 
     std::variant<Prepared, Refusal> prepare(std::string_view command) const;

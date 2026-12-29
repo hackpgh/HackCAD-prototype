@@ -5,7 +5,7 @@
  * 270 degrees about the face's normal; a joint counts the pieces that then sit in a hole of their size. The last proposal seats
  * the part on the face where it was dropped, in no hole.
  */
-#include "core/library/insert_commands.h"
+#include "core/library/matches.h"
 
 #include "core/attach/attachment.h"
 #include "core/attach/body.h"
@@ -14,6 +14,7 @@
 #include "core/kernel/anatomy.h"
 #include "core/kernel/motion.h"
 #include "core/library/build.h"
+#include "core/library/insert_commands.h"
 #include "core/library/part.h"
 #include "core/session.h"
 #include "core/sketch/args.h"
@@ -69,6 +70,8 @@ struct Proposal {
     int degrees = 0;     ///< About the face's normal.
     std::size_t cut = 0; ///< 1 for the first piece of the footprint.
     std::string hole;    ///< Its name.
+    Vec3 point;          ///< Where it meets the face.
+    double piece = 0, bore = 0; ///< The two diameters.
     std::array<double, 9> full{};
     Vec3 shift;
 };
@@ -174,7 +177,7 @@ std::vector<Proposal> proposals(const std::vector<library::PlacedCut> &pieces, c
     std::vector<Proposal> found;
     for (const auto &anchor : holes) {
         const auto distance = apart_on(anchor.point, drop, normal);
-        if (distance > reach)
+        if (distance - anchor.diameter / 2 > reach)
             continue;
         for (std::size_t k = 0; k < pieces.size(); ++k) {
             if (!round[k] || !fits(pieces[k].diameter, anchor.diameter))
@@ -186,6 +189,9 @@ std::vector<Proposal> proposals(const std::vector<library::PlacedCut> &pieces, c
                                   .degrees = degrees,
                                   .cut = k + 1,
                                   .hole = anchor.path,
+                                  .point = anchor.point,
+                                  .piece = pieces[k].diameter,
+                                  .bore = anchor.diameter,
                                   .full = eval::model_library::onto_face(about_z(degrees), normal),
                                   .shift = {}};
                 proposal.shift = minus(anchor.point, kernel::applied({proposal.full, {}}, pieces[k].at));
@@ -213,66 +219,95 @@ std::vector<Proposal> proposals(const std::vector<library::PlacedCut> &pieces, c
     return kept;
 }
 
-/** Nine numbers of a turn by rows and three of a shift. */
-json::Value place_of(const std::array<double, 9> &turn, const Vec3 &shift) {
+/** Three numbers of the arguments; nothing when they are not there. */
+std::optional<Vec3> point_in(const json::Value *list) {
+    if (!list || !list->as<json::Array>() || list->as<json::Array>()->size() < 3)
+        return std::nullopt;
+    return Vec3{number_at(list, 0, 0), number_at(list, 1, 0), number_at(list, 2, 0)};
+}
+
+} // namespace
+
+json::Value place_of(const Match &match) {
     json::Array numbers;
-    for (const double number : turn)
+    for (const double number : about_z(match.degrees))
         numbers.push_back({number});
+    const auto shift = match.hole.empty() ? match.point : Vec3{};
     for (const double number : {shift.x, shift.y, shift.z})
         numbers.push_back({number});
     return json::Value{std::move(numbers)};
 }
 
-} // namespace
+json::Value joint_of(const Match &match, const std::string &body, const std::string &face) {
+    json::Object joint{{"body", {body}}, {"face", {face}}};
+    if (!match.hole.empty()) {
+        joint.emplace("hole", json::Value{match.hole});
+        joint.emplace("cut", json::Value{static_cast<double>(match.cut)});
+    }
+    return {std::move(joint)};
+}
 
-json::Value read_part_matches(const Session &session, const json::Value &args) {
-    const auto model = session.document().snapshot();
-    const auto &feature = sketch_args::text(args, "feature");
-    const auto &body = sketch_args::text(args, "body");
-    const auto clicked = attach::clicked_face(*model, body, *args.member("face")->as<double>());
+std::variant<Matches, std::string> matches_on(const Model &model, const std::string &feature, const Drop &drop) {
+    const auto clicked = attach::clicked_face(model, drop.body, drop.face);
     if (const auto *why = std::get_if<std::string>(&clicked))
-        return sketch_args::problem(*why);
+        return *why;
     const auto &[shape, face, name] = std::get<attach::ClickedFace>(clicked);
     const auto looks = kernel::looks(shape, kernel::Part::face, {face});
     if (!looks || looks->empty() || looks->front().form != kernel::Form::flat || !looks->front().direction)
-        return sketch_args::problem("A part sits on a flat face.");
+        return std::string("A part sits on a flat face.");
     const auto normal = *looks->front().direction;
     const auto centre = looks->front().centre;
-    const auto found = part_and_settings(*model, feature);
+    const auto found = part_and_settings(model, feature);
     if (!found)
-        return sketch_args::problem("There is no library part " + feature + ".");
+        return "There is no library part " + feature + ".";
     const auto &[part, settings] = *found;
-    const auto made = library::cuts_of(part, size_of(*model, feature), settings, {});
+    const auto size = size_of(model, feature);
+    const auto made = library::cuts_of(part, size, settings, {});
     const auto *pieces = std::get_if<std::vector<library::PlacedCut>>(&made);
     if (!pieces)
-        return sketch_args::problem(std::get<Refusal>(made).reason);
+        return std::get<Refusal>(made).reason;
     std::vector<bool> round;
     for (const auto &cut : part.footprint)
         round.push_back(cut.shape != "slot");
-    const auto host = attach::bodies_of(*model)(body);
-    const auto holes = host ? holes_of(*host, body, centre, normal) : std::vector<Hole>{};
-    const auto *at = args.member("at");
-    const Vec3 drop{number_at(at, 0, centre.x), number_at(at, 1, centre.y), number_at(at, 2, centre.z)};
-    const auto *reach = args.member("reach");
-    const auto within = reach && reach->as<double>() ? *reach->as<double>() : std::numeric_limits<double>::infinity();
-    const auto of = static_cast<double>(std::count(round.begin(), round.end(), true));
-    json::Array list;
-    for (const auto &one : proposals(*pieces, round, holes, normal, drop, within)) {
-        if (one.matches == 0)
-            continue;
-        json::Object joint{{"body", {body}}, {"face", {name.path}}, {"hole", {one.hole}}, {"cut", {static_cast<double>(one.cut)}}};
-        list.push_back({json::Object{{"matches", {static_cast<double>(one.matches)}},
-                                     {"of", {of}},
-                                     {"turn", {static_cast<double>(one.degrees)}},
-                                     {"at", place_of(about_z(one.degrees), {})},
-                                     {"joint", {std::move(joint)}}}});
+    const auto host = attach::bodies_of(model)(drop.body);
+    const auto holes = host ? holes_of(*host, drop.body, centre, normal) : std::vector<Hole>{};
+    const auto at = drop.at.value_or(centre);
+    Matches all{.face = name.path, .pieces = static_cast<std::size_t>(std::count(round.begin(), round.end(), true)), .in_holes = {}, .seated = {}};
+    for (auto &one : proposals(*pieces, round, holes, normal, at, drop.reach.value_or(std::numeric_limits<double>::infinity())))
+        if (one.matches > 0)
+            all.in_holes.push_back({.matches = one.matches, .degrees = one.degrees, .cut = one.cut, .hole = std::move(one.hole), .point = one.point,
+                                    .piece = one.piece, .bore = one.bore, .place = {one.full, one.shift}});
+    Vec3 seat;
+    if (const auto *connector = library::connector_of(part))
+        if (const auto place = library::place_of(*connector, part, size, settings); std::holds_alternative<Vec3>(place))
+            seat = std::get<Vec3>(place);
+    for (const int degrees : {0, 90, 180, 270}) { // its seat comes down on the face, as eval::model_library::placement() has it
+        const auto turn = eval::model_library::onto_face(about_z(degrees), normal);
+        const auto high = dot(minus(plus(at, kernel::turned_by({turn, {}}, seat)), centre), normal);
+        all.seated.push_back({.matches = 0, .degrees = degrees, .cut = 0, .hole = {}, .point = at, .piece = 0, .bore = 0,
+                              .place = {turn, minus(at, times(normal, high))}});
     }
-    // seated where it was dropped, in no hole (C4): always the last one
-    list.push_back({json::Object{{"matches", {0.0}},
-                                 {"of", {of}},
-                                 {"turn", {0.0}},
-                                 {"at", place_of(about_z(0), drop)},
-                                 {"joint", {json::Object{{"body", {body}}, {"face", {name.path}}}}}}});
+    return all;
+}
+
+json::Value read_part_matches(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto *reach = args.member("reach");
+    const auto &body = sketch_args::text(args, "body");
+    auto found = matches_on(*model, sketch_args::text(args, "feature"),
+                            {.body = body, .face = *args.member("face")->as<double>(), .at = point_in(args.member("at")),
+                             .reach = reach ? std::optional(*reach->as<double>()) : std::nullopt});
+    if (const auto *why = std::get_if<std::string>(&found))
+        return sketch_args::problem(*why);
+    auto &matches = std::get<Matches>(found);
+    matches.in_holes.push_back(matches.seated.front()); // seated where it was dropped, in no hole (C4): always the last one
+    json::Array list;
+    for (const auto &one : matches.in_holes)
+        list.push_back({json::Object{{"matches", {static_cast<double>(one.matches)}},
+                                     {"of", {static_cast<double>(matches.pieces)}},
+                                     {"turn", {static_cast<double>(one.degrees)}},
+                                     {"at", place_of(one)},
+                                     {"joint", joint_of(one, body, matches.face)}}});
     return {json::Object{{"proposals", {std::move(list)}}}};
 }
 

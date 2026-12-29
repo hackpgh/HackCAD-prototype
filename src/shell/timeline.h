@@ -40,6 +40,7 @@ struct HistoryStep {
     QStringList needs;  ///< The IDs of the steps that it needs.
     QStringList needed; ///< What it needs of each, in words: "a face made by Extrude 1".
     QString condition;  ///< When it is built, such as "magnets = yes"; empty when always (R-PRM-012).
+    QString gone;       ///< Why nothing needs it any longer, such as a mount whose part was deleted; otherwise empty.
     QString off;        ///< The same while it is not met, so that the step is off; otherwise empty.
 };
 

@@ -41,6 +41,8 @@ struct Placement {
     }
     /** A point in space, as the mesh has it. */
     Vec3 back(const Vec3 &p) const { return unturned(p - shift); }
+    /** What takes it back to where its mesh has it. */
+    Placement undone() const { return {{turn[0], turn[3], turn[6], turn[1], turn[4], turn[7], turn[2], turn[5], turn[8]}, unturned(shift) * -1}; }
     /** The place of something that stands at `inner` in what stands here. */
     Placement then_inside(const Placement &inner) const {
         Placement all;

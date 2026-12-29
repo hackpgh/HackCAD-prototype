@@ -9,6 +9,7 @@
 #include <QAction>
 #include <QHBoxLayout>
 #include <QJsonObject>
+#include <QKeySequence>
 #include <QMenu>
 
 using Qt::StringLiterals::operator""_s;
@@ -22,6 +23,7 @@ QString inMenu(QString name) { return name.replace(u'&', u"&&"_s); }
 
 AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     : QWidget(parent), m_work(work), m_sources(new QMenu(this)), m_insert(new QAction(tr("Insert"), this)),
+      m_joint(new QAction(tr("Joint"), this)),
       m_group(new QAction(tr("New sub-assembly"), this)), m_open(new QAction(tr("Open"), this)), m_dissolve(new QAction(tr("Dissolve"), this)),
       m_export(new QAction(tr("Export assembly"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-ASM-01.E1"), tr("Assembly toolbar"));
@@ -31,6 +33,8 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
         action.setToolTip(tr("%1\n%2").arg(action.text(), line));
     };
     name(*m_insert, u"assembly-insert"_s, tr("Places a part or a sub-assembly of this project once more. A change of the part shows wherever it is placed."));
+    name(*m_joint, u"assembly-joint"_s, tr("Joins two placed parts, so that one stays with the other, slides on it or turns about it."));
+    m_joint->setShortcut(QKeySequence(Qt::Key_M));
     name(*m_group, u"assembly-group"_s, tr("Puts the chosen parts together, so that they move as one. Without a choice it begins an empty one."));
     name(*m_open, u"assembly-open"_s, tr("Opens the chosen sub-assembly where it stands, to change what is in it. Esc closes it."));
     name(*m_dissolve, u"assembly-dissolve"_s, tr("Takes the chosen sub-assembly apart. Its parts stay where they are."));
@@ -38,11 +42,12 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     m_sources->setObjectName(u"assembly-sources"_s);
     m_sources->setAccessibleName(tr("What can be placed"));
     m_insert->setMenu(m_sources);
-    m_strip->setTools({{.title = {}, .actions = {m_insert}}, {.title = {}, .actions = {m_group, m_open, m_dissolve}}, {.title = {}, .actions = {m_export}}}, nullptr);
+    m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint}}, {.title = {}, .actions = {m_group, m_open, m_dissolve}}, {.title = {}, .actions = {m_export}}}, nullptr);
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 6, 0, 6, 0);
     layout->addWidget(m_strip, 1);
     connect(m_sources, &QMenu::aboutToShow, this, &AssemblyBar::listSources);
+    connect(m_joint, &QAction::triggered, this, &AssemblyBar::jointWanted);
     connect(m_group, &QAction::triggered, &work, &AssemblyWork::group);
     connect(m_open, &QAction::triggered, &work, [&work] { work.openGroup(work.chosen().value(0)); });
     connect(m_dissolve, &QAction::triggered, &work, &AssemblyWork::dissolve);
@@ -56,6 +61,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
 AssemblyBar::~AssemblyBar() = default;
 
 void AssemblyBar::showTools() {
+    m_joint->setEnabled(m_work.list().in(m_work.list().groupAt(m_work.open())).size() > 1);
     m_open->setEnabled(m_work.choseGroup());
     m_dissolve->setEnabled(m_work.choseGroup());
     m_export->setEnabled(!m_work.list().places.isEmpty());
@@ -90,7 +96,7 @@ QList<SearchEntry> AssemblyBar::searchEntries(bool isShown) const {
         if (!isShown)
             entry.reason = tr("Go to Assembly first");
         else if (!action->isEnabled())
-            entry.reason = action == m_export ? tr("Place a part first") : tr("Choose a sub-assembly first");
+            entry.reason = action == m_export ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : tr("Choose a sub-assembly first");
         else
             entry.place = tr("Assembly");
         entries << entry;

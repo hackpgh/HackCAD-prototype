@@ -25,8 +25,9 @@ struct Shape {
 };
 
 // The drawings of the design: design/mockups/shared/, and for the tools design/screens/SCR-SHELL-05/. Types are on a sheet of
-// 280 x 110, tools on one of 56 x 40, the types of a hole (design/screens/SCR-MODEL-08/) on one of 36 x 24, the kinds of a board
-// (design/screens/DLG-ELEC-01/) on one of 170 x 84, all others on one of 112 x 72.
+// 280 x 110, tools on one of 56 x 40, the types of a hole (design/screens/SCR-MODEL-08/) on one of 36 x 24, those of a joint between
+// placed parts (design/screens/DLG-ASM-01/) on one of 44 x 32, the kinds of a board (design/screens/DLG-ELEC-01/) on one of 170 x 84,
+// all others on one of 112 x 72.
 constexpr Shape SHAPES[] = {
     {"hole-simple", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
     {"hole-simple", "M14 4L22 4L22 21L14 21z", 0xffffff, LINE},
@@ -326,6 +327,33 @@ constexpr Shape SHAPES[] = {
     {"tool-print_plans", "M6 11h28v26H6z", 0xffffff, LINE},
     {"tool-print_plans", "M11 16h11v8H11z", 0xe5d8bf, LINE},
     {"tool-print_plans", "M11 29h11M26 16v8M22 33h8", NONE, LINE},
+    {"mate-fastened", "M8 18h28v7H8z", 0xd4d9de, LINE},
+    {"mate-fastened", "M15 8h14v10H15z", 0x9cc3ee, LINE},
+    {"mate-fastened", "O19 13 1.6O25 13 1.6", 0x444444, 0x444444},
+    {"mate-slider", "M5 20h34v5H5z", 0xd4d9de, LINE},
+    {"mate-slider", "M16 12h12v8H16z", 0x9cc3ee, LINE},
+    {"mate-slider", "M8 7L36 7", NONE, 0x1f6fd0},
+    {"mate-slider", "M38 7L33.2 4.4L33.2 9.6zM6 7L10.8 9.6L10.8 4.4z", 0x1f6fd0, 0x1f6fd0},
+    {"mate-revolute", "M8 21h14v5H8z", 0xd4d9de, LINE},
+    {"mate-revolute", "M13 24L13 19L32 11L34 15L17 24z", 0x9cc3ee, LINE},
+    {"mate-revolute", "O15 21.5 2.4", 0xffffff, LINE},
+    {"mate-revolute", "M19.7 4.1L22.6 5.2L25.3 6.8L27.7 8.8L29.7 11.2", NONE, 0x1f6fd0},
+    {"mate-revolute", "M31.2 12.6L29.6 7.3L25.9 11z", 0x1f6fd0, 0x1f6fd0},
+    {"mate-cylindrical", "M15 9h12v14H15z", 0xd4d9de, LINE},
+    {"mate-cylindrical", "M5 13h30v6H5z", 0x9cc3ee, LINE},
+    {"mate-cylindrical", "M8 27L30 27", NONE, 0x1f6fd0},
+    {"mate-cylindrical", "M32 27L27.2 24.4L27.2 29.6zM6 27L10.8 29.6L10.8 24.4z", 0x1f6fd0, 0x1f6fd0},
+    {"mate-cylindrical", "M35.1 11.1L36 11L37.7 11.3L39.2 12.2L40.3 13.5L40.9 15.1L41 16L40.7 17.7L39.8 19.2L38.5 20.3L36 21", NONE, 0x1f6fd0},
+    {"mate-cylindrical", "M34 21.3L39.2 23.1L38.3 17.9z", 0x1f6fd0, 0x1f6fd0},
+    {"mate-planar", "M4 26L14 12L41 12L31 26z", 0xd4d9de, LINE},
+    {"mate-planar", "M15 21L19 15L29 15L25 21z", 0x9cc3ee, LINE},
+    {"mate-planar", "M8 7L22 7M33 23L38 15", NONE, 0x1f6fd0},
+    {"mate-planar", "M24 7L19.2 4.4L19.2 9.6zM6 7L10.8 9.6L10.8 4.4zM39.1 13.3L34.3 16L38.7 18.8zM31.9 24.7L36.7 22L32.3 19.2z", 0x1f6fd0, 0x1f6fd0},
+    {"mate-ball", "M12 28L15 18L29 18L32 28z", 0xd4d9de, LINE},
+    {"mate-ball", "M20.5 4h3v6h-3z", 0x9cc3ee, LINE},
+    {"mate-ball", "O22 15 6", 0x9cc3ee, LINE},
+    {"mate-ball", "M27.2 5.9L30 8.3L31.9 11.4L32.5 15L31.9 18.6M16.8 24.1L14 21.7L12.1 18.6L11.5 15L12.1 11.4", NONE, 0x1f6fd0},
+    {"mate-ball", "M31.5 20.6L35 16.3L29.8 15.3zM12.5 9.4L9 13.7L14.2 14.7z", 0x1f6fd0, 0x1f6fd0},
     {"tool-joinery", "M5 6h14v28H5z", 0xe5d8bf, LINE},
     {"tool-joinery", "M12 15h7v10h-7z", 0x8f7f60, LINE},
     {"tool-joinery", "M36 11h15v18H36z", 0xcdb88f, LINE},
@@ -474,7 +502,7 @@ void drawToolPicture(QPainter &painter, const QRectF &into, const QString &pictu
 QIcon pictureIcon(const QString &name) { return QIcon(new PictureEngine(name)); }
 
 void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
-    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-")), joint = name.startsWith(QLatin1String("joint-")), drawer = name.startsWith(QLatin1String("drawer-"));
+    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-")), joint = name.startsWith(QLatin1String("joint-")), drawer = name.startsWith(QLatin1String("drawer-")), mate = name.startsWith(QLatin1String("mate-"));
     QSizeF sheet(112, 72);
     if (tool)
         sheet = QSizeF(56, 40);
@@ -484,6 +512,8 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
         sheet = QSizeF(106, 66);
     else if (drawer)
         sheet = QSizeF(96, 64);
+    else if (mate)
+        sheet = QSizeF(44, 32);
     else if (name.startsWith(QLatin1String("type-")))
         sheet = QSizeF(280, 110);
     else if (name.startsWith(QLatin1String("board-")) || name.startsWith(QLatin1String("proto-")))
@@ -491,7 +521,7 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
     double width = 2;
     if (tool || joint || drawer)
         width = 1.3;
-    else if (hole)
+    else if (hole || mate)
         width = 1;
     const double scale = std::min(into.width() / sheet.width(), into.height() / sheet.height());
     painter.save();

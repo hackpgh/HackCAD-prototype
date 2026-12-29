@@ -1,4 +1,17 @@
 {
+  "DLG-ASM-01": {
+    "title": "Joint",
+    "clauses": {
+      "E1": "Type | - | Fixed, Slider, Revolute, Cylindrical, Planar and Ball, each with a small picture and one line, such as \"Slider\" with \"moves along one line, like a drawer\"",
+      "E2": "Moving part | button | What was picked, such as \"Carriage · straight edge\", or \"Click it in the view\"; a click on it picks anew; filled in already when opened from Make it move",
+      "E3": "Moves on | button | The part that stays still, with the edge or face that was found, or \"Nothing yet\"",
+      "E4": "Limits | number fields | Lowest and highest, in length or degrees; =travel is accepted, as are values of the part such as slide.travel; empty says \"No limit\"; a type with several free movements has the two fields for each: Travel, Along, Across, Tilt sideways, Tilt forward, Turn",
+      "E5": "Same as first | several selected parts | Copies type and limits to the other selected parts, which \"Also chosen\" names",
+      "E6": "Contradiction card | solver | \"This slider and Fixed: Carriage on Rail contradict each other, so nothing was moved.\", with Remove this joint and Change Fixed",
+      "E7": "How they meet | check boxes | \"Bring them together\" moves the part so that both picks lie together, on by itself when both are edges, both flat faces or both corners; \"Other way round\" turns the part to the opposite side"
+    },
+    "not_in_mockup": []
+  },
   "DLG-CAM-01": {
     "title": "Job setup",
     "clauses": {
@@ -375,15 +388,15 @@
   "SCR-ASM-01": {
     "title": "Assembly workspace",
     "clauses": {
-      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly; later also Joint, Position, Links, Motion, Explode, Interference, Print BOM",
+      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint; later also Position, Links, Motion, Explode, Interference, Print BOM",
       "E2": "Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show \"Gantry · 24 parts\"",
-      "E3": "Joints list | joints and links | Type mark, the two part names and limits; \"added automatically\" on joints made for touching parts",
+      "E3": "Joints list | joints and links | Under the tree while there are joints, \"Joints of the assembly\": type mark, the two part names and limits; \"added automatically\" on joints made for touching parts, \"not needed\" on one that others make up for, \"cannot be held\" on one that does not fit any longer; double-click changes one, Delete takes it away",
       "E4": "Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited",
-      "E5": "Joint suggestion | connectors | Ghost of the part in place with \"Enter to accept · Tab for next (1 of 4)\"",
+      "E5": "Joint suggestion | connectors | A part dropped from the library is shown in place with \"Enter to accept · Tab for next (1 of 4)\"; Esc leaves it where it was dropped",
       "E6": "Process filter | chips | Row of chips above the tree; several can be on, and \"Showing 12 of 31\" appears beside them",
-      "E7": "Make it move | selected part in Model | Button in the part's menu and properties; opens this workspace with the Joint panel and the part already picked",
+      "E7": "Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked",
       "E8": "Placement count | part constraints | In the status block: \"6 placed · 2 free\"",
-      "E9": "Properties of a placed part | the chosen instance | Name, \"Made from\", \"Position X\", \"Position Y\", \"Position Z\", \"Turn about X\", \"Turn about Y\", \"Turn about Z\", \"Placed as\" with Part and Reference, \"Show in the view\""
+      "E9": "Properties of a placed part | the chosen instance | Name, \"Made from\", \"Position X\", \"Position Y\", \"Position Z\", \"Turn about X\", \"Turn about Y\", \"Turn about Z\", \"Placed as\" with Part and Reference, \"Show in the view\", \"Stays still\""
     },
     "not_in_mockup": []
   },

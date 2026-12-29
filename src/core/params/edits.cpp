@@ -1,5 +1,8 @@
 #include "core/params/edits.h"
 
+#include "core/assembly/mate.h"
+#include "core/assembly/mates.h"
+#include "core/params/joint_limits.h"
 #include "core/params/sizes.h"
 #include "core/params/stock_sizes.h"
 
@@ -30,7 +33,7 @@ std::optional<double> worth(const Result &result) {
 struct Place {
     std::string key, scope, formula;
     std::optional<double> value;
-    std::string owner;                              ///< The name of the part or the stock; empty for the project.
+    std::string owner;                              ///< The name of the part, the stock or the joint; empty for the project.
     std::string field;                              ///< The name of the parameter, or the setting of the feature.
     std::shared_ptr<const Feature> feature = {};    ///< Null for a parameter.
     std::string end = {};                           ///< Of a value of a tolerance: which, as FieldFormula::end.
@@ -55,6 +58,9 @@ std::vector<Place> places(const Model &model) {
         if (const auto *milling = milled(*stock))
             result.push_back({"stock:" + stock->id, std::string(PROJECT), formula_text(*milling),
                               worth(field_value(names, PROJECT, *milling, Kind::length)), stock->name, "Mill to"});
+    for (const auto &limit : limit_formulas(model))
+        result.push_back({limit.mate->id + "/" + limit.field, std::string(PROJECT), formula_text(limit.formula),
+                          worth(field_value(names, PROJECT, limit.formula, limit.kind)), assembly::words(model, *limit.mate), limit.label});
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
             for (const auto &[field, end, kind, formula] : formulas_of(*feature))
@@ -139,6 +145,11 @@ std::vector<std::string> rewrite(Model &model, const Names &before, const Rewrit
         Source copy = *stock;
         copy.unknown["milled"] = with_text(*milling, std::move(after));
         return std::make_shared<const Source>(std::move(copy));
+    });
+    change_limits(model, [&](const json::Value &formula) -> std::optional<json::Value> {
+        const auto text = formula_text(formula);
+        auto after = rewritten(text, PROJECT);
+        return after == text ? std::nullopt : std::optional(with_text(formula, std::move(after)));
     });
     change_features(model, [&](const Part &part, const Feature &feature) {
         return with_formulas(feature, [&](const std::string &text) { return rewritten(text, part.id); });

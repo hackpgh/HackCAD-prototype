@@ -177,7 +177,7 @@ void Timeline::showSteps() {
         shown += QByteArray::number(part->marker) + m_project.units().id.toUtf8();
         for (const auto &step : part->steps)
             shown += '|' + step.id.toUtf8() + step.name.toUtf8() + char('0' + step.suppressed) + char('0' + step.free) +
-                     QByteArray::number(step.mm) + step.formula.toUtf8() + step.needs.join(u',').toUtf8();
+                     QByteArray::number(step.mm) + step.formula.toUtf8() + step.needs.join(u',').toUtf8() + step.gone.toUtf8();
     }
     if (shown == m_shown)
         return;
@@ -288,6 +288,8 @@ void Timeline::showMarks(const StepMarks &marks) {
         const auto *step = find(it.key());
         if (mark != marks.constEnd())
             it.value()->setMark(*mark);
+        else if (step && !step->gone.isEmpty()) // a mount without its part (R-ASM-007 C5)
+            it.value()->setMark(StepMark{StepMark::Kind::Check, tr("%1 Right-click to delete it").arg(step->gone)});
         else if (step && step->suppressed) // also after the bar, where nothing is built
             it.value()->setMark(StepMark{StepMark::Kind::Suppressed, tr("Suppressed · right-click to switch on")});
         else if (step && !step->off.isEmpty()) // off by its condition (R-PRM-013 C4, C5)
@@ -452,6 +454,12 @@ QMenu *Timeline::menu(const QString &step) {
     menu->setObjectName(QStringLiteral("SCR-MODEL-02.E9"));
     if (!one)
         return menu;
+    if (!one->gone.isEmpty()) { // its part was deleted (R-ASM-007 C5)
+        menu->addAction(one->gone)->setEnabled(false);
+        menu->addAction(tr("Delete %1").arg(QString(one->name).replace(u'&', u"&&"_s)), this, [this, step] { QTimer::singleShot(0, this, [this, step] { remove(step); }); })
+            ->setObjectName(u"deleteGone"_s);
+        menu->addSeparator();
+    }
     menu->addAction(tr("Edit"), this, [this, step] { edit(step); })->setObjectName(u"edit"_s);
     menu->addAction(tr("Rename"), this, [this, step] { rename(step); })->setObjectName(u"rename"_s);
     menu->addAction(one->suppressed ? tr("Switch on") : tr("Suppress"), this, [this, step] { suppress(step); })->setObjectName(u"suppress"_s);

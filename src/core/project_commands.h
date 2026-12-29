@@ -42,6 +42,8 @@ class PartNames {
     std::map<std::string, std::size_t> last_; ///< The last number that was tried for a name.
 };
 
+/** The model without one feature, whatever refers to it; refused when there is none with this ID. */
+std::variant<Applied, Refusal> erase_feature(const Model &before, const std::string &id);
 /** A name for a new feature that no other has: with ` 2`, ` 3` and so on when it is taken (R-APP-028 C5). */
 std::string free_name(const Model &model, const std::string &wanted);
 

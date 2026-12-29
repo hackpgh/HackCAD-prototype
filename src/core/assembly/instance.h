@@ -27,6 +27,8 @@ struct Instance {
     At at = HERE;                  ///< Where it is in its parent.
     std::string mode = "part";     ///< `reference` for one that is left out of exports, `part`, or `footprint`.
     bool hidden = false;           ///< Left out of the view.
+    bool grounded = false;         ///< It stays still and joints move the others; of several beside each other the first counts (R-ASM-004 C10).
+    bool loose = false;            ///< A member took away the joint that HackCAD had made for it, so none is made again (R-ASM-006 C6).
     json::Object source_unknown = {}; ///< Fields of the source that a newer HackCAD wrote, kept.
     json::Object unknown = {};     ///< The same of the instance.
 };

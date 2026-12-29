@@ -56,6 +56,14 @@ using Gaps = std::map<std::string, double, std::less<>>;
 std::variant<std::vector<PlacedCut>, core::Refusal> cuts_of(const Part &part, std::string_view size, const Settings &settings,
                                                             const Gaps &gaps);
 
+/** The pieces of a size's mount, in the part's frame (R-ASM-007). */
+struct MountPieces {
+    std::vector<PlacedCut> add, cut;
+};
+
+/** What a size adds to its host to be held there; refused when the part has no mount, or a piece cannot be made. */
+std::variant<MountPieces, core::Refusal> mount_of(const Part &part, std::string_view size, const Settings &settings);
+
 /** A round hole that a part drills, in its frame and in mm. */
 struct RoundHole {
     double x = 0, y = 0, diameter = 0;

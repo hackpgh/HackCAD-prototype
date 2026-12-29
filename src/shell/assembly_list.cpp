@@ -12,14 +12,6 @@ namespace {
 
 using Qt::StringLiterals::operator""_L1;
 
-render::Placement placementIn(const QJsonValue &value) {
-    std::array<double, 12> numbers{1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0};
-    const auto list = value.toArray();
-    for (std::size_t i = 0; i < numbers.size() && qsizetype(i) < list.size(); ++i)
-        numbers[i] = list[qsizetype(i)].toDouble();
-    return render::Placement::of(numbers);
-}
-
 /** Why the source of a missing one cannot be shown, in the language of the member. */
 QString missingWords(const QJsonObject &one) {
     if (one["missing"_L1].toString().isEmpty())
@@ -40,7 +32,8 @@ AssemblyList AssemblyList::read(const QByteArray &answer) {
         list.m_byId.insert(one["id"_L1].toString(), list.instances.size());
         list.instances << Instance{.id = one["id"_L1].toString(), .name = one["name"_L1].toString(), .parent = one["parent"_L1].toString(),
                                    .kind = one["kind"_L1].toString(), .source = one["source"_L1].toString(), .mode = one["mode"_L1].toString(),
-                                   .missing = missingWords(one), .hidden = one["hidden"_L1].toBool(), .at = placementIn(one["at"_L1])};
+                                   .missing = missingWords(one), .hidden = one["hidden"_L1].toBool(),
+                                   .still = one["still"_L1].toBool(), .at = placementIn(one["at"_L1])};
     }
     for (const auto &value : all["assemblies"_L1].toArray()) {
         const auto one = value.toObject();
@@ -103,6 +96,14 @@ QString AssemblyList::unitIn(const QString &path, const QString &open) {
     if (!path.startsWith(open + u'/'))
         return {};
     return path.left(open.size() + 1) + path.mid(open.size() + 1).section(u'/', 0, 0);
+}
+
+render::Placement placementIn(const QJsonValue &value) {
+    std::array<double, 12> numbers{1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0};
+    const auto list = value.toArray();
+    for (std::size_t i = 0; i < numbers.size() && qsizetype(i) < list.size(); ++i)
+        numbers[i] = list[qsizetype(i)].toDouble();
+    return render::Placement::of(numbers);
 }
 
 QJsonArray numbersOf(const render::Placement &at) {

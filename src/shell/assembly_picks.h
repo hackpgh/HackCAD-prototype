@@ -62,6 +62,7 @@ private:
     };
 
     QString unitAt(const QPointF &at) const;
+    render::Vec3 planeOf() const;
     std::optional<render::Vec3> wayTo(const QPointF &at) const;
     void drawMissing(render::View &view, const ViewColours &colours);
     void nudge(int key, bool isLarge);

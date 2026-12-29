@@ -6,6 +6,9 @@
 
 #include "core/assembly/build_order.h"
 #include "core/assembly/instance_commands.h"
+#include "core/assembly/mate_commands.h"
+#include "core/assembly/mate_views.h"
+#include "core/assembly/offers.h"
 #include "core/assembly/scene.h"
 #include "core/assembly/test_fit.h"
 #include "core/eval/model_steps.h"
@@ -110,16 +113,31 @@ bool never() { return false; }
 
 std::vector<core::Command> commands() {
     auto all = instance_commands();
+    const auto of_joints = mate_commands();
+    all.insert(all.end(), of_joints.begin(), of_joints.end());
+    const auto of_offers = offer_commands();
+    all.insert(all.end(), of_offers.begin(), of_offers.end());
     all.insert(all.end(), {{"fix_fit", &fix_fit, &core::always_needs_bodies}, {"set_build_order", &set_order}});
     return all;
 }
 
 std::vector<core::NamedView> views() {
-    return {{"test_fit", [](const core::Session &session, const json::Value &args) { return test_fit(*session.document().snapshot(), args, &never); }, true},
-            {"build_order", [](const core::Session &session, const json::Value &args) { return build_order(*session.document().snapshot(), args, &never); }, true},
-            {"assembly", &instances_view}};
+    auto all = mate_views();
+    const auto of_offers = offer_views();
+    all.insert(all.end(), of_offers.begin(), of_offers.end());
+    all.insert(all.end(),
+               {{"test_fit", [](const core::Session &session, const json::Value &args) { return test_fit(*session.document().snapshot(), args, &never); }, true},
+                {"build_order", [](const core::Session &session, const json::Value &args) { return build_order(*session.document().snapshot(), args, &never); }, true},
+                {"assembly", &instances_view}});
+    return all;
 }
 
-std::vector<core::ApartView> apart_views() { return {{"test_fit", &test_fit}, {"build_order", &build_order}}; }
+std::vector<core::ApartView> apart_views() {
+    auto all = mate_apart_views();
+    const auto of_offers = offer_apart_views();
+    all.insert(all.end(), of_offers.begin(), of_offers.end());
+    all.insert(all.end(), {{"test_fit", &test_fit}, {"build_order", &build_order}});
+    return all;
+}
 
 } // namespace assembly

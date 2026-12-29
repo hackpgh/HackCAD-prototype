@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <QLayout>
 #include <QPointer>
 #include <QSet>
 #include <QString>
@@ -34,6 +35,8 @@ public:
     void rename();
     /** The list. */
     QTreeWidget &rows() const { return *m_tree; }
+    /** Puts the list of joints under it. */
+    void addBelow(QWidget &joints) { layout()->addWidget(&joints); }
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

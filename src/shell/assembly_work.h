@@ -4,7 +4,9 @@
  */
 #pragma once
 
+#include "apart_reader.h"
 #include "assembly_list.h"
+#include "assembly_mates.h"
 #include "assembly_scene.h"
 #include "latest_job.h"
 
@@ -14,6 +16,7 @@
 #include <QStringList>
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 class Project;
@@ -41,6 +44,10 @@ public:
 
     /** What stands in the assembly. */
     const AssemblyList &list() const { return m_list; }
+    /** The joints between the parts; read only while Assembly is shown. */
+    const MateList &mates() const { return m_mates; }
+    /** The joint that lets the chosen one move, also through parts that are fixed to it; null when it is not joined or more than one is chosen. */
+    const MateList::Mate *leading() const;
     /** What is drawn. */
     const render::Scene &scene() const { return m_scene; }
     /** The path of the sub-assembly that is open; empty for the assembly of the project. */
@@ -64,6 +71,8 @@ public:
     void openGroup(const QString &path);
     /** Goes one sub-assembly out, which is chosen then. */
     void closeGroup();
+    /** Draws nothing simplified while faces and edges are picked, as a simplified part has others. */
+    void setExact(bool isExact);
     /** The tree shows what these sub-assemblies have in them. */
     void setUnfolded(const QSet<QString> &paths);
 
@@ -71,10 +80,22 @@ public:
     bool run(const QString &type, const QJsonObject &args, const QString &group = {});
     /** Places a part or a sub-assembly to the right of what is there, in the open sub-assembly, and chooses it. */
     bool insert(QJsonObject source);
-    /** Moves the chosen ones by a way in the project. */
-    bool moveBy(const render::Vec3 &way, const QString &group = {});
-    /** Shows the chosen ones as if they were moved so far; nothing is changed. */
-    void preview(const render::Vec3 &way);
+    /** Places it at a place in the project, as a step of undo with all others of the group. */
+    bool insert(QJsonObject source, const render::Placement &place, const QString &group = {});
+    /**
+     * Moves the chosen ones by a way in the project, as far as their joints allow (R-ASM-005 C8). `grip` is where the pointer took them:
+     * a joined part follows with this point alone, so that it can turn.
+     */
+    bool moveBy(const render::Vec3 &way, const std::optional<render::Vec3> &grip = {}, const QString &group = {});
+    /**
+     * Shows the chosen ones as if they were moved so far; nothing is changed. Joined parts are worked out beside the window and follow
+     * a moment later, always with the newest way.
+     */
+    void preview(const render::Vec3 &way, const std::optional<render::Vec3> &grip = {});
+    /** Shows instances elsewhere for now, by ID and each in its parent; none shows all as they stand. */
+    void showElsewhere(const QHash<QString, render::Placement> &moved);
+    /** Where instances stand in an answer of the view `mate_preview`. */
+    static QHash<QString, render::Placement> placedIn(const QJsonObject &answer);
     /** Hides the chosen ones or shows them again, as one step of undo. */
     bool hide(bool isHidden);
     /** Takes the chosen ones out of the assembly. */
@@ -104,20 +125,27 @@ private:
     void showChoice();
     void follow();
     void prepare();
+    void draw();
+    void ask();
+    void stopPreview();
+    QJsonObject motion(const render::Vec3 &way, const std::optional<render::Vec3> &grip) const;
     QSet<QString> idle() const;
     QStringList known(const QStringList &paths) const;
-    bool chooseNew(const QString &type, const QJsonObject &args);
+    bool chooseNew(const QString &type, const QJsonObject &args, const QString &group = {});
 
     Project &m_project;
     Selection &m_selection;
     Viewport &m_view;
     AssemblyList m_list;
+    MateList m_mates;
     render::Scene m_scene;
     assembly_scene::Look m_look;
     QString m_open;
     QStringList m_chosen;
     QSet<QString> m_unfolded, m_simplified;
-    bool m_isShown = false;
+    bool m_isShown = false, m_isExact = false;
     bool m_isTelling = false; ///< While the selection of the project is set from here.
-    LatestJob<Bodies, bool> m_levels; ///< Last, so that it ends first.
+    std::optional<QJsonObject> m_wanted; ///< The newest drag of joined parts, while an earlier one is worked out.
+    ApartReader m_pull;                  ///< These two last, so that they end first.
+    LatestJob<Bodies, bool> m_levels;
 };

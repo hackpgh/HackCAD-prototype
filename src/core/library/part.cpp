@@ -45,7 +45,8 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
                                                 "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine",
-                                                "counts", "top", "electronic"};
+                                                "counts", "top", "mount", "electronic"};
+const std::set<std::string, std::less<>> MOUNT = {"name", "add", "cut"};
 const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
 const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
 const std::set<std::string, std::less<>> FOOT = {"at", "size"};
@@ -185,13 +186,14 @@ std::optional<Refusal> read_connectors(const json::Array *list, Part &part) {
     return std::nullopt;
 }
 
-std::optional<Refusal> read_footprint(const json::Array *list, Part &part) {
+/** The solids that a part cuts or adds, as `what` lists them. */
+std::optional<Refusal> read_pieces(const json::Array *list, const std::string &what, std::vector<Cut> &pieces) {
     if (!list)
         return std::nullopt;
     for (const auto &item : *list) {
             if (!item.as<json::Object>())
-                return Refusal{"A piece of the footprint is not an object."};
-            if (auto unknown = unknown_entry(item, CUT, "the footprint"))
+                return Refusal{"A piece of " + what + " is not an object."};
+            if (auto unknown = unknown_entry(item, CUT, what))
                 return unknown;
             Cut cut{.shape = text(item, "shape"),
                     .diameter = text(item, "diameter"),
@@ -212,12 +214,34 @@ std::optional<Refusal> read_footprint(const json::Array *list, Part &part) {
             if ((cut.shape != "cylinder" && cut.shape != "cone" && cut.shape != "slot") || cut.diameter.empty() || cut.depth.empty() ||
                 (cut.shape == "cone") != !cut.diameter2.empty() || (cut.shape == "slot") != !cut.length.empty() ||
                 (cut.shape != "slot" && !cut.corner.empty()))
-                return Refusal{"A piece of the footprint needs a \"shape\" cylinder, cone or slot, a \"diameter\" and a \"depth\"; a cone also "
+                return Refusal{"A piece of " + what + " needs a \"shape\" cylinder, cone or slot, a \"diameter\" and a \"depth\"; a cone also "
                                "\"diameter2\", a slot also \"length\" and, for round corners, \"corner\"."};
             if (!cut.fit.empty() && cut.fit != "clearance" && cut.fit != "running" && cut.fit != "slip" && cut.fit != "press")
-                return Refusal{"The \"fit\" of a piece of the footprint is clearance, running, slip or press."};
-            part.footprint.push_back(std::move(cut));
+                return Refusal{"The \"fit\" of a piece of " + what + " is clearance, running, slip or press."};
+            pieces.push_back(std::move(cut));
         }
+    return std::nullopt;
+}
+
+/** What a part adds to its host to be held (R-ASM-007). */
+std::optional<Refusal> read_mount(const json::Value *member, Part &part) {
+    if (!member)
+        return std::nullopt;
+    if (!member->as<json::Object>())
+        return Refusal{"\"mount\" is not an object."};
+    if (auto unknown = unknown_entry(*member, MOUNT, "the mount"))
+        return unknown;
+    Mount mount{text(*member, "name"), {}, {}};
+    for (const auto &[name, pieces] : {std::pair{"add", &mount.add}, std::pair{"cut", &mount.cut}}) {
+        const auto list = list_of(*member, name, false);
+        if (const auto *refusal = std::get_if<Refusal>(&list))
+            return *refusal;
+        if (auto refusal = read_pieces(std::get<const json::Array *>(list), "the mount", *pieces))
+            return refusal;
+    }
+    if (mount.name.empty() || mount.add.empty())
+        return Refusal{"A mount needs a \"name\" and at least one piece in \"add\"."};
+    part.mount = std::move(mount);
     return std::nullopt;
 }
 
@@ -377,7 +401,9 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
         return refusal;
     if (auto refusal = read_connectors(std::get<const json::Array *>(connectors), part))
         return refusal;
-    if (auto refusal = read_footprint(std::get<const json::Array *>(footprint), part))
+    if (auto refusal = read_pieces(std::get<const json::Array *>(footprint), "the footprint", part.footprint))
+        return refusal;
+    if (auto refusal = read_mount(file.member("mount"), part))
         return refusal;
     const auto *metadata = file.member("metadata");
     if (metadata && !metadata->as<json::Object>())
@@ -387,8 +413,10 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
             return unknown;
     if (auto refusal = read_metadata(metadata, part))
         return refusal;
-    if (!part.mode.empty() && part.mode != "reference" && part.mode != "part" && part.mode != "footprint")
-        return Refusal{"The \"mode\" of the metadata is reference, part or footprint."};
+    if (!part.mode.empty() && part.mode != "reference" && part.mode != "part" && part.mode != "footprint" && part.mode != "mount")
+        return Refusal{"The \"mode\" of the metadata is reference, part, footprint or mount."};
+    if (part.mode == "mount" && !part.mount)
+        return Refusal{"The \"mode\" of the metadata is mount, and the part has no \"mount\"."};
     if (auto refusal = read_machine(file.member("machine"), part))
         return refusal;
     if (const auto *top = file.member("top")) {
