@@ -1,11 +1,10 @@
 #include "stock_mode.h"
 
+#include "box_shape.h"
 #include "drawing.h"
-#include "ghosts.h"
 #include "library_rail.h"
 #include "metal_shelf.h"
 #include "model_tree.h"
-#include "print_meshes.h"
 #include "project.h"
 #include "project_types.h"
 #include "render_image.h"
@@ -271,18 +270,9 @@ void StockMode::lay() {
     for (auto &point : points) // a little inside its size, so that the faces of a part that was cut from it lie on top
         for (const auto &[along, limit] : {std::pair{&point.x, size->x}, {&point.y, size->y}, {&point.z, size->z}})
             *along = std::clamp(*along, INSET, limit - INSET);
-    QJsonArray triangles;
-    for (const auto &side : {std::array{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}}) // from outside, counter-clockwise
-        for (const int corner : {side[0], side[1], side[2], side[0], side[2], side[3]})
-            for (const double number : {points[corner].x, points[corner].y, points[corner].z})
-                triangles.append(number);
-    m_board = print_meshes::surfaceOf(triangles, {}, {});
-    render::Lines edges;
-    for (int from = 0; from < 8; ++from)
-        for (const int step : {1, 2, 4})
-            if (!(from & step))
-                edges.push_back({points[from], points[from | step]});
-    m_edges = render::dashes(edges, size->x, 0);
+    auto drawn = boxShape(points, size->x, 0);
+    m_board = std::move(drawn.sides);
+    m_edges = std::move(drawn.edges);
 }
 
 void StockMode::draw(render::View &view, const ViewColours &colours) {

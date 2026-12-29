@@ -9,6 +9,7 @@
 #include <memory>
 #include <vector>
 
+class QColor;
 class QImage;
 class QString;
 
@@ -26,3 +27,6 @@ std::vector<render::Vec3> cornersOf(const render::Bounds &box);
  * circle with a bar, before it. `ratio` is the device pixels of one pixel of the view.
  */
 QImage valuePicture(const QString &text, bool cuts, double ratio);
+
+/** A word in bold letters of this size, in pixels, with nothing around it: what stands beside a mark in the 3D view. */
+QImage wordPicture(const QString &text, double size, const QColor &ink);

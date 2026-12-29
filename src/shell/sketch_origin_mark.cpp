@@ -3,14 +3,10 @@
 #include "render_image.h"
 #include "theme.h"
 
-#include <QFont>
-#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QImage>
-#include <QPainter>
 #include <QPalette>
 
-#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <numbers>
@@ -30,24 +26,6 @@ render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF()
 void cross(render::Drawing &drawing, const render::Vec2 &at, double arm) {
     drawing.line({{at.x - arm, at.y}, {at.x + arm, at.y}});
     drawing.line({{at.x, at.y - arm}, {at.x, at.y + arm}});
-}
-
-std::shared_ptr<const render::Image> letterO(double scale, const QColor &ink) {
-    const QString text(QLatin1Char('O'));
-    auto font = QGuiApplication::font();
-    font.setPixelSize(std::max(1, qRound(TYPE * scale)));
-    font.setBold(true);
-    const QFontMetricsF metrics(font);
-    const auto tight = metrics.tightBoundingRect(text);
-    QImage picture(int(std::ceil(tight.width())) + 2, int(std::ceil(tight.height())) + 2, QImage::Format_RGBA8888_Premultiplied);
-    picture.fill(Qt::transparent);
-    QPainter painter(&picture);
-    painter.setRenderHint(QPainter::TextAntialiasing);
-    painter.setFont(font);
-    painter.setPen(ink);
-    painter.drawText(QPointF(1, 1) - tight.topLeft(), text);
-    painter.end();
-    return renderImage(picture);
 }
 
 } // namespace
@@ -79,7 +57,7 @@ void SketchOriginMark::draw(render::View &view, const ViewColours &colours, cons
     if (const auto ink = QGuiApplication::palette().text().color(); !m_letter || ink != m_ink || view.scale != m_scale) {
         m_ink = ink;
         m_scale = view.scale;
-        m_letter = letterO(view.scale, ink);
+        m_letter = renderImage(wordPicture(QStringLiteral("O"), TYPE * view.scale, ink));
     }
     const double beside = BESIDE * view.scale;
     const render::Vec2 corner{std::round(seen.at.x + beside), std::round(seen.at.y + beside)};

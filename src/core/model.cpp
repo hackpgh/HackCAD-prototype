@@ -1,6 +1,7 @@
 #include "core/model.h"
 
 #include "core/assembly/instances.h"
+#include "core/cam/job.h"
 #include "core/exchange/import_commands.h"
 #include "core/params/names.h"
 #include "core/params/parameters.h"
@@ -105,6 +106,31 @@ std::set<std::string> shapes_used(const Model &model) {
                 if (const auto *hash = data->second.as<std::string>())
                     used.insert(*hash);
     return used;
+}
+
+/** Reads the machining jobs; refuses an ID of a job, a setup or an operation that is there twice or was never given out. */
+std::optional<Refusal> read_jobs(const json::Value &document, Model &model, std::set<std::string> &seen) {
+    const auto *jobs = document.member("jobs");
+    if (!jobs)
+        return {};
+    std::optional<Refusal> refused;
+    const auto take = [&](const std::string &id, const std::string &sort) {
+        if (!refused && (!was_given(id, sort, model) || !seen.insert(id).second))
+            refused = Refusal{"`id` of a machining " + sort + " is used twice or does not fit `lastNumbers`: " + id};
+    };
+    for (const auto &value : *jobs->as<json::Array>()) {
+        auto job = cam::job_of(value);
+        take(job.id, "job");
+        if (job.setups.empty()) // R-CAM-001 C1
+            return Refusal{"A machining job has no setup: " + job.id};
+        for (const auto &setup : job.setups) {
+            take(setup.id, "setup");
+            for (const auto &operation : setup.operations)
+                take(operation.id, "operation");
+        }
+        model.jobs.push_back(std::make_shared<const cam::Job>(std::move(job)));
+    }
+    return refused;
 }
 
 /** Reads the netlist and the layouts (A-ELEC-1 K1), which files from older HackCADs do not have. */
@@ -238,6 +264,7 @@ Changes compare(const Model &before, const Model &after) {
     if (before.plan_set != after.plan_set)
         result.changed.push_back({"setting", "planSet"});
     compare_list(before.sheets, after.sheets, "sheet", result);
+    compare_list(before.jobs, after.jobs, "job", result);
     if (before.netlist != after.netlist) {
         auto &list = !before.netlist ? result.added : !after.netlist ? result.removed : result.changed;
         list.push_back({"netlist", (after.netlist ? after.netlist : before.netlist)->id});
@@ -342,6 +369,12 @@ json::Value to_json(const Model &model) {
             sheets.push_back(drawing::to_json(*sheet));
         known.emplace("sheets", json::Value{std::move(sheets)});
     }
+    if (!model.jobs.empty()) {
+        json::Array jobs;
+        for (const auto &job : model.jobs)
+            jobs.push_back(cam::to_json(*job));
+        known.emplace("jobs", json::Value{std::move(jobs)});
+    }
     if (model.netlist)
         known.emplace("netlist", electronics::to_json(*model.netlist));
     if (!model.layouts.empty()) {
@@ -380,7 +413,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
 
     Model model;
     model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "print", "variants", "geometry", "sheets", "netlist", "layouts",
-                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "instances", "assemblies"});
+                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "jobs", "instances", "assemblies"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
@@ -456,6 +489,8 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
                 return Refusal{"`id` of a sheet is used twice or does not fit `lastNumbers`: " + sheet.id};
             model.sheets.push_back(std::make_shared<const drawing::Sheet>(std::move(sheet)));
         }
+    if (auto refused = read_jobs(document, model, seen))
+        return *refused;
     if (auto refused = read_circuit(document, model, seen))
         return *refused;
     if (auto refused = read_assembly(document, model, seen))

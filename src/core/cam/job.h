@@ -1,0 +1,106 @@
+/**
+ * @file
+ * A machining job as the document keeps it (M-CAM-2, R-CAM-001): the machine it is for, the body it cuts, the blank, the work zero and
+ * the setups with their operations. Never a toolpath or the result of a simulation: those are worked out from it (R-CAM-001 C5).
+ */
+#pragma once
+
+#include "core/json.h"
+#include "core/kernel/kernel.h"
+#include "core/model.h"
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace core::cam {
+
+/** The machine of a job: only its ID and name, so that a job says what it was made for when the profile is gone (R-CAM-001 C6). */
+struct MachineRef {
+    std::string id;
+    std::string name;
+};
+
+/** What lies on the machine (R-CAM-002 C1). */
+struct Blank {
+    /** `margin`: the box of the body and a margin; `item`: a piece of a stock from the library; `body`: another body. */
+    std::string kind = "margin";
+    double margin = 0;                        ///< On all four sides in X and Y, in mm.
+    std::shared_ptr<const Source> item = {};  ///< The stock of an `item`.
+    double along_x = 0, along_y = 0;          ///< The size of the piece of an `item`, in mm.
+    std::string body = {};                    ///< Of a `body`.
+    json::Object unknown = {};                ///< Fields that this HackCAD does not know, as they were read.
+};
+
+/** Where all measures of the machine start (R-CAM-003 C1). */
+struct Zero {
+    bool top = true;                   ///< Of the blank as it lies on the machine; otherwise its underside.
+    std::string place = "front_left";  ///< A corner, the middle of an edge or `center`, as `zero_place` in the schema.
+    /** A picked point instead, in mm from the left front lower corner of the blank as the model lies. */
+    std::optional<kernel::Vec3> at = {};
+    json::Object unknown = {};
+};
+
+/** A hole for a registration pin, in mm from the zero of its setup. */
+struct Pin {
+    double x = 0, y = 0;
+    double diameter = 0;
+};
+
+/** One operation: what is cut, with which bit, and how (R-CAM-001 C2). */
+struct Operation {
+    std::string id;       ///< Such as `operation-3`.
+    std::string name;
+    std::string type;     ///< `operation_type` in the schema.
+    json::Array geometry; ///< The faces and edges it cuts by their names, as `operation_geometry` in the schema.
+    std::string tool;     ///< The ID of a tool; empty while none is chosen.
+    json::Object settings; ///< Depths in mm and the other fields of `operation_settings` in the schema; one that is missing is not set.
+    bool on = true;
+    json::Object unknown = {};
+};
+
+/** One way that the blank lies on the machine. */
+struct Setup {
+    std::string id;           ///< Such as `setup-1`.
+    std::string name;         ///< `A`, `B` and so on, or what a member called it.
+    std::string flip = "none"; ///< How the blank is turned over from how the model lies: `none`, or around `x` or `y`.
+    std::vector<Pin> pins = {};
+    std::vector<Operation> operations = {}; ///< In the order they are cut.
+    json::Object unknown = {};
+};
+
+/** A job. */
+struct Job {
+    std::string id; ///< Such as `job-1`.
+    std::string name;
+    MachineRef machine;
+    std::string body; ///< The ID of the body that is cut.
+    Blank blank;
+    Zero zero;
+    std::vector<Setup> setups; ///< In the order they are cut; at least one.
+    json::Object unknown = {};
+
+    bool operator==(const Job &other) const;
+};
+
+/** The parts of a job as the document writes them: `cam_job` in the schema, and `blank`, `work_zero`, `operation` and `cam_setup` in it. */
+json::Value to_json(const Blank &blank);
+json::Value to_json(const Zero &zero);
+json::Value to_json(const Pin &pin);
+json::Value to_json(const Operation &operation);
+json::Value to_json(const Setup &setup);
+json::Value to_json(const Job &job);
+
+/** Read what to_json() gave, which the schema has checked already. */
+Blank blank_of(const json::Value &value);
+Zero zero_of(const json::Value &value);
+Pin pin_of(const json::Value &value);
+Operation operation_of(const json::Value &value);
+Job job_of(const json::Value &value);
+
+/** The name of the setup with a place in a job: `A` for the first, `AA` after `Z`. */
+std::string setup_name(std::size_t place);
+
+} // namespace core::cam

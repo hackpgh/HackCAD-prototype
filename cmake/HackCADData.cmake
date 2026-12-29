@@ -38,6 +38,8 @@ hackcad_embed(fits.inc "${PROJECT_SOURCE_DIR}/data/fits/iso-286.json")
 hackcad_embed(screw_holes.inc "${PROJECT_SOURCE_DIR}/data/holes/screw-holes.json")
 # The built-in saw (R-WOOD-004 C4).
 hackcad_embed(saws.inc "${PROJECT_SOURCE_DIR}/data/saws/table-saw.json")
+# The built-in machine (R-CAM-004 C6).
+hackcad_embed(machines.inc "${PROJECT_SOURCE_DIR}/data/machines/shapeoko-3-xl.json")
 # The templates of the start screen and the built-in sample projects (R-APP-015 C5, R-LIB-011 C4).
 file(GLOB HACKCAD_STARTER_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/starters/*.json")
 list(SORT HACKCAD_STARTER_FILES)

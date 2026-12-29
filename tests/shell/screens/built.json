@@ -1593,6 +1593,44 @@
     "E8": {},
     "E9": {}
   },
+  "SCR-CAM-01": {
+    "E1": {
+      "words": [
+        "Job setup",
+        "Add setup",
+        "Simulate",
+        "Post G-code",
+        "Setup sheet"
+      ]
+    },
+    "E2": {},
+    "E3": {},
+    "E9": {}
+  },
+  "DLG-CAM-01": {
+    "E1": {
+      "except": {
+        "Ready": "beside the name in one text; viewport_cam_test checks it",
+        "Not ready: travel missing": "the same",
+        "Missing": "only for a job whose machine no library holds; viewport_cam_test checks it"
+      }
+    },
+    "E2": {},
+    "E3": {
+      "except": {
+        "Blank 21 × 15 in, 3/4 in thick ✓": "the first of two lines; viewport_cam_test checks both",
+        "Travel 32 × 16 in": "the second of two lines; the same",
+        "Travel not known": "only for a machine without travel; the picture machine not ready shows it, viewport_cam_test checks it"
+      }
+    },
+    "E4": {},
+    "E8": {
+      "words": [
+        "Create job"
+      ]
+    },
+    "E9": {}
+  },
   "DLG-ELEC-01": {
     "E1": {},
     "E2": {}

@@ -79,6 +79,25 @@ const char *hc_saw_profiles_text(const hc_saw_profiles *profiles);
 /** Frees the profiles; null does nothing. */
 void hc_free_saw_profiles(hc_saw_profiles *profiles);
 
+/** The machine profiles (R-CAM-004). Nothing in them changes. */
+typedef struct hc_machines hc_machines;
+
+/**
+ * Reads the machine profiles: the built-in one, then the files in `machines` of a space's shared folder and those of a member's own
+ * folder; one with an ID that is there already takes its place. A faulty file is left out and named with its reason; a machine that
+ * lacks a value is there and is not ready. Waits at most two seconds for each folder. Belongs to no context and can be called on any
+ * thread.
+ * @param space_folder may be null or empty, as `member_folder`
+ * @return null when there is no memory. Free it with hc_free_machines()
+ */
+hc_machines *hc_load_machines(const char *space_folder, const char *member_folder);
+
+/** The machines as JSON: `machines` in the schema. The text lives as long as the profiles. */
+const char *hc_machines_text(const hc_machines *machines);
+
+/** Frees the profiles; null does nothing. */
+void hc_free_machines(hc_machines *machines);
+
 /**
  * Reads the printer profiles (R-PRT-001): the built-in ones, then the files in the folder `printers` of a space's shared folder,
  * then those in `printers` of the member's own folder; a profile with the ID of one before takes its place. A faulty file is

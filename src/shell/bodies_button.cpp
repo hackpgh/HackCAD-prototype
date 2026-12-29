@@ -1,10 +1,10 @@
 #include "bodies_button.h"
 
+#include "focus_tip.h"
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "settings.h"
 
-#include <QFocusEvent>
 #include <QPainter>
 #include <QPolygonF>
 #include <QToolTip>
@@ -24,6 +24,7 @@ BodiesButton::BodiesButton(Settings &settings, QWidget *parent) : QAbstractButto
     connect(this, &QAbstractButton::clicked, &settings, [&settings](bool on) { settings.setShowsBodiesInSketch(on); });
     connect(&settings, &Settings::bodiesInSketchChanged, this, [this, &settings] { showState(settings.showsBodiesInSketch()); });
     showState(settings.showsBodiesInSketch());
+    showsTipOnFocus(*this);
 }
 
 QSize BodiesButton::sizeHint() const { return scaled(QSize(SIDE, SIDE)); }
@@ -35,17 +36,6 @@ void BodiesButton::showState(bool shown) {
         QToolTip::hideText(); // the old words would stay until the pointer moves
     setToolTip(tip);
     update();
-}
-
-void BodiesButton::focusInEvent(QFocusEvent *event) {
-    QAbstractButton::focusInEvent(event);
-    if (event->reason() != Qt::TabFocusReason && event->reason() != Qt::BacktabFocusReason)
-        return;
-    // Under it, as with the pointer; after the key is let go, which would take a tooltip away.
-    QMetaObject::invokeMethod(this, [this] {
-        if (hasFocus())
-            QToolTip::showText(mapToGlobal(QPoint(0, height() + scaled(4))), toolTip(), this);
-    }, Qt::QueuedConnection);
 }
 
 /** A frame and a background when on, none when off; a box seen from above at a corner, its top lighter than its sides. */

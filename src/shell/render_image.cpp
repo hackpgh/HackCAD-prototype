@@ -3,6 +3,8 @@
 #include "interface_scale.h"
 #include "theme.h"
 
+#include <QColor>
+#include <QFont>
 #include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QImage>
@@ -10,7 +12,7 @@
 #include <QPalette>
 
 #include <algorithm>
-
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -63,6 +65,23 @@ QImage valuePicture(const QString &text, bool cuts, double ratio) {
     painter.setFont(font);
     painter.setPen(palette.text().color());
     painter.drawText(QRectF(x, 0, size.width() - x, size.height()), Qt::AlignVCenter | Qt::AlignLeft, text);
+    painter.end();
+    return picture;
+}
+
+QImage wordPicture(const QString &text, double size, const QColor &ink) {
+    auto font = QGuiApplication::font();
+    font.setPixelSize(std::max(1, qRound(size)));
+    font.setBold(true);
+    const QFontMetricsF metrics(font);
+    const auto tight = metrics.tightBoundingRect(text);
+    QImage picture(int(std::ceil(tight.width())) + 2, int(std::ceil(tight.height())) + 2, QImage::Format_RGBA8888_Premultiplied);
+    picture.fill(Qt::transparent);
+    QPainter painter(&picture);
+    painter.setRenderHint(QPainter::TextAntialiasing);
+    painter.setFont(font);
+    painter.setPen(ink);
+    painter.drawText(QPointF(1, 1) - tight.topLeft(), text);
     painter.end();
     return picture;
 }

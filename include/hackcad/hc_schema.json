@@ -146,6 +146,16 @@
         { "$ref": "#/$defs/command:dissolve_assembly" },
         { "$ref": "#/$defs/command:set_cut_list" },
         { "$ref": "#/$defs/command:set_plan_set" },
+        { "$ref": "#/$defs/command:add_job" },
+        { "$ref": "#/$defs/command:change_job" },
+        { "$ref": "#/$defs/command:delete_job" },
+        { "$ref": "#/$defs/command:add_setup" },
+        { "$ref": "#/$defs/command:change_setup" },
+        { "$ref": "#/$defs/command:delete_setup" },
+        { "$ref": "#/$defs/command:add_operation" },
+        { "$ref": "#/$defs/command:change_operation" },
+        { "$ref": "#/$defs/command:move_operation" },
+        { "$ref": "#/$defs/command:delete_operation" },
         { "$ref": "#/$defs/command:start_turning" },
         { "$ref": "#/$defs/command:add_artwork" },
         { "$ref": "#/$defs/command:edit_artwork" },
@@ -3492,6 +3502,317 @@
       "additionalProperties": false,
       "properties": { "waste": { "type": "number" }, "kerf": { "type": "number" }, "keepGrain": { "type": "boolean" } }
     },
+    "command:add_job": {
+      "description": "Makes a machining job with one setup (R-CAM-001 C1). Without `blank` it is the part and the usual margin, 12.7 mm in a project in inches and otherwise 10 mm; without `zero` the front left corner on top. Refused when the blank does not hold the part or is larger than the travel.",
+      "properties": {
+        "type": { "const": "add_job" },
+        "args": {
+          "type": "object",
+          "required": ["machine", "body"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/name" },
+            "machine": { "$ref": "#/$defs/machine_ref" },
+            "travel": { "description": "How far the machine moves, from its profile; a size that is missing is not known (R-CAM-002 C7). It is not kept.", "$ref": "#/$defs/reach" },
+            "body": { "description": "What is cut.", "$ref": "#/$defs/id" },
+            "blank": { "$ref": "#/$defs/blank" },
+            "zero": { "$ref": "#/$defs/work_zero" }
+          }
+        }
+      }
+    },
+    "command:change_job": {
+      "description": "Changes a job. What is left out stays as it is. Refused as `add_job` when its machine, body, blank or zero changes.",
+      "properties": {
+        "type": { "const": "change_job" },
+        "args": {
+          "type": "object",
+          "required": ["job"],
+          "additionalProperties": false,
+          "properties": {
+            "job": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/name" },
+            "machine": { "$ref": "#/$defs/machine_ref" },
+            "travel": { "description": "How far the machine moves, from its profile; a size that is missing is not known (R-CAM-002 C7). It is not kept.", "$ref": "#/$defs/reach" },
+            "body": { "description": "What is cut.", "$ref": "#/$defs/id" },
+            "blank": { "$ref": "#/$defs/blank" },
+            "zero": { "$ref": "#/$defs/work_zero" }
+          }
+        }
+      }
+    },
+    "command:delete_job": {
+      "description": "Deletes a job with its setups and operations.",
+      "properties": {
+        "type": { "const": "delete_job" },
+        "args": {
+          "type": "object",
+          "required": ["job"],
+          "additionalProperties": false,
+          "properties": {
+            "job": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:add_setup": {
+      "description": "Adds a setup at the end of a job (R-CAM-001 C1): the blank as the model lies, or turned over.",
+      "properties": {
+        "type": { "const": "add_setup" },
+        "args": {
+          "type": "object",
+          "required": ["job"],
+          "additionalProperties": false,
+          "properties": {
+            "job": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/name" },
+            "flip": { "$ref": "#/$defs/flip" },
+            "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } }
+          }
+        }
+      }
+    },
+    "command:change_setup": {
+      "description": "Changes a setup. What is left out stays as it is; `pins` takes the place of all pins.",
+      "properties": {
+        "type": { "const": "change_setup" },
+        "args": {
+          "type": "object",
+          "required": ["setup"],
+          "additionalProperties": false,
+          "properties": {
+            "setup": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/name" },
+            "flip": { "$ref": "#/$defs/flip" },
+            "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } }
+          }
+        }
+      }
+    },
+    "command:delete_setup": {
+      "description": "Deletes a setup with its operations; the only one of a job is refused.",
+      "properties": {
+        "type": { "const": "delete_setup" },
+        "args": {
+          "type": "object",
+          "required": ["setup"],
+          "additionalProperties": false,
+          "properties": {
+            "setup": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:add_operation": {
+      "description": "Adds an operation at the end of a setup (R-CAM-001 C2). It keeps what is cut by name; a face or an edge of another body is refused.",
+      "properties": {
+        "type": { "const": "add_operation" },
+        "args": {
+          "type": "object",
+          "required": ["setup", "type"],
+          "additionalProperties": false,
+          "properties": {
+            "setup": { "$ref": "#/$defs/id" },
+            "type": { "$ref": "#/$defs/operation_type" },
+            "name": { "$ref": "#/$defs/name" },
+            "geometry": { "$ref": "#/$defs/operation_geometry" },
+            "tool": { "description": "The ID of a bit; empty for none.", "type": "string" },
+            "settings": { "$ref": "#/$defs/operation_settings" },
+            "on": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:change_operation": {
+      "description": "Changes an operation. What is left out stays as it is, also in `settings`; null there takes a setting away.",
+      "properties": {
+        "type": { "const": "change_operation" },
+        "args": {
+          "type": "object",
+          "required": ["operation"],
+          "additionalProperties": false,
+          "properties": {
+            "operation": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/name" },
+            "geometry": { "$ref": "#/$defs/operation_geometry" },
+            "tool": { "description": "The ID of a bit; empty for none.", "type": "string" },
+            "settings": { "$ref": "#/$defs/operation_settings_change" },
+            "on": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:move_operation": {
+      "description": "Moves an operation to another place in its setup, or into another setup of its job; `to` counts from 0 without the operation itself.",
+      "properties": {
+        "type": { "const": "move_operation" },
+        "args": {
+          "type": "object",
+          "required": ["operation", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "operation": { "$ref": "#/$defs/id" },
+            "to": { "type": "integer", "minimum": 0, "maximum": 100000 },
+            "setup": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:delete_operation": {
+      "description": "Deletes an operation.",
+      "properties": {
+        "type": { "const": "delete_operation" },
+        "args": {
+          "type": "object",
+          "required": ["operation"],
+          "additionalProperties": false,
+          "properties": {
+            "operation": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "machine_ref": {
+      "description": "The machine of a job: which profile it is, and its name for when that is gone (R-CAM-001 C6).",
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+    },
+    "reach": {
+      "description": "How far a machine moves along X and Y, in mm.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "x": { "$ref": "#/$defs/length" }, "y": { "$ref": "#/$defs/length" } }
+    },
+    "point_xyz": {
+      "description": "A point or a direction in mm.",
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }
+    },
+    "blank": {
+      "description": "What lies on the machine (R-CAM-002 C1): `margin`, the box of the part and `margin` mm on its four sides; `item`, a piece of a stock, `alongX` by `alongY` mm; or `body`, another body. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["margin", "item", "body"] },
+        "margin": { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+        "item": { "$ref": "#/$defs/source" },
+        "alongX": { "$ref": "#/$defs/length" },
+        "alongY": { "$ref": "#/$defs/length" },
+        "body": { "$ref": "#/$defs/id" }
+      }
+    },
+    "work_zero": {
+      "description": "Where the machine measures from (R-CAM-003 C1): a height and one of nine places of the blank, as it lies in each setup, or `at`, a picked point in mm from the front left lower corner of the blank as the model lies.",
+      "type": "object",
+      "properties": {
+        "height": { "enum": ["top", "bottom"] },
+        "place": { "enum": ["front_left", "front", "front_right", "left", "center", "right", "back_left", "back", "back_right"] },
+        "at": { "$ref": "#/$defs/point_xyz" }
+      }
+    },
+    "flip": { "description": "How the blank is turned over from how the model lies: not at all, or around the X or the Y axis.", "enum": ["none", "x", "y"] },
+    "registration_pin": {
+      "description": "A hole for a pin, in mm from the zero of its setup.",
+      "type": "object",
+      "required": ["x", "y", "diameter"],
+      "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "diameter": { "$ref": "#/$defs/length" } }
+    },
+    "operation_type": {
+      "description": "What an operation does (R-CAM-016).",
+      "enum": ["face", "pocket", "contour", "drill", "peck_drill", "spot", "bore", "tap", "countersink", "engrave", "v_carve", "relief_rough", "relief_finish", "isolation", "outline"]
+    },
+    "operation_geometry": {
+      "description": "What an operation cuts: faces and edges of the body of its job, by name (R-HIST-004).",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "object", "required": ["face"], "additionalProperties": false, "properties": { "face": { "$ref": "#/$defs/face_name" } } },
+          { "type": "object", "required": ["edge"], "additionalProperties": false, "properties": { "edge": { "$ref": "#/$defs/edge_name" } } }
+        ]
+      }
+    },
+    "tabs": {
+      "description": "The bridges that hold a part that is cut out: how many, and their width and height in mm (R-CAM-011).",
+      "type": "object",
+      "required": ["count", "width", "height"],
+      "additionalProperties": false,
+      "properties": { "count": { "type": "integer", "minimum": 0, "maximum": 1000 }, "width": { "$ref": "#/$defs/length" }, "height": { "$ref": "#/$defs/length" } }
+    },
+    "operation_settings": {
+      "description": "How an operation cuts (R-CAM-001 C2). One that is missing is not set.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "depth": { "description": "How deep it cuts, in mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "side": { "description": "On which side of an outline the bit runs.", "enum": ["outside", "inside", "on"] },
+        "stepover": { "description": "The distance between two rows, in percent of the width of the bit (R-CAM-010).", "type": "number", "minimum": 5, "maximum": 90 },
+        "depthPerPass": { "description": "In mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "tabs": { "$ref": "#/$defs/tabs" },
+        "feed": { "description": "In mm/min, as `plungeFeed`.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "plungeFeed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "spindleSpeed": { "description": "In rpm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }
+      }
+    },
+    "operation_settings_change": {
+      "description": "Settings to change: `operation_settings`, or null for one that is taken away.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "depth": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
+        "side": { "oneOf": [{ "type": "null" }, { "enum": ["outside", "inside", "on"] }] },
+        "stepover": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 5, "maximum": 90 }] },
+        "depthPerPass": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
+        "tabs": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/tabs" }] },
+        "feed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
+        "plungeFeed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
+        "spindleSpeed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] }
+      }
+    },
+    "cam_operation": {
+      "description": "One operation of a setup (R-CAM-001 C2). `tool` is missing while no bit is chosen. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "name", "type", "geometry", "settings", "on"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "type": { "description": "`operation_type`, or one that only a newer HackCAD knows.", "type": "string", "minLength": 1 },
+        "geometry": { "$ref": "#/$defs/operation_geometry" },
+        "tool": { "$ref": "#/$defs/id" },
+        "settings": { "type": "object" },
+        "on": { "type": "boolean" }
+      }
+    },
+    "cam_setup": {
+      "description": "One way that the blank lies on the machine, with its operations in the order they are cut (R-CAM-001 C1). Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "name", "flip", "pins", "operations"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "flip": { "$ref": "#/$defs/flip" },
+        "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
+        "operations": { "type": "array", "items": { "$ref": "#/$defs/cam_operation" } }
+      }
+    },
+    "cam_job": {
+      "description": "A machining job as the document keeps it (M-CAM-2, R-CAM-001): never a toolpath or the result of a simulation (C5). Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "name", "machine", "body", "blank", "zero", "setups"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "machine": { "$ref": "#/$defs/machine_ref" },
+        "body": { "$ref": "#/$defs/id" },
+        "blank": { "$ref": "#/$defs/blank" },
+        "zero": { "$ref": "#/$defs/work_zero" },
+        "setups": { "description": "At least one (R-CAM-001 C1).", "type": "array", "items": { "$ref": "#/$defs/cam_setup" } }
+      }
+    },
     "command:set_plan_set": {
       "description": "What the printed plans contain (R-WOOD-019 C6, C7). What is left out stays as it is.",
       "properties": {
@@ -5027,7 +5348,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList` or `planSet` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "netlist", "layout", "instance", "assembly"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList` or `planSet` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -5093,6 +5414,7 @@
         "instances": { "description": "What the assembly places (M-ASM-1). Missing when there is nothing.", "type": "array", "items": { "$ref": "#/$defs/instance" } },
         "assemblies": { "description": "The sub-assemblies (R-ASM-002). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sub_assembly" } },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
+        "jobs": { "description": "The machining jobs, in the order they were made (M-CAM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/cam_job" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
         "layouts": { "description": "The layouts of the circuit, in the order they were made (M-ELEC-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/layout" } }
       }
@@ -6227,6 +6549,26 @@
       "type": "object",
       "additionalProperties": false,
       "properties": { "choice": { "$ref": "#/$defs/plan_set_kept" }, "project": { "type": "string" }, "counted": { "type": "boolean" } }
+    },
+    "query:jobs": {
+      "description": "The arguments of the view `jobs` of hc_query(): the machine profiles that there are, and by job the `key` it had when it was simulated last.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } },
+        "simulated": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "query:job_plan": {
+      "description": "The arguments of the view `job_plan` of hc_query(): a job while somebody fills it in. Without `body` the first one is meant, without `blank` and `zero` what `add_job` takes.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "machine": { "$ref": "#/$defs/machine_file" },
+        "body": { "$ref": "#/$defs/id" },
+        "blank": { "$ref": "#/$defs/blank" },
+        "zero": { "$ref": "#/$defs/work_zero" }
+      }
     },
     "query:cut_list": {
       "description": "The arguments of the view `cut_list` of hc_query(): `rough` for rough boards as they are bought, 1/4 in thicker and 1 in longer (R-WOOD-016 C4).",
@@ -7905,6 +8247,111 @@
           }
         },
         "reached": { "description": "False when the space's folder did not answer in time: only the built-in profiles are there.", "type": "boolean" }
+      }
+    },
+    "machine_file": {
+      "description": "A machine profile (M-CAM-1, R-CAM-004): a file in `machines` of the folder of the space or of a member, or built in. A value that is missing or cannot be right leaves the machine not ready; whether it is ready is worked out each time, and a file that says so is not believed (C4, C5).",
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "travel": { "description": "`x`, `y` and `z` in mm.", "type": "object" },
+        "maxFeed": { "description": "`xy` and `z` in mm/min.", "type": "object" },
+        "spindle": {
+          "description": "`lowest` and `highest` in rpm, and who starts it: the G-code or a hand.",
+          "type": "object",
+          "properties": { "control": { "enum": ["gcode", "hand"] } }
+        },
+        "units": { "description": "Of its G-code.", "enum": ["mm", "in"] },
+        "fileMode": { "description": "One file for each setup or for each bit.", "enum": ["setup", "bit"] },
+        "zRemeasure": { "description": "How the height is found again after a bit change.", "enum": ["bitsetter", "probe", "hand"] },
+        "bitsetter": { "type": "boolean" },
+        "probe": { "type": "boolean" },
+        "tapping": { "type": "boolean" },
+        "axes": { "description": "By axis `direction`, 1 or -1, and `scale`.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
+        "template": {
+          "description": "The G-code around the cuts: `start`, `end`, `spindle_start`, `spindle_stop`, `bit_change` and `probe` (R-CAM-025 C1).",
+          "type": "object",
+          "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
+        },
+        "origins": {
+          "description": "Where values come from, by `travel`, `maxFeed` and `spindle`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["origin"],
+            "properties": { "origin": { "enum": ["measured", "published", "not_set"] }, "source": { "type": "string" }, "link": { "type": "string" }, "date": { "type": "string" } }
+          }
+        },
+        "airCut": { "description": "Missing when nobody asked for one (R-CAM-030).", "enum": ["outstanding", "confirmed"] }
+      }
+    },
+    "machine": {
+      "description": "A machine as hc_load_machines() gives it: its file, where that comes from and whether it is ready.",
+      "type": "object",
+      "required": ["id", "name", "travel", "maxFeed", "spindle", "units", "fileMode", "zRemeasure", "bitsetter", "probe", "tapping", "axes", "template", "origins", "owner", "file", "ready", "blocking", "short"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "travel": { "description": "`x`, `y` and `z` in mm.", "type": "object" },
+        "maxFeed": { "description": "`xy` and `z` in mm/min.", "type": "object" },
+        "spindle": {
+          "description": "`lowest` and `highest` in rpm, and who starts it: the G-code or a hand.",
+          "type": "object",
+          "properties": { "control": { "enum": ["gcode", "hand"] } }
+        },
+        "units": { "description": "Of its G-code.", "enum": ["mm", "in"] },
+        "fileMode": { "description": "One file for each setup or for each bit.", "enum": ["setup", "bit"] },
+        "zRemeasure": { "description": "How the height is found again after a bit change.", "enum": ["bitsetter", "probe", "hand"] },
+        "bitsetter": { "type": "boolean" },
+        "probe": { "type": "boolean" },
+        "tapping": { "type": "boolean" },
+        "axes": { "description": "By axis `direction`, 1 or -1, and `scale`.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
+        "template": {
+          "description": "The G-code around the cuts: `start`, `end`, `spindle_start`, `spindle_stop`, `bit_change` and `probe` (R-CAM-025 C1).",
+          "type": "object",
+          "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
+        },
+        "origins": {
+          "description": "Where values come from, by `travel`, `maxFeed` and `spindle`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["origin"],
+            "properties": { "origin": { "enum": ["measured", "published", "not_set"] }, "source": { "type": "string" }, "link": { "type": "string" }, "date": { "type": "string" } }
+          }
+        },
+        "airCut": { "description": "Missing when nobody asked for one (R-CAM-030).", "enum": ["outstanding", "confirmed"] },
+        "owner": { "enum": ["builtIn", "space", "member"] },
+        "file": { "description": "The file it comes from; empty for the built-in one.", "type": "string" },
+        "ready": { "type": "boolean" },
+        "blocking": {
+          "description": "Every value that keeps it from being ready, with what is wrong with it.",
+          "type": "array",
+          "items": { "type": "object", "required": ["name", "reason", "text"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "reason": { "type": "string" }, "text": { "description": "Both as people read them.", "type": "string" } } }
+        },
+        "short": { "description": "The same in a few words.", "type": "string" }
+      }
+    },
+    "machines": {
+      "description": "What hc_load_machines() gives: the built-in machine, then those of the space and of the member, and the files that were ignored.",
+      "type": "object",
+      "required": ["machines", "problems", "reached"],
+      "additionalProperties": false,
+      "properties": {
+        "machines": { "type": "array", "items": { "$ref": "#/$defs/machine" } },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "additionalProperties": false,
+            "properties": { "file": { "type": "string" }, "reason": { "type": "string" } }
+          }
+        },
+        "reached": { "description": "False when the space's folder did not answer in time.", "type": "boolean" }
       }
     },
     "saw_profile_file": {
@@ -10165,6 +10612,117 @@
         },
         "layout": { "type": "object", "description": "As `sheet_layout` gives it, when there are sheet parts." },
         "turned": { "type": "object", "description": "By body, as `turning_template` gives it." }
+      }
+    },
+    "box_xyz": {
+      "description": "A box along the axes of the model.",
+      "type": "object",
+      "required": ["low", "high"],
+      "additionalProperties": false,
+      "properties": { "low": { "$ref": "#/$defs/point_xyz" }, "high": { "$ref": "#/$defs/point_xyz" } }
+    },
+    "machine_frame": {
+      "description": "Where the zero of a setup is in the model, and which way its axes run there (R-CAM-003 C3).",
+      "type": "object",
+      "required": ["origin", "x", "y", "z"],
+      "additionalProperties": false,
+      "properties": { "origin": { "$ref": "#/$defs/point_xyz" }, "x": { "$ref": "#/$defs/point_xyz" }, "y": { "$ref": "#/$defs/point_xyz" }, "z": { "$ref": "#/$defs/point_xyz" } }
+    },
+    "blank_fit": { "description": "Whether the machine reaches all of the blank; `unknown` when its profile has no travel.", "enum": ["fits", "large", "unknown"] },
+    "view:jobs": {
+      "description": "What hc_query() gives for `jobs` (R-CAM-001 to R-CAM-003): each job with the line that names its machine, the size of its blank and whether that fits, what stands in the way of a simulation and of posting, and its setups. `key` changes with everything a toolpath comes from. Only `stopped` when a read was stopped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "body", "bodyName", "machine", "blank", "zero", "size", "thickness", "fit", "problem", "line", "setups", "key", "simulation", "refusals"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "body": { "$ref": "#/$defs/id" },
+              "bodyName": { "type": "string" },
+              "machine": {
+                "type": "object",
+                "required": ["id", "name", "found", "ready", "short"],
+                "additionalProperties": false,
+                "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "found": { "type": "boolean" }, "ready": { "type": "boolean" }, "short": { "description": "What keeps it from being ready.", "type": "string" } }
+              },
+              "blank": { "$ref": "#/$defs/blank" },
+              "zero": { "$ref": "#/$defs/work_zero" },
+              "size": { "description": "Of the blank in X and Y; empty when it cannot be worked out.", "type": "string" },
+              "thickness": { "type": "string" },
+              "fit": { "$ref": "#/$defs/blank_fit" },
+              "problem": { "description": "Why the job cannot be cut as it is; empty when it can.", "type": "string" },
+              "line": { "type": "string" },
+              "setups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "name", "flip", "side", "pins", "operations"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id" },
+                    "name": { "$ref": "#/$defs/name" },
+                    "flip": { "$ref": "#/$defs/flip" },
+                    "side": { "description": "Which side of the part is up.", "enum": ["top", "bottom"] },
+                    "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
+                    "operations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "name", "type", "tool", "on", "state", "problem"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "type": { "type": "string" }, "tool": { "type": "string" }, "on": { "type": "boolean" },
+                          "state": { "enum": ["problem", "needs_bit", "no_toolpath"] },
+                          "problem": { "type": "string" }
+                        }
+                      }
+                    },
+                    "frame": { "$ref": "#/$defs/machine_frame" }
+                  }
+                }
+              },
+              "key": { "type": "string" },
+              "simulation": { "description": "Whether the simulation that `simulated` named is one of the job as it is now.", "enum": ["none", "current", "out_of_date"] },
+              "refusals": {
+                "description": "Why the job cannot be simulated or posted; empty when nothing stands in the way.",
+                "type": "object",
+                "required": ["simulate", "post"],
+                "additionalProperties": false,
+                "properties": { "simulate": { "type": "string" }, "post": { "type": "string" } }
+              },
+              "box": { "description": "The blank in the model.", "$ref": "#/$defs/box_xyz" }
+            }
+          }
+        }
+      }
+    },
+    "view:job_plan": {
+      "description": "What hc_query() gives for `job_plan` (R-CAM-002, R-CAM-003): the bodies that can be cut, the usual margin, and for the body, blank and zero that were asked the size, whether it fits and why the job cannot be made. Only `stopped` when a read was stopped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "bodies": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } }
+        },
+        "body": { "description": "The one it is worked out for; empty when there is none.", "type": "string" },
+        "margin": { "description": "The usual margin in mm.", "type": "number" },
+        "size": { "type": "string" },
+        "thickness": { "type": "string" },
+        "fit": { "$ref": "#/$defs/blank_fit" },
+        "problem": { "type": "string" },
+        "travel": { "description": "How far the machine moves in X and Y; empty when its profile does not say.", "type": "string" },
+        "part": { "$ref": "#/$defs/box_xyz" },
+        "box": { "description": "The blank in the model.", "$ref": "#/$defs/box_xyz" },
+        "frame": { "$ref": "#/$defs/machine_frame" }
       }
     },
     "view:cut_list": {

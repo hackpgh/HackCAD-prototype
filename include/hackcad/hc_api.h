@@ -190,6 +190,9 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `stock`: the lumber and sheet goods of the project, with their sizes.
  * - `stock_cuts`: the parts cut from a stock, with their finished size and the way their grain runs.
  * - `plan_set`: the sheets that printed plans can have, and the pages of those chosen, drawn in mm on paper (R-WOOD-019). Can be read apart.
+ * - `jobs`: the machining jobs with their setups and operations, whether the machine reaches the blank, and what stands in the way of a
+ *   simulation and of posting (R-CAM-001). Can be read apart.
+ * - `job_plan`: a machining job worked out before it is made: the blank, its size and where the zero lies. Can be read apart.
  * - `cut_list`: the parts that are cut, below their stock, equal ones in one row (R-WOOD-016). Can be read apart, as the next three.
  * - `cut_list_csv`: the same as the text of a CSV file.
  * - `lumber_order`: what to buy of each stock: board feet, pieces, lengths or sheets.

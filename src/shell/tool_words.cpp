@@ -183,7 +183,7 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "animate, motor, motion study")},
     {"job_setup", QT_TRANSLATE_NOOP("ToolWords", "Choose the machine, the stock and its zero point"),
      QT_TRANSLATE_NOOP("ToolWords", "Set up the machine"),
-     QT_TRANSLATE_NOOP("ToolWords", "setup, stock, origin, zero, machine")},
+     QT_TRANSLATE_NOOP("ToolWords", "setup, stock, origin, zero, machine"), 0, "tool-job_setup", ANYTHING}, // the chosen part becomes the one to cut
     {"toolpaths", QT_TRANSLATE_NOOP("ToolWords", "Plan where the cutter goes"),
      QT_TRANSLATE_NOOP("ToolWords", "Plan the cutter's path"),
      QT_TRANSLATE_NOOP("ToolWords", "path, profile, contour, clearing, CAM, milling")},

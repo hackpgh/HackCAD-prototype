@@ -937,6 +937,13 @@
     </message>
 </context>
 <context>
+    <name>BlankLayer</name>
+    <message>
+        <source>Zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BoardEnds</name>
     <message>
         <source>Board ends</source>
@@ -1834,6 +1841,129 @@
     </message>
     <message>
         <source>Add drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CamBar</name>
+    <message>
+        <source>Job setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CAM toolbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the machine, the blank and its zero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip on X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip on Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pocket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Engrave</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>V-carve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Relief</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simulate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post G-code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>create a job first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the same blank again, as it lies or turned over.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CamMode</name>
+    <message>
+        <source>Job setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the point on the blank where you touch off the bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a corner of the blank to put the zero there, or drag the zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the zero to another corner of the blank, or change the job with Job setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click Job setup to choose the machine and the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machining</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5448,6 +5578,235 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Pick a stock for the insert.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>JobOverview</name>
+    <message>
+        <source>No job yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Job setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine and blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No job yet. A job tells HackCAD which machine and blank you are using · click Job setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No operations yet · Pocket, Contour and the other cuts come in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buttons of the job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This machine is not in your library. Choose another one in Job setup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can plan and simulate on this machine, but not post: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>JobPanel</name>
+    <message>
+        <source>Job setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part to cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size of the blank and travel of the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create job and Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part + margin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the stock library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A block around the part, larger on every side.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A piece of a sheet, a board, a flat bar or a plate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another body of the project, such as a casting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extra material around the part. It holds the tabs and the pins.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock margin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type to search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length of the piece along X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length of the piece along Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Piece</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not ready: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adding a machine comes in a later version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This machine is not in your library. Choose another one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can plan and simulate on this machine, but not post: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the material of the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no other body to cut from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the body to cut from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blank %1, %2 thick
+Travel not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blank %1, %2 thick ✓
+Travel %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blank %1, %2 thick
+Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11794,6 +12153,77 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>SetupTree</name>
+    <message>
+        <source>needs a bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no toolpath yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup %1 · %2, flipped on X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup %1 · %2, flipped on Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A job has at least one setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ShapeMode</name>
     <message>
         <source>%1 · region %2</source>
@@ -17485,6 +17915,86 @@ Click for perspective%1</source>
     </message>
     <message>
         <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ZeroField</name>
+    <message>
+        <source>Back left corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle of the back edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back right corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle of the left edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle of the right edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front left corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle of the front edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front right corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The point on your blank where you touch off the bit. The machine measures everything from here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zero on the top of the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zero on the bottom of the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then click anywhere on the blank in the view.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

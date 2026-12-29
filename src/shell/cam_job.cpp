@@ -1,0 +1,61 @@
+#include "cam_job.h"
+
+#include <QJsonArray>
+
+#include <optional>
+
+using namespace Qt::StringLiterals;
+
+namespace {
+
+render::Vec3 vectorOf(const QJsonValue &read) { return {read["x"_L1].toDouble(), read["y"_L1].toDouble(), read["z"_L1].toDouble()}; }
+
+CamOperation operationOf(const QJsonObject &read) {
+    CamOperation operation{.id = read["id"_L1].toString(), .name = read["name"_L1].toString(), .type = read["type"_L1].toString(),
+                           .tool = read["tool"_L1].toString(), .problem = read["problem"_L1].toString()};
+    const auto state = read["state"_L1].toString();
+    operation.state = !read["on"_L1].toBool(true) ? OperationState::Off
+                      : state == "problem"_L1     ? OperationState::Problem
+                      : state == "needs_bit"_L1   ? OperationState::NeedsBit
+                                                  : OperationState::NoToolpath;
+    return operation;
+}
+
+} // namespace
+
+std::optional<BlankPlace> BlankPlace::from(const QJsonObject &box, const QJsonObject &frame) {
+    if (box.isEmpty() || frame.isEmpty())
+        return {};
+    return BlankPlace{.low = vectorOf(box["low"_L1]), .high = vectorOf(box["high"_L1]), .origin = vectorOf(frame["origin"_L1]),
+                      .x = vectorOf(frame["x"_L1]), .y = vectorOf(frame["y"_L1]), .z = vectorOf(frame["z"_L1])};
+}
+
+CamJob CamJob::from(const QJsonObject &read) {
+    CamJob job;
+    job.id = read["id"_L1].toString();
+    job.name = read["name"_L1].toString();
+    job.body = read["body"_L1].toString();
+    job.bodyName = read["bodyName"_L1].toString();
+    job.line = read["line"_L1].toString();
+    job.size = read["size"_L1].toString();
+    job.problem = read["problem"_L1].toString();
+    const auto machine = read["machine"_L1].toObject();
+    job.machine = machine["id"_L1].toString();
+    job.machineName = machine["name"_L1].toString();
+    job.isFound = machine["found"_L1].toBool();
+    job.isTooLarge = read["fit"_L1].toString() == "large"_L1;
+    job.blank = read["blank"_L1].toObject();
+    job.zero = read["zero"_L1].toObject();
+    const auto refusals = read["refusals"_L1].toObject();
+    job.noSimulation = refusals["simulate"_L1].toString();
+    job.noPost = refusals["post"_L1].toString();
+    const auto box = read["box"_L1].toObject();
+    for (const auto &one : read["setups"_L1].toArray()) {
+        CamSetup setup{.id = one["id"_L1].toString(), .name = one["name"_L1].toString(), .isBottom = one["side"_L1].toString() == "bottom"_L1,
+                       .flip = one["flip"_L1].toString(), .operations = {}, .place = BlankPlace::from(box, one["frame"_L1].toObject())};
+        for (const auto &operation : one["operations"_L1].toArray())
+            setup.operations << operationOf(operation.toObject());
+        job.setups << setup;
+    }
+    return job;
+}

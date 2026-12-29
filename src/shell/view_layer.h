@@ -45,6 +45,7 @@ public:
         BedCheck,        ///< The red outline of the bodies that do not fit on the printer's bed (BedLine).
         TravelEnvelope,  ///< Where the machines of the library move (TravelEnvelope).
         LaidStock,       ///< The board or sheet that lies at the origin (StockMode).
+        Blank,           ///< The blank of a machining job and its zero on the CAM tab (BlankLayer).
         SketchInPlace,   ///< The selected sketches where they lie, while none is open (SketchInPlace).
         SketchPlacement, ///< The question what a sketch lies on, lit under the shapes (SketchPlacement).
         FinalResult,     ///< The outline of the part as it was when the open sketch was opened, under the sketch (FinalResult).

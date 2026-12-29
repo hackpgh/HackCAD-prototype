@@ -5,6 +5,7 @@
 #include "assembly.h"
 #include "attach.h"
 #include "cabinets.h"
+#include "cam.h"
 #include "drawing.h"
 #include "edge_profiles.h"
 #include "electronics.h"
@@ -36,6 +37,6 @@
 
 namespace walks {
 
-inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), exchange(), drawing(), electronics(), print(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), tolerance(), artwork(), inlay(), plans()}; }
+inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds(), patterns(), shells(), splits(), fits(), flex(), edge_profiles(), exchange(), drawing(), electronics(), print(), variants(), library(), stock(), joints(), cabinets(), assembly(), turning(), tolerance(), artwork(), inlay(), plans(), cam()}; }
 
 } // namespace walks

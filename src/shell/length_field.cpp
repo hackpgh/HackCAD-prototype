@@ -42,6 +42,11 @@ void LengthField::showExactly() {
     showLength();
 }
 
+void LengthField::explain(const QString &text) {
+    m_explanation = text;
+    showProblem(m_problem);
+}
+
 void LengthField::setLength(double length) {
     m_length = length;
     showLength();
@@ -85,8 +90,9 @@ void LengthField::showLength() {
 void LengthField::showProblem(const QString &problem) {
     m_problem = problem;
     const auto hint = problem.isEmpty() ? m_project.show(m_length).other : problem;
-    setToolTip(hint.toHtmlEscaped()); // or a typed "<b>" would be a format
-    setAccessibleDescription(hint);
+    const auto explained = m_explanation.isEmpty() || !problem.isEmpty() ? QString() : m_explanation + u'\n';
+    setToolTip((explained + hint).toHtmlEscaped().replace(u'\n', QLatin1StringView("<br>"))); // or a typed "<b>" would be a format
+    setAccessibleDescription(explained + hint);
     QPalette colours; // the window's, or black on amber in both themes
     if (!problem.isEmpty()) {
         colours.setColor(QPalette::Base, QColor(0xffc107));

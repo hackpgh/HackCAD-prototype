@@ -53,6 +53,13 @@ target_include_directories(plans_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PR
 target_link_libraries(plans_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(plans_tests)
 
+# Machines, machining jobs, the blank and the work zero (R-CAM-001 to R-CAM-004).
+add_executable(cam_tests core/cam/cam_work.h core/cam/job_test.cpp core/cam/machine_test.cpp core/cam/placement_test.cpp)
+target_compile_definitions(cam_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(cam_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(cam_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(cam_tests)
+
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
 add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_electronics.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
@@ -459,6 +466,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_turning_test)
     add_test(NAME shell.viewport_turning_test_at_200_percent COMMAND viewport_turning_test)
     hackcad_set_shell_environment(shell.viewport_turning_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_cam_test shell/app_window.h shell/cam_table.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_cam_test.cpp)
+    target_compile_definitions(viewport_cam_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(viewport_cam_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_cam_test)
+    add_test(NAME shell.viewport_cam_test_at_200_percent COMMAND viewport_cam_test)
+    hackcad_set_shell_environment(shell.viewport_cam_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_cut_list_test shell/app_window.h shell/cabinet_table.h shell/graphics.h shell/joinery_table.h shell/pdf_reader.h shell/viewport_fixture.h shell/waiting.h shell/viewport_cut_list_test.cpp)
     target_compile_definitions(viewport_cut_list_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(viewport_cut_list_test PRIVATE hackcad_shell hackcad_warnings)

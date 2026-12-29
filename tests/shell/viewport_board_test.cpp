@@ -5,7 +5,10 @@
 #include "board_mode.h"
 #include "body_processes.h"
 #include "board_paper.h"
+#include "cam_bar.h"
+#include "cam_mode.h"
 #include "graphics.h"
+#include "job_panel.h"
 #include "joinery_table.h"
 #include "library_rail.h"
 #include "model_tree.h"
@@ -180,6 +183,7 @@ private slots:
     void drawATrace();
     void theToolsAndThePage();
     void holesAndAreas();
+    void aJobForTheBoard();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportBoardTest)
@@ -534,6 +538,41 @@ void ViewportBoardTest::holesAndAreas() {
     bench.click(u"boardAddArea"_s);
     bench.drag({5, 5}, {15, 12});
     QCOMPARE(bench.paper().board()[u"keep_outs"].toArray().size(), 1);
+}
+
+// A drawn board as the part of a machining job, set up straight from its page (R-CAM-001 C1, R-CAM-002 C2).
+void ViewportBoardTest::aJobForTheBoard() {
+    const Bench bench;
+    QVERIFY(faultyBoard(bench));
+    QVERIFY(bench.open());
+    auto &cam = *bench.window.findChild<CamMode *>();
+    const auto read = [&] { return bench.ready() && QTest::qWaitFor([&] { return !cam.isReading() && !cam.machines().isReading(); }, 30000); };
+    const auto job = [&] { return QJsonDocument::fromJson(bench.project.query(u"jobs"_s, "{}").value_or("{}")).object()[u"jobs"][0].toObject(); };
+
+    bench.window.tools().start(u"job_setup"_s);
+    QVERIFY(read());
+    QVERIFY(!bench.mode().isShown());
+    QVERIFY(cam.panel().isVisible());
+    const auto *body = cam.panel().findChild<QComboBox *>(u"jobBody"_s);
+    QCOMPARE(body->currentData().toString(), u"board-1"_s); // the board first, then the resistors on it
+    QCOMPARE(body->count(), 5);
+    QCOMPARE(cam.panel().findChild<QLabel *>(u"jobProblem"_s)->text(), QString());
+    const auto size = cam.panel().findChild<QLabel *>(u"DLG-CAM-01.E3"_s)->text();
+    QVERIFY2(size.startsWith(u"Blank 80 × 60 mm, 1.6 mm thick ✓"_s), qPrintable(size));
+    QTest::mouseClick(cam.panel().findChild<QAbstractButton *>(u"jobOk"_s), Qt::LeftButton);
+    QVERIFY(read());
+    QCOMPARE(job()[u"body"].toString(), u"board-1"_s);
+
+    // A trace is not cut by a job yet, so it does not make one out of date.
+    const auto key = job()[u"key"].toString();
+    QVERIFY(!key.isEmpty());
+    QVERIFY(bench.change(u"change_trace"_s, {{u"trace"_s, u"trace-1"_s}, {u"width"_s, 0.7}}));
+    QVERIFY(read());
+    QCOMPARE(job()[u"key"].toString(), key);
+
+    QVERIFY(bench.window.findChild<CamBar *>()->isVisible());
+    QVERIFY(bench.open());
+    QVERIFY(!bench.window.findChild<CamBar *>()->isVisible());
 }
 
 QTEST_MAIN(ViewportBoardTest)

@@ -8,6 +8,7 @@
 #include "bottom_view.h"
 #include "cabinet_facts.h"
 #include "cabinet_mode.h"
+#include "cam_mode.h"
 #include "circuit_export_mode.h"
 #include "cut_list_mode.h"
 #include "drawers_mode.h"
@@ -122,6 +123,7 @@ void buildModes(const ModeHost &host) {
     new ArtworkMode(host); // after ImportMode, whose filter of the view would take the drawings that are dropped
     new InlayMode(host);
     new CutListMode(host);
+    new CamMode(host);
     new BoardMode(host); // after StepEdit, which opens the step of a board
     new ModelSelectionMode(host); // stays last, whatever joins later
 }

@@ -1,0 +1,45 @@
+{
+  "id": "shapeoko-3-xl",
+  "name": "Shapeoko 3 XL",
+  "travel": { "x": 812, "y": 406, "z": 76 },
+  "maxFeed": { "xy": 5000, "z": 5000 },
+  "spindle": { "lowest": 12000, "highest": 30000, "control": "hand" },
+  "units": "mm",
+  "fileMode": "setup",
+  "zRemeasure": "hand",
+  "bitsetter": false,
+  "probe": false,
+  "tapping": false,
+  "template": {
+    "name": "generic",
+    "extension": "nc",
+    "blocks": {
+      "start": "G90 G94 G17\nG54",
+      "end": "M5\nG0 Z{safe_height}\nM2",
+      "spindle_start": "M3 S{spindle_speed}\nG4 P{wait_time}",
+      "spindle_stop": "M5",
+      "bit_change": "M5\nG0 Z{safe_height}\nM0 (Fit bit {tool_number}: {tool_name}. Set Z zero again by hand.)",
+      "probe": ""
+    }
+  },
+  "origins": {
+    "travel": {
+      "origin": "published",
+      "source": "SparkFun, Shapeoko XL with Z-Plus: 812.8 x 406.4 x 76.2 mm (32 x 16 x 3 in). Carbide 3D gives 33 x 16 in on its page of January 2020",
+      "link": "https://www.sparkfun.com/shapeoko-xl-z-plus-no-router-69mm.html",
+      "date": "2026-12-28"
+    },
+    "maxFeed": {
+      "origin": "published",
+      "source": "Shapeoko wiki, settings of the controller $110 to $112, listed for a Shapeoko 3 with a belt on Z; the Z axis with a screw may be slower",
+      "link": "https://web.archive.org/web/20201111215629/https://wiki.shapeoko.com/index.php/Shapeoko_3",
+      "date": "2026-12-28"
+    },
+    "spindle": {
+      "origin": "published",
+      "source": "Carbide 3D, Carbide Compact Router: 12,000 to 30,000 rpm, set with a dial. The machine is sold without a router, another one has other speeds",
+      "link": "https://shop.carbide3d.com/products/carbide-compact-router",
+      "date": "2026-12-28"
+    }
+  }
+}

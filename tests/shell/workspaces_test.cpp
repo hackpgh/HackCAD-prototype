@@ -105,6 +105,8 @@ void WorkspacesTest::regionsStayWhereTheyAre() {
                 region = app.find(u"SCR-PRINT-01.E4"_s);
             if (number == 4 && app.frame.workspace() == WorkspaceFrame::Drawing) // and the tools of the sheet (#68)
                 region = app.find(u"SCR-DRAW-01.E4"_s);
+            if (number == 4 && app.frame.workspace() == WorkspaceFrame::Cam) // and the bar of the jobs (#90)
+                region = app.find(u"SCR-CAM-01.E1"_s);
             if (number == 4 && app.frame.workspace() == WorkspaceFrame::Assembly) // and those for placed parts (#102)
                 region = app.find(u"SCR-ASM-01.E1"_s);
             QVERIFY2(region, qPrintable(QString::number(number)));
@@ -119,12 +121,15 @@ void WorkspacesTest::regionsStayWhereTheyAre() {
         QCOMPARE(places, first);
         QCOMPARE(app.find<QLabel>(u"noParts"_s)->text(), u"No parts yet · Press S and click a plane to start one"_s);
         const auto shown = app.frame.workspace();
-        QCOMPARE(app.find<QLabel>(u"propertiesText"_s)->text(), shown == WorkspaceFrame::Assembly ? u"Choose a placed part to see where it stands."_s
-                                                                                                  : u"Select something to see its settings"_s);
+        if (shown == WorkspaceFrame::Cam) // the panel has the jobs
+            QVERIFY(app.find<QLabel>(u"camEmptyText"_s)->isVisible());
+        else
+            QCOMPARE(app.find<QLabel>(u"propertiesText"_s)->text(), shown == WorkspaceFrame::Assembly ? u"Choose a placed part to see where it stands."_s
+                                                                                                      : u"Select something to see its settings"_s);
         const auto *tools = app.find<QLabel>(u"noTools"_s);
-        // Print, Drawing and Assembly have a bar of their own in the toolbar's place (#50, #68, #102)
+        // Print, Drawing, Assembly and CAM have a bar of their own in the toolbar's place (#50, #68, #102, #90)
         QCOMPARE(tools->isVisible(), shown != WorkspaceFrame::Model && shown != WorkspaceFrame::Print && shown != WorkspaceFrame::Drawing &&
-                                         shown != WorkspaceFrame::Assembly);
+                                         shown != WorkspaceFrame::Assembly && shown != WorkspaceFrame::Cam);
         if (tools->isVisible())
             QVERIFY2(tools->text().endsWith(u" · no tools here yet"), qPrintable(tools->text()));
     }

@@ -133,6 +133,9 @@ QStringList namesIn(const Project &project) {
     const auto sheets = QJsonDocument::fromJson(project.query(u"sheets"_s).value_or(QByteArray())).object()[u"sheets"].toArray();
     for (const auto &sheet : sheets)
         names << sheet[u"name"].toString();
+    const auto jobs = QJsonDocument::fromJson(project.query(u"jobs"_s).value_or(QByteArray())).object()[u"jobs"].toArray();
+    for (const auto &job : jobs)
+        names << job[u"name"].toString();
     const auto assembly = QJsonDocument::fromJson(project.query(u"assembly"_s).value_or(QByteArray())).object();
     for (const auto &list : {assembly[u"instances"], assembly[u"assemblies"]})
         for (const auto &one : list.toArray())

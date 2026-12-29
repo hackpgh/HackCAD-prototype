@@ -1,0 +1,225 @@
+#include "core/bodies.h"
+#include "core/cam/cam.h"
+#include "core/cam/machine.h"
+#include "core/eval/plan.h"
+#include "core/json_fields.h"
+#include "core/session.h"
+#include "core/stock/library.h"
+
+#include <algorithm>
+#include <functional>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace core::cam {
+namespace {
+
+json::Value text(std::string value) { return {std::move(value)}; }
+
+json::Value vector_json(const kernel::Vec3 &one) { return {json::Object{{"x", {one.x}}, {"y", {one.y}}, {"z", {one.z}}}}; }
+
+json::Value box_json(const Box &box) { return {json::Object{{"low", vector_json(box.low)}, {"high", vector_json(box.high)}}}; }
+
+json::Value frame_json(const Frame &frame) {
+    return {json::Object{{"origin", vector_json(frame.origin)}, {"x", vector_json(frame.x)}, {"y", vector_json(frame.y)}, {"z", vector_json(frame.z)}}};
+}
+
+const char *name_of(Fit::State state) { return state == Fit::State::fits ? "fits" : state == Fit::State::large ? "large" : "unknown"; }
+
+/** The machines that whoever asks has, from `args.machines`. */
+std::vector<Machine> machines_in(const json::Value &args) {
+    std::vector<Machine> result;
+    if (const auto *given = args.member("machines"))
+        for (const auto &one : *given->as<json::Array>())
+            result.push_back(machine_of(one));
+    return result;
+}
+
+Reach reach_of(const Machine *machine) { return machine ? Reach{.x = machine->travel[0], .y = machine->travel[1]} : Reach{}; }
+
+std::string name_of_body(const Model &model, const eval::Plan &plan, const std::string &id) {
+    const auto *body = eval::body_in(plan, id);
+    return body ? body_name(model, id, body->name, body->part) : id;
+}
+
+/** The key of a job: another one as soon as anything differs that a toolpath or a simulation comes from (R-CAM-003 C6). Names are none of it. */
+std::string key_of(Job job, const Placed &placed, const Machine *machine) {
+    job.name.clear();
+    for (auto &setup : job.setups) {
+        setup.name.clear();
+        for (auto &operation : setup.operations)
+            operation.name.clear();
+    }
+    eval::Hasher hash;
+    hash.add(json::write(to_json(job))).add(placed.part_key);
+    if (placed.blank)
+        hash.add(json::write(box_json(*placed.blank)));
+    hash.add(machine ? json::write(to_json(*machine)) : std::string());
+    return eval::text_of(hash.key());
+}
+
+/** What stands in the way of an operation: no bit, or a face or an edge that is not there any more. */
+json::Value operation_json(const Model &model, const Job &job, const Operation &operation) {
+    auto geometry = operation.geometry;
+    const auto problem = operation.on ? renew_geometry(model, job.body, geometry) : std::nullopt;
+    return {json::Object{{"id", text(operation.id)},
+                         {"name", text(operation.name)},
+                         {"type", text(operation.type)},
+                         {"tool", text(operation.tool)},
+                         {"on", {operation.on}},
+                         {"state", text(problem ? "problem" : operation.tool.empty() ? "needs_bit" : "no_toolpath")},
+                         {"problem", text(problem.value_or(std::string()))}}};
+}
+
+json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed) {
+    json::Array pins, operations;
+    for (const auto &pin : setup.pins)
+        pins.push_back(to_json(pin));
+    for (const auto &operation : setup.operations)
+        operations.push_back(operation_json(model, job, operation));
+    json::Object result{{"id", text(setup.id)},
+                        {"name", text(setup.name)},
+                        {"flip", text(setup.flip)},
+                        {"side", text(setup.flip == "none" ? "top" : "bottom")},
+                        {"pins", {std::move(pins)}},
+                        {"operations", {std::move(operations)}}};
+    if (placed.blank)
+        result.emplace("frame", frame_json(frame_of(*placed.blank, job.zero, setup.flip)));
+    return {std::move(result)};
+}
+
+/** The one line of a job: its machine, the size of its blank and whether that fits, or what is wrong (R-CAM-001 C7). */
+std::string line_of(const std::string &machine, const Machine *found, const std::string &size, const std::string &problem, Fit::State state) {
+    static const std::string DOT = " \xC2\xB7 ";
+    if (!found)
+        return machine + DOT + "machine missing";
+    const auto blocking = short_text(blockers(*found));
+    auto line = machine + (size.empty() ? "" : DOT + size);
+    if (!problem.empty())
+        return line + DOT + "does not work: " + problem;
+    if (state == Fit::State::large)
+        return line + DOT + "too large";
+    if (state == Fit::State::fits)
+        line += DOT + "fits";
+    return blocking.empty() ? line : line + DOT + "not ready: " + blocking;
+}
+
+/** The size of a blank as people read it. */
+struct Texts {
+    std::string size, thickness;
+};
+Texts texts_of(const std::optional<Box> &blank, Units units) {
+    if (!blank)
+        return {};
+    const auto size = blank->size();
+    return {.size = size_text(size.x, size.y, units), .thickness = stock::length_text(size.z, units)};
+}
+
+json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job, const std::vector<Machine> &machines, const json::Value *simulated) {
+    const auto *machine = find(machines, job.machine.id);
+    const auto placed = place(model, job.body, job.blank);
+    auto problem = placed.problem;
+    if (problem.empty())
+        problem = zero_problem(*placed.blank, job.zero).value_or(std::string());
+    const auto fit = placed.blank ? fit_of(*placed.blank, reach_of(machine), job.machine.name, model.units) : Fit{};
+    const auto [size, thickness] = texts_of(placed.blank, model.units);
+    const auto blocking = machine ? blockers(*machine) : std::vector<Blocker>{};
+
+    // A machine that is not ready can still be planned for and simulated; its files cannot be written (DLG-CAM-01 S3).
+    const std::string no_simulation = !machine ? "machine missing" : !problem.empty() ? problem : fit.text;
+    std::string no_post = no_simulation;
+    for (const auto &one : no_post.empty() ? blocking : std::vector<Blocker>{})
+        no_post += (no_post.empty() ? "not ready: " : ", ") + one.name + " " + one.reason;
+
+    const auto key = key_of(job, placed, machine);
+    const auto *kept = simulated ? simulated->member(job.id) : nullptr;
+    json::Array setups;
+    for (const auto &setup : job.setups)
+        setups.push_back(setup_json(model, job, setup, placed));
+    json::Object result{
+        {"id", text(job.id)},
+        {"name", text(job.name)},
+        {"body", text(job.body)},
+        {"bodyName", text(name_of_body(model, plan, job.body))},
+        {"machine", {json::Object{{"id", text(job.machine.id)}, {"name", text(job.machine.name)}, {"found", {machine != nullptr}}, {"ready", {machine && blocking.empty()}}, {"short", text(short_text(blocking))}}}},
+        {"blank", to_json(job.blank)},
+        {"zero", to_json(job.zero)},
+        {"size", text(size)},
+        {"thickness", text(thickness)},
+        {"fit", text(name_of(fit.state))},
+        {"problem", text(problem.empty() ? fit.text : problem)},
+        {"line", text(line_of(job.machine.name, machine, size, problem, fit.state))},
+        {"setups", {std::move(setups)}},
+        {"key", text(key)},
+        {"simulation", text(!kept ? "none" : *kept->as<std::string>() == key ? "current" : "out_of_date")},
+        {"refusals", {json::Object{{"simulate", text(no_simulation)}, {"post", text(no_post)}}}}};
+    if (placed.blank)
+        result.emplace("box", box_json(*placed.blank));
+    return {std::move(result)};
+}
+
+json::Value jobs_apart(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
+    const auto machines = machines_in(args);
+    const auto plan = eval::plan_of(model);
+    json::Array jobs;
+    for (const auto &job : model.jobs) {
+        if (stop())
+            return {json::Object{{"stopped", {true}}}};
+        jobs.push_back(job_json(model, plan, *job, machines, args.member("simulated")));
+    }
+    return {json::Object{{"jobs", {std::move(jobs)}}}};
+}
+
+/** What the panel of a job shows while somebody fills it in: nothing of it is in the project yet. */
+json::Value plan_apart(const Model &model, const json::Value &args, const std::function<bool()> &) {
+    const auto plan = eval::plan_of(model);
+    json::Array bodies;
+    for (const auto &body : plan.bodies)
+        if (body.merged_into.empty())
+            bodies.push_back({json::Object{{"id", text(body.id)}, {"name", text(body_name(model, body.id, body.name, body.part))}}});
+    auto body = json_fields::text_of(args, "body");
+    if (body.empty() && !bodies.empty())
+        body = json_fields::text_of(bodies.front(), "id");
+    json::Object result{{"bodies", {bodies}}, {"body", text(body)}, {"margin", {usual_margin(model.units)}}};
+
+    const auto *given = args.member("machine");
+    const auto machine = given ? std::optional(machine_of(*given)) : std::nullopt;
+    const auto *blank = args.member("blank"), *zero = args.member("zero");
+    const auto wanted = blank ? blank_of(*blank) : Blank{.margin = usual_margin(model.units)};
+    const auto where = zero ? zero_of(*zero) : Zero{};
+    const auto placed = body.empty() ? Placed{.problem = "Draw a part first. A job cuts a body."} : place(model, body, wanted);
+    const auto fit = placed.blank ? fit_of(*placed.blank, reach_of(machine ? &*machine : nullptr), machine ? machine->name : std::string(), model.units) : Fit{};
+    auto problem = placed.problem.empty() ? zero_problem(*placed.blank, where).value_or(std::string()) : placed.problem;
+    if (problem.empty())
+        problem = fit.text;
+    if (problem.empty() && !machine)
+        problem = "Choose a machine.";
+    const auto [size, thickness] = texts_of(placed.blank, model.units);
+    result.emplace("size", text(size));
+    result.emplace("thickness", text(thickness));
+    result.emplace("fit", text(name_of(fit.state)));
+    result.emplace("problem", text(problem));
+    result.emplace("travel", text(machine && machine->travel[0] && machine->travel[1] ? travel_text(*machine->travel[0], *machine->travel[1], model.units) : std::string()));
+    if (placed.part)
+        result.emplace("part", box_json(*placed.part));
+    if (placed.blank) {
+        result.emplace("box", box_json(*placed.blank));
+        result.emplace("frame", frame_json(frame_of(*placed.blank, where, "none")));
+    }
+    return {std::move(result)};
+}
+
+bool never() { return false; }
+
+json::Value jobs_view(const Session &session, const json::Value &args) { return jobs_apart(*session.document().snapshot(), args, &never); }
+json::Value plan_view(const Session &session, const json::Value &args) { return plan_apart(*session.document().snapshot(), args, &never); }
+
+} // namespace
+
+std::vector<NamedView> views() { return {{"jobs", &jobs_view}, {"job_plan", &plan_view}}; }
+
+std::vector<ApartView> apart_views() { return {{"jobs", &jobs_apart}, {"job_plan", &plan_apart}}; }
+
+} // namespace core::cam

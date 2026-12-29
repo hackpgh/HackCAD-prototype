@@ -1,7 +1,6 @@
 #include "travel_envelope.h"
 
-#include "ghosts.h"
-#include "print_meshes.h"
+#include "box_shape.h"
 #include "project.h"
 #include "render_image.h"
 #include "theme.h"
@@ -38,20 +37,11 @@ void shape(TravelEnvelope::Machine &machine, const QJsonArray &corners) {
         machine.low = {std::min(machine.low.x, p.x), std::min(machine.low.y, p.y), std::min(machine.low.z, p.z)};
         machine.high = {std::max(machine.high.x, p.x), std::max(machine.high.y, p.y), std::max(machine.high.z, p.z)};
     }
-    QJsonArray triangles;
-    for (const auto &side : {std::array{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}}) // from outside, counter-clockwise
-        for (const int corner : {side[0], side[1], side[2], side[0], side[2], side[3]})
-            for (const auto &number : corners[corner].toArray())
-                triangles.append(number);
-    machine.box = print_meshes::surfaceOf(triangles, {}, {});
-    render::Lines edges;
-    for (int from = 0; from < 8; ++from)
-        for (const int step : {1, 2, 4})
-            if (!(from & step))
-                edges.push_back({points[from], points[from | step]});
     const auto size = machine.high - machine.low;
     const double dash = std::clamp(std::sqrt(render::dot(size, size)) / 60, 0.2, 10.0);
-    machine.edges = render::dashes(edges, dash, dash * 0.6);
+    auto drawn = boxShape(points, dash, dash * 0.6);
+    machine.box = std::move(drawn.sides);
+    machine.edges = std::move(drawn.edges);
 }
 
 } // namespace

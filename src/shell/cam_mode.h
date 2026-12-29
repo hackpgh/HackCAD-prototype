@@ -1,0 +1,84 @@
+/**
+ * @file
+ * The CAM tab: machining jobs with their machine, blank and zero (SCR-CAM-01, DLG-CAM-01).
+ */
+#pragma once
+
+#include "apart_reader.h"
+#include "cam_job.h"
+#include "machine_library.h"
+#include "workspace_mode.h"
+
+#include <QList>
+#include <QObject>
+#include <QPointer>
+#include <QString>
+#include <QTimer>
+
+#include <optional>
+
+class BlankLayer;
+class CamBar;
+class JobOverview;
+class JobPanel;
+
+/**
+ * Makes the tool Job setup work and fills the CAM tab: its bar, the job with its setups in the properties panel, and the blank with its
+ * zero in the view. The core works out in the background what the jobs are and what a job that is being set up would be.
+ */
+class CamMode : public QObject, public WorkspaceMode {
+    Q_OBJECT
+public:
+    /** Joins the list of the host. */
+    explicit CamMode(const ModeHost &host);
+    ~CamMode() override;
+
+    bool isShown() const;
+    /** Whether an answer of the core is awaited. */
+    bool isReading() const;
+    JobPanel &panel() const;
+    JobOverview &overview() const;
+    BlankLayer &layer() const { return *m_layer; }
+    MachineLibrary &machines() const { return *m_machines; }
+
+    std::optional<QString> hint() const override;
+    bool hintIsNeeded() const override { return !m_refused.isEmpty(); }
+    std::optional<QString> name() const override;
+    std::optional<QString> properties() const override;
+    QWidget *bar() const override;
+    bool isOpen() const override { return isShown(); }
+    bool wantsEscape() const override;
+    void escape() override { close(); }
+    void projectStarted() override;
+    void workspaceLeft() override;
+
+private:
+    void open(bool isNew);
+    void close();
+    void accept();
+    void ask();
+    void read();
+    void take(const QJsonObject &answer);
+    void show();
+    void showBlank();
+    void offerStocks();
+    const CamJob *job() const;
+    bool run(const QString &type, const QJsonObject &args);
+    void setZero(const QJsonObject &zero);
+
+    const ModeHost m_host;
+    QPointer<CamBar> m_bar;
+    QPointer<JobOverview> m_overview;
+    QPointer<JobPanel> m_panel;
+    BlankLayer *m_layer;
+    MachineLibrary *m_machines;
+    QList<CamJob> m_jobs;
+    QString m_job;             ///< The ID of the job that is shown.
+    QString m_refused;         ///< Why the last change was not made.
+    QJsonObject m_plan;        ///< Of the job that is being set up.
+    bool m_isNew = false;      ///< The job that was just made is the one to show.
+    bool m_isSettingUp = false;
+    bool m_isRailOpened = false; ///< The panel opened the properties over the view, and closes them again.
+    QTimer m_soon;             ///< Several changes in a row are read once.
+    ApartReader m_reader, m_planner; ///< Last, as they deliver to what is above.
+};
