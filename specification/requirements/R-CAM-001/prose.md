@@ -7,6 +7,7 @@
 - The toolpath engine must keep a job whose machine profile cannot be found, mark it "machine missing", and refuse to simulate or post it.
 - The app window must show the job's machine, blank size and fit in one line, and must keep tools that need a job unavailable, with the reason on hover and focus, until one exists.
 - The toolpath engine must refuse to delete the last setup of a job.
+- The toolpath engine must store with a job the material when a member chose one, and each bit that its operations use, once, with its number and a copy of its data, so that the job knows its bits without the library.
 
 **Rationale.** Storing intent only, as for the rest of the document (SRC-15#p46), means old toolpaths can never be mistaken for current ones. Replacing a missing machine silently would apply the wrong travel and limits. The reference holds the name beside the ID, so that a member can read which machine is meant on a computer that does not have it. Fields and operation types that only a newer HackCAD knows are kept.
 

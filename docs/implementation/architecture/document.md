@@ -78,7 +78,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `glue_up_preview` | `args`: what `add_glue_up` or `edit_glue_up` takes | The panel and its boards before it is made, or why it cannot be |
 | `test_fit` | `{}` | The gaps and overlaps of the parts, the largest first, each with its size, place and whether it can be repaired; also read apart ([Test fit and build order](test-fit.md)) |
 | `build_order` | `{}` | The parts in the order in which they go together, how each goes in and what is in its way; also read apart ([Test fit and build order](test-fit.md#the-order)) |
-| `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted |
+| `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted |
+| `bit_choice` | `bits` as `hc_bits_text` gives them; optional `machine`, `job`, `operation`, `type`, `material`, `tool`, `need`, `settings` | Which bit is [recommended for a cut](tool-library.md) and why, which can stand in and what they change, and the numbers of the three presets |
 | `job_plan` | optional `machine`, `body`, `blank`, `zero` | What a job would be before it is made: the bodies it can cut, the blank, its size as text, whether it fits, and why not |
 | `sketch_overlay` | `feature`, `sketch` | What the second sketch [would bring into the first](reference-overlays.md#commands-and-view), as lines of its own and as a reference |
 | `part_shapes` | `feature`, `file`; optional `size`, `settings`, `inner` | [What a library part looks like](part-shapes.md#into-the-open-sketch) from the top, the front and the side, or why it has no shape from there |
@@ -235,9 +236,10 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_panel` | `feature`, and `stock`, `offset` or both | Undo, the name of the panel |
 | `fix_fit` | `joint`: give the part that enters it [the length that closes it](test-fit.md#fix-fit-finds-the-length-by-trying) | Undo, the name of the joint |
 | `set_build_order` | `parts`: the member's [order of assembly](test-fit.md#the-order) | Undo Build order |
-| `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)) | Undo, the name of the job |
+| `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, `material`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)) | Undo, the name of the job |
 | `add_setup`, `change_setup`, `delete_setup` | `job`, or `setup` for one that exists; optional `flip` (`none`, `x`, `y`) and `pins`. The last setup of a job stays | Undo, the setup |
-| `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `geometry`, `tool`, `settings`, `on`; to move it `to` and another `setup` | Undo, the operation |
+| `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
+| `renumber_tools` | `job` | Undo; the bits of the job are T1, T2 and so on in the order of use |
 | `delete_job` | `job` | Undo, the name of the job |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
@@ -314,7 +316,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `cabinets` | `cabinets/commands.cpp`: `add_`/`edit_` `cabinet`, `drawers`, and `edit_panel` ([Cabinets, drawers and panels from boards](cabinets.md)) | `cabinets/views.cpp`: `cabinets`, `cabinet_preview` | `tests/core/examples/cabinets.h` |
 | `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart) | `tests/core/examples/assembly.h` |
 | `plans` | `plans/choice.cpp`: `set_plan_set` ([Printed plans](plans.md)) | `plans/views.cpp`: `plan_set` (also read apart) | `tests/core/examples/plans.h` |
-| `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, and `move_operation` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan` | `tests/core/examples/cam.h` |
+| `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, `move_operation` and `renumber_tools` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan`; `cam/choice_view.cpp`: `bit_choice` | `tests/core/examples/cam.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;

@@ -12,9 +12,10 @@ VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 6) { PageRow(name: "Files").id("E4"); Callout(4) }
       HStack(spacing: 6) { PageRow(name: "Tester reports").id("E5"); Callout(5) }
       HStack(spacing: 6) { PageRow(name: "Network").id("E6"); Callout(6) }
+      HStack(spacing: 6) { PageRow(name: "Tool library").id("E9"); Callout(9) }
       Spacer()
     }
-    .padding(8).frame(width: 186, height: 250).background(.surface).border(.separator)
+    .padding(8).frame(width: 186, height: 280).background(.surface).border(.separator)
     VStack(alignment: .leading, spacing: 14) {
       HStack(spacing: 8) { Text("Appearance").font(.headline); Callout(1) }
       FormLayout {
@@ -24,7 +25,7 @@ VStack(alignment: .leading, spacing: 10) {
       }
       Spacer()
     }
-    .frame(width: 440, height: 250).id("E1").ref("F-APP-5.AC5")
+    .frame(width: 440, height: 280).id("E1").ref("F-APP-5.AC5")
   }
   .padding(16).frame(width: 680)
   VStack(alignment: .leading, spacing: 6) {
@@ -37,6 +38,12 @@ VStack(alignment: .leading, spacing: 10) {
     Text("Page Files, under Space folder").font(.caption).foregroundStyle(.secondary)
     HStack(spacing: 6) { CheckBox("Ask for approval").id("E8"); Callout(8) }
     Text("New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder.").font(.caption).foregroundStyle(.secondary)
+  }
+  .padding(8).background(.surface).border(.separator)
+  VStack(alignment: .leading, spacing: 6) {
+    Text("Page Tool library").font(.caption).foregroundStyle(.secondary)
+    Text("The bits for machining: which ones are in the drawers, their sizes, and how fast they cut.")
+    PushButton("Open the tool library")
   }
   .padding(8).background(.surface).border(.separator)
 }

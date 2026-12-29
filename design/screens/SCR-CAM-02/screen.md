@@ -2,30 +2,36 @@
 id: SCR-CAM-02
 title: Operation panel
 status: active
-version: 0.4.0
-rev: 1
+version: pending
+rev: 3
 maturity: draft
 area: CAM
 kind: Panel
-serves: [F-CAM-2, F-CAM-3 (E3 E4 E5 E6 S2), F-CAM-7 (E8)]
+serves: [F-CAM-2, F-CAM-3 (E3 E4 E5 E6 E9 S2 S4), F-CAM-7 (E8)]
 satisfies: [F-CAM-2.AC3, F-CAM-2.AC4, F-CAM-2.AC6, F-CAM-3.AC1, F-CAM-3.AC2, F-CAM-3.AC3, F-CAM-3.AC4, F-CAM-7.AC4]
-hash: 3e98c55ac446
-pins: [definition@0.11.2, design@0.16.15]
+hash: acb7f76a372b
+pins: [definition@0.12.3]
+refs: [SCR-CAM-06]
 ---
 
-E1: Name and explanation | operation type | Such as "Bore: widens a hole to an exact size by circling inside it"
-E2: Shape, side and depth | model feature | Read from the model, shown in purple if from a parameter; a typed value replaces it for this operation and shows Reset to model
-E3: Recommended bit | tool library | Picture, shop name and drawer, such as "1/4 in flat upcut · drawer B3", with Use this tool and Choose another
-E4: Why line | recommendation | One line, such as "Fits the 3/4 in slot, and clears chips upwards"
-E5: Feeds | presets | Gentle, Normal and Fast, with spindle speed, feed, plunge and chip load always shown and editable; a capped value says "Limited by the machine"
-E6: Missing bit card | recommendation | "No 82° countersink in the space library. A 90° V-bit leaves the screw head about 0.01 in proud." with Use 90° V-bit (marked Safe choice) and Add bit
-E7: Tabs | contour only | On, number, width and height; tabs can be dragged along the outline
-E8: Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit
-S1: state ready: a bit is chosen and the path is made → path drawn and time for this operation shown
+E1: Name and kind of cut | operation | The first field chooses the kind and the second gives it a name, which is such as "Pocket" until one is typed; one line below explains the kind in plain words, such as clearing a closed shape down to a flat floor
+E2: What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. They are typed; from the issues of the toolpaths on they come from the model, shown in purple if from a parameter, a typed value replacing the model's for this operation with Reset to model
+E3: Recommended bit | tool library | Picture, shop name such as "1/4 in flat upcut", and below it drawer and kind, such as "B3 · 1/4 in flat upcut", with "Use this tool" and "Choose another"
+E4: Why line | recommendation | One sentence that names the limit that decided, such as "It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out."
+E5: How fast | presets, bit, material and machine | "Gentle", "Normal" and "Fast", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass, with the number of passes and the chip load; a feed above the published one says so below it, such as "Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed."; a value held back says "Limited by the machine" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet
+E6: Missing bit card | recommendation | "No 82° countersink at least 0.385 in wide in the space library.", for each bit that could stand in its effect, such as "A 90° V-bit leaves the screw head about 0.01 in proud.", with "Use 90° V-bit · Safe choice", and "Add bit"
+E7: Tabs | contour only | On, number, width and height; tabs can be dragged along the outline. Not built yet (#92)
+E8: Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit. Not built yet (#92)
+E9: Material | job | What the bit cuts, for all cuts of the job: as the stock, or one of the materials that the bits have numbers for; without one there is no feed
+E10: OK and Cancel | operation | Add cut for a new one, Save for one that exists, and Cancel; an operation can be kept without a bit and then needs one
+S1: state ready: a bit is chosen and the path is made → path drawn and time for this operation shown; the path comes with #92
 S2: state needs a bit: nothing suitable → E6 replaces E3
 S3: state problem: no safe path → red reason, such as "The slot is 5 mm wide and this bit is 6.35 mm"
-I1: entry: click an operation, or add one from the toolbar with geometry selected
+S4: state no published number: the bit has no chip load for the material → no feed is shown and the panel asks for the chip load; without a published depth it asks for a depth and says to start shallow
+I1: entry: Plan a cut, or an operation of the setup list opened by double-click, Enter or its menu; from #92 on also a tool of the toolbar with geometry selected
 I2: Enter applies; Escape restores the values from before the panel was opened
-I3: After a substitution, "Tool numbers skip from T4 to T6" offers Renumber tools
+I3: After a substitution, "Tool numbers skip from T4 to T6" offers Renumber tools in the job list
+I4: Another preset takes the typed numbers away; an emptied number is worked out again; one that the machine cannot do is refused with its limit, and the last one stays
+I5: Choose another and Add bit open SCR-CAM-06; Add bit with the sizes that the cut needs filled in
 A1: Presets are one radio group; its name is read with the resulting feed and unit
 A2: The safe choice is marked by a word, not only by colour

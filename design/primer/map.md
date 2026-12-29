@@ -43,7 +43,7 @@ DLG-PARAM-04 | screens | active | 0.17.0 r2 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.16.1 r2 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
-DLG-SHELL-03 | screens | active | 0.17.0 r10 | - | Settings
+DLG-SHELL-03 | screens | active | pending r11 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.16.7 r6 | - | Conflict card
@@ -143,12 +143,12 @@ SCR-ASM-01 | screens | active | pending r3 | - | Assembly workspace
 SCR-ASM-02 | screens | active | 0.4.0 r1 | - | Explode and interference
 SCR-ASM-03 | screens | active | 0.4.0 r1 | - | Bill of materials
 SCR-ASM-04 | screens | active | 0.4.0 r1 | - | Position panel
-SCR-CAM-01 | screens | active | pending r3 | - | CAM workspace
-SCR-CAM-02 | screens | active | 0.4.0 r1 | - | Operation panel
+SCR-CAM-01 | screens | active | pending r4 | - | CAM workspace
+SCR-CAM-02 | screens | active | pending r3 | - | Operation panel
 SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
-SCR-CAM-06 | screens | active | 0.4.0 r1 | - | Tool library
+SCR-CAM-06 | screens | active | pending r2 | - | Tool library
 SCR-DRAW-01 | screens | active | pending r12 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | 0.16.13 r2 | - | Breadboard view
 SCR-ELEC-02 | screens | active | pending r2 | - | Board view

@@ -91,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (125)
+## Not started (121)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -110,10 +110,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-010 | Bill of materials by process | — | 0.2.0 |  |  |
 | R-ASM-011 | Positioning constraints for parts | — | 0.2.0 |  |  |
 | R-ASM-012 | Placed, partly placed and free | — | 0.2.0 |  |  |
-| R-CAM-005 | Tool library and the space's bits | — | 0.2.0 |  |  |
-| R-CAM-006 | Recommended bit with a reason | — | 0.2.0 |  |  |
-| R-CAM-007 | Feeds and speeds presets within the machine's limits | — | 0.2.0 |  |  |
-| R-CAM-008 | Missing bit, its consequence and renumbering | — | 0.2.0 |  |  |
 | R-CAM-009 | Operations made from the model's features | — | 0.2.0 |  |  |
 | R-CAM-010 | Pocket toolpaths | — | 0.2.0 |  |  |
 | R-CAM-011 | Outline cuts with holding tabs | — | 0.2.0 |  |  |
@@ -221,7 +217,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (202)
+## Implemented (206)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -254,10 +250,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-912 | Smooth view with large models | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
-| R-CAM-001 | Job, setup and operation records | 0.2.0 | 0.2.0 | 2026-12-28 | #90 |
+| R-CAM-001 | Job, setup and operation records | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
 | R-CAM-002 | The blank and the machine's travel | 0.3.0 | 0.3.0 | 2026-12-28 | #90 |
 | R-CAM-003 | Work zero, marker and explanations | 0.2.0 | 0.2.0 | 2026-12-28 | #90 |
 | R-CAM-004 | Machine profiles that ship with HackCAD | 0.3.0 | 0.3.0 | 2026-12-28 | #90 |
+| R-CAM-005 | Tool library and the space's bits | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
+| R-CAM-006 | Recommended bit with a reason | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
+| R-CAM-007 | Feeds and speeds presets within the machine's limits | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
+| R-CAM-008 | Missing bit, its consequence and renumbering | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |

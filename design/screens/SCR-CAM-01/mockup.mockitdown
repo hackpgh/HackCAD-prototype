@@ -35,7 +35,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
     OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
     OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
-    VStack(spacing: 0) { OpRow(name: "5 Countersink · screws", bit: "T4 · 82° countersink", state: "Needs a bit") }.id("E4")
+    VStack(spacing: 0) { OpRow(name: "5 Countersink · screws", bit: "T5 · 82° countersink", state: "Needs a bit") }.id("E4")
     OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit", state: "Calculating")
     SetupRow(name: "Setup B · flip on X")
     OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
@@ -43,7 +43,16 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     Spacer()
   }
   .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator).id("E3").ref("F-CAM-1.AC4")
-  HBoxLayout(spacing: 4) { PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
+  HBoxLayout(spacing: 6) {
+    VStack(alignment: .leading, spacing: 4) {
+      Text("T1 1/4 in flat upcut · T2 60° V-bit · T3 1/8 in flat · T5 82° countersink").font(.caption)
+      Text("Tool numbers skip from T3 to T5").font(.caption).foregroundStyle(.orange)
+      PushButton("Renumber tools")
+    }
+    .id("E10")
+    Spacer(); Callout(10)
+  }
+  HBoxLayout(spacing: 4) { PushButton("Plan a cut"); PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
 } history: {
   Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
   RollbackBar()

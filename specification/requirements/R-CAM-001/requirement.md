@@ -3,14 +3,14 @@ id: R-CAM-001
 title: Job, setup and operation records
 status: active
 version: pending
-rev: 1
+rev: 2
 page: REQ.CAM
 slot: reqs
 order: 1
 source: [F-CAM-1.C1, F-CAM-1.C2]
 constrained_by: [A-CAM-1, A-DOC-1, A-FILE-1]
 design: [SCR-CAM-01.E1, SCR-CAM-01.E2, SCR-CAM-01.E3, SCR-CAM-01.S1, DLG-CAM-01.E8]
-hash: f270541182d6
+hash: 398321bd3725
 pins: [specification@0.20.9]
 refs: [A-CAM-1, A-DOC-1, A-FILE-1, A-UI-1]
 ---
@@ -24,4 +24,5 @@ C6: A-CAM-1 MUST keep a job whose machine profile cannot be found, mark it "mach
 C7: A-UI-1 MUST show the job's machine, blank size and fit in one line.
 C8: A-UI-1 MUST keep tools that need a job unavailable, with the reason on hover and focus, until one exists.
 C9: A-CAM-1 MUST refuse to delete the last setup of a job.
+C10: A-CAM-1 MUST store with a job the material when a member chose one, and each bit that its operations use, once, with its number and a copy of its data, so that the job knows its bits without the library.
 V1: A job survives save, reopen and undo without a difference, and a missing machine never turns into another machine.

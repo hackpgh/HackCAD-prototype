@@ -5,7 +5,8 @@ title: Machining jobs
 # Machining jobs
 
 How a job for a CNC machine is set up on the CAM tab, as the code is built (#90). It implements R-CAM-001 to R-CAM-004 on the screens
-SCR-CAM-01 and DLG-CAM-01. This is the base of the CAM tab: bits, toolpaths, the simulation and G-code come with later issues.
+SCR-CAM-01 and DLG-CAM-01. This is the base of the CAM tab. Bits and speeds are on their own page, [Tool library and speeds](tool-library.md);
+toolpaths, the simulation and G-code come with later issues.
 
 ## What a member can do
 
@@ -19,6 +20,7 @@ SCR-CAM-01 and DLG-CAM-01. This is the base of the CAM tab: bits, toolpaths, the
   What the zero and the stock margin are is explained in one line on hover and on keyboard focus.
 - The properties show the job: machine, blank and fit in one line, then the setups with their operations. **Add setup** adds one on the same side,
   flipped on X or flipped on Y. Alt+Up and Alt+Down change the order of the operations, the right-click menu turns them off and deletes them.
+- An operation is planned with its bit and speeds, and the job lists its bits as T1, T2 and so on ([Tool library and speeds](tool-library.md)).
 - A project can have several jobs. Everything is an undo step.
 
 ## How the parts fit together
@@ -61,7 +63,8 @@ nothing in the job.
 A [circuit board](circuit-boards.md) drawn in HackCAD can be the part of a job like any other. The job sees its outline and thickness, not its traces, so a
 changed trace does not make the job out of date. The components on the board are bodies of their own and stand in the same list.
 
-Bits, settings and the geometry of an operation have their places in the record already. A field that this version does not know is kept.
+An operation keeps its bit, what the cut asks of it (`need`) and its settings. The job keeps the material, when a member chose one, and the bits it uses. The geometry of an operation
+has its place in the record already. A field that this version does not know is kept.
 
 ## Machines
 
@@ -85,8 +88,8 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 
 - **The travel was not compared with the real machine.** Nobody has measured it yet. That has to be done before the first cut (R-CAM-004 TC-M1), and so
   has a look at which router, Z axis and firmware settings the machine at the space has.
-- **No cuts yet.** Face, Pocket, Contour, the other operations, Simulate, Post G-code and Setup sheet stand in the toolbar and say that they come in a later
-  version. A new job is empty: no operations are made from the holes and pockets of the model.
+- **No toolpaths yet.** An operation can be planned with its bit and speeds, but not cut. Face, Pocket, Contour, the other operations, Simulate, Post G-code and Setup
+  sheet stand in the toolbar and say that they come in a later version. A new job is empty: no operations are made from the holes and pockets of the model.
 - **No new machine in the app.** A machine is added as a file. The form for it comes later.
 - **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box.
 - **Room for clamps** beside the blank is not part of the check, nor is the height of the blank against the travel in Z.
@@ -100,3 +103,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 1 | 2026-12-28 | The page: jobs, blank, zero, setups and the built-in machine (#90) |
 | 2 | 2026-12-28 | Jobs and Assembly in one project (#90) |
 | 3 | 2026-12-28 | A circuit board as the part of a job (#90) |
+| 4 | 2026-12-28 | Operations with bit and speeds, material of a job (#91) |

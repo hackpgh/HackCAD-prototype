@@ -77,18 +77,23 @@ erDiagram
     map operation_settings
     bool operation_on
     string operation_tool
+    enum material
+    list_map_ tools
+    map operation_need
     map heightField
   }
   Cuttingtool {
     string id PK
-    string shopName
+    string name
     enum type
     decimal diameter
     map geometry
-    enum direction
-    list_Preset_ presets
-    bool owned
+    enum flute
+    map cutting
+    bool inDrawer
     int number
+    string drawer
+    map source
   }
   Document {
     string id PK
@@ -753,9 +758,12 @@ The plan for cutting something. A job picks a machine and stock; each setup is o
 | F8 | setup.operations: list<Operation> — in cutting order |
 | F9 | operation.type: enum — face, pocket, contour, drill, peck_drill, spot, bore, tap, countersink, engrave, v_carve, relief_rough, relief_finish, isolation or outline |
 | F10 | operation.geometry: list<PersistentRef> — faces and edges of the body that is cut; board layers and a height field come with their operations |
-| F11 | operation.settings: map — depths, stepover, tabs, side, and any feed or speed the user changed |
+| F11 | operation.settings: map — depths, stepover, tabs, side, the preset (gentle, normal or fast), and any feed, speed or depth per pass the user changed |
 | F13 | operation.on: bool — an operation that is off stays in the list and is not cut |
 | F14 | operation.tool: string · optional — empty while no bit is chosen |
+| F15 | material: enum · optional — what is cut, as the bits name it; empty to go by the stock |
+| F16 | tools: list<map> — each bit that the operations use, once, with its number and a copy of its data; numbers stay until somebody asks for new ones |
+| F17 | operation.need: map — what the cut asks of its bit: the narrowest place, an inside corner, a hole, a screw head with its angle, or a line width |
 | F12 | heightField: map · optional — image, size, maximum depth, base thickness, polarity and smoothing |
 | R1 | machine: → M-CAM-1 (1) — where it runs, by ID, with the name kept beside it for a computer without that machine |
 | R2 | stock: → M-STOCK-1 (0..1) — what is cut |
@@ -770,22 +778,25 @@ The plan for cutting something. A job picks a machine and stock; each setup is o
 
 #### M-CAM-3 — Cutting tool
 
-A cutter in the tool library. It has the name members use for it, its shape, and tested feeds per material, so the app can recommend it and simulate it (SRC-15#p55-56). Bits the space owns are preferred.
+A cutter in the tool library. It has the name members use for it, its shape, and chip loads, depths and speeds per material with the source that published them, so the app can recommend it and simulate it (SRC-15#p55-56). Bits the space owns are preferred. The starter set that comes with HackCAD does not say what a space has: a bit counts as owned only when somebody saved it in the library of the space or in their own. Nobody has cut with the numbers yet.
 
 **Level.** entity · **Realizes.** F-CAM-3
 
 | | Statement |
 |---|---|
-| F1 | id: string · key — for example flat-1-4-2f |
-| F2 | shopName: string — the label on the drawer |
-| F3 | type: enum — flat, ball, bullnose, vbit, taperedball, drill, countersink, surfacing or compression |
-| F4 | diameter: decimal — in mm, also kept as typed in inches |
-| F5 | geometry: map — cutting length, total length, flutes, tip angle, tip width or corner radius, as the type needs |
-| F6 | direction: enum · optional — upcut, downcut or compression |
-| F7 | presets: list<Preset> — chip load, feed, plunge, speed and depth per material |
-| F8 | owned: bool — the space has this bit |
-| F9 | number: int · optional — tool number used in G-code |
+| F1 | id: string · key — for example carbide3d-201; it is also the name of its file |
+| F2 | name: string — what the shop calls it |
+| F3 | type: enum — flat, ball, bull_nose, v_bit, tapered_ball, drill, countersink, surfacing or tap |
+| F4 | diameter: decimal — in the unit of the bit (inches or mm), as typed; converted without rounding |
+| F5 | geometry: map — cutting length, reach below the holder, shank, flutes, and the angle of the tip or the corner radius where the type has one |
+| F6 | flute: enum · optional — upcut, downcut, compression or straight |
+| F7 | cutting: map — per material: chip load, depth per pass and spindle speed, each only when a source gives it, and a note; feed and plunge are worked out |
+| F8 | inDrawer: bool — false for a bit that is known and not there; a bit of the starter set is never owned |
+| F9 | number: int — the tool number for G-code; kept by the job (M-CAM-2.F16), not by the library |
+| F10 | drawer: string · optional — where it is |
+| F11 | source: map — of a starter bit: where its sizes and its speeds come from, with the link and the day they were read |
 | I1 | Diameter and cutting length MUST be greater than zero |
+| I3 | A cutting length MUST NOT be greater than the reach, nor an angle outside 10 to 170 degrees |
 | I2 | Tool numbers MUST be unique within one job |
 
 ---

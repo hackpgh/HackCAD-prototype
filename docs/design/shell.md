@@ -911,9 +911,10 @@ VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 6) { PageRow(name: "Files").id("E4"); Callout(4) }
       HStack(spacing: 6) { PageRow(name: "Tester reports").id("E5"); Callout(5) }
       HStack(spacing: 6) { PageRow(name: "Network").id("E6"); Callout(6) }
+      HStack(spacing: 6) { PageRow(name: "Tool library").id("E9"); Callout(9) }
       Spacer()
     }
-    .padding(8).frame(width: 186, height: 250).background(.surface).border(.separator)
+    .padding(8).frame(width: 186, height: 280).background(.surface).border(.separator)
     VStack(alignment: .leading, spacing: 14) {
       HStack(spacing: 8) { Text("Appearance").font(.headline); Callout(1) }
       FormLayout {
@@ -923,7 +924,7 @@ VStack(alignment: .leading, spacing: 10) {
       }
       Spacer()
     }
-    .frame(width: 440, height: 250).id("E1").ref("F-APP-5.AC5")
+    .frame(width: 440, height: 280).id("E1").ref("F-APP-5.AC5")
   }
   .padding(16).frame(width: 680)
   VStack(alignment: .leading, spacing: 6) {
@@ -936,6 +937,12 @@ VStack(alignment: .leading, spacing: 10) {
     Text("Page Files, under Space folder").font(.caption).foregroundStyle(.secondary)
     HStack(spacing: 6) { CheckBox("Ask for approval").id("E8"); Callout(8) }
     Text("New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder.").font(.caption).foregroundStyle(.secondary)
+  }
+  .padding(8).background(.surface).border(.separator)
+  VStack(alignment: .leading, spacing: 6) {
+    Text("Page Tool library").font(.caption).foregroundStyle(.secondary)
+    Text("The bits for machining: which ones are in the drawers, their sizes, and how fast they cut.")
+    PushButton("Open the tool library")
   }
   .padding(8).background(.surface).border(.separator)
 }
@@ -963,6 +970,7 @@ VStack(alignment: .leading, spacing: 10) {
 | Page "Network": "Check for updates" switch | the member's settings | off at first; under it "When HackCAD starts, it asks GitHub for the newest version. It sends only its own version and the kind of system"; a line says "HackCAD sends nothing unless you ask it to" |
 | Checkbox "Bring a chosen step into view" on page "Navigation", under the table "Mouse and trackpad" | the member's setting | checked at first; below it the line "When you choose a step, the view moves to it without zooming in. Shift+F does it any time."; unchecked, choosing a step leaves the view where it is |
 | Checkbox "Ask for approval" on page "Files", under "Space folder" | the space library's setting, the same for everyone in the space | not checked at first; below it the line "New parts, templates and samples wait until an admin approves them. This applies to everyone who uses this space folder."; for who may not change it, shown as it is set and disabled, its tip saying "Only an admin of the space library can change this"; disabled without a space folder, its tip saying "Choose a space folder first", until the folder has answered ("The space folder has not answered yet") and while it cannot be reached ("The space folder can't be reached"); a change that is refused is taken back, with the reason in a line below; command search leads to it, or to "Space folder" while it is disabled |
+| Page "Tool library" | the space library and the member's own | the line "The bits for machining: which ones are in the drawers, their sizes, and how fast they cut." and the button "Open the tool library", which opens SCR-CAM-06; command search leads to it |
 
 </div>
 

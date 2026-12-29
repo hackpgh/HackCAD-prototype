@@ -123,6 +123,7 @@ nav:
       - Cutting parts from stock: implementation/architecture/stock-cuts.md
       - Metal stock: implementation/architecture/metal-stock.md
       - Machining jobs: implementation/architecture/machining-jobs.md
+      - Tool library and speeds: implementation/architecture/tool-library.md
       - Tolerances and fits: implementation/architecture/tolerances.md
       - Machined faces and geometric tolerances: implementation/architecture/machined-faces.md
       - Assembly: implementation/architecture/assembly.md

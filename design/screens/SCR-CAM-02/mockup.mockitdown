@@ -6,68 +6,101 @@ import "hackcad/cam"
 HStack(alignment: .top, spacing: 16) {
   ZStack { Image("SCR-CAM-02/outline.svg").resizable().frame(width: 530, height: 790) }
   VStack(alignment: .leading, spacing: 10) {
-    HStack(spacing: 6) { Text("Contour · outline, tabs").bold(); Callout(1); Spacer(); Text("6 min").foregroundStyle(.secondary) }
-    Text("Contour: cuts around a shape to free it from the blank").foregroundStyle(.secondary).id("E1")
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Pocket").bold()
+        FormLayout {
+          FormRow("Cut") { ComboBox(items: ["Pocket"], currentText: "Pocket") }
+          FormRow("Name") { LineEdit("Pocket") }
+        }
+        Text("Clears a closed shape down to a flat floor").foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity).id("E1")
+      Callout(1)
+    }
     HStack(alignment: .top, spacing: 6) {
       FormLayout {
-        FormRow("Shape:") { LineEdit("Side panel L") }
-        FormRow("Side:") { ComboBox(items: ["Outside", "Inside"], currentText: "Outside") }
-        FormRow("Depth:") { HStack { Text("23/32 in").foregroundStyle(.purple); Spacer() }.padding(.horizontal, 5).frame(width: 195, height: 24).background(.surface).border(.purple).cornerRadius(2) }
+        FormRow("Narrowest place") { LineEdit("3/4") }
+        FormRow("Inside corner") { LineEdit("") }
+        FormRow("Depth") { LineEdit("3/8") }
       }
       .frame(maxWidth: .infinity).id("E2")
       Callout(2)
     }
     HStack(alignment: .top, spacing: 6) {
+      FormLayout { FormRow("Material") { ComboBox(items: ["Softwood"], currentText: "Softwood") } }.frame(maxWidth: .infinity).id("E9")
+      Callout(9)
+    }
+    HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 6) {
-        BitCard(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", note: "drawer B3")
-        HStack(spacing: 6) { PushButton("Use this tool", default: true); PushButton("Choose another") }
+        BitCard(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", note: "B3 · 1/4 in flat upcut")
+        PushButton("Use this tool"); PushButton("Choose another")
       }
       .frame(maxWidth: .infinity).id("E3").ref("F-CAM-3.AC1")
       Callout(3)
     }
-    HStack(spacing: 6) { Text("Cuts 3/4 in plywood, and clears chips upwards").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
+    HStack(alignment: .top, spacing: 6) { Text("It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out.").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
     HStack(alignment: .top, spacing: 6) {
-      VStack { Feeds(feed: "60 in/min", plunge: "20 in/min", chip: "0.0017 in", capped: true) }.frame(maxWidth: .infinity).id("E5").ref("F-CAM-3.AC4")
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 10) { RadioButton("Gentle"); RadioButton("Normal", checked: true); RadioButton("Fast") }
+        FormLayout {
+          FormRow("Spindle speed") { LineEdit("21000 rpm") }
+          FormRow("Feed") { LineEdit("75.0 in/min") }
+          FormRow("Plunge feed") { LineEdit("22.5 in/min") }
+          FormRow("Depth per pass") { LineEdit("1/4") }
+          FormRow("") { Text("2 passes").foregroundStyle(.secondary) }
+          FormRow("Chip load") { Text("0.0012 in") }
+        }
+        Text("Nobody has cut with these numbers here yet. They come from the makers of the bits, and the limits from the published data of the machine, not from measuring yours. Start with Gentle on a piece of scrap.").font(.caption).foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity).id("E5").ref("F-CAM-3.AC4")
       Callout(5)
     }
-    HStack(alignment: .top, spacing: 6) {
-      VStack(alignment: .leading, spacing: 6) {
-        CheckBox("Tabs", checked: true)
-        FormLayout {
-          FormRow("Number:") { SpinBox(value: 6) }
-          FormRow("Width:") { LineEdit("1/2 in") }
-          FormRow("Height:") { LineEdit("1/8 in") }
-        }
-      }
-      .frame(maxWidth: .infinity).id("E7")
-      Callout(7)
-    }
-    HStack(alignment: .top, spacing: 6) {
-      VStack(alignment: .leading, spacing: 6) {
-        AmberLine(text: "The bit does not fit in 1 corner")
-        PushButton("Use a smaller bit")
-      }
-      .frame(maxWidth: .infinity, alignment: .leading).id("E8").ref("F-CAM-2.AC6")
-      Callout(8)
-    }
+    HStack(spacing: 6) { Spacer(); HStack(spacing: 6) { PushButton("Cancel"); PushButton("Add cut", default: true) }.id("E10"); Callout(10) }
   }
   .padding(8).frame(width: 290).border(.separator)
   VStack(alignment: .leading, spacing: 10) {
     StateCaption(text: "When no bit in the library suits:")
     VStack(alignment: .leading, spacing: 10) {
-      Text("Countersink · screws").bold()
+      Text("Countersink").bold()
       FormLayout {
-        FormRow("Depth:") { LineEdit("3/16 in") }
-        FormRow("") { Link("Reset to model", destination: "#") }
+        FormRow("Hole") { LineEdit("3/16") }
+        FormRow("Screw head") { LineEdit("3/8") }
+        FormRow("Angle") { LineEdit("82") }
       }
       HStack(alignment: .top, spacing: 6) {
         VStack(alignment: .leading, spacing: 8) {
-          AmberLine(text: "No 82° countersink in the space library. A 90° V-bit leaves the screw head about 0.01 in proud.")
-          HStack(spacing: 8) { PushButton("Use 90° V-bit", default: true); Text("Safe choice").bold().foregroundStyle(.green) }
+          Text("No 82° countersink at least 0.385 in wide in the space library.").foregroundStyle(.orange)
+          Text("A 90° V-bit leaves the screw head about 0.01 in proud.")
+          PushButton("Use 90° V-bit · Safe choice")
           PushButton("Add bit")
         }
-        .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.orange).cornerRadius(3).id("E6").ref("F-CAM-3.AC3")
+        .frame(maxWidth: .infinity, alignment: .leading).id("E6").ref("F-CAM-3.AC3")
         Callout(6)
+      }
+    }
+    .padding(8).frame(width: 290).border(.separator)
+    StateCaption(text: "With the toolpaths (#92):")
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+          CheckBox("Tabs", checked: true)
+          FormLayout {
+            FormRow("Number:") { SpinBox(value: 6) }
+            FormRow("Width:") { LineEdit("1/2 in") }
+            FormRow("Height:") { LineEdit("1/8 in") }
+          }
+        }
+        .frame(maxWidth: .infinity).id("E7")
+        Callout(7)
+      }
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+          AmberLine(text: "The bit does not fit in 1 corner")
+          PushButton("Use a smaller bit")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E8").ref("F-CAM-2.AC6")
+        Callout(8)
       }
     }
     .padding(8).frame(width: 290).border(.separator)

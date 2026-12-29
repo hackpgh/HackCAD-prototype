@@ -1253,7 +1253,11 @@ VStack(alignment: .leading, spacing: 16) {
 
 **Kind:** Workspace · **Use cases:** [UC-CAM-01](#uc-cam-01), [UC-CAM-02](#uc-cam-02) · **Status:** draft
 
-**Purpose.** The place where a job is built. The setup list stands in the properties panel, so that the model and its parts stay in reach on the left. It is the story of the job from first cut to last. Clicking the blank picks nothing: the part inside it can be selected as in the Model tab.
+**Purpose.**
+
+The place where a job is built. The setup list stands in the properties panel, so that the model and its parts stay in reach on the left. It is the story of the job from first cut to last. Clicking the blank picks nothing: the part inside it can be selected as in the Model tab.
+
+**As built (#91).** The tools of the job stand in one line below the setups (E10), so that a member can lay out the bits before starting. Whether a job was posted is not known before posting exists (#96).
 
 **Mockup.**
 
@@ -1295,7 +1299,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
     OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
     OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
-    VStack(spacing: 0) { OpRow(name: "5 Countersink · screws", bit: "T4 · 82° countersink", state: "Needs a bit") }.id("E4")
+    VStack(spacing: 0) { OpRow(name: "5 Countersink · screws", bit: "T5 · 82° countersink", state: "Needs a bit") }.id("E4")
     OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit", state: "Calculating")
     SetupRow(name: "Setup B · flip on X")
     OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
@@ -1303,7 +1307,16 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     Spacer()
   }
   .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator).id("E3").ref("F-CAM-1.AC4")
-  HBoxLayout(spacing: 4) { PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
+  HBoxLayout(spacing: 6) {
+    VStack(alignment: .leading, spacing: 4) {
+      Text("T1 1/4 in flat upcut · T2 60° V-bit · T3 1/8 in flat · T5 82° countersink").font(.caption)
+      Text("Tool numbers skip from T3 to T5").font(.caption).foregroundStyle(.orange)
+      PushButton("Renumber tools")
+    }
+    .id("E10")
+    Spacer(); Callout(10)
+  }
+  HBoxLayout(spacing: 4) { PushButton("Plan a cut"); PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
 } history: {
   Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
   RollbackBar()
@@ -1318,7 +1331,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 - state out of date: the model or job changed after simulation → an amber line "Changed since the last simulation" with Simulate
 - state problem: an operation cannot be made → red triangle, a one-line reason and a button that opens the operation
 - state machine missing: no library holds the job's machine → "This machine is not in your library. Choose another one in Job setup." below the job line
-- state no operations: a job without an operation → one line below the setup list that says how operations are added
+- state no operations: a job without an operation → one line below the setup list: Plan a cut picks its bit and speeds, and the shapes to cut and the toolpaths come in a later version
 
 **Elements.**
 
@@ -1328,20 +1341,21 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 |---|---|---|
 | CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
-| Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Move up, Move down, Turn off or Turn on, and Delete |
+| Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Bit and speeds…, Move up, Move down, Turn off or Turn on, and Delete |
 | Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
 | Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre |
 | Stock outline | job stock | Translucent blank around the part, with its size on hover |
 | Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength |
 | Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth |
-| Job buttons | job | Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line |
+| Job buttons | job | Plan a cut, Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line |
+| Tools of the job | job | Below the setup list, each bit that the cuts use with its number, such as T1 1/4 in flat upcut; with a gap in the numbers the line which are skipped and Renumber tools; when the job was posted before that, the line that the posted files no longer match and have to be posted again |
 
 </div>
 
 **Entry and exit.**
 
 - entry: the CAM tab (Ctrl/Cmd+4); a face selected in Model is already selected for a new operation
-- Clicking an operation opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup opens DLG-CAM-02
+- A double-click on an operation, Enter, its menu, or Plan a cut opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup opens DLG-CAM-02
 - Simulate opens SCR-CAM-03; Post G-code opens DLG-CAM-03
 - Moving an operation that must come first (pin holes) or last (the outline) is refused with the reason in the hint bar
 - A setup that is the only one of its job cannot be deleted; the reason is on hover
@@ -1350,7 +1364,11 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 **Kind:** Panel · **Use cases:** [UC-CAM-01](#uc-cam-01), [UC-CAM-02](#uc-cam-02), [UC-CAM-06](#uc-cam-06) · **Status:** draft
 
-**Purpose.** One operation at a time, with the recommended bit, its reason and its numbers together.
+**Purpose.**
+
+One operation at a time, with the recommended bit, its reason and its numbers together.
+
+**As built (#91).** A cut is planned before the app can make a toolpath: a member chooses the kind of cut, types what the bit has to do and gets a bit with a reason, or is told what a different bit changes. The numbers stand below the presets all the time, because a bit breaks through a number that nobody looked at. They come from the makers' published data; the app says so, and that nobody has cut with them here and nobody has measured the machine. What the shapes of the model give later (E2), the tabs, the check whether the bit reaches every corner and the drawn path come with #92 and #93.
 
 **Mockup.**
 
@@ -1363,68 +1381,101 @@ import "hackcad/cam"
 HStack(alignment: .top, spacing: 16) {
   ZStack { Image("SCR-CAM-02/outline.svg").resizable().frame(width: 530, height: 790) }
   VStack(alignment: .leading, spacing: 10) {
-    HStack(spacing: 6) { Text("Contour · outline, tabs").bold(); Callout(1); Spacer(); Text("6 min").foregroundStyle(.secondary) }
-    Text("Contour: cuts around a shape to free it from the blank").foregroundStyle(.secondary).id("E1")
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Pocket").bold()
+        FormLayout {
+          FormRow("Cut") { ComboBox(items: ["Pocket"], currentText: "Pocket") }
+          FormRow("Name") { LineEdit("Pocket") }
+        }
+        Text("Clears a closed shape down to a flat floor").foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity).id("E1")
+      Callout(1)
+    }
     HStack(alignment: .top, spacing: 6) {
       FormLayout {
-        FormRow("Shape:") { LineEdit("Side panel L") }
-        FormRow("Side:") { ComboBox(items: ["Outside", "Inside"], currentText: "Outside") }
-        FormRow("Depth:") { HStack { Text("23/32 in").foregroundStyle(.purple); Spacer() }.padding(.horizontal, 5).frame(width: 195, height: 24).background(.surface).border(.purple).cornerRadius(2) }
+        FormRow("Narrowest place") { LineEdit("3/4") }
+        FormRow("Inside corner") { LineEdit("") }
+        FormRow("Depth") { LineEdit("3/8") }
       }
       .frame(maxWidth: .infinity).id("E2")
       Callout(2)
     }
     HStack(alignment: .top, spacing: 6) {
+      FormLayout { FormRow("Material") { ComboBox(items: ["Softwood"], currentText: "Softwood") } }.frame(maxWidth: .infinity).id("E9")
+      Callout(9)
+    }
+    HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 6) {
-        BitCard(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", note: "drawer B3")
-        HStack(spacing: 6) { PushButton("Use this tool", default: true); PushButton("Choose another") }
+        BitCard(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", note: "B3 · 1/4 in flat upcut")
+        PushButton("Use this tool"); PushButton("Choose another")
       }
       .frame(maxWidth: .infinity).id("E3").ref("F-CAM-3.AC1")
       Callout(3)
     }
-    HStack(spacing: 6) { Text("Cuts 3/4 in plywood, and clears chips upwards").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
+    HStack(alignment: .top, spacing: 6) { Text("It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out.").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
     HStack(alignment: .top, spacing: 6) {
-      VStack { Feeds(feed: "60 in/min", plunge: "20 in/min", chip: "0.0017 in", capped: true) }.frame(maxWidth: .infinity).id("E5").ref("F-CAM-3.AC4")
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 10) { RadioButton("Gentle"); RadioButton("Normal", checked: true); RadioButton("Fast") }
+        FormLayout {
+          FormRow("Spindle speed") { LineEdit("21000 rpm") }
+          FormRow("Feed") { LineEdit("75.0 in/min") }
+          FormRow("Plunge feed") { LineEdit("22.5 in/min") }
+          FormRow("Depth per pass") { LineEdit("1/4") }
+          FormRow("") { Text("2 passes").foregroundStyle(.secondary) }
+          FormRow("Chip load") { Text("0.0012 in") }
+        }
+        Text("Nobody has cut with these numbers here yet. They come from the makers of the bits, and the limits from the published data of the machine, not from measuring yours. Start with Gentle on a piece of scrap.").font(.caption).foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity).id("E5").ref("F-CAM-3.AC4")
       Callout(5)
     }
-    HStack(alignment: .top, spacing: 6) {
-      VStack(alignment: .leading, spacing: 6) {
-        CheckBox("Tabs", checked: true)
-        FormLayout {
-          FormRow("Number:") { SpinBox(value: 6) }
-          FormRow("Width:") { LineEdit("1/2 in") }
-          FormRow("Height:") { LineEdit("1/8 in") }
-        }
-      }
-      .frame(maxWidth: .infinity).id("E7")
-      Callout(7)
-    }
-    HStack(alignment: .top, spacing: 6) {
-      VStack(alignment: .leading, spacing: 6) {
-        AmberLine(text: "The bit does not fit in 1 corner")
-        PushButton("Use a smaller bit")
-      }
-      .frame(maxWidth: .infinity, alignment: .leading).id("E8").ref("F-CAM-2.AC6")
-      Callout(8)
-    }
+    HStack(spacing: 6) { Spacer(); HStack(spacing: 6) { PushButton("Cancel"); PushButton("Add cut", default: true) }.id("E10"); Callout(10) }
   }
   .padding(8).frame(width: 290).border(.separator)
   VStack(alignment: .leading, spacing: 10) {
     StateCaption(text: "When no bit in the library suits:")
     VStack(alignment: .leading, spacing: 10) {
-      Text("Countersink · screws").bold()
+      Text("Countersink").bold()
       FormLayout {
-        FormRow("Depth:") { LineEdit("3/16 in") }
-        FormRow("") { Link("Reset to model", destination: "#") }
+        FormRow("Hole") { LineEdit("3/16") }
+        FormRow("Screw head") { LineEdit("3/8") }
+        FormRow("Angle") { LineEdit("82") }
       }
       HStack(alignment: .top, spacing: 6) {
         VStack(alignment: .leading, spacing: 8) {
-          AmberLine(text: "No 82° countersink in the space library. A 90° V-bit leaves the screw head about 0.01 in proud.")
-          HStack(spacing: 8) { PushButton("Use 90° V-bit", default: true); Text("Safe choice").bold().foregroundStyle(.green) }
+          Text("No 82° countersink at least 0.385 in wide in the space library.").foregroundStyle(.orange)
+          Text("A 90° V-bit leaves the screw head about 0.01 in proud.")
+          PushButton("Use 90° V-bit · Safe choice")
           PushButton("Add bit")
         }
-        .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.orange).cornerRadius(3).id("E6").ref("F-CAM-3.AC3")
+        .frame(maxWidth: .infinity, alignment: .leading).id("E6").ref("F-CAM-3.AC3")
         Callout(6)
+      }
+    }
+    .padding(8).frame(width: 290).border(.separator)
+    StateCaption(text: "With the toolpaths (#92):")
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+          CheckBox("Tabs", checked: true)
+          FormLayout {
+            FormRow("Number:") { SpinBox(value: 6) }
+            FormRow("Width:") { LineEdit("1/2 in") }
+            FormRow("Height:") { LineEdit("1/8 in") }
+          }
+        }
+        .frame(maxWidth: .infinity).id("E7")
+        Callout(7)
+      }
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+          AmberLine(text: "The bit does not fit in 1 corner")
+          PushButton("Use a smaller bit")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E8").ref("F-CAM-2.AC6")
+        Callout(8)
       }
     }
     .padding(8).frame(width: 290).border(.separator)
@@ -1435,9 +1486,10 @@ HStack(alignment: .top, spacing: 16) {
 
 **States.**
 
-- state ready: a bit is chosen and the path is made → path drawn and time for this operation shown
+- state ready: a bit is chosen and the path is made → path drawn and time for this operation shown; the path comes with #92
 - state needs a bit: nothing suitable → E6 replaces E3
 - state problem: no safe path → red reason, such as "The slot is 5 mm wide and this bit is 6.35 mm"
+- state no published number: the bit has no chip load for the material → no feed is shown and the panel asks for the chip load; without a published depth it asks for a depth and says to start shallow
 
 **Elements.**
 
@@ -1445,22 +1497,26 @@ HStack(alignment: .top, spacing: 16) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Name and explanation | operation type | Such as "Bore: widens a hole to an exact size by circling inside it" |
-| Shape, side and depth | model feature | Read from the model, shown in purple if from a parameter; a typed value replaces it for this operation and shows Reset to model |
-| Recommended bit | tool library | Picture, shop name and drawer, such as "1/4 in flat upcut · drawer B3", with Use this tool and Choose another |
-| Why line | recommendation | One line, such as "Fits the 3/4 in slot, and clears chips upwards" |
-| Feeds | presets | Gentle, Normal and Fast, with spindle speed, feed, plunge and chip load always shown and editable; a capped value says "Limited by the machine" |
-| Missing bit card | recommendation | "No 82° countersink in the space library. A 90° V-bit leaves the screw head about 0.01 in proud." with Use 90° V-bit (marked Safe choice) and Add bit |
-| Tabs | contour only | On, number, width and height; tabs can be dragged along the outline |
-| Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit |
+| Name and kind of cut | operation | The first field chooses the kind and the second gives it a name, which is such as "Pocket" until one is typed; one line below explains the kind in plain words, such as clearing a closed shape down to a flat floor |
+| What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. They are typed; from the issues of the toolpaths on they come from the model, shown in purple if from a parameter, a typed value replacing the model's for this operation with Reset to model |
+| Recommended bit | tool library | Picture, shop name such as "1/4 in flat upcut", and below it drawer and kind, such as "B3 · 1/4 in flat upcut", with "Use this tool" and "Choose another" |
+| Why line | recommendation | One sentence that names the limit that decided, such as "It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out." |
+| How fast | presets, bit, material and machine | "Gentle", "Normal" and "Fast", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass, with the number of passes and the chip load; a feed above the published one says so below it, such as "Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed."; a value held back says "Limited by the machine" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet |
+| Missing bit card | recommendation | "No 82° countersink at least 0.385 in wide in the space library.", for each bit that could stand in its effect, such as "A 90° V-bit leaves the screw head about 0.01 in proud.", with "Use 90° V-bit · Safe choice", and "Add bit" |
+| Tabs | contour only | On, number, width and height; tabs can be dragged along the outline. Not built yet (#92) |
+| Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit. Not built yet (#92) |
+| Material | job | What the bit cuts, for all cuts of the job: as the stock, or one of the materials that the bits have numbers for; without one there is no feed |
+| OK and Cancel | operation | Add cut for a new one, Save for one that exists, and Cancel; an operation can be kept without a bit and then needs one |
 
 </div>
 
 **Entry and exit.**
 
-- entry: click an operation, or add one from the toolbar with geometry selected
+- entry: Plan a cut, or an operation of the setup list opened by double-click, Enter or its menu; from #92 on also a tool of the toolbar with geometry selected
 - Enter applies; Escape restores the values from before the panel was opened
-- After a substitution, "Tool numbers skip from T4 to T6" offers Renumber tools
+- After a substitution, "Tool numbers skip from T4 to T6" offers Renumber tools in the job list
+- Another preset takes the typed numbers away; an emptied number is worked out again; one that the machine cannot do is refused with its limit, and the last one stays
+- Choose another and Add bit open SCR-CAM-06; Add bit with the sizes that the cut needs filled in
 
 ### SCR-CAM-03 Simulation { #scr-cam-03 }
 
@@ -1814,7 +1870,11 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
 
 **Kind:** Panel · **Use cases:** [UC-CAM-01](#uc-cam-01) · **Status:** draft
 
-**Purpose.** Lists what is in the drawers, so that a member can match the screen to the bit in their hand.
+**Purpose.**
+
+Lists what is in the drawers, so that a member can match the screen to the bit in their hand.
+
+**As built (#91).** HackCAD does not know which bits a space has. The starter set below the drawers holds bits whose makers publish their sizes and speeds, and it is never shown as owned; a bit moves up when somebody has found it in a drawer and added it. The tools of the job and the buttons stay in view below the lists, because in a long editor nobody would find them. What is typed for a bit and not saved is gone when another one is chosen.
 
 **Mockup.**
 
@@ -1861,6 +1921,7 @@ struct LibHead: View {
   }
 }
 
+VStack(alignment: .leading, spacing: 10) {
 HStack(alignment: .top, spacing: 18) {
   VStack(alignment: .leading, spacing: 10) {
     HStack(spacing: 8) {
@@ -1881,50 +1942,70 @@ HStack(alignment: .top, spacing: 18) {
     }
     .border(.separator).id("E1").ref("F-CAM-3.AC1")
     HStack(spacing: 8) { Text("All bits").bold(); Callout(2) }.padding(.top, 6)
+    Text("The starter set of HackCAD, from the data of the makers. It does not say what your space has: open a drawer, compare the bit, then add it.").font(.caption).foregroundStyle(.secondary)
     VStack(alignment: .leading, spacing: 0) {
       LibHead(place: "Drawer")
-      LibRow(picture: "SCR-CAM-06/bit-drill.svg", name: "3 mm drill", place: "Not in the space", kind: "Drill", size: "3 mm", flutes: "2")
-      LibRow(picture: "SCR-CAM-06/bit-ball.svg", name: "1/4 in ball", place: "Not in the space", kind: "Ball", size: "1/4 in", flutes: "2")
-      LibRow(picture: "SCR-CAM-06/bit-v90.svg", name: "82° countersink", place: "Not in the space", kind: "Countersink", size: "1/2 in", flutes: "4")
+      LibRow(picture: "SCR-CAM-06/bit-ball.svg", name: "Carbide 3D #202", place: "Not in the space", kind: "Ball", size: "1/4 in", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-small.svg", name: "Carbide 3D #274Z", place: "Not in the space", kind: "Flat, upcut", size: "1/8 in", flutes: "1")
+      LibRow(picture: "SCR-CAM-06/bit-flat.svg", name: "Whiteside RD2075", place: "Not in the space", kind: "Flat, downcut", size: "1/4 in", flutes: "2")
     }
     .border(.separator).id("E2")
-    HStack(spacing: 8) { Text("Job tools").bold(); Callout(4) }.padding(.top, 6)
-    HStack(spacing: 10) {
-      Text("T1 1/4 in flat upcut"); Text("·"); Text("T2 60° V-bit"); Text("·"); Text("T3 1/8 in flat"); Text("·"); Text("T5 90° V-bit")
-      Spacer()
-      PushButton("Renumber tools")
-    }
-    .padding(8).frame(width: 618).background(.surface).border(.separator).id("E4").ref("F-CAM-3.AC5")
   }
   .frame(width: 618)
-  VStack(alignment: .leading, spacing: 10) {
-    HStack(spacing: 8) { Text("1/4 in flat upcut").bold(); Callout(3) }
-    FormLayout {
-      FormRow("Type:") { ComboBox(items: ["Flat, upcut"], currentText: "Flat, upcut") }
-      FormRow("Diameter:") { LineEdit("1/4 in") }
-      FormRow("Corner radius:") { LineEdit("0 in") }
-      FormRow("Cutting length:") { LineEdit("3/4 in") }
-      FormRow("Reach:") { LineEdit("1 in") }
-      FormRow("Shank:") { LineEdit("1/4 in") }
-      FormRow("Flutes:") { SpinBox(value: 2) }
-      FormRow("Chip load, MDF:") { LineEdit("0.0017 in") }
-      FormRow("Chip load, plywood:") { LineEdit("0.0015 in") }
-      FormRow("Chip load, pine:") { LineEdit("0.0020 in") }
-      FormRow("Shop name:") { LineEdit("1/4 in flat upcut") }
-      FormRow("Drawer:") { LineEdit("B3") }
+  HStack(alignment: .top, spacing: 6) {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 10) {
+        Text("1/4 in flat upcut").bold()
+        FormLayout {
+          FormRow("Shop name") { LineEdit("1/4 in flat upcut") }
+          FormRow("Drawer") { LineEdit("B3") }
+          FormRow("") { CheckBox("The bit is there", checked: true) }
+          FormRow("Type") { ComboBox(items: ["Flat"], currentText: "Flat") }
+          FormRow("Cut") { ComboBox(items: ["Upcut"], currentText: "Upcut") }
+          FormRow("Sizes in") { ComboBox(items: ["in"], currentText: "in") }
+          FormRow("Diameter") { LineEdit("1/4") }
+          FormRow("Cutting length") { LineEdit("3/4") }
+          FormRow("Reach") { LineEdit("3/4") }
+          FormRow("Shank") { LineEdit("1/4") }
+          FormRow("Flutes") { SpinBox(value: 3) }
+          FormRow("Numbers for") { ComboBox(items: ["Softwood"], currentText: "Softwood") }
+          FormRow("Chip load") { LineEdit("0.00119") }
+          FormRow("Depth per pass") { LineEdit("0.25") }
+          FormRow("Spindle speed") { LineEdit("21,000") }
+        }
+        Text("Speeds from Carbide 3D, Shapeoko 3 Feeds & Speeds, checked 2026-12-28.").font(.caption).foregroundStyle(.secondary)
+        Text("Nobody has cut with these numbers here yet. Compare the bit in your hand with the sizes above.").font(.caption).foregroundStyle(.secondary)
+      }
     }
-    .id("E3")
-    PushButton("Add bit")
+    .frame(width: 290).id("E3")
+    Callout(3)
   }
-  .frame(width: 290)
+}
+HStack(spacing: 10) {
+  VStack(alignment: .leading, spacing: 4) {
+    Text("T1 1/4 in flat upcut · T2 60° V-bit · T3 1/8 in flat · T5 90° V-bit")
+    Text("Tool numbers skip from T3 to T5").foregroundStyle(.orange)
+  }
+  Spacer()
+  PushButton("Renumber tools")
+}
+.id("E4").ref("F-CAM-3.AC5")
+Callout(4)
+HStack(spacing: 8) {
+  PushButton("Add bit"); PushButton("Remove"); Spacer(); Text("Keep in"); ComboBox(items: ["My library", "Space library"], currentText: "My library").frame(width: 110)
+  PushButton("Save"); PushButton("Close"); PushButton("Use this bit", default: true)
+}
+.id("E5")
+Callout(5)
 }
 .padding(16)
 ```
 
 **States.**
 
-- state empty: no space library is connected → the built-in bits are shown with "Connect the space library to see what is in the drawers"
+- state empty: no space library is connected → the built-in bits are shown with "Connect the space library to see what is in the drawers: Settings, Files, Space folder."
 - state invalid: an edited value is impossible → the field says why, such as "The cutting length cannot be longer than the reach"
+- state unreachable: the space folder does not answer → the copy on this computer is shown with its day, or that there is none yet
 
 **Elements.**
 
@@ -1932,17 +2013,19 @@ HStack(alignment: .top, spacing: 18) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Space bits | space tool library | Picture, shop name, drawer, type, diameter and flutes; filter by type and size |
-| All bits | built-in library | The same list for bits that the space does not own, marked "Not in the space" |
-| Bit editor | tool | Type, diameter, angle or corner radius, cutting length, reach, shank, flutes, chip load per material, shop name, drawer |
-| Job tools | job | The numbers T1, T2 and so on used by this job, with Renumber tools |
+| Space bits | space library and the member's own | Shop name, drawer, type, diameter and flutes, with a picture; filter by type and size above the table |
+| All bits | starter set | The same list for bits that nobody has added, marked "Not in the space"; above it the line that this is the starter set of HackCAD, from the data of the makers, and does not say what the space has |
+| Bit editor | bit | "Shop name", "Drawer", "The bit is there", "Type", "Cut", the unit of the sizes, "Diameter", angle or corner radius where the type has one, "Cutting length", "Reach", "Shank", "Flutes", and for each material "Chip load", "Depth per pass" and "Spindle speed"; below them where the sizes and speeds come from and when that was read |
+| Job tools | job | The numbers of this job, such as T1 1/4 in flat upcut, with "Renumber tools" and, when they have a gap, a line such as "Tool numbers skip from T3 to T5" |
+| Buttons | bit | Add bit, Remove, Keep in with My library or Space library, Save (Add to library for a bit of the starter set), Close, and Use this bit when the library was opened for a cut; always in view, only E3 scrolls |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Choose another in SCR-CAM-02, or Settings ▸ Tool library
-- Add bit opens the editor with the size and angle that the operation needs already filled in
+- Add bit in SCR-CAM-02 opens the editor with the size and angle that the operation needs already filled in
+- A bit of the starter set can be used for a cut only after somebody added it to a library, so that others know that it is there
 
 ## UX requirements
 

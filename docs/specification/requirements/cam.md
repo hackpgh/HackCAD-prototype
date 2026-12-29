@@ -19,6 +19,7 @@ page_id: REQ.CAM
 - The toolpath engine must keep a job whose machine profile cannot be found, mark it "machine missing", and refuse to simulate or post it.
 - The app window must show the job's machine, blank size and fit in one line, and must keep tools that need a job unavailable, with the reason on hover and focus, until one exists.
 - The toolpath engine must refuse to delete the last setup of a job.
+- The toolpath engine must store with a job the material when a member chose one, and each bit that its operations use, once, with its number and a copy of its data, so that the job knows its bits without the library.
 
 **Rationale.** Storing intent only, as for the rest of the document (SRC-15#p46), means old toolpaths can never be mistaken for current ones. Replacing a missing machine silently would apply the wrong travel and limits. The reference holds the name beside the ID, so that a member can read which machine is meant on a computer that does not have it. Fields and operation types that only a newer HackCAD knows are kept.
 
@@ -95,13 +96,16 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** Bits are stored with the geometry that the checks need, and with the name and drawer that a member needs to find them. The space's own bits are kept apart from the built-in list.
 
-- The profile store must hold for each tool: type (flat, ball, bull nose, V-bit, tapered ball, drill, countersink, surfacing, tap), flute style (upcut, downcut, compression, straight), diameter, tip angle or corner radius where the type has one, cutting length, reach below the holder, shank diameter, flutes, chip load per material, shop name and drawer.
+- The profile store must hold for each tool: type (flat, ball, bull nose, V-bit, tapered ball, drill, countersink, surfacing, tap), flute style (upcut, downcut, compression, straight), diameter, tip angle or corner radius where the type has one, cutting length, reach below the holder, shank diameter, flutes, chip load, depth per pass and spindle speed per material, shop name, drawer, and whether the bit is there.
 - The profile store must refuse a tool with a diameter, a cutting length or a flute count that is not greater than zero, a cutting length greater than the reach, or an included angle outside 10 to 170 degrees, naming the field.
 - The profile store must keep inch and metric sizes as entered, and must convert sizes without rounding for calculation.
 - The profile store must mark each tool as owned by the space or not, and must keep working from the last copy when the space library's folder cannot be reached.
+- The profile store must bring a starter set of bits from the published data of their makers, each with the source and the day it was read for its sizes and for its speeds, and must not show any of them as a bit that the space has.
+- The profile store must let a member save, change and remove a bit in the space's library or in the member's own, a bit of the member coming before one of the space and that before the starter set, and a bit of the starter set that is saved keeping its ID.
+- The profile store must leave out, not fill in, a chip load, a depth per pass or a spindle speed that no source gives, and must say so where it is asked for.
 - The app window must show owned tools first with their shop name and drawer, filtered by type and size.
 
-**Rationale.** The collision checks are only as good as the bit's reach and cutting length, so impossible values must be refused at the source. Shop names let a member match the bit in the drawer (SRC-15#p55).
+**Rationale.** The collision checks are only as good as the bit's reach and cutting length, so impossible values must be refused at the source. Shop names let a member match the bit in the drawer (SRC-15#p55). Nobody has listed the bits of the space yet, so the starter set (#91) is only something to pick from: a bit counts as owned when a member adds it after looking in the drawer.
 
 **Verification.** GoogleTest covers validation and the offline copy; Qt Test covers the list. A bit with impossible geometry cannot be saved, and the space's bits are found with the network drive unplugged.
 
@@ -119,6 +123,7 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The toolpath engine must recommend a 60 degree V-bit for engraved lines up to 0.6 mm wide if the space owns one.
 - The toolpath engine must give each recommendation a reason of one sentence that names the limit that decided it.
 - The toolpath engine must report "no suitable bit", with the size and type needed, when nothing qualifies, and must not recommend an unsuitable tool instead.
+- The toolpath engine must take what a cut asks of its bit (the narrowest place, an inside corner, a hole, a screw head with its angle, or a line width) from the operation, where a member types it until the shapes of the model give it.
 
 **Rationale.** The rules come from the picker described in SRC-15#p54 and the two recommendations in SRC-20#p19 and SRC-20#p20. Largest-first is the usual choice for stiffness and speed. The 0.6 mm limit is assumed.
 
@@ -138,9 +143,14 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The toolpath engine must set the plunge feed to 30% of the feed, and no higher than the machine's maximum Z feed.
 - The toolpath engine must not supply a feed when the tool has no chip load for the material, and must ask for the missing chip load.
 - The toolpath engine must refuse an edited feed, plunge or spindle speed that is not a finite number greater than zero or that is above the machine's limit, and must keep the last valid value.
+- The toolpath engine must work out the depth per pass from the tool's entry for the material, multiplied by 0.7 for Gentle and by 1.0 for Normal and Fast, so that no preset goes deeper than published, and the number of passes from it.
+- The toolpath engine must not supply a depth per pass when the tool has none for the material.
+- The app window must say beside the numbers where they come from and that nobody has cut with them yet, with the advice to start with Gentle on a piece of scrap.
+- The app window must say by how many percent the feed lies above the one that the chip load of the bit gives at the same spindle speed, with that feed, and call it published only when a source is named for the numbers. When a limit of the machine holds the feed at or below it, it says nothing.
+- The toolpath engine must take a circuit board as a material of its own, for which no bit of the starter set brings a number, and must not go by the stock of the project for a circuit board or a bought part.
 - The app window must show the spindle speed, feed, plunge and chip load beside the preset, with their units.
 
-**Rationale.** Plain words lead and the numbers stay on screen (UF-32, SRC-16#p32). The speed is limited before the feed so that a slow spindle does not push too much material past each flute. **Assumed:** the factors 0.7, 1.0 and 1.25 and the 30% plunge.
+**Rationale.** Plain words lead and the numbers stay on screen (UF-32, SRC-16#p32). The speed is limited before the feed so that a slow spindle does not push too much material past each flute. **Assumed:** the factors 0.7, 1.0 and 1.25 and the 30% plunge. The factors of the depth per pass are our own choice too: Fast moves faster, never deeper. The published values are the lowest that the cited makers give, and the limits of the Shapeoko 3 XL come from published pages: neither was tried on the machine. Since the published value is multiplied by 1.25, Fast goes beyond it, and the panel says so. The data of the bits keep only the low end of a published range, so the panel never claims that Fast is still within one.
 
 **Verification.** GoogleTest with worked numbers; Qt Test for what is shown. The three presets give three feeds in the ratio 0.7 : 1 : 1.25 until a machine limit is reached.
 
@@ -154,7 +164,7 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 - The toolpath engine must mark an operation "needs a bit" when no suitable bit is owned, and must keep that state until the member accepts a substitute or adds a bit.
 - The toolpath engine must offer as substitutes only tools that can make the cut without removing material outside the shape allowed by the hole or pocket, and must mark the one with the smallest effect as the safe choice.
-- The toolpath engine must state the effect of each substitute in one sentence with a number, taken from the substitution table for countersinks: a 90 degree bit for an 82 degree #10 flat head leaves the head about 0.01 in proud.
+- The toolpath engine must state the effect of each substitute in one sentence with a number, taken from the substitution table for countersinks: a 90 degree bit for an 82 degree #10 flat head leaves the head about 0.01 in proud when the diameter of the screw hole is given, and 0.03 in is said when it is not.
 - The toolpath engine must not change a tool without the member's action.
 - The toolpath engine must renumber the job's tools on request, in the order of first use from T1 without gaps, and must update every operation, the setup sheet and the files that are posted afterwards.
 - The toolpath engine must mark the simulation out of date after a substitution, and the posted files out of date after renumbering.

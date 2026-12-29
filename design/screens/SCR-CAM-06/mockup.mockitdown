@@ -40,6 +40,7 @@ struct LibHead: View {
   }
 }
 
+VStack(alignment: .leading, spacing: 10) {
 HStack(alignment: .top, spacing: 18) {
   VStack(alignment: .leading, spacing: 10) {
     HStack(spacing: 8) {
@@ -60,41 +61,60 @@ HStack(alignment: .top, spacing: 18) {
     }
     .border(.separator).id("E1").ref("F-CAM-3.AC1")
     HStack(spacing: 8) { Text("All bits").bold(); Callout(2) }.padding(.top, 6)
+    Text("The starter set of HackCAD, from the data of the makers. It does not say what your space has: open a drawer, compare the bit, then add it.").font(.caption).foregroundStyle(.secondary)
     VStack(alignment: .leading, spacing: 0) {
       LibHead(place: "Drawer")
-      LibRow(picture: "SCR-CAM-06/bit-drill.svg", name: "3 mm drill", place: "Not in the space", kind: "Drill", size: "3 mm", flutes: "2")
-      LibRow(picture: "SCR-CAM-06/bit-ball.svg", name: "1/4 in ball", place: "Not in the space", kind: "Ball", size: "1/4 in", flutes: "2")
-      LibRow(picture: "SCR-CAM-06/bit-v90.svg", name: "82° countersink", place: "Not in the space", kind: "Countersink", size: "1/2 in", flutes: "4")
+      LibRow(picture: "SCR-CAM-06/bit-ball.svg", name: "Carbide 3D #202", place: "Not in the space", kind: "Ball", size: "1/4 in", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-small.svg", name: "Carbide 3D #274Z", place: "Not in the space", kind: "Flat, upcut", size: "1/8 in", flutes: "1")
+      LibRow(picture: "SCR-CAM-06/bit-flat.svg", name: "Whiteside RD2075", place: "Not in the space", kind: "Flat, downcut", size: "1/4 in", flutes: "2")
     }
     .border(.separator).id("E2")
-    HStack(spacing: 8) { Text("Job tools").bold(); Callout(4) }.padding(.top, 6)
-    HStack(spacing: 10) {
-      Text("T1 1/4 in flat upcut"); Text("·"); Text("T2 60° V-bit"); Text("·"); Text("T3 1/8 in flat"); Text("·"); Text("T5 90° V-bit")
-      Spacer()
-      PushButton("Renumber tools")
-    }
-    .padding(8).frame(width: 618).background(.surface).border(.separator).id("E4").ref("F-CAM-3.AC5")
   }
   .frame(width: 618)
-  VStack(alignment: .leading, spacing: 10) {
-    HStack(spacing: 8) { Text("1/4 in flat upcut").bold(); Callout(3) }
-    FormLayout {
-      FormRow("Type:") { ComboBox(items: ["Flat, upcut"], currentText: "Flat, upcut") }
-      FormRow("Diameter:") { LineEdit("1/4 in") }
-      FormRow("Corner radius:") { LineEdit("0 in") }
-      FormRow("Cutting length:") { LineEdit("3/4 in") }
-      FormRow("Reach:") { LineEdit("1 in") }
-      FormRow("Shank:") { LineEdit("1/4 in") }
-      FormRow("Flutes:") { SpinBox(value: 2) }
-      FormRow("Chip load, MDF:") { LineEdit("0.0017 in") }
-      FormRow("Chip load, plywood:") { LineEdit("0.0015 in") }
-      FormRow("Chip load, pine:") { LineEdit("0.0020 in") }
-      FormRow("Shop name:") { LineEdit("1/4 in flat upcut") }
-      FormRow("Drawer:") { LineEdit("B3") }
+  HStack(alignment: .top, spacing: 6) {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 10) {
+        Text("1/4 in flat upcut").bold()
+        FormLayout {
+          FormRow("Shop name") { LineEdit("1/4 in flat upcut") }
+          FormRow("Drawer") { LineEdit("B3") }
+          FormRow("") { CheckBox("The bit is there", checked: true) }
+          FormRow("Type") { ComboBox(items: ["Flat"], currentText: "Flat") }
+          FormRow("Cut") { ComboBox(items: ["Upcut"], currentText: "Upcut") }
+          FormRow("Sizes in") { ComboBox(items: ["in"], currentText: "in") }
+          FormRow("Diameter") { LineEdit("1/4") }
+          FormRow("Cutting length") { LineEdit("3/4") }
+          FormRow("Reach") { LineEdit("3/4") }
+          FormRow("Shank") { LineEdit("1/4") }
+          FormRow("Flutes") { SpinBox(value: 3) }
+          FormRow("Numbers for") { ComboBox(items: ["Softwood"], currentText: "Softwood") }
+          FormRow("Chip load") { LineEdit("0.00119") }
+          FormRow("Depth per pass") { LineEdit("0.25") }
+          FormRow("Spindle speed") { LineEdit("21,000") }
+        }
+        Text("Speeds from Carbide 3D, Shapeoko 3 Feeds & Speeds, checked 2026-12-28.").font(.caption).foregroundStyle(.secondary)
+        Text("Nobody has cut with these numbers here yet. Compare the bit in your hand with the sizes above.").font(.caption).foregroundStyle(.secondary)
+      }
     }
-    .id("E3")
-    PushButton("Add bit")
+    .frame(width: 290).id("E3")
+    Callout(3)
   }
-  .frame(width: 290)
+}
+HStack(spacing: 10) {
+  VStack(alignment: .leading, spacing: 4) {
+    Text("T1 1/4 in flat upcut · T2 60° V-bit · T3 1/8 in flat · T5 90° V-bit")
+    Text("Tool numbers skip from T3 to T5").foregroundStyle(.orange)
+  }
+  Spacer()
+  PushButton("Renumber tools")
+}
+.id("E4").ref("F-CAM-3.AC5")
+Callout(4)
+HStack(spacing: 8) {
+  PushButton("Add bit"); PushButton("Remove"); Spacer(); Text("Keep in"); ComboBox(items: ["My library", "Space library"], currentText: "My library").frame(width: 110)
+  PushButton("Save"); PushButton("Close"); PushButton("Use this bit", default: true)
+}
+.id("E5")
+Callout(5)
 }
 .padding(16)

@@ -3,19 +3,19 @@ id: A-PROF-1
 title: Type, printer and machine profiles
 status: active
 version: pending
-rev: 4
+rev: 5
 page: ARCH.1
 slot: elements
 order: 9
 level: component
 realizes: [F-TYPE-1, F-TYPE-2, F-TYPE-3, F-PRT-1, F-CAM-3, F-CAM-6, F-MACH-2]
-hash: 01f2c17eb526
+hash: 656d6daf85ef
 refs: [A-FILE-1]
 ---
 
 P1: provides: type profiles — templates, toolbar groups, tool sets, units, shelves, drawing template and export presets
 P2: provides: printer profiles — build volume, slots, nozzle and clearance values
-P3: provides: machine profiles and tool library — travel, feeds, spindle, tool change, probe, post and the bits the space owns
+P3: provides: machine profiles and tool library — travel, feeds, spindle, tool change, probe, post the bits the space owns and a starter set from the data of the makers
 P4: provides: layered lookup — built-in, then space folder, then user folder, with the source of each value
 P5: provides: standard tables shipped as data — ISO 286 fits, thread sizes and material shrink values, each with its source
 P6: provides: saw profiles — the kerf and whether parts keep their grain direction on the sheet, built in and changed by a space

@@ -24,6 +24,7 @@ network connection of its own (R-APP-020): the drive does that.
 | `library-requests/<id>.json`, `<id>.request.json` | a part waiting, with its owner, date, state (`waiting`, `returned`) and the reason of a return | members and the admin |
 | `library-earlier/<id>@<version>.json` | each version that a newer one replaced | the admin |
 | `library-suggestions/<id>/<n>.suggestion.json`, `<n>.part.json` | a suggestion to a part's owner (author, date, text, state `open`, `taken` or `closed`, reply) and its changed copy, at most 20 MB | any member; the owner answers |
+| `bits/<id>.json` | a bit of the space, with shop name and drawer ([Tool library and speeds](tool-library.md)) | whoever may write there |
 | `samples/<id>/` | a sample project: `sample.json`, `sample.hackcad`, `picture.png` ([Samples](start-screen.md#samples)); a member's own are in `samples/` of the member's folder | members, or the admin on approval |
 | `sample-requests/<id>/` | a sample that waits for approval or was returned | members and the admin |
 

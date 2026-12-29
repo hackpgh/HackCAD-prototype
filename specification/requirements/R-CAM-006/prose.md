@@ -6,6 +6,7 @@
 - The toolpath engine must recommend a 60 degree V-bit for engraved lines up to 0.6 mm wide if the space owns one.
 - The toolpath engine must give each recommendation a reason of one sentence that names the limit that decided it.
 - The toolpath engine must report "no suitable bit", with the size and type needed, when nothing qualifies, and must not recommend an unsuitable tool instead.
+- The toolpath engine must take what a cut asks of its bit (the narrowest place, an inside corner, a hole, a screw head with its angle, or a line width) from the operation, where a member types it until the shapes of the model give it.
 
 **Rationale.** The rules come from the picker described in SRC-15#p54 and the two recommendations in SRC-20#p19 and SRC-20#p20. Largest-first is the usual choice for stiffness and speed. The 0.6 mm limit is assumed.
 

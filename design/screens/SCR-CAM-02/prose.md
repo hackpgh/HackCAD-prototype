@@ -1,1 +1,3 @@
 One operation at a time, with the recommended bit, its reason and its numbers together.
+
+**As built (#91).** A cut is planned before the app can make a toolpath: a member chooses the kind of cut, types what the bit has to do and gets a bit with a reason, or is told what a different bit changes. The numbers stand below the presets all the time, because a bit breaks through a number that nobody looked at. They come from the makers' published data; the app says so, and that nobody has cut with them here and nobody has measured the machine. What the shapes of the model give later (E2), the tabs, the check whether the bit reaches every corner and the drawn path come with #92 and #93.

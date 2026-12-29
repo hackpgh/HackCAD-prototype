@@ -443,7 +443,7 @@ Adding a project type or a machine is therefore a data file, not code.
 |---|---|
 | P1 | provides: type profiles — templates, toolbar groups, tool sets, units, shelves, drawing template and export presets |
 | P2 | provides: printer profiles — build volume, slots, nozzle and clearance values |
-| P3 | provides: machine profiles and tool library — travel, feeds, spindle, tool change, probe, post and the bits the space owns |
+| P3 | provides: machine profiles and tool library — travel, feeds, spindle, tool change, probe, post the bits the space owns and a starter set from the data of the makers |
 | P4 | provides: layered lookup — built-in, then space folder, then user folder, with the source of each value |
 | P5 | provides: standard tables shipped as data — ISO 286 fits, thread sizes and material shrink values, each with its source |
 | P6 | provides: saw profiles — the kerf and whether parts keep their grain direction on the sheet, built in and changed by a space |
