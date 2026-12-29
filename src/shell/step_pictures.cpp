@@ -127,8 +127,10 @@ void StepPictures::readSoon() {
 }
 
 void StepPictures::read() {
-    if (m_project.rebuild().isRunning || m_project.rebuildWaits())
-        return; // again when it has ended
+    if (m_project.rebuild().isRunning || m_project.rebuildWaits()) { // again when it has ended
+        drawSoon();
+        return;
+    }
     m_due = false;
     if (m_part.isEmpty()) {
         m_job.cancel();
@@ -138,6 +140,7 @@ void StepPictures::read() {
     auto apart = m_project.queryApart(u"step_shapes"_s, QJsonDocument(QJsonObject{{u"part"_s, m_part}}).toJson(QJsonDocument::Compact), &why);
     if (!apart) {
         qWarning() << "No step shapes:" << why;
+        drawSoon();
         return;
     }
     Input input{.part = m_part, .apart = std::move(apart), .known = {}};
@@ -342,14 +345,17 @@ QPixmap StepPictures::draw(const QString &id, const QSize &size, qreal ratio) {
     return picture;
 }
 
+/** Pictures of the shapes it has would be drawn a second time after a read, so they wait for take() or for a read that gives none (V1). */
+bool StepPictures::mayDraw() const { return m_shown && !m_project.rebuild().isRunning && !m_reader.isActive() && !m_job.isRunning(); }
+
 void StepPictures::drawSoon() {
-    if (m_shown && !m_project.rebuild().isRunning)
+    if (mayDraw())
         m_tick.start();
 }
 
 /** Draws one picture that is missing, those in sight first, and comes back for the next while there is one. */
 void StepPictures::drawNext() {
-    if (!m_shown || m_project.rebuild().isRunning || m_canDraw == false)
+    if (!mayDraw() || m_canDraw == false)
         return;
     const auto size = pixels();
     const StepShape *next = nullptr;

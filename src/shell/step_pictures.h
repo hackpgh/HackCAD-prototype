@@ -124,6 +124,8 @@ private:
     void read();
     void readSoon();
     void take(StepShapes shapes);
+    /** Whether pictures are wanted, no rebuild runs, and no newer shapes are being read. */
+    bool mayDraw() const;
     void drawNext();
     void drawSoon();
     QByteArray cacheKey(const StepShape &step, const QSize &pixels) const;

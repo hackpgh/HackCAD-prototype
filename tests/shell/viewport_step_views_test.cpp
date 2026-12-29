@@ -144,6 +144,7 @@ private slots:
     void initTestCase();
     void onlyChangedStepsAreDrawnAgain();
     void picturesShareOneCamera();
+    void nothingIsDrawnDuringARebuild_data();
     void nothingIsDrawnDuringARebuild();
     void failedAndNotBuiltSteps();
     void thePreviewComesAfterHalfASecond();
@@ -278,8 +279,16 @@ void ViewportStepViewsTest::picturesShareOneCamera() {
     }
 }
 
-// R-HIST-011 TC-3, C5: nothing is begun while a rebuild runs; then the steps in sight come first.
+void ViewportStepViewsTest::nothingIsDrawnDuringARebuild_data() {
+    QTest::addColumn<bool>("begun");
+    QTest::newRow("5 ms after the first change") << false;
+    QTest::newRow("when the pictures of the first change have begun") << true; // as on a busy computer (#393)
+}
+
+// R-HIST-011 TC-3, C5: nothing is begun while a rebuild runs, nor from the shapes of the steps before it; then the steps in sight come
+// first. How many pictures of the first change were drawn before the second one came depends on the computer; after it, each step has one.
 void ViewportStepViewsTest::nothingIsDrawnDuringARebuild() {
+    QFETCH(const bool, begun);
     Steps app({900, 900});
     auto &bar = *app.timeline().findChild<QScrollArea *>()->horizontalScrollBar();
     QVERIFY(bar.maximum() > 0); // not all steps are in sight
@@ -294,13 +303,18 @@ void ViewportStepViewsTest::nothingIsDrawnDuringARebuild() {
             duringRebuild = true;
         drawn = app.pictures().drawn();
     });
-    const int before = app.pictures().drawn();
+    const int first = app.pictures().drawn();
+    QSignalSpy changed(&app.pictures(), &StepPictures::pictureChanged);
     QVERIFY(sendCommand(app.project, "edit_extrude", R"({"feature":"extrude-1","distance":21})"));
-    QTest::qWait(5);
+    if (!begun)
+        QTest::qWait(5);
+    while (begun && app.pictures().drawn() == first)
+        QVERIFY(changed.wait(10000)); // which returns at the signal
     QVERIFY(sendCommand(app.project, "edit_extrude", R"({"feature":"extrude-1","distance":22})"));
+    const int before = app.pictures().drawn();
     QVERIFY(rebuilt(app.project));
     // The first step changed, so all are drawn again; each sketch shows its own drawing (C9).
-    QTRY_VERIFY_WITH_TIMEOUT(app.pictures().drawn() >= before + 7, 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(app.pictures().drawn() >= before + 7 && !app.pictures().isReading() && app.allDrawn(), 10000);
     QVERIFY(!duringRebuild);
     const auto order = app.pictures().drawOrder().mid(before);
     QCOMPARE(order.size(), 7);
