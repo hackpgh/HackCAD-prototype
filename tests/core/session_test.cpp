@@ -282,23 +282,34 @@ TEST(session, autosave_does_not_get_in_the_way) {
     session.finish_copy();
     ASSERT_NE(desk.kept("spare"), "");
 
-    double extra = 1e9;
-    for (int attempt = 1; attempt <= 8 && extra > limit; ++attempt) {
-        std::shared_ptr<const core::Model> copied;
-        std::vector<double> before, during;
+    // Work of other programs holds up any change now and then, a copy that is in the way does so in every run. So the best run
+    // counts, on its own for the changes while the copy is written, with the one that sees its end, and for those after it: a
+    // busy computer seldom leaves the whole of a run alone (#368).
+    constexpr int BEFORE = 30, AFTER = 20, MOST = 1000;
+    double during = 1e9, after = 1e9;
+    int at = 2; // the changes above
+    for (int attempt = 1; attempt <= 24 && std::max(during, after) > limit; ++attempt) {
         auto next = Clock::now();
-        for (int i = 0; i < 60; ++i) {
-            if (i == 30)
-                desk.now += 61 * SECOND; // so that a copy starts now
-            (i < 30 ? before : during).push_back(change(60 * attempt + i)); // each run with features of its own
-            if (i == 30)
-                copied = session.document().snapshot();
-            std::this_thread::sleep_until(next += std::chrono::milliseconds(16));
-        }
-        std::sort(before.begin(), before.end());
-        extra = *std::max_element(during.begin(), during.end()) - before[before.size() / 2];
-        std::printf("autosave, run %d: median before %.3f ms, longest during it %.3f ms more\n", attempt, before[before.size() / 2],
-                    extra);
+        const auto longest_of = [&](int changes, const auto &more) { // of this many changes, and of all while there are more
+            std::vector<double> took;
+            while (static_cast<int>(took.size()) < changes || (more() && static_cast<int>(took.size()) < MOST)) {
+                took.push_back(change(++at)); // each with a feature of its own
+                std::this_thread::sleep_until(next += std::chrono::milliseconds(16));
+            }
+            std::sort(took.begin(), took.end());
+            return std::pair(took[took.size() / 2], took.back());
+        };
+        const auto none = [] { return false; };
+        const double usual = longest_of(BEFORE, none).first;
+        desk.now += 61 * SECOND; // so that a copy starts now
+        const double first = longest_of(1, none).second;
+        const auto copied = session.document().snapshot();
+        const double running = std::max(first, longest_of(1, [&] { return session.state().copied != desk.now; }).second) - usual;
+        const double later = longest_of(AFTER, none).second - usual;
+        during = std::min(during, running);
+        after = std::min(after, later);
+        std::printf("autosave, run %d: median before %.3f ms, longest during it %.3f ms more, after it %.3f ms more\n", attempt, usual,
+                    running, later);
         session.finish_copy();
         ASSERT_EQ(session.state().copied, desk.now);
         EXPECT_EQ(session.state().problem, "");
@@ -308,7 +319,8 @@ TEST(session, autosave_does_not_get_in_the_way) {
         EXPECT_GT(std::filesystem::file_size(disk::native(desk.kept("copy-"))), noise.size()) << "the large file is not in the copy";
     }
     if constexpr (!timing::SIMULATOR) {
-        EXPECT_LE(extra, limit) << "milliseconds";
+        EXPECT_LE(during, limit) << "milliseconds, while the copy is written";
+        EXPECT_LE(after, limit) << "milliseconds, after the copy";
         EXPECT_GE(waiting, 2 * LIMIT) << "milliseconds: the copy is too quick to show that it holds up the window";
     }
 

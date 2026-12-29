@@ -502,10 +502,13 @@ TEST(sketch_clash, projected_edges_far_apart) {
 TEST(sketch_clash, quick_with_200_shapes) {
     auto s = sketch_200();
     const auto timed = [&](const char *what, std::size_t most, const sketch::Wish &wish) {
-        sketch::effort() = {};
-        const auto from = std::chrono::steady_clock::now();
-        const auto found = clash(s, wish);
-        const auto took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
+        sketch::Clash found;
+        const double took = timing::best_within(1000, [&] {
+            sketch::effort() = {};
+            const auto from = std::chrono::steady_clock::now();
+            found = clash(s, wish);
+            return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
+        });
         const auto effort = sketch::effort();
         std::printf("200 entities, %s: %.1f ms, %zu solves, the largest thorough one of %zu entities, %zu rules: %s\n", what, took, effort.solves, effort.largest,
                     found.rules.size(), found.why.c_str());

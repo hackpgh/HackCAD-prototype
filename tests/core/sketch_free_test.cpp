@@ -414,7 +414,7 @@ TEST(sketch_free, quick_with_200_shapes) {
         return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
     };
     const double states = time([&] { (void)sketch::analyse(all); });
-    const double both = time([&] { (void)said(all); });
+    const double both = timing::best_within(500, [&] { return time([&] { (void)said(all); }); });
     std::printf("[ timing   ] states %.1f ms, with words and shapes %.1f ms\n", states, both);
     if (timing::SLOW_BUILD.empty())
         EXPECT_LT(both, 500);

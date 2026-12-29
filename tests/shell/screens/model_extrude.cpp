@@ -10,6 +10,7 @@
 #include "start_window.h"
 #include "tool_register.h"
 #include "viewport.h"
+#include "waiting.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -68,8 +69,8 @@ void openSocket(Opened &opened) {
         return;
     if (auto *holds = mode->panel().findChild<QComboBox *>(u"SCR-MODEL-05.E7"_s))
         holds->setCurrentIndex(holds->findData(u"extrude-2"_s));
-    QApplication::processEvents();
-    QTest::qWait(200); // the ghost asked for by the panel
+    if (!ghostsAnswered(*window))
+        return;
     opened.window = std::move(window);
 }
 

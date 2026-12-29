@@ -9,6 +9,7 @@
 #include "sketch_mode.h"
 #include "start_window.h"
 #include "viewport.h"
+#include "waiting.h"
 #include "workspace_frame.h"
 
 #include <QApplication>
@@ -61,7 +62,7 @@ void openCorners(Opened &opened, const QString &state) {
     }
     if (state == u"too large")
         corners.setSize(u"A"_s, u"80"_s, {}); // with the 30 of B more than the 105 of a side
-    QTest::qWait(50); // the rows of new groups are laid out
+    settleLayout(); // the rows of new groups
     opened.window = std::move(window);
 }
 

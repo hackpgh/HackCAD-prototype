@@ -9,6 +9,7 @@
 #include "start_window.h"
 #include "tool_register.h"
 #include "viewport.h"
+#include "waiting.h"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -77,8 +78,8 @@ void openEdgeProfile(Opened &opened, const QString &) {
     click({0, 21, 30});
     panel.operationButton(u"join"_s).click();
     panel.upsideDownButton().click();
-    QApplication::processEvents();
-    QTest::qWait(200);
+    if (!ghostsAnswered(*window))
+        return;
     opened.window = std::move(window);
 }
 

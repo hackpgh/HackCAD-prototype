@@ -224,8 +224,10 @@ void ViewportFinalResultTest::theModelIsRebuiltWhenThePointerRests() {
     on.moveTo(10, 10);
     QCOMPARE(on.pace().requests(), 0); // not while it moves
     QVERIFY(on.project.rebuildWaits());
+    QTRY_COMPARE_WITH_TIMEOUT(on.pace().requests(), 1, 20000);
     QTest::qWait(400);
-    QCOMPARE(on.pace().requests(), 1);
+    QCOMPARE(on.pace().requests(), 1); // once, however long it rests
+    QCOMPARE(SketchPace::PAUSE, 150);  // the wait itself; a busy computer may notice its end later
     QVERIFY(requestedAfter);
     QVERIFY2(*requestedAfter >= 140, qPrintable(QString::number(*requestedAfter))); // 150 ms after the last move
     QTRY_COMPARE(rebuilds.count, 1);

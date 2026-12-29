@@ -445,9 +445,12 @@ TEST(sketch_dimension, what_the_others_decide_already) {
         const auto before = json::write(json::Value{sketch::to_json(s)});
         Constraint candidate{.id = {}, .type = type, .refs = refs, .value = {}, .locked = {}, .driving = true, .hidden = false, .position = {}, .turned = turned, .label = {}};
         candidate.value = sketch::measured(s, candidate);
-        const auto from = std::chrono::steady_clock::now();
-        const bool decided = sketch::in_force(s, candidate);
-        const auto took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
+        bool decided = false;
+        const double took = timing::best_within(100, [&] {
+            const auto from = std::chrono::steady_clock::now();
+            decided = sketch::in_force(s, candidate);
+            return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
+        });
         EXPECT_EQ(json::write(json::Value{sketch::to_json(s)}), before) << type;
         return std::pair{decided, took};
     };

@@ -492,9 +492,9 @@ TEST(sketch_rules, quick_with_200_shapes) {
         work();
         return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
     };
-    const double list = took([&] { EXPECT_GT(sketch::rows(s, sketch::Names(s), millimetres).size(), 300u); });
+    const double list = timing::best_within(100, [&] { return took([&] { EXPECT_GT(sketch::rows(s, sketch::Names(s), millimetres).size(), 300u); }); });
     const double state = took([&] { sketch::analyse(s); });
-    const double choice = took([&] { sketch::fits(s, {spot("line-11"), spot("line-42")}); });
+    const double choice = timing::best_within(2000, [&] { return took([&] { sketch::fits(s, {spot("line-11"), spot("line-42")}); }); });
     std::printf("200 entities: list %.1f ms, state %.1f ms, choice %.1f ms\n", list, state, choice);
     if (timing::SLOW_BUILD.empty()) {
         EXPECT_LT(list, 100);

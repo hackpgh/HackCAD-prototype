@@ -12,6 +12,7 @@
 #include "start_window.h"
 #include "tool_register.h"
 #include "viewport.h"
+#include "waiting.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -65,7 +66,8 @@ void openSplit(Opened &opened, const QString &state) {
         split->setCurrentIndex(split->count() - 1);
         QApplication::processEvents();
     }
-    QTest::qWait(200); // the ghost asked for by the panel
+    if (!ghostsAnswered(*window))
+        return;
     if (!mode->panel().problem().isEmpty())
         qWarning("SCR-MODEL-10 %s: %s", qPrintable(state), qPrintable(mode->panel().problem()));
     opened.window = std::move(window);

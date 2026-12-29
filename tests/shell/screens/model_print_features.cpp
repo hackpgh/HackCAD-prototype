@@ -12,6 +12,7 @@
 #include "tool_register.h"
 #include "value_field.h"
 #include "viewport.h"
+#include "waiting.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -79,7 +80,8 @@ void openPrintFeatures(Opened &opened, const QString &state) {
             }
     }
     QApplication::processEvents();
-    QTest::qWait(400); // the ghost asked for by the panel
+    if (!ghostsAnswered(*window))
+        return;
     if (!mode->panel().problem().isEmpty())
         qWarning("SCR-MODEL-15 %s: %s", qPrintable(state), qPrintable(mode->panel().problem()));
     opened.window = std::move(window);

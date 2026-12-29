@@ -26,6 +26,7 @@
 #include "drawing_work.h"
 #include "import_work.h"
 #include "step_text.h"
+#include "timing.h"
 
 namespace {
 
@@ -356,13 +357,17 @@ TEST(drawing, a_sheet_follows_a_part_of_fifty_features_quickly) {
     again.document = core::Document(std::get<core::Model>(std::move(reopened)));
     const double scale = number(sheet(again.model(), "sheet-1"), "scale");
 
-    again.good(make("edit_extrude", R"({"feature":"extrude-1","width":120})"));
-    // the rebuild commits first, as in the window; then the sheet is drawn again
-    ASSERT_TRUE(eval::evaluate(eval::plan_of(again.model()), {.cache = eval::shared_cache()}));
-    const auto start = std::chrono::steady_clock::now();
-    const auto read = sheet(again.model(), "sheet-1");
-    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
-    EXPECT_NEAR(number(*view(read, "front").member("box"), "width") / scale, 120, CLOSE);
+    int width = 119;
+    const double seconds = timing::best_within(1.0, [&] {
+        again.good(make("edit_extrude", R"({"feature":"extrude-1","width":)" + std::to_string(++width) + "}"));
+        // the rebuild commits first, as in the window; then the sheet is drawn again
+        EXPECT_TRUE(eval::evaluate(eval::plan_of(again.model()), {.cache = eval::shared_cache()}));
+        const auto start = std::chrono::steady_clock::now();
+        const auto read = sheet(again.model(), "sheet-1");
+        const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        EXPECT_NEAR(number(*view(read, "front").member("box"), "width") / scale, width, CLOSE);
+        return took;
+    });
     EXPECT_LT(seconds, 1.0);
     RecordProperty("update_seconds", std::to_string(seconds));
 }

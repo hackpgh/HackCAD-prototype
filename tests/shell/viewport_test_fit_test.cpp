@@ -11,6 +11,8 @@
 #include "render_image.h"
 #include "renderer.h"
 #include "selection.h"
+#include "step_pictures.h"
+#include "step_views.h"
 #include "test_fit_mode.h"
 #include "test_fit_panel.h"
 #include "theme.h"
@@ -118,6 +120,7 @@ private slots:
     void the_parts_go_together_one_a_second();
     void with_less_motion_the_parts_jump();
     void the_slider_pulls_them_apart_and_the_model_stays();
+    void step_pictures_that_come_late_leave_the_parts_apart();
     void an_order_that_does_not_work_is_told_and_kept();
     void the_tool_leaves_everything_as_it_was();
 };
@@ -313,6 +316,23 @@ void ViewportTestFitTest::the_slider_pulls_them_apart_and_the_model_stays() {
     QCOMPARE(slider.value(), 0);
     QCOMPARE(shop.moved(u"extrude-3"_s), 0.0);
     QCOMPARE(shop.model(), before);
+}
+
+// R-WOOD-012 C2: the pictures of the history are read beside the window, on a busy computer long after the slider was moved (#368).
+void ViewportTestFitTest::step_pictures_that_come_late_leave_the_parts_apart() {
+    Shop shop;
+    QVERIFY(shop.parts() && shop.joined() && shop.tested() && shop.open());
+    auto &slider = shop.panel().slider();
+    slider.setValue(slider.maximum() / 2);
+    const auto apart = [&shop] { return std::abs(shop.moved(u"extrude-3"_s) - 7.5 * INCH) < 1; };
+    QVERIFY(apart());
+    auto &pictures = shop.window.findChild<StepViews *>()->pictures();
+    QSignalSpy came(&pictures, &StepPictures::shapesChanged);
+    pictures.showPart(u"part-1"_s);
+    pictures.showPart(u"part-2"_s);
+    QVERIFY(QTest::qWaitFor([&] { return !pictures.isReading(); }, 20000));
+    QVERIFY(!came.isEmpty());
+    QVERIFY2(apart(), qPrintable(QString::number(shop.moved(u"extrude-3"_s))));
 }
 
 // R-WOOD-012: C3, C4, C6

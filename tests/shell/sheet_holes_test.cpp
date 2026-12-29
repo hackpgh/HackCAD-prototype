@@ -121,6 +121,7 @@ void SheetHolesTest::rowsAndHolesLightUpTogether() {
     Drawing app(drawings::known_plate());
     QVERIFY(app.isMade && addTable(app));
     app.paper().select({});
+    settleLayout(); // the hint bar offers other buttons now and may be higher, which leaves the paper less room (#368)
     const auto row = rowNamed(app, u"B1"_s);
     const auto circle = row[u"circle"].toArray();
     const QPointF middle(circle[0].toDouble(), circle[1].toDouble());

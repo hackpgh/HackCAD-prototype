@@ -8,6 +8,7 @@
 #include "project.h"
 #include "start_window.h"
 #include "viewport.h"
+#include "waiting.h"
 #include "workspace_tabs.h"
 
 #include <QApplication>
@@ -47,8 +48,7 @@ void openOrient(Opened &opened, const QString &) {
     auto &panel = mode.orientPanel();
     if (!QTest::qWaitFor([&] { return panel.isOpen() && !panel.isComparing() && !panel.cards().isEmpty(); }, 15000))
         return;
-    QApplication::processEvents();
-    QTest::qWait(100); // the cards laid out
+    settleLayout(); // the cards
     opened.window = std::move(window);
 }
 

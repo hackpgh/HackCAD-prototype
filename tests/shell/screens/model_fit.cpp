@@ -9,6 +9,7 @@
 #include "start_window.h"
 #include "tool_register.h"
 #include "viewport.h"
+#include "waiting.h"
 
 #include <QApplication>
 #include <QtTest>
@@ -41,8 +42,7 @@ void openFit(Opened &opened, const QString &) {
     view.setCamera({{20, 10, 10}, direction.azimuth, direction.elevation, 80, false});
     window->selection().set({render::Item{.body = "extrude-2", .kind = render::Kind::body, .number = 0}});
     window->tools().start(u"fits"_s);
-    QApplication::processEvents();
-    QTest::qWait(200);
+    settleLayout();
     opened.window = std::move(window);
 }
 

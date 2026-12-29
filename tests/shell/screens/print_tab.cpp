@@ -9,6 +9,7 @@
 #include "sketch_command.h"
 #include "start_window.h"
 #include "viewport.h"
+#include "waiting.h"
 #include "workspace_tabs.h"
 
 #include <QAction>
@@ -84,8 +85,7 @@ void openPrintTab(Opened &opened, const QString &state) {
     window->findChild<WorkspaceSwitch *>()->go(WorkspaceSwitch::Print);
     const auto direction = render::direction(render::StandardView::isometric);
     view.setCamera({{state == OVERHANGS ? 30.0 : 65.0, state == OVERHANGS ? 30.0 : 20.0, 10}, direction.azimuth, direction.elevation, 150, false});
-    QApplication::processEvents();
-    QTest::qWait(100); // the slots asked for by the Print tab
+    settleLayout(); // the slots asked for by the Print tab
     if ((state.isEmpty() || state == ONE_SLOT || state == OUT_OF_DATE) && !pack(*window, project))
         return;
     if (state == OUT_OF_DATE && (!runCommand(project, "edit_extrude", R"({"feature":"extrude-1","distance":45})") || !project.waitForRebuild()))
@@ -97,8 +97,7 @@ void openPrintTab(Opened &opened, const QString &state) {
         if (!QTest::qWaitFor([&] { return mode.supportsText().contains(u"Supports needed"_s); }, 15000)) // contains: screen_words_test marks the texts
             return;
     }
-    QApplication::processEvents();
-    QTest::qWait(100); // the plates and the marks drawn
+    settleLayout(); // the plates and the marks
     opened.window = std::move(window);
 }
 

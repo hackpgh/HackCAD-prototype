@@ -120,7 +120,9 @@ void FinalResult::choose(bool result) {
 void FinalResult::showStep() {
     if (m_showsResult || m_open.isEmpty()) {
         m_sketch.showBefore({});
-        return m_viewport.setStandIn(std::nullopt);
+        if (std::exchange(m_stands, false)) // only its own: another tool may show something there, the parts apart for one
+            m_viewport.setStandIn(std::nullopt);
+        return;
     }
     const auto users = m_edit.usedBy().steps();
     const auto &shapes = m_pictures.shapes();
@@ -137,6 +139,7 @@ void FinalResult::showStep() {
             scene.set(id, body);
     }
     m_viewport.setStandIn(std::move(scene));
+    m_stands = true;
     m_sketch.showBefore(first->id);
 }
 

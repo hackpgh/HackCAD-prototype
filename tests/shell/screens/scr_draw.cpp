@@ -10,6 +10,7 @@
 #include "project.h"
 #include "sheet_paper.h"
 #include "start_window.h"
+#include "waiting.h"
 #include "workspace_frame.h"
 
 #include <QApplication>
@@ -95,8 +96,10 @@ void openDrawing(Opened &opened, const QString &state) {
     }
     if (state.isEmpty())
         page->paper().select(u"front"_s);
-    QApplication::processEvents();
-    QTest::qWait(200);
+    settleLayout();
+    if (!isRead())
+        return;
+    settleLayout();
     opened.window = std::move(window);
 }
 

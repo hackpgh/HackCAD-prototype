@@ -72,7 +72,8 @@ void openCut(Opened &opened, const QString &state) {
         drawPart(*window, *mode, state == TOO_BIG ? u"100"_s : u"20"_s, state == BOARD ? QString() : u"14"_s);
         if (!project.waitForRebuild())
             return;
-        QTest::qWait(300); // the ghost has a thread of its own
+        if (!ghostsAnswered(*window))
+            return;
     }
     if (state == FINISHED) {
         emit mode->panel().accepted();

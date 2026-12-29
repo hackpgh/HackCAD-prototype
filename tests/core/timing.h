@@ -119,4 +119,14 @@ inline double slower() {
     return std::max(1.0, runs[runs.size() / 2] / CALIBRATION_MS);
 }
 
+// The shortest of some runs of a measurement, in its own unit. Work of other programs only ever adds to a time, so one run
+// that holds the limit shows what the program itself needs, and the first one ends it; what is too slow is so in every run.
+// A run must do the work anew: one that a memory answers says nothing.
+template <typename Once> double best_within(double limit, Once &&once, int runs = 8) {
+    double best = once();
+    for (int run = 1; run < runs && best > limit; ++run)
+        best = std::min(best, static_cast<double>(once()));
+    return best;
+}
+
 } // namespace timing

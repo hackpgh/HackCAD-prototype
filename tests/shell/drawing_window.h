@@ -69,10 +69,12 @@ struct Drawing : AppWindow {
     HoleTool &holes() { return *drawingOf(*this).holeTool(); }
     QString hint() { return drawingOf(*this).hint().value_or(QString()); }
 
-    // Waits until the sheet is read, and the tool knows its edges and what is picked.
+    // Waits until the sheet is read, the tool knows its edges and what is picked, and the paper has the room that the hint bar leaves.
     bool isSettled() {
-        return QTest::qWaitFor([this] { return !page().isReading() && (!tool().isOn() || tool().isReady()) && (!sections().isOn() || sections().isReady()) &&
+        const bool settled = QTest::qWaitFor([this] { return !page().isReading() && (!tool().isOn() || tool().isReady()) && (!sections().isOn() || sections().isReady()) &&
                                       (!holes().isOn() || holes().isReady()); }, 20000);
+        settleLayout();
+        return settled;
     }
     bool startTool() {
         QTest::keyClick(&paper(), Qt::Key_D);

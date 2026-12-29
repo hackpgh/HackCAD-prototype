@@ -83,8 +83,8 @@ struct Zoomed : Drawn {
     HiddenMarks &count() { return *window.findChild<HiddenMarks *>(u"SCR-SKETCH-01.E14"_s); }
     // What the hint bar says once the view was drawn.
     QString counted() {
-        view.update();
-        QTest::qWait(50);
+        if (!drawnAnew(view))
+            return u"the view was not drawn"_s;
         return count().isVisible() ? count().text() : QString();
     }
     // Opens the sketch of TC-3 and looks at all of it, about 150 px across.

@@ -58,6 +58,7 @@ private:
     QAbstractButton *m_result, *m_atStep;
     QString m_open;          ///< The sketch that is open; empty when none is.
     bool m_showsResult = true;
+    bool m_stands = false;   ///< The view shows the part at the step in place of the finished one.
     render::Scene m_before;  ///< The bodies when the sketch was opened.
     render::Lines m_outline; ///< Their edges that are gone.
     std::shared_ptr<const render::Body> m_dashes;
