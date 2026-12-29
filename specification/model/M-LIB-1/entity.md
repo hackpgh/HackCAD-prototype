@@ -3,14 +3,14 @@ id: M-LIB-1
 title: Library component
 status: active
 version: pending
-rev: 6
+rev: 7
 page: ARCH.2
 slot: entities
 order: 8
 level: entity
 realizes: [F-LIB-1, F-LIB-2, F-LIB-3]
-hash: 920520a9804f
-refs: [M-PART-1, R-LIB-018]
+hash: 1db79e3034e7
+refs: [M-PART-1, R-ASM-007, R-LIB-018]
 ---
 
 F1: id: string · key — stable across library versions
@@ -28,6 +28,7 @@ F12: name: string — what the rail shows
 F13: machine: map · optional — of a machine, which is inserted as a Reference only: its travel box from the smallest to the largest position of each axis, and its feet, in the part's frame
 F14: counts: map · optional — settings that are worked out as whole numbers: how many fit on a length, one every so far, and at least one
 F15: top: enum · optional — below, for a part whose working side points down in its own frame, such as a motor with its shaft; the shape from the top (R-LIB-018) is then seen from below
+F16: mount: map · optional — what holds the part on a host: the name of the step, the bodies that it adds and what is cut from these again, in formulas of the settings (R-ASM-007); the holes in the host come from the footprint
 R1: part: → M-PART-1 (1) — the parametric part itself
 I1: A template MUST hold data only
 I2: Metadata MUST name where the dimensions come from

@@ -5,7 +5,7 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "camera slider") {
-    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Carriage", hint: "Enter adds the joint. Escape removes the preview") tools: {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Carriage", hint: "Enter adds the joint · Esc removes the preview") tools: {
       AssemblyTools(on: "Joint")
     } left: {
       Label("Assembly tree")
@@ -17,11 +17,11 @@ VStack(alignment: .leading, spacing: 14) {
         TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
       }
       .frame(maxHeight: .infinity)
-      Label("Joints")
+      Label("Joints of the assembly")
       VStack(alignment: .leading, spacing: 2) {
-        JointRow(mark: "fixed", name: "End plate to Rail", detail: "Fixed", auto: true)
-        JointRow(mark: "fixed", name: "NEMA 17 to End plate", detail: "Fixed")
-        JointRow(mark: "revolute", name: "V-wheel kit to Carriage", detail: "Revolute · No limit")
+        JointRow(mark: "fixed", name: "End plate on Rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 on End plate", detail: "Fixed")
+        JointRow(mark: "revolute", name: "V-wheel kit on Carriage", detail: "Revolute · No limit")
       }
       .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
     } viewport: {
@@ -38,8 +38,12 @@ VStack(alignment: .leading, spacing: 14) {
           TypeRow(mark: "ball", name: "Ball", line: "turns any way about a point")
         }
         .padding(3).background(.surface).border(.separator).id("E1")
-        HStack(spacing: 6) { Label("Moving part").frame(width: 74); LineEdit("Carriage").frame(maxWidth: .infinity).id("E2"); Callout(2) }
-        HStack(spacing: 6) { Label("Moves on").frame(width: 74); LineEdit("Rail · top edge").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+        HStack(spacing: 6) { Label("Moving part").frame(width: 74); PushButton("Carriage · straight edge").frame(maxWidth: .infinity).id("E2"); Callout(2) }
+        HStack(spacing: 6) { Label("Moves on").frame(width: 74); PushButton("Rail · straight edge").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+        HStack(spacing: 6) {
+          VStack(alignment: .leading, spacing: 4) { CheckBox("Bring them together", checked: true); CheckBox("Other way round") }.id("E7")
+          Callout(7)
+        }
         HStack(spacing: 8) { Text("Limits"); Callout(4) }
         VStack(spacing: 6) {
           HStack(spacing: 6) { Label("Lowest").frame(width: 74); LineEdit("0 mm").frame(width: 100); Spacer() }
@@ -52,19 +56,20 @@ VStack(alignment: .leading, spacing: 14) {
       }
       .padding(6).frame(maxHeight: .infinity)
     } history: {
-      Step(label: "Rail"); Step(label: "End plates"); Step(label: "Carriage"); Step(label: "V-wheels"); Step(label: "Slider · preview", state: "active"); RollbackBar()
+      Step(label: "Rail"); Step(label: "End plates"); Step(label: "Carriage"); Step(label: "V-wheels"); RollbackBar()
     }
   }
   HStack(alignment: .top, spacing: 16) {
-    OtherState(when: "Several parts selected: the second and third drawer", width: 380) {
-      HStack(spacing: 8) { Label("Moving part").frame(width: 74); LineEdit("Drawer 2, Drawer 3").frame(maxWidth: .infinity) }
+    OtherState(when: "Several parts selected: three drawers", width: 380) {
+      HStack(spacing: 8) { Label("Moving part").frame(width: 74); PushButton("Drawer 1 · straight edge").frame(maxWidth: .infinity) }
       HStack(spacing: 8) { Label("Highest").frame(width: 74); LineEdit("=slide.travel").frame(maxWidth: .infinity); Text("22 in").foregroundStyle(.secondary) }
+      Text("Also chosen: Drawer 2, Drawer 3").foregroundStyle(.secondary)
       HStack(spacing: 8) { PushButton("Same as first").id("E5"); Callout(5); Spacer() }
     }
     OtherState(when: "The joint contradicts another", width: 460) {
      HStack(spacing: 8) {
       VStack(alignment: .leading, spacing: 8) {
-        HStack(spacing: 8) { Text("⚠").font(.title3).foregroundStyle(.red); Text("This slider and Fixed: Carriage to Rail contradict each other").bold() }
+        HStack(spacing: 8) { Text("⚠").font(.title3).foregroundStyle(.red); Text("This slider and Fixed: Carriage on Rail contradict each other, so nothing was moved.").bold() }
         HStack(spacing: 8) { PushButton("Remove this joint"); PushButton("Change Fixed") }
       }
       .padding(8).border(.red, width: 2).cornerRadius(4).id("E6")

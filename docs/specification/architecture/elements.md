@@ -625,15 +625,17 @@ Flat placement, such as a button that must line up with a case opening, is a dif
 
 The component also answers questions about the whole: what overlaps, what order it explodes in, and what to buy, print and cut, grouped by fabrication process. The 16 ms target for a dragged joint is assumed from the sketch budget; the sources ask only that 500 parts stay interactive (SRC-15#p21).
 
-**As built.** `src/core/assembly` has the instances and the sub-assemblies: `instance.h` for what the project keeps, `instances.h` for the ways to a part through the sub-assemblies, `instance_commands.cpp` for the commands and `instance_views.cpp` for the view `assembly`. The project keeps two flat lists, `instances` and `assemblies`. The bodies of a part are made once; placing it adds a turn and a shift for the view and for a STEP file, which writes each part once and names it at every place. Joints, positioning, interference, the exploded view and the bill of materials come later, so an instance stays where it is put.
+**As built.** `src/core/assembly` has the instances and the sub-assemblies: `instance.h` for what the project keeps, `instances.h` for the ways to a part through the sub-assemblies, `instance_commands.cpp` for the commands and `instance_views.cpp` for the view `assembly`. The project keeps two flat lists, `instances` and `assemblies`. The bodies of a part are made once; placing it adds a turn and a shift for the view and for a STEP file, which writes each part once and names it at every place. Positioning, interference, the exploded view and the bill of materials come later.
+
+The solver of the joints is `solver.cpp`; it knows only bodies, frames and numbers. The bodies form a tree from the one that stays still, and a body of the tree has only the free movements of its joint, so such a joint is held exactly. A joint that closes a loop gives equations between these movements. They are solved by steps of least change from where the parts stand, in small turns, with the sparse factorisation of Eigen that the sketch solver uses too. The other constraint library of the project, PlaneGCS, works in a plane and cannot hold bodies in space. Each sub-assembly is solved on its own and is one rigid body where it is placed, so its joints cannot be moved from outside. `mate.h` has what the project keeps of a joint, `mates.h` the joints at work after every command, `mate_frames.h` what a pick is good for, `touching.h` the parts that touch, and `offers.h` the suggestions. On an Apple M5 Pro a chain of 499 hinges pulled at its end takes 3.5 ms.
 
 **Level.** component · **Realizes.** F-ASM-1, F-ASM-2, F-ASM-3, F-ASM-4, F-WOOD-8, F-SKT-11
 
 | | Statement |
 |---|---|
 | P1 | provides: instances and sub-assemblies — insert, move, group, and edit the source part in place |
-| P2 | provides: `solve(assembly, joint values)` — a transform for every instance, its free movements, or the joints that disagree |
-| P3 | provides: joint suggestions from matching connectors |
+| P2 | provides: `solver::solve(problem)`, `pull` and `drive` — a transform for every instance and the values of every joint, or a set of joints that disagree; `ways` gives the free movements of every instance |
+| P3 | provides: joint suggestions from the connectors of a library part, and fixed joints for parts that touch |
 | P4 | provides: part positioning constraints with Placed, Partly placed and Free states |
 | P5 | provides: interference check — pairs that overlap, with the volume, and pairs closer than a given gap |
 | P6 | provides: exploded order and bill of materials grouped by process |

@@ -314,7 +314,7 @@ flowchart TD
 
 **Kind:** Panel · **Use cases:** [UC-ASM-01](#uc-asm-01) · **Status:** draft
 
-**Purpose.** Says how one part may move against another, in everyday words.
+**Purpose.** Says how one part may move against another, in everyday words. A whole part can be one of the two picks; a fixed joint takes two. The joint is then in the Joints list of the workspace; it is no step of History, which has the steps that shape the parts.
 
 **Mockup.**
 
@@ -326,7 +326,7 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "camera slider") {
-    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Carriage", hint: "Enter adds the joint. Escape removes the preview") tools: {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Carriage", hint: "Enter adds the joint · Esc removes the preview") tools: {
       AssemblyTools(on: "Joint")
     } left: {
       Label("Assembly tree")
@@ -338,11 +338,11 @@ VStack(alignment: .leading, spacing: 14) {
         TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
       }
       .frame(maxHeight: .infinity)
-      Label("Joints")
+      Label("Joints of the assembly")
       VStack(alignment: .leading, spacing: 2) {
-        JointRow(mark: "fixed", name: "End plate to Rail", detail: "Fixed", auto: true)
-        JointRow(mark: "fixed", name: "NEMA 17 to End plate", detail: "Fixed")
-        JointRow(mark: "revolute", name: "V-wheel kit to Carriage", detail: "Revolute · No limit")
+        JointRow(mark: "fixed", name: "End plate on Rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 on End plate", detail: "Fixed")
+        JointRow(mark: "revolute", name: "V-wheel kit on Carriage", detail: "Revolute · No limit")
       }
       .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
     } viewport: {
@@ -359,8 +359,12 @@ VStack(alignment: .leading, spacing: 14) {
           TypeRow(mark: "ball", name: "Ball", line: "turns any way about a point")
         }
         .padding(3).background(.surface).border(.separator).id("E1")
-        HStack(spacing: 6) { Label("Moving part").frame(width: 74); LineEdit("Carriage").frame(maxWidth: .infinity).id("E2"); Callout(2) }
-        HStack(spacing: 6) { Label("Moves on").frame(width: 74); LineEdit("Rail · top edge").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+        HStack(spacing: 6) { Label("Moving part").frame(width: 74); PushButton("Carriage · straight edge").frame(maxWidth: .infinity).id("E2"); Callout(2) }
+        HStack(spacing: 6) { Label("Moves on").frame(width: 74); PushButton("Rail · straight edge").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+        HStack(spacing: 6) {
+          VStack(alignment: .leading, spacing: 4) { CheckBox("Bring them together", checked: true); CheckBox("Other way round") }.id("E7")
+          Callout(7)
+        }
         HStack(spacing: 8) { Text("Limits"); Callout(4) }
         VStack(spacing: 6) {
           HStack(spacing: 6) { Label("Lowest").frame(width: 74); LineEdit("0 mm").frame(width: 100); Spacer() }
@@ -373,19 +377,20 @@ VStack(alignment: .leading, spacing: 14) {
       }
       .padding(6).frame(maxHeight: .infinity)
     } history: {
-      Step(label: "Rail"); Step(label: "End plates"); Step(label: "Carriage"); Step(label: "V-wheels"); Step(label: "Slider · preview", state: "active"); RollbackBar()
+      Step(label: "Rail"); Step(label: "End plates"); Step(label: "Carriage"); Step(label: "V-wheels"); RollbackBar()
     }
   }
   HStack(alignment: .top, spacing: 16) {
-    OtherState(when: "Several parts selected: the second and third drawer", width: 380) {
-      HStack(spacing: 8) { Label("Moving part").frame(width: 74); LineEdit("Drawer 2, Drawer 3").frame(maxWidth: .infinity) }
+    OtherState(when: "Several parts selected: three drawers", width: 380) {
+      HStack(spacing: 8) { Label("Moving part").frame(width: 74); PushButton("Drawer 1 · straight edge").frame(maxWidth: .infinity) }
       HStack(spacing: 8) { Label("Highest").frame(width: 74); LineEdit("=slide.travel").frame(maxWidth: .infinity); Text("22 in").foregroundStyle(.secondary) }
+      Text("Also chosen: Drawer 2, Drawer 3").foregroundStyle(.secondary)
       HStack(spacing: 8) { PushButton("Same as first").id("E5"); Callout(5); Spacer() }
     }
     OtherState(when: "The joint contradicts another", width: 460) {
      HStack(spacing: 8) {
       VStack(alignment: .leading, spacing: 8) {
-        HStack(spacing: 8) { Text("⚠").font(.title3).foregroundStyle(.red); Text("This slider and Fixed: Carriage to Rail contradict each other").bold() }
+        HStack(spacing: 8) { Text("⚠").font(.title3).foregroundStyle(.red); Text("This slider and Fixed: Carriage on Rail contradict each other, so nothing was moved.").bold() }
         HStack(spacing: 8) { PushButton("Remove this joint"); PushButton("Change Fixed") }
       }
       .padding(8).border(.red, width: 2).cornerRadius(4).id("E6")
@@ -409,12 +414,13 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Type | - | Fixed, Slider, Revolute, Cylindrical, Planar and Ball, each with a small moving picture and one line, such as "Slider: moves along one line, like a drawer" |
-| Moving part | pick | Filled in already when opened from Make it move |
-| Moves on | pick | The part that stays still, with the axis or face that was found |
-| Limits | number fields | Lowest and highest, in length or degrees; =travel is accepted, as are values of the part such as slide.travel; No limit for revolute |
-| Same as first | several selected parts | Copies type and limits to the other selected parts |
-| Contradiction card | solver | "This slider and Fixed: Carriage to Rail contradict each other", with Remove this joint and Change Fixed |
+| Type | - | Fixed, Slider, Revolute, Cylindrical, Planar and Ball, each with a small picture and one line, such as "Slider" with "moves along one line, like a drawer" |
+| Moving part | button | What was picked, such as "Carriage · straight edge", or "Click it in the view"; a click on it picks anew; filled in already when opened from Make it move |
+| Moves on | button | The part that stays still, with the edge or face that was found, or "Nothing yet" |
+| Limits | number fields | Lowest and highest, in length or degrees; =travel is accepted, as are values of the part such as slide.travel; empty says "No limit"; a type with several free movements has the two fields for each: Travel, Along, Across, Tilt sideways, Tilt forward, Turn |
+| Same as first | several selected parts | Copies type and limits to the other selected parts, which "Also chosen" names |
+| Contradiction card | solver | "This slider and Fixed: Carriage on Rail contradict each other, so nothing was moved.", with Remove this joint and Change Fixed |
+| How they meet | check boxes | "Bring them together" moves the part so that both picks lie together, on by itself when both are edges, both flat faces or both corners; "Other way round" turns the part to the opposite side |
 
 </div>
 
@@ -431,7 +437,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 Where parts are put together, joined, moved and checked.
 
-Placing, grouping and moving are built; the joints, positioning, links, motion, exploded view, interference, parts list, filters and Make it move come with their own issues. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.
+Placing, grouping, moving, the joints and Make it move are built; positioning, links, motion, exploded view, interference, parts list and filters come with their own issues. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. A part of the library can be dropped on a placed part: what fits there is shown, and Enter joins the two. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.
 
 **Mockup.**
 
@@ -443,7 +449,7 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "cast side plate") {
-    AppWindow(tab: "Assembly", type: "Machining", units: "mm · 0.01", selected: "NEMA 17", hint: "Press Enter to join the motor here, or Tab for the next suggestion") tools: {
+    AppWindow(tab: "Assembly", type: "Machining", units: "mm · 0.01", selected: "NEMA 17", hint: "In the hole · Enter to accept · Tab for next (1 of 4) · Esc leaves it where it was dropped") tools: {
       HStack(spacing: 4) { AssemblyTools(on: "Insert") }.id("E1"); Callout(1)
     } left: {
       HBoxLayout { Callout(6); Label("Show") ; Spacer(); Label("Showing 12 of 31").foregroundStyle(.secondary) }
@@ -460,11 +466,11 @@ VStack(alignment: .leading, spacing: 14) {
         TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
       }
       .id("E2").frame(maxHeight: .infinity)
-      HBoxLayout { Callout(3); Label("Joints") }
+      HBoxLayout { Callout(3); Label("Joints of the assembly") }
       VStack(alignment: .leading, spacing: 2) {
         JointRow(mark: "slider", name: "Gantry on Y rail", detail: "Slider · 0 to 300 mm")
-        JointRow(mark: "fixed", name: "Motor bracket to Y rail", detail: "Fixed", auto: true)
-        JointRow(mark: "fixed", name: "NEMA 17 to Motor bracket", detail: "Fixed")
+        JointRow(mark: "fixed", name: "Motor bracket on Y rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 on Motor bracket", detail: "Fixed")
       }
       .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E3")
     } viewport: {
@@ -493,7 +499,7 @@ VStack(alignment: .leading, spacing: 14) {
       }
       .padding(6).frame(maxHeight: .infinity)
     } history: {
-      Step(label: "Y rails"); Step(label: "Gantry"); Step(label: "Slider: Gantry"); Step(label: "NEMA 17 · preview", state: "active"); RollbackBar()
+      Step(label: "Y rails"); Step(label: "Gantry"); Step(label: "NEMA 17 · preview", state: "active"); RollbackBar()
     }
   }
   OtherState(when: "In the Model workspace, with a part selected", width: 420) {
@@ -517,6 +523,7 @@ VStack(alignment: .leading, spacing: 14) {
         FormRow("Turn about Z") { LineEdit("90°") }
         FormRow("Placed as") { ComboBox(items: ["Part", "Reference"], currentText: "Part") }
         CheckBox("Show in the view", checked: true)
+        CheckBox("Stays still")
       }
       .id("E9")
     }
@@ -543,15 +550,15 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly; later also Joint, Position, Links, Motion, Explode, Interference, Print BOM |
+| Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint; later also Position, Links, Motion, Explode, Interference, Print BOM |
 | Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts" |
-| Joints list | joints and links | Type mark, the two part names and limits; "added automatically" on joints made for touching parts |
+| Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; double-click changes one, Delete takes it away |
 | Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited |
-| Joint suggestion | connectors | Ghost of the part in place with "Enter to accept · Tab for next (1 of 4)" |
+| Joint suggestion | connectors | A part dropped from the library is shown in place with "Enter to accept · Tab for next (1 of 4)"; Esc leaves it where it was dropped |
 | Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them |
-| Make it move | selected part in Model | Button in the part's menu and properties; opens this workspace with the Joint panel and the part already picked |
+| Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked |
 | Placement count | part constraints | In the status block: "6 placed · 2 free" |
-| Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view" |
+| Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view", "Stays still" |
 
 </div>
 

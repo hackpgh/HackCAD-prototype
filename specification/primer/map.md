@@ -3,7 +3,7 @@
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
-A-ASM-1 | architecture | active | pending r1 | ARCH.1 | Assembly and joint solver
+A-ASM-1 | architecture | active | pending r2 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
@@ -36,8 +36,8 @@ ADR-4 | decisions | active | 0.2.0 r0 | ARCH.3 | One WebGPU renderer through Daw
 ADR-5 | decisions | active | 0.2.0 r0 | ARCH.3 | MIT licence, LGPL linked dynamically, no GPL
 ADR-6 | decisions | active | 0.2.0 r0 | ARCH.3 | Stateless evaluation with a command log
 ADR-7 | decisions | active | 0.2.0 r0 | ARCH.3 | App-to-app screenshot baselines
-M-ASM-1 | model | active | pending r1 | ARCH.2 | Component instance
-M-ASM-2 | model | active | 0.2.0 r0 | ARCH.2 | Joint
+M-ASM-1 | model | active | pending r2 | ARCH.2 | Component instance
+M-ASM-2 | model | active | pending r1 | ARCH.2 | Joint
 M-BODY-1 | model | active | 0.21.2 r2 | ARCH.2 | Body
 M-CAM-1 | model | active | pending r2 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | pending r2 | ARCH.2 | Job, setup and operation
@@ -47,7 +47,7 @@ M-DRW-1 | model | active | pending r2 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.21.1 r1 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | pending r3 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | pending r4 | ARCH.2 | Feature
-M-LIB-1 | model | active | pending r6 | ARCH.2 | Library component
+M-LIB-1 | model | active | pending r7 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.21.2 r1 | ARCH.2 | Part
@@ -105,9 +105,9 @@ R-APP-916 | requirements | active | 0.6.0 r1 | REQ.APP | Test programs read the 
 R-ASM-001 | requirements | active | pending r1 | REQ.ASM | Instances of one source
 R-ASM-002 | requirements | active | 0.2.0 r0 | REQ.ASM | Sub-assemblies
 R-ASM-003 | requirements | active | 0.2.0 r0 | REQ.ASM | Large assemblies stay quick
-R-ASM-004 | requirements | active | 0.2.0 r0 | REQ.ASM | Joint types and solving
+R-ASM-004 | requirements | active | pending r1 | REQ.ASM | Joint types and solving
 R-ASM-005 | requirements | active | 0.2.0 r0 | REQ.ASM | Joint limits and dragging
-R-ASM-006 | requirements | active | 0.2.0 r0 | REQ.ASM | Joint suggestions, automatic fixed joints and Make it move
+R-ASM-006 | requirements | active | pending r1 | REQ.ASM | Joint suggestions, automatic fixed joints and Make it move
 R-ASM-007 | requirements | active | 0.2.0 r0 | REQ.ASM | An inserted mount is its own step
 R-ASM-008 | requirements | active | 0.21.3 r1 | REQ.ASM | Exploded view and build order
 R-ASM-009 | requirements | active | 0.2.0 r0 | REQ.ASM | Interference and tightest gap

@@ -5,8 +5,8 @@ title: Assembly
 # Assembly
 
 How parts are placed any number of times and put together in sub-assemblies, and how the view stays quick with hundreds of them, as the
-code on `main` is built (#102). It implements R-ASM-001, R-ASM-002 and R-ASM-003 on the screen SCR-ASM-01. Joints, positioning rules, the exploded view,
-interference and the parts list are not built yet, so a placed part stays where it is put.
+code on `main` is built (#102, #103). It implements R-ASM-001, R-ASM-002 and R-ASM-003 on the screen SCR-ASM-01. How placed parts are joined so that they move
+is on [Joints of the assembly](assembly-joints.md). Positioning rules, the exploded view, interference and the parts list are not built yet.
 
 ## What a member can do
 
@@ -20,6 +20,7 @@ interference and the parts list are not built yet, so a placed part stays where 
   **Dissolve** takes it apart, and its parts stay where they are.
 - When the part behind a placing is deleted, the place is kept: a dashed box with a triangle and the name, "1 missing" in the status block, and
   **Use another part** in the properties.
+- **Joint** joins two parts, so that a drag moves them only as the joint allows ([Joints of the assembly](assembly-joints.md)).
 - **Export assembly** saves a STEP file with every part once and all its places. The sub-assemblies are not in the file: all places are in one list.
 
 ## How the parts fit together
@@ -45,6 +46,7 @@ flowchart TD
 | `src/core/assembly/instance_commands.h` | The seven commands |
 | `src/core/assembly/instance_views.cpp` | The view `assembly` |
 | `src/render/placement.h` | `Placement`, a turn and a shift, and `Placed`, a mesh with where it stands |
+| `src/core/assembly/mate*.h`, `solver.h` | The [joints](assembly-joints.md) |
 | `src/shell/assembly_mode.h` | The workspace: tab, hint, status, properties, STEP file |
 | `src/shell/assembly_work.h` | What is open, chosen and simplified, and the commands that the window gives |
 | `src/shell/assembly_scene.h` | What is drawn for it |
@@ -53,13 +55,14 @@ flowchart TD
 
 ```json
 "instances": [{"id": "inst-1", "name": "Y rail", "kind": "part", "source": "part-2", "at": [1,0,0, 0,1,0, 0,0,1, 0,40,0], "mode": "part"}],
-"assemblies": [{"id": "asm-1", "name": "Gantry"}]
+"assemblies": [{"id": "asm-1", "name": "Gantry"}],
+"mates": [{"id": "mate-1", "type": "slider", "...": "see Joints of the assembly"}]
 ```
 
 An instance has no geometry: its source, the three rows of its turn and its shift in mm, measured in its parent. The parent is the **sub-assembly**, not one
 of its placings, so a sub-assembly that is placed twice has its members once. What is seen is told apart by its way: `inst-4/inst-2` is the member
 `inst-2` in the placing `inst-4`. A face at a place is that way with the lasting name that the face has in the part, so it stays the same face when the part is
-rebuilt; the joints can name faces like this.
+rebuilt; the joints name faces like this. `grounded` marks the instance that stays still, and `loose` one whose automatic joint was deleted.
 
 - An assembly cannot be placed inside itself. The command says the chain, such as "Gantry, in Frame, in Gantry".
 - A sub-assembly is gone when its last placing is deleted. IDs are never given twice.
@@ -87,23 +90,28 @@ builds kept the computer busy: the load average was 27 to 49. A frame is drawn a
 | | Median of a run | 95 % within | Longest | Within 33 ms |
 |---|---|---|---|---|
 | A frame while turning | 8.0 to 9.2 ms | 9.6 to 12.4 ms | 27.4 ms | 100 % in every run |
-| A step of a drag | 8.8 to 10.5 ms | 11.4 to 19.8 ms | 153.3 ms | 99.1 % in one run, 100 % in four |
+| A step of a drag, #102, with lighter meshes | 8.8 to 10.5 ms | 11.4 to 19.8 ms | 153.3 ms | 99.1 % in one run, 100 % in four |
+| A step of a drag along a slider, #103, one run | 9.7 ms | 11.7 ms | 45.3 ms | 99.4 % |
+| The same in a second run, beside other work on the computer | 11.2 ms | 17.8 ms | 87.5 ms | 99.5 % |
 | Letting go of the part | 103 to 163 ms, once in a run | | | |
 | Placing one more, the last 50 of 500 | 75 to 163 ms | | | |
 
 While the camera turns, all 500 parts are drawn with their lighter meshes, about 500,000 triangles in a frame. The numbers are therefore those of the
 drawing with levels of detail, not of four million triangles at once.
 
+The drag of #102 was measured without the event loop of the window. The timer that ends the movement of the camera therefore never ran, and the parts were drawn with
+their lighter meshes, which a real drag did not do. With the event loop a step took 74 ms in the middle, because all four million triangles were drawn. Since #103 a drag
+counts as a movement of the scene (`Viewport::sceneMoves()`) and uses the lighter meshes too; the last row of the table is measured with the event loop.
+
 The first runs showed about 130 s for placing the 500 parts: as long as the member had not moved the camera, every new part framed the whole model
 again by each of its points. More than 50 bodies are now framed by the corners of their boxes, and the five runs took 37 to 79 s. What is left is mostly
 the panels that read the whole project after every change, whatever it was.
 
-Not measured: the minimum hardware, Windows and Linux, and the drag of a part with joints, which do not exist yet.
+Not measured: the minimum hardware, Windows and Linux.
 
 ## Limits
 
-- No joints: nothing keeps two parts together but a sub-assembly. The clauses about joints (R-ASM-001 C4 and C7, R-ASM-002 C2, C3 and C6) hold as
-  far as they go without them.
+- A part inside a closed sub-assembly cannot be moved from outside, also when its joints would let it move (R-ASM-002 C3).
 - Boards and parts of other project files cannot be placed. A project that has such an instance keeps it and shows it as missing.
 - A part cannot be dragged into the assembly out of the tree or the library.
 - Drawings, the cut list, the plan set and the print bed go by the parts in Model, not by how often they are placed.
@@ -118,4 +126,5 @@ Not measured: the minimum hardware, Windows and Linux, and the drag of a part wi
 | Files with places and sub-assemblies, read back | `tests/core/import_test.cpp` |
 | Placed meshes against moved copies: picking, boxes, cuts, ghosts, lighter meshes | `tests/render/placement_test.cpp` |
 | R-ASM-002 TC-4, R-ASM-003 TC-2, the workspace | `tests/shell/assembly_test.cpp` |
-| R-ASM-003 TC-1 | `tests/shell/assembly_scale_test.cpp` |
+| Joints | [Joints of the assembly](assembly-joints.md#tests) |
+| R-ASM-003 TC-1, and C3 with a slider | `tests/shell/assembly_scale_test.cpp` |

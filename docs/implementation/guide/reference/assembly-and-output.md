@@ -5,7 +5,7 @@ title: "Assembly, motion and output"
 
 ## Placing parts
 
-This part is built. Joints, links and the rest of this page describe what is planned, unless a section says otherwise.
+Placing parts and joints are built. Links and the rest of this page describe what is planned, unless a section says otherwise.
 
 1. Make the parts in Model, or insert them from the library.
 2. Open the tab **Assembly** and choose **Insert**. Every part and sub-assembly of the project is in the list. Insert the same part as often as you need it: when you change it in Model, it changes at every place.
@@ -21,16 +21,35 @@ A dashed box with a triangle is a part that was deleted in Model. Undo brings it
 
 ![The Assembly tab with a joint selected](img/joints.jpg)
 
-A joint says how one part may move against another. Click Joint, pick the type, then click the moving part and what it moves on. Until a part has a joint, it's fixed where it sits.
+This part is built. The picture shows the plan; the panel looks a little different.
+
+A joint says how one part may move against another. It has nothing to do with the wood joints in Model: it cuts nothing.
+
+1. Click **Joint** (M) and pick the type.
+2. Click the part that moves, on the edge or the face that it moves along. Then click what it moves on. The part sways once to show you the movement.
+3. Type a lowest and a highest limit if you want it to stop somewhere. A parameter works too, such as `=travel`.
+4. Press Enter. Now drag the part: it moves only as the joint allows, and what hangs on it comes along.
+
+A part without a joint can be dragged anywhere. One part always stays where it is: the first one, or the one with **Stays still** in its properties.
 
 | Joint | Moves | Settings | Example |
 |---|---|---|---|
-| Fixed | Not at all | Which faces touch | Screwed-together parts |
-| Slider | Along one line | Axis · Limits (min, max) | Carriage on a rail, drawer |
-| Revolute | Around one axis | Axis · Limits in degrees, or free | Hinge, pan table, wheel |
-| Cylindrical | Along and around one axis | Axis · Both limits | Shaft in a bushing |
-| Planar | Across a face | Face · Limits | Part sliding on a table |
-| Ball | Any rotation about a point | Centre · Cone limit | Ball head |
+| Fixed | Not at all | None | Screwed-together parts |
+| Slider | Along one line | Lowest and highest travel | Carriage on a rail, drawer |
+| Revolute | Around one axis | Lowest and highest turn in degrees, or no limit | Hinge, pan table, wheel |
+| Cylindrical | Along and around one axis | Both of these | Shaft in a bushing |
+| Planar | Across a face | Limits along, across and for the turn | Part sliding on a table |
+| Ball | Any rotation about a point | Limits for tilting sideways, tilting forward and turning | Ball head |
+
+**HackCAD helps you:**
+
+- Drop a part from the library on a placed part, and it is shown in the hole or on the face where it fits. Enter takes it, Tab shows the next place, Esc leaves the part where you dropped it.
+- A loose part that touches another one is fixed to it by itself. The list says "added automatically". Drag the part away, or delete the joint, if you don't want it.
+- **Make it move**, on a part in Model, brings you straight here with that part picked.
+- **Same as first** gives the other chosen parts of the same kind the same joint.
+- Two joints that cannot both be true are not added. The panel says which two, and nothing moves.
+
+The list **Joints of the assembly** under the tree has them all. Double-click one to change it, press Delete to take it away.
 
 ## Links between joints
 

@@ -4,7 +4,7 @@ title: Instances of one source
 status: partial
 version: 0.2.0
 date: 2026-12-28
-issue: 102
+issue: 103
 ---
 
 # R-ASM-001 — Instances of one source
@@ -13,4 +13,5 @@ issue: 102
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.2.0 | 2026-12-28 | partial | #103 | Joints stay with a kept instance and go with a deleted one. Open: boards and parts of other project files. | [Assembly](../narrative/architecture/assembly.md), [Joints of the assembly](../narrative/architecture/assembly-joints.md) |
 | 0.2.0 | 2026-12-28 | partial | #102 | Parts, sub-assemblies and library parts are placed any number of times, each place with only its source and its position; a deleted part leaves a marked box that can get another part. Open: boards and parts of other project files, and joints, which come with their own issues. | [Assembly](../narrative/architecture/assembly.md) |

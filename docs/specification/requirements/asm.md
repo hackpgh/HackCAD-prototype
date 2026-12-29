@@ -71,12 +71,12 @@ page_id: REQ.ASM
 - The assembly solver must offer these joints with these free movements: fixed, none; slider, along one line; revolute, around one axis; cylindrical, along and around one axis; planar, two directions in a plane and a turn in it; ball, all turns about a point.
 - The assembly solver must satisfy every joint within 0.001 mm and 0.001 degrees.
 - The assembly solver must find, for chains and closed loops, the solution nearest to the current position, and must not jump to a mirrored solution.
-- The assembly solver must, when no solution exists, leave all parts where they are and name the smallest set of joints that contradict each other.
+- The assembly solver must, when no solution exists, leave all parts where they are and name a set of joints that contradict each other of which none can be left out.
 - The assembly solver must report joints that repeat what others already fix as "not needed", and must not treat them as an error when they agree.
-- The assembly solver must refuse picks that cannot form the joint, and must say which geometry it needs.
-- The assembly solver must keep one part of the assembly still: the first one inserted, unless the member chooses another.
+- The assembly solver must refuse picks that cannot form the joint, and must say which geometry it needs. At least one of the two picks has to be a line, a flat face or a point that suits the type; the other may be a whole part. Two whole parts make only a fixed joint.
+- The assembly solver must keep one part of the assembly, and one of every sub-assembly, still: the first one inserted, unless the member chooses another.
 
-**Rationale.** The joints and their descriptions are from SRC-18#p27. Fixed is the name that members see; SRC-15#p17 calls it fastened. A silent jump to a mirrored solution is the most confusing failure of such solvers. The tolerances are assumed.
+**Rationale.** The joints and their descriptions are from SRC-18#p27. Fixed is the name that members see; SRC-15#p17 calls it fastened. A silent jump to a mirrored solution is the most confusing failure of such solvers. The tolerances are assumed. Finding the smallest of all sets would mean trying every combination of joints; a set of which none can be left out says the same to a member, and is found by leaving out one joint after the other.
 
 **Verification.** GoogleTest counts the free movements of each joint, solves closed loops, and tries random drags. Each joint allows exactly its own movements and no others.
 
@@ -107,14 +107,14 @@ page_id: REQ.ASM
 
 **Requirement.** A part dropped near something that fits is shown in place with one key to accept. Parts that simply touch are held together. From the Model workspace, Make it move leads straight to the joint.
 
-- The assembly solver must look for matches between the dropped part's connectors (shaft axes, hole patterns, faces) and geometry within 20 px of the pointer.
+- The assembly solver must look for matches between the connectors of a library part dropped on a placed part (shaft axes, hole patterns, faces) and the flat face under the pointer with the holes of which the rim is within 20 px of it.
 - The assembly solver must order suggestions by the number of matching holes, then the matching shaft diameter, then the nearest face, and must add each suggestion turned by 90 degrees about its axis where the part allows it.
 - The app window must preview the first suggestion, accept it with Enter, go to the next with Tab, and leave the part where it is with Escape.
 - The assembly solver must cut missing holes into the host only on acceptance and only in Footprint mode, in the same undo step as the joint.
-- The assembly solver must add a fixed joint marked "added automatically" between two parts in contact when neither has a joint to the other and one would otherwise be loose, and must remove the automatic joint when the member adds one of their own between the two parts.
-- The app window must offer Make it move on every part in Model, and open Assembly with the Joint panel and the part already picked as the moving part.
+- The assembly solver must add a fixed joint marked "added automatically" between two parts in contact when neither has a joint to the other and one would otherwise be loose. It looks for them while Assembly is shown, and leaves out references, hidden parts, parts that share volume and parts whose automatic joint was deleted. It must remove the automatic joint when the member adds one of their own for the part that it holds, or moves that part.
+- The app window must offer Make it move on every part in Model, place the part when it is not placed yet, and open Assembly with the Joint panel and the part already picked as the moving part.
 
-**Rationale.** Members rarely place a part by numbers (SRC-16#p14), and look for joints in Model (UF-17). The distance of 20 px and the order are assumed.
+**Rationale.** Members rarely place a part by numbers (SRC-16#p14), and look for joints in Model (UF-17). The distance of 20 px and the order are assumed. Only library parts have connectors, so a part drawn in the project gets no suggestions. Every suggestion is a fixed joint; its type can be changed afterwards.
 
 **Verification.** GoogleTest for the order; Qt Test for keys and for Make it move. A NEMA 17 dropped on a bracket is seated with one key press.
 

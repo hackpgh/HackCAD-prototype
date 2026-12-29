@@ -78,6 +78,12 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `glue_up_preview` | `args`: what `add_glue_up` or `edit_glue_up` takes | The panel and its boards before it is made, or why it cannot be |
 | `test_fit` | `{}` | The gaps and overlaps of the parts, the largest first, each with its size, place and whether it can be repaired; also read apart ([Test fit and build order](test-fit.md)) |
 | `build_order` | `{}` | The parts in the order in which they go together, how each goes in and what is in its way; also read apart ([Test fit and build order](test-fit.md#the-order)) |
+| `assembly` | `{}` | The placed parts and sub-assemblies, and what can be placed ([Assembly](assembly.md)) |
+| `mates` | `{}` | The [joints of the assembly](assembly-joints.md): type, parts, axis, values and limits, which are not needed or cannot be held, and in how many ways each part can still move |
+| `mate_pick` | `body`, `on` (`face`, `edge` or `corner`) and `number` | What the pick is for a joint: a line, a flat face or a point, and which types it suits |
+| `mate_preview` | `type` (`add_mate`, `edit_mate` or `move_instances`) and `args` | Where the parts would stand, or why not and which joints are in the way; also read apart |
+| `mate_upkeep` | `{}` | Whether joined parts have to be put together again, and which loose parts touch another; read apart |
+| `mate_offers` | `instance`, `place`, `body`, `face`; optional `at`, `reach` | The joints on offer for a dropped library part, best first, each with what `accept_offer` takes; read apart |
 | `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted |
 | `bit_choice` | `bits` as `hc_bits_text` gives them; optional `machine`, `job`, `operation`, `type`, `material`, `tool`, `need`, `settings` | Which bit is [recommended for a cut](tool-library.md) and why, which can stand in and what they change, and the numbers of the three presets |
 | `job_plan` | optional `machine`, `body`, `blank`, `zero` | What a job would be before it is made: the bodies it can cut, the blank, its size as text, whether it fits, and why not |
@@ -236,6 +242,11 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_panel` | `feature`, and `stock`, `offset` or both | Undo, the name of the panel |
 | `fix_fit` | `joint`: give the part that enters it [the length that closes it](test-fit.md#fix-fit-finds-the-length-by-trying) | Undo, the name of the joint |
 | `set_build_order` | `parts`: the member's [order of assembly](test-fit.md#the-order) | Undo Build order |
+| `insert_instance`, `set_instance`, `move_instances`, `delete_instances`, `create_assembly`, `regroup_instances`, `dissolve_assembly` | The placed parts and sub-assemblies ([Assembly](assembly.md)); `set_instance` with `grounded` chooses the one that stays still | Undo, with the name of the part or "3 parts" |
+| `add_mate`, `edit_mate` | `type`, `still`, `moving`; optional `into`, `offset`, `align`, `reverse`, `limits`, `values`: a [joint of the assembly](assembly-joints.md) | Undo, such as "Slider: Carriage on Rail" |
+| `repeat_mate`, `delete_mates` | `mate` and `instances`: Same as first; `mates` | Undo |
+| `accept_offer` | `instance`, `at`, `still`, optional `cut`: puts a dropped part where it was offered, joins it and cuts its holes | Undo, one step |
+| `add_automatic_mates`, `settle_mates` | What the upkeep of the window sends after `mate_upkeep` | Part of the undo step before it |
 | `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, `material`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)) | Undo, the name of the job |
 | `add_setup`, `change_setup`, `delete_setup` | `job`, or `setup` for one that exists; optional `flip` (`none`, `x`, `y`) and `pins`. The last setup of a job stays | Undo, the setup |
 | `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
@@ -314,7 +325,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `marks` | `marks/commands.cpp`: `mark_machined`, `unmark_machined`, `set_datum`, `remove_datum` ([Machined faces](machined-faces.md)) | `marks/commands.cpp`: `machined_faces` | `tests/core/examples/marks.h` |
 | `joints` | `joints/commands.cpp`: `add_joint`, `edit_joint` ([Joinery](joinery.md)) | `joints/views.cpp`: `joints`, `joint_preview` | `tests/core/examples/joints.h` |
 | `cabinets` | `cabinets/commands.cpp`: `add_`/`edit_` `cabinet`, `drawers`, and `edit_panel` ([Cabinets, drawers and panels from boards](cabinets.md)) | `cabinets/views.cpp`: `cabinets`, `cabinet_preview` | `tests/core/examples/cabinets.h` |
-| `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart) | `tests/core/examples/assembly.h` |
+| `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)); `assembly/instance_commands.cpp` ([Assembly](assembly.md)); `assembly/mate_commands.cpp`, `offers.cpp` ([Joints](assembly-joints.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart); `instance_views.cpp`: `assembly`; `mate_views.cpp`: the `mate_` views | `tests/core/examples/assembly.h` |
 | `plans` | `plans/choice.cpp`: `set_plan_set` ([Printed plans](plans.md)) | `plans/views.cpp`: `plan_set` (also read apart) | `tests/core/examples/plans.h` |
 | `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, `move_operation` and `renumber_tools` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan`; `cam/choice_view.cpp`: `bit_choice` | `tests/core/examples/cam.h` |
 
@@ -426,8 +437,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Views.** `hc_query` reads the views of the table above, 81 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 160 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Views.** `hc_query` reads the views of the table above. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
+- **Commands without a tool.** The schema has 229 commands. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

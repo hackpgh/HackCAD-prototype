@@ -1,1 +1,1 @@
-Says how one part may move against another, in everyday words.
+Says how one part may move against another, in everyday words. A whole part can be one of the two picks; a fixed joint takes two. The joint is then in the Joints list of the workspace; it is no step of History, which has the steps that shape the parts.

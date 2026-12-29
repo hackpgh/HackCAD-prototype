@@ -5,7 +5,7 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "cast side plate") {
-    AppWindow(tab: "Assembly", type: "Machining", units: "mm · 0.01", selected: "NEMA 17", hint: "Press Enter to join the motor here, or Tab for the next suggestion") tools: {
+    AppWindow(tab: "Assembly", type: "Machining", units: "mm · 0.01", selected: "NEMA 17", hint: "In the hole · Enter to accept · Tab for next (1 of 4) · Esc leaves it where it was dropped") tools: {
       HStack(spacing: 4) { AssemblyTools(on: "Insert") }.id("E1"); Callout(1)
     } left: {
       HBoxLayout { Callout(6); Label("Show") ; Spacer(); Label("Showing 12 of 31").foregroundStyle(.secondary) }
@@ -22,11 +22,11 @@ VStack(alignment: .leading, spacing: 14) {
         TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
       }
       .id("E2").frame(maxHeight: .infinity)
-      HBoxLayout { Callout(3); Label("Joints") }
+      HBoxLayout { Callout(3); Label("Joints of the assembly") }
       VStack(alignment: .leading, spacing: 2) {
         JointRow(mark: "slider", name: "Gantry on Y rail", detail: "Slider · 0 to 300 mm")
-        JointRow(mark: "fixed", name: "Motor bracket to Y rail", detail: "Fixed", auto: true)
-        JointRow(mark: "fixed", name: "NEMA 17 to Motor bracket", detail: "Fixed")
+        JointRow(mark: "fixed", name: "Motor bracket on Y rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 on Motor bracket", detail: "Fixed")
       }
       .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E3")
     } viewport: {
@@ -55,7 +55,7 @@ VStack(alignment: .leading, spacing: 14) {
       }
       .padding(6).frame(maxHeight: .infinity)
     } history: {
-      Step(label: "Y rails"); Step(label: "Gantry"); Step(label: "Slider: Gantry"); Step(label: "NEMA 17 · preview", state: "active"); RollbackBar()
+      Step(label: "Y rails"); Step(label: "Gantry"); Step(label: "NEMA 17 · preview", state: "active"); RollbackBar()
     }
   }
   OtherState(when: "In the Model workspace, with a part selected", width: 420) {
@@ -79,6 +79,7 @@ VStack(alignment: .leading, spacing: 14) {
         FormRow("Turn about Z") { LineEdit("90°") }
         FormRow("Placed as") { ComboBox(items: ["Part", "Reference"], currentText: "Part") }
         CheckBox("Show in the view", checked: true)
+        CheckBox("Stays still")
       }
       .id("E9")
     }

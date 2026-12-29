@@ -3,19 +3,19 @@ id: A-ASM-1
 title: Assembly and joint solver
 status: active
 version: pending
-rev: 1
+rev: 2
 page: ARCH.1
 slot: elements
 order: 15
 level: component
 realizes: [F-ASM-1, F-ASM-2, F-ASM-3, F-ASM-4, F-WOOD-8, F-SKT-11]
-hash: 4cbbabce4fb5
+hash: 42d979bf750f
 refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-LIB-1, A-SOLV-1]
 ---
 
 P1: provides: instances and sub-assemblies — insert, move, group, and edit the source part in place
-P2: provides: `solve(assembly, joint values)` — a transform for every instance, its free movements, or the joints that disagree
-P3: provides: joint suggestions from matching connectors
+P2: provides: `solver::solve(problem)`, `pull` and `drive` — a transform for every instance and the values of every joint, or a set of joints that disagree; `ways` gives the free movements of every instance
+P3: provides: joint suggestions from the connectors of a library part, and fixed joints for parts that touch
 P4: provides: part positioning constraints with Placed, Partly placed and Free states
 P5: provides: interference check — pairs that overlap, with the volume, and pairs closer than a given gap
 P6: provides: exploded order and bill of materials grouped by process

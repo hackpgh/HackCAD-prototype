@@ -22,15 +22,17 @@ erDiagram
     list_PartConstraint_ placement
     bool hidden
     string name
+    bool loose
   }
   Joint {
     string id PK
     enum type
-    ConnectorRef frameA
-    ConnectorRef frameB
+    End still
+    End moving
     Transform offset
     map limits
-    map value
+    map values
+    bool automatic
   }
   Body {
     string id PK
@@ -194,6 +196,7 @@ erDiagram
     map machine
     map counts
     enum top
+    map mount
   }
   Spacelibraryrecords {
     askForApproval setting
@@ -283,9 +286,10 @@ erDiagram
     enum unit
   }
   Componentinstance ||--|o Componentinstance : "parent"
-  Joint ||--|| Componentinstance : "instanceA"
-  Joint ||--|| Componentinstance : "instanceB"
+  Joint ||--|| Componentinstance : "still"
+  Joint ||--|| Componentinstance : "moving"
   Joint ||--|o Sketch : "interfaceSketch"
+  Joint ||--|o Componentinstance : "parent"
   Jobsetupandoperation ||--|| Machineprofile : "machine"
   Jobsetupandoperation ||--|o Stockmaterial : "stock"
   Jobsetupandoperation ||--o{ Cuttingtool : "tools"
@@ -541,6 +545,7 @@ A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 boa
 | F13 | machine: map · optional — of a machine, which is inserted as a Reference only: its travel box from the smallest to the largest position of each axis, and its feet, in the part's frame |
 | F14 | counts: map · optional — settings that are worked out as whole numbers: how many fit on a length, one every so far, and at least one |
 | F15 | top: enum · optional — below, for a part whose working side points down in its own frame, such as a motor with its shaft; the shape from the top (R-LIB-018) is then seen from below |
+| F16 | mount: map · optional — what holds the part on a host: the name of the step, the bodies that it adds and what is cut from these again, in formulas of the settings (R-ASM-007); the holes in the host come from the footprint |
 | R1 | part: → M-PART-1 (1) — the parametric part itself |
 | I1 | A template MUST hold data only |
 | I2 | Metadata MUST name where the dimensions come from |
@@ -564,10 +569,11 @@ A sub-assembly has an ID and a name of its own, and its members name it as their
 | F3 | size: string · optional — not used so far: an instance has the size of its part, and another size is another part |
 | F4 | mode: enum — part, reference or footprint; footprint is kept but not offered for a placed part yet |
 | F5 | transform: Transform — position and rotation in its parent, as twelve numbers: the three rows of the turn, then the shift in mm |
-| F6 | grounded: bool — fixed in space, the starting point of the assembly; comes with the joints |
+| F6 | grounded: bool — the part of its sub-assembly that joints leave where it is; without one it is the first |
 | F7 | placement: list<PartConstraint> · optional — centre on, concentric, distance, align, equal spacing, symmetric, angle or lock, with value and drive direction |
 | F8 | hidden: bool — not drawn, but still exported |
 | F9 | name: string — for example "Y rail" |
+| F10 | loose: bool — a member deleted its automatic joint, so it gets none again |
 | R1 | parent: → M-ASM-1 (0..1) — the sub-assembly it belongs to, by the ID of the sub-assembly and not of one of its placings; none for the assembly of the project |
 | I1 | A sub-assembly MUST NOT contain itself, directly or through others |
 | I2 | An instance in reference mode MUST be left out of the BOM and exports |
@@ -577,22 +583,26 @@ A sub-assembly has an ID and a name of its own, and its members name it as their
 
 #### M-ASM-2 — Joint
 
-Says how two instances are connected and how they can still move. It joins a named frame on one instance to a named frame on the other (SRC-15#p17). Limits accept parameters, so a slider can run from 0 to `travel`.
+Says how two instances are connected and how they can still move. It joins a named frame on one instance to a named frame on the other (SRC-15#p17). The frames are kept in the joint, so a joint holds its parts before their shapes are worked out and when a source is missing; they are read again from the faces and edges after a change of the shape.
+
+The code says `mate`, because a joint in the code is one that cuts wood; members read "Joint" for both. Limits accept parameters, so a slider can run from 0 to `travel`.
 
 **Level.** entity · **Realizes.** F-ASM-2, F-SKT-11
 
 | | Statement |
 |---|---|
-| F1 | id: string · key — for example joint-4 |
+| F1 | id: string · key — for example mate-4; the joints of woodwork have the IDs joint-n |
 | F2 | type: enum — fastened, revolute, slider, cylindrical, planar or ball |
-| F3 | frameA: ConnectorRef — connector, face or edge on the first instance |
-| F4 | frameB: ConnectorRef — the matching place on the second instance |
-| F5 | offset: Transform · optional — gap, flip or turn between the frames |
-| F6 | limits: map · optional — lowest and highest value per free movement, as expressions |
-| F7 | value: map — current position of each free movement |
-| R1 | instanceA: → M-ASM-1 (1) — the part that stays |
-| R2 | instanceB: → M-ASM-1 (1) — the part that moves |
-| R3 | interfaceSketch: → M-SKT-1 (0..1) — a shared shape one part adds and the other cuts, with a clearance per side |
+| F3 | still: End — the part that stays: the way to it through the sub-assemblies, what was picked on it (the whole part, a face, an edge or a corner, by its lasting name), whether that is a line, a flat face or a point, and its frame in the axes of the source part |
+| F4 | moving: End — the same for the part that moves |
+| F5 | offset: Transform — where the frame of the moving end is in that of the other with all values at 0: as the parts stood when they were joined, or brought together, or turned round |
+| F6 | limits: map · optional — lowest and highest value per free movement (travel, turn, x, y, tilt_x, tilt_y), each a number or a formula with its last value |
+| F7 | values: map — current position of each free movement, in mm or degrees |
+| F8 | automatic: bool — made by HackCAD because two parts touch |
+| R1 | still: → M-ASM-1 (1) — the part that stays |
+| R2 | moving: → M-ASM-1 (1) — the part that moves |
+| R3 | interfaceSketch: → M-SKT-1 (0..1) — a shared shape one part adds and the other cuts, with a clearance per side; not built yet |
+| R4 | parent: → M-ASM-1 (0..1) — the sub-assembly it belongs to; none for the assembly of the project |
 | I1 | The two frames MUST be on different instances |
 | I2 | The value of a movement MUST stay within its limits |
 

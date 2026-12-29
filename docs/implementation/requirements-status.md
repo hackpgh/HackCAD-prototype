@@ -19,9 +19,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-027 | All wording can be translated | 0.21.0 | 0.21.0 | 2026-12-25 | #142 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
-| R-ASM-001 | Instances of one source | 0.2.0 | 0.2.0 | 2026-12-28 | #102 |
-| R-ASM-002 | Sub-assemblies | 0.2.0 | 0.2.0 | 2026-12-28 | #102 |
-| R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-28 | #102 |
+| R-ASM-001 | Instances of one source | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-002 | Sub-assemblies | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
@@ -91,7 +91,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (118)
+## Not started (114)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -101,10 +101,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
-| R-ASM-004 | Joint types and solving | — | 0.2.0 |  |  |
-| R-ASM-005 | Joint limits and dragging | — | 0.2.0 |  |  |
-| R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | — | 0.2.0 |  |  |
-| R-ASM-007 | An inserted mount is its own step | — | 0.2.0 |  |  |
 | R-ASM-008 | Exploded view and build order | — | 0.21.3 |  |  |
 | R-ASM-009 | Interference and tightest gap | — | 0.2.0 |  |  |
 | R-ASM-010 | Bill of materials by process | — | 0.2.0 |  |  |
@@ -214,7 +210,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (209)
+## Implemented (213)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -247,6 +243,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-912 | Smooth view with large models | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
+| R-ASM-004 | Joint types and solving | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-005 | Joint limits and dragging | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-007 | An inserted mount is its own step | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-CAM-001 | Job, setup and operation records | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
 | R-CAM-002 | The blank and the machine's travel | 0.3.0 | 0.3.0 | 2026-12-28 | #90 |
 | R-CAM-003 | Work zero, marker and explanations | 0.2.0 | 0.2.0 | 2026-12-28 | #90 |

@@ -49,6 +49,7 @@ Deleting a `library_part` step deletes its footprints with it (`project_commands
 | Reference | a body drawn grey and see-through, with the padlock of a reference (as an import, [Import](import.md)) | no | no |
 | Part | a body of its own | yes | yes, unless the part is bought |
 | Footprint | a body, and the cut in its host | yes | no |
+| Part + mount | a body, and in its host the holes and what holds the part | yes | no |
 
 A body is left out of exports and of print checks through `eval::model_imports::is_left_out()`, which now knows library parts as well
 as imported references; `exchange::left_out()` names them. The view `parts_list` counts the inserted parts in Part and Footprint mode
@@ -78,6 +79,18 @@ without `bodies`, that is the body it sits on only (C6). `eval::model_footprints
 
 The T-track of the built-in library (`t-track`, R-LIB-006 C5) has the length `L` open and the rest locked; its footprint is a slot
 of the track's width and depth, with the slot's centre line as its connector, and the pilot holes of its screws.
+
+### A part with its mount
+
+A part file can have a `mount` (R-ASM-007, M-LIB-1 F16): shapes that are added to the host to hold the part, such as the walls of a clip, and shapes that trim them. Such a part has a fourth mode,
+**Part + mount**. The holes of its footprint and its mount are then one step in the host, named after the mount, which can be changed, moved, switched off and deleted like any other.
+
+- The mount follows the part when it moves or gets another size.
+- When the part is deleted, the mount is switched off and says "The part that … belongs to was deleted.", with an offer to delete it. It cannot be switched on again without the part.
+- When the mount no longer stands on the body with all of its foot, or a hole no longer meets the body, the step fails and says so.
+- `mount: true` marks the step `footprint`; `eval::model_footprints` makes it.
+
+The first part with a mount is the gear motor N20 ([Library](library.md#motion-and-profiles-r-lib-014)).
 
 ### Copies (R-LIB-015)
 
@@ -167,6 +180,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | Test | What it holds |
 |---|---|
 | `tests/core/library/insert_test.cpp` | Each mode in the list and the files (R-LIB-004 TC-1), the mode changed and undone (TC-2), settings by a parameter and a locked one refused (TC-3), the ranking (R-LIB-005 TC-1), a joined part follows its hole (TC-3), holes not cut twice (R-LIB-006 TC-1), the T-track let in with the slip fit (TC-2), a magnet pocket with the press fit (TC-3) |
+| `tests/core/library/mount_test.cpp` | A mount as one step, moved with its part, switched off without it, and why it fails (R-ASM-007 TC-1 to TC-3) |
 | `tests/core/library/copies_test.cpp` | Magnets under two feet by a pattern of a pattern (R-LIB-015 TC-2), mirrors, a footprint added after the pattern, another count and spacing, a copy switched off |
 | `tests/core/library/motion_test.cpp` | The wheels of a carriage and their number (R-LIB-015 TC-1) |
 | `tests/shell/library_insert_test.cpp` | The preset mode and its line, settings with padlocks, Insert as one step with the chosen settings, the tree's mode and its menu |
@@ -198,3 +212,4 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | 2 | 2026-12-25 | Dragging into the view with the ghost cut, the chip with its menu, machines with their travel box, the Shapeoko 3 XL (#65) |
 | 3 | 2026-12-25 | The holes of copies, the parts list by settings and process with copies, the process from the part (#66) |
 | 4 | 2026-12-25 | Site audit #354: the unlinked mirror is a queued fix (#347) |
+| 5 | 2026-12-28 | Part + mount (#103) |
