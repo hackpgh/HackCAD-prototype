@@ -132,7 +132,7 @@ void ToolBarTest::theSwitcher() {
     QCOMPARE(app.window.frame().toolSet(), u"electronics"_s);
     QCOMPARE((app.shown() + app.more()).size(), 5);
     QVERIFY(app.shown().contains(u"Board"_s));
-    QCOMPARE(app.shelves().size(), 4); // and All shelves
+    QCOMPARE(app.shelves().size(), 5); // Boards, Components, Controls, Power and All shelves
     QVERIFY(app.shelves() != shelves);
     QCOMPARE(app.window.frame().workspace(), WorkspaceFrame::Model);
     QStringList inserted;
@@ -259,7 +259,8 @@ void ToolBarTest::unbuiltToolsSaySo() {
             const auto *action = app.window.tools().action(tool);
             QVERIFY2(action, qPrintable(tool));
             QCOMPARE(app.window.tools().isBuilt(tool), QStringList({u"sketch"_s, u"parameters"_s, u"extrude"_s, u"revolve"_s, u"sweep"_s, u"loft"_s, u"measure"_s, u"hole"_s, u"edges"_s, u"chamfer"_s,
-                                                                  u"pattern"_s, u"mirror"_s, u"combine"_s, u"shell"_s, u"draft"_s, u"split"_s, u"fits"_s, u"print_features"_s, u"edge_profile"_s, u"text"_s}).contains(tool));
+                                                                  u"pattern"_s, u"mirror"_s, u"combine"_s, u"shell"_s, u"draft"_s, u"split"_s, u"fits"_s, u"print_features"_s, u"edge_profile"_s, u"text"_s,
+                                                                  u"board"_s, u"place_part"_s, u"route"_s, u"design_check"_s}).contains(tool));
             if (app.window.tools().isBuilt(tool))
                 continue;
             QVERIFY(!action->isEnabled());

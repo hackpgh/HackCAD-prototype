@@ -164,7 +164,7 @@ void LibraryRailTest::shelvesOfTheTypeAndItsToolSets() {
 // SCR-LIB-01 S2: a shelf with nothing on it.
 void LibraryRailTest::anEmptyShelfSaysSo() {
     Rail rail;
-    rail.rail->showShelves(u"electronics"_s); // Boards, Controls and Power have nothing yet
+    rail.rail->showShelves(u"print3d"_s); // Printer profiles has nothing yet
     rail.shelves()->setCurrentItem(rail.shelves()->topLevelItem(0));
     QVERIFY(!rail.cards()->isVisible());
     QVERIFY(rail.find(u"libraryEmptyShelf"_s)->isVisible());
@@ -221,6 +221,15 @@ void LibraryRailTest::cardsGetPictures() {
     const int drawn = rail.drawn(0);
     const auto pixels = rail.cards()->item(0)->icon().pixmap(rail.cards()->iconSize()).size();
     QVERIFY2(drawn > pixels.width() * pixels.height() / 5, qPrintable(QString::number(drawn)));
+
+    rail.rail->showShelves(u"electronics"_s); // no part is left without a picture, thin ones included
+    rail.search()->clear();
+    const int all = rail.shelves()->topLevelItemCount() - 1;
+    QCOMPARE(rail.shelfNames().at(all), u"All shelves"_s);
+    rail.shelves()->setCurrentItem(rail.shelves()->topLevelItem(all));
+    QVERIFY(rail.cards()->count() > 0);
+    for (int card = 0; card < rail.cards()->count(); ++card)
+        QVERIFY2(rail.drawn(card) > 0, qPrintable(rail.cards()->item(card)->text()));
 }
 
 QTEST_MAIN(LibraryRailTest)

@@ -5,6 +5,7 @@
  */
 #include "core/electronics/module.h"
 
+#include "core/electronics/boards.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/netlist.h"
 #include "core/json_fields.h"
@@ -62,16 +63,15 @@ Outcome add_layout(const Model &before, const json::Value &args) {
         layout.columns = int(*columns);
         layout.rows = int(*rows);
     } else {
-        const auto width = given(args, "width"), height = given(args, "height");
-        if (!width || !height)
-            return Refusal{"A milled board needs `args.width` and `args.height` in mm."};
-        layout.width = *width;
-        layout.height = *height;
+        layout.id = "layout-" + project_commands::next_number(result.model, "layout");
+        if (auto refused = begin_board(result.model, layout, args))
+            return *refused;
     }
     if (before.layouts.size() >= MOST_LAYOUTS)
         return Refusal{"A project has " + std::to_string(MOST_LAYOUTS) + " layouts at most."};
     auto netlist = netlist_to_change(result.model);
-    layout.id = "layout-" + project_commands::next_number(result.model, "layout");
+    if (layout.id.empty())
+        layout.id = "layout-" + project_commands::next_number(result.model, "layout");
     layout.netlist = netlist.id;
     result.name = type_name(layout.type);
     result.model.layouts.push_back(std::make_shared<const Layout>(std::move(layout)));
@@ -112,11 +112,7 @@ Outcome delete_electronic_part(const Model &before, const json::Value &args) {
     for (auto &net : netlist.nets)
         std::erase_if(net.pins, [&](const std::string &pin) { return pin.starts_with(prefix); });
     std::erase_if(netlist.nets, [](const Net &net) { return net.name.empty() && net.pins.empty(); }); // C9: a named net stays
-    for (auto &layout : result.model.layouts) {
-        auto changed = *layout;
-        if (std::erase_if(changed.placements, [&](const Placement &placement) { return placement.part == designator; }) > 0)
-            layout = std::make_shared<const Layout>(std::move(changed));
-    }
+    forget_part(result.model, netlist, designator);
     return keep(std::move(result), std::move(netlist));
 }
 
@@ -238,6 +234,7 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
     const auto young_place = static_cast<std::size_t>((age(*a) <= age(*b) ? b : a) - netlist.nets.data());
     netlist.nets[old_place] = merged(netlist.nets[old_place], netlist.nets[young_place], both_named ? keep_name : std::string());
     result.name = shown_name(netlist.nets[old_place]);
+    merge_copper(result.model, netlist.nets[young_place].id, netlist.nets[old_place].id);
     netlist.nets.erase(netlist.nets.begin() + static_cast<std::ptrdiff_t>(young_place));
     return keep(std::move(result), std::move(netlist));
 }
@@ -245,8 +242,11 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
 } // namespace
 
 std::vector<Command> commands() {
-    return {{"add_layout", &add_layout},   {"add_electronic_part", &add_electronic_part}, {"delete_electronic_part", &delete_electronic_part},
-            {"add_net", &add_net},         {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
+    std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"delete_electronic_part", &delete_electronic_part},
+                             {"add_net", &add_net},       {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
+    for (const auto &one : board_commands())
+        all.push_back(one);
+    return all;
 }
 
 } // namespace core::electronics

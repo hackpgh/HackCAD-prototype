@@ -20,7 +20,6 @@
 #include <map>
 #include <memory>
 #include <optional>
-#include <set>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -58,19 +57,6 @@ std::optional<library::Part> kept_part(const Model &model, const Feature &featur
     if (auto *part = std::get_if<library::Part>(&read))
         return std::move(*part);
     return std::nullopt;
-}
-
-/** A name for a new feature that no other has: with ` 2`, ` 3` and so on when it is taken (R-APP-028 C5). */
-std::string free_name(const Model &model, const std::string &wanted) {
-    std::set<std::string, std::less<>> taken;
-    for (const auto &part : model.parts) // a step may have the name of a part, as the one of the part it makes
-        for (const auto &feature : part->features)
-            taken.insert(feature->name);
-    if (!taken.contains(wanted))
-        return wanted;
-    for (std::size_t n = 2;; ++n)
-        if (const auto name = wanted + " " + std::to_string(n); !taken.contains(name))
-            return name;
 }
 
 /** Why a size is not one of the part; nothing when it is, or when it is empty for a part without sizes. */
@@ -200,7 +186,7 @@ std::optional<Refusal> settle_footprints(Applied &result, const std::string &id,
         if (!in)
             return project_commands::unknown("bodies", body);
         const auto number = next_number(result.model, "footprint");
-        Feature footprint{"footprint-" + number, "footprint", free_name(result.model, "Footprint · " + feature->name),
+        Feature footprint{"footprint-" + number, "footprint", project_commands::free_name(result.model, "Footprint · " + feature->name),
                           json::Object{{"of", {id}}, {"body", {body}}}};
         append(result, project_commands::place(result.model.parts, in->id), std::move(footprint));
     }
@@ -258,7 +244,7 @@ Outcome insert_part(const Model &before, const json::Value &args) {
         model.parts.push_back(std::make_shared<const Part>(Part{into, project_commands::PartNames(before).take(part.name), {}}));
     }
     const auto number = next_number(model, "library_part");
-    Feature feature{"library_part-" + number, "library_part", free_name(model, part.name),
+    Feature feature{"library_part-" + number, "library_part", project_commands::free_name(model, part.name),
                     json::Object{{"part", {part.id}},
                                  {"size", {size}},
                                  {"as", {as}},

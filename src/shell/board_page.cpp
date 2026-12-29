@@ -1,0 +1,224 @@
+#include "board_page.h"
+
+#include "board_paper.h"
+#include "interface_scale.h"
+#include "library_details.h"
+#include "library_drag.h"
+#include "screen_part.h"
+
+#include <QComboBox>
+#include <QDragEnterEvent>
+#include <QDragLeaveEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
+#include <QEvent>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QSignalBlocker>
+#include <QToolButton>
+#include <QVBoxLayout>
+
+using namespace Qt::StringLiterals;
+
+namespace {
+
+QToolButton *layerButton(const QString &words, const QString &tip, const QString &name) {
+    auto *button = new QToolButton;
+    button->setText(words);
+    button->setToolTip(tip);
+    button->setCheckable(true);
+    button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    button->setFocusPolicy(Qt::StrongFocus);
+    button->setObjectName(name);
+    return button;
+}
+
+} // namespace
+
+BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(new BoardPaper) {
+    nameScreenPart(*this, "SCR-ELEC-02"_L1, tr("Circuit board"));
+    if (needsWindow) { // over a picture that the graphics card draws into the view's own window
+        setAttribute(Qt::WA_DontCreateNativeAncestors);
+        setAttribute(Qt::WA_NativeWindow);
+    }
+    setAutoFillBackground(true);
+    setBackgroundRole(QPalette::Window);
+    setCursor(Qt::ArrowCursor);
+    setAcceptDrops(true);
+    m_paper->setAccessibleName(tr("Board, seen from the top"));
+    m_paper->setObjectName(u"boardPaper"_s);
+
+    m_message = new QWidget;
+    m_message->setObjectName(u"boardMessage"_s);
+    auto *row = new QHBoxLayout(m_message);
+    setScaledMargins(*row, 8, 4, 8, 4);
+    m_words = new QLabel;
+    m_words->setObjectName(u"boardWords"_s);
+    m_words->setTextFormat(Qt::PlainText);
+    m_words->setWordWrap(true);
+    row->addWidget(m_words, 1);
+    m_fixes = new QHBoxLayout;
+    row->addLayout(m_fixes);
+    m_message->hide();
+
+    auto *layout = new QVBoxLayout(this);
+    setScaledMargins(*layout, 0);
+    setScaledSpacing(*layout, 0);
+    layout->addWidget(makeStrip());
+    layout->addWidget(m_paper, 1);
+    layout->addWidget(m_message);
+    setFocusProxy(m_paper);
+    hide();
+    connect(m_paper, &BoardPaper::layersChanged, this, &BoardPage::showLayers);
+    view.installEventFilter(this);
+    showLayers();
+}
+
+// trace: SCR-ELEC-02.E4, E16
+QWidget *BoardPage::makeStrip() {
+    auto *strip = new QWidget;
+    auto *row = new QHBoxLayout(strip);
+    setScaledMargins(*row, 8, 4, 8, 4);
+    setScaledSpacing(*row, 4);
+    m_boards = new QComboBox;
+    m_boards->setObjectName(u"boardList"_s);
+    m_boards->setAccessibleName(tr("Board"));
+    m_boards->hide();
+    row->addWidget(m_boards);
+    connect(m_boards, &QComboBox::activated, this, [this](int index) { emit boardChosen(m_boards->itemData(index).toString()); });
+
+    auto *layers = new QWidget;
+    nameScreenPart(*layers, "SCR-ELEC-02.E4"_L1, tr("Layers"));
+    auto *inner = new QHBoxLayout(layers);
+    setScaledMargins(*inner, 0);
+    setScaledSpacing(*inner, 4);
+    m_top = layerButton(tr("Top copper"), tr("Draw on the top copper · X swaps the sides"), u"layerTop"_s);
+    m_bottom = layerButton(tr("Bottom copper"), tr("Draw on the bottom copper · X swaps the sides"), u"layerBottom"_s);
+    m_other = layerButton(tr("Other side"), tr("Show the copper of the other side too"), u"layerOther"_s);
+    m_silk = layerButton(tr("Silkscreen"), tr("Show the outlines and names of the parts"), u"layerSilk"_s);
+    m_drill = layerButton(tr("Drill"), tr("Show the holes"), u"layerDrill"_s);
+    for (auto *button : {m_top, m_bottom, m_other, m_silk, m_drill})
+        inner->addWidget(button);
+    row->addWidget(layers);
+
+    auto *whole = new QPushButton(tr("Fit"));
+    whole->setObjectName(u"boardFit"_s);
+    whole->setToolTip(tr("Show the whole board"));
+    whole->setAutoDefault(false);
+    row->addWidget(whole);
+    auto *solid = new QPushButton(tr("Board to 3D"));
+    nameScreenPart(*solid, "SCR-ELEC-02.E16"_L1, tr("Board to 3D"));
+    solid->setToolTip(tr("Show the board as a solid with its parts"));
+    solid->setAutoDefault(false);
+    row->addWidget(solid);
+    row->addStretch(1); // the view has its own buttons on the right
+
+    connect(m_top, &QToolButton::clicked, this, [this] {
+        if (m_paper->copperLayers() < 2)
+            emit topMissing();
+        m_paper->setTopActive(true);
+        showLayers();
+    });
+    connect(m_bottom, &QToolButton::clicked, this, [this] {
+        m_paper->setTopActive(false);
+        showLayers();
+    });
+    connect(m_other, &QToolButton::clicked, this, [this](bool on) { m_paper->setShown(m_paper->isTopActive() ? BoardPaper::BottomCopper : BoardPaper::TopCopper, on); });
+    connect(m_silk, &QToolButton::clicked, this, [this](bool on) { m_paper->setShown(BoardPaper::Silkscreen, on); });
+    connect(m_drill, &QToolButton::clicked, this, [this](bool on) { m_paper->setShown(BoardPaper::Drill, on); });
+    connect(whole, &QPushButton::clicked, m_paper, &BoardPaper::fit);
+    connect(solid, &QPushButton::clicked, this, &BoardPage::solidWanted);
+    return strip;
+}
+
+/** The side that is drawn on cannot be hidden, as nobody would see what they draw. */
+void BoardPage::showLayers() {
+    const bool top = m_paper->isTopActive();
+    m_top->setChecked(top);
+    m_bottom->setChecked(!top);
+    m_other->setVisible(m_paper->copperLayers() == 2);
+    m_other->setChecked(m_paper->isShown(top ? BoardPaper::BottomCopper : BoardPaper::TopCopper));
+    m_silk->setChecked(m_paper->isShown(BoardPaper::Silkscreen));
+    m_drill->setChecked(m_paper->isShown(BoardPaper::Drill));
+}
+
+void BoardPage::showPage(bool shown) {
+    if (shown) {
+        setGeometry(parentWidget()->rect());
+        show();
+        raise();
+    } else {
+        m_paper->giveUp();
+        say({});
+        hide();
+    }
+}
+
+void BoardPage::showBoards(const QList<QPair<QString, QString>> &boards, const QString &open) {
+    const QSignalBlocker quiet(m_boards);
+    m_boards->clear();
+    for (const auto &[id, name] : boards)
+        m_boards->addItem(name, id);
+    m_boards->setCurrentIndex(m_boards->findData(open));
+    m_boards->setVisible(boards.size() > 1);
+}
+
+QString BoardPage::said() const { return m_message->isHidden() ? QString() : m_words->text(); }
+
+// trace: UXR-ELEC-003.C1, C2
+void BoardPage::say(const QString &words, const QList<BoardFix> &fixes) {
+    const bool isNew = words != m_words->text() || m_message->isHidden();
+    m_words->setText(words);
+    while (auto *item = m_fixes->takeAt(0)) {
+        item->widget()->hide();
+        item->widget()->deleteLater(); // this may be its own click
+        delete item;
+    }
+    for (const auto &fix : fixes) {
+        auto *button = new QPushButton(fix.label);
+        button->setObjectName(u"boardFix%1"_s.arg(m_fixes->count() + 1));
+        button->setAutoDefault(false);
+        connect(button, &QPushButton::clicked, this, fix.run);
+        m_fixes->addWidget(button);
+    }
+    m_message->setVisible(!words.isEmpty());
+    if (isNew && !words.isEmpty())
+        m_paper->say(words);
+}
+
+// trace: SCR-ELEC-02.I2
+void BoardPage::dragEnterEvent(QDragEnterEvent *event) {
+    const auto insertion = LibraryDrag::insertionIn(*event->mimeData());
+    if (insertion.part.isEmpty() || !event->possibleActions().testFlag(Qt::CopyAction))
+        return;
+    event->setDropAction(Qt::CopyAction);
+    event->accept();
+    emit carried(insertion);
+    m_paper->carryTo(m_paper->mapFrom(this, event->position()));
+}
+
+void BoardPage::dragMoveEvent(QDragMoveEvent *event) {
+    if (!m_paper->isHolding())
+        return;
+    event->setDropAction(Qt::CopyAction);
+    event->accept();
+    m_paper->carryTo(m_paper->mapFrom(this, event->position()));
+}
+
+void BoardPage::dragLeaveEvent(QDragLeaveEvent *) { m_paper->giveUp(); }
+
+void BoardPage::dropEvent(QDropEvent *event) {
+    if (!m_paper->isHolding())
+        return;
+    event->setDropAction(Qt::CopyAction);
+    event->accept();
+    m_paper->carryTo(m_paper->mapFrom(this, event->position()));
+    m_paper->putDown();
+}
+
+bool BoardPage::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == parentWidget() && event->type() == QEvent::Resize && !isHidden())
+        setGeometry(parentWidget()->rect());
+    return QFrame::eventFilter(watched, event);
+}

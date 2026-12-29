@@ -1,0 +1,70 @@
+/**
+ * @file
+ * The page of a circuit board over the 3D view (SCR-ELEC-02): the layers, the board, and what is wrong with a fix beside it.
+ */
+#pragma once
+
+#include <QFrame>
+#include <QList>
+#include <QPair>
+#include <QString>
+
+#include <functional>
+
+class BoardPaper;
+class QComboBox;
+class QHBoxLayout;
+class QLabel;
+class QToolButton;
+struct LibraryInsertion;
+
+/** Something that helps with what a message says: the words of a button and what it does (UXR-ELEC-003 C2). */
+struct BoardFix {
+    QString label;
+    std::function<void()> run;
+};
+
+/** Lies over the 3D view while a board is drawn. It takes parts that are dragged in from the library. */
+class BoardPage : public QFrame {
+    Q_OBJECT
+public:
+    /** @param needsWindow the view's picture is drawn by the graphics card into a window of its own */
+    BoardPage(QWidget &view, bool needsWindow);
+
+    BoardPaper &paper() const { return *m_paper; }
+    /** Shows the page over the whole view or hides it. */
+    void showPage(bool shown);
+    /** Lists the boards of the project, as ID and name; the list shows when there are several. */
+    void showBoards(const QList<QPair<QString, QString>> &boards, const QString &open);
+    /** Says something below the board, with buttons for what helps; empty words take the row away. */
+    void say(const QString &words, const QList<BoardFix> &fixes = {});
+    /** What is said now. */
+    QString said() const;
+
+signals:
+    /** "Board to 3D" was clicked. */
+    void solidWanted();
+    /** "Top copper" was clicked on a board that has copper on the bottom only. */
+    void topMissing();
+    void boardChosen(const QString &layout);
+    /** A part of the library is dragged over the board for the first time. */
+    void carried(const LibraryInsertion &insertion);
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dragMoveEvent(QDragMoveEvent *event) override;
+    void dragLeaveEvent(QDragLeaveEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
+
+private:
+    QWidget *makeStrip();
+    void showLayers();
+
+    BoardPaper *m_paper;
+    QToolButton *m_top = nullptr, *m_bottom = nullptr, *m_other = nullptr, *m_silk = nullptr, *m_drill = nullptr;
+    QComboBox *m_boards = nullptr;
+    QWidget *m_message = nullptr;
+    QLabel *m_words = nullptr;
+    QHBoxLayout *m_fixes = nullptr;
+};

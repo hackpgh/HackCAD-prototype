@@ -1593,6 +1593,22 @@
     "E8": {},
     "E9": {}
   },
+  "DLG-ELEC-01": {
+    "E1": {},
+    "E2": {}
+  },
+  "SCR-ELEC-02": {
+    "E2": { "state": "new board", "except": { "Add hole": "shown once the board exists; viewport_board_test uses it", "Keep-out area": "shown once the board exists; viewport_board_test uses it" } },
+    "E3": { "state": "new board", "except": { "1 (single-sided)": "the other choice of the list; viewport_board_test picks it" } },
+    "E4": {},
+    "E5": {},
+    "E6": {},
+    "E7": { "state": "trace" },
+    "E8": { "state": "routed" },
+    "E9": { "in": "E19" },
+    "E16": {},
+    "E19": {}
+  },
   "SCR-ASM-01": {
     "E1": {
       "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly"]

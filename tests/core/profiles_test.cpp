@@ -92,7 +92,7 @@ TEST(profiles, the_four_built_in_types) {
          {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "print_plans", "arrange"}},
         {"print3d", "3D print", Units::mm, {"Printer profiles", "Hardware"}, {"STL", "3MF"},
          {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient"}},
-        {"electronics", "Electronics", Units::mm, {"Boards", "Controls", "Power", "Motion"}, {"G-code", "STL"},
+        {"electronics", "Electronics", Units::mm, {"Boards", "Components", "Controls", "Power", "Motion"}, {"G-code", "STL"},
          {"board", "place_part", "route", "enclosure"}},
         {"machining", "Machining", Units::inch_decimals, {"Metal stock", "Profiles", "Motion", "Hardware"}, {"PDF", "DXF", "STEP"},
          {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance"}},

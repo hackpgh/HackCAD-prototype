@@ -4,6 +4,18 @@ artwork: merge
 artwork: draw again
 artwork: reorder
 artwork: suppress
+board: resize
+board: divide
+board: merge
+board: draw again
+board: reorder
+board: suppress
+board_component: resize
+board_component: divide
+board_component: merge
+board_component: draw again
+board_component: reorder
+board_component: suppress
 cabinet: resize
 cabinet: divide
 cabinet: merge

@@ -1,5 +1,5 @@
 // The module electronics (src/core/electronics/commands.cpp): a half breadboard, which makes the netlist, a resistor and an LED, a
-// net, a pin added to it, a connection, and the LED deleted.
+// net, a pin added to it, a connection, a milled board drawn from end to end, and the LED deleted.
 #pragma once
 
 #include "example.h"
@@ -15,6 +15,21 @@ inline Set electronics() {
              {"add_net", R"({"name":"LED_A","role":"signal","pins":["R1.2"]})"},
              {"add_to_net", R"({"net":"net-1","pin":"D1.1"})"},
              {"connect_pins", R"({"from":"R1.1","to":"D1.2"})"},
+             {"add_layout", R"({"type":"milled","width":70,"height":50})"},
+             {"set_board", R"({"layout":"layout-2","width":60,"height":40,"corner":3,"copper":2,"thickness":1.6})"},
+             {"place_on_board", R"({"layout":"layout-2","part":"R1","x":-10,"y":0})"},
+             {"place_on_board", R"({"layout":"layout-2","library":"tactile-button","x":15,"y":8,"rotation":90,"side":"top","height":5})"},
+             {"take_off_board", R"({"layout":"layout-2","part":"S1"})"},
+             {"place_on_board", R"({"layout":"layout-2","part":"D1","x":10,"y":0})"},
+             {"add_board_hole", R"({"layout":"layout-2","x":-25,"y":-15,"diameter":3})"},
+             {"change_board_hole", R"({"layout":"layout-2","hole":"drill-1","x":-24,"y":-14,"diameter":3.2})"},
+             {"add_keep_out", R"({"layout":"layout-2","points":[[-28,10],[-20,10],[-20,18],[-28,18]]})"},
+             {"set_board_rules", R"({"layout":"layout-2","bit":{"kind":"v","angle":30,"tip":0.1,"depth":0.1},"width":0.8,"clearance":0.5})"},
+             {"add_via", R"({"layout":"layout-2","net":"net-1","x":0,"y":10,"drill":0.9,"size":2})"},
+             {"add_trace", R"({"layout":"layout-2","layer":"bottom","points":[[-4.92,0],[0,10]],"width":0.8})"},
+             {"change_trace", R"({"layout":"layout-2","trace":"trace-1","segment":0,"by":{"x":1,"y":0}})"},
+             {"lock_traces", R"({"layout":"layout-2","traces":["trace-1"],"locked":false})"},
+             {"delete_board_items", R"({"layout":"layout-2","items":["via-1","keepout-1"]})"},
              {"delete_electronic_part", R"({"part":"D1"})"}}};
 }
 

@@ -18,11 +18,21 @@
 
 namespace walks {
 
-// The upper face of the first body as an attachment, or a plane when there is none.
+// Whether a step after it works on a body. Chance gives such steps sizes that do not always fit, and the body then has no shape.
+inline bool is_worked_on(const core::Model &model, const core::Feature &body) {
+    const auto id = "\"" + body.id + "\"";
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (feature->type != "sketch" && feature->id != body.id && json::write(json::Value{feature->params}).find(id) != std::string::npos)
+                return true;
+    return false;
+}
+
+// The upper face of the first body that is as it was made as an attachment, or a plane when there is none.
 inline std::string top_of_a_body(const core::Model &model) {
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
-            if (feature->type == "extrude")
+            if (feature->type == "extrude" && !is_worked_on(model, *feature))
                 return R"({"face":{"feature":")" + feature->id + R"(","path":")" + feature->id + R"(/region(line-1,line-2,line-3,line-4)/end"}})";
     return R"({"plane":"front","offset":12})";
 }

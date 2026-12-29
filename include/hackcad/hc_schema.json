@@ -186,6 +186,18 @@
         { "$ref": "#/$defs/command:add_net" },
         { "$ref": "#/$defs/command:add_to_net" },
         { "$ref": "#/$defs/command:connect_pins" },
+        { "$ref": "#/$defs/command:set_board" },
+        { "$ref": "#/$defs/command:place_on_board" },
+        { "$ref": "#/$defs/command:take_off_board" },
+        { "$ref": "#/$defs/command:add_trace" },
+        { "$ref": "#/$defs/command:change_trace" },
+        { "$ref": "#/$defs/command:lock_traces" },
+        { "$ref": "#/$defs/command:delete_board_items" },
+        { "$ref": "#/$defs/command:add_via" },
+        { "$ref": "#/$defs/command:add_board_hole" },
+        { "$ref": "#/$defs/command:change_board_hole" },
+        { "$ref": "#/$defs/command:add_keep_out" },
+        { "$ref": "#/$defs/command:set_board_rules" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" },
         { "$ref": "#/$defs/command:suppress_steps" },
@@ -3940,7 +3952,7 @@
       }
     },
     "command:add_layout": {
-      "description": "Adds a layout of the circuit (M-ELEC-2), and the project's netlist when it has none yet (R-ELEC-001 C1). A breadboard has its own size; a perfboard, stripboard or bus-pattern board needs `columns` and `rows`, a milled board `width` and `height` in mm.",
+      "description": "Adds a layout of the circuit (M-ELEC-2), and the project's netlist when it has none yet (R-ELEC-001 C1). A breadboard has its own size; a perfboard, stripboard or bus-pattern board needs `columns` and `rows`, a milled board `width` and `height` in mm, with rounded `corner`s, or `sketch`, whose one closed profile is its outline (R-ELEC-008 C1, C2).",
       "properties": {
         "type": { "const": "add_layout" },
         "args": {
@@ -3952,7 +3964,11 @@
             "columns": { "$ref": "#/$defs/layout_holes" },
             "rows": { "$ref": "#/$defs/layout_holes" },
             "width": { "$ref": "#/$defs/board_mm" },
-            "height": { "$ref": "#/$defs/board_mm" }
+            "height": { "$ref": "#/$defs/board_mm" },
+            "corner": { "type": "number", "minimum": 0, "maximum": 1000 },
+            "sketch": { "type": "string" },
+            "copper": { "type": "integer", "minimum": 1 },
+            "thickness": { "$ref": "#/$defs/board_mm" }
           }
         }
       }
@@ -4021,6 +4037,212 @@
         }
       }
     },
+    "command:set_board": {
+      "description": "Changes the form of a milled board (R-ELEC-008 C1, C2): what is missing stays. `sketch` names the sketch with its outline, null makes it a rectangle again.",
+      "properties": {
+        "type": { "const": "set_board" },
+        "args": {
+          "type": "object",
+          "required": ["layout"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "width": { "$ref": "#/$defs/board_mm" },
+            "height": { "$ref": "#/$defs/board_mm" },
+            "corner": { "type": "number", "minimum": 0, "maximum": 1000 },
+            "sketch": { "type": ["string", "null"] },
+            "copper": { "type": "integer", "minimum": 1 },
+            "thickness": { "$ref": "#/$defs/board_mm" }
+          }
+        }
+      }
+    },
+    "command:place_on_board": {
+      "description": "Puts a part on a milled board, or moves the one that is there (R-ELEC-008 C3 to C6): a `part` of the circuit, or a new one of the `library`. `x` and `y` are the middle of its footprint from the middle of the board, needed for a new one. `drop` lets a connector near the edge turn outward and sit on it. `height` is its height above the board, null for that of the library.",
+      "properties": {
+        "type": { "const": "place_on_board" },
+        "args": {
+          "type": "object",
+          "required": ["layout"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "part": { "type": "string" },
+            "library": { "type": "string" },
+            "value": { "type": "string" },
+            "x": { "$ref": "#/$defs/board_place" },
+            "y": { "$ref": "#/$defs/board_place" },
+            "rotation": { "type": "number", "minimum": -360, "maximum": 360 },
+            "side": { "enum": ["top", "bottom"] },
+            "height": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 2000 },
+            "drop": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:take_off_board": {
+      "description": "Takes a part off a milled board; it stays in the circuit.",
+      "properties": {
+        "type": { "const": "take_off_board" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "part"],
+          "additionalProperties": false,
+          "properties": { "layout": { "$ref": "#/$defs/id" }, "part": { "type": "string" } }
+        }
+      }
+    },
+    "command:add_trace": {
+      "description": "Draws a trace on one copper layer, the bottom one unless it is said, from a pad, via or trace to another of the same net (R-ELEC-010 C1). `via` puts a via at an end in free space; `connect` joins a pin that is on no net.",
+      "properties": {
+        "type": { "const": "add_trace" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "points"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "layer": { "enum": ["top", "bottom"] },
+            "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+            "width": { "$ref": "#/$defs/board_mm" },
+            "via": { "type": "boolean" },
+            "connect": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:change_trace": {
+      "description": "Changes a trace (R-ELEC-010 C8): its points, or the piece `segment`, counted from 0, moved `by` across itself; its width or its layer.",
+      "properties": {
+        "type": { "const": "change_trace" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "trace"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "trace": { "$ref": "#/$defs/id" },
+            "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+            "segment": { "type": "integer", "minimum": 0 },
+            "by": {
+              "type": "object",
+              "required": ["x", "y"],
+              "additionalProperties": false,
+              "properties": { "x": { "$ref": "#/$defs/board_place" }, "y": { "$ref": "#/$defs/board_place" } }
+            },
+            "width": { "$ref": "#/$defs/board_mm" },
+            "layer": { "enum": ["top", "bottom"] }
+          }
+        }
+      }
+    },
+    "command:lock_traces": {
+      "description": "Locks traces and vias, so that nothing but the member moves them, or unlocks them (R-ELEC-010 C2).",
+      "properties": {
+        "type": { "const": "lock_traces" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "traces"],
+          "additionalProperties": false,
+          "properties": { "layout": { "$ref": "#/$defs/id" }, "traces": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "locked": { "type": "boolean" } }
+        }
+      }
+    },
+    "command:delete_board_items": {
+      "description": "Deletes traces, vias, holes and keep-out areas, or all copper of a `net`.",
+      "properties": {
+        "type": { "const": "delete_board_items" },
+        "args": {
+          "type": "object",
+          "required": ["layout"],
+          "additionalProperties": false,
+          "properties": { "layout": { "$ref": "#/$defs/id" }, "items": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "net": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:add_via": {
+      "description": "Puts a via on a board with two copper layers (R-ELEC-008 C7).",
+      "properties": {
+        "type": { "const": "add_via" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "net", "x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "net": { "$ref": "#/$defs/id" },
+            "x": { "$ref": "#/$defs/board_place" },
+            "y": { "$ref": "#/$defs/board_place" },
+            "drill": { "$ref": "#/$defs/board_mm" },
+            "size": { "$ref": "#/$defs/board_mm" }
+          }
+        }
+      }
+    },
+    "command:add_board_hole": {
+      "description": "Drills a mounting hole, without copper, through a milled board.",
+      "properties": {
+        "type": { "const": "add_board_hole" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "x", "y", "diameter"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "x": { "$ref": "#/$defs/board_place" },
+            "y": { "$ref": "#/$defs/board_place" },
+            "diameter": { "$ref": "#/$defs/board_mm" }
+          }
+        }
+      }
+    },
+    "command:change_board_hole": {
+      "description": "Moves a mounting hole or changes its size.",
+      "properties": {
+        "type": { "const": "change_board_hole" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "hole"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "hole": { "$ref": "#/$defs/id" },
+            "x": { "$ref": "#/$defs/board_place" },
+            "y": { "$ref": "#/$defs/board_place" },
+            "diameter": { "$ref": "#/$defs/board_mm" }
+          }
+        }
+      }
+    },
+    "command:add_keep_out": {
+      "description": "Marks an area that stays free of traces, vias and pads (R-ELEC-008 C8).",
+      "properties": {
+        "type": { "const": "add_keep_out" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "points"],
+          "additionalProperties": false,
+          "properties": { "layout": { "$ref": "#/$defs/id" }, "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } }
+        }
+      }
+    },
+    "command:set_board_rules": {
+      "description": "Sets the bit that mills the copper, and the width of traces and the clearance (R-ELEC-009); null takes a value away. Less than the bit can mill is refused with `below_bit_minimum`.",
+      "properties": {
+        "type": { "const": "set_board_rules" },
+        "args": {
+          "type": "object",
+          "required": ["layout"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "bit": { "oneOf": [{ "$ref": "#/$defs/board_bit" }, { "type": "null" }] },
+            "width": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 100 },
+            "clearance": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 100 }
+          }
+        }
+      }
+    },
     "layout_type": { "enum": ["breadboard-full", "breadboard-half", "breadboard-mini", "perfboard", "stripboard", "buspattern", "milled"] },
     "layout_holes": { "type": "integer", "minimum": 1, "maximum": 1000 },
     "board_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
@@ -4080,6 +4302,160 @@
         }
       }
     },
+    "board_place": { "description": "mm from the middle of a milled board, seen from above.", "type": "number", "minimum": -2000, "maximum": 2000 },
+    "board_point": { "description": "A point on a milled board: two numbers, x and y.", "type": "array", "items": { "$ref": "#/$defs/board_place" } },
+    "board_bit": {
+      "description": "The bit that mills the copper: a V-bit `v` with its whole `angle` and the width of its `tip`, or an end mill `end` with its `diameter`; `depth` is how deep it goes.",
+      "type": "object",
+      "required": ["kind", "depth"],
+      "properties": { "kind": { "enum": ["v", "end"] }, "angle": { "type": "number" }, "tip": { "type": "number" }, "diameter": { "type": "number" }, "depth": { "type": "number" } }
+    },
+    "board_flat": {
+      "description": "A flat shape: all within `radius` of a point, a line or the inside of a polygon.",
+      "type": "object",
+      "required": ["points", "radius"],
+      "additionalProperties": false,
+      "properties": { "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } }, "radius": { "type": "number" } }
+    },
+    "board": {
+      "description": "What only a milled board has (M-ELEC-2 F3 to F6, F10): its form, copper, holes and keep-out areas, and the bit. Fields that are not listed are kept.",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "corner": { "type": "number", "minimum": 0 },
+        "outline": { "type": "string" },
+        "copper": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "thickness": { "type": "number", "exclusiveMinimum": 0 },
+        "traces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "net", "layer", "width", "points"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "net": { "$ref": "#/$defs/id" },
+              "layer": { "enum": ["top", "bottom"] },
+              "width": { "type": "number", "exclusiveMinimum": 0 },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+              "locked": { "type": "boolean" }
+            }
+          }
+        },
+        "vias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "net", "x", "y", "drill", "size"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "net": { "$ref": "#/$defs/id" },
+              "x": { "$ref": "#/$defs/board_place" },
+              "y": { "$ref": "#/$defs/board_place" },
+              "drill": { "type": "number", "exclusiveMinimum": 0 },
+              "size": { "type": "number", "exclusiveMinimum": 0 },
+              "locked": { "type": "boolean" }
+            }
+          }
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y", "diameter"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "x": { "$ref": "#/$defs/board_place" },
+              "y": { "$ref": "#/$defs/board_place" },
+              "diameter": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        "keep_outs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "points"],
+            "properties": { "id": { "$ref": "#/$defs/id" }, "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } }
+          }
+        },
+        "bit": { "$ref": "#/$defs/board_bit" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "clearance": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "board_finding": {
+      "description": "A fault of a milled board (R-ELEC-010 C5): where, what, the names of the nets that meet, and what was measured and is required in mm.",
+      "type": "object",
+      "required": ["kind", "x", "y", "items", "nets", "measured", "required"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["clearance", "trace_width", "hole_to_edge", "hole_to_hole", "beyond_outline", "parts_overlap", "keep_out", "hole_in_copper", "no_copper"] },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "items": { "type": "array", "items": { "type": "string" } },
+        "nets": { "type": "array", "items": { "type": "string" } },
+        "measured": { "type": ["number", "null"] },
+        "required": { "type": ["number", "null"] }
+      }
+    },
+    "board_airwire": {
+      "description": "A connection of the netlist that the copper does not make yet (R-ELEC-010 C3). A place is null when the part is not on the board.",
+      "type": "object",
+      "required": ["net", "shown", "from", "to", "start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "net": { "$ref": "#/$defs/id" },
+        "shown": { "type": "string" },
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "start": { "oneOf": [{ "$ref": "#/$defs/board_point" }, { "type": "null" }] },
+        "end": { "oneOf": [{ "$ref": "#/$defs/board_point" }, { "type": "null" }] }
+      }
+    },
+    "board_part": {
+      "description": "A part on a milled board with its footprint where it lies. `height` is null when nobody knows it (R-ELEC-011 C4).",
+      "type": "object",
+      "required": ["part", "name", "library", "value", "x", "y", "rotation", "side", "height", "height_typed", "pads", "holes", "outline", "marks"],
+      "additionalProperties": false,
+      "properties": {
+        "part": { "type": "string" },
+        "name": { "type": "string" },
+        "library": { "type": "string" },
+        "value": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "rotation": { "type": "number" },
+        "side": { "enum": ["top", "bottom"] },
+        "height": { "type": ["number", "null"] },
+        "height_typed": { "type": "boolean" },
+        "pads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pin", "net", "shown", "copper", "hole", "top", "bottom"],
+            "additionalProperties": false,
+            "properties": {
+              "pin": { "type": "string" },
+              "net": { "type": "string" },
+              "shown": { "type": "string" },
+              "copper": { "$ref": "#/$defs/board_flat" },
+              "hole": { "oneOf": [{ "$ref": "#/$defs/board_flat" }, { "type": "null" }] },
+              "top": { "type": "boolean" },
+              "bottom": { "type": "boolean" }
+            }
+          }
+        },
+        "holes": { "type": "array", "items": { "$ref": "#/$defs/board_flat" } },
+        "outline": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+        "marks": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } }
+      }
+    },
+    "board_end": {
+      "type": "object",
+      "required": ["net", "shown", "pin"],
+      "additionalProperties": false,
+      "properties": { "net": { "type": "string" }, "shown": { "type": "string" }, "pin": { "type": "string" } }
+    },
     "layout": {
       "description": "A layout of the circuit (M-ELEC-2): the board, where parts sit, wires, bridges and cuts; never connections of its own. Fields that are not listed are kept.",
       "type": "object",
@@ -4100,10 +4476,15 @@
             "properties": {
               "part": { "type": "string" },
               "holes": { "type": "array", "items": { "type": "object", "required": ["pin", "hole"], "properties": { "pin": { "type": "string" }, "hole": { "type": "string" } } } },
-              "rotation": { "type": "number" }
+              "rotation": { "type": "number" },
+              "x": { "description": "Of a milled board: the middle of the footprint.", "$ref": "#/$defs/board_place" },
+              "y": { "$ref": "#/$defs/board_place" },
+              "side": { "enum": ["top", "bottom"] },
+              "height": { "type": "number", "exclusiveMinimum": 0 }
             }
           }
         },
+        "board": { "$ref": "#/$defs/board" },
         "wires": {
           "type": "array",
           "items": {
@@ -4919,6 +5300,26 @@
         "group": { "description": "The heading it stands under. Missing when there is none.", "type": "string" },
         "exposed": { "description": "Whether it is a setting of its part that the project reads as `rail.length`. Missing when it is not.", "type": "boolean" },
         "last": { "description": "What it was worth when it last had a value, in mm or degrees. Missing while it has one.", "type": "number" }
+      }
+    },
+    "feature:board": {
+      "properties": {
+        "type": { "const": "board" },
+        "params": {
+          "type": "object",
+          "required": ["layout"],
+          "properties": { "layout": { "description": "The milled board whose solid this makes (R-ELEC-011).", "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "feature:board_component": {
+      "properties": {
+        "type": { "const": "board_component" },
+        "params": {
+          "type": "object",
+          "required": ["layout", "part"],
+          "properties": { "layout": { "$ref": "#/$defs/id" }, "part": { "description": "The designator of the part whose body this makes.", "type": "string", "minLength": 1 } }
+        }
       }
     },
     "feature:library_part": {
@@ -6809,6 +7210,215 @@
             "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "size": { "type": "string" }, "portrait": { "type": "boolean" }, "parts": { "type": "array", "items": { "$ref": "#/$defs/id" } } }
           }
         }
+      }
+    },
+    "query:board": {
+      "description": "The arguments of the view `board`.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": { "layout": { "$ref": "#/$defs/id" } }
+    },
+    "view:board": {
+      "description": "All there is to draw of a milled board (SCR-ELEC-02 E2, E3), in mm from its middle, seen from above. `problem` says why it has no outline; with an unknown `layout` only these two are there.",
+      "type": "object",
+      "required": ["layout", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "corner": { "type": "number" },
+        "sketch": { "type": "string" },
+        "outline": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+        "cut_outs": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } },
+        "copper": { "type": "integer" },
+        "thickness": { "type": "number" },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/board_part" } },
+        "unplaced": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "name", "value", "footprint"],
+            "additionalProperties": false,
+            "properties": { "part": { "type": "string" }, "name": { "type": "string" }, "value": { "type": "string" }, "footprint": { "type": "boolean" } }
+          }
+        },
+        "traces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "net", "shown", "layer", "width", "points", "locked"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "net": { "$ref": "#/$defs/id" },
+              "shown": { "type": "string" },
+              "layer": { "enum": ["top", "bottom"] },
+              "width": { "type": "number" },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+              "locked": { "type": "boolean" }
+            }
+          }
+        },
+        "vias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "net", "shown", "x", "y", "drill", "size", "locked"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "net": { "$ref": "#/$defs/id" },
+              "shown": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "drill": { "type": "number" },
+              "size": { "type": "number" },
+              "locked": { "type": "boolean" }
+            }
+          }
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y", "diameter"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "x": { "type": "number" }, "y": { "type": "number" }, "diameter": { "type": "number" } }
+          }
+        },
+        "keep_outs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "points"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } }
+          }
+        },
+        "nets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "shown"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "shown": { "type": "string" } }
+          }
+        },
+        "airwires": { "type": "array", "items": { "$ref": "#/$defs/board_airwire" } },
+        "rules": {
+          "type": "object",
+          "required": ["width", "clearance", "least_width", "least_clearance", "cut", "checked", "bit"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "number" },
+            "clearance": { "type": "number" },
+            "least_width": { "type": "number" },
+            "least_clearance": { "type": "number" },
+            "cut": { "type": "number" },
+            "checked": { "type": "boolean" },
+            "bit": { "oneOf": [{ "$ref": "#/$defs/board_bit" }, { "type": "null" }] }
+          }
+        },
+        "connections": { "type": "integer", "minimum": 0 },
+        "open": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "query:board_check": {
+      "description": "The arguments of the view `board_check`.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": { "layout": { "$ref": "#/$defs/id" } }
+    },
+    "view:board_check": {
+      "description": "The design check of a milled board (R-ELEC-010 C4 to C6): its faults, and the connections that are not made yet, counted on their own.",
+      "type": "object",
+      "required": ["layout", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "errors": { "type": "array", "items": { "$ref": "#/$defs/board_finding" } },
+        "unrouted": { "type": "array", "items": { "$ref": "#/$defs/board_airwire" } }
+      }
+    },
+    "query:trace_preview": {
+      "description": "The arguments of the view `trace_preview`: a trace as `add_trace` takes it, with one point or more, or a change as `change_trace` takes it.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "$ref": "#/$defs/id" },
+        "layer": { "enum": ["top", "bottom"] },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+        "width": { "$ref": "#/$defs/board_mm" },
+        "trace": { "$ref": "#/$defs/id" },
+        "segment": { "type": "integer", "minimum": 0 },
+        "by": {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": { "x": { "$ref": "#/$defs/board_place" }, "y": { "$ref": "#/$defs/board_place" } }
+        }
+      }
+    },
+    "view:trace_preview": {
+      "description": "What a trace would do that is not drawn yet (UXR-ELEC-003): what its ends lie on, whether it can finish there, and its faults.",
+      "type": "object",
+      "required": ["problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+        "width": { "type": "number" },
+        "layer": { "enum": ["top", "bottom"] },
+        "finish": { "enum": ["ok", "free", "no_start", "other_net", "unconnected", "refused"] },
+        "start": { "$ref": "#/$defs/board_end" },
+        "end": { "$ref": "#/$defs/board_end" },
+        "faults": { "type": "array", "items": { "$ref": "#/$defs/board_finding" } }
+      }
+    },
+    "query:spot_preview": {
+      "description": "The arguments of the view `spot_preview`: a part as `place_on_board` takes it.",
+      "type": "object",
+      "required": ["layout", "x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "$ref": "#/$defs/id" },
+        "part": { "type": "string" },
+        "library": { "type": "string" },
+        "x": { "$ref": "#/$defs/board_place" },
+        "y": { "$ref": "#/$defs/board_place" },
+        "rotation": { "type": "number", "minimum": -360, "maximum": 360 },
+        "side": { "enum": ["top", "bottom"] }
+      }
+    },
+    "view:spot_preview": {
+      "description": "Where a part goes that is let go here (R-ELEC-008 C6, C10): lined up with another part, or turned to the edge; and its faults.",
+      "type": "object",
+      "required": ["problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "rotation": { "type": "number" },
+        "guides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["axis", "at", "part"],
+            "additionalProperties": false,
+            "properties": { "axis": { "enum": ["x", "y"] }, "at": { "type": "number" }, "part": { "type": "string" } }
+          }
+        },
+        "footprint": { "oneOf": [{ "$ref": "#/$defs/board_part" }, { "type": "null" }] },
+        "faults": { "type": "array", "items": { "$ref": "#/$defs/board_finding" } }
       }
     },
     "query:netlist": { "description": "The arguments of the view `netlist`: none.", "$ref": "#/$defs/no_arguments" },

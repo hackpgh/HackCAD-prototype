@@ -196,6 +196,7 @@ struct Facts {
     Object settings = {};     ///< Labels and limits of the open settings.
     Object counts = {};       ///< The settings that count what fits on a length.
     std::string top = {};     ///< `below`: its top is seen from below; empty: from above.
+    std::optional<Object> electronic = {}; ///< Its pins and its footprint on a circuit board (R-ELEC-008 C4).
 };
 
 /** A cut of the footprint: a cylinder, or a cone from `diameter` at `top` to `diameter2` at the bottom. */
@@ -264,6 +265,8 @@ inline File file(const Facts &facts, const Drawing &drawing) {
         whole["counts"] = Value{facts.counts};
     if (!facts.top.empty())
         whole["top"] = text(facts.top);
+    if (facts.electronic)
+        whole["electronic"] = Value{*facts.electronic};
     return {facts.id + ".json", json::write(Value{whole}) + "\n"};
 }
 
@@ -275,6 +278,9 @@ inline std::string with_unit(double value, bool inch) {
 
 /** The parts of the shelf Router bases (recipes_routers.cpp). */
 std::vector<File> router_plates();
+
+/** The electronic parts, on the shelves Boards, Controls, Power and Components (recipes_electronics.cpp). */
+std::vector<File> electronic_parts();
 
 /** The parts of the shelves Motion and Profiles (recipes_motion.cpp). */
 std::vector<File> motion_and_profiles();

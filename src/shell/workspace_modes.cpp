@@ -4,6 +4,7 @@
 #include "artwork_mode.h"
 #include "assembly_mode.h"
 #include "bed_line.h"
+#include "board_mode.h"
 #include "bottom_view.h"
 #include "cabinet_facts.h"
 #include "cabinet_mode.h"
@@ -121,6 +122,7 @@ void buildModes(const ModeHost &host) {
     new ArtworkMode(host); // after ImportMode, whose filter of the view would take the drawings that are dropped
     new InlayMode(host);
     new CutListMode(host);
+    new BoardMode(host); // after StepEdit, which opens the step of a board
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

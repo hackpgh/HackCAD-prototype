@@ -42,6 +42,9 @@ class PartNames {
     std::map<std::string, std::size_t> last_; ///< The last number that was tried for a name.
 };
 
+/** A name for a new feature that no other has: with ` 2`, ` 3` and so on when it is taken (R-APP-028 C5). */
+std::string free_name(const Model &model, const std::string &wanted);
+
 /** Puts every argument but `target`, the one that names a part or feature, into the settings. */
 void take_params(json::Object &params, const json::Value &args, std::string_view target);
 

@@ -6,6 +6,7 @@
 
 #include "core/disk.h"
 #include "core/eval/steps.h"
+#include "core/library/fields.h"
 #include "core/model.h"
 
 #include <algorithm>
@@ -31,6 +32,11 @@ constexpr unsigned char BYTES[] = { // unsigned: the files are UTF-8, as `×` in
 };
 
 using core::Refusal;
+using fields::list_of;
+using fields::numbers;
+using fields::text;
+using fields::texts;
+using fields::unknown_entry;
 
 /** Members that would hold something to run; never read (C3). */
 constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", "program", "exec", "execute", "run", "eval",
@@ -39,7 +45,7 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
                                                 "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine",
-                                                "counts", "top"};
+                                                "counts", "top", "electronic"};
 const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
 const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
 const std::set<std::string, std::less<>> FOOT = {"at", "size"};
@@ -85,44 +91,6 @@ std::optional<Refusal> active_content(const json::Value &value, std::string_view
     return std::nullopt;
 }
 
-/** The first member of an object that is not one of `known`. */
-std::optional<Refusal> unknown_entry(const json::Value &object, const std::set<std::string, std::less<>> &known, std::string_view of) {
-    for (const auto &[key, member] : *object.as<json::Object>())
-        if (known.count(key) == 0)
-            return Refusal{"Unknown entry \"" + key + "\" in " + std::string(of) + ". This HackCAD reads only the entries that it knows."};
-    return std::nullopt;
-}
-
-std::string text(const json::Value &object, std::string_view name) {
-    const auto *member = object.member(name);
-    const auto *found = member ? member->as<std::string>() : nullptr;
-    return found ? *found : std::string();
-}
-
-std::vector<std::string> texts(const json::Value *list) {
-    std::vector<std::string> result;
-    if (const auto *items = list ? list->as<json::Array>() : nullptr)
-        for (const auto &item : *items)
-            if (const auto *one = item.as<std::string>())
-                result.push_back(*one);
-    return result;
-}
-
-/** As many numbers as asked for, or nothing. */
-template <std::size_t N> std::optional<std::array<double, N>> numbers(const json::Value *value) {
-    const auto *list = value ? value->as<json::Array>() : nullptr;
-    if (!list || list->size() != N)
-        return std::nullopt;
-    std::array<double, N> result{};
-    for (std::size_t i = 0; i < N; ++i) {
-        const auto *number = (*list)[i].as<double>();
-        if (!number)
-            return std::nullopt;
-        result[i] = *number;
-    }
-    return result;
-}
-
 /** Three numbers, or nothing. */
 std::optional<std::array<double, 3>> point(const json::Value *value) { return numbers<3>(value); }
 
@@ -142,17 +110,6 @@ bool take_place(const json::Value *value, Connector &connector) {
             return false;
     }
     return true;
-}
-
-/** A list member, or a refusal that names it. */
-std::variant<const json::Array *, Refusal> list_of(const json::Value &file, std::string_view name, bool required) {
-    const auto *member = file.member(name);
-    if (!member)
-        return required ? std::variant<const json::Array *, Refusal>(Refusal{"The part has no \"" + std::string(name) + "\"."})
-                        : std::variant<const json::Array *, Refusal>(static_cast<const json::Array *>(nullptr));
-    if (const auto *list = member->as<json::Array>())
-        return list;
-    return Refusal{"\"" + std::string(name) + "\" is not a list."};
 }
 
 /** Steps of a type that this HackCAD does not know, a missing ID, too many steps (C2, C4). */
@@ -438,6 +395,12 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
         if (!top->as<std::string>() || *top->as<std::string>() != "below")
             return Refusal{"The \"top\" of a part is \"below\", or it is left out."};
         part.seen_from_below = true;
+    }
+    if (const auto *electronic = file.member("electronic")) {
+        auto read = read_electronic(*electronic);
+        if (auto *refusal = std::get_if<Refusal>(&read))
+            return *refusal;
+        part.electronic = std::get<Electronic>(std::move(read));
     }
     part.parameters = file.member("parameters") ? *file.member("parameters") : json::Value{json::Array{}};
     part.features = *body;

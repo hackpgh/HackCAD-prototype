@@ -1,5 +1,6 @@
 // The changes of the module electronics in the random walk: after step 320 a breadboard, two parts, a net, a pin added to it, a
-// connection and a part deleted, each in the place of a change of a type the walk has made already, so the rest of the walk stays.
+// connection, a part deleted and a milled board with all that goes on it, each in the place of a change of a type the walk has made
+// already, so the rest of the walk stays.
 // It leaves the changes of the module drawing, which wait as well, in their place.
 #pragma once
 
@@ -32,7 +33,7 @@ inline Walk electronics() {
     Walk walk{.module = "electronics", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     const auto done = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([done](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        static const std::array<std::pair<const char *, const char *>, 7> plan{{
+        static const std::array<std::pair<const char *, const char *>, 20> plan{{
             {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
             {"add_electronic_part", R"({"library":"resistor","prefix":"R","value":"10 kΩ","pins":[{"number":"1"},{"number":"2"}]})"},
             {"add_electronic_part", R"({"library":"button","prefix":"S","pins":[{"number":"1"},{"number":"2"}]})"},
@@ -40,13 +41,35 @@ inline Walk electronics() {
             {"add_to_net", nullptr},
             {"connect_pins", R"({"from":"R1.1","to":"S1.1"})"},
             {"delete_electronic_part", R"({"part":"S1"})"},
+            {"add_layout", R"({"type":"milled","width":80,"height":60})"}, // the changes below are of this layout
+            {"place_on_board", R"("part":"R1","x":0,"y":5)"},
+            {"add_trace", R"("points":[[-5.08,5],[0,-10]],"via":true,"connect":true)"},
+            {"change_trace", R"("trace":"trace-1","width":1.2)"},
+            {"lock_traces", R"("traces":["trace-1"],"locked":false)"},
+            {"add_board_hole", R"("x":30,"y":20,"diameter":3)"},
+            {"change_board_hole", R"("hole":"drill-1","diameter":3.2)"},
+            {"add_keep_out", R"("points":[[-30,-20],[-20,-20],[-20,-10]])"},
+            {"set_board_rules", R"("bit":{"kind":"end","diameter":0.8,"depth":0.1})"},
+            {"set_board", R"("corner":5)"},
+            {"add_via", nullptr},
+            {"delete_board_items", R"("items":["trace-1"])"},
+            {"take_off_board", R"("part":"R1")"},
         }};
         const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
         if (*done == plan.size() || step.number <= 320 || !step.types.count(replaced) || waits(replaced))
             return std::nullopt;
+        // The board is a part more, after which chance picks other changes: it waits for those that chance brings only
+        // once in the walk.
+        if (*done == 7 && (!step.types.count("place_label") || !step.types.count("add_from_sketch")))
+            return std::nullopt;
         const auto &[type, args] = plan[(*done)++];
+        const auto of_board = [&](const std::string &rest) {
+            return commands::make(type, R"({"layout":")" + step.model.layouts.back()->id + "\"," + rest + "}");
+        };
+        if (std::string_view(type) == "add_via")
+            return of_board(R"("x":10,"y":-15,"net":")" + step.model.netlist->nets.back().id + "\"");
         if (args)
-            return commands::make(type, args);
+            return *args == '{' ? commands::make(type, args) : of_board(args);
         return commands::make(type, R"({"net":")" + step.model.netlist->nets.back().id + R"(","pin":"S1.2"})");
     });
     return walk;

@@ -19,6 +19,7 @@
 #include <QPointer>
 #include <QWidget>
 
+#include <functional>
 #include <memory>
 
 class Project;
@@ -85,6 +86,13 @@ public:
     StockCards &stockCards() const { return *m_stockCards; }
     /** The metal stock, on a shelf of its own kind (SCR-MACH-01). */
     MetalShelf &metalShelf() const { return *m_metalShelf; }
+
+    /** Takes a part that is to be inserted, for as long as it gives true; the model gets it otherwise. */
+    using Taker = std::function<bool(const LibraryInsertion &insertion)>;
+    /** Who is asked first when Insert is clicked, such as the drawing of a circuit board. */
+    void setTaker(Taker taker) { m_taker = std::move(taker); }
+    /** Whether the taker took it. */
+    bool isTaken(const LibraryInsertion &insertion) const { return m_taker && m_taker(insertion); }
 
 signals:
     /** "Import STEP" was chosen where a search found nothing. */
@@ -158,6 +166,7 @@ private:
     StockCards *m_stockCards;
     SteadyScrollArea *m_metalPlace;
     MetalShelf *m_metalShelf;
+    Taker m_taker;
     SentenceButton *m_metals;    ///< How many metal sizes there are here, and the way to them.
     bool m_opensMetal = false; ///< Whether the metal stock was opened where the project has no shelf for it.
     QLabel *m_refusal; ///< Why the last change of the space library was refused.

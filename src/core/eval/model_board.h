@@ -1,0 +1,25 @@
+/**
+ * @file
+ * The steps of a circuit board (R-ELEC-011 C2 to C5): `board` makes the solid of a milled board, `board_component` the body of one
+ * part on it. Both read the layout, so they follow it after each change. Only steps.cpp and the tests use this.
+ */
+#pragma once
+
+#include "core/eval/plan.h"
+#include "core/eval/steps.h"
+
+#include <string_view>
+
+namespace eval::model_board {
+
+/** The board with its holes. */
+kernel::Result<Solid> board(const Inputs &inputs);
+void read_board(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+
+/** A component: the body of its library part, or its outline as high as it is typed, or 1 mm when nobody knows how high it is. */
+kernel::Result<Solid> component(const Inputs &inputs);
+void read_component(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+/** A body of its own, called as its step is. */
+void place_component(Plan &plan, Step step, std::string_view part);
+
+} // namespace eval::model_board

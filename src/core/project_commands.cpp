@@ -1,13 +1,16 @@
 #include "core/project_commands.h"
 
+#include "core/electronics/boards.h"
 #include "core/params/commands.h"
 #include "core/print/process.h"
 #include "core/sketch/args.h"
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -83,6 +86,7 @@ Outcome delete_part(const Model &before, const json::Value &args) {
     auto outcome = with_part(before, text(args, "part"), [&](Applied &result, std::size_t i) {
         result.model.parts.erase(result.model.parts.begin() + static_cast<std::ptrdiff_t>(i));
         refused = params::delete_part(before, result.model, text(args, "part"));
+        electronics::follow_deleted(before, result.model);
     });
     return refused ? Outcome{*refused} : outcome;
 }
@@ -142,6 +146,8 @@ Outcome delete_feature(const Model &before, const json::Value &args) {
         std::get<Applied>(next).name = done->name;
         outcome = std::move(next);
     }
+    if (auto *done = std::get_if<Applied>(&outcome))
+        electronics::follow_deleted(before, done->model);
     return outcome;
 }
 
@@ -188,6 +194,18 @@ std::vector<Command> commands() {
     return {{"create_part", &create_part},       {"rename_part", &rename_part}, {"delete_part", &delete_part},
             {"add_plane", &add_plane},           {"rename_feature", &rename_feature},
             {"delete_feature", &delete_feature}, {"set_type", &set_type},       {"set_units", &set_units}};
+}
+
+std::string free_name(const Model &model, const std::string &wanted) {
+    std::set<std::string, std::less<>> taken;
+    for (const auto &part : model.parts) // a step may have the name of a part, as the one of the part it makes
+        for (const auto &feature : part->features)
+            taken.insert(feature->name);
+    if (!taken.contains(wanted))
+        return wanted;
+    for (std::size_t n = 2;; ++n)
+        if (const auto name = wanted + " " + std::to_string(n); !taken.contains(name))
+            return name;
 }
 
 Refusal unknown(const std::string &field, const std::string &id) {

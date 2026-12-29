@@ -1,0 +1,136 @@
+/**
+ * @file
+ * The settings of a circuit board in the properties: size, the selected thing, rules, traces and the design check (SCR-ELEC-02).
+ */
+#pragma once
+
+#include <QJsonObject>
+#include <QList>
+#include <QPair>
+#include <QString>
+#include <QStringList>
+#include <QWidget>
+
+#include <optional>
+
+class BoardRulesFields;
+class LengthField;
+class Project;
+class QComboBox;
+class QDoubleSpinBox;
+class QFormLayout;
+class QLabel;
+class QListWidget;
+class QPushButton;
+
+/**
+ * Shows what the views `board` and `board_check` say and asks for commands; it changes nothing itself. While a new board is drawn,
+ * it shows only the size, with OK and Cancel (S1).
+ */
+class BoardPanel : public QWidget {
+    Q_OBJECT
+public:
+    explicit BoardPanel(Project &project);
+
+    /** Begins a new board: only its size, OK and Cancel show. The sketches are those that can be its outline, as ID and name. */
+    void beginNew(const QList<QPair<QString, QString>> &sketches);
+    /** Whether a new board is being drawn. */
+    bool isNew() const { return m_isNew; }
+    /** The outline was dragged to this size. Sizes that were typed stay. */
+    void setDragged(double width, double height);
+    /** Puts the keys into the field of the width with this digit. */
+    void typeWidth(const QString &digit);
+    /** The size of the new board: `width`, `height` and `corner`, or `sketch`, with `copper` and `thickness`. */
+    QJsonObject newBoard() const;
+
+    /** Shows a board, and in it what is selected. */
+    void showBoard(const QJsonObject &board, const QString &selected, const QList<QPair<QString, QString>> &sketches);
+    /** Shows the answer of the check; empty while it was not asked for. */
+    void showCheck(const QJsonObject &check);
+    /** Scrolls to the result of the check, as selecting something scrolls to its fields. */
+    void revealCheck();
+    /** Shows the section of the traces also when none is selected, for the width of those that are drawn. */
+    void setRouting(bool routing);
+    /** The width typed for new traces; 0 for that of the rules. */
+    double routeWidth() const { return m_routeWidth; }
+    /** The diameter for holes that are added: the one typed last, before that the hole for an M3 screw. */
+    double holeDiameter() const;
+    /** Lists the parts whose height is not known, which Board to 3D asks for (S8). */
+    void setAsksHeights(bool asks);
+    /** Hides everything but that list, while the board itself is not shown. */
+    void showOnlyHeights(bool only);
+
+signals:
+    /** A command for this board; `layout` is still to be added. */
+    void commandWanted(const QString &type, const QJsonObject &args);
+    void newSizeChanged();
+    void okWanted();
+    void cancelWanted();
+    /** The check is asked for. */
+    void checkWanted();
+    /** A row of the check was chosen: a finding or an airwire. */
+    void rowChosen(const QJsonObject &row);
+    /** A part that is not on the board yet was chosen, by designator. */
+    void placeWanted(const QString &part);
+    void holeWanted();
+    void areaWanted();
+    void viaWanted();
+    void routeWidthChanged();
+
+protected:
+    bool eventFilter(QObject *object, QEvent *event) override;
+
+private:
+    LengthField *field(const QString &name, const QString &spoken);
+    QWidget *makeSize();
+    QWidget *makePart();
+    QWidget *makeHole();
+    QWidget *makeRoute();
+    QWidget *makeCheck();
+    QWidget *makeUnplaced();
+    QWidget *makeHeights();
+    void reveal(QWidget *section);
+    void showParts();
+    void showSelected();
+    void showRoute();
+    void showUnplaced();
+    void showHeights();
+    void fillSketches(const QList<QPair<QString, QString>> &sketches, const QString &chosen);
+    void sizeChanged(const QString &key, double length);
+
+    Project &m_project;
+    QJsonObject m_board;
+    QString m_selected;
+    bool m_isNew = false, m_isRouting = false, m_asksHeights = false, m_onlyHeights = false;
+    QWidget *m_revealed = nullptr; // what is scrolled to when the panel gets another size; none leaves it where it is
+    double m_routeWidth = 0;
+    std::optional<double> m_holeDiameter; ///< Typed by the member.
+
+    LengthField *m_width, *m_height, *m_corner, *m_thickness;
+    bool m_widthTyped = false, m_heightTyped = false;
+    QComboBox *m_outline, *m_copper;
+    QWidget *m_size;
+    QPushButton *m_addHole, *m_addArea;
+
+    QWidget *m_part, *m_hole, *m_route, *m_checkBox, *m_unplacedBox, *m_heightsBox, *m_buttons;
+    QLabel *m_partName;
+    LengthField *m_x, *m_y, *m_partHeight;
+    QDoubleSpinBox *m_rotation;
+    QComboBox *m_side;
+    LengthField *m_holeX, *m_holeY, *m_diameter;
+
+    QLabel *m_net, *m_connections;
+    LengthField *m_traceWidth;
+    QComboBox *m_traceLayer;
+    QPushButton *m_lock, *m_via, *m_remove, *m_deleteHole;
+    QFormLayout *m_routeForm;
+    QWidget *m_connectionsRow;
+
+    BoardRulesFields *m_rules;
+    QLabel *m_sizeHeading, *m_result;
+    QListWidget *m_findings;
+    QListWidget *m_unplaced;
+    QLabel *m_heightsWords;
+    QFormLayout *m_heightsForm;
+    QStringList m_heightsShown;
+};

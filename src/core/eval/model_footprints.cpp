@@ -174,7 +174,7 @@ struct Host {
 /** Whether a body can be one that a copy is cut into: made in the project, and not part of another by now. */
 bool can_be_cut(const Plan &plan, const Body &body, std::string_view part) {
     return body.part == part && body.merged_into.empty() && !body.steps.empty() && !origin_of(plan, body) &&
-           !model_imports::is_left_out(body) && body.steps.front().type != "library_part";
+           !model_imports::is_left_out(body) && body.steps.front().type != "library_part" && body.steps.front().type != "board_component";
 }
 
 /** The last step of a body that is on, named with the body. */

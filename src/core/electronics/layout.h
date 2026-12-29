@@ -2,11 +2,14 @@
  * @file
  * A layout of the circuit as the document keeps it (M-ELEC-2): a breadboard, perfboard, stripboard, bus-pattern board or milled
  * board with where parts sit and the wires, bridges and cuts on it. It names the project's netlist and holds no connections of its
- * own (M-ELEC-2 I1). Placing parts and drawing wires come with the proto-board and wire tools; a layout keeps what a file gives it.
+ * own (M-ELEC-2 I1). Placing parts and drawing wires on a proto board come with the proto-board and wire tools; a layout keeps what a
+ * file gives it. What only a milled board has is in board.h.
  */
 #pragma once
 
+#include "core/electronics/board.h"
 #include "core/json.h"
+#include "core/kernel/kernel.h"
 #include "core/refusal.h"
 
 #include <cstddef>
@@ -22,12 +25,20 @@ namespace core::electronics {
 /** The most layouts, and things on one layout, a file may have. */
 inline constexpr std::size_t MOST_LAYOUTS = 100, MOST_ON_LAYOUT = 100000, MOST_HOLES = 1000;
 
-/** A part on a layout: the hole of each of its pins. */
+/** Where a part sits on a milled board (R-ELEC-008 C3, C5): the middle of its footprint, from the middle of the board. */
+struct Spot {
+    kernel::Point2 at;
+    bool top = true;              ///< On the side it is seen on; else on the other, mirrored left to right.
+    std::optional<double> height; ///< Above the board, as the member typed it (R-ELEC-011 C6).
+};
+
+/** A part on a layout: the hole of each of its pins, or its spot on a milled board. */
 struct Placement {
     std::string part; ///< Its designator.
     std::vector<std::pair<std::string, std::string>> holes; ///< Pin number and hole, such as `a12`, in the order of its pins.
-    double rotation = 0; ///< In degrees.
+    double rotation = 0; ///< In degrees, counter-clockwise seen from above.
     json::Object unknown = {};
+    std::optional<Spot> spot = {}; ///< On a milled board only.
 };
 
 /** A wire from hole to hole (M-ELEC-2 F7). */
@@ -58,6 +69,7 @@ struct Layout {
     std::vector<Bridge> bridges;
     std::vector<std::string> cuts; ///< Holes where a strip of a stripboard is cut (M-ELEC-2 F9).
     json::Object unknown = {};
+    Board board = {}; ///< Of a milled board only.
 };
 
 /** The size of a proto board of a type whose size is fixed, as columns and rows of its main field; nothing for other types. */

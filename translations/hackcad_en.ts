@@ -2,6 +2,77 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name>AddBoardDialog</name>
+    <message>
+        <source>Add board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to make the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a board here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mill it in the space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link a KiCad file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made by a fab house</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proto board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plan and test on a breadboard or perfboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size of a board you have</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Boards from KiCad are not built yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proto boards are not built yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference boards are not built yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick how you want to make the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You draw the outline next.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ArtworkMode</name>
     <message>
         <source>%1 added</source>
@@ -888,6 +959,660 @@
     </message>
     <message>
         <source>up</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BoardMode</name>
+    <message>
+        <source>Parts go on a board. Pick how you want to make the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This board has copper on the bottom only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use 2 layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make it %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Re-route %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo last bend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This trace is %1 and ends on %2, which must not touch it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 are not connected in the circuit yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect and finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete and re-route %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a via here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take off the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the heights that are missing, or go on without them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a rectangle from the centre, or type the size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to put the part down · R turns it · F puts it on the other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click for a bend, click a pad to finish · Backspace takes a bend back · V goes on on the other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a pad to start a trace. The dashed lines show what is still to be joined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the mounting hole goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag an area that stays free of traces, vias and pads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a part from the library onto the board, or click one that is not on the board yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag parts and traces to move them. Right-click for more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circuit board</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BoardPage</name>
+    <message>
+        <source>Circuit board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board, seen from the top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw on the top copper · X swaps the sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw on the bottom copper · X swaps the sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the copper of the other side too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Silkscreen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the outlines and names of the parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the whole board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board to 3D</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the board as a solid with its parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BoardPanel</name>
+    <message>
+        <source>Circuit board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner radius of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 (single-sided)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 (double-sided)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copper layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep-out area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag an area that stays free of traces, vias and pads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X from the middle of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y from the middle of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height above the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take off the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mounting hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter of the hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width of the trace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Via</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go on on the other side of the board (V)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing but you moves a locked trace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connections made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Design check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result of the design check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the design check found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not on the board yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts that are not on the board yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts without a height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 / %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New traces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Via · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trace · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (no footprint)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part has no height: %1. Type a height.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts have no height: %2. Type a height.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BoardPaper</name>
+    <message>
+        <source>Move the pointer first, so that the trace has a length.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start the trace on a pad, a via or another trace.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This pad is on the bottom copper. Press X to draw there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This pad is on the top copper. Press X to draw there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The arrow keys move parts and holes. Drag a trace to move it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 at X %2, Y %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BoardRulesFields</name>
+    <message>
+        <source>Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width of new traces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>V-bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End mill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle of the bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width of the tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter of the bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth of the cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BoardWords</name>
+    <message>
+        <source>this trace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the trace of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a via</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a via of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a mounting hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the keep-out area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 are %3 apart; they need %4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is %2 wide; the smallest is %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hole of %1 is %2 from the edge of the board; it needs %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The holes of %1 and %2 are %3 apart; they need %4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is over the edge of the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 are on top of each other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is in the keep-out area.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hole of %1 goes through %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pads of %1 are on the top, and this board has copper on the bottom only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 needs a look.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 is not joined to %3 yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked against a bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the %1° V-bit at %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the %1 end mill at %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 errors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 unrouted</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

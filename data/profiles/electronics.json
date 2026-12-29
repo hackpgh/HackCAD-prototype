@@ -5,7 +5,7 @@
   "templates": ["enclosure", "box", "bracket"],
   "units": "mm",
   "toolbar": ["board", "place_part", "route", "enclosure", "design_check"],
-  "shelves": ["boards", "controls", "power", "motion"],
+  "shelves": ["boards", "components", "controls", "power", "motion"],
   "toolSets": ["electronics"],
   "drawingTemplate": "build_sheet",
   "exports": ["gcode", "stl"]

@@ -25,8 +25,8 @@ struct Shape {
 };
 
 // The drawings of the design: design/mockups/shared/, and for the tools design/screens/SCR-SHELL-05/. Types are on a sheet of
-// 280 x 110, tools on one of 56 x 40, the types of a hole (design/screens/SCR-MODEL-08/) on one of 36 x 24, all others on one of
-// 112 x 72.
+// 280 x 110, tools on one of 56 x 40, the types of a hole (design/screens/SCR-MODEL-08/) on one of 36 x 24, the kinds of a board
+// (design/screens/DLG-ELEC-01/) on one of 170 x 84, all others on one of 112 x 72.
 constexpr Shape SHAPES[] = {
     {"hole-simple", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
     {"hole-simple", "M14 4L22 4L22 21L14 21z", 0xffffff, LINE},
@@ -230,6 +230,47 @@ constexpr Shape SHAPES[] = {
     {"tool-inlay", "M4 21 14 13h38L42 21zM4 21h38v13H4zM42 21 52 13v13L42 34z", 0xe5d8bf, LINE},
     {"tool-inlay", "M28 14.5l3 2 6 .5-6 .8-3 2.2-3-2.2-6-.8 6-.5z", 0x8f7f60, LINE},
     {"tool-inlay", "M28 2l3 2 6 .5-6 .8L28 7.5l-3-2.2-6-.8 6-.5z", 0x9cc3ee, LINE},
+    {"tool-board", "R6 8 44 24 4", 0xbfe3cb, LINE},
+    {"tool-board", "O12 14 2", 0xffffff, LINE},
+    {"tool-board", "O44 26 2", 0xffffff, LINE},
+    {"tool-board", "M19 25h9l6-9h9", NONE, 0xc4782f},
+    {"tool-place_part", "R6 18 44 18 3", 0xbfe3cb, LINE},
+    {"tool-place_part", "M20 5h16v12H20z", 0x5b6268, LINE},
+    {"tool-place_part", "M28 20v9M24.5 25.5l3.5 4 3.5-4", NONE, 0x1f6fd0},
+    {"tool-route", "R6 6 44 28 3", 0xbfe3cb, LINE},
+    {"tool-route", "M14 26h12l9-12h8", NONE, 0xc4782f},
+    {"tool-route", "O14 26 3", 0xd9924a, LINE},
+    {"tool-route", "O43 14 3", 0xd9924a, LINE},
+    {"tool-design_check", "R6 6 38 26 3", 0xbfe3cb, LINE},
+    {"tool-design_check", "M12 13h12l6 7h8", NONE, 0xc4782f},
+    {"tool-design_check", "O41 27 9", 0xffffff, LINE},
+    {"tool-design_check", "M36.5 27l3.5 3.5 6-7", NONE, 0x2f9e44},
+    {"board-draw", "R35 14 100 56 10", 0xbfe3cb, LINE},
+    {"board-draw", "M52 30L80 30L92 42L118 42M52 54L90 54", NONE, 0xc4782f},
+    {"board-draw", "O52 30 4.5", 0xd9924a, 0x6b4a20},
+    {"board-draw", "O118 42 4.5", 0xd9924a, 0x6b4a20},
+    {"board-draw", "O52 54 4.5", 0xd9924a, 0x6b4a20},
+    {"board-draw", "O90 54 4.5", 0xd9924a, 0x6b4a20},
+    {"board-kicad", "M28 10h52v64H28z", 0xffffff, LINE},
+    {"board-kicad", "M84 42h4M92 42h4M100 42h4", NONE, 0x7c3aed},
+    {"board-kicad", "R108 22 42 40 0", 0xd5d9dd, LINE},
+    {"board-kicad", "M116 30h14v12h-14z", 0x80878e, LINE},
+    {"board-proto", "R24 10 122 64 0", 0xfbf8f0, 0xb9b2a0},
+    {"board-proto", "M24 38h122v8H24z", 0xece6d6, 0xece6d6},
+    {"board-proto", "M31 16h2v2h-2zM40 16h2v2h-2zM49 16h2v2h-2zM58 16h2v2h-2zM67 16h2v2h-2zM76 16h2v2h-2zM85 16h2v2h-2zM94 16h2v2h-2zM103 16h2v2h-2zM112 16h2v2h-2zM121 16h2v2h-2zM130 16h2v2h-2z", 0x4a4f55, 0x4a4f55},
+    {"board-proto", "M31 24h2v2h-2zM40 24h2v2h-2zM49 24h2v2h-2zM58 24h2v2h-2zM67 24h2v2h-2zM76 24h2v2h-2zM85 24h2v2h-2zM94 24h2v2h-2zM103 24h2v2h-2zM112 24h2v2h-2zM121 24h2v2h-2zM130 24h2v2h-2z", 0x4a4f55, 0x4a4f55},
+    {"board-proto", "M31 31h2v2h-2zM40 31h2v2h-2zM49 31h2v2h-2zM58 31h2v2h-2zM67 31h2v2h-2zM76 31h2v2h-2zM85 31h2v2h-2zM94 31h2v2h-2zM103 31h2v2h-2zM112 31h2v2h-2zM121 31h2v2h-2zM130 31h2v2h-2z", 0x4a4f55, 0x4a4f55},
+    {"board-proto", "M31 48h2v2h-2zM40 48h2v2h-2zM49 48h2v2h-2zM58 48h2v2h-2zM67 48h2v2h-2zM76 48h2v2h-2zM85 48h2v2h-2zM94 48h2v2h-2zM103 48h2v2h-2zM112 48h2v2h-2zM121 48h2v2h-2zM130 48h2v2h-2z", 0x4a4f55, 0x4a4f55},
+    {"board-proto", "M31 56h2v2h-2zM40 56h2v2h-2zM49 56h2v2h-2zM58 56h2v2h-2zM67 56h2v2h-2zM76 56h2v2h-2zM85 56h2v2h-2zM94 56h2v2h-2zM103 56h2v2h-2zM112 56h2v2h-2zM121 56h2v2h-2zM130 56h2v2h-2z", 0x4a4f55, 0x4a4f55},
+    {"board-proto", "M31 64h2v2h-2zM40 64h2v2h-2zM49 64h2v2h-2zM58 64h2v2h-2zM67 64h2v2h-2zM76 64h2v2h-2zM85 64h2v2h-2zM94 64h2v2h-2zM103 64h2v2h-2zM112 64h2v2h-2zM121 64h2v2h-2zM130 64h2v2h-2z", 0x4a4f55, 0x4a4f55},
+    {"board-proto", "M52 27h36", NONE, 0xd9a400},
+    {"board-reference", "R40 16 86 50 4", 0xd5d9dd, LINE},
+    {"board-reference", "O47 23 3", 0xffffff, LINE},
+    {"board-reference", "O47 59 3", 0xffffff, LINE},
+    {"board-reference", "O119 23 3", 0xffffff, LINE},
+    {"board-reference", "O119 59 3", 0xffffff, LINE},
+    {"board-reference", "M116 32h16v16h-16z", 0x9aa1a8, LINE},
+    {"board-reference", "M40 74h86M40 70v8M126 70v8", NONE, LINE},
     {"tool-cut_list", "M9 3h38v34H9z", 0xe5d8bf, LINE},
     {"tool-cut_list", "M14 8h9v6h-9zM14 17h9v6h-9zM14 26h9v6h-9z", 0x9cc3ee, LINE},
     {"tool-cut_list", "M28 11h14M28 20h14M28 29h9", NONE, LINE},
@@ -397,6 +438,8 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
         sheet = QSizeF(96, 64);
     else if (name.startsWith(QLatin1String("type-")))
         sheet = QSizeF(280, 110);
+    else if (name.startsWith(QLatin1String("board-")))
+        sheet = QSizeF(170, 84); // design/screens/DLG-ELEC-01/
     double width = 2;
     if (tool || joint || drawer)
         width = 1.3;

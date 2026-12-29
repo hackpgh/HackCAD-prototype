@@ -75,8 +75,15 @@ json::Value to_json(const Layout &layout) {
         json::Array holes;
         for (const auto &[pin, hole] : placement.holes)
             holes.push_back({json::Object{{"pin", {pin}}, {"hole", {hole}}}});
-        placements.push_back(joined(placement.unknown,
-                                    {{"part", {placement.part}}, {"holes", {std::move(holes)}}, {"rotation", {placement.rotation}}}));
+        json::Object fields{{"part", {placement.part}}, {"holes", {std::move(holes)}}, {"rotation", {placement.rotation}}};
+        if (placement.spot) {
+            fields.emplace("x", json::Value{placement.spot->at.x});
+            fields.emplace("y", json::Value{placement.spot->at.y});
+            fields.emplace("side", json::Value{placement.spot->top ? "top" : "bottom"});
+            if (placement.spot->height)
+                fields.emplace("height", json::Value{*placement.spot->height});
+        }
+        placements.push_back(joined(placement.unknown, std::move(fields)));
     }
     for (const auto &wire : layout.wires)
         wires.push_back(joined(wire.unknown, {{"from", {wire.from}},
@@ -87,17 +94,20 @@ json::Value to_json(const Layout &layout) {
                                               {"net", {wire.net}}}));
     for (const auto &bridge : layout.bridges)
         bridges.push_back(joined(bridge.unknown, {{"from", {bridge.from}}, {"to", {bridge.to}}}));
-    return joined(layout.unknown, {{"id", {layout.id}},
-                                   {"type", {layout.type}},
-                                   {"netlist", {layout.netlist}},
-                                   {"columns", {double(layout.columns)}},
-                                   {"rows", {double(layout.rows)}},
-                                   {"width", {layout.width}},
-                                   {"height", {layout.height}},
-                                   {"placements", {std::move(placements)}},
-                                   {"wires", {std::move(wires)}},
-                                   {"bridges", {std::move(bridges)}},
-                                   {"cuts", text_list(layout.cuts)}});
+    json::Object fields{{"id", {layout.id}},
+                        {"type", {layout.type}},
+                        {"netlist", {layout.netlist}},
+                        {"columns", {double(layout.columns)}},
+                        {"rows", {double(layout.rows)}},
+                        {"width", {layout.width}},
+                        {"height", {layout.height}},
+                        {"placements", {std::move(placements)}},
+                        {"wires", {std::move(wires)}},
+                        {"bridges", {std::move(bridges)}},
+                        {"cuts", text_list(layout.cuts)}};
+    if (!is_proto_board(layout.type))
+        fields.emplace("board", to_json(layout.board));
+    return joined(layout.unknown, std::move(fields));
 }
 
 std::variant<Layout, Refusal> layout_of(const json::Value &value) {
@@ -118,6 +128,13 @@ std::variant<Layout, Refusal> layout_of(const json::Value &value) {
                   .cuts = texts(value.member("cuts")),
                   .unknown = others(value, {"id", "type", "netlist", "columns", "rows", "width", "height", "placements", "wires",
                                             "bridges", "cuts"})};
+    if (!is_proto_board(layout.type)) {
+        auto board = board_of(value.member("board"));
+        if (auto *refusal = std::get_if<Refusal>(&board))
+            return *refusal;
+        layout.board = std::move(std::get<Board>(board));
+        layout.unknown.erase("board");
+    }
     if (!kind_of(layout.type))
         return Refusal{"The layout " + layout.id + " is of a type HackCAD does not know: " + layout.type};
     if (number_of(value, "columns", 0) > double(MOST_HOLES) || number_of(value, "rows", 0) > double(MOST_HOLES))
@@ -127,6 +144,13 @@ std::variant<Layout, Refusal> layout_of(const json::Value &value) {
                             .unknown = others(one, {"part", "holes", "rotation"})};
         for (const auto &hole : items(one, "holes"))
             placement.holes.emplace_back(text_of(hole, "pin"), text_of(hole, "hole"));
+        if (!is_proto_board(layout.type)) {
+            placement.spot = Spot{.at = {number_of(one, "x", 0), number_of(one, "y", 0)}, .top = text_of(one, "side") != "bottom", .height = {}};
+            if (const auto *height = one.member("height"); height && height->as<double>())
+                placement.spot->height = *height->as<double>();
+            for (const auto *name : {"x", "y", "side", "height"})
+                placement.unknown.erase(name);
+        }
         layout.placements.push_back(std::move(placement));
     }
     for (const auto &one : items(value, "wires"))

@@ -2,6 +2,7 @@
 #include "steps.h"
 
 #include "core/artwork/outlines.h"
+#include "core/electronics/board_form.h"
 #include "core/eval/key.h"
 #include "core/kernel/motion.h"
 #include "core/library/part.h"
@@ -13,6 +14,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -79,6 +81,23 @@ eval::Step magnet(const std::string &type, int number) {
     const std::vector<double> at{1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 20, 10};
     for (std::size_t i = 0; i < at.size(); ++i)
         step.values["at" + std::to_string(i)] = at[i];
+    return step;
+}
+
+/** A circuit board of 80 x 40 with a mounting hole (#116). */
+eval::Step circuit_board() {
+    auto step = steps::picking("board", 1, {});
+    const auto form = core::electronics::typed_form(80, 40, 3, 1.6, {{"drill-1", {10, 10}, 3.2}});
+    step.references["form"] = core::electronics::solid_text(std::get<core::electronics::BoardForm>(form));
+    return step;
+}
+
+/** A push button on the bottom of a board. */
+eval::Step button() {
+    auto step = steps::picking("board_component", 1, {});
+    step.data = std::make_shared<const std::string>(library::find_part(library::builtin_library(), "tactile-button")->text);
+    step.references = {{"part", "tactile-button"}, {"side", "bottom"}, {"data", eval::text_of(eval::sha256(*step.data))}};
+    step.values = {{"x", 10}, {"y", 5}, {"z", 0}, {"rotation", 90}};
     return step;
 }
 
@@ -370,6 +389,9 @@ TEST(names, every_step_names_every_face) {
         {"library_part", {magnet("library_part", 1)}},
         {"footprint", {plate(), magnet("footprint", 2)}},
         {"footprint_copies", {plate(), magnet("footprint_copies", 2)}},
+        // A circuit board and a part on it (#116); their names after a change are in board_test.
+        {"board", {circuit_board()}},
+        {"board_component", {button()}},
     };
     // The other body of a step that uses one, built before the plate.
     const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},

@@ -6,6 +6,7 @@
 #include "core/electronics/module.h"
 
 #include "core/session.h"
+#include "core/electronics/boards.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/netlist.h"
 
@@ -63,6 +64,12 @@ json::Value read_netlist(const Model &model) {
                          {"layouts", {std::move(layouts)}}}};
 }
 
-std::vector<NamedView> views() { return {{"netlist", &read_now}}; }
+std::vector<NamedView> views() {
+    auto all = board_views();
+    all.insert(all.begin(), {"netlist", &read_now});
+    return all;
+}
+
+std::vector<ApartView> apart_views() { return board_apart_views(); }
 
 } // namespace core::electronics

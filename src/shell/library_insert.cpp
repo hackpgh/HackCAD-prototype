@@ -18,7 +18,7 @@
 LibraryInsert::LibraryInsert(Project &project, LibraryRail &rail, ModelTree &tree, QObject *parent)
     : QObject(parent), m_project(project), m_rail(rail), m_tree(tree) {
     connect(&rail, &LibraryRail::insertWanted, this, [this](const LibraryInsertion &insertion) {
-        if (!insert(insertion))
+        if (!m_rail.isTaken(insertion) && !insert(insertion))
             tell(m_rail);
     });
     connect(&tree, &ModelTree::modeWanted, this, [this](const QString &step, const QString &mode) {

@@ -205,7 +205,7 @@ std::optional<HiddenDepth> hidden_depth(const Evaluated &bodies, const Sheet &sh
     const auto gathered = gather(bodies.model, bodies.results, sheet.parts, false);
     for (std::size_t i = 0; i < gathered.ids.size(); ++i) {
         const auto *body = eval::body_in(bodies.plan, gathered.ids[i]);
-        if (body && !body->steps.empty() && body->steps.front().type == "library_part")
+        if (body && !body->steps.empty() && (body->steps.front().type == "library_part" || body->steps.front().type == "board_component"))
             continue; // nobody makes a bought part from this sheet
         add_floors(gathered.ids[i], gathered.shapes[i], floors);
     }

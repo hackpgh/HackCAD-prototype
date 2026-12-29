@@ -15,6 +15,7 @@
 #include "core/eval/model_inlay.h"
 #include "core/eval/model_footprints.h"
 #include "core/eval/model_joints.h"
+#include "core/eval/model_board.h"
 #include "core/eval/model_library.h"
 #include "core/eval/model_openings.h"
 #include "core/eval/model_patterns.h"
@@ -297,6 +298,20 @@ const Registry &registry() {
           .sizes = {},
           .place = &model_imports::place_import,
           .read = &model_imports::read_import,
+          .either_way = {}}},
+        {"board",
+         {.version = 1,
+          .evaluate = &model_board::board,
+          .sizes = {},
+          .place = &own_body,
+          .read = &model_board::read_board,
+          .either_way = {}}},
+        {"board_component",
+         {.version = 1,
+          .evaluate = &model_board::component,
+          .sizes = {},
+          .place = &model_board::place_component,
+          .read = &model_board::read_component,
           .either_way = {}}},
         {"library_part",
          {.version = 1,
