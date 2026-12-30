@@ -4,6 +4,8 @@
 #include "core/files.h"
 #include "core/json.h"
 #include "core/library/insert_commands.h"
+#include "core/schema.h"
+#include "core/stock/cut_list.h"
 
 #include <algorithm>
 #include <cmath>
@@ -66,6 +68,27 @@ bool holes_at(const Work &work, double x, double y) {
     return boss && std::abs(*boss - 3) < 1e-6 && !work.first_material("extrude-1", x + 15.5, y + 15.5, 7) &&
            !work.first_material("extrude-1", x - 15.5, y - 15.5, 7);
 }
+
+// The lengths of a part in the parts list with how many there are of each, such as "300x2 500x1".
+std::string lengths(const Work &work, const std::string &part) {
+    std::string all;
+    for (const auto &row : listed(work, part))
+        all += (all.empty() ? "" : " ") + std::to_string(std::lround(row.length)) + "x" + std::to_string(std::lround(row.count));
+    return all;
+}
+// The same of the cut list, which measures the bodies.
+std::string sawn(const Work &work) {
+    std::vector<std::string> rows;
+    for (const auto &group : stock::grouped(stock::pieces_of(work.model()).all, false))
+        for (const auto &row : group.rows)
+            rows.push_back(std::to_string(std::lround(row.size.length)) + "x" + std::to_string(row.count));
+    std::sort(rows.begin(), rows.end());
+    std::string all;
+    for (const auto &row : rows)
+        all += (all.empty() ? "" : " ") + row;
+    return all;
+}
+std::string rail_of(const std::string &settings, double y) { return R"("into":"part-1","settings":{)" + settings + "}," + place(0, y, 0); }
 
 void press_fit(Work &work) { work.good(commands::make("set_printer", R"({"printer":{"id":"P1","name":"MK4","values":{"press":0.05}}})")); }
 
@@ -310,4 +333,68 @@ TEST(copies, an_unlinked_mirror_can_be_repeated) {
         EXPECT_NEAR(work.measures("extrude-1").volume, first, 1e-6) << "the original's holes go with it";
         EXPECT_NEAR(second - work.measures("extrude-2").volume, one.in_second * pocket, 5e-3) << "the copy's stay";
     }
+}
+
+// R-LIB-015 TC-4: rails of 300 and 500 mm are two lines, and a rail counts with those of its length however that was written.
+TEST(copies, each_length_is_a_line_of_the_parts_list) {
+    Work work;
+    const auto &rail = builtin("v-slot-2040").text;
+    work.good(commands::part("Frame"));
+    work.good(commands::make("add_parameter", R"({"name":"side","formula":"300 mm","kind":"length"})"));
+    ASSERT_EQ(work.insert(rail, rail_of(R"("length":"300 mm")", 0)), "ok");
+    ASSERT_EQ(work.insert(rail, rail_of(R"("length":"500 mm")", 100)), "ok");
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x1 500x1");
+    ASSERT_EQ(work.insert(rail, rail_of(R"("length":"30 cm")", 200)), "ok");
+    ASSERT_EQ(work.insert(rail, rail_of(R"("length":"side")", 300)), "ok");
+    ASSERT_EQ(work.insert(rail, rail_of("", 400)), "ok"); // 500 mm is the length of the size
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x3 500x2");
+    ASSERT_EQ(work.insert(rail, rail_of(R"("length":"300 mm","depth":"25 mm")", 500)), "ok");
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x4 500x2") << "how deep its screws go into the host changes nothing on the rail";
+    EXPECT_EQ(sawn(work), "300x4 500x2") << "the cut list says the same";
+    work.good(commands::make("edit_parameter", R"({"parameter":"parameter-1","formula":"400 mm"})"));
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x3 400x1 500x2");
+    EXPECT_EQ(sawn(work), "300x3 400x1 500x2");
+    const auto list = core::library_commands::parts_list(work.model());
+    EXPECT_EQ(schema::check(list, *schema::definition("view:parts_list")).value_or(""), "") << json::write(list);
+}
+
+// R-LIB-015 TC-4: the copies of a pattern, a mirror and an unlinked mirror go to the line of their length.
+TEST(copies, copies_count_in_the_line_of_their_length) {
+    Work work;
+    const auto &rail = builtin("v-slot-2040").text;
+    work.good(commands::part("Frame"));
+    ASSERT_EQ(work.insert(rail, rail_of(R"("length":"300 mm")", 0)), "ok");
+    ASSERT_EQ(work.insert(rail, rail_of(R"("length":"500 mm")", 100)), "ok");
+    work.good(pattern(along_x(3, 50)));
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x3 500x1");
+    work.good(mirror("library_part-2", 200));
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x3 500x2");
+    EXPECT_EQ(sawn(work), "300x3 500x2");
+    work.good(keep_linked("mirror-1", false));
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x3 500x2");
+    EXPECT_EQ(work.edit("library_part-2", R"("settings":{"length":"400 mm"})"), "ok");
+    EXPECT_EQ(lengths(work, "v-slot-2040"), "300x3 400x1 500x1") << "the unlinked copy keeps its length";
+    EXPECT_EQ(sawn(work), "300x3 400x1 500x1");
+}
+
+// R-LIB-015 C6: parts that are bought say what was changed from their size, so that two lines can be told apart.
+TEST(copies, a_bought_part_says_what_differs_from_its_size) {
+    Work work;
+    work.good(commands::part("Bench"));
+    const auto &track = builtin("t-track").text, &washer = builtin("flat-washer-metric").text;
+    ASSERT_EQ(work.insert(track, rail_of("", 0)), "ok");
+    ASSERT_EQ(work.insert(track, rail_of(R"("L":"12 in")", 100)), "ok");
+    ASSERT_EQ(work.insert(track, rail_of(R"("L":"24 in")", 200)), "ok");
+    const auto rows = listed(work, "t-track");
+    ASSERT_EQ(rows.size(), 2U);
+    EXPECT_EQ(rows[0].count, 1);
+    EXPECT_EQ(rows[0].settings, R"({"L":304.8})");
+    EXPECT_EQ(rows[1].count, 2);
+    EXPECT_EQ(rows[1].settings, "") << "as the size has it";
+    ASSERT_EQ(work.insert(washer, rail_of("", 300)), "ok");
+    ASSERT_EQ(work.insert(washer, rail_of(R"("depth":"4 mm")", 400)), "ok");
+    ASSERT_EQ(listed(work, "flat-washer-metric").size(), 1U);
+    EXPECT_EQ(listed(work, "flat-washer-metric")[0].count, 2);
+    const auto list = core::library_commands::parts_list(work.model());
+    EXPECT_EQ(schema::check(list, *schema::definition("view:parts_list")).value_or(""), "") << json::write(list);
 }

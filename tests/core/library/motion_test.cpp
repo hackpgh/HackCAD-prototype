@@ -110,23 +110,6 @@ void plate(Work &work) {
     work.good(commands::extrude("part-1", 400, 200, 6));
 }
 
-// The names of a part's rows with its counts, processes and lengths, as the parts list has them.
-struct Listed {
-    double count = 0, length = 0;
-    std::string process;
-};
-std::vector<Listed> listed(const Work &work, const std::string &part) {
-    std::vector<Listed> found;
-    const auto list = core::library_commands::parts_list(work.model());
-    for (const auto &row : *list.member("rows")->as<Array>())
-        if (*row.member("part")->as<std::string>() == part) {
-            const auto *length = row.member("length");
-            found.push_back({*row.member("count")->as<double>(), length && length->as<double>() ? *length->as<double>() : 0,
-                             *row.member("process")->as<std::string>()});
-        }
-    return found;
-}
-
 } // namespace
 
 // R-LIB-014 TC-2 (C1 to C3, C5), V1: every size of every part, measured at its connectors, agrees with the table within 0.05 mm.

@@ -8,6 +8,7 @@
 #include "core/kernel/kernel.h"
 #include "core/kernel/measure.h"
 #include "core/kernel/thread.h"
+#include "core/library/insert_commands.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/sketch.h"
 
@@ -155,6 +156,23 @@ inline double count_of(const Value &list, const std::string &part) {
         if (*row.member("part")->as<std::string>() == part)
             return *row.member("count")->as<double>();
     return 0;
+}
+
+// The rows of a part, with its counts, processes, lengths and changed settings, as the parts list has them.
+struct Listed {
+    double count = 0, length = 0;
+    std::string process, settings;
+};
+inline std::vector<Listed> listed(const Work &work, const std::string &part) {
+    std::vector<Listed> found;
+    const auto list = core::library_commands::parts_list(work.model());
+    for (const auto &row : *list.member("rows")->as<Array>())
+        if (*row.member("part")->as<std::string>() == part) {
+            const auto *length = row.member("length"), *settings = row.member("settings");
+            found.push_back({*row.member("count")->as<double>(), length && length->as<double>() ? *length->as<double>() : 0,
+                             *row.member("process")->as<std::string>(), settings ? json::write(*settings) : std::string()});
+        }
+    return found;
 }
 
 inline std::string place(double x, double y, double z) { return R"("at":[1,0,0,0,1,0,0,0,1,)" + std::to_string(x) + "," + std::to_string(y) + "," + std::to_string(z) + "]"; }

@@ -16,6 +16,7 @@
 #include "core/session.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -379,13 +380,63 @@ Outcome update_part(const Model &before, const json::Value &args) {
     return result;
 }
 
-/** The length that a part is cut to, in mm; nothing for a part that is not cut to length. */
-std::optional<double> cut_length(const library::Part &part, const std::string &size, const library::Settings &settings) {
-    const auto values = library::values_of(part, size, settings);
-    const auto *worked_out = std::get_if<std::map<std::string, double, std::less<>>>(&values);
-    if (part.process != "cut" || !worked_out || !worked_out->contains("length"))
-        return std::nullopt;
-    return worked_out->find("length")->second;
+using Values = std::map<std::string, double, std::less<>>;
+
+/** Whether two values are the same to a member who buys or cuts a part, in mm or degrees. */
+bool same_value(double one, double other) {
+    constexpr double SAME = 0.01;
+    return std::abs(one - other) < SAME;
+}
+
+/** A line of the parts list. */
+struct Line {
+    std::string part, size, process;
+    library::Settings given;       ///< The settings of the first part on the line, as worked out.
+    std::optional<Values> shaping; ///< What the settings that shape the part are worth; nothing when that cannot be worked out.
+    std::string name;
+    json::Object changed;          ///< Those of `given` that shape the part and are not as its size has them.
+    std::optional<double> length;  ///< That it is cut to, in mm.
+    double count = 0;
+};
+
+/** Whether two parts are bought or cut alike, so that they are counted on one line (R-LIB-015 C6). */
+bool alike(const Line &one, const Line &other) {
+    if (std::tie(one.part, one.size, one.process) != std::tie(other.part, other.size, other.process))
+        return false;
+    if (!one.shaping || !other.shaping)
+        return one.given == other.given;
+    return std::equal(one.shaping->begin(), one.shaping->end(), other.shaping->begin(), other.shaping->end(),
+                      [](const auto &a, const auto &b) { return a.first == b.first && same_value(a.second, b.second); });
+}
+
+/** The line of a part with these settings, none counted yet. */
+Line line_of(const Model &model, const std::string &part, const std::string &size, const std::string &process, const library::Settings &given) {
+    Line line;
+    line.part = part;
+    line.size = size;
+    line.process = process;
+    line.given = given;
+    const auto kept = kept_part(model, part);
+    line.name = kept ? (kept->bom.empty() ? kept->name : kept->bom) : part;
+    if (!kept)
+        return line;
+    const auto worked_out = library::shape_values_of(*kept, size, given);
+    const auto *values = std::get_if<Values>(&worked_out);
+    if (!values)
+        return line;
+    line.shaping = *values;
+    if (const auto length = values->find("length"); kept->process == "cut" && length != values->end())
+        line.length = length->second;
+    if (given.empty())
+        return line;
+    const auto of_size = library::shape_values_of(*kept, size);
+    const auto usual = std::holds_alternative<Values>(of_size) ? std::get<Values>(of_size) : Values();
+    for (const auto &[name, value] : *values) {
+        const auto before = usual.find(name);
+        if (given.contains(name) && (before == usual.end() || !same_value(before->second, value)))
+            line.changed.emplace(name, value);
+    }
+    return line;
 }
 
 json::Value read_inserted_parts(const Session &session, const json::Value & /*args*/) { return inserted_parts(*session.document().snapshot()); }
@@ -464,7 +515,8 @@ json::Value inserted_parts(const Model &model) {
 }
 
 json::Value parts_list(const Model &model) {
-    std::map<std::tuple<std::string, std::string, std::map<std::string, double>, std::string>, json::Object> rows; // in this order
+    std::vector<Line> lines;
+    std::map<std::tuple<std::string, std::string, std::string, library::Settings>, std::size_t> seen; // the line of each, worked out once
     const auto plan = eval::plan_of(model);
     for (const auto &body : plan.bodies) {
         const auto *origin = eval::model_footprints::origin_of(plan, body);
@@ -476,24 +528,30 @@ json::Value parts_list(const Model &model) {
         const auto process = of("as") != "footprint" ? print::process_of(model, plan, body) : of("bought") == "yes" ? "bought" : made;
         if (!print::counts(process, print::Output::parts_list))
             continue;
-        std::map<std::string, double> settings;
-        for (const auto &[name, value] : origin->steps.front().values)
-            if (name.starts_with(SETTING))
-                settings.emplace(name, value);
-        const bool bought = process == "bought";
-        auto &row = rows[{part, size, settings, process}];
-        if (row.empty()) {
-            const auto kept = kept_part(model, part);
-            const auto name = kept ? (kept->bom.empty() ? kept->name : kept->bom) : part;
-            row = {{"part", {part}}, {"size", {size}}, {"name", {name}}, {"bought", {bought}}, {"process", {process}}, {"count", {0.0}}};
-            if (const auto length = kept ? cut_length(*kept, size, eval::model_library::settings_of(origin->steps.front())) : std::nullopt)
-                row.emplace("length", *length);
+        const auto given = eval::model_library::settings_of(origin->steps.front());
+        const auto [known, is_new] = seen.try_emplace({part, size, process, given}, 0);
+        if (is_new) {
+            auto line = line_of(model, part, size, process, given);
+            const auto same = std::find_if(lines.begin(), lines.end(), [&](const Line &one) { return alike(one, line); });
+            known->second = static_cast<std::size_t>(same - lines.begin());
+            if (same == lines.end())
+                lines.push_back(std::move(line));
         }
-        row["count"] = json::Value{*row["count"].as<double>() + static_cast<double>(copies)};
+        lines[known->second].count += static_cast<double>(copies);
     }
+    std::stable_sort(lines.begin(), lines.end(), [](const Line &one, const Line &other) {
+        return std::tie(one.part, one.size, one.shaping, one.process) < std::tie(other.part, other.size, other.shaping, other.process);
+    });
     json::Array list;
-    for (auto &[key, row] : rows)
+    for (auto &line : lines) {
+        json::Object row{{"part", {line.part}}, {"size", {line.size}}, {"name", {line.name}}, {"bought", {line.process == "bought"}},
+                         {"process", {line.process}}, {"count", {line.count}}};
+        if (line.length)
+            row.emplace("length", *line.length);
+        if (!line.changed.empty())
+            row.emplace("settings", json::Value{std::move(line.changed)});
         list.push_back({std::move(row)});
+    }
     return {json::Object{{"rows", {std::move(list)}}}};
 }
 

@@ -63,7 +63,8 @@ json::Value inserted_parts(const Model &model);
 
 /**
  * The parts list (R-LIB-004 C2): the parts inserted as Part or Footprint with every copy that a pattern or a mirror makes
- * (R-LIB-015 C3), counted by part, size, settings and process; a part cut to length says its length.
+ * (R-LIB-015 C3), counted by part, size, process and the settings that shape the part (C6); a part cut to length says its length, and
+ * each line what was changed from the size (C7).
  */
 json::Value parts_list(const Model &model);
 

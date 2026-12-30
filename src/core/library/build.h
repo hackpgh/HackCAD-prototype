@@ -32,6 +32,13 @@ std::variant<core::Model, core::Refusal> model_of(const Part &part, std::string_
 std::variant<std::map<std::string, double, std::less<>>, core::Refusal> values_of(const Part &part, std::string_view size,
                                                                                   const Settings &settings = {});
 
+/**
+ * The same for those settings alone that change the shape of the part itself (R-LIB-015 C6): one of its steps uses them, directly or
+ * through another setting. A setting that only its footprint uses, such as how deep its screws go, is not among them.
+ */
+std::variant<std::map<std::string, double, std::less<>>, core::Refusal> shape_values_of(const Part &part, std::string_view size,
+                                                                                        const Settings &settings = {});
+
 /** Where a connector of a size is, in the part's frame and in mm; refused when a formula of it has no value. */
 std::variant<kernel::Vec3, core::Refusal> place_of(const Connector &connector, const Part &part, std::string_view size, const Settings &settings = {});
 

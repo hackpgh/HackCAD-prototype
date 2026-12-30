@@ -19,6 +19,7 @@
 #include <memory>
 #include <numbers>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -158,6 +159,35 @@ void settle_counts(const Part &part, core::Model &model) {
     core::params::settle_all(model);
 }
 
+/** The settings that a part's steps use, by name: directly, through another setting, or through one that counts what fits. */
+std::set<std::string, std::less<>> used_by_steps(const Part &part, const core::Model &model) {
+    std::set<std::string, std::less<>> used;
+    std::vector<std::string> next;
+    const auto take = [&](const std::string &name) {
+        if (used.insert(name).second)
+            next.push_back(name);
+    };
+    std::map<std::string, std::vector<std::string>, std::less<>> stands_on; // the settings that the formula of each names
+    const auto uses = core::params::all_uses(model);
+    for (const auto &parameter : model.parameters) {
+        const auto found = uses.find(parameter->id);
+        if (found != uses.end() && std::any_of(found->second.begin(), found->second.end(), [](const auto &use) { return use.kind == "feature"; }))
+            take(parameter->name);
+        stands_on.emplace(parameter->name, core::params::names_in(parameter->formula));
+    }
+    for (const auto &[name, count] : part.counts) // settle_counts() put a number in the place of its formula
+        for (const auto *formula : {&count.along, &count.every})
+            for (const auto &other : core::params::names_in(*formula))
+                stands_on[name].push_back(other);
+    while (!next.empty()) {
+        const auto name = std::move(next.back());
+        next.pop_back();
+        for (const auto &other : stands_on[name])
+            take(other);
+    }
+    return used;
+}
+
 /** Why the first step of a body that failed failed, after a colon; nothing when it does not say. */
 std::string reason_of(const eval::BodyReport &body) {
     for (const auto &step : body.steps)
@@ -205,6 +235,20 @@ std::variant<std::map<std::string, double, std::less<>>, Refusal> values_of(cons
     std::map<std::string, double, std::less<>> values;
     for (const auto &parameter : std::get<core::Model>(model).parameters)
         values.emplace(parameter->name, std::get<core::params::Quantity>(parameter->value).value);
+    return values;
+}
+
+std::variant<std::map<std::string, double, std::less<>>, Refusal> shape_values_of(const Part &part, std::string_view size,
+                                                                                  const Settings &settings) {
+    const auto model = model_of(part, size, settings);
+    if (const auto *refusal = std::get_if<Refusal>(&model))
+        return *refusal;
+    const auto &worked_out = std::get<core::Model>(model);
+    const auto used = used_by_steps(part, worked_out);
+    std::map<std::string, double, std::less<>> values;
+    for (const auto &parameter : worked_out.parameters)
+        if (used.contains(parameter->name))
+            values.emplace(parameter->name, std::get<core::params::Quantity>(parameter->value).value);
     return values;
 }
 

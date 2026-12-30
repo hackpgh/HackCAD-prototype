@@ -10452,7 +10452,7 @@
     },
     "query:parts_list": { "description": "The arguments of the view `parts_list` of hc_query(): none.", "type": "object", "additionalProperties": false },
     "view:parts_list": {
-      "description": "What hc_query() gives for `parts_list` (R-LIB-004 C2): the library parts inserted as Part or Footprint, with every copy that a pattern or a mirror makes (R-LIB-015 C3), counted by part, size, settings and process; references are left out.",
+      "description": "What hc_query() gives for `parts_list` (R-LIB-004 C2): the library parts inserted as Part or Footprint, with every copy that a pattern or a mirror makes (R-LIB-015 C3), counted by part, size, process and the values of the settings that change the shape of the part itself (R-LIB-015 C6); references are left out.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -10465,7 +10465,12 @@
             "properties": {
               "part": { "type": "string" }, "size": { "type": "string" }, "name": { "description": "As a parts list names it.", "type": "string" },
               "bought": { "type": "boolean" }, "process": { "$ref": "#/$defs/process" }, "count": { "type": "number", "minimum": 1 },
-              "length": { "description": "What a part with the process cut is cut to, in mm (R-LIB-014 C1).", "type": "number" }
+              "length": { "description": "What a part with the process cut is cut to, in mm (R-LIB-014 C1).", "type": "number" },
+              "settings": {
+                "description": "The settings that shape the part and were changed from its size, by name, in mm, degrees or as numbers (R-LIB-015 C7); missing when there are none.",
+                "type": "object",
+                "additionalProperties": { "type": "number" }
+              }
             }
           }
         }
