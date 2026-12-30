@@ -75,4 +75,3 @@ The clause asks for 30 frames per second, 33 ms each, on the floor. That is the 
 
 - One plane at a time; it is not kept with the project.
 - The filling needs a closed body. An open mesh from a file has no certain inside, and its cut face can be wrong where it is open.
-- In a view along an axis without perspective, a click exactly on the edge between two triangles finds nothing. That was so before the section view.

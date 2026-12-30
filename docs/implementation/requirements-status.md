@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (81)
+## Partly implemented (80)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -81,7 +81,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-25 | #268 |
 | R-VIEW-005 | Status block | 0.21.1 | 0.21.1 | 2026-12-29 | #107 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
@@ -207,7 +206,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (216)
+## Implemented (217)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -389,6 +388,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-010 | When the Print tab appears | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-TYPE-017 | Common tools in every project type | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-30 | #346 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-006 | Section view in the viewport | 0.21.1 | 0.21.1 | 2026-12-25 | #69 |
 | R-VIEW-007 | Display modes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |

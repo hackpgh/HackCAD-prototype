@@ -487,6 +487,13 @@ dropped part. The zero and the blank of a [machining job](machining-jobs.md) go 
 
 A tree of boxes over the triangles makes the search short. It is built when a body is searched for the first time.
 
+**No gaps between triangles** (C9). `TriangleAim` in `scene_inside.h` tells by three signs on which side of each side of a triangle the ray passes. Two triangles
+that share a side work with the same numbers there, so a ray on the side belongs to both, and none passes between them. No tolerance is involved: a
+point 0.000001 mm beside a face is beside it. The method is that of S. Woop, C. Benthin and I. Wald, *Watertight Ray/Triangle Intersection* (JCGT 2013). `BoxAim` lets a ray in
+that runs exactly along the side of a box of the tree, which is common in a straight view without perspective. `pick()`, `pick_all()`, the cut faces
+of a [section](section-view.md), the ghosts and every tool that asks for a face use these two. Do not join the two products in `TriangleAim::side_of()` to one
+expression: the compiler may then round them differently for the two triangles, and gaps come back.
+
 ## Measured
 
 On an Apple M5 Pro with macOS 27.2, a release build:
@@ -551,7 +558,6 @@ Without a device the programs that need one are reported as skipped, with the re
 - R-VIEW-004.C5: a hidden edge cannot be clicked from below; it has to be projected from another view.
 - The axis widget was tested with made events; its names were not yet heard with a screen reader.
 - Sheets of a [drawing](drawings.md) do not show the selection of the model.
-- R-VIEW-003 C9 is not met: seen straight on without perspective, a click exactly on the line between two triangles of a flat face finds no face (queued, #346).
 - A-REND-1.K2: lighter meshes are used only while the camera moves; they are made on the thread of the window the first time it moves (about 0.1 s for 2 million triangles here). See [Speed on the hardware floor](performance.md).
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).
