@@ -34,6 +34,8 @@ public:
 
     /** Shows the only one that is chosen, or hides the fields. */
     void refresh();
+    /** Hides them while another panel has their place. */
+    void setCovered(bool isCovered);
 
 private:
     bool set(const QString &key, const QJsonValue &value);
@@ -51,5 +53,5 @@ private:
     QString m_path;
     std::array<double, 3> m_angles{}; ///< As typed, while the turn is still theirs.
     render::Placement m_at;
-    bool m_isShowing = false;
+    bool m_isShowing = false, m_isCovered = false;
 };

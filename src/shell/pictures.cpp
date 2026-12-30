@@ -130,7 +130,7 @@ void drawToolPicture(QPainter &painter, const QRectF &into, const QString &pictu
 QIcon pictureIcon(const QString &name) { return QIcon(new PictureEngine(name)); }
 
 void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
-    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-")), joint = name.startsWith(QLatin1String("joint-")), drawer = name.startsWith(QLatin1String("drawer-")), mate = name.startsWith(QLatin1String("mate-"));
+    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-")), joint = name.startsWith(QLatin1String("joint-")), drawer = name.startsWith(QLatin1String("drawer-")), mate = name.startsWith(QLatin1String("mate-")) || name.startsWith(QLatin1String("link-"));
     QSizeF sheet(112, 72);
     if (tool)
         sheet = QSizeF(56, 40);

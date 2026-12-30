@@ -9,6 +9,7 @@
 #include <map>
 #include <string>
 #include <variant>
+#include <vector>
 
 namespace core {
 
@@ -17,6 +18,7 @@ struct Applied {
     Model model;
     std::string name; ///< The name of what it worked on, for the Edit menu.
     bool follows = false; ///< It finishes what the command before it began, and is taken back with it when there is one.
+    std::vector<std::string> notices = {}; ///< What the member is told of it, such as where a driven joint stopped.
 };
 
 /** What a command does: the changed model, or the reason why not. It gets arguments that fit its rule, and changes nothing. */

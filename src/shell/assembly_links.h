@@ -1,0 +1,62 @@
+/**
+ * @file
+ * The view `links` of the core as the window reads it: the links between joints and the motors of the assembly (R-MOT-001, R-MOT-002).
+ */
+#pragma once
+
+#include "assembly_mates.h"
+
+#include <QByteArray>
+#include <QJsonObject>
+#include <QList>
+#include <QString>
+#include <QStringList>
+
+/** How joints move each other, and which of them a motor drives. */
+struct LinkList {
+    /** What the ratio of a link is worked out from. */
+    struct Size {
+        QString name; ///< `teeth`, `driven_teeth`, `pitch`, `lead` or `module`.
+        double value = 0;
+        bool isStated = false; ///< A part says it.
+        bool isTyped = false;  ///< A member typed it, so it does not follow the part.
+    };
+    /** Gears, a belt, a lead screw or a rack between joints. */
+    struct Link {
+        QString id, kind, name;
+        QString parent; ///< The sub-assembly that it is in, as in MateList::Mate.
+        QStringList drivers;
+        QString driven;
+        QList<Size> sizes;
+        QString ratio, firmware; ///< As people read them.
+        bool isReverse = false, isWhole = true;
+        int steps = 200, microsteps = 16;
+        QString problem; ///< Why it moves nothing.
+    };
+    /** A motor on a joint. */
+    struct Motor {
+        QString id, mate;
+        double speed = 0; ///< Turns per minute, or mm per second.
+        bool turns = true, isStated = false, isTyped = false;
+    };
+
+    QList<Link> links;
+    QList<Motor> motors;
+
+    /** Reads the answer of the core. */
+    static LinkList read(const QByteArray &answer);
+    /** Reads one link. */
+    static Link read(const QJsonObject &one);
+
+    /** A link by its ID; null when it is gone. */
+    const Link *link(const QString &id) const;
+    /** The motor on a joint; null for none. */
+    const Motor *motorOn(const QString &mate) const;
+    /** What a kind is called, such as "Belt drive" for `belt`. */
+    static QString nameOf(const QString &kind);
+    /** Whether a joint can drive a link of a kind, or be driven by one, by its type. */
+    static bool canDrive(const QString &kind, const QString &type);
+    static bool canBeDriven(const QString &kind, const QString &type);
+    /** The movement of a joint that a motor drives; null when none can. */
+    static const MateList::Freedom *drivenWay(const MateList::Mate &mate);
+};

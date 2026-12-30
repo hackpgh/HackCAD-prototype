@@ -4,6 +4,8 @@
 #pragma once
 
 #include "core/assembly/mate.h"
+#include "core/assembly/motion_link.h"
+
 #include "walk.h"
 
 #include <algorithm>
@@ -102,6 +104,58 @@ inline Walk assembly() {
         if (step.number == 154)
             return commands::make("delete_instances", R"({"instances":[")" + all[0]->id + R"(",")" + all[1]->id + R"(",")" + all[2]->id + "\"]}");
         return commands::make("accept_offer", R"({"instance":")" + all[2]->id + R"(","at":[1,0,0,0,1,0,0,0,1,0,400,0],"still":{"place":")" + all[0]->id + "\"}}");
+    });
+    walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
+        static constexpr std::size_t FIRST = 240;
+        if (step.number < FIRST || step.number > FIRST + 12 || step.model.parts.empty())
+            return std::nullopt;
+        const auto quoted = [](const std::string &id) { return "\"" + id + "\""; };
+        const auto last = [&](const auto &all, std::size_t back, const char *none) { return quoted(all.size() > back ? all[all.size() - 1 - back]->id : none); };
+        const auto place = [&](std::size_t back) { return last(step.model.instances, back, "inst-0"); };
+        const auto joint = [&](std::size_t back) { return last(step.model.mates, back, "mate-0"); };
+        const auto link = last(step.model.links, 0, "link-0"), drive = last(step.model.drives, 0, "drive-0");
+        const auto block = [&](const std::string &of) { // the last extrusion of a part
+            std::string id;
+            for (const auto &part : step.model.parts)
+                for (const auto &feature : part->features)
+                    if (part->id == of && feature->type == "extrude")
+                        id = feature->id;
+            return id;
+        };
+        const auto newest = std::find_if(step.model.parts.rbegin(), step.model.parts.rend(), [&](const auto &one) { return !block(one->id).empty(); });
+        const auto edge = [&](std::size_t back) {
+            const auto of = step.model.instances.size() > back ? block(step.model.instances[step.model.instances.size() - 1 - back]->source) : "";
+            return R"({"place":)" + place(back) + R"(,"on":"edge","name":{"feature":")" + of + R"(","path":")" + of + "/line-1/side+" + of + R"(/line-2/side"}})";
+        };
+        const auto joined = [&](const std::string &type, std::size_t moving) {
+            return commands::make("add_mate", R"({"type":)" + quoted(type) + R"(,"still":)" + edge(2) + R"(,"moving":)" + edge(moving) + "}");
+        };
+        switch (step.number - FIRST) {
+        case 0:
+            return commands::make("add_extrude", R"({"part":")" + step.model.parts.back()->id + R"(","width":30,"depth":30,"distance":10})");
+        case 1:
+        case 2:
+        case 3:
+            return commands::make("insert_instance", R"({"part":")" + (newest == step.model.parts.rend() ? "part-0" : (*newest)->id) + R"("})");
+        case 4:
+            return joined("revolute", 1);
+        case 5:
+            return joined("slider", 0);
+        case 6:
+            return commands::make("add_link", R"({"kind":"belt","drivers":[)" + joint(1) + R"(],"driven":)" + joint(0) + "}");
+        case 7:
+            return commands::make("edit_link", R"({"link":)" + link + R"(,"reverse":true})");
+        case 8:
+            return commands::make("add_drive", R"({"mate":)" + joint(1) + "}");
+        case 9:
+            return commands::make("edit_drive", R"({"drive":)" + drive + R"(,"speed":12.5})");
+        case 10:
+            return commands::make("drive_joint", R"({"mate":)" + joint(1) + R"(,"value":400})");
+        case 11:
+            return commands::make("delete_drives", R"({"drives":[)" + drive + "]}");
+        default:
+            return commands::make("delete_links", R"({"links":[)" + link + "]}");
+        }
     });
     return walk;
 }

@@ -25,6 +25,15 @@ inline Set assembly() {
                                 R"("name":{"feature":"extrude-1","path":"extrude-1/line-1/side"}},"limits":{"travel":{"lowest":0,"highest":"=100 mm"}}})"});
     list.push_back({"edit_mate", R"({"mate":"mate-1","values":{"travel":20}})"});
     list.push_back({"repeat_mate", R"({"mate":"mate-1","instances":["inst-4"]})"});
+    const std::string edge = R"("on":"edge","name":{"feature":"extrude-1","path":"extrude-1/line-1/side+extrude-1/line-2/side"}})";
+    list.push_back({"edit_mate", R"({"mate":"mate-2","type":"revolute","still":{"place":"inst-1",)" + edge + R"(,"moving":{"place":"inst-4",)" + edge + "}"});
+    list.push_back({"add_link", R"({"kind":"belt","drivers":["mate-2"],"driven":"mate-1","sizes":{"teeth":20,"pitch":2}})"});
+    list.push_back({"edit_link", R"({"link":"link-1","reverse":true,"microsteps":32})"});
+    list.push_back({"add_drive", R"({"mate":"mate-2"})"});
+    list.push_back({"edit_drive", R"({"drive":"drive-1","speed":-30})"});
+    list.push_back({"drive_joint", R"({"mate":"mate-2","value":90})"});
+    list.push_back({"delete_drives", R"({"drives":["drive-1"]})"});
+    list.push_back({"delete_links", R"({"links":["link-1"]})"});
     list.push_back({"delete_mates", R"({"mates":["mate-1","mate-2"]})"});
     list.push_back({"add_automatic_mates", R"({"pairs":[{"still":"inst-1","moving":"inst-2"}]})"});
     list.push_back({"settle_mates", R"({})"});

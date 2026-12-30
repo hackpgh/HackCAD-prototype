@@ -89,11 +89,13 @@ class Document {
         std::string type, name, group;
         std::shared_ptr<const Model> model;
         bool follows = false; ///< As in Applied.
+        std::vector<std::string> notices = {}; ///< As in Applied.
     };
 
     std::variant<Prepared, Refusal> prepare(std::string_view command) const;
     bool move_step(std::vector<Step> &from, std::vector<Step> &to, bool back);
-    void add_event(const char *cause, const Model &before, const Model &after, const Step *undo, const Step *redo);
+    void add_event(const char *cause, const Model &before, const Model &after, const Step *undo, const Step *redo,
+                   std::vector<std::string> notices = {});
 
     const Registry *commands_;
     std::shared_ptr<const Model> model_;

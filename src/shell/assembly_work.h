@@ -5,6 +5,7 @@
 #pragma once
 
 #include "apart_reader.h"
+#include "assembly_links.h"
 #include "assembly_list.h"
 #include "assembly_mates.h"
 #include "assembly_scene.h"
@@ -46,6 +47,10 @@ public:
     const AssemblyList &list() const { return m_list; }
     /** The joints between the parts; read only while Assembly is shown. */
     const MateList &mates() const { return m_mates; }
+    /** The links between joints and the motors; read only while Assembly is shown. */
+    const LinkList &links() const { return m_links; }
+    /** The two parts of a joint as a list shows them, such as "Slide on Rail". */
+    QString pairOf(const MateList::Mate &mate) const;
     /** The joint that lets the chosen one move, also through parts that are fixed to it; null when it is not joined or more than one is chosen. */
     const MateList::Mate *leading() const;
     /** What is drawn. */
@@ -69,6 +74,8 @@ public:
     void toggle(const QString &path);
     /** Opens a sub-assembly in place (R-ASM-002 C7); the empty path is the assembly of the project. */
     void openGroup(const QString &path);
+    /** Opens the sub-assembly with this ID where it stands, the first one of several; nothing when it is open. */
+    void openParent(const QString &group);
     /** Goes one sub-assembly out, which is chosen then. */
     void closeGroup();
     /** Draws nothing simplified while faces and edges are picked, as a simplified part has others. */
@@ -138,6 +145,7 @@ private:
     Viewport &m_view;
     AssemblyList m_list;
     MateList m_mates;
+    LinkList m_links;
     render::Scene m_scene;
     assembly_scene::Look m_look;
     QString m_open;

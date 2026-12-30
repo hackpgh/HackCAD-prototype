@@ -121,9 +121,11 @@ Solved drive(const Assembly &assembly, const std::vector<Drive> &drives) {
     System system(assembly);
     if (!system.close_from_beside())
         return unchanged(assembly);
+    const auto ends = system.end(drives);
     const bool arrived = system.drive(drives);
     auto solved = system.result();
     solved.arrived = arrived;
+    solved.stop = ends;
     return solved;
 }
 
@@ -157,7 +159,7 @@ std::vector<std::size_t> contradiction(const Assembly &assembly, std::size_t fir
 std::vector<std::size_t> free_movements(const Assembly &assembly) {
     const System system(assembly);
     std::vector<std::size_t> counts;
-    const auto loops = system.loops(system.closing());
+    const auto loops = system.held();
     Eigen::MatrixXd stays; // the movements that keep the loops closed, as columns
     if (loops.rows() > 0 && loops.cols() > 0) {
         Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(loops.transpose());

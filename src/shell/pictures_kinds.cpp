@@ -1,5 +1,5 @@
 // The pictures of types: project types (`type-`), templates and samples (`part-`), and the kinds to choose from of a hole (`hole-`), a drawer (`drawer-`),
-// a joint of joinery (`joint-`) and a joint between placed parts (`mate-`).
+// a joint of joinery (`joint-`), a joint between placed parts (`mate-`) and a link between those (`link-`).
 #include "pictures_shapes.h"
 
 #include <span>
@@ -96,6 +96,28 @@ constexpr Shape KINDS[] = {
     {"mate-ball", "O22 15 6", 0x9cc3ee, LINE},
     {"mate-ball", "M27.2 5.9L30 8.3L31.9 11.4L32.5 15L31.9 18.6M16.8 24.1L14 21.7L12.1 18.6L11.5 15L12.1 11.4", NONE, 0x1f6fd0},
     {"mate-ball", "M31.5 20.6L35 16.3L29.8 15.3zM12.5 9.4L9 13.7L14.2 14.7z", 0x1f6fd0, 0x1f6fd0},
+    {"link-gears", "M23.6 15.6L26.5 16L26.5 18L23.6 18.4L23.1 20.1L25.4 21.8L24.4 23.6L21.8 22.5L20.5 23.8L21.6 26.4L19.8 27.4L18.1 25.1L16.4 25.6L16 28.5L14 28.5L13.6 25.6L11.9 25.1L10.2 27.4L8.4 26.4L9.5 23.8L8.2 22.5L5.6 23.6L4.6 21.8L6.9 20.1L6.4 18.4L3.5 18L3.5 16L6.4 15.6L6.9 13.9L4.6 12.2L5.6 10.4L8.2 11.5L9.5 10.2L8.4 7.6L10.2 6.6L11.9 8.9L13.6 8.4L14 5.5L16 5.5L16.4 8.4L18.1 8.9L19.8 6.6L21.6 7.6L20.5 10.2L21.8 11.5L24.4 10.4L25.4 12.2L23.1 13.9z", 0xd4d9de, LINE},
+    {"link-gears", "M35.4 17.7L37.8 18.9L36.9 20.7L34.5 19.6L33.4 20.5L33.9 23.1L32 23.6L31.3 21L29.9 20.7L28.2 22.7L26.6 21.5L28.3 19.4L27.6 18.1L25 18L25 16L27.6 15.9L28.3 14.6L26.6 12.5L28.2 11.3L29.9 13.3L31.3 13L32 10.4L33.9 10.9L33.4 13.5L34.5 14.4L36.9 13.3L37.8 15.1L35.4 16.3z", 0x9cc3ee, LINE},
+    {"link-gears", "O15 17 2.4O31.5 17 1.8", 0xffffff, LINE},
+    {"link-belt", "M10 6L34 10.5M10 26L34 21.5", NONE, LINE},
+    {"link-belt", "O10 16 10O34 16 5.5", NONE, LINE},
+    {"link-belt", "O10 16 7.4", 0xd4d9de, LINE},
+    {"link-belt", "O34 16 3.4", 0x9cc3ee, LINE},
+    {"link-belt", "O10 16 2", 0xffffff, LINE},
+    {"link-screw", "M3 13h38v6H3z", 0xd4d9de, LINE},
+    {"link-screw", "M7 19L10 13M12 19L15 13M31 19L34 13M36 19L39 13", NONE, LINE},
+    {"link-screw", "M17 8h11v16H17z", 0x9cc3ee, LINE},
+    {"link-screw", "M9 28L34 28", NONE, 0x1f6fd0},
+    {"link-screw", "M37 28L32.2 25.4L32.2 30.6zM6 28L10.8 30.6L10.8 25.4z", 0x1f6fd0, 0x1f6fd0},
+    {"link-rack", "M3 29V24L4 24L5 21L7 21L8 24L9 24L10 21L12 21L13 24L14 24L15 21L17 21L18 24L19 24L20 21L22 21L23 24L24 24L25 21L27 21L28 24L29 24L30 21L32 21L33 24L34 24L35 21L37 21L38 24L41 24V29z", 0xd4d9de, LINE},
+    {"link-rack", "M23.2 19.4L23 22.3L21 22.3L20.8 19.4L19.2 18.9L17.4 21.2L15.8 20.1L17.1 17.6L16.1 16.4L13.3 17.3L12.5 15.6L15 14.1L14.8 12.5L12 11.8L12.3 9.9L15.2 10.1L15.8 8.6L13.8 6.5L15.1 5L17.4 6.7L18.8 5.8L18.3 3L20.1 2.5L21.2 5.1L22.8 5.1L23.9 2.5L25.7 3L25.2 5.8L26.6 6.7L28.9 5L30.2 6.5L28.2 8.6L28.8 10.1L31.7 9.9L32 11.8L29.2 12.5L29 14.1L31.5 15.6L30.7 17.3L27.9 16.4L26.9 17.6L28.2 20.1L26.6 21.2L24.8 18.9z", 0x9cc3ee, LINE},
+    {"link-rack", "O22 12.3 2.2", 0xffffff, LINE},
+    {"link-motor", "M4 8h22v17H4z", 0xd4d9de, LINE},
+    {"link-motor", "M26 11h4v11h-4z", 0x9cc3ee, LINE},
+    {"link-motor", "M30 15h10v3H30z", 0x9cc3ee, LINE},
+    {"link-motor", "M9 12L21 12M9 16.5L21 16.5M9 21L21 21", NONE, LINE},
+    {"link-broken", "M22 4L35 27H9z", 0xe03131, 0xe03131},
+    {"link-broken", "M22 11.5V19.5M22 22.6V23.6", NONE, 0xffffff},
     {"type-elec", "R72 20 136 72 5", 0xbfe3cb, LINE},
     {"type-elec", "R118 40 44 30 0", 0x5b6268, LINE},
     {"type-elec", "M118 46h-24v-12M118 56h-34M118 64h-20v14M162 46h24v-12M162 56h34M162 64h20v14", NONE, 0xc98a2b},

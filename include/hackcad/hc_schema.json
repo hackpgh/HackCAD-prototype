@@ -147,6 +147,13 @@
         { "$ref": "#/$defs/command:add_mate" },
         { "$ref": "#/$defs/command:edit_mate" },
         { "$ref": "#/$defs/command:delete_mates" },
+        { "$ref": "#/$defs/command:add_link" },
+        { "$ref": "#/$defs/command:edit_link" },
+        { "$ref": "#/$defs/command:delete_links" },
+        { "$ref": "#/$defs/command:add_drive" },
+        { "$ref": "#/$defs/command:edit_drive" },
+        { "$ref": "#/$defs/command:delete_drives" },
+        { "$ref": "#/$defs/command:drive_joint" },
         { "$ref": "#/$defs/command:repeat_mate" },
         { "$ref": "#/$defs/command:add_automatic_mates" },
         { "$ref": "#/$defs/command:settle_mates" },
@@ -3570,6 +3577,125 @@
         }
       }
     },
+    "command:add_link": {
+      "description": "Lets one joint move another (R-MOT-001): the gears, the belt, the screw or the rack is between them. Sizes that the parts state are read from them, unless typed. Refused, naming the other link, when the driven joint is driven already or a loop would turn at another ratio.",
+      "properties": {
+        "type": { "const": "add_link" },
+        "args": {
+          "type": "object",
+          "required": ["kind", "drivers", "driven"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "$ref": "#/$defs/link_kind" },
+            "drivers": { "$ref": "#/$defs/ids" },
+            "driven": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/name" },
+            "sizes": { "$ref": "#/$defs/link_sizes_typed" },
+            "reverse": { "description": "The driven joint goes the other way.", "type": "boolean" },
+            "steps": { "$ref": "#/$defs/motor_steps" },
+            "microsteps": { "$ref": "#/$defs/motor_steps" }
+          }
+        }
+      }
+    },
+    "command:edit_link": {
+      "description": "Changes what is given of a link. The parts stay where they stand.",
+      "properties": {
+        "type": { "const": "edit_link" },
+        "args": {
+          "type": "object",
+          "required": ["link"],
+          "additionalProperties": false,
+          "properties": {
+            "link": { "$ref": "#/$defs/id" },
+            "kind": { "$ref": "#/$defs/link_kind" },
+            "drivers": { "$ref": "#/$defs/ids" },
+            "driven": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/name" },
+            "follow": { "description": "Sizes that follow the parts again.", "type": "array", "items": { "$ref": "#/$defs/link_size" } },
+            "sizes": { "$ref": "#/$defs/link_sizes_typed" },
+            "reverse": { "description": "The driven joint goes the other way.", "type": "boolean" },
+            "steps": { "$ref": "#/$defs/motor_steps" },
+            "microsteps": { "$ref": "#/$defs/motor_steps" }
+          }
+        }
+      }
+    },
+    "command:delete_links": {
+      "description": "Takes links away; the parts stay where they are.",
+      "properties": {
+        "type": { "const": "delete_links" },
+        "args": {
+          "type": "object",
+          "required": ["links"],
+          "additionalProperties": false,
+          "properties": {
+            "links": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:add_drive": {
+      "description": "Puts a motor on a joint that turns or slides (R-MOT-002). Its speed is that of the motor part when that states one. Refused when a joint that goes with it has a motor.",
+      "properties": {
+        "type": { "const": "add_drive" },
+        "args": {
+          "type": "object",
+          "required": ["mate"],
+          "additionalProperties": false,
+          "properties": {
+            "mate": { "$ref": "#/$defs/id" },
+            "speed": { "$ref": "#/$defs/motor_speed" }
+          }
+        }
+      }
+    },
+    "command:edit_drive": {
+      "description": "Changes the speed of a motor, or lets it follow the part again.",
+      "properties": {
+        "type": { "const": "edit_drive" },
+        "args": {
+          "type": "object",
+          "required": ["drive"],
+          "additionalProperties": false,
+          "properties": {
+            "drive": { "$ref": "#/$defs/id" },
+            "speed": { "$ref": "#/$defs/motor_speed" },
+            "follow": { "description": "The speed is that of the motor part again.", "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:delete_drives": {
+      "description": "Takes motors away; the parts stay where they are.",
+      "properties": {
+        "type": { "const": "delete_drives" },
+        "args": {
+          "type": "object",
+          "required": ["drives"],
+          "additionalProperties": false,
+          "properties": {
+            "drives": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:drive_joint": {
+      "description": "Brings a joint to a value, with all that is linked to it (R-MOT-002 C4). It stops where a limit or the parts stop it, and a notice says at which value.",
+      "properties": {
+        "type": { "const": "drive_joint" },
+        "args": {
+          "type": "object",
+          "required": ["mate", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "mate": { "$ref": "#/$defs/id" },
+            "freedom": { "description": "The movement; missing for the one that a motor drives.", "type": "string" },
+            "value": { "description": "In degrees, also past a full turn, or in mm.", "type": "number" }
+          }
+        }
+      }
+    },
     "command:repeat_mate": {
       "description": "Gives other placings of the moving part the same joint with the same limits (R-ASM-005 C7): each to its own counterpart, or to the same part when it has none.",
       "properties": {
@@ -5591,6 +5717,64 @@
         "automatic": { "description": "HackCAD made it, because the two touch (R-ASM-006 C6).", "type": "boolean" }
       }
     },
+    "link_kind": { "description": "What is between the joints: a pair of gears, a belt, a lead screw, or a rack and its pinion.", "enum": ["gears", "belt", "screw", "rack"] },
+    "link_size": { "enum": ["teeth", "driven_teeth", "pitch", "lead", "module"] },
+    "motor_steps": { "type": "integer", "minimum": 1, "maximum": 100000 },
+    "motor_speed": { "description": "Turns per minute, or mm per second for a joint that slides. Below 0 it goes the other way.", "type": "number" },
+    "link_sizes": {
+      "description": "`teeth` of the driver, `driven_teeth`, the `pitch` of a belt in mm, the `lead` of a screw in mm per turn and the `module` of a rack in mm.",
+      "type": "object",
+      "properties": {
+        "teeth": { "type": "number", "exclusiveMinimum": 0 },
+        "driven_teeth": { "type": "number", "exclusiveMinimum": 0 },
+        "pitch": { "type": "number", "exclusiveMinimum": 0 },
+        "lead": { "type": "number", "exclusiveMinimum": 0 },
+        "module": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "link_sizes_typed": {
+      "description": "As `link_sizes`; for a screw, `pitch` and `starts` together give the lead.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "teeth": { "type": "number", "exclusiveMinimum": 0 },
+        "driven_teeth": { "type": "number", "exclusiveMinimum": 0 },
+        "pitch": { "type": "number", "exclusiveMinimum": 0 },
+        "starts": { "type": "integer", "minimum": 1 },
+        "lead": { "type": "number", "exclusiveMinimum": 0 },
+        "module": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "motion_link": {
+      "description": "A link between joints (M-MOT-1). The value of the driven joint is, for each driver, its value times the ratio plus the offset; `opposed` says for which drivers the joints run against each other. `typed` names the sizes that do not follow the parts. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "name", "kind", "drivers", "driven", "sizes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "kind": { "$ref": "#/$defs/link_kind" },
+        "drivers": { "$ref": "#/$defs/ids" },
+        "driven": { "$ref": "#/$defs/id" },
+        "sizes": { "$ref": "#/$defs/link_sizes" },
+        "typed": { "type": "array", "items": { "$ref": "#/$defs/link_size" } },
+        "reverse": { "type": "boolean" },
+        "opposed": { "type": "array", "items": { "type": "boolean" } },
+        "offsets": { "type": "array", "items": { "type": "number" } },
+        "steps": { "$ref": "#/$defs/motor_steps" },
+        "microsteps": { "$ref": "#/$defs/motor_steps" }
+      }
+    },
+    "motor_drive": {
+      "description": "A motor on a joint (M-MOT-1). `typed` when its speed does not follow the part. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "mate", "speed"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "mate": { "$ref": "#/$defs/id" },
+        "speed": { "$ref": "#/$defs/motor_speed" },
+        "typed": { "type": "boolean" }
+      }
+    },
     "sub_assembly": {
       "description": "A sub-assembly (R-ASM-002): the instances that have it as `parent` belong to it. Fields that are not listed are kept.",
       "type": "object",
@@ -5953,7 +6137,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate", "link", "drive"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -6020,6 +6204,8 @@
         "instances": { "description": "What the assembly places (M-ASM-1). Missing when there is nothing.", "type": "array", "items": { "$ref": "#/$defs/instance" } },
         "assemblies": { "description": "The sub-assemblies (R-ASM-002). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sub_assembly" } },
         "mates": { "description": "The joints of the assembly (M-ASM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/mate" } },
+        "links": { "description": "The links between joints (M-MOT-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/motion_link" } },
+        "drives": { "description": "The motors on joints (M-MOT-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/motor_drive" } },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
         "jobs": { "description": "The machining jobs, in the order they were made (M-CAM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/cam_job" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
@@ -7249,6 +7435,26 @@
       "required": ["type", "args"],
       "additionalProperties": false,
       "properties": { "type": { "enum": ["add_mate", "edit_mate", "move_instances"] }, "args": { "type": "object" } }
+    },
+    "query:links": { "description": "The arguments of the view `links` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:link_preview": {
+      "description": "The arguments of the view `link_preview` of hc_query(): the command to try and its arguments.",
+      "type": "object",
+      "required": ["type", "args"],
+      "additionalProperties": false,
+      "properties": { "type": { "enum": ["add_link", "edit_link"] }, "args": { "type": "object" } }
+    },
+    "query:drive_preview": {
+      "description": "The arguments of the view `drive_preview` of hc_query(): those of `drive_joint`, and where the joints stand before it, when that is not where the document has them.",
+      "type": "object",
+      "required": ["mate", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "mate": { "$ref": "#/$defs/id" },
+        "freedom": { "type": "string" },
+        "value": { "type": "number" },
+        "from": { "$ref": "#/$defs/joint_values" }
+      }
     },
     "query:mate_offers": {
       "description": "The arguments of the view `mate_offers` of hc_query(): the instance that is dropped, the placed part and the face of its body that it is dropped on, by its number in the mesh from 1, where, in the axes of the sub-assembly in mm, and how far from there the rim of a hole may be, in mm (20 px in the view).",
@@ -11270,6 +11476,113 @@
           }
         },
         "mate": { "description": "The joint as it would be.", "$ref": "#/$defs/mate_shown" }
+      }
+    },
+    "joint_values": {
+      "description": "The three values of joints, by their IDs.",
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "number" } }
+    },
+    "linked_joint": {
+      "description": "`name` is missing when the joint is gone.",
+      "type": "object",
+      "required": ["mate"],
+      "additionalProperties": false,
+      "properties": { "mate": { "$ref": "#/$defs/id" }, "name": { "type": "string" } }
+    },
+    "link_shown": {
+      "description": "`ratio` and `firmware` are words such as `40 mm per turn` and `80.00 steps per mm`; `amount` and `steps_each` are their numbers alone, for a window that words them itself; `turns` when the driven joint turns. `stated` when a part says the size. `problem` says why it moves nothing.",
+      "type": "object",
+      "required": ["id", "name", "kind", "drivers", "driven", "turns", "sizes", "amount", "ratio", "reverse", "steps", "microsteps", "steps_each", "firmware", "complete"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "$ref": "#/$defs/link_kind" },
+        "parent": { "$ref": "#/$defs/id" },
+        "drivers": { "type": "array", "items": { "$ref": "#/$defs/linked_joint" } },
+        "driven": { "$ref": "#/$defs/linked_joint" },
+        "turns": { "type": "boolean" },
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value", "stated", "typed"],
+            "additionalProperties": false,
+            "properties": { "name": { "$ref": "#/$defs/link_size" }, "value": { "type": "number" }, "stated": { "type": "boolean" }, "typed": { "type": "boolean" } }
+          }
+        },
+        "amount": { "type": "string" },
+        "ratio": { "type": "string" },
+        "reverse": { "type": "boolean" },
+        "steps": { "type": "number" },
+        "microsteps": { "type": "number" },
+        "steps_each": { "type": "string" },
+        "firmware": { "type": "string" },
+        "complete": { "type": "boolean" },
+        "problem": { "type": "string" }
+      }
+    },
+    "view:links": {
+      "description": "What hc_query() gives for `links` (R-MOT-001, R-MOT-002): every link and every motor in words and numbers.",
+      "type": "object",
+      "required": ["links", "drives"],
+      "additionalProperties": false,
+      "properties": {
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link_shown" } },
+        "drives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "mate", "name", "speed", "turns", "words", "stated", "typed"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "mate": { "$ref": "#/$defs/id" },
+              "parent": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "speed": { "$ref": "#/$defs/motor_speed" },
+              "turns": { "type": "boolean" },
+              "words": { "description": "Such as `60 rpm`.", "type": "string" },
+              "stated": { "description": "A part of the joint states a speed.", "type": "boolean" },
+              "typed": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "view:link_preview": {
+      "description": "What hc_query() gives for `link_preview`: the link as it would be, or why it cannot be made and the joints in the way.",
+      "type": "object",
+      "required": ["holds"],
+      "additionalProperties": false,
+      "properties": {
+        "holds": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "conflicts": { "$ref": "#/$defs/ids" },
+        "link": { "$ref": "#/$defs/link_shown" }
+      }
+    },
+    "view:drive_preview": {
+      "description": "What hc_query() gives for `drive_preview`: the value that the joint came to, what stopped it, and the instances and the joints that stand elsewhere than in the document. The document stays as it is.",
+      "type": "object",
+      "required": ["holds", "placed", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "holds": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "value": { "type": "number" },
+        "stopped": { "type": "string" },
+        "placed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instance", "at"],
+            "additionalProperties": false,
+            "properties": { "instance": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/import_place" } }
+          }
+        },
+        "values": { "$ref": "#/$defs/joint_values" }
       }
     },
     "view:mate_offers": {

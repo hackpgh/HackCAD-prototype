@@ -50,10 +50,15 @@ class System {
     /** False when a drive did not get to its value. */
     bool drive(const std::vector<Drive> &drives);
 
+    /** The limit that the first of the drives that cannot get to its value ends at; nothing when no limit is before one. */
+    std::optional<Stop> end(const std::vector<Drive> &drives) const;
+
     Solved result();
 
-    /** The rows of the loops, for each closing link those that it holds, one below the other. */
+    /** The rows of the loops, for each closing link those that it holds, one below the other; without those of the ratios. */
     Eigen::MatrixXd loops(const std::vector<std::size_t> &links) const;
+    /** The same of all closing links, and of the ratios. */
+    Eigen::MatrixXd held() const;
 
     /** How a body moves with each free movement: six rows. */
     Eigen::MatrixXd moves(std::size_t body) const;
@@ -81,13 +86,31 @@ class System {
 
     void add_loop(std::size_t i, std::vector<Row> &rows) const;
 
+    /** How far a ratio is off, in the mm of its row, and the row that brings it back. */
+    double off(const Ratio &ratio) const;
+    Row row_of(const Ratio &ratio) const;
+    /** What the row of a ratio is divided by, so that neither side counts more than its way in mm. */
+    double weight(const Ratio &ratio) const;
+    /** The change of the driven side for one of the driver, both as mm. */
+    double per(const Ratio &ratio) const;
+
+    Eigen::MatrixXd matrix(const std::vector<Row> &rows) const;
+
     /** How a value of a link changes, turns as mm at size_. */
     Row row_of(std::size_t i, std::size_t number) const;
 
     double scale(std::size_t link, std::size_t number) const { return turns(assembly_.links[link].type, number) ? size_ : 1; }
     double unit(std::size_t link, std::size_t number) const { return turns(assembly_.links[link].type, number) ? DEGREE : 1; }
-    double value(const Drive &drive) const { return values_[drive.link][static_cast<Index>(drive.freedom)] / unit(drive.link, drive.freedom); }
-    double target(const Drive &drive) const;
+    double value(const Way &way) const { return values_[way.link][static_cast<Index>(way.freedom)] / unit(way.link, way.freedom); }
+    double value(const Drive &drive) const { return value(Way{drive.link, drive.freedom}); }
+
+    /** What a drive aims at: its value, or the first limit before it of all that goes with it. */
+    struct Aim {
+        double value = 0;
+        std::optional<Stop> stop = {};
+    };
+    Aim aim(const Drive &drive) const;
+    /** The largest step of a drive in which nothing in a loop goes too far, in its own unit. */
     double longest(const Drive &drive) const;
 
     /** How far the loops are open, values are outside their limits, and drives are from theirs, in mm: the largest. */
@@ -101,7 +124,7 @@ class System {
     /** Whether a turn went further than a few steps would: then the loops closed on another side. */
     bool leapt(const std::vector<Inner> &before) const;
 
-    /** Changes the values of the tree, no turn by more than one step. */
+    /** Changes the values of the tree, no turn that swings a pulled body or a loop round by more than one step. */
     void move(const VectorXd &change);
 
     /**
@@ -121,6 +144,7 @@ class System {
     std::vector<std::size_t> order_, before_, root_; ///< Of bodies: from the roots on; the link to the one before; the root.
     std::vector<std::size_t> closing_, first_free_;  ///< Links that close a loop; the first free movement of each link.
     std::vector<Freedom> free_;
+    std::vector<bool> in_loop_, swings_; ///< Of each of free_: whether a loop depends on it; the same, or a pulled body.
     double size_ = 10; ///< mm: how much way a turn of one radian counts as.
 };
 

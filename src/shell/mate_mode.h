@@ -55,6 +55,7 @@ public:
     bool accept();
     /** The same, and one like it for each of the other chosen parts (E5). */
     bool acceptForAll();
+    bool isInUse() const { return m_isOpen; }
     /** Whether the core is still working out how the parts would stand. */
     bool isTrying() const { return m_trial.isRunning(); }
     /** Whether the moving part sways just now. */

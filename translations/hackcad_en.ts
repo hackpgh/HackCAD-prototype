@@ -337,6 +337,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Links</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New sub-assembly</source>
         <translation type="unfinished"></translation>
     </message>
@@ -390,6 +394,34 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Lets one joint move another, as gears, a belt, a lead screw or a rack do, or puts a motor on a joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One gear turns another, by their teeth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A pulley moves a slide or turns another pulley, by the pitch of the belt and the teeth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A turning screw moves its nut, by the pitch and the starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A gear moves a rack, by the module and the teeth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns or slides one joint, by hand or at a speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Sub-assemblies</source>
         <translation type="unfinished"></translation>
     </message>
@@ -415,6 +447,10 @@
     </message>
     <message>
         <source>Place two parts first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join two parts first, so that one turns or slides</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -661,6 +697,11 @@
 </context>
 <context>
     <name>AssemblyWork</name>
+    <message>
+        <source>%1 on %2</source>
+        <comment>the part that moves and the one it moves on</comment>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Sub-assembly</source>
         <translation type="unfinished"></translation>
@@ -4054,6 +4095,89 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>The ends of open outlines are marked</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DriveBox</name>
+    <message>
+        <source>Use the speed of the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the joint at this speed until you stop it or the parts stop it. It ends where it stands then, as one step of undo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With a minus sign the motor goes the other way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn handle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle of the joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position of the joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag it round, or use the arrow keys. It goes round as often as you like, and what is linked goes with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag it round, or use the arrow keys: one turn moves the part %1. What is linked goes with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives this joint a motor with a speed, so that you can run it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> rpm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> mm/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> in/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7676,6 +7800,223 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>LinkList</name>
+    <message>
+        <source>%1 per turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 steps per degree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 steps per mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gear pair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lead screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rack and pinion</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkMode</name>
+    <message>
+        <source>First make a joint that turns, with Joint and the type Revolute.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the joint that is to be driven. It needs a joint of its own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The motor runs · Esc or Stop ends it where it stands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the joint that drives and the one that follows it · OK links them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the Turn handle round to move the parts, or type a value · Esc closes the panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkPanel</name>
+    <message>
+        <source>Reverse direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drive together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another joint for the one that is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose more joints that turn as this one does, such as the second screw of a gantry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Driven</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many teeth the gear or pulley has that drives</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Driver teeth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many teeth the gear or pulley has that is driven</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Driven teeth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt pitch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From one tooth of the belt to the next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel per turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the nut goes with one turn of the screw: its pitch times the number of its starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Module</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size of the teeth. A rack and a gear that fit have the same module.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lets the driven joint go the other way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For the firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the firmware of a 3D printer or a CNC machine calls steps per unit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steps per turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Of the motor: 200 for one with 1.8° per step, 400 for 0.9°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Microstepping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Into how many parts the driver board of the motor splits each step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joint that is driven</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the part&apos;s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the value of the part again, and follows it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No joint turns yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No joint fits yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Together with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LongerParts</name>
     <message>
         <source>Joints made</source>
@@ -8233,11 +8574,6 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 on %2</source>
-        <comment>the part that moves and the one it moves on</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>%1 · %2</source>
         <comment>a joint and how far it moves</comment>
         <translation type="unfinished"></translation>
@@ -8277,11 +8613,44 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>moves nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link · %1</source>
+        <comment>a link and its ratio, or what is wrong</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, link, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to see how it moves, and to change it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Edit joint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Edit link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drive joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Delete joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete link</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

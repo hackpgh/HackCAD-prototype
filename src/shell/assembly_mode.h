@@ -23,6 +23,7 @@ class AssemblyPicks;
 class AssemblyProperties;
 class AssemblyTree;
 class AssemblyWork;
+class LinkMode;
 class MakeItMove;
 class MateKeeping;
 class MateMode;
@@ -44,6 +45,8 @@ public:
     MateKeeping &keeping() const { return *m_keeping; }
     /** The panel "Joint" and its picks in the view. */
     MateMode &mates() const { return *m_mates; }
+    /** The panel of links and motors. */
+    LinkMode &links() const { return *m_links; }
     /** The joints offered for a dropped library part. */
     MateOffers &offers() const { return *m_offers; }
     /** What brings a part from Model to its joint. */
@@ -91,6 +94,7 @@ private:
     AssemblyPicks *m_picks;
     MateKeeping *m_keeping;
     MateMode *m_mates;
+    LinkMode *m_links;
     MateOffers *m_offers;
     MakeItMove *m_makeItMove;
     QPointer<AssemblyBar> m_bar;

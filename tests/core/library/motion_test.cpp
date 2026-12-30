@@ -52,13 +52,28 @@ struct Measured {
     double pilot = 0;                              // The hole in the middle of them, with the play or the press of its fit.
 };
 
+// The speeds of Pololu's low-power motors at 6 V, without load (pololu.com/category/60/micro-metal-gearmotors, checked 2026-12-30).
+const std::vector<std::pair<std::string, int>> SPEEDS = {{"5:1", 2500}, {"10:1", 1300}, {"15:1", 860}, {"30:1", 450}, {"50:1", 270}, {"75:1", 180}, {"100:1", 130},
+                                                         {"150:1", 90}, {"210:1", 65}, {"250:1", 54}, {"298:1", 45}, {"380:1", 36}, {"1000:1", 13}};
+
+// The N20 with a gearing and a speed has the size of the one without.
+std::vector<Measured> with_speeds(std::vector<Measured> rows) {
+    const auto first = std::ranges::find(rows, "gear-motor-n20", &Measured::id) - rows.begin();
+    for (const auto &[gears, speed] : SPEEDS) {
+        auto row = rows[static_cast<std::size_t>(first + (gears == "1000:1" ? 1 : 0))];
+        row.size = gears + ", 6 V, " + std::to_string(speed) + " rpm";
+        rows.push_back(std::move(row));
+    }
+    return rows;
+}
+
 /*
  * V1. From the makers' documents (checked 2026-12-25): the motors from Changzhou Songyang's drawings SY35ST28-0504A,
  * SY42STH47-1206A and SY57STH56-2006A, the N20 gear motor from Pololu's drawing of 3 April 2024 (checked 2026-12-28), the wheel, the eccentric spacer, the outside of the V-slot and C-beam and the hole spacing of the
  * nut block from the pages of OpenBuilds, the bearings from ISO 15. Usual sizes, without a maker's document: the MGN rails and
  * carriages, LM8UU, the flange nut, pulleys, idlers and the belt.
  */
-const std::vector<Measured> TABLE = {
+const std::vector<Measured> TABLE = with_speeds({
     {"stepper-motor-nema-14", "28 mm long", 35.2, 35.2, 21, 28, {{"axis", 22, -1}, {"axis", 5, -10}, {"hole 1", 3, 1}},
      {{13, 13}, {-13, 13}, {-13, -13}, {13, -13}}, 3.4, 22.4},
     {"stepper-motor-nema-17", "47 mm long", 42.3, 42.3, 24, 47, {{"axis", 22, -1}, {"axis", 5, -10}, {"hole 1", 3, 1}},
@@ -102,7 +117,7 @@ const std::vector<Measured> TABLE = {
     {"v-slot-2040", "2040", 20, 40, 0, 500, {{"bore 1", 4.2, 1}, {"bore 2", 4.2, 1}}, {{0, -10}, {0, 10}}, 5.5},
     {"c-beam-40x80", "40 × 80", 80, 40, 0, 500, {{"bore 1", 4.2, 1}, {"bore 6", 4.2, 1}},
      {{-30, -10}, {-10, -10}, {10, -10}, {30, -10}, {-30, 10}, {30, 10}}, 5.5},
-};
+});
 
 // A plate 400 x 200 x 6 whose top a part is put on, at (60, 100).
 void plate(Work &work) {
@@ -139,6 +154,16 @@ TEST(motion_shelf, every_part_is_in_the_table) {
             for (const auto &size : part.sizes)
                 EXPECT_TRUE(std::any_of(TABLE.begin(), TABLE.end(), [&](const Measured &row) { return row.id == part.id && row.size == size.name; }))
                     << part.id << " " << size.name;
+}
+
+// The speed that a motor takes from its part (R-MOT-002 C1).
+TEST(motion_shelf, the_gear_motor_states_its_speed) {
+    const auto &part = builtin("gear-motor-n20");
+    for (const auto &[gears, speed] : SPEEDS) {
+        const auto values = library::values_of(part, gears + ", 6 V, " + std::to_string(speed) + " rpm", {});
+        ASSERT_TRUE((std::holds_alternative<std::map<std::string, double, std::less<>>>(values))) << gears;
+        EXPECT_EQ(std::get<0>(values).at("speed"), speed) << gears;
+    }
 }
 
 // R-LIB-014 TC-2 (C5): what is put on a plate as a footprint cuts its holes where the table has them, all through the plate.

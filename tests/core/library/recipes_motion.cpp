@@ -438,6 +438,7 @@ File gear_motor() {
     Drawing drawing("gearmotor");
     drawing.setting("body", "24 mm");
     drawing.setting("depth", "10 mm", true);
+    drawing.setting("speed", "0"); // turns a minute without load; 0 is not stated
     drawing.block("12 mm", "10 mm", "body");
     drawing.disc("4 mm", "0.7 mm", {.operation = "join", .reverse = true});
     drawing.disc("3 mm", "10 mm", {.operation = "join", .reverse = true});
@@ -445,7 +446,8 @@ File gear_motor() {
                 .name = "N20 gear motor",
                 .shelf = "motion",
                 .source = "Pololu's drawing of its Micro Metal Gearmotors without encoder, 3 April 2024. Gear motors of other makers have "
-                          "another length and shaft; the screw holes of 2 mm and the two clamping walls of the mount are our own design",
+                          "another length and shaft. The speeds without load are those of its low-power motors at 6 V, from "
+                          "pololu.com/category/60/micro-metal-gearmotors, checked 30 December 2026; the screw holes of 2 mm and the two clamping walls of the mount are our own design",
                 .standard = {},
                 .bom = "N20 gear motor",
                 .tags = {"motor", "gear motor", "n20", "metric"},
@@ -453,6 +455,10 @@ File gear_motor() {
                 .rows = {{"Up to 380:1", {{"body", "24 mm"}}}, {"1000:1", {{"body", "27.5 mm"}}}},
                 .footprint = {fitted(cut("4 mm", "depth"), "slip")},
                 .connectors = axis_and_seat()};
+    const std::pair<const char *, const char *> speeds[] = {{"5:1", "2500"}, {"10:1", "1300"}, {"15:1", "860"}, {"30:1", "450"}, {"50:1", "270"}, {"75:1", "180"}, {"100:1", "130"},
+                                                            {"150:1", "90"}, {"210:1", "65"}, {"250:1", "54"}, {"298:1", "45"}, {"380:1", "36"}, {"1000:1", "13"}};
+    for (const auto &[gears, speed] : speeds)
+        facts.rows.push_back({std::string(gears) + ", 6 V, " + speed + " rpm", {{"body", gears == std::string("1000:1") ? "27.5 mm" : "24 mm"}, {"speed", speed}}});
     // Its two M1.6 threads are not drawn, because the drawing does not say how deep they are.
     const Place screws[] = {{4.5, 0}, {-4.5, 0}};
     for (const auto &screw : screws) {

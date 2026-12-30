@@ -1,6 +1,7 @@
 #include "core/assembly/mates.h"
 
 #include "core/assembly/instances.h"
+#include "core/assembly/motion_links.h"
 #include "core/command_support.h"
 #include "core/json.h"
 #include "core/stock/library.h"
@@ -194,6 +195,7 @@ Held held(const Model &model, const std::string &parent) {
         result.assembly.links.push_back(link);
         result.mates.push_back(mate->id);
     }
+    result.assembly.ratios = ratios(model, result, parent);
     return result;
 }
 
@@ -238,13 +240,20 @@ void put(Model &model, const Held &held, const solver::Solved &solved) {
 }
 
 std::optional<Clash> solve(Model &model, const std::string &parent, std::string_view newest) {
-    const auto there = held(model, parent);
+    auto there = held(model, parent);
     if (there.mates.empty())
         return std::nullopt;
-    const auto solved = solver::settle(there.assembly);
+    auto solved = solver::settle(there.assembly);
+    const bool loosened = !solved.holds && !there.assembly.ratios.empty();
+    if (loosened) { // a changed model comes before a link, which then goes on from where the parts are
+        there.assembly.ratios.clear();
+        solved = solver::settle(there.assembly);
+    }
     if (!solved.holds)
         return clash_of(model, there, there.link(newest).value_or(there.mates.size() - 1));
     put(model, there, solved);
+    if (loosened)
+        hold_where_they_stand(model, parent);
     return std::nullopt;
 }
 
@@ -298,9 +307,10 @@ std::string pair_words(const Model &model, const Mate &mate) { return name_at(mo
 std::string words(const Model &model, const Mate &mate) { return said(mate.type) + ": " + pair_words(model, mate); }
 
 void settle(const Model &before, Model &after) {
+    settle_links(before, after);
     if (after.mates.empty())
         return;
-    if (before.instances == after.instances && before.mates == after.mates)
+    if (before.instances == after.instances && before.mates == after.mates && before.links == after.links)
         return;
     for (const auto &parent : jointed(after))
         solve(after, parent); // joints that no longer hold leave every part at its last place; the view says which they are
@@ -388,6 +398,7 @@ void mates_dissolved(Model &model, const Model &before, const Instance &group, c
     });
     const bool elsewhere = !became.empty();
     std::vector<std::shared_ptr<const Mate>> copies;
+    std::map<std::string, std::string> renamed;
     for (auto &mate : model.mates) {
         if (mate->parent != group.source)
             continue;
@@ -400,12 +411,14 @@ void mates_dissolved(Model &model, const Model &before, const Instance &group, c
         }
         if (elsewhere) {
             moved.id = "mate-" + core::command_support::next_number(model, "mate");
+            renamed.emplace(mate->id, moved.id);
             copies.push_back(std::make_shared<const Mate>(std::move(moved)));
         } else {
             mate = std::make_shared<const Mate>(std::move(moved));
         }
     }
     model.mates.insert(model.mates.end(), copies.begin(), copies.end());
+    copy_links(model, renamed);
 }
 
 void mates_regrouped(Model &model, const Model &before, const std::vector<std::string> &ids, const std::string &from, const std::string &into) {

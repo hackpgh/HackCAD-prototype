@@ -207,6 +207,10 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `mates`: the joints of the assembly with what their free movements stand at, their limits, and what is wrong with them.
  * - `mate_pick`: what a picked face, edge or corner is good for as one side of a joint, with its lasting name.
  * - `mate_preview`: where parts would go if a joint were made or changed, or parts were moved; the document stays. Can be read apart.
+ * - `links`: the links between joints with their ratio, what the firmware of a machine is told, and what is wrong with them; and the
+ *   motors on joints with their speed.
+ * - `link_preview`: a link as it would be if it were made or changed, or why it cannot be; the document stays.
+ * - `drive_preview`: where the parts come when a joint is driven to a value; the document stays. Can be read apart.
  * - `mate_upkeep`: whether joints have to follow changed shapes, and which loose parts touch another one. It builds what is not built
  *   yet: read it with hc_query_apart().
  * - `mate_offers`: the places that a library part may take on the placed part that it is dropped on, the best first. Can be read apart.

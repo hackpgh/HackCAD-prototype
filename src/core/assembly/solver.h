@@ -15,6 +15,7 @@
 #include <array>
 #include <cstddef>
 #include <limits>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -58,9 +59,23 @@ struct Miss {
 };
 Miss miss_at(const Link &link, const kernel::Motion &motion);
 
+/** One free movement of one joint. */
+struct Way {
+    std::size_t link = 0, freedom = 0;
+
+    bool operator==(const Way &) const = default;
+};
+
+/** Two free movements that go together (R-MOT-001): `driven` is `per` times `driver`, and `offset` more; in mm and degrees. */
+struct Ratio {
+    Way driver, driven;
+    double per = 1, offset = 0;
+};
+
 struct Assembly {
     std::vector<kernel::Motion> bodies; ///< Where each one stands.
     std::vector<Link> links;
+    std::vector<Ratio> ratios = {};
     std::size_t still = 0;              ///< The body that never moves.
 };
 
@@ -76,9 +91,16 @@ struct Drive {
     double value = 0;
 };
 
+/** An end of what a free movement may reach. */
+struct Stop {
+    Way way;
+    bool highest = false;
+};
+
 struct Solved {
     bool holds = true;    ///< Whether every joint is held. If not, the bodies and the values are those before.
-    bool arrived = true;  ///< Whether every drive reached its value.
+    bool arrived = true;  ///< Whether every drive reached its value, or the limit before it.
+    std::optional<Stop> stop = {}; ///< The limit that ends a drive before its value: of the driven movement, or of one that goes with it.
     std::vector<kernel::Motion> bodies;
     std::vector<Values> values; ///< Of each link.
 };
@@ -90,10 +112,18 @@ Solved pull(const Assembly &assembly, const std::vector<Pull> &pulls);
 /** The same, and then brings free movements to values, as far as limits and loops allow. */
 Solved drive(const Assembly &assembly, const std::vector<Drive> &drives);
 
+/** A free movement as another one carries it: at `per` times its value, and `offset` more. */
+struct Carried {
+    Way way;
+    double per = 1, offset = 0;
+};
+/** All that goes with a free movement by ratios, whichever side of them it is on, itself first. */
+std::vector<Carried> carried_by(const Assembly &assembly, const Way &way);
+
 /** The smallest set of links found that cannot hold together: none can be left out. Empty when all hold. `first` is tried first. */
 std::vector<std::size_t> contradiction(const Assembly &assembly, std::size_t first);
 
-/** In how many ways each body can move while all joints hold, from 0 to 6; limits count for nothing. */
+/** In how many ways each body can move while all joints and ratios hold, from 0 to 6; limits count for nothing. */
 std::vector<std::size_t> free_movements(const Assembly &assembly);
 
 /** The links that close a loop and take no movement away that others have not taken; one with limits is never among them. */

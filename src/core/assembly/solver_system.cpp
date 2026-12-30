@@ -28,15 +28,25 @@ System::System(const Assembly &assembly) : assembly_(assembly) {
     size_ = std::min(size_, 1e4);
     grow();
     place();
+    in_loop_.assign(free_.size(), false);
+    for (const auto i : closing_)
+        for (const auto &[column, twist] : against(i))
+            in_loop_[static_cast<std::size_t>(column)] = true;
+    swings_ = in_loop_;
 }
 
 bool System::close(const std::vector<Drive> &held) {
     const auto before = values_;
     double last = std::numeric_limits<double>::infinity();
     int stuck = 0;
+    double reach = 0; // so far from 0 that a number has no more digits
+    for (std::size_t i = 0; i < values_.size(); ++i)
+        for (std::size_t n = 0; n < count_of(assembly_.links[i].type); ++n)
+            reach = std::max(reach, std::abs(values_[i][static_cast<Index>(n)]) * scale(i, n));
+    const double closed = CLOSED + 2e-15 * reach;
     for (int step = 0; step < 60; ++step) {
         const double off = error(held);
-        if (off <= CLOSED)
+        if (off <= closed)
             return true;
         stuck = off > last * 0.9 ? stuck + 1 : 0;
         if (stuck > 5)
@@ -72,6 +82,8 @@ bool System::close_from_beside() {
 }
 
 void System::pull(const std::vector<Pull> &pulls) {
+    for (const auto &one : pulls)
+        for_each_before(one.body, [&](Index column, const Twist &) { swings_[static_cast<std::size_t>(column)] = true; });
     double damping = 1e-4;
     double off = distance(pulls);
     for (int step = 0; step < MOST_STEPS && off > 1e-18 && damping < 1e9; ++step) {
@@ -99,17 +111,26 @@ void System::pull(const std::vector<Pull> &pulls) {
 }
 
 bool System::drive(const std::vector<Drive> &drives) {
+    std::vector<double> targets, steps;
+    double most = 10 * MOST_STEPS;
+    for (const auto &one : drives) {
+        targets.push_back(aim(one).value);
+        steps.push_back(longest(one));
+        most = std::max(most, 2 * std::abs(targets.back() - value(one)) / steps.back());
+    }
     double share = 1;
-    for (int step = 0; step < 10 * MOST_STEPS; ++step) {
+    for (double step = 0; step < most; ++step) {
         double largest = 0; // of the ways to go, in steps
-        for (const auto &one : drives)
-            largest = std::max(largest, std::abs(target(one) - value(one)) / longest(one));
+        for (std::size_t i = 0; i < drives.size(); ++i)
+            largest = std::max(largest, std::abs(targets[i] - value(drives[i])) / steps[i]);
         if (largest <= 1e-12)
             return true;
         const double part = std::min(1.0, share / largest);
         std::vector<Drive> held;
-        for (const auto &one : drives)
-            held.push_back({one.link, one.freedom, part == 1.0 ? target(one) : value(one) + (target(one) - value(one)) * part});
+        for (std::size_t i = 0; i < drives.size(); ++i) {
+            const auto &one = drives[i];
+            held.push_back({one.link, one.freedom, part == 1.0 ? targets[i] : value(one) + (targets[i] - value(one)) * part});
+        }
         const auto before = values_;
         if (close(held) && !leapt(before)) {
             share = std::min(1.0, share * 2);
@@ -140,6 +161,19 @@ Eigen::MatrixXd System::loops(const std::vector<std::size_t> &links) const {
     std::vector<Row> rows;
     for (const auto link : links)
         add_loop(link, rows);
+    return matrix(rows);
+}
+
+Eigen::MatrixXd System::held() const {
+    std::vector<Row> rows;
+    for (const auto link : closing_)
+        add_loop(link, rows);
+    for (const auto &ratio : assembly_.ratios)
+        rows.push_back(row_of(ratio));
+    return matrix(rows);
+}
+
+Eigen::MatrixXd System::matrix(const std::vector<Row> &rows) const {
     Eigen::MatrixXd all = Eigen::MatrixXd::Zero(static_cast<Index>(rows.size()), static_cast<Index>(free_.size()));
     for (std::size_t r = 0; r < rows.size(); ++r)
         for (const auto &[column, entry] : rows[r].entries)
@@ -350,17 +384,6 @@ Row System::row_of(std::size_t i, std::size_t number) const {
     return row;
 }
 
-double System::target(const Drive &drive) const {
-    const auto &range = assembly_.links[drive.link].ranges[drive.freedom];
-    return std::clamp(drive.value, range.lowest, range.highest);
-}
-
-double System::longest(const Drive &drive) const {
-    if (turns(assembly_.links[drive.link].type, drive.freedom))
-        return LARGEST_TURN / DEGREE;
-    return closing_.empty() ? 1e9 : LARGEST_TURN * size_;
-}
-
 double System::error(const std::vector<Drive> &held) const {
     double largest = 0;
     for (const auto i : closing_) {
@@ -370,6 +393,8 @@ double System::error(const std::vector<Drive> &held) const {
     for (std::size_t i = 0; i < values_.size(); ++i)
         for (std::size_t n = 0; n < count_of(assembly_.links[i].type); ++n)
             largest = std::max(largest, std::abs(outside(i, n, 0)));
+    for (const auto &ratio : assembly_.ratios)
+        largest = std::max(largest, std::abs(off(ratio)));
     for (const auto &one : held)
         largest = std::max(largest, std::abs(one.value - value(one)) * unit(one.link, one.freedom) * scale(one.link, one.freedom));
     return largest;
@@ -390,17 +415,19 @@ double System::distance(const std::vector<Pull> &pulls) const {
 }
 
 bool System::leapt(const std::vector<Inner> &before) const {
-    for (const auto &one : free_)
-        if (one.turns && std::abs(values_[one.link][static_cast<Index>(one.number)] - before[one.link][static_cast<Index>(one.number)]) > 6 * LARGEST_TURN &&
-            assembly_.links[one.link].type != Type::ball && !closing_.empty())
+    for (std::size_t i = 0; i < free_.size(); ++i) {
+        const auto &[link, number, turning] = free_[i];
+        const auto n = static_cast<Index>(number);
+        if (turning && in_loop_[i] && assembly_.links[link].type != Type::ball && std::abs(values_[link][n] - before[link][n]) > 6 * LARGEST_TURN)
             return true;
+    }
     return false;
 }
 
 void System::move(const VectorXd &change) {
     double largest = 0;
     for (std::size_t i = 0; i < free_.size(); ++i)
-        if (free_[i].turns)
+        if (free_[i].turns && (swings_[i] || assembly_.links[free_[i].link].type == Type::ball))
             largest = std::max(largest, std::abs(change[static_cast<Index>(i)]) / size_);
     const double share = largest > LARGEST_TURN ? LARGEST_TURN / largest : 1;
     for (std::size_t i = 0; i < free_.size(); ++i) {
@@ -432,6 +459,8 @@ std::optional<VectorXd> System::solve(const std::vector<Drive> &held, const std:
     std::vector<Row> fixed;
     for (const auto i : closing_)
         add_loop(i, fixed);
+    for (const auto &ratio : assembly_.ratios)
+        fixed.push_back(row_of(ratio));
     for (const auto &one : held) {
         auto row = row_of(one.link, one.freedom);
         row.wanted = (one.value - value(one)) * unit(one.link, one.freedom) * scale(one.link, one.freedom);

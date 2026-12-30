@@ -156,18 +156,8 @@ void MateMode::start(const QString &mate, const QString &moving) {
     close();
     m_mate = mate;
     m_isOpen = true;
-    if (found && m_work.list().groupAt(m_work.open()) != found->parent) {
-        // The place of its sub-assembly, or the first one of several.
-        for (const auto &place : m_work.list().places) {
-            auto path = AssemblyList::parentOf(place.path);
-            while (!path.isEmpty() && m_work.list().groupAt(path) != found->parent)
-                path = AssemblyList::parentOf(path);
-            if (m_work.list().groupAt(path) == found->parent) {
-                m_work.openGroup(path);
-                break;
-            }
-        }
-    }
+    if (found)
+        m_work.openParent(found->parent);
     m_work.choose({}); // its parts are picked now, not dragged
     m_work.setExact(true);
     if (found) {

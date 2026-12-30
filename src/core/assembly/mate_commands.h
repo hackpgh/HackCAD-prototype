@@ -20,6 +20,12 @@ namespace assembly {
 /** What a command would make of the model, or why it cannot be done, with the joints in the way. */
 using Tried = std::variant<core::Applied, Clash>;
 
+/** The clash for an ID in a field of the arguments that nothing has. */
+Clash missing(const char *field, const std::string &id);
+
+/** The outcome of a command; the joints in the way are only for a trial. */
+std::variant<core::Applied, core::Refusal> plain(Tried tried);
+
 /** `add_mate`, `edit_mate` or `move_instances` with their arguments; for another type a clash says so. */
 Tried try_command(const core::Model &model, const std::string &type, const json::Value &args);
 

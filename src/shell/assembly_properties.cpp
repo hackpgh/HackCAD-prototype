@@ -155,8 +155,13 @@ void AssemblyProperties::showMissing(const QString &why) {
         m_other->addItem(one.name, one.part);
 }
 
+void AssemblyProperties::setCovered(bool isCovered) {
+    if (std::exchange(m_isCovered, isCovered) != isCovered)
+        refresh();
+}
+
 void AssemblyProperties::refresh() {
-    const auto path = m_work.isShown() && m_work.chosen().size() == 1 ? m_work.chosen().first() : QString();
+    const auto path = m_work.isShown() && !m_isCovered && m_work.chosen().size() == 1 ? m_work.chosen().first() : QString();
     const auto *one = path.isEmpty() ? nullptr : m_work.list().instance(path);
     setVisible(one);
     const bool isAnother = std::exchange(m_path, path) != path;

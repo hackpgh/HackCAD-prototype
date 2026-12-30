@@ -76,7 +76,8 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
                     std::move(applied.name),
                     group ? *group->as<std::string>() : "",
                     std::make_shared<const Model>(std::move(applied.model)),
-                    applied.follows};
+                    applied.follows,
+                    std::move(applied.notices)};
 }
 
 std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command) {
@@ -89,7 +90,7 @@ std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command)
     const bool joins = follows || (!group_.empty() && group_ == next.group);
     Step step{{}, next.type, next.name, model_, next.model, revision_ + 1};
     const auto events = events_.size();
-    add_event("command", *model_, *next.model, joins ? &done_.back() : &step, nullptr);
+    add_event("command", *model_, *next.model, joins ? &done_.back() : &step, nullptr, std::move(next.notices));
     try {
         if (joins) {
             done_.back().commands.push_back(std::move(next.entry));
@@ -178,7 +179,7 @@ std::vector<std::string> Document::log() const {
 
 /** Adds the event for the change to the next revision, or for the first one when the document is opened. */
 void Document::add_event(const char *cause, const Model &before, const Model &after, const Step *undo,
-                         const Step *redo) {
+                         const Step *redo, std::vector<std::string> notices) {
     if (silent_)
         return;
     const auto list = [](const std::vector<Entity> &entities) {
@@ -199,13 +200,15 @@ void Document::add_event(const char *cause, const Model &before, const Model &af
     for (const auto &[name, step] : {std::pair{"undo", undo}, {"redo", redo}})
         if (step)
             event.emplace(name, json::Value{json::Object{{"command", {step->type}}, {"name", {step->name}}}});
-    if (std::string_view(cause) == "command")
-        if (const auto notices = assembly::notices(before, after); !notices.empty()) {
-            json::Array texts;
-            for (const auto &text : notices)
-                texts.push_back({text});
+    if (std::string_view(cause) == "command") {
+        for (auto &text : assembly::notices(before, after))
+            notices.push_back(std::move(text));
+        json::Array texts;
+        for (auto &text : notices)
+            texts.push_back({std::move(text)});
+        if (!texts.empty())
             event.emplace("notices", json::Value{std::move(texts)});
-        }
+    }
     events_.push_back({std::move(event)});
 }
 

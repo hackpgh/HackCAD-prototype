@@ -1,8 +1,8 @@
 // Boxes in parts of their own, placed in the assembly and joined, for the tests of its joints.
 #pragma once
 
+#include "core/assembly/assembly.h"
 #include "core/assembly/instances.h"
-#include "core/assembly/mate_views.h"
 #include "core/assembly/mates.h"
 #include "core/schema.h"
 
@@ -96,10 +96,10 @@ struct Bench : core::Session {
     kernel::Vec3 origin(const std::string &instance) const { return at(instance).shift; }
     assembly::Mate mate(const std::string &id) const { return *assembly::find_mate(*document().snapshot(), id); }
 
-    json::Value look(const std::string &view) const { return assembly_work::look(*this, view); }
+    json::Value look(const std::string &view, const std::string &args = "{}") const { return assembly_work::look(*this, view, *json::parse(args)); }
     /** A view that is read beside the document. */
     json::Value apart(const std::string &view, const std::string &args = "{}") const {
-        for (const auto &one : assembly::mate_apart_views())
+        for (const auto &one : assembly::apart_views())
             if (one.name == view) {
                 const auto result = one.read(*document().snapshot(), *json::parse(args), [] { return false; });
                 EXPECT_EQ(schema::check(result, *schema::definition("view:" + view)).value_or(""), "") << json::write(result);

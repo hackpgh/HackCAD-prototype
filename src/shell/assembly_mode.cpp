@@ -7,6 +7,7 @@
 #include "assembly_work.h"
 #include "export_job.h"
 #include "library_placing.h"
+#include "link_mode.h"
 #include "make_it_move.h"
 #include "mate_keeping.h"
 #include "mate_mode.h"
@@ -40,6 +41,7 @@ constexpr int NAMES = 3;
 AssemblyMode::AssemblyMode(const ModeHost &host)
     : m_host(host), m_work(new AssemblyWork(host.project, host.selection, host.viewport, this)),
       m_picks(new AssemblyPicks(host.project, *m_work, host.viewport, this)), m_keeping(new MateKeeping(host.project, *m_work, this)), m_mates(new MateMode(host, *m_work, this)),
+      m_links(new LinkMode(host, *m_work, this)),
       m_offers(new MateOffers(host, *m_work, *m_keeping, this)), m_makeItMove(new MakeItMove(host, *m_work, *m_mates, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
       m_tree(new AssemblyTree(*m_work)), m_properties(new AssemblyProperties(host.project, *m_work)),
       m_askFile([](QWidget &over, const QString &suggested) {
@@ -55,9 +57,26 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
     connect(m_bar, &AssemblyBar::exportWanted, this, &AssemblyMode::saveStep);
     connect(m_bar, &AssemblyBar::jointWanted, m_mates, &MateMode::openForChosen);
     connect(m_mates, &MateMode::openChanged, m_offers, &MateOffers::leave);
+    connect(m_bar, &AssemblyBar::linkWanted, m_links, &LinkMode::open);
+    connect(m_bar, &AssemblyBar::motorWanted, m_links, [this] { m_links->drive(); });
+    // One panel at a time.
+    connect(m_mates, &MateMode::openChanged, m_links, [this] {
+        if (m_mates->isInUse())
+            m_links->close();
+    });
+    connect(m_links, &LinkMode::openChanged, m_mates, [this] {
+        if (m_links->isInUse()) {
+            m_mates->close();
+            m_offers->leave();
+        }
+        if (m_properties)
+            m_properties->setCovered(m_links->isInUse());
+    });
     auto *joints = new MateRows(host.project, *m_work);
     m_tree->addBelow(*joints);
     connect(joints, &MateRows::editWanted, m_mates, &MateMode::edit);
+    connect(joints, &MateRows::linkWanted, m_links, &LinkMode::edit);
+    connect(joints, &MateRows::driveWanted, m_links, &LinkMode::drive);
     if (auto *placing = host.modes.find<LibraryPlacing>())
         placing->setDropped([this](const QJsonObject &part, const print_meshes::Placement &place, const QPointF &at) { m_offers->drop(part, place, at); });
     connect(m_work, &AssemblyWork::said, this, [this](const QString &why) {
@@ -85,6 +104,7 @@ void AssemblyMode::show(bool isShown) {
     if (!isShown) {
         m_offers->leave();
         m_mates->close();
+        m_links->close();
     }
     m_work->setShown(isShown);
     m_picks->setShown(isShown);

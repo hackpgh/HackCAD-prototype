@@ -24,6 +24,8 @@ namespace {
 
 /** So many joints are in sight before the list scrolls. */
 constexpr int ROWS = 5;
+/** Where a row says that it is a link. */
+constexpr int LINK = Qt::UserRole + 1;
 
 } // namespace
 
@@ -48,7 +50,14 @@ MateRows::MateRows(const Project &project, AssemblyWork &work, QWidget *parent) 
         if (mate)
             m_work.choose({AssemblyList::join(m_work.open(), mate->moving.instance)});
     });
-    connect(m_rows, &QListWidget::itemDoubleClicked, this, &MateRows::edit);
+    connect(m_rows, &QListWidget::itemDoubleClicked, this, [this] {
+        if (!isLink())
+            edit();
+    });
+    connect(m_rows, &QListWidget::itemClicked, this, [this] {
+        if (isLink())
+            edit();
+    });
     connect(m_rows, &QListWidget::customContextMenuRequested, this, [this](const QPoint &at) {
         if (!m_rows->itemAt(at))
             return;
@@ -72,16 +81,12 @@ void MateRows::list() {
     m_rows->clear();
     m_rows->setProperty("open", m_work.open());
     const auto parent = m_work.list().groupAt(m_work.open());
-    const auto partOf = [this](const MateList::End &end) {
-        const auto *part = m_work.list().instance(end.pick["place"_L1].toString()); // the one picked, also inside a sub-assembly
-        return part ? part->name : end.instance;
-    };
     for (const auto &mate : m_work.mates().mates) {
         if (mate.parent != parent)
             continue;
         const auto range = MateList::rangeOf(mate, m_project);
         const auto type = MatePanel::nameOf(mate.type);
-        const auto pair = tr("%1 on %2", "the part that moves and the one it moves on").arg(partOf(mate.moving), partOf(mate.still));
+        const auto pair = m_work.pairOf(mate);
         auto words = range.isEmpty() ? type : tr("%1 · %2", "a joint and how far it moves").arg(type, range);
         auto spoken = range.isEmpty() ? tr("%1, %2", "a joint and its two parts").arg(type, pair)
                                       : tr("%1, %2, %3", "a joint, its two parts, and how far it moves").arg(type, pair, QString(range).replace(u" mm"_s, tr(" millimetres")).replace(u"°"_s, tr(" degrees")));
@@ -97,6 +102,7 @@ void MateRows::list() {
         if (mate.id == was)
             m_rows->setCurrentItem(row);
     }
+    listLinks(parent, was);
     const int count = m_rows->count();
     if (count)
         m_rows->setFixedHeight(m_rows->sizeHintForRow(0) * std::min(count, ROWS) + 2 * m_rows->frameWidth());
@@ -104,22 +110,42 @@ void MateRows::list() {
     m_isShowing = false;
 }
 
+void MateRows::listLinks(const QString &parent, const QString &was) {
+    for (const auto &link : m_work.links().links) {
+        if (link.parent != parent)
+            continue;
+        const auto way = link.problem.isEmpty() ? link.ratio : link.isWhole ? tr("moves nothing") : tr("incomplete");
+        auto *row = new QListWidgetItem(pictureIcon(link.problem.isEmpty() ? u"link-"_s + link.kind : u"link-broken"_s),
+                                        link.name + u'\n' + tr("Link · %1", "a link and its ratio, or what is wrong").arg(way), m_rows);
+        row->setData(Qt::UserRole, link.id);
+        row->setData(LINK, true);
+        row->setData(Qt::AccessibleTextRole, tr("%1, link, %2").arg(link.name, way));
+        row->setToolTip(link.problem.isEmpty() ? tr("Click to see how it moves, and to change it") : link.problem);
+        if (link.id == was)
+            m_rows->setCurrentItem(row);
+    }
+}
+
+bool MateRows::isLink() const { return m_rows->currentItem() && m_rows->currentItem()->data(LINK).toBool(); }
+
 void MateRows::edit() {
-    if (const auto mate = current(); !mate.isEmpty())
-        QTimer::singleShot(0, this, [this, mate] { emit editWanted(mate); }); // not while the list works with the row
+    if (const auto id = current(); !id.isEmpty())
+        QTimer::singleShot(0, this, [this, id, isOne = isLink()] { isOne ? emit linkWanted(id) : emit editWanted(id); }); // not while the list works with the row
 }
 
 void MateRows::remove() {
-    if (const auto mate = current(); !mate.isEmpty())
-        m_work.run(u"delete_mates"_s, {{"mates"_L1, QJsonArray{mate}}});
+    if (const auto id = current(); !id.isEmpty())
+        m_work.run(isLink() ? u"delete_links"_s : u"delete_mates"_s, {{isLink() ? "links"_L1 : "mates"_L1, QJsonArray{id}}});
 }
 
 QMenu *MateRows::menu() {
     auto *menu = new QMenu(this);
     menu->setObjectName(u"mateMenu"_s);
-    menu->addAction(tr("Edit joint"), this, &MateRows::edit)->setObjectName(u"mate-edit"_s);
+    menu->addAction(isLink() ? tr("Edit link") : tr("Edit joint"), this, &MateRows::edit)->setObjectName(u"mate-edit"_s);
+    if (const auto *mate = isLink() ? nullptr : m_work.mates().mate(current()); mate && LinkList::drivenWay(*mate))
+        menu->addAction(tr("Drive joint"), this, [this, id = mate->id] { emit driveWanted(id); })->setObjectName(u"mate-drive"_s);
     menu->addSeparator();
-    menu->addAction(tr("Delete joint"), this, &MateRows::remove)->setObjectName(u"mate-delete"_s);
+    menu->addAction(isLink() ? tr("Delete link") : tr("Delete joint"), this, &MateRows::remove)->setObjectName(u"mate-delete"_s);
     return menu;
 }
 

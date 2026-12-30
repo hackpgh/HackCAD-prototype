@@ -140,6 +140,9 @@ QStringList namesIn(const Project &project) {
     for (const auto &list : {assembly[u"instances"], assembly[u"assemblies"]})
         for (const auto &one : list.toArray())
             names << one[u"name"].toString();
+    const auto links = QJsonDocument::fromJson(project.query(u"links"_s).value_or(QByteArray())).object()[u"links"].toArray();
+    for (const auto &link : links)
+        names << link[u"name"].toString();
     const auto circuit = QJsonDocument::fromJson(project.query(u"netlist"_s).value_or(QByteArray())).object();
     for (const auto &net : circuit[u"nets"].toArray())
         names << net[u"name"].toString() << net[u"shown"].toString();

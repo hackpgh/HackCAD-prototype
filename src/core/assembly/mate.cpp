@@ -25,10 +25,6 @@ std::string text_or(const json::Value &value, const char *name, const char *othe
     const auto *given = value.member(name);
     return given ? *given->as<std::string>() : std::string(otherwise);
 }
-bool flag(const json::Value &value, const char *name) {
-    const auto *given = value.member(name);
-    return given && *given->as<bool>();
-}
 
 At numbers_in(const json::Value *value) {
     At at = HERE;

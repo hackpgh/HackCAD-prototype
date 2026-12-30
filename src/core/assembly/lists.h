@@ -29,4 +29,10 @@ inline json::Value texts(const std::vector<std::string> &all) {
     return {std::move(list)};
 }
 
+/** Whether an object says yes to something; no when it says nothing of it. */
+inline bool flag(const json::Value &value, const char *name) {
+    const auto *given = value.member(name);
+    return given && *given->as<bool>();
+}
+
 } // namespace assembly

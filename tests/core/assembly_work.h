@@ -15,10 +15,10 @@ using joint_work::command;
 using joint_work::INCH;
 
 /** A view of the module assembly, checked against its schema. */
-inline json::Value look(const core::Session &session, const std::string &name) {
+inline json::Value look(const core::Session &session, const std::string &name, const json::Value &args = {json::Object{}}) {
     for (const auto &one : assembly::views())
         if (one.name == name) {
-            const auto result = one.read(session, {json::Object{}});
+            const auto result = one.read(session, args);
             EXPECT_EQ(schema::check(result, *schema::definition("view:" + name)).value_or(""), "") << json::write(result);
             return result;
         }

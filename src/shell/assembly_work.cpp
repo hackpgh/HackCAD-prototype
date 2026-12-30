@@ -119,6 +119,7 @@ void AssemblyWork::read() {
     const auto answer = m_project.isClosed() ? std::nullopt : m_project.query(u"assembly"_s);
     m_list = AssemblyList::read(answer.value_or(QByteArray()));
     m_mates = MateList::read(m_isShown && answer ? m_project.query(u"mates"_s).value_or(QByteArray()) : QByteArray());
+    m_links = LinkList::read(m_isShown && answer ? m_project.query(u"links"_s).value_or(QByteArray()) : QByteArray());
     while (!m_open.isEmpty() && (known({m_open}).isEmpty() || m_list.groupAt(m_open).isEmpty()))
         m_open = AssemblyList::parentOf(m_open);
     const auto still = known(m_chosen);
@@ -246,6 +247,27 @@ void AssemblyWork::openGroup(const QString &path) {
     if (m_isShown)
         show();
     emit choiceChanged();
+}
+
+void AssemblyWork::openParent(const QString &group) {
+    if (m_list.groupAt(m_open) == group)
+        return;
+    for (const auto &place : m_list.places) {
+        auto path = AssemblyList::parentOf(place.path);
+        while (!path.isEmpty() && m_list.groupAt(path) != group)
+            path = AssemblyList::parentOf(path);
+        if (m_list.groupAt(path) == group)
+            return openGroup(path);
+    }
+}
+
+QString AssemblyWork::pairOf(const MateList::Mate &mate) const {
+    const auto partOf = [this](const MateList::End &end) {
+        const auto *part = m_list.instance(end.pick["place"_L1].toString()); // the one picked, also inside a sub-assembly
+        return part ? part->name : end.instance;
+    };
+    const auto moving = partOf(mate.moving), still = partOf(mate.still);
+    return tr("%1 on %2", "the part that moves and the one it moves on").arg(moving, still);
 }
 
 void AssemblyWork::closeGroup() {

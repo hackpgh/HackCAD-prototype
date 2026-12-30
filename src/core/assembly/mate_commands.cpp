@@ -1,8 +1,10 @@
 #include "core/assembly/mate_commands.h"
 
 #include "core/assembly/instances.h"
+#include "core/assembly/lists.h"
 #include "core/assembly/mate_frames.h"
 #include "core/assembly/mates.h"
+#include "core/assembly/motion_links.h"
 #include "core/command_support.h"
 #include "core/exchange/import_commands.h"
 #include "core/params/names.h"
@@ -35,22 +37,10 @@ using solver::Type;
 using State = naming::Outcome::State;
 
 Clash no(std::string reason) { return {std::move(reason)}; }
-Clash missing(const char *field, const std::string &id) { return no(core::project_commands::unknown(field, id).reason); }
-
-/** The outcome of a command; the joints in the way are only for a trial. */
-core::command_support::Outcome plain(Tried tried) {
-    if (auto *clash = std::get_if<Clash>(&tried))
-        return Refusal{std::move(clash->reason)};
-    return std::get<Applied>(std::move(tried));
-}
 
 std::string text_in(const json::Value &args, const char *name) {
     const auto *given = args.member(name);
     return given ? *given->as<std::string>() : std::string();
-}
-bool yes(const json::Value &args, const char *name) {
-    const auto *given = args.member(name);
-    return given && *given->as<bool>();
 }
 
 std::vector<std::string> list_in(const json::Value &args, const char *name) {
@@ -208,7 +198,7 @@ std::optional<Clash> join(Model &model, Mate &mate, const json::Value &still_pic
         if (const auto *clash = std::get_if<Clash>(&place))
             return *clash;
         offset = std::get<Motion>(place);
-    } else if (yes(args, "align")) {
+    } else if (flag(args, "align")) {
         offset = together(still, moving, mate.type, offset);
     }
     const auto place = kernel::then(back(kernel::then(motion_of(moving.end.frame), moving.in_body)), kernel::then(offset, still.frame()));
@@ -318,7 +308,7 @@ Tried add_mate(const Model &before, const json::Value &args) {
         return missing("into", mate.parent);
     if (auto clash = join(result.model, mate, *args.member("still"), *args.member("moving"), args))
         return std::move(*clash);
-    if (yes(args, "reverse"))
+    if (flag(args, "reverse"))
         turn_round(mate);
     if (auto clash = limit(result.model, mate, args))
         return std::move(*clash);
@@ -366,13 +356,17 @@ Tried edit_mate(const Model &before, const json::Value &args) {
             return *clash;
         mate.offset = at_of(std::get<Motion>(given));
     }
-    if (yes(args, "reverse"))
+    if (flag(args, "reverse"))
         turn_round(mate);
     if (auto clash = limit(result.model, mate, args))
         return std::move(*clash);
     drop_automatic(result.model, mate);
     result.name = words(before, mate);
+    const bool elsewhere = json::write(to_json(mate.still)) != json::write(to_json(was->still)) ||
+                           json::write(to_json(mate.moving)) != json::write(to_json(was->moving)) || mate.offset != was->offset || mate.type != was->type;
     keep(result.model, std::move(mate));
+    if (elsewhere)
+        take_hold_of(result.model, id);
     if (auto clash = hold(result.model, id, args))
         return std::move(*clash);
     return result;
@@ -521,6 +515,14 @@ bool names_parts(const json::Value &args) {
 }
 
 } // namespace
+
+Clash missing(const char *field, const std::string &id) { return no(core::project_commands::unknown(field, id).reason); }
+
+core::command_support::Outcome plain(Tried tried) {
+    if (auto *clash = std::get_if<Clash>(&tried))
+        return Refusal{std::move(clash->reason)};
+    return std::get<Applied>(std::move(tried));
+}
 
 Tried move_tried(const Model &before, const json::Value &args) {
     const auto ids = list_in(args, "instances");

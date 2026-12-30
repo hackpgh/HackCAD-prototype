@@ -2,6 +2,7 @@
 
 #include "assembly_work.h"
 #include "interface_scale.h"
+#include "pictures.h"
 #include "process_chips.h"
 #include "screen_part.h"
 #include "tool_bar.h"
@@ -11,6 +12,10 @@
 #include <QJsonObject>
 #include <QKeySequence>
 #include <QMenu>
+#include <QToolButton>
+
+#include <algorithm>
+#include <utility>
 
 using Qt::StringLiterals::operator""_s;
 
@@ -22,8 +27,8 @@ QString inMenu(QString name) { return name.replace(u'&', u"&&"_s); }
 } // namespace
 
 AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
-    : QWidget(parent), m_work(work), m_sources(new QMenu(this)), m_insert(new QAction(tr("Insert"), this)),
-      m_joint(new QAction(tr("Joint"), this)),
+    : QWidget(parent), m_work(work), m_sources(new QMenu(this)), m_kinds(new QMenu(this)), m_insert(new QAction(tr("Insert"), this)),
+      m_joint(new QAction(tr("Joint"), this)), m_links(new QAction(tr("Links"), this)),
       m_group(new QAction(tr("New sub-assembly"), this)), m_open(new QAction(tr("Open"), this)), m_dissolve(new QAction(tr("Dissolve"), this)),
       m_export(new QAction(tr("Export assembly"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-ASM-01.E1"), tr("Assembly toolbar"));
@@ -42,7 +47,12 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     m_sources->setObjectName(u"assembly-sources"_s);
     m_sources->setAccessibleName(tr("What can be placed"));
     m_insert->setMenu(m_sources);
-    m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint}}, {.title = {}, .actions = {m_group, m_open, m_dissolve}}, {.title = {}, .actions = {m_export}}}, nullptr);
+    name(*m_links, u"assembly-links"_s, tr("Lets one joint move another, as gears, a belt, a lead screw or a rack do, or puts a motor on a joint."));
+    listLinks();
+    m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint, m_links}}, {.title = {}, .actions = {m_group, m_open, m_dissolve}}, {.title = {}, .actions = {m_export}}}, nullptr);
+    for (auto *button : m_strip->findChildren<QToolButton *>())
+        if (button->defaultAction() == m_links)
+            nameScreenPart(*button, QLatin1StringView("SCR-MOTION-02.E1"), m_links->text());
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 6, 0, 6, 0);
     layout->addWidget(m_strip, 1);
@@ -60,7 +70,29 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
 
 AssemblyBar::~AssemblyBar() = default;
 
+void AssemblyBar::listLinks() {
+    m_kinds->setObjectName(u"assembly-kinds"_s);
+    m_kinds->setAccessibleName(tr("Links"));
+    const std::pair<QString, QString> kinds[] = {{u"gears"_s, tr("One gear turns another, by their teeth")},
+                                                {u"belt"_s, tr("A pulley moves a slide or turns another pulley, by the pitch of the belt and the teeth")},
+                                                {u"screw"_s, tr("A turning screw moves its nut, by the pitch and the starts")},
+                                                {u"rack"_s, tr("A gear moves a rack, by the module and the teeth")}};
+    for (const auto &[kind, line] : kinds) {
+        auto *action = m_kinds->addAction(pictureIcon(u"link-"_s + kind), LinkList::nameOf(kind), this, [this, kind] { emit linkWanted(kind); });
+        action->setObjectName(u"link-"_s + kind);
+        action->setToolTip(line);
+    }
+    m_kinds->addSeparator();
+    auto *motor = m_kinds->addAction(pictureIcon(u"link-motor"_s), tr("Motor"), this, &AssemblyBar::motorWanted);
+    motor->setObjectName(u"link-motor"_s);
+    motor->setToolTip(tr("Turns or slides one joint, by hand or at a speed"));
+    m_kinds->setToolTipsVisible(true);
+    m_links->setMenu(m_kinds);
+}
+
 void AssemblyBar::showTools() {
+    const auto parent = m_work.list().groupAt(m_work.open());
+    m_links->setEnabled(std::ranges::any_of(m_work.mates().mates, [&](const auto &mate) { return mate.parent == parent && LinkList::drivenWay(mate); }));
     m_joint->setEnabled(m_work.list().in(m_work.list().groupAt(m_work.open())).size() > 1);
     m_open->setEnabled(m_work.choseGroup());
     m_dissolve->setEnabled(m_work.choseGroup());
@@ -96,7 +128,7 @@ QList<SearchEntry> AssemblyBar::searchEntries(bool isShown) const {
         if (!isShown)
             entry.reason = tr("Go to Assembly first");
         else if (!action->isEnabled())
-            entry.reason = action == m_export ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : tr("Choose a sub-assembly first");
+            entry.reason = action == m_export ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : action == m_links ? tr("Join two parts first, so that one turns or slides") : tr("Choose a sub-assembly first");
         else
             entry.place = tr("Assembly");
         entries << entry;
@@ -107,8 +139,8 @@ QList<SearchEntry> AssemblyBar::searchEntries(bool isShown) const {
 bool AssemblyBar::use(const QString &entry) {
     for (auto *action : tools())
         if (action->objectName() == entry) {
-            if (action == m_insert)
-                m_sources->popup(m_strip->mapToGlobal(QPoint(0, m_strip->height())));
+            if (auto *menu = action->menu())
+                menu->popup(m_strip->mapToGlobal(QPoint(0, m_strip->height())));
             else
                 action->trigger();
             return true;
