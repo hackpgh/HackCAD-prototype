@@ -13,8 +13,12 @@
 #include <string_view>
 
 std::optional<kernel::Result<std::shared_ptr<const eval::Solid>>> core::solid(const Model &model, std::string_view body) {
+    return solid(eval::plan_of(model, body), body);
+}
+
+std::optional<kernel::Result<std::shared_ptr<const eval::Solid>>> core::solid(const eval::Plan &plan, std::string_view body) {
     using Made = kernel::Result<std::shared_ptr<const eval::Solid>>;
-    const auto results = eval::evaluate(eval::plan_of(model, body), {eval::shared_cache()});
+    const auto results = eval::evaluate(plan, {eval::shared_cache()});
     const auto *made = results ? results->body(body) : nullptr;
     if (!made)
         return std::nullopt;

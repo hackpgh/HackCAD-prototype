@@ -5,12 +5,14 @@
  *
  * A mirror of a body is a body of its own that uses the original; one of steps goes onto their body. The plane is one of the
  * project's (`top`, `front`, `right`) at an offset, a flat face of a body, or the middle of a body along an axis, worked out
- * from its box each time (C2). A mirror that is no longer linked keeps the copy it had as text (C5).
+ * from its box each time (C2). A mirror that is no longer linked keeps the copy it had as text (C5), and of a library part also
+ * what model_kept_parts.h says (R-LIB-015 C5).
  */
 #include "core/eval/model_patterns.h"
 
 #include "core/attach/attachment.h"
 #include "core/eval/model_footprints.h"
+#include "core/eval/model_kept_parts.h"
 #include "core/eval/model_steps.h"
 #include "core/features/hole.h"
 #include "core/features/hole_sizes.h"
@@ -103,7 +105,9 @@ kernel::Result<Solid> kept_copy(const Step &step) {
         }
     if (faces.size() != kernel::face_count(*shape)) // later steps look for the names of all faces
         return Failure{Error::bad_input, "The names of the faces of the kept shape cannot be read."};
-    return Solid{*shape, std::move(faces), 0, {}, 0};
+    Solid copy{*shape, std::move(faces), 0, {}, 0};
+    copy.copies = model_kept_parts::copies(step);
+    return copy;
 }
 
 /** A cylinder that fills a hole, named after the step and the hole. */
@@ -184,7 +188,7 @@ void read_mirror(Step &step, const core::Feature &feature, const core::Model &mo
         step.references["frozen"] = *frozen;
         if (const auto faces = params.find("frozenFaces"); faces != params.end())
             step.references["frozenFaces"] = json::write(faces->second);
-        return;
+        return model_kept_parts::read(step, feature, model, part);
     }
     const auto *items = text_of(params, "items");
     if (items && *items == "steps") {

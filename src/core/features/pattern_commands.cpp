@@ -2,15 +2,19 @@
  * @file
  * The commands of patterns, mirrors, combined bodies and idler ends (R-FEAT-018 to R-FEAT-020, R-FEAT-035), on add_step() and
  * edit_step() of shape_commands. A mirror that is unlinked (`keepLinked` false, R-FEAT-019 C5) keeps the shape it has now, as
- * text in its settings `frozen` and `frozenFaces`; linking it again clears them.
+ * text in its settings `frozen` and `frozenFaces`, and of a library part what it is, in `frozenPart` (R-LIB-015 C5); linking it
+ * again clears them.
  */
 #include "core/features/pattern_commands.h"
 
 #include "core/bodies.h"
 #include "core/command_support.h"
+#include "core/eval/model_kept_parts.h"
 #include "core/eval/model_patterns.h"
+#include "core/eval/plan.h"
 #include "core/features/shape_commands.h"
 #include "core/kernel/motion.h"
+#include "core/print/process.h"
 #include "core/session.h"
 
 #include <optional>
@@ -80,6 +84,7 @@ std::variant<json::Value, Refusal> with_link(const Model &before, const json::Va
     if (*linked) {
         settings["frozen"] = json::Value{std::string()};
         settings["frozenFaces"] = json::Value{json::Array{}};
+        settings["frozenPart"] = json::Value{json::Object{}};
         return json::Value{std::move(settings)};
     }
     const auto feature = attach::feature_of(before, id);
@@ -87,7 +92,12 @@ std::variant<json::Value, Refusal> with_link(const Model &before, const json::Va
         return args; // already its own body
     if (feature && text_in(feature->params, "items") == "steps")
         return Refusal{"Only a mirror of a whole body can be unlinked."};
-    const auto made = core::solid(before, id);
+    // As the mirror left it: the steps after it on its body stay, and are computed on what is kept.
+    auto own = eval::plan_of(before, id);
+    for (auto &body : own.bodies)
+        if (body.id == id && !body.steps.empty())
+            body.steps.erase(body.steps.begin() + 1, body.steps.end());
+    const auto made = core::solid(own, id);
     if (!made || !*made)
         return Refusal{"The mirror has no shape to keep: " + (made ? made->failure().reason : std::string("it is not built."))};
     const auto kept = keep_shape(***made);
@@ -95,6 +105,9 @@ std::variant<json::Value, Refusal> with_link(const Model &before, const json::Va
         return *refusal;
     settings["frozen"] = json::Value{std::get<KeptShape>(kept).text};
     settings["frozenFaces"] = json::Value{std::get<KeptShape>(kept).faces};
+    const auto plan = print::whole_plan(before); // a footprint may come after the mirror, and after the rollback bar
+    if (const auto *body = eval::body_in(plan, id))
+        settings["frozenPart"] = eval::model_kept_parts::kept(plan, *body, ***made);
     return json::Value{std::move(settings)};
 }
 
@@ -104,7 +117,10 @@ Outcome edit_mirror(const Model &before, const json::Value &args) {
     const auto changed = with_link(before, args, text(args, "feature"));
     if (const auto *refusal = std::get_if<Refusal>(&changed))
         return *refusal;
-    return shape_commands::edit_step(before, std::get<json::Value>(changed), "mirror", &refused);
+    auto outcome = shape_commands::edit_step(before, std::get<json::Value>(changed), "mirror", &refused);
+    if (auto *applied = std::get_if<Applied>(&outcome))
+        print::keep_processes(before, applied->model); // that of the original, when the copy had it
+    return outcome;
 }
 
 /**

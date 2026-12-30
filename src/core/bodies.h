@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/eval/cache.h"
+#include "core/eval/plan.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
 
@@ -28,6 +29,9 @@ std::optional<kernel::Result<kernel::Shape>> shape(const Model &model, std::stri
 
 /** The same with the names of its faces. */
 std::optional<kernel::Result<std::shared_ptr<const eval::Solid>>> solid(const Model &model, std::string_view body);
+
+/** The same of a plan, such as one with some steps left out. */
+std::optional<kernel::Result<std::shared_ptr<const eval::Solid>>> solid(const eval::Plan &plan, std::string_view body);
 
 /** The name a body goes by: its own, as a split gives it, or that of its part; its ID when it has neither. */
 std::string body_name(const Model &model, const std::string &id, const std::string &own, const std::string &part);

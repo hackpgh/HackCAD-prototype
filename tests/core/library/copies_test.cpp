@@ -1,11 +1,14 @@
 // Library parts repeated by a pattern or a mirror (R-LIB-015): the holes of each copy in every body that it touches, and the
 // copies in the parts list.
 #include "core/exchange/references.h"
+#include "core/files.h"
 #include "core/json.h"
 #include "core/library/insert_commands.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -41,6 +44,28 @@ void feet(Work &work) {
 }
 const std::string BOTTOM = R"({"body":"extrude-1","face":")" + REGION + R"(/start"})";
 const double POCKET = PI * (5.95 / 2) * (5.95 / 2) * 2;
+
+std::string mirror(const std::string &body, double offset) {
+    return commands::make("add_mirror", R"({"part":"part-1","items":"body","body":")" + body + R"(","plane":{"plane":"right","offset":)" +
+                                            std::to_string(offset) + "}}");
+}
+std::string keep_linked(const std::string &feature, bool on) {
+    return commands::make("edit_mirror", R"({"feature":")" + feature + R"(","keepLinked":)" + (on ? "true}" : "false}"));
+}
+std::string gone(const std::string &feature) { return commands::make("delete_feature", R"({"feature":")" + feature + "\"}"); }
+
+// A bracket with a NEMA 17 motor at 20 from its left and a mirrored one at 60.
+void two_motors(Work &work) {
+    bracket(work);
+    ASSERT_EQ(work.insert(nema17(), R"("joint":)" + TOP + "," + place(20, 40, 6)), "ok");
+    work.good(mirror("library_part-1", 40));
+}
+// Whether the bracket has the holes of a motor at (x, y): the boss, 2 deep, and the screw holes, which go through.
+bool holes_at(const Work &work, double x, double y) {
+    const auto boss = work.first_material("extrude-1", x + 10.5, y, 7);
+    return boss && std::abs(*boss - 3) < 1e-6 && !work.first_material("extrude-1", x + 15.5, y + 15.5, 7) &&
+           !work.first_material("extrude-1", x - 15.5, y - 15.5, 7);
+}
 
 void press_fit(Work &work) { work.good(commands::make("set_printer", R"({"printer":{"id":"P1","name":"MK4","values":{"press":0.05}}})")); }
 
@@ -181,4 +206,108 @@ TEST(copies, the_step_of_the_pattern_is_the_one_on_its_body) {
     EXPECT_EQ(on, (std::vector<std::string>{"extrude-1 added", "extrude-2 added", "library_part-1"}));
     const auto only = eval::plan_of(work.model(), "extrude-2");
     EXPECT_NE(eval::body_in(only, "library_part-1"), nullptr) << "the body alone takes its holes from the copies of the part";
+}
+
+// R-LIB-015 TC-3: a mirrored motor keeps its holes and its place in the list without its link, until it is deleted.
+TEST(copies, an_unlinked_mirror_keeps_its_holes_and_is_counted) {
+    Work work;
+    two_motors(work);
+    const auto state = [](const Work &of) {
+        return std::vector<double>{of.measures("extrude-1").volume, count(of, "nema-17"), double(holes_at(of, 20, 40)), double(holes_at(of, 20, 42)),
+                                   double(holes_at(of, 60, 40)), double(holes_at(of, 60, 42))};
+    };
+    const auto same = [](const std::vector<double> &is, const std::vector<double> &was) {
+        ASSERT_EQ(is.size(), was.size());
+        for (std::size_t i = 0; i < is.size(); ++i)
+            EXPECT_NEAR(is[i], was[i], 1e-3) << i;
+    };
+    std::vector<std::vector<double>> states{state(work)};
+    EXPECT_EQ(count(work, "nema-17"), 2);
+    ASSERT_TRUE(holes_at(work, 20, 40) && holes_at(work, 60, 40));
+
+    work.good(keep_linked("mirror-1", false));
+    states.push_back(state(work));
+    same(states[1], states[0]);
+    const auto left = core::exchange::left_out(work.model());
+    EXPECT_NE(std::find(left.begin(), left.end(), "mirror-1"), left.end()) << "still bought, so not exported";
+
+    EXPECT_EQ(work.edit("library_part-1", R"("move":[0,2,0])"), "ok");
+    states.push_back(state(work));
+    EXPECT_TRUE(holes_at(work, 20, 42) && !holes_at(work, 20, 40)) << "the original's holes move";
+    EXPECT_TRUE(holes_at(work, 60, 40) && !holes_at(work, 60, 42)) << "the copy's stay";
+    EXPECT_EQ(count(work, "nema-17"), 2);
+
+    const auto opened = core::open_bytes(core::pack(work.model(), nullptr), "motors.hackcad");
+    ASSERT_TRUE(std::holds_alternative<core::Project>(opened));
+    Work again;
+    again.document = core::Document{std::get<core::Project>(opened).model, core::builtin_commands()};
+    same(state(again), states[2]);
+
+    work.good(gone("mirror-1"));
+    EXPECT_TRUE(holes_at(work, 20, 42));
+    EXPECT_FALSE(holes_at(work, 60, 40));
+    EXPECT_EQ(count(work, "nema-17"), 1);
+    for (std::size_t i = states.size(); i-- > 0;) {
+        ASSERT_TRUE(work.document.undo());
+        SCOPED_TRACE("undone to state " + std::to_string(i));
+        same(state(work), states[i]);
+    }
+}
+
+// R-LIB-015 C5: an unlinked copy needs nothing of the original: its size, its mode or that it is there; linked again it follows.
+TEST(copies, an_unlinked_mirror_does_not_need_its_original) {
+    Work work;
+    two_motors(work);
+    work.good(keep_linked("mirror-1", false));
+    EXPECT_EQ(work.edit("library_part-1", R"("as":"part")"), "ok");
+    EXPECT_FALSE(holes_at(work, 20, 40));
+    EXPECT_TRUE(holes_at(work, 60, 40));
+    EXPECT_EQ(count(work, "nema-17"), 2);
+    work.good(keep_linked("mirror-1", true));
+    EXPECT_FALSE(holes_at(work, 60, 40)) << "as the original, which is a Part now";
+    ASSERT_TRUE(work.document.undo());
+    work.good(gone("library_part-1"));
+    EXPECT_TRUE(holes_at(work, 60, 40));
+    EXPECT_EQ(count(work, "nema-17"), 1);
+}
+
+// R-LIB-015 C5 with the other ways to repeat a part: a pattern of the copy before and after, a mirror of the copy, a mirror of a
+// circular pattern.
+TEST(copies, an_unlinked_mirror_can_be_repeated) {
+    const std::string round = R"({"part":"part-1","items":"body","body":"library_part-1","kind":"circular","count":4,)"
+                              R"("axis":{"origin":[15,20.75,0],"direction":[0,0,1]}})";
+    const std::string up = pattern(R"("direction1":[0,1,0],"count1":2,"spacing1":20)", "mirror-1");
+    const std::string across = commands::make("add_mirror", R"({"part":"part-1","items":"body","body":"mirror-1","plane":{"plane":"front","offset":20.75}})");
+    struct Case {
+        std::string name;
+        std::vector<std::string> before, after;
+        double in_second, listed;
+    };
+    for (const auto &one : std::vector<Case>{{"the copy alone", {}, {}, 1, 2},
+                                             {"a pattern of the unlinked copy", {}, {up}, 2, 3},
+                                             {"a pattern of the copy, which then loses its link", {up}, {}, 2, 3},
+                                             {"a mirror of the unlinked copy", {}, {across}, 2, 3},
+                                             {"a mirror of the copy, which then loses its link", {across}, {}, 2, 3},
+                                             {"a mirror of a circular pattern", {commands::make("add_pattern", round)}, {}, 4, 8}}) {
+        SCOPED_TRACE(one.name);
+        Work work;
+        feet(work);
+        const double first = work.measures("extrude-1").volume, second = work.measures("extrude-2").volume;
+        ASSERT_EQ(work.insert(builtin("disc-magnet").text, R"("joint":)" + BOTTOM + "," + place(8, 10, 0)), "ok");
+        const double pocket = first - work.measures("extrude-1").volume;
+        ASSERT_GT(pocket, 50);
+        work.good(mirror("library_part-1", 41.75));
+        for (const auto &command : one.before)
+            work.good(command);
+        const double copy = work.measures("mirror-1").volume;
+        work.good(keep_linked("mirror-1", false));
+        EXPECT_NEAR(work.measures("mirror-1").volume, copy, 1e-6) << "a pattern on it is not made twice";
+        for (const auto &command : one.after)
+            work.good(command);
+        EXPECT_NEAR(second - work.measures("extrude-2").volume, one.in_second * pocket, 5e-3);
+        EXPECT_EQ(count(work, "disc-magnet"), one.listed);
+        work.good(gone("library_part-1"));
+        EXPECT_NEAR(work.measures("extrude-1").volume, first, 1e-6) << "the original's holes go with it";
+        EXPECT_NEAR(second - work.measures("extrude-2").volume, one.in_second * pocket, 5e-3) << "the copy's stay";
+    }
 }

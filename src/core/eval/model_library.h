@@ -62,6 +62,9 @@ kernel::Result<kernel::Motion> placement(const Inputs &inputs, const library::Pa
 /** What a library part's step and that of its footprint both take from the part's feature: file, size, place and joint. */
 void take_part(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan);
 
+/** Takes the file of the part `references["part"]`, which the project keeps; a problem when it does not. */
+void take_file(Step &step, const core::Model &model);
+
 /** Takes the settings of a library part's feature, worked out in the part of the project that it is in. */
 void take_settings(Step &step, const core::Feature &feature, const core::Model &model);
 

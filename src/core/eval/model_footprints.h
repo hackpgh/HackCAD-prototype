@@ -15,6 +15,9 @@
  * A pattern or a mirror of such a part adds to every body of its part of the project that could be a host a step
  * `footprint_copies` with its own ID (Plan's is_added()), which reads from `from` where the copies stand and cuts those that
  * the pattern or mirror made. `hosts` says which bodies the member chose; the others are cut only by a copy that touches them.
+ *
+ * A mirror that is no longer linked (R-LIB-015 C5) is a library part of its own: it has what model_kept_parts.h keeps, and its first
+ * step takes the place of the part's step and of its footprint.
  */
 #pragma once
 
@@ -22,6 +25,8 @@
 #include "core/eval/steps.h"
 
 #include <cstddef>
+#include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 
@@ -42,7 +47,19 @@ void place_footprint(Plan &plan, Step step, std::string_view part);
 /** Adds the steps `footprint_copies` for a pattern or mirror `made`, which left copies of a library part in the body `of`. */
 void add_copies(Plan &plan, const Step &made, const std::string &of, std::string_view part);
 
-/** The body of the library part that a body holds copies of: itself, or what it is a mirror of; null for any other. */
+/** The gaps of the fits of the printer or machine of a part of the project, as values `gap.<fit>`. */
+void take_gaps(Step &step, const core::Model &model, std::string_view part);
+
+/** What the copies of a library part cut, and into what. */
+struct Cutter {
+    Step like;                    ///< A step that has the part, its size, its settings and the gaps.
+    std::set<std::string> chosen; ///< The bodies that the member chose, which need not be touched.
+};
+
+/** The cutter of a library part, by its body; nothing when it has no footprint. */
+std::optional<Cutter> cutter_of(const Plan &plan, const Body &origin);
+
+/** The body of the library part that a body holds copies of: itself, also as an unlinked mirror, or what it is a mirror of; null for any other. */
 const Body *origin_of(const Plan &plan, const Body &body);
 
 /** How many copies of its library part a body holds, by its steps (R-LIB-015 C3); 1 when no pattern repeats it. */

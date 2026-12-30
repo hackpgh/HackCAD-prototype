@@ -6591,7 +6591,24 @@
             "midPlane": { "description": "The middle of a body across an axis, from its box each time it is built (C2).", "type": "object", "required": ["body", "axis"], "additionalProperties": false, "properties": { "body": { "$ref": "#/$defs/id" }, "axis": { "enum": ["x", "y", "z"] } } },
             "keepLinked": { "type": "boolean" },
             "frozen": { "description": "The shape an unlinked mirror keeps, as text; empty when it is linked.", "type": "string" },
-            "frozenFaces": { "description": "The names of the faces of that shape, by its faces.", "type": "array", "items": { "type": "array", "items": { "type": "string" } } }
+            "frozenFaces": { "description": "The names of the faces of that shape, by its faces.", "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+            "frozenPart": {
+              "description": "Of a library part (R-LIB-015 C5): what an unlinked mirror keeps of it, so that it needs nothing of the original; empty for any other body and when it is linked.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "part": { "type": "string" },
+                "size": { "type": "string" },
+                "as": { "type": "string" },
+                "process": { "type": "string" },
+                "bought": { "type": "boolean" },
+                "settings": { "description": "The settings of the part, worked out.", "type": "object", "additionalProperties": { "type": "string" } },
+                "cuts": { "description": "Whether it cuts its footprint into the bodies that it touches.", "type": "boolean" },
+                "mount": { "description": "Whether it also adds what holds the part.", "type": "boolean" },
+                "hosts": { "description": "The bodies that it cuts also without touching them.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+                "copies": { "description": "Where its copies stand, each as twelve numbers: a turn by rows, then a shift in mm.", "type": "array", "items": { "type": "object", "required": ["at"], "additionalProperties": false, "properties": { "at": { "type": "array", "items": { "type": "number" } }, "label": { "type": "string" } } } }
+              }
+            }
           }
         }
       }

@@ -50,6 +50,9 @@ bool counts(std::string_view process, Output output);
 /** The bodies that count in an output, without those combined into another; in history order. */
 std::vector<eval::Body> bodies_for(const Model &model, Output output);
 
+/** The bodies of a model with every step, those after the rollback bar too. */
+eval::Plan whole_plan(Model model);
+
 /** Gives each body of `before` that `after` would give another process the one it had, but for those in `changed`. */
 void keep_processes(const Model &before, Model &after, const std::vector<std::string> &changed = {});
 

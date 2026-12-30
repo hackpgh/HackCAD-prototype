@@ -329,7 +329,7 @@ const Body *origin_of(const Plan &plan, const Body &body) {
         if (at->steps.empty())
             return nullptr;
         const auto &first = at->steps.front();
-        if (first.type == "library_part")
+        if (first.type == "library_part" || (first.type == "mirror" && !reference(first, "part").empty())) // or an unlinked mirror
             return at;
         if (first.type != "mirror")
             return nullptr;
@@ -341,13 +341,40 @@ const Body *origin_of(const Plan &plan, const Body &body) {
 std::size_t copies_in(const Plan &plan, const Body &body) {
     if (body.steps.empty() || body.steps.front().suppressed)
         return 0;
-    std::size_t copies = 1;
+    auto copies = static_cast<std::size_t>(model_steps::value(body.steps.front(), "copies", 1)); // an unlinked mirror may have several
     if (const auto *original = body_in(plan, reference(body.steps.front(), "original")); original && original != &body)
         copies = copies_in(plan, *original);
     for (const auto &step : body.steps)
         if (step.type == "pattern" && !step.suppressed && step.repeats.empty())
             copies *= model_patterns::copies_of(step);
     return copies;
+}
+
+std::optional<Cutter> cutter_of(const Plan &plan, const Body &origin) {
+    if (const auto &first = origin.steps.front(); first.type == "mirror") {
+        const auto hosts = ids_of(reference(first, "hosts"));
+        return reference(first, "cuts") == "yes" ? std::optional(Cutter{first, {hosts.begin(), hosts.end()}}) : std::nullopt;
+    }
+    std::optional<Cutter> cutter;
+    for (const auto &one : plan.bodies)
+        for (const auto &step : one.steps)
+            if (step.type == FOOTPRINT && reference(step, "of") == origin.id) {
+                if (!cutter)
+                    cutter = Cutter{step, {}};
+                else if (cutter->like.suppressed)
+                    cutter->like = step;
+                cutter->chosen.insert(one.id);
+            }
+    return cutter;
+}
+
+void take_gaps(Step &step, const core::Model &model, std::string_view part) {
+    const core::Part *in = nullptr;
+    for (const auto &one : model.parts)
+        if (one->id == part)
+            in = one.get();
+    for (const auto fit : {features::Fit::clearance, features::Fit::running, features::Fit::slip, features::Fit::press})
+        step.values["gap." + std::string(features::name(fit))] = features::gap_of(model, in, fit).value;
 }
 
 kernel::Result<Solid> footprint(const Inputs &inputs) {
@@ -428,12 +455,7 @@ void read_footprint(Step &step, const core::Feature &feature, const core::Model 
         step.references["body"] = *body;
     else
         step.references["body"] = reference(step, "jointBody");
-    const core::Part *in = nullptr;
-    for (const auto &one : model.parts)
-        if (one->id == part)
-            in = one.get();
-    for (const auto fit : {features::Fit::clearance, features::Fit::running, features::Fit::slip, features::Fit::press})
-        step.values["gap." + std::string(features::name(fit))] = features::gap_of(model, in, fit).value;
+    take_gaps(step, model, part);
 }
 
 void place_footprint(Plan &plan, Step step, std::string_view part) {
@@ -472,23 +494,15 @@ void add_copies(Plan &plan, const Step &made, const std::string &of, std::string
     const auto *origin = body && !made.problem ? origin_of(plan, *body) : nullptr;
     if (!origin)
         return;
-    std::optional<Step> like;
-    std::set<std::string> chosen;
-    for (const auto &one : plan.bodies)
-        for (const auto &step : one.steps)
-            if (step.type == FOOTPRINT && reference(step, "of") == origin->id) {
-                chosen.insert(one.id);
-                if (!like || like->suppressed)
-                    like = step;
-            }
-    if (!like)
+    const auto cutter = cutter_of(plan, *origin);
+    if (!cutter)
         return;
-    auto step = copies_step(*like, made);
+    auto step = copies_step(cutter->like, made);
     step.references["from"] = of;
     step.after.push_back(made.id + "@" + of);
     if (!step.suppressed && made.type == "pattern" && model_patterns::places_all(made))
         leave_out(plan, of);
-    onto_others(plan, step, {of}, {}, chosen, part);
+    onto_others(plan, step, {of}, {}, cutter->chosen, part);
 }
 
 } // namespace eval::model_footprints

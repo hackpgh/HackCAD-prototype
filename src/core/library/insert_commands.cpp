@@ -3,6 +3,7 @@
 #include "core/command_support.h"
 #include "core/eval/model_footprints.h"
 #include "core/eval/model_library.h"
+#include "core/eval/model_steps.h"
 #include "core/eval/plan.h"
 #include "core/exchange/import_commands.h"
 #include "core/library/build.h"
@@ -51,9 +52,9 @@ std::string optional_text(const json::Value &args, const char *name, std::string
     return text ? *text : std::move(otherwise);
 }
 
-/** The library part that a step `library_part` uses, from the copy that the project keeps. */
-std::optional<library::Part> kept_part(const Model &model, const Feature &feature) {
-    const auto kept = model.library.find(param(feature, "part"));
+/** A library part by its ID, from the copy that the project keeps. */
+std::optional<library::Part> kept_part(const Model &model, const std::string &id) {
+    const auto kept = model.library.find(id);
     if (kept == model.library.end() || !kept->second)
         return std::nullopt;
     auto read = library::read_part(*kept->second, library::Origin::project);
@@ -61,6 +62,9 @@ std::optional<library::Part> kept_part(const Model &model, const Feature &featur
         return std::move(*part);
     return std::nullopt;
 }
+
+/** The library part that a step `library_part` uses. */
+std::optional<library::Part> kept_part(const Model &model, const Feature &feature) { return kept_part(model, param(feature, "part")); }
 
 /** Why a size is not one of the part; nothing when it is, or when it is empty for a part without sizes. */
 std::optional<Refusal> not_a_size(const library::Part &part, const std::string &size) {
@@ -337,6 +341,15 @@ Outcome edit_part(const Model &before, const json::Value &args) {
     return outcome;
 }
 
+/** The size of a part that an unlinked mirror keeps (R-LIB-015 C5); nothing for any other feature. */
+std::optional<std::string> size_kept(const Feature &feature, const std::string &part) {
+    const auto kept = feature.params.find("frozenPart");
+    const auto *of = kept == feature.params.end() ? nullptr : kept->second.member("part");
+    const auto *id = of ? of->as<std::string>() : nullptr;
+    const auto *size = kept == feature.params.end() ? nullptr : kept->second.member("size");
+    return id && *id == part && size && size->as<std::string>() ? std::optional(*size->as<std::string>()) : std::nullopt;
+}
+
 /**
  * Takes a newer version of a part in place of the copy that the project keeps (R-LIB-007 C6), as one step of undo; every size
  * that the project uses must still be one of the part.
@@ -351,8 +364,8 @@ Outcome update_part(const Model &before, const json::Value &args) {
     const auto is_of_part = [&](const auto &feature) { return feature->type == "library_part" && param(*feature, "part") == part.id; };
     for (const auto &in : before.parts)
         for (const auto &feature : in->features)
-            if (is_of_part(feature))
-                if (auto wrong = not_a_size(part, param(*feature, "size")))
+            if (const auto size = is_of_part(feature) ? std::optional(param(*feature, "size")) : size_kept(*feature, part.id))
+                if (auto wrong = not_a_size(part, *size))
                     return Refusal{"Version " + part.version + " cannot take the place of the one used: " + wrong->reason};
     Applied result{before, "Update " + part.name + " to version " + part.version};
     library::keep(result.model, part);
@@ -364,12 +377,6 @@ Outcome update_part(const Model &before, const json::Value &args) {
                         project_commands::replace(feature, [&](Feature &one) { take_making(one, part); });
             });
     return result;
-}
-
-/** The process of a part that is not bought, unless the member chose another one for its body. */
-std::string own_process(const Model &model, const Feature &feature) {
-    const auto process = param(feature, "process");
-    return process.empty() ? std::string(print::default_process(model)) : process;
 }
 
 /** The length that a part is cut to, in mm; nothing for a part that is not cut to length. */
@@ -461,22 +468,22 @@ json::Value parts_list(const Model &model) {
     const auto plan = eval::plan_of(model);
     for (const auto &body : plan.bodies) {
         const auto *origin = eval::model_footprints::origin_of(plan, body);
-        const auto feature = origin ? attach::feature_of(model, origin->id) : nullptr;
-        const auto copies = feature ? eval::model_footprints::copies_in(plan, body) : 0;
-        const bool footprint = copies > 0 && param(*feature, "as") == "footprint";
-        const bool is_bought = copies > 0 && feature->params.contains("bought") && *feature->params.at("bought").as<bool>();
-        const auto process = !footprint ? print::process_of(model, plan, body) : is_bought ? "bought" : own_process(model, *feature);
-        if (copies == 0 || !print::counts(process, print::Output::parts_list))
+        const auto copies = origin ? eval::model_footprints::copies_in(plan, body) : 0;
+        if (copies == 0)
+            continue;
+        const auto of = [&](const char *name) { return eval::model_steps::reference(origin->steps.front(), name); };
+        const auto part = of("part"), size = of("size"), made = of("process").empty() ? std::string(print::default_process(model)) : of("process");
+        const auto process = of("as") != "footprint" ? print::process_of(model, plan, body) : of("bought") == "yes" ? "bought" : made;
+        if (!print::counts(process, print::Output::parts_list))
             continue;
         std::map<std::string, double> settings;
         for (const auto &[name, value] : origin->steps.front().values)
             if (name.starts_with(SETTING))
                 settings.emplace(name, value);
         const bool bought = process == "bought";
-        auto &row = rows[{param(*feature, "part"), param(*feature, "size"), settings, process}];
+        auto &row = rows[{part, size, settings, process}];
         if (row.empty()) {
-            const auto kept = kept_part(model, *feature);
-            const auto part = param(*feature, "part"), size = param(*feature, "size");
+            const auto kept = kept_part(model, part);
             const auto name = kept ? (kept->bom.empty() ? kept->name : kept->bom) : part;
             row = {{"part", {part}}, {"size", {size}}, {"name", {name}}, {"bought", {bought}}, {"process", {process}}, {"count", {0.0}}};
             if (const auto length = kept ? cut_length(*kept, size, eval::model_library::settings_of(origin->steps.front())) : std::nullopt)

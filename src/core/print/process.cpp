@@ -70,14 +70,6 @@ void store_process(Model &model, const eval::Plan &plan, const eval::Body &body,
     store_entry(model, "bodies", "body", std::move(entry));
 }
 
-/** The bodies of a model with every step, those after the rollback bar too. */
-eval::Plan whole_plan(Model model) {
-    for (auto &part : model.parts)
-        if (part->marker)
-            project_commands::replace(part, [](Part &all) { all.marker.reset(); });
-    return eval::plan_of(model);
-}
-
 Outcome set_process(const Model &before, const json::Value &args) {
     const auto &process = *args.member("process")->as<std::string>();
     const auto plan = eval::plan_of(before);
@@ -106,6 +98,13 @@ Outcome set_process(const Model &before, const json::Value &args) {
 }
 
 } // namespace
+
+eval::Plan whole_plan(Model model) {
+    for (auto &part : model.parts)
+        if (part->marker)
+            project_commands::replace(part, [](Part &all) { all.marker.reset(); });
+    return eval::plan_of(model);
+}
 
 std::string_view default_process(const Model &model) {
     if (model.based_on == "woodworking")

@@ -89,13 +89,13 @@ Ended child(const Temporary &folder, std::vector<std::string> arguments) {
 }
 
 /** Changes an argument of a step without a command, as somebody who edits the file. */
-void set(core::Model &model, const std::string &id, const std::string &argument, const std::string &value) {
+void set(core::Model &model, const std::string &id, const std::string &argument, const json::Value &value) {
     for (auto &part : model.parts) {
         core::Part changed = *part;
         for (auto &feature : changed.features)
             if (feature->id == id) {
                 core::Feature other = *feature;
-                other.params[argument] = json::Value{value};
+                other.params[argument] = value;
                 feature = std::make_shared<const core::Feature>(std::move(other));
             }
         part = std::make_shared<const core::Part>(std::move(changed));
@@ -122,14 +122,14 @@ std::vector<std::string> opened(const std::function<std::string(std::string)> &c
         const auto text = change(*model.geometry.begin()->second);
         const auto hash = eval::text_of(eval::sha256(text)); // as somebody would who wants it to be read
         model.geometry = {{hash, std::make_shared<const std::string>(text)}};
-        set(model, "import-1", "data", hash);
+        set(model, "import-1", "data", {hash});
     } else {
         work.good(commands::extrude("part-1", 40, 30, 5));
         work.good(commands::make("add_hole", HOLE));
         work.good(commands::make("add_mirror", R"({"part":"part-1","body":"extrude-1","plane":{"plane":"right","offset":50}})"));
         work.good(commands::make("edit_mirror", R"({"feature":"mirror-1","keepLinked":false})"));
         model = work.model();
-        set(model, "mirror-1", "frozen", change(frozen(model)));
+        set(model, "mirror-1", "frozen", {change(frozen(model))});
     }
     const Temporary folder;
     const auto path = folder.path("damaged.hackcad");
@@ -236,7 +236,7 @@ TEST(kept_shape, a_copy_without_the_names_of_its_faces_says_so) {
     work.good(commands::make("add_mirror", R"({"part":"part-1","body":"extrude-1","plane":{"plane":"right","offset":50}})"));
     work.good(commands::make("edit_mirror", R"({"feature":"mirror-1","keepLinked":false})"));
     auto model = work.model();
-    set(model, "mirror-1", "frozenFaces", "");
+    set(model, "mirror-1", "frozenFaces", {std::string()});
     const auto made = core::solid(model, "mirror-1");
     ASSERT_TRUE(made);
     ASSERT_FALSE(*made);
@@ -244,6 +244,22 @@ TEST(kept_shape, a_copy_without_the_names_of_its_faces_says_so) {
     const auto sound = core::solid(work.model(), "mirror-1");
     ASSERT_TRUE(sound);
     EXPECT_TRUE(*sound) << sound->failure().reason;
+}
+
+// So has what a copy of a library part keeps of it (R-LIB-015 C5).
+TEST(kept_shape, a_copy_of_a_part_whose_places_are_damaged_says_so) {
+    Work work;
+    work.block(0, 0, 10, 10, "5");
+    work.good(commands::make("add_mirror", R"({"part":"part-1","body":"extrude-1","plane":{"plane":"right","offset":50}})"));
+    work.good(commands::make("edit_mirror", R"({"feature":"mirror-1","keepLinked":false})"));
+    for (const char *kept : {R"({"part":"m3-nut"})", R"({"part":"m3-nut","copies":[]})", R"({"part":"m3-nut","copies":[{"at":[1,2]}]})",
+                             R"({"copies":[{"at":[1,0,0,0,1,0,0,0,1,0,0,0]}]})"}) {
+        auto model = work.model();
+        set(model, "mirror-1", "frozenPart", *json::parse(kept));
+        const auto made = core::solid(model, "mirror-1");
+        ASSERT_TRUE(made && !*made) << kept;
+        EXPECT_EQ(made->failure().reason, "What the project keeps of the mirrored part cannot be read.") << kept;
+    }
 }
 
 // Whatever is changed: it is read or refused, and what is read can be used.
@@ -296,7 +312,7 @@ TEST(kept_shape, unlinking_what_cannot_be_unlinked_is_refused_without_a_change) 
     other.good(commands::extrude("part-1", 40, 30, 5));
     other.good(commands::make("add_mirror", R"({"part":"part-1","body":"extrude-1","plane":{"plane":"right","offset":50}})"));
     auto broken = other.model();
-    set(broken, "mirror-1", "body", "nothing-1"); // a mirror of a body that is not there
+    set(broken, "mirror-1", "body", {std::string("nothing-1")}); // a mirror of a body that is not there
     core::Document document{broken, core::builtin_commands()};
     const auto before = core::write(*document.snapshot());
     const auto done = document.execute(commands::make("edit_mirror", R"({"feature":"mirror-1","keepLinked":false})"));

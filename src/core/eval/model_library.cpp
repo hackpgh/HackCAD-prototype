@@ -199,6 +199,10 @@ void take_part(Step &step, const core::Feature &feature, const core::Model &mode
             step.after.push_back(after);
         step.references["jointAfter"] = after;
     }
+    take_file(step, model);
+}
+
+void take_file(Step &step, const core::Model &model) {
     const auto kept = model.library.find(reference(step, "part"));
     if (kept == model.library.end() || !kept->second)
         return model_steps::refuse(step, Error::bad_input, "The project does not keep the file of " + reference(step, "part") + ".");
