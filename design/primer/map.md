@@ -218,7 +218,7 @@ SCR-WOOD-03 | screens | active | 0.17.3 r4 | - | Joinery
 SCR-WOOD-04 | screens | active | 0.17.4 r4 | - | Test fit and build order
 SCR-WOOD-05 | screens | active | 0.17.3 r3 | - | Panel from boards
 SCR-WOOD-06 | screens | active | 0.17.4 r2 | - | Turning profile
-SCR-WOOD-07 | screens | active | 0.17.4 r3 | - | Inlay
+SCR-WOOD-07 | screens | active | 0.17.5 r4 | - | Inlay
 SCR-WOOD-08 | screens | active | 0.17.4 r4 | - | Cut list, Lumber order and Sheet layout
 SCR-WOOD-09 | screens | active | 0.17.4 r5 | - | Process chips
 UC-ASM-01 | usecases | active | 0.17.4 r1 | - | Insert a part and join it

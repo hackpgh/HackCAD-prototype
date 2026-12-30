@@ -52,6 +52,8 @@ flowchart TD
 | `src/core/library/electronic.h` | The member `electronic` of a library file |
 | `src/shell/add_board_dialog.h` | How to make the board (DLG-ELEC-01) |
 | `src/shell/board_mode.h`, `board_page.h`, `board_paper.h` | The tools, the page and the drawing on it |
+| `src/shell/board_mode_edit.cpp` | The fixes of the check, previews, commands and context menus of the board |
+| `src/shell/board_paper_draw.cpp`, `board_paper_input.cpp` | Painting a board to mill; mouse, wheel and keys, and what is under the pointer |
 | `src/shell/board_panel.h`, `board_rules_fields.h`, `board_words.h` | The settings, the rules, and the faults in words |
 
 ## What the document keeps
