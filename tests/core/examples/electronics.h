@@ -35,6 +35,13 @@ inline Set electronics() {
              {"delete_board_items", R"({"layout":"layout-2","items":["via-1","keepout-1"]})"},
              {"set_part_value", R"({"part":"R1","value":"220 Ω"})"},
              {"delete_electronic_part", R"({"part":"D1"})"},
+             {"add_wire", R"({"layout":"layout-1","from":"b2","to":"e3","bends":["b3"],"style":"flat"})"},
+             {"delete_wire", R"({"layout":"layout-1","from":"b2","to":"e3"})"},
+             {"remove_connection", R"({"layout":"layout-1","from":"R1.2","to":"bottom+"})"},
+             {"add_layout", R"({"type":"perfboard","columns":24,"rows":18})"},
+             {"solder_bridge", R"({"layout":"layout-3","holes":["c3","c4","d4"]})"},
+             {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
+             {"cut_strip", R"({"layout":"layout-4","hole":"c10"})"},
              {"delete_layout", R"({"layout":"layout-1"})"}}};
 }
 

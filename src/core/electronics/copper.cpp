@@ -1,9 +1,9 @@
 #include "core/electronics/copper.h"
 
+#include "core/electronics/links.h"
 #include "core/electronics/netlist.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <limits>
 #include <map>
@@ -15,21 +15,6 @@
 namespace core::electronics {
 namespace {
 
-/** Sets of things that are joined one by one. */
-class Joined {
-  public:
-    explicit Joined(std::size_t count) : over_(count) { std::iota(over_.begin(), over_.end(), std::size_t{0}); }
-    std::size_t of(std::size_t one) {
-        while (over_[one] != one)
-            one = over_[one] = over_[over_[one]];
-        return one;
-    }
-    void join(std::size_t a, std::size_t b) { over_[of(a)] = of(b); }
-
-  private:
-    std::vector<std::size_t> over_;
-};
-
 FlatBox box_of_all(const Copper &copper) {
     auto box = box_of(copper.shapes.front());
     for (const auto &shape : copper.shapes) {
@@ -37,17 +22,6 @@ FlatBox box_of_all(const Copper &copper) {
         box = {{std::min(box.low.x, one.low.x), std::min(box.low.y, one.low.y)}, {std::max(box.high.x, one.high.x), std::max(box.high.y, one.high.y)}};
     }
     return box;
-}
-
-/** A pin of a net: which set of joined copper it is in, and where. */
-struct End {
-    std::string pin;
-    std::size_t set = 0;
-    std::optional<kernel::Point2> at;
-};
-
-double length(const End &a, const End &b) {
-    return a.at && b.at ? std::hypot(a.at->x - b.at->x, a.at->y - b.at->y) : std::numeric_limits<double>::max() / 2;
 }
 
 } // namespace
@@ -128,7 +102,7 @@ std::vector<Airwire> airwires(const Model &model, const std::vector<PlacedPart> 
     std::vector<Airwire> open;
     if (!model.netlist)
         return open;
-    Joined joined(copper.size());
+    Sets joined(copper.size());
     std::map<std::string, std::size_t> pads; // the first pad of each pin
     for (std::size_t i = 0; i < copper.size(); ++i)
         if (copper[i].kind == Copper::Kind::pad)
@@ -151,35 +125,10 @@ std::vector<Airwire> airwires(const Model &model, const std::vector<PlacedPart> 
             ends.push_back({pin, pad == pads.end() ? copper.size() + ends.size() : joined.of(pad->second),
                             place == places.end() ? std::nullopt : std::optional(place->second)});
         }
-        if (ends.size() < 2)
-            continue;
-        // The shortest tree over the sets of pins: the nearest pin that is not connected yet, one after the other.
-        std::vector<std::size_t> from(ends.size(), 0);
-        std::vector<double> least(ends.size(), std::numeric_limits<double>::max());
-        std::vector<bool> done(ends.size(), false);
-        const auto take = [&](auto &&again, std::size_t now) -> void {
-            done[now] = true;
-            for (std::size_t i = 0; i < ends.size(); ++i)
-                if (!done[i] && ends[i].set != ends[now].set && length(ends[now], ends[i]) < least[i]) {
-                    least[i] = length(ends[now], ends[i]);
-                    from[i] = now;
-                }
-            for (std::size_t i = 0; i < ends.size(); ++i)
-                if (!done[i] && ends[i].set == ends[now].set)
-                    again(again, i);
-        };
-        take(take, 0);
-        while (true) {
-            std::optional<std::size_t> next;
-            for (std::size_t i = 0; i < ends.size(); ++i)
-                if (!done[i] && (!next || least[i] < least[*next]))
-                    next = i;
-            if (!next)
-                break;
-            const auto &a = ends[from[*next]], &b = ends[*next];
+        for (const auto &link : shortest_links(ends)) {
+            const auto &a = ends[link.from], &b = ends[link.to];
             const bool both = a.at && b.at;
-            open.push_back({net.id, a.pin, b.pin, both ? a.at : std::nullopt, both ? b.at : std::nullopt});
-            take(take, *next);
+            open.push_back({net.id, a.what, b.what, both ? a.at : std::nullopt, both ? b.at : std::nullopt});
         }
     }
     return open;

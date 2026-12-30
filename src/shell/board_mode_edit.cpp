@@ -7,7 +7,6 @@
 
 #include "board_paper.h"
 #include "board_words.h"
-#include "circuit_export_mode.h"
 #include "length_field.h"
 #include "project.h"
 #include "sketch_command.h"
@@ -17,7 +16,6 @@
 #include <QMenu>
 
 #include <algorithm>
-#include <cmath>
 #include <optional>
 #include <utility>
 
@@ -157,8 +155,13 @@ bool BoardMode::execute(const QString &type, QJsonObject args) {
     if (type == "add_board_hole"_L1)
         args[u"diameter"_s] = m_panel->holeDiameter();
     m_hasPreviewWords = false;
+    const auto before = m_board[u"connections"].toArray();
     if (m_host.project.execute(commandText(type, args, newId()))) {
         m_page->say({});
+        if (type == "delete_wire"_L1)
+            offerRemoval(args);
+        else if (type == "add_wire"_L1 || type == "solder_bridge"_L1 || type == "cut_strip"_L1)
+            tellNewConnection(before);
         return true;
     }
     tellRefusal(type, args);
@@ -217,28 +220,9 @@ void BoardMode::hold(const QJsonObject &what) {
     paper.setFocus();
 }
 
-// trace: SCR-ELEC-01.E15
-void BoardMode::showProtoMenu(const QString &id, const QPoint &at) {
-    auto *menu = new QMenu(m_page);
-    menu->setAttribute(Qt::WA_DeleteOnClose);
-    menu->setObjectName(u"boardMenu"_s);
-    if (const auto part = m_page->paper().part(id); !part.isEmpty()) {
-        const double to = std::fmod(part[u"rotation"].toDouble() + 90, 360);
-        menu->addAction(tr("Turn 90°"), this, [this, id, to] { change(u"place_in_holes"_s, {{u"part"_s, id}, {u"rotation"_s, to}}); });
-        menu->addAction(tr("Take off the board"), this, [this, id] { change(u"take_off_board"_s, {{u"part"_s, id}}); });
-        menu->addSeparator();
-    }
-    if (auto *circuit = m_host.modes.find<CircuitExportMode>()) {
-        const auto items = circuit->menuItems();
-        for (const auto &item : items)
-            menu->addAction(item.action);
-    }
-    menu->popup(at);
-}
-
 void BoardMode::showMenu(const QString &id, const QPoint &at, const QPointF &place) {
     if (isProto()) {
-        showProtoMenu(id, at);
+        showProtoMenu(id, at, place);
         return;
     }
     auto &paper = m_page->paper();

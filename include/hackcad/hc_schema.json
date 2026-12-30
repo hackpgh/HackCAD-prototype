@@ -226,6 +226,11 @@
         { "$ref": "#/$defs/command:set_part_value" },
         { "$ref": "#/$defs/command:set_rail_net" },
         { "$ref": "#/$defs/command:delete_layout" },
+        { "$ref": "#/$defs/command:add_wire" },
+        { "$ref": "#/$defs/command:delete_wire" },
+        { "$ref": "#/$defs/command:solder_bridge" },
+        { "$ref": "#/$defs/command:cut_strip" },
+        { "$ref": "#/$defs/command:remove_connection" },
         { "$ref": "#/$defs/command:add_trace" },
         { "$ref": "#/$defs/command:change_trace" },
         { "$ref": "#/$defs/command:lock_traces" },
@@ -5194,6 +5199,87 @@
         }
       }
     },
+    "command:add_wire": {
+      "description": "Adds a wire between two free holes of a proto board (R-ELEC-006 C1), bent at the holes of `bends`, and joins what both ends carry in the circuit. Below, on `side` `bottom`, it is soldered to the pads, which may have a leg in them. Refused, with nothing changed: `hole_used`, `already_joined`, and `net_name_conflict` for two nets with given names.",
+      "properties": {
+        "type": { "const": "add_wire" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "from", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "from": { "$ref": "#/$defs/hole" },
+            "to": { "$ref": "#/$defs/hole" },
+            "bends": { "type": "array", "items": { "$ref": "#/$defs/hole" } },
+            "style": { "description": "`flat` without it.", "enum": ["flat", "flexible"] },
+            "side": { "description": "`top` without it.", "enum": ["top", "bottom"] }
+          }
+        }
+      }
+    },
+    "command:delete_wire": {
+      "description": "Takes the wire between two holes away; its connection stays in the circuit and is open again (R-ELEC-006 C8).",
+      "properties": {
+        "type": { "const": "delete_wire" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "from", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "from": { "$ref": "#/$defs/hole" },
+            "to": { "$ref": "#/$defs/hole" }
+          }
+        }
+      }
+    },
+    "command:solder_bridge": {
+      "description": "Switches the solder bridge between two neighbouring pads of a perfboard or bus-pattern board on or off (R-ELEC-006 C6); along more than two pads it adds those that are missing. Refused as `not_adjacent` for other pads, and as add_wire is.",
+      "properties": {
+        "type": { "const": "solder_bridge" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "holes"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "holes": { "type": "array", "items": { "$ref": "#/$defs/hole" } }
+          }
+        }
+      }
+    },
+    "command:cut_strip": {
+      "description": "Cuts the strip of a stripboard at a free hole, or makes it whole there again (R-ELEC-006 C7). A whole strip joins its two parts as a wire does.",
+      "properties": {
+        "type": { "const": "cut_strip" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "hole"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "hole": { "$ref": "#/$defs/hole" }
+          }
+        }
+      }
+    },
+    "command:remove_connection": {
+      "description": "Takes a connection out of the circuit (R-ELEC-006 C8): `from` and `to` are its ends as the view `proto_board` gives them, a pin such as `U1.D2`, a rail or a hole. Its net becomes two; the part with a rail or more pins keeps the name. Wires stay.",
+      "properties": {
+        "type": { "const": "remove_connection" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "from", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "from": { "type": "string", "minLength": 1 },
+            "to": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
     "rail": { "description": "A power rail: the upper two, `-` and `+`, or the lower two, as the board lies with column 1 at the left.", "enum": ["-", "+", "bottom-", "bottom+"] },
     "hole": { "description": "A hole of a proto board: its row and column, such as `a18`, or its rail and the number along it, such as `+3`.", "type": "string", "minLength": 2 },
     "layout_type": { "enum": ["breadboard-full", "breadboard-half", "breadboard-mini", "perfboard", "stripboard", "buspattern", "milled"] },
@@ -5451,7 +5537,8 @@
               "bends": { "type": "array", "items": { "type": "string" } },
               "style": { "type": "string" },
               "colour": { "type": "string" },
-              "net": { "type": "string" }
+              "net": { "description": "The one it was drawn on.", "type": "string" },
+              "side": { "description": "`top` without it.", "enum": ["top", "bottom"] }
             }
           }
         },
@@ -8641,7 +8728,7 @@
       "type": "object",
       "required": ["pin", "name", "hole"],
       "additionalProperties": false,
-      "properties": { "part": { "type": "string" }, "pin": { "type": "string" }, "name": { "type": "string" }, "hole": { "$ref": "#/$defs/hole" } }
+      "properties": { "part": { "type": "string" }, "pin": { "type": "string" }, "name": { "type": "string" }, "hole": { "description": "Empty while the part is moved to a place without one.", "type": "string" } }
     },
     "joined": {
       "description": "Holes that the board, solder bridges or an uncut strip join, never wires (R-ELEC-005 C1), and what is in them; empty lists are left out.",
@@ -8649,6 +8736,7 @@
       "required": ["runs"],
       "additionalProperties": false,
       "properties": {
+        "conductor": { "description": "In the view `proto_board`: those with the same number are joined, by wires too.", "type": "integer", "minimum": 0 },
         "runs": {
           "type": "array",
           "items": {
@@ -8684,6 +8772,19 @@
       "required": ["layout"],
       "additionalProperties": false,
       "properties": { "layout": { "$ref": "#/$defs/id" } }
+    },
+    "proto_end": {
+      "description": "An end of a connection: a pin, or the nearest hole of a power rail.",
+      "type": "object",
+      "required": ["hole", "x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "pin": { "description": "Such as `U1.D2`.", "type": "string" },
+        "rail": { "$ref": "#/$defs/rail" },
+        "hole": { "$ref": "#/$defs/hole" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
     },
     "view:proto_board": {
       "description": "All there is to draw of a proto board (SCR-ELEC-01 E2), in mm from its middle, seen from above with column 1 at the left. The `group` of a hole is its place in `joined`. `problem` says why there are no holes; with an unknown `layout` only these two are there.",
@@ -8724,18 +8825,56 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["from", "to", "bends", "colour", "net", "shown"],
+            "required": ["from", "to", "bends", "style", "side", "length", "colour", "net", "shown"],
             "additionalProperties": false,
             "properties": {
               "from": { "type": "string" },
               "to": { "type": "string" },
               "bends": { "type": "array", "items": { "type": "string" } },
-              "colour": { "type": "string" },
+              "style": { "enum": ["flat", "flexible"] },
+              "side": { "enum": ["top", "bottom"] },
+              "length": { "description": "Of a flat wire, in inches, in steps of a tenth.", "type": ["number", "null"] },
+              "colour": { "description": "That of its net: `red`, `black`, one that stays with the net, or `grey` without a net.", "type": "string" },
               "net": { "type": "string" },
               "shown": { "type": "string" }
             }
           }
         },
+        "connections": {
+          "description": "The connections of the circuit that need a wire, in the order of the nets; in a net those that are made, then the open ones, the shortest first (R-ELEC-007).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["net", "shown", "from", "to", "made"],
+            "additionalProperties": false,
+            "properties": {
+              "net": { "type": "string" },
+              "shown": { "type": "string" },
+              "from": { "$ref": "#/$defs/proto_end" },
+              "to": { "$ref": "#/$defs/proto_end" },
+              "made": { "type": "boolean" }
+            }
+          }
+        },
+        "unmade": { "description": "How many of them are open.", "type": "integer", "minimum": 0 },
+        "extras": {
+          "description": "What the board joins and the circuit does not: a wire or a bridge, by its place in the list, or legs in joined holes. `one` and `other` are the nets, or a pin that is on none; `nets` says that both are nets, which makes it a short.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "place", "hole", "one", "other", "nets"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["wire", "bridge", "holes"] },
+              "place": { "type": "integer", "minimum": 0 },
+              "hole": { "$ref": "#/$defs/hole" },
+              "one": { "type": "string" },
+              "other": { "type": "string" },
+              "nets": { "type": "boolean" }
+            }
+          }
+        },
+        "underside": { "description": "Whether it has pads below that are soldered.", "type": "boolean" },
         "bridges": { "type": "array", "items": { "type": "object", "required": ["from", "to"], "additionalProperties": false, "properties": { "from": { "type": "string" }, "to": { "type": "string" } } } },
         "cuts": { "type": "array", "items": { "type": "string" } },
         "unplaced": { "$ref": "#/$defs/unplaced_parts" },
@@ -8985,7 +9124,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "type", "name", "columns", "rows", "width", "height"],
+            "required": ["id", "type", "name", "columns", "rows", "width", "height", "wires"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
@@ -8994,7 +9133,8 @@
               "columns": { "type": "integer", "minimum": 0 },
               "rows": { "type": "integer", "minimum": 0 },
               "width": { "type": "number" },
-              "height": { "type": "number" }
+              "height": { "type": "number" },
+              "wires": { "type": "integer", "minimum": 0 }
             }
           }
         }

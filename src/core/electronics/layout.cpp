@@ -91,7 +91,8 @@ json::Value to_json(const Layout &layout) {
                                               {"bends", text_list(wire.bends)},
                                               {"style", {wire.style}},
                                               {"colour", {wire.colour}},
-                                              {"net", {wire.net}}}));
+                                              {"net", {wire.net}},
+                                              {"side", {wire.below ? "bottom" : "top"}}}));
     for (const auto &bridge : layout.bridges)
         bridges.push_back(joined(bridge.unknown, {{"from", {bridge.from}}, {"to", {bridge.to}}}));
     json::Object fields{{"id", {layout.id}},
@@ -170,7 +171,8 @@ std::variant<Layout, Refusal> layout_of(const json::Value &value) {
                                 .style = text_of(one, "style"),
                                 .colour = text_of(one, "colour"),
                                 .net = text_of(one, "net"),
-                                .unknown = others(one, {"from", "to", "bends", "style", "colour", "net"})});
+                                .below = text_of(one, "side") == "bottom",
+                                .unknown = others(one, {"from", "to", "bends", "style", "colour", "net", "side"})});
     for (const auto &one : items(value, "bridges"))
         layout.bridges.push_back({.from = text_of(one, "from"), .to = text_of(one, "to"), .unknown = others(one, {"from", "to"})});
     return layout;

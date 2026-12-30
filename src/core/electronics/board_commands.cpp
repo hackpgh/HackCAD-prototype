@@ -604,43 +604,51 @@ void follow_deleted(const Model &before, Model &model) {
 }
 
 void forget_part(Model &model, const Netlist &netlist, const std::string &designator) {
-    const auto gone = [&](const std::string &id) {
-        return std::none_of(netlist.nets.begin(), netlist.nets.end(), [&](const Net &net) { return net.id == id; });
-    };
-    const auto lost = [&](const auto &one) { return gone(one.net); };
-    const auto lost_rail = [&](const auto &rail) { return gone(rail.second); };
     for (auto &layout : model.layouts) {
         const auto id = layout->id;
         erase_features(model, [&](const Feature &one) { return belongs(one, "board_component", id, designator); });
         auto changed = *layout;
-        if (std::erase_if(changed.placements, [&](const Placement &placement) { return placement.part == designator; }) +
-                std::erase_if(changed.board.traces, lost) + std::erase_if(changed.board.vias, lost) + std::erase_if(changed.rails, lost_rail) > 0)
+        const auto taken = std::erase_if(changed.placements, [&](const Placement &placement) { return placement.part == designator; });
+        if (forget_nets(changed, netlist) || taken > 0)
             layout = std::make_shared<const Layout>(std::move(changed));
     }
 }
 
+bool forget_nets(Layout &layout, const Netlist &netlist) {
+    const auto gone = [&](const std::string &id) { return std::ranges::find(netlist.nets, id, &Net::id) == netlist.nets.end(); };
+    const auto lost = [&](const auto &one) { return gone(one.net); };
+    auto count = std::erase_if(layout.board.traces, lost) + std::erase_if(layout.board.vias, lost) + std::erase_if(layout.rails, [&](const auto &rail) { return gone(rail.second); });
+    for (auto &wire : layout.wires) // a wire stays where it is, on no net
+        if (!wire.net.empty() && gone(wire.net)) {
+            wire.net.clear();
+            ++count;
+        }
+    return count > 0;
+}
+
+bool rename_net(Layout &layout, const std::string &from, const std::string &into) {
+    bool any = false;
+    const auto take = [&](std::string &net) {
+        if (net == from) {
+            net = into;
+            any = true;
+        }
+    };
+    for (auto &trace : layout.board.traces)
+        take(trace.net);
+    for (auto &via : layout.board.vias)
+        take(via.net);
+    for (auto &wire : layout.wires)
+        take(wire.net);
+    for (auto &[rail, net] : layout.rails)
+        take(net);
+    return any;
+}
+
 void merge_copper(Model &model, const std::string &from, const std::string &into) {
-    for (auto &layout : model.layouts) {
-        auto changed = *layout;
-        bool any = false;
-        const auto take = [&](auto &list) {
-            for (auto &one : list)
-                if (one.net == from) {
-                    one.net = into;
-                    any = true;
-                }
-        };
-        take(changed.board.traces);
-        take(changed.board.vias);
-        take(changed.wires);
-        for (auto &[rail, net] : changed.rails)
-            if (net == from) {
-                net = into;
-                any = true;
-            }
-        if (any)
+    for (auto &layout : model.layouts)
+        if (auto changed = *layout; rename_net(changed, from, into))
             layout = std::make_shared<const Layout>(std::move(changed));
-    }
 }
 
 std::vector<Command> board_commands() {

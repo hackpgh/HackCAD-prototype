@@ -7,6 +7,7 @@
 #include "apart_reader.h"
 #include "board_page.h"
 #include "board_panel.h"
+#include "status_block.h"
 #include "workspace_mode.h"
 
 #include <QJsonObject>
@@ -97,7 +98,17 @@ private:
     bool isProto() const { return m_board.contains(u"joined"); }
     /** What kind of board is open: "Perfboard". */
     QString kindName() const;
-    void showProtoMenu(const QString &id, const QPoint &at);
+    void readNow();
+
+    // Wires, bridges and cuts, in board_mode_wires.cpp
+    void joinWires();
+    void useLinkTool(BoardPaper::Tool tool);
+    QList<StatusBlock::Count> openConnections() const;
+    void tellStatus();
+    void offerRemoval(const QJsonObject &wire);
+    void tellNewConnection(const QJsonArray &before);
+    QString linkHint() const;
+    void showProtoMenu(const QString &id, const QPoint &at, const QPointF &place);
     void followProject();
     QList<QPair<QString, QString>> sketches() const;
 

@@ -22,14 +22,6 @@ namespace {
 
 constexpr double REACH = 6;     ///< How far beside a trace or a hole a click still takes it, in pixels.
 
-/** The nearest point of a segment. */
-QPointF nearestOn(const QPointF &from, const QPointF &to, const QPointF &at) {
-    const auto along = to - from;
-    const double length = QPointF::dotProduct(along, along);
-    const double share = length > 0 ? std::clamp(QPointF::dotProduct(at - from, along) / length, 0.0, 1.0) : 0.0;
-    return from + share * along;
-}
-
 } // namespace
 
 void BoardPaper::resizeEvent(QResizeEvent *event) {
@@ -52,9 +44,12 @@ void BoardPaper::wheelEvent(QWheelEvent *event) {
 
 BoardPaper::Hit BoardPaper::hitAt(const QPointF &at) const {
     const double reach = REACH * pixel();
-    if (isProto())
-        if (const auto lead = leadAt(at))
+    if (isProto()) {
+        if (const auto lead = m_isUnderside ? std::nullopt : leadAt(at))
             return *lead;
+        if (const auto wire = wireAt(at); !wire.isEmpty() || m_isUnderside) // the parts are on the other side
+            return {.id = wire};
+    }
     // The bends of the selected trace come first, as they are small.
     if (const auto points = pointsOf(trace(m_selected)[u"points"]); points.size() > 2)
         for (int i = 1; i + 1 < points.size(); ++i)
@@ -193,7 +188,7 @@ void BoardPaper::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::MiddleButton || event->button() == Qt::RightButton) {
         if (!isBusy())
             startDrag({.id = {}, .drags = Dragged::View}, event->position(), event->pos());
-        else if (event->button() == Qt::RightButton && (isRouting() || isHolding()))
+        else if (event->button() == Qt::RightButton && (isRouting() || isHolding() || isWiring()))
             giveUp();
         return;
     }
@@ -233,6 +228,11 @@ void BoardPaper::mousePressEvent(QMouseEvent *event) {
         clickRoute(at);
         break;
     }
+    case Tool::Wire:
+    case Tool::Bridge:
+    case Tool::CutStrip:
+        pressLinks(at, event->modifiers().testFlag(Qt::ShiftModifier));
+        break;
     case Tool::Select: {
         const auto hit = hitAt(at);
         select(hit.id);
@@ -276,6 +276,12 @@ void BoardPaper::mouseMoveEvent(QMouseEvent *event) {
     if (m_drag.what == Dragged::None) {
         if (isProto())
             hoverHoles(at);
+        if (isWiring() || m_isTrailing) {
+            m_pointer = at;
+            if (m_isTrailing)
+                trailTo(at);
+            update();
+        }
         return;
     }
     if (!m_drag.started && (event->pos() - m_drag.pressed).manhattanLength() < 4)
@@ -298,6 +304,12 @@ void BoardPaper::mouseMoveEvent(QMouseEvent *event) {
 }
 
 void BoardPaper::mouseReleaseEvent(QMouseEvent *event) {
+    if (m_isTrailing && event->button() == Qt::LeftButton) {
+        m_isTrailing = false;
+        if (!m_trail.isEmpty()) // Esc gave it up
+            endTrail(toBoard(event->position()));
+        return;
+    }
     if (m_drag.what == Dragged::None || m_waits != Waits::Nothing)
         return;
     const auto drag = m_drag;
@@ -392,6 +404,8 @@ bool BoardPaper::event(QEvent *event) {
 }
 
 bool BoardPaper::focusNextPrevChild(bool next) {
+    if (hasFocus() && skipNext(next))
+        return true;
     const auto all = stops();
     if (!hasFocus() || m_tool != Tool::Select || all.isEmpty())
         return QWidget::focusNextPrevChild(next);
@@ -496,6 +510,8 @@ void BoardPaper::turnHeldOrSelected(bool flip) {
 void BoardPaper::removeSelected() {
     if (!part(m_selected).isEmpty())
         emit commandWanted(u"take_off_board"_s, {{u"part"_s, m_selected}});
+    else if (const auto chosen = wire(m_selected); !chosen.isEmpty())
+        emit commandWanted(u"delete_wire"_s, {{u"from"_s, chosen[u"from"]}, {u"to"_s, chosen[u"to"]}});
     else
         emit commandWanted(u"delete_board_items"_s, {{u"items"_s, QJsonArray{m_selected}}});
 }

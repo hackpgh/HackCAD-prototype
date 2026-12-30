@@ -17,6 +17,7 @@ class BoardRulesFields;
 class LengthField;
 class Project;
 class ProtoFields;
+class WireFields;
 class QComboBox;
 class QDoubleSpinBox;
 class QFormLayout;
@@ -52,6 +53,8 @@ public:
     void showCheck(const QJsonObject &check);
     /** Scrolls to the result of the check, as selecting something scrolls to its fields. */
     void revealCheck();
+    /** Marks the connection of a board with holes that is made next; an empty one marks none. */
+    void showNext(const QJsonObject &next);
     /** Shows the section of the traces also when none is selected, for the width of those that are drawn. */
     void setRouting(bool routing);
     /** The width typed for new traces; 0 for that of the rules. */
@@ -64,6 +67,10 @@ public:
     void showOnlyHeights(bool only);
 
 signals:
+    /** One of the connections that are still to make was picked to be the next, by its place among them. */
+    void nextWanted(int place);
+    /** The next wires are flexible ones, or flat jumpers. */
+    void styleWanted(bool flexible);
     /** A command for this board; `layout` is still to be added. */
     void commandWanted(const QString &type, const QJsonObject &args);
     void newSizeChanged();
@@ -130,6 +137,7 @@ private:
     QWidget *m_connectionsRow;
 
     BoardRulesFields *m_rules;
+    WireFields *m_wires;  ///< Shown with those below.
     ProtoFields *m_proto; ///< In place of the other sections for a board with holes.
     QLabel *m_sizeHeading, *m_result;
     QListWidget *m_findings;

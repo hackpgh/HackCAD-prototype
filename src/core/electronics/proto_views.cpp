@@ -10,6 +10,7 @@
 #include "core/electronics/legs.h"
 #include "core/electronics/netlist.h"
 #include "core/electronics/placed.h"
+#include "core/electronics/wiring.h"
 #include "core/json_fields.h"
 #include "core/session.h"
 
@@ -42,7 +43,7 @@ struct Contents {
     std::vector<std::vector<std::string>> nets;                      ///< Those of the legs, the wires and the rail, each once.
 };
 
-Contents contents_of(const Model &model, const Layout &layout, const Holes &holes) {
+Contents contents_of(const Model &model, const Layout &layout, const Holes &holes, const Wiring &wiring) {
     Contents result;
     result.legs.resize(holes.joined.size());
     result.wires.resize(holes.joined.size());
@@ -63,7 +64,7 @@ Contents contents_of(const Model &model, const Layout &layout, const Holes &hole
         for (const auto &name : {layout.wires[i].from, layout.wires[i].to})
             if (const auto *hole = holes.named(name)) {
                 result.wires[hole->group].emplace_back(i, name);
-                on_net(hole->group, layout.wires[i].net);
+                on_net(hole->group, wiring.nets[i]);
             }
     for (const auto &[rail, net] : layout.rails)
         if (const auto *hole = holes.named(rail + "1"))
@@ -171,17 +172,63 @@ json::Value pairs_json(const std::vector<Bridge> &bridges) {
     return {std::move(result)};
 }
 
+json::Value terminal_json(const Terminal &one) {
+    json::Object fields{{"hole", {one.hole}}, {"x", {one.at.x}}, {"y", {one.at.y}}};
+    fields.emplace(one.pin.empty() ? "rail" : "pin", json::Value{one.what()});
+    return {std::move(fields)};
+}
+
+json::Value wires_json(const Model &model, const Layout &layout, const Wiring &wiring) {
+    json::Array result;
+    for (std::size_t i = 0; i < layout.wires.size(); ++i) {
+        const auto &wire = layout.wires[i];
+        const auto *net = model.netlist ? net_with(*model.netlist, wiring.nets[i]) : nullptr;
+        const bool flat = wire.style != "flexible";
+        result.push_back({json::Object{{"from", {wire.from}},
+                                       {"to", {wire.to}},
+                                       {"bends", text_list(wire.bends)},
+                                       {"style", {flat ? "flat" : "flexible"}},
+                                       {"side", {wire.below ? "bottom" : "top"}},
+                                       {"length", optional_json(flat ? flat_length(wire, wiring.bare) : std::nullopt)},
+                                       {"colour", {wire_colour(net)}},
+                                       {"net", {wiring.nets[i]}},
+                                       {"shown", {shown(model, wiring.nets[i])}}}});
+    }
+    return {std::move(result)};
+}
+
+json::Value connections_json(const Model &model, const Wiring &wiring) {
+    json::Array result;
+    for (const auto &one : wiring.connections)
+        result.push_back({json::Object{{"net", {one.net}}, {"shown", {shown(model, one.net)}}, {"from", terminal_json(one.from)}, {"to", terminal_json(one.to)}, {"made", {one.made}}}});
+    return {std::move(result)};
+}
+
+json::Value extras_json(const Wiring &wiring) {
+    json::Array result;
+    for (const auto &one : wiring.extras) {
+        const auto *kind = one.kind == Extra::Kind::wire ? "wire" : one.kind == Extra::Kind::bridge ? "bridge" : "holes";
+        result.push_back({json::Object{{"kind", {kind}}, {"place", {double(one.place)}}, {"hole", {one.hole}}, {"one", {one.one}}, {"other", {one.other}}, {"nets", {one.nets}}}});
+    }
+    return {std::move(result)};
+}
+
 json::Value read_proto(const Model &model, const json::Value &args) {
     const auto *layout = proto(model, args);
     if (!layout)
         return unknown_layout(args);
     const auto holes = holes_of(*layout);
-    const auto contents = contents_of(model, *layout, holes);
-    json::Array all, joined, parts, wires, rails;
+    const auto wiring = wiring_of(model.netlist.get(), *layout);
+    const auto contents = contents_of(model, *layout, holes, wiring);
+    json::Array all, joined, parts, rails;
     for (const auto &hole : holes.all)
         all.push_back({json::Object{{"hole", {hole.name}}, {"x", {hole.at.x}}, {"y", {hole.at.y}}, {"group", {double(hole.group)}}}});
-    for (std::size_t group = 0; group < holes.joined.size(); ++group)
-        joined.push_back({joined_json(model, holes, contents, group)});
+    for (std::size_t group = 0; group < holes.joined.size(); ++group) {
+        auto fields = joined_json(model, holes, contents, group);
+        const auto &first = holes.all[holes.joined[group].holes.front()].name;
+        fields.emplace("conductor", json::Value{double(wiring.island_of(first).value_or(0))});
+        joined.push_back({std::move(fields)});
+    }
     for (const auto &placement : layout->placements) {
         const auto *listed = model.netlist ? part_named(*model.netlist, placement.part) : nullptr;
         const auto library = listed ? electronic_part(model, listed->library) : nullptr;
@@ -191,8 +238,6 @@ json::Value read_proto(const Model &model, const json::Value &args) {
         if (auto part = proto_part(model, with_spot(model, holes, placement), at, span_of(model, holes, placement)); part.as<json::Object>())
             parts.push_back(std::move(part));
     }
-    for (const auto &wire : layout->wires)
-        wires.push_back({json::Object{{"from", {wire.from}}, {"to", {wire.to}}, {"bends", text_list(wire.bends)}, {"colour", {wire.colour}}, {"net", {wire.net}}, {"shown", {shown(model, wire.net)}}}});
     if (has_rails(layout->type))
         for (const auto rail : RAILS) {
             const auto net = layout->rails.find(rail);
@@ -211,7 +256,11 @@ json::Value read_proto(const Model &model, const json::Value &args) {
                          {"joined", {std::move(joined)}},
                          {"rails", {std::move(rails)}},
                          {"parts", {std::move(parts)}},
-                         {"wires", {std::move(wires)}},
+                         {"wires", wires_json(model, *layout, wiring)},
+                         {"connections", connections_json(model, wiring)},
+                         {"unmade", {double(std::ranges::count(wiring.connections, false, &Connection::made))}},
+                         {"extras", extras_json(wiring)},
+                         {"underside", {has_underside(layout->type)}},
                          {"bridges", pairs_json(layout->bridges)},
                          {"cuts", text_list(layout->cuts)},
                          {"unplaced", unplaced_json(model, *layout)},
@@ -227,7 +276,7 @@ json::Value read_joined(const Model &model, const json::Value &args) {
     const auto *hole = holes.named(name);
     if (!hole)
         return {json::Object{{"layout", {layout->id}}, {"problem", {"The board has no hole " + name + "."}}}};
-    auto result = joined_json(model, holes, contents_of(model, *layout, holes), hole->group);
+    auto result = joined_json(model, holes, contents_of(model, *layout, holes, wiring_of(model.netlist.get(), *layout)), hole->group);
     std::vector<std::string> names;
     for (const auto one : holes.joined[hole->group].holes)
         names.push_back(holes.all[one].name);

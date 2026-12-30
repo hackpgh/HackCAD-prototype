@@ -1,5 +1,6 @@
 // The breadboard view (SCR-ELEC-01) in the whole window: the night light on a half breadboard with a part selected, holes that are
-// joined, a part that would short itself (E4), one that lands well (E3), an empty board (S1), and a perfboard and a stripboard.
+// joined, a part that would short itself (E4), one that lands well (E3), an empty board (S1), a perfboard and a cut
+// stripboard, wires with the next connection (E8, E11), a wire that the circuit does not have (S4), and a perfboard turned over (E13).
 #include "screen_states.h"
 
 #include "board_mode.h"
@@ -25,7 +26,8 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 using joinery_table::run;
 
-const QString JOINED = u"joined holes"_s, REFUSED = u"refused"_s, LANDS = u"lands"_s, EMPTY = u"empty"_s, PERFBOARD = u"perfboard"_s, STRIPBOARD = u"stripboard"_s;
+const QString JOINED = u"joined holes"_s, REFUSED = u"refused"_s, LANDS = u"lands"_s, EMPTY = u"empty"_s, PERFBOARD = u"perfboard"_s, STRIPBOARD = u"stripboard"_s, WIRING = u"wiring"_s,
+              EXTRA = u"extra connection"_s, UNDERSIDE = u"underside"_s;
 
 bool board(Project &project, const QString &type) {
     QJsonObject args{{u"type"_s, type}};
@@ -67,6 +69,27 @@ bool nightLight(Project &project) {
            rail(project, u"+"_s, u"net-1"_s) && rail(project, u"-"_s, u"net-4"_s);
 }
 
+bool onBoard(Project &project, const QString &command, QJsonObject args) {
+    args.insert(u"layout"_s, u"layout-1"_s);
+    return run(project, command, args);
+}
+
+/** Two wires on 5V, and in EXTRA the connection of one of them is removed. */
+bool wired(Project &project, const QString &state) {
+    return nightLight(project) && onBoard(project, u"add_wire"_s, {{u"from"_s, u"b12"_s}, {u"to"_s, u"+12"_s}}) &&
+           onBoard(project, u"add_wire"_s, {{u"from"_s, u"j21"_s}, {u"to"_s, u"+21"_s}, {u"style"_s, u"flexible"_s}}) &&
+           (state == WIRING || onBoard(project, u"remove_connection"_s, {{u"from"_s, u"LDR1.2"_s}, {u"to"_s, u"+"_s}}));
+}
+
+/** Two parts on a board to solder; copper is joined and cut on it, as its type has it. */
+bool soldered(Project &project, const QString &state) {
+    return board(project, state == STRIPBOARD ? STRIPBOARD : PERFBOARD) && place(project, u"resistor"_s, u"c4"_s, u"g4"_s, u"220 Ω"_s) &&
+           place(project, u"photoresistor"_s, u"g10"_s, u"i10"_s) &&
+           (state == STRIPBOARD ? onBoard(project, u"cut_strip"_s, {{u"hole"_s, u"g7"_s}})
+                                : onBoard(project, u"solder_bridge"_s, {{u"holes"_s, QJsonArray{u"g4"_s, u"g5"_s, u"g6"_s, u"g7"_s}}})) &&
+           (state != UNDERSIDE || onBoard(project, u"add_wire"_s, {{u"from"_s, u"i10"_s}, {u"to"_s, u"n16"_s}, {u"side"_s, u"bottom"_s}}));
+}
+
 /** Puts the pointer between two holes of the board without moving the pointer of the computer. */
 void pointAt(BoardPaper &paper, const QString &from, const QString &to) {
     const auto *first = paper.sheet().named(from), *last = paper.sheet().named(to);
@@ -85,10 +108,10 @@ void openBreadboard(Opened &opened, const QString &state) {
     auto window = std::make_unique<StartWindow>(project, *opened.settings);
     window->resize(1440, 900);
     window->show();
-    const bool isMade = state == EMPTY                                ? board(project, u"breadboard-half"_s)
-                        : state == PERFBOARD || state == STRIPBOARD ? board(project, state) && place(project, u"resistor"_s, u"c4"_s, u"g4"_s, u"220 Ω"_s) &&
-                                                                          place(project, u"photoresistor"_s, u"g10"_s, u"i10"_s)
-                                                                    : nightLight(project);
+    const bool isMade = state == EMPTY                                                   ? board(project, u"breadboard-half"_s)
+                        : state == PERFBOARD || state == STRIPBOARD || state == UNDERSIDE ? soldered(project, state)
+                        : state == WIRING || state == EXTRA                              ? wired(project, state)
+                                                                                         : nightLight(project);
     if (!isMade || !project.waitForRebuild())
         return;
     settleLayout();
@@ -110,7 +133,11 @@ void openBreadboard(Opened &opened, const QString &state) {
             return;
     } else if (state == STRIPBOARD) {
         pointAt(paper, u"c12"_s, u"c12"_s);
-    } else if (state != EMPTY) {
+    } else if (state == WIRING) {
+        window->tools().start(u"route"_s);
+    } else if (state == UNDERSIDE) {
+        paper.setUnderside(true);
+    } else if (state != EMPTY && state != EXTRA) {
         paper.select(u"R1"_s);
     }
     settleLayout();
@@ -121,7 +148,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ELEC-01"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{JOINED, REFUSED, LANDS, EMPTY, PERFBOARD, STRIPBOARD};
+    screen.states = QStringList{JOINED, REFUSED, LANDS, EMPTY, PERFBOARD, STRIPBOARD, WIRING, EXTRA, UNDERSIDE};
     screen.pictureStates = screen.states;
     screen.open = openBreadboard;
     return screen;

@@ -90,6 +90,41 @@ QString railText(const QString &rail) {
     return rail.startsWith("bottom"_L1) ? Words::tr("bottom %1 rail").arg(sign) : Words::tr("top %1 rail").arg(sign);
 }
 
+QString endOf(const QJsonObject &end) { return end[end.contains(u"pin") ? u"pin" : u"rail"].toString(); }
+
+QJsonObject endsOf(const QJsonObject &connection) { return {{u"from"_s, endOf(connection[u"from"].toObject())}, {u"to"_s, endOf(connection[u"to"].toObject())}}; }
+
+QString connectionText(const QJsonObject &connection) {
+    const auto name = [](const QJsonObject &end) { return end.contains(u"pin") ? end[u"pin"].toString().section(u'.', 0, 0) : railText(end[u"rail"].toString()); };
+    return Words::tr("%1: %2 to %3", "a connection: its net and its two parts").arg(connection[u"shown"].toString(), name(connection[u"from"].toObject()), name(connection[u"to"].toObject()));
+}
+
+// trace: SCR-ELEC-01.S8
+QString newConnectionText(const QJsonObject &connection) {
+    const auto name = [](const QJsonObject &end) { return end.contains(u"pin") ? end[u"pin"].toString() : railText(end[u"rail"].toString()); };
+    return Words::tr("The circuit now joins %1 and %2, which it did not before.").arg(name(connection[u"from"].toObject()), name(connection[u"to"].toObject()));
+}
+
+// trace: SCR-ELEC-01.S4, UXR-ELEC-003.C1
+QString extraText(const QJsonObject &extra) {
+    const auto kind = extra[u"kind"].toString(), one = extra[u"one"].toString(), other = extra[u"other"].toString(), hole = extra[u"hole"].toString();
+    if (kind == "wire"_L1)
+        return Words::tr("The wire at %1 joins %2 and %3, which the circuit keeps apart.").arg(hole, one, other);
+    if (kind == "bridge"_L1)
+        return Words::tr("The solder at %1 joins %2 and %3, which the circuit keeps apart.").arg(hole, one, other);
+    return Words::tr("The holes joined to %1 connect %2 and %3, which the circuit keeps apart.").arg(hole, one, other);
+}
+
+QString wireText(const QJsonObject &wire) {
+    const bool isFlat = wire[u"style"].toString() == "flat"_L1;
+    auto text = Words::tr("Wire %1 to %2 · %3").arg(wire[u"from"].toString(), wire[u"to"].toString(), isFlat ? Words::tr("flat jumper") : Words::tr("flexible"));
+    if (const auto length = wire[u"length"]; length.isDouble())
+        text += Words::tr(" · %1 in", "the length of a wire in inches").arg(length.toDouble(), 0, 'f', 1);
+    if (const auto net = wire[u"shown"].toString(); !net.isEmpty())
+        text += u" · "_s + net;
+    return wire[u"side"].toString() == "bottom"_L1 ? text + Words::tr(" · on the underside") : text;
+}
+
 // trace: R-ELEC-005.C4
 QString joinedText(const QJsonObject &joined) {
     QStringList places, on, nets;

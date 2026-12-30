@@ -38,6 +38,10 @@ void BoardPaper::setBoard(const QJsonObject &board) {
         m_drag = {};
         m_held = {};
         m_route.clear();
+        m_wire.clear();
+        m_trail.clear();
+        m_next = 0;
+        m_nextKey.clear();
         m_waits = Waits::Nothing;
         m_isMoved = false;
     } else if (m_waits == Waits::Board) {
@@ -50,6 +54,7 @@ void BoardPaper::setBoard(const QJsonObject &board) {
         select({});
     if (!m_isMoved)
         fit();
+    followNext();
     if (isOther)
         emit busyChanged();
     emit layersChanged();
@@ -77,6 +82,7 @@ void BoardPaper::refused() {
     m_goesOn.reset();
     if (m_drag.what != Dragged::None)
         m_drag = {};
+    m_trail.clear();
     if (m_route.isEmpty() && !isHolding())
         m_preview = {};
     changed();
@@ -98,6 +104,8 @@ void BoardPaper::accepted() {
     const bool wasRouting = isRouting();
     m_isPinned = false;
     m_route.clear();
+    m_wire.clear();
+    m_trail.clear();
     m_held = {};
     m_waits = wasRouting || m_drag.what == Dragged::None ? Waits::Nothing : Waits::Board;
     if (m_waits == Waits::Nothing)
@@ -113,6 +121,9 @@ void BoardPaper::setTool(Tool tool) {
     giveUp();
     m_tool = tool;
     setCursor(tool == Tool::Select ? Qt::ArrowCursor : Qt::CrossCursor);
+    m_next = 0;
+    tellNext();
+    emit toolChanged();
     changed();
 }
 
@@ -120,6 +131,7 @@ void BoardPaper::hold(const QJsonObject &what) {
     giveUp();
     m_held = what;
     if (isHolding()) {
+        setUnderside(false); // parts sit on the top
         select({});
         ask();
     }
@@ -142,7 +154,7 @@ void BoardPaper::putDown() {
         drop();
 }
 
-bool BoardPaper::isBusy() const { return m_drag.what != Dragged::None || isRouting() || isHolding(); }
+bool BoardPaper::isBusy() const { return m_drag.what != Dragged::None || isRouting() || isHolding() || isWiring() || !m_trail.isEmpty(); }
 
 void BoardPaper::giveUp() {
     if (!isBusy())
@@ -150,6 +162,8 @@ void BoardPaper::giveUp() {
     m_drag = {};
     m_held = {};
     m_route.clear();
+    m_wire.clear();
+    m_trail.clear();
     m_goesOn.reset();
     m_isPinned = false;
     m_waits = Waits::Nothing;
@@ -222,6 +236,9 @@ QStringList BoardPaper::stops() const {
         for (const auto &one : entries)
             result << one[QStringView(list) == u"parts" ? "part"_L1 : "id"_L1].toString();
     }
+    const auto wires = m_board[u"wires"].toArray();
+    for (const auto &one : wires)
+        result << wireId(one.toObject());
     return result;
 }
 
@@ -262,9 +279,9 @@ void BoardPaper::setFindings(const QJsonArray &findings) {
 
 // The view --------------------------------------------------------------------------------------------------------------------------
 
-QPointF BoardPaper::toWidget(const QPointF &at) const { return {width() / 2.0 + (at.x() - m_middle.x()) * m_zoom, height() / 2.0 - (at.y() - m_middle.y()) * m_zoom}; }
+QPointF BoardPaper::toWidget(const QPointF &at) const { return {width() / 2.0 + (at.x() - m_middle.x()) * (m_isUnderside ? -m_zoom : m_zoom), height() / 2.0 - (at.y() - m_middle.y()) * m_zoom}; }
 
-QPointF BoardPaper::toBoard(const QPointF &at) const { return {m_middle.x() + (at.x() - width() / 2.0) / m_zoom, m_middle.y() - (at.y() - height() / 2.0) / m_zoom}; }
+QPointF BoardPaper::toBoard(const QPointF &at) const { return {m_middle.x() + (at.x() - width() / 2.0) / (m_isUnderside ? -m_zoom : m_zoom), m_middle.y() - (at.y() - height() / 2.0) / m_zoom}; }
 
 void BoardPaper::fit() {
     m_isMoved = false;

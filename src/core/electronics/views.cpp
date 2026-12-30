@@ -55,7 +55,8 @@ json::Value read_netlist(const Model &model) {
                                         {"columns", {double(layout->columns)}},
                                         {"rows", {double(layout->rows)}},
                                         {"width", {layout->width}},
-                                        {"height", {layout->height}}}});
+                                        {"height", {layout->height}},
+                                        {"wires", {double(layout->wires.size())}}}});
     return {json::Object{{"netlist", model.netlist ? json::Value{model.netlist->id} : json::Value{}},
                          {"electronics", {is_electronics(model)}},
                          {"parts", {std::move(parts)}},

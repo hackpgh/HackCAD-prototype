@@ -64,6 +64,7 @@ public:
     /** A board of the circuit. */
     struct Board {
         QString id, name;
+        int wires = 0;
         bool operator==(const Board &) const = default;
     };
     /** Lists the circuit and its boards below the parts; the circuit's tooltip is `circuit`. Without boards neither shows. */

@@ -3,7 +3,7 @@
  * A layout of the circuit as the document keeps it (M-ELEC-2): a breadboard, perfboard, stripboard, bus-pattern board or milled
  * board with where parts sit and the wires, bridges and cuts on it. It names the project's netlist and holds no connections of its
  * own (M-ELEC-2 I1). Where the holes of a proto board are is in holes.h, how parts go into them in legs.h; what only a milled board has
- * is in board.h. Drawing wires comes with its own tools; until then a layout keeps the wires that a file gives it.
+ * is in board.h, and what the wires make of the holes in wiring.h.
  */
 #pragma once
 
@@ -49,7 +49,8 @@ struct Wire {
     std::vector<std::string> bends; ///< The holes it bends over, in order.
     std::string style;              ///< `flat` or `flexible`.
     std::string colour;             ///< Such as `red`.
-    std::string net;                ///< The ID of the net it belongs to; empty when it joins none yet.
+    std::string net;                ///< The ID of the net it was drawn on; empty for none. What it is on now is in wiring.h.
+    bool below = false;             ///< On the underside of the board (R-ELEC-006 C9).
     json::Object unknown = {};
 };
 

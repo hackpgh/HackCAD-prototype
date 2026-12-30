@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "board_paper.h"
+
 #include <QFrame>
 #include <QList>
 #include <QPair>
@@ -11,7 +13,6 @@
 
 #include <functional>
 
-class BoardPaper;
 class QComboBox;
 class QHBoxLayout;
 class QLabel;
@@ -45,6 +46,8 @@ public:
     QString said() const;
 
 signals:
+    /** Wire, Bridge or Cut strip was clicked; Select when it was on. */
+    void toolWanted(BoardPaper::Tool tool);
     /** "Board to 3D" was clicked. */
     void solidWanted();
     /** "Top copper" was clicked on a board that has copper on the bottom only. */
@@ -62,12 +65,15 @@ protected:
 
 private:
     QWidget *makeStrip();
+    QWidget *makeLinks();
     void showLayers();
+    void showLinks();
 
     BoardPaper *m_paper;
     QToolButton *m_top = nullptr, *m_bottom = nullptr, *m_other = nullptr, *m_silk = nullptr, *m_drill = nullptr;
+    QToolButton *m_wire = nullptr, *m_bridge = nullptr, *m_cut = nullptr, *m_underside = nullptr;
     QComboBox *m_boards = nullptr;
-    QWidget *m_layers = nullptr;
+    QWidget *m_layers = nullptr, *m_links = nullptr;
     QPushButton *m_solid = nullptr;
     QWidget *m_message = nullptr;
     QLabel *m_words = nullptr;

@@ -11,6 +11,7 @@
 #include <QPainterPath>
 #include <QPainterPathStroker>
 
+#include <algorithm>
 #include <cmath>
 
 namespace board_drawing {
@@ -56,6 +57,14 @@ inline QPainterPath flatPath(const QJsonValue &flat) {
 }
 
 inline double distance(const QPointF &a, const QPointF &b) { return QLineF(a, b).length(); }
+
+/** The nearest point of a segment. */
+inline QPointF nearestOn(const QPointF &from, const QPointF &to, const QPointF &at) {
+    const auto along = to - from;
+    const double length = QPointF::dotProduct(along, along);
+    const double share = length > 0 ? std::clamp(QPointF::dotProduct(at - from, along) / length, 0.0, 1.0) : 0.0;
+    return from + share * along;
+}
 
 inline bool isTop(const QJsonObject &of, QStringView key) {
     using namespace Qt::StringLiterals;

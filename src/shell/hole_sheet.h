@@ -44,8 +44,11 @@ public:
 
     /** Draws the board with its copper, its holes and their names; `font` is that of the names. */
     void draw(QPainter &painter, const QTransform &view, const QFont &font) const;
-    /** Lights the holes of a group: a band with a dark rim along them and a square around each, so that no colour is needed (UXR-ELEC-002). */
-    void light(QPainter &painter, const QTransform &view, int group) const;
+    /**
+     * Lights the holes of a group: a band with a dark rim along them and a square around each, so that no colour is needed
+     * (UXR-ELEC-002). With `isNext` they are what the next wire joins: a white band with a blue rim.
+     */
+    void light(QPainter &painter, const QTransform &view, int group, bool isNext = false) const;
 
 private:
     void drawCopper(QPainter &painter, const QTransform &view) const;

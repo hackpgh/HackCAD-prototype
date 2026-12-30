@@ -1,6 +1,6 @@
 // The night-light circuit, the standard test circuit of electronics (R-ELEC-001): its parts from a small test library, its six
-// nets in their order, and its nine wires on a half breadboard (R-ELEC-002 TC-1), which the document is given directly, as the wire
-// tool that draws them is not built yet.
+// nets in their order, and its nine wires on a half breadboard (R-ELEC-002 TC-1), which the document is given directly, so that its
+// tests need no Wire tool.
 #pragma once
 
 #include "core/json.h"

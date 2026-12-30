@@ -100,6 +100,7 @@ QWidget *BoardPage::makeStrip() {
     for (auto *button : {m_top, m_bottom, m_other, m_silk, m_drill})
         inner->addWidget(button);
     row->addWidget(layers);
+    row->addWidget(m_links = makeLinks());
 
     auto *whole = new QPushButton(tr("Fit"));
     whole->setObjectName(u"boardFit"_s);
@@ -129,6 +130,50 @@ QWidget *BoardPage::makeStrip() {
     return strip;
 }
 
+/** The tools of a board with holes, each shown on the boards that it works on, and the board turned over. */
+// trace: SCR-ELEC-01.E12, E13
+QWidget *BoardPage::makeLinks() {
+    auto *links = new QWidget;
+    nameScreenPart(*links, "SCR-ELEC-01.E12"_L1, tr("Tools to connect"));
+    auto *row = new QHBoxLayout(links);
+    setScaledMargins(*row, 0);
+    setScaledSpacing(*row, 4);
+    m_wire = layerButton(tr("Wire"), tr("Draw a wire from hole to hole · W"), u"linkWire"_s);
+    m_bridge = layerButton(tr("Bridge"), tr("Join two pads with solder, or part them again"), u"linkBridge"_s);
+    m_cut = layerButton(tr("Cut strip"), tr("Cut the copper of a strip at a hole, or mend it again"), u"linkCut"_s);
+    m_underside = layerButton(tr("Underside"), tr("Turn the board over, to solder and cut on its copper side"), {});
+    nameScreenPart(*m_underside, "SCR-ELEC-01.E13"_L1, m_underside->text());
+    const auto tool = [this](QToolButton *button, BoardPaper::Tool which) {
+        connect(button, &QToolButton::clicked, this, [this, which](bool on) {
+            emit toolWanted(on ? which : BoardPaper::Tool::Select);
+            showLinks();
+        });
+    };
+    tool(m_wire, BoardPaper::Tool::Wire);
+    tool(m_bridge, BoardPaper::Tool::Bridge);
+    tool(m_cut, BoardPaper::Tool::CutStrip);
+    connect(m_underside, &QToolButton::clicked, m_paper, &BoardPaper::setUnderside);
+    connect(m_paper, &BoardPaper::toolChanged, this, &BoardPage::showLinks);
+    for (auto *button : {m_wire, m_bridge, m_cut, m_underside})
+        row->addWidget(button);
+    return links;
+}
+
+void BoardPage::showLinks() {
+    const auto type = m_paper->board()[u"type"].toString();
+    const bool isProto = m_paper->isProto();
+    m_links->setVisible(isProto);
+    m_bridge->setVisible(type == "perfboard"_L1 || type == "buspattern"_L1);
+    m_cut->setVisible(type == "stripboard"_L1);
+    m_underside->setVisible(m_paper->board()[u"underside"].toBool());
+    m_wire->setChecked(m_paper->tool() == BoardPaper::Tool::Wire);
+    m_bridge->setChecked(m_paper->tool() == BoardPaper::Tool::Bridge);
+    m_cut->setChecked(m_paper->tool() == BoardPaper::Tool::CutStrip);
+    m_underside->setChecked(m_paper->isUnderside());
+    if (isProto)
+        m_paper->setAccessibleName(m_paper->isUnderside() ? tr("Underside (flipped on X)") : tr("Board with holes, seen from the top"));
+}
+
 /** The side that is drawn on cannot be hidden, as nobody would see what they draw. */
 void BoardPage::showLayers() {
     const bool top = m_paper->isTopActive();
@@ -138,6 +183,7 @@ void BoardPage::showLayers() {
     m_other->setChecked(m_paper->isShown(top ? BoardPaper::BottomCopper : BoardPaper::TopCopper));
     m_silk->setChecked(m_paper->isShown(BoardPaper::Silkscreen));
     m_drill->setChecked(m_paper->isShown(BoardPaper::Drill));
+    showLinks();
 }
 
 void BoardPage::showPage(bool shown) {
@@ -166,6 +212,8 @@ void BoardPage::showKind(bool isProto, const QString &name) {
     m_paper->setObjectName(isProto ? u"SCR-ELEC-01.E2"_s : u"boardPaper"_s);
     m_paper->setAccessibleName(isProto ? tr("Board with holes, seen from the top") : tr("Board, seen from the top"));
     m_layers->setVisible(!isProto);
+    // The block with the count of what is unmade stands in this corner, over the buttons of a message.
+    setScaledMargins(*static_cast<QHBoxLayout *>(m_message->layout()), 8, 4, isProto ? 110 : 8, 4);
     const auto words = isProto ? tr("Back to 3D") : tr("Board to 3D");
     nameScreenPart(*m_solid, isProto ? "SCR-ELEC-01.E16"_L1 : "SCR-ELEC-02.E16"_L1, words);
     m_solid->setText(words);

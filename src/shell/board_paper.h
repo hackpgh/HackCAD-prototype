@@ -28,7 +28,7 @@ class BoardPaper : public QWidget {
     Q_OBJECT
 public:
     /** What a click on the board does. */
-    enum class Tool { Select, Outline, Route, Hole, KeepOut };
+    enum class Tool { Select, Outline, Route, Hole, KeepOut, Wire, Bridge, CutStrip };
     /** What can be shown and hidden (E4). */
     enum Layer { TopCopper, BottomCopper, Silkscreen, Drill, LAYERS };
 
@@ -103,6 +103,26 @@ public:
     const HoleSheet &sheet() const { return m_sheet; }
     /** The joined holes that are lit; -1 for none. */
     int litGroup() const;
+    /** Whether the board is shown turned over, its left side on the right. */
+    bool isUnderside() const { return m_isUnderside; }
+    void setUnderside(bool underside);
+    /** Whether the wires that are drawn from now on are flexible ones instead of flat jumpers. */
+    void setFlexible(bool flexible) { m_isFlexible = flexible; }
+    bool isFlexible() const { return m_isFlexible; }
+    /** Whether a wire is being drawn. */
+    bool isWiring() const { return !m_wire.isEmpty(); }
+    /** What a wire is selected by. */
+    static QString wireId(const QJsonObject &wire);
+    /** A wire of the board, by that; empty when it has none. */
+    QJsonObject wire(const QString &id) const;
+    /** The connections that are not made yet, in their order (R-ELEC-007 C3). */
+    QList<QJsonObject> unmade() const;
+    /** The one to make next, while the Wire tool is on; empty when there is none. */
+    QJsonObject nextConnection() const;
+    /** Makes one of the unmade connections the next one, by its place in their order. */
+    void setNext(int place);
+    /** The unmade connection whose dashed line is at a point of the board; empty when none is. */
+    QJsonObject connectionAt(const QPointF &at) const;
     /** The words at the pointer: why a part does not fit, or what is joined to the hole under it; empty when there are none. */
     QString note() const;
     /** The hole that the arrow keys went to last; empty before that. */
@@ -123,7 +143,12 @@ signals:
     /** Asks for the view `view` ("spot_preview", "hole_preview" or "trace_preview") with these arguments. */
     void previewWanted(const QString &view, const QJsonObject &args);
     void selectedChanged();
+    /** Something is shown or hidden, or the board was turned over. */
     void layersChanged();
+    /** Clicks on the board do something else from now on. */
+    void toolChanged();
+    /** Another connection is the next to make, or none is. */
+    void nextChanged();
     /** Something is drawn or held, or no longer. */
     void busyChanged();
     /** The rectangle of a new outline was dragged to this size. */
@@ -206,6 +231,30 @@ private:
     void moveCursor(const BoardHole &hole);
     void paintHoles(QPainter &painter);
     void drawNote(QPainter &painter) const;
+    bool isMoving() const;
+
+    // Wires, bridges, cuts and what is still to connect, in board_paper_wires.cpp
+    bool isLinkTool() const { return m_tool == Tool::Wire || m_tool == Tool::Bridge || m_tool == Tool::CutStrip; }
+    QPolygonF holesAt(const QStringList &names) const;
+    QPolygonF lineOfWire(const QJsonObject &wire) const;
+    QString wireAt(const QPointF &at) const;
+    void followNext();
+    void tellNext();
+    bool skipNext(bool forward);
+    bool isTaken(const QString &hole) const;
+    bool isBridged(const QString &one, const QString &other) const;
+    void clickWire(const BoardHole &hole, bool bends);
+    void trailTo(const QPointF &at);
+    void endTrail(const QPointF &at);
+    void pressLinks(const QPointF &at, bool shift);
+    void pressLinkKey(const BoardHole &hole);
+    void takeWireBack();
+    void lightNext(QPainter &painter, const QTransform &view) const;
+    void drawSolder(QPainter &painter, const QPolygonF &points, bool isDrawn) const;
+    void drawCut(QPainter &painter, const QPointF &at) const;
+    void drawWire(QPainter &painter, const QTransform &view, const QJsonObject &wire, bool isExtra) const;
+    void drawLinks(QPainter &painter, const QTransform &view) const;
+    void drawTag(QPainter &painter, const QPointF &at, const QString &words, const QColor &colour) const;
 
     // The drawing of a board to mill, in board_paper_draw.cpp
     QJsonArray restingParts() const;
@@ -241,6 +290,13 @@ private:
     HoleSheet m_sheet;       ///< Empty for a board to mill.
     QString m_over, m_cursor; ///< The hole whose joined holes are lit, and that of the arrow keys.
     bool m_isByKeys = false; ///< The part that is held follows the arrow keys, not the pointer.
+    QStringList m_wire;       ///< The holes of the wire that is drawn: where it starts and where it bends.
+    QStringList m_trail;      ///< The pads of the solder that is drawn.
+    bool m_isTrailing = false; ///< The pointer is down while solder is drawn.
+    bool m_isFlexible = false;
+    bool m_isUnderside = false;
+    int m_next = 0;           ///< Which of the unmade connections is next.
+    QString m_nextKey;        ///< The ends of that connection; empty while none is shown as the next.
     QPixmap m_background;    ///< The board with its holes, as it was drawn for m_backgroundView.
     QTransform m_backgroundView;
 };

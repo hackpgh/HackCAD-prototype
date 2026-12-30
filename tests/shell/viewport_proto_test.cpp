@@ -2,11 +2,11 @@
 // holes light up (R-ELEC-005 TC-2); DLG-ELEC-01, SCR-ELEC-01, UXR-ELEC-002, UXR-ELEC-003.
 #include "../core/timing.h"
 #include "add_board_dialog.h"
-#include "board_bench.h"
 #include "cam_mode.h"
 #include "hole_sheet.h"
 #include "job_panel.h"
 #include "model_tree.h"
+#include "proto_bench.h"
 
 #include <QAbstractButton>
 #include <QComboBox>
@@ -23,34 +23,8 @@
 namespace {
 
 using namespace Qt::StringLiterals;
-
-struct ProtoBench : board_bench::Bench {
-    QPointF hole(const QString &name) const {
-        const auto *found = paper().sheet().named(name);
-        return found ? found->at : QPointF(1e6, 1e6);
-    }
-    void pointAt(const QString &name) const {
-        move(hole(name));
-        settleLayout();
-    }
-    bool add(const QString &library, const QString &prefix) const {
-        const QJsonArray pins{QJsonObject{{u"number"_s, u"1"_s}}, QJsonObject{{u"number"_s, u"2"_s}}};
-        return make(u"add_electronic_part"_s, {{u"library"_s, library}, {u"prefix"_s, prefix}, {u"value"_s, u""_s}, {u"pins"_s, pins}});
-    }
-    bool put(const QString &name, const QString &from, const QString &to) const {
-        return change(u"place_in_holes"_s, {{u"part"_s, name}, {u"hole"_s, from}, {u"to_hole"_s, to}});
-    }
-    bool half() const { return make(u"add_layout"_s, {{u"type"_s, u"breadboard-half"_s}}) && open(); }
-    QStringList holesOf(const QString &name) const {
-        QStringList result;
-        const auto legs = Bench::part(name)[u"legs"].toArray();
-        for (const auto &leg : legs)
-            result << leg[u"hole"].toString();
-        result.sort();
-        return result;
-    }
-    QString text(const QString &name) const { return in<QLabel>(name)->text(); }
-};
+using proto_bench::ProtoBench;
+using proto_bench::treeRow;
 
 template <typename Widget = QAbstractButton> Widget *in(QWidget *dialog, const QString &name) { return dialog->findChild<Widget *>(name); }
 
@@ -60,11 +34,6 @@ void press(QWidget *dialog, const QString &name) {
     QVERIFY2(button->isVisible(), qPrintable(name));
     QTest::mouseClick(button, Qt::LeftButton);
     settleLayout();
-}
-
-QTreeWidgetItem *treeRow(const board_bench::Bench &bench, const QString &name) {
-    const auto rows = bench.window.findChild<ModelTree *>()->findChild<QTreeWidget *>(u"parts"_s)->findItems(name, Qt::MatchExactly);
-    return rows.isEmpty() ? nullptr : rows.first();
 }
 
 } // namespace
@@ -394,7 +363,7 @@ void ViewportProtoTest::railsAndRemoval() {
     QVERIFY(treeRow(bench, u"Breadboard layout"_s));
 }
 
-// One circuit on a breadboard and a milled board: the page changes with the board, and Route offers the milled one.
+// One circuit on a breadboard and a milled board: the page changes with the board, and what is for milled boards only says so.
 void ViewportProtoTest::severalBoards() {
     const ProtoBench bench;
     QVERIFY(bench.make(u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 60}, {u"height"_s, 40}}));
@@ -406,9 +375,12 @@ void ViewportProtoTest::severalBoards() {
     QCOMPARE(bench.paper().sheet().holes().size(), 170);
     QCOMPARE(bench.paper().board()[u"unplaced"].toArray().size(), 1);
     QVERIFY(!bench.in<QWidget>(u"boardWidth"_s)->isVisible());
-    bench.window.tools().start(u"route"_s);
+    bench.window.tools().start(u"design_check"_s);
     QVERIFY2(bench.said().contains(u"milled"_s), qPrintable(bench.said()));
     QVERIFY(bench.window.tools().active().isEmpty());
+    bench.window.tools().start(u"route"_s); // draws wires here
+    QCOMPARE(bench.paper().tool(), BoardPaper::Tool::Wire);
+    bench.window.tools().endActive();
     emit bench.window.findChild<ModelTree *>()->boardWanted(u"layout-1"_s);
     QVERIFY(bench.ready());
     QVERIFY(!bench.paper().isProto());

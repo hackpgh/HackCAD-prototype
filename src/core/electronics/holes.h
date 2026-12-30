@@ -72,6 +72,9 @@ struct Holes {
 bool has_gap(std::string_view type);
 bool has_rails(std::string_view type);
 
+/** Whether boards of a type have pads below that are soldered: all but breadboards (R-ELEC-006 C9). */
+bool has_underside(std::string_view type);
+
 /** The holes of a proto board; none for a milled board, or one from a file with more columns or rows than MOST_PROTO. */
 Holes holes_of(const Layout &layout);
 

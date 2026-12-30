@@ -6,6 +6,7 @@
 #include "core/electronics/module.h"
 
 #include "core/electronics/boards.h"
+#include "core/electronics/join_nets.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/netlist.h"
 #include "core/json_fields.h"
@@ -178,27 +179,6 @@ Outcome add_to_net(const Model &before, const json::Value &args) {
     return keep(Applied{before, shown_name(net)}, std::move(netlist));
 }
 
-/** The number of a net's ID, by which the older of two nets is the one with the lower number (R-ELEC-001 C6). */
-unsigned long long age(const Net &net) {
-    const auto dash = net.id.rfind('-');
-    const auto digits = dash == std::string::npos ? std::string() : net.id.substr(dash + 1);
-    return !digits.empty() && digits.size() < 19 && std::all_of(digits.begin(), digits.end(), [](char c) { return c >= '0' && c <= '9'; })
-               ? std::stoull(digits)
-               : 0;
-}
-
-/** Joins the net at `young` into the one at `old`: the older ID and place, the given name and its role, all pins (C6). */
-Net merged(const Net &old, const Net &young, const std::string &keep_name) {
-    Net result = old;
-    const bool young_named = keep_name.empty() ? old.name.empty() && !young.name.empty() : young.name == keep_name;
-    if (young_named) {
-        result.name = young.name;
-        result.role = young.role;
-    }
-    result.pins.insert(result.pins.end(), young.pins.begin(), young.pins.end());
-    return result;
-}
-
 Outcome connect_pins(const Model &before, const json::Value &args) {
     const auto from = text_of(args, "from"), to = text_of(args, "to"), keep_name = text_of(args, "keep");
     Applied result{before, ""};
@@ -212,32 +192,18 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
     const auto *b = net_of(netlist, to);
     if (a && a == b)
         return Refusal{from + " and " + to + " are on the net " + shown_name(*a) + " already."};
-    if (!a && !b) {
-        if (netlist.nets.size() >= MOST_NETS)
-            return Refusal{"A netlist has " + std::to_string(MOST_NETS) + " nets at most."};
-        Net net{.id = "net-" + project_commands::next_number(result.model, "net"), .name = "", .role = "signal", .pins = {from, to}, .unknown = {}};
-        result.name = shown_name(net);
-        netlist.nets.push_back(std::move(net));
-        return keep(std::move(result), std::move(netlist));
-    }
-    if (!a || !b) {
-        const auto *on = a ? a : b;
-        auto &net = netlist.nets[static_cast<std::size_t>(on - netlist.nets.data())];
-        net.pins.push_back(a ? to : from);
-        result.name = shown_name(net);
-        return keep(std::move(result), std::move(netlist));
-    }
-    const bool both_named = !a->name.empty() && !b->name.empty();
-    const bool keeps_one = keep_name == a->name || keep_name == b->name;
-    if (both_named && !keeps_one)
-        return Refusal{"net_name_conflict: connecting " + from + " to " + to + " would join the nets " + a->name + " and " + b->name +
+    const auto side = [](const Net *net, const std::string &pin) { return net ? Side{.net = net->id, .pins = {}} : Side{.net = {}, .pins = {pin}}; };
+    const auto one = side(a, from), other = side(b, to);
+    if (const auto names = two_names(netlist, one, other); names && keep_name != names->first && keep_name != names->second)
+        return Refusal{"net_name_conflict: connecting " + from + " to " + to + " would join the nets " + names->first + " and " + names->second +
                        "; say which name to keep."};
-    const auto old_place = static_cast<std::size_t>((age(*a) <= age(*b) ? a : b) - netlist.nets.data());
-    const auto young_place = static_cast<std::size_t>((age(*a) <= age(*b) ? b : a) - netlist.nets.data());
-    netlist.nets[old_place] = merged(netlist.nets[old_place], netlist.nets[young_place], both_named ? keep_name : std::string());
-    result.name = shown_name(netlist.nets[old_place]);
-    merge_copper(result.model, netlist.nets[young_place].id, netlist.nets[old_place].id);
-    netlist.nets.erase(netlist.nets.begin() + static_cast<std::ptrdiff_t>(young_place));
+    const auto joined = join_nets(result.model, netlist, one, other, keep_name);
+    if (const auto *refused = std::get_if<Refusal>(&joined))
+        return *refused;
+    const auto &[net, gone] = std::get<OneNet>(joined);
+    result.name = shown_name(*net_with(netlist, net));
+    if (!gone.empty())
+        merge_copper(result.model, gone, net);
     return keep(std::move(result), std::move(netlist));
 }
 
@@ -246,7 +212,7 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
 std::vector<Command> commands() {
     std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"set_part_value", &set_part_value}, {"delete_electronic_part", &delete_electronic_part},
                              {"add_net", &add_net},       {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
-    for (const auto &some : {board_commands(), proto_commands()})
+    for (const auto &some : {board_commands(), proto_commands(), wire_commands()})
         all.insert(all.end(), some.begin(), some.end());
     return all;
 }

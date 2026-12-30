@@ -14,11 +14,15 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QListWidget>
 #include <QPalette>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QScrollArea>
 #include <QToolButton>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace operation_panel {
 
@@ -58,6 +62,43 @@ QFormLayout *formOf(QWidget &fields) {
     form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     return form;
+}
+
+namespace {
+
+/** Its rows are higher in larger letters and when it is narrower, and so is the list. */
+class RowList : public QListWidget {
+protected:
+    void changeEvent(QEvent *event) override {
+        QListWidget::changeEvent(event);
+        if (event->type() == QEvent::FontChange)
+            fitRows(*this);
+    }
+    void resizeEvent(QResizeEvent *event) override {
+        QListWidget::resizeEvent(event);
+        if (event->size().width() != event->oldSize().width())
+            fitRows(*this);
+    }
+};
+
+} // namespace
+
+QListWidget *rowList(const QString &name, const QString &spoken) {
+    auto *made = new RowList;
+    made->setObjectName(name);
+    made->setAccessibleName(spoken);
+    made->setWordWrap(true);
+    made->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    return made;
+}
+
+void fitRows(QListWidget &list) {
+    constexpr int MOST = 6;
+    const int rows = std::min(list.count(), MOST);
+    if (rows == 0)
+        return;
+    list.doItemsLayout();
+    list.setFixedHeight(2 * list.frameWidth() + list.visualItemRect(list.item(rows - 1)).bottom() - list.visualItemRect(list.item(0)).top() + 1);
 }
 
 QLabel *headingOf(const QString &text) {

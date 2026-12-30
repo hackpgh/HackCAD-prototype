@@ -1707,6 +1707,11 @@
     "E5": { "in": "E2", "state": "joined holes", "except": { "Column 19, rows f–j: LDR1 leg, R2 leg · A0": "painted beside the pointer; viewport_proto_test reads it", "free": "painted beside the pointer; viewport_proto_test reads it" } },
     "E6": {},
     "E7": {},
+    "E8": { "state": "wiring", "except": { "Wires × 2 · 7 to go": "the picture has 4 to go; viewport_wires_test counts from 9 to 0", "D2: U1 to S1": "the picture has no button; viewport_wires_test reads it", "Delete the wire": "shown for a selected wire; viewport_wires_test clicks it" } },
+    "E9": { "state": "wiring" },
+    "E11": { "in": "E2", "state": "wiring" },
+    "E12": { "state": "perfboard" },
+    "E13": { "state": "underside", "except": { "Underside (flipped on X)": "painted on the board; viewport_wires_test reads it" } },
     "E16": {},
     "E17": {},
     "E18": {}

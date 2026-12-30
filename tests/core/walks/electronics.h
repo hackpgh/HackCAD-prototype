@@ -33,7 +33,7 @@ inline Walk electronics() {
     Walk walk{.module = "electronics", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     const auto done = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([done](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        static const std::array<std::pair<const char *, const char *>, 25> plan{{
+        static const std::array<std::pair<const char *, const char *>, 31> plan{{
             {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
             {"add_electronic_part", R"({"library":"resistor","prefix":"R","value":"10 kΩ","pins":[{"number":"1"},{"number":"2"}]})"},
             {"add_electronic_part", R"({"library":"button","prefix":"S","pins":[{"number":"1"},{"number":"2"}]})"},
@@ -42,8 +42,14 @@ inline Walk electronics() {
             {"connect_pins", R"({"from":"R1.1","to":"S1.1"})"},
             {"set_part_value", R"({"part":"R1","value":"220 Ω"})"},
             {"place_in_holes", R"({"layout":"layout-1","part":"R1","hole":"c4","to_hole":"d8"})"},
-            {"add_layout", R"({"type":"buspattern","columns":12})"}, // the two changes below are of this one
+            {"add_wire", R"("from":"a1","to":"e3","bends":["a3"])"},
+            {"cut_strip", R"("hole":"b5")"},
+            {"delete_wire", R"("from":"a1","to":"e3")"},
+            {"add_layout", R"({"type":"buspattern","columns":12})"}, // the changes below are of this one
+            {"solder_bridge", R"("holes":["a1","a2"])"},
             {"set_rail_net", R"("rail":"+","net":"net-1")"},
+            {"place_in_holes", R"("part":"R1","hole":"c2","to_hole":"c6")"},
+            {"remove_connection", R"("from":"+","to":"R1.2")"},
             {"delete_layout", nullptr},
             {"delete_electronic_part", R"({"part":"S1"})"},
             {"add_layout", R"({"type":"milled","width":80,"height":60})"}, // the changes below are of this layout
@@ -65,7 +71,7 @@ inline Walk electronics() {
             return std::nullopt;
         // The board is a part more, after which chance picks other changes: it waits for those that chance brings only
         // once in the walk.
-        if (*done == 11 && (!step.types.count("place_label") || !step.types.count("add_from_sketch")))
+        if (std::string_view(plan[*done].first) == "delete_electronic_part" && (!step.types.count("place_label") || !step.types.count("add_from_sketch")))
             return std::nullopt;
         const auto &[type, args] = plan[(*done)++];
         const auto of_board = [&](const std::string &rest) {

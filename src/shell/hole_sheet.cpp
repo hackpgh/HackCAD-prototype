@@ -27,7 +27,7 @@ const QColor PLASTIC(0xf6, 0xf3, 0xea), PLASTIC_EDGE(0xa9, 0xa2, 0x8e), GROOVE(0
     OPENING(0x4a, 0x4f, 0x55), LIT(0xff, 0xd8, 0x3d), RIM(0x25, 0x2b, 0x33), GOOD(0x1b, 0x7f, 0x3a);
 
 /** The holes of a group that lie beside each other, up to the gap between the fives of a rail. */
-bool isNext(const QPointF &a, const QPointF &b) {
+bool isBeside(const QPointF &a, const QPointF &b) {
     const auto by = b - a;
     const bool isInLine = std::abs(by.x()) < 0.01 || std::abs(by.y()) < 0.01;
     return isInLine && by.manhattanLength() < 2.1 * HoleSheet::PITCH;
@@ -83,8 +83,8 @@ const BoardHole *HoleSheet::next(const BoardHole &from, int right, int up) const
 
 // trace: SCR-ELEC-01.E2
 void HoleSheet::draw(QPainter &painter, const QTransform &view, const QFont &font) const {
-    const double scale = view.m11();
-    const QRectF board(view.map(QPointF(-m_size.width() / 2, m_size.height() / 2)), m_size * scale);
+    const double scale = std::abs(view.m11());
+    const auto board = view.mapRect(QRectF(QPointF(-m_size.width() / 2, -m_size.height() / 2), m_size));
     painter.setPen(lineOf(isBreadboard() ? PLASTIC_EDGE : LAMINATE_EDGE, scaled(1.5)));
     painter.setBrush(isBreadboard() ? PLASTIC : LAMINATE);
     painter.drawRoundedRect(board, scale, scale);
@@ -109,7 +109,7 @@ void HoleSheet::draw(QPainter &painter, const QTransform &view, const QFont &fon
 
 /** The copper of a board to solder on: a pad at every hole, and along what the board itself joins. */
 void HoleSheet::drawCopper(QPainter &painter, const QTransform &view) const {
-    const double scale = view.m11();
+    const double scale = std::abs(view.m11());
     painter.setPen(lineOf(COPPER, 1.9 * scale));
     const auto groups = m_board.value(u"joined").toArray();
     for (const auto &group : groups) {
@@ -130,9 +130,11 @@ void HoleSheet::drawCopper(QPainter &painter, const QTransform &view) const {
         painter.drawEllipse(view.map(hole.at), 0.95 * scale, 0.95 * scale);
 }
 
-/** Every fifth column and every row by name, and what the rails carry (S6). */
+/** Every fifth column and every row by name, and what the rails carry (S6). Nothing that is read is mirrored on the underside. */
+// trace: UXR-ELEC-004
 void HoleSheet::drawNames(QPainter &painter, const QTransform &view, const QFont &font) const {
-    const double pitch = PITCH * view.m11();
+    const double pitch = PITCH * std::abs(view.m11());
+    const QPointF outwards(view.m11() < 0 ? -pitch : pitch, 0); // from the last column, on the screen
     auto letters = font;
     letters.setPixelSize(std::clamp(int(pitch * 0.72), 6, std::max(6, int(scaled(11.0)))));
     painter.setFont(letters);
@@ -151,9 +153,9 @@ void HoleSheet::drawNames(QPainter &painter, const QTransform &view, const QFont
             continue;
         const auto at = view.map(hole.at);
         if (hole.at.x() == left)
-            put(at - QPointF(pitch, 0), hole.row);
+            put(at - outwards, hole.row);
         if (hole.at.x() == right)
-            put(at + QPointF(pitch, 0), hole.row);
+            put(at + outwards, hole.row);
         if (hole.column != 1 && hole.column % 5 != 0)
             continue;
         if (hole.at.y() == top)
@@ -162,7 +164,7 @@ void HoleSheet::drawNames(QPainter &painter, const QTransform &view, const QFont
             put(at + QPointF(0, pitch), QString::number(hole.column));
     }
     const auto rails = m_board.value(u"rails").toArray();
-    const double edge = view.map(QPointF(-m_size.width() / 2, 0)).x() - scaled(4.0);
+    const double edge = view.mapRect(QRectF(QPointF(-m_size.width() / 2, 0), m_size)).left() - scaled(4.0);
     for (const auto &one : rails) {
         const auto rail = one["rail"_L1].toString();
         const auto sign = rail.endsWith(u'+') ? u"+"_s : u"−"_s;
@@ -172,8 +174,8 @@ void HoleSheet::drawNames(QPainter &painter, const QTransform &view, const QFont
         auto last = first;
         while (std::next(last) != m_holes.cend() && std::next(last)->row == rail)
             ++last;
-        put(view.map(first->at) - QPointF(pitch, 0), sign);
-        put(view.map(last->at) + QPointF(pitch, 0), sign);
+        put(view.map(first->at) - outwards, sign);
+        put(view.map(last->at) + outwards, sign);
         const auto net = one["shown"_L1].toString();
         const auto words = net.isEmpty() ? Words::tr("%1 (no net)", "%1 is + or −, a rail of the board").arg(sign) : u"%1 %2"_s.arg(sign, net);
         const QRectF room(scaled(2.0), view.map(first->at).y() - 12, edge - scaled(2.0), 24);
@@ -182,22 +184,23 @@ void HoleSheet::drawNames(QPainter &painter, const QTransform &view, const QFont
 }
 
 // trace: R-ELEC-005.C3, SCR-ELEC-01.E5, UXR-ELEC-002.C1
-void HoleSheet::light(QPainter &painter, const QTransform &view, int group) const {
+void HoleSheet::light(QPainter &painter, const QTransform &view, int group, bool isNext) const {
     QList<QPointF> places;
     for (const auto &hole : m_holes)
         if (hole.group == group)
             places << hole.at;
-    const double pitch = PITCH * view.m11();
+    const double pitch = PITCH * std::abs(view.m11());
+    const auto rim = isNext ? AIRWIRE : RIM, band = isNext ? QColor(Qt::white) : LIT;
     for (const bool isRim : {true, false}) {
-        painter.setPen(lineOf(isRim ? RIM : LIT, (isRim ? 0.98 : 0.98 - 0.16) * pitch));
+        painter.setPen(lineOf(isRim ? rim : band, (isRim ? 0.98 : isNext ? 0.98 - 0.28 : 0.98 - 0.16) * pitch));
         for (qsizetype i = 0; i < places.size(); ++i) {
             painter.drawPoint(view.map(places[i]));
             for (qsizetype k = i + 1; k < places.size(); ++k)
-                if (isNext(places[i], places[k]))
+                if (isBeside(places[i], places[k]))
                     painter.drawLine(view.map(places[i]), view.map(places[k]));
         }
     }
-    painter.setPen(QPen(RIM, std::max(1.0, 0.09 * pitch)));
+    painter.setPen(QPen(rim, std::max(1.0, 0.09 * pitch)));
     painter.setBrush(OPENING);
     const double half = 0.24 * pitch;
     for (const auto &place : places) {

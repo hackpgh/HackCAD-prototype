@@ -1402,7 +1402,59 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 unmade</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 connection still to make</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 connections still to make</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wire is gone. %1 is still to be connected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the connection too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Turn 90°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete the wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove connection %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the hole it goes to · Shift+click bends it at a hole · Backspace takes a bend back · Esc stops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the hole where a wire starts · Esc stops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a hole in each lit strip · Tab skips to the next connection · Esc stops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click between two pads to join them, and again to part them · Drag over pads for a trail of solder · Esc stops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a free hole to cut the strip there, and again to mend it · Esc stops</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1434,7 +1486,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Traces and the design check are for boards that are milled. The holes of this board join its parts.</source>
+        <source>The design check is for boards that are milled. The holes of this board join its parts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1557,7 +1609,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Tools to connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a wire from hole to hole · W</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bridge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join two pads with solder, or part them again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut strip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the copper of a strip at a hole, or mend it again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Underside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the board over, to solder and cut on its copper side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Board with holes, seen from the top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Underside (flipped on X)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1862,6 +1954,38 @@
         <source>%1 is picked up. Move it with the arrow keys, R turns it, Enter puts it down.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Next: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Underside (flipped on X)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The top of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not free. Start in a free hole that is joined to it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wire starts in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click between two pads, or drag over several.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1. Go to a pad beside it and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extra connection</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BoardRulesFields</name>
@@ -2016,6 +2140,48 @@
     </message>
     <message>
         <source>top %1 rail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 to %3</source>
+        <comment>a connection: its net and its two parts</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The circuit now joins %1 and %2, which it did not before.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wire at %1 joins %2 and %3, which the circuit keeps apart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The solder at %1 joins %2 and %3, which the circuit keeps apart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The holes joined to %1 connect %2 and %3, which the circuit keeps apart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire %1 to %2 · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>flat jumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>flexible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · %1 in</source>
+        <comment>the length of a wire in inches</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · on the underside</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9314,6 +9480,10 @@ Travel %3</source>
     </message>
     <message>
         <source>Netlist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wires × %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -20096,6 +20266,77 @@ Click to choose how the model is drawn</source>
     </message>
     <message>
         <source>%1 view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WireFields</name>
+    <message>
+        <source>Connections of the circuit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the connection that is picked in the list out of the circuit. Its wire stays on the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete the wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flat jumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next wire lies flat on the board, straight from hole to hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flexible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next wire is a flexible jumper that arches over the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wires × %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wires × %1 · %2 to go</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No connections yet. Draw a wire, paste a pin list, or choose a pin map.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every connection is made.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, still to make</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

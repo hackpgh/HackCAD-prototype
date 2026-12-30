@@ -14,6 +14,7 @@ class QComboBox;
 class QEvent;
 class QFormLayout;
 class QLabel;
+class QListWidget;
 class QObject;
 class QPushButton;
 class QSize;
@@ -28,6 +29,12 @@ QVBoxLayout *panelLayout(QWidget &panel);
 
 /** The form of the fields: no margins, the fields as wide as the panel, the names on the left. */
 QFormLayout *formOf(QWidget &fields);
+
+/** A list of sentences in a panel: long ones take two lines instead of a scroll bar. */
+QListWidget *rowList(const QString &name, const QString &spoken);
+
+/** Makes a list as high as its rows as they are laid out, up to six of them. */
+void fitRows(QListWidget &list);
 
 /** The name of a group of fields, in bold. */
 QLabel *headingOf(const QString &text);

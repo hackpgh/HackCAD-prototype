@@ -1,5 +1,6 @@
 #include "board_panel.h"
 
+#include "board_paper.h"
 #include "board_rules_fields.h"
 #include "board_words.h"
 #include "cards.h"
@@ -10,6 +11,7 @@
 #include "screen_part.h"
 #include "theme.h"
 #include "translations.h"
+#include "wire_fields.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -37,7 +39,6 @@ namespace {
 
 constexpr double THICKNESS = 1.6;     ///< R-ELEC-008.C1.
 constexpr double WIDTH = 100, HEIGHT = 60, CORNER = 3; ///< What a new board starts with; our own values.
-constexpr int LIST_ROWS = 6;
 
 /** Shows a length only when it is another one, so that a field in which somebody types keeps its text while the board is read again. */
 void putInto(LengthField &field, double length) {
@@ -50,24 +51,6 @@ QPushButton *button(const QString &name, const QString &words) {
     made->setObjectName(name);
     made->setAutoDefault(false);
     return made;
-}
-
-QListWidget *list(const QString &name, const QString &spoken) {
-    auto *made = new QListWidget;
-    made->setObjectName(name);
-    made->setAccessibleName(spoken);
-    made->setWordWrap(true);
-    made->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    return made;
-}
-
-/** As high as its rows, up to LIST_ROWS of them, as they are laid out: a long sentence takes two lines. */
-void fitRows(QListWidget &list) {
-    const int rows = std::min(list.count(), LIST_ROWS);
-    if (rows == 0)
-        return;
-    list.doItemsLayout();
-    list.setFixedHeight(2 * list.frameWidth() + list.visualItemRect(list.item(rows - 1)).bottom() - list.visualItemRect(list.item(0)).top() + 1);
 }
 
 /** An entry of a list of the board, by its ID or its part. */
@@ -98,6 +81,8 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_rules = new BoardRulesFields(project);
     m_proto = new ProtoFields;
     m_proto->hide();
+    m_wires = new WireFields;
+    m_wires->hide();
     m_part = makePart();
     m_hole = makeHole();
     m_route = makeRoute();
@@ -106,7 +91,7 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_unplacedBox = makeUnplaced();
     m_heightsBox = makeHeights();
     // What is selected comes first, as it is what somebody just clicked.
-    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_proto), m_size, static_cast<QWidget *>(m_rules), m_checkBox})
+    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), m_size, static_cast<QWidget *>(m_rules), m_checkBox})
         rows->addWidget(part);
     rows->addStretch();
     operation_panel::addScrolled(*layout, fields);
@@ -115,6 +100,9 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     connect(foot.ok, &QPushButton::clicked, this, &BoardPanel::okWanted);
     connect(foot.cancel, &QPushButton::clicked, this, &BoardPanel::cancelWanted);
     connect(m_proto, &ProtoFields::commandWanted, this, &BoardPanel::commandWanted);
+    connect(m_wires, &WireFields::commandWanted, this, &BoardPanel::commandWanted);
+    connect(m_wires, &WireFields::nextWanted, this, &BoardPanel::nextWanted);
+    connect(m_wires, &WireFields::styleWanted, this, &BoardPanel::styleWanted);
     connect(m_rules, &BoardRulesFields::rulesWanted, this, [this](const QJsonObject &args) { emit commandWanted(u"set_board_rules"_s, args); });
 }
 
@@ -222,7 +210,7 @@ void BoardPanel::beginNew(const QList<QPair<QString, QString>> &sketches) {
     m_buttons->show();
     m_addHole->hide();
     m_addArea->hide();
-    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_proto), static_cast<QWidget *>(m_rules), m_checkBox})
+    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), static_cast<QWidget *>(m_rules), m_checkBox})
         part->hide();
 }
 
@@ -390,7 +378,7 @@ QWidget *BoardPanel::makeCheck() {
     auto *results = operation_panel::panelLayout(*result);
     m_result = operation_panel::headingOf({});
     m_result->setObjectName(u"checkResult"_s);
-    m_findings = list(u"checkFindings"_s, tr("What the design check found"));
+    m_findings = operation_panel::rowList(u"checkFindings"_s, tr("What the design check found"));
     results->addWidget(m_result);
     results->addWidget(m_findings);
     layout->addWidget(result);
@@ -407,7 +395,7 @@ QWidget *BoardPanel::makeUnplaced() {
     auto *box = new QWidget;
     auto *layout = operation_panel::panelLayout(*box);
     layout->addWidget(operation_panel::headingOf(tr("Not on the board yet")));
-    m_unplaced = list(u"boardUnplaced"_s, tr("Parts that are not on the board yet"));
+    m_unplaced = operation_panel::rowList(u"boardUnplaced"_s, tr("Parts that are not on the board yet"));
     showsWordsFrom(*m_unplaced, WordsFrom::data); // as the library calls the parts
     layout->addWidget(m_unplaced);
     const auto choose = [this](const QListWidgetItem *item) { emit placeWanted(item->data(Qt::UserRole).toString()); };
@@ -439,6 +427,7 @@ void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, co
     m_buttons->hide();
     const bool isProto = board.contains(u"joined");
     m_proto->setVisible(isProto);
+    m_wires->setVisible(isProto);
     m_size->setVisible(!isProto);
     m_unplacedBox->setObjectName(QString());
     if (isProto) {
@@ -447,8 +436,11 @@ void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, co
             part->hide();
         m_proto->showBoard(board, selected);
         showUnplaced();
+        const auto wires = board[u"wires"].toArray();
+        const auto wire = std::ranges::find_if(wires, [&selected](const auto &one) { return BoardPaper::wireId(one.toObject()) == selected; });
+        m_wires->showBoard(board, wire == wires.end() ? QJsonObject() : wire->toObject());
         if (isOther && !selected.isEmpty())
-            reveal(m_proto);
+            reveal(wire == wires.end() ? static_cast<QWidget *>(m_proto) : m_wires);
         return;
     }
     m_sizeHeading->show();
@@ -560,7 +552,7 @@ void BoardPanel::showUnplaced() {
         if (!has)
             item->setFlags(Qt::NoItemFlags);
     }
-    fitRows(*m_unplaced);
+    operation_panel::fitRows(*m_unplaced);
 }
 
 // trace: R-ELEC-011.C6
@@ -602,6 +594,8 @@ void BoardPanel::showHeld(const QJsonObject &preview) {
     if (!m_proto->isHidden())
         m_proto->showHeld(preview);
 }
+
+void BoardPanel::showNext(const QJsonObject &next) { m_wires->showNext(next); }
 
 void BoardPanel::revealCheck() { reveal(m_checkBox); }
 
@@ -649,6 +643,6 @@ void BoardPanel::showCheck(const QJsonObject &check) {
     for (const auto &wire : unrouted)
         add(board_words::airwireText(wire.toObject()), wire.toObject());
     m_findings->setVisible(m_findings->count() > 0);
-    fitRows(*m_findings);
-    QTimer::singleShot(0, this, [this] { fitRows(*m_findings); }); // once it has its width
+    operation_panel::fitRows(*m_findings);
+    QTimer::singleShot(0, this, [this] { operation_panel::fitRows(*m_findings); }); // once it has its width
 }

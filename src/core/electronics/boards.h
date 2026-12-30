@@ -2,7 +2,7 @@
  * @file
  * The milled boards of a project among its parts and features (R-ELEC-011 C2): the part "Board" has a feature `board`, which makes the
  * solid, and a feature `board_component` for each part on it. The commands are in board_commands.cpp.
- * What a proto board has instead, parts in holes, is in proto_commands.cpp and proto_views.cpp.
+ * What a proto board has instead, parts in holes, is in proto_commands.cpp and proto_views.cpp, and its wires in wire_commands.cpp.
  */
 #pragma once
 
@@ -37,6 +37,12 @@ void follow_deleted(const Model &before, Model &model);
 /** Takes an electronic part off all boards, and the copper and rails of nets that are not in the netlist any longer. */
 void forget_part(Model &model, const Netlist &netlist, const std::string &designator);
 
+/** Takes the copper and rails of nets that are not in the netlist off a layout, and their name off its wires; says whether any was there. */
+bool forget_nets(Layout &layout, const Netlist &netlist);
+
+/** Gives the copper, wires and rails of one net on a layout to another; says whether any was there. */
+bool rename_net(Layout &layout, const std::string &from, const std::string &into);
+
 /** Gives the copper, wires and rails of one net to another, which it was merged into. */
 void merge_copper(Model &model, const std::string &from, const std::string &into);
 
@@ -53,6 +59,9 @@ std::variant<Applied, Refusal> change_trace(const Model &before, const json::Val
 /** The commands of a milled board, and those of a proto board. */
 std::vector<Command> board_commands();
 std::vector<Command> proto_commands();
+
+/** The commands that connect on a proto board: wires, solder bridges, cuts, and taking a connection out of the circuit. */
+std::vector<Command> wire_commands();
 
 /** The views `board`, `board_check`, `trace_preview` and `spot_preview`. */
 std::vector<NamedView> board_views();

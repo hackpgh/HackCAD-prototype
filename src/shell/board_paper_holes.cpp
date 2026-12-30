@@ -44,11 +44,15 @@ QStringList leadsOf(const QJsonObject &part) {
 void BoardPaper::readSheet() {
     m_background = {};
     m_sheet.read(m_board.contains(u"joined") ? m_board : QJsonObject());
+    if (!m_board.value(u"underside").toBool())
+        setUnderside(false);
     if (!isProto())
         return;
     m_board.remove(u"holes"); // on a milled board these are mounting holes, which can be selected
     if (!m_sheet.named(m_cursor))
         m_cursor.clear();
+    if (std::ranges::any_of(std::as_const(m_wire), [&](const QString &hole) { return !m_sheet.named(hole); }))
+        m_wire.clear();
     const auto over = std::exchange(m_over, {}); // what is in the hole may be new
     if (const auto *hole = m_sheet.named(over); hole && !isBusy())
         lightHole(hole);
@@ -57,13 +61,16 @@ void BoardPaper::readSheet() {
 QString BoardPaper::note() const {
     if (!isProto())
         return {};
-    if (isHolding() || (m_drag.started && (m_drag.what == Dragged::Part || m_drag.what == Dragged::Lead))) {
+    if (isMoving()) {
         const auto text = m_preview.value(u"text").toString();
         return board_words::withoutCode(text.isEmpty() ? m_preview.value(u"problem").toString() : text);
     }
     const auto *hole = m_sheet.named(m_over);
     return hole ? board_words::joinedText(m_sheet.joined(hole->group)) : QString();
 }
+
+/** Whether a part or a lead follows the pointer. */
+bool BoardPaper::isMoving() const { return isHolding() || (m_drag.started && (m_drag.what == Dragged::Part || m_drag.what == Dragged::Lead)); }
 
 int BoardPaper::litGroup() const {
     const auto *hole = m_sheet.named(m_over);
@@ -168,7 +175,7 @@ bool BoardPaper::wantsHoleKey(const QKeyEvent &event) const {
         return isHolding() || !part(m_selected).isEmpty();
     case Qt::Key_Backspace:
     case Qt::Key_Delete:
-        return !isHolding() && !part(m_selected).isEmpty();
+        return isWiring() || (!isHolding() && (!part(m_selected).isEmpty() || !wire(m_selected).isEmpty()));
     case Qt::Key_Left:
     case Qt::Key_Right:
     case Qt::Key_Up:
@@ -190,14 +197,20 @@ void BoardPaper::pressHoleKey(const QKeyEvent &event) {
         return;
     case Qt::Key_Backspace:
     case Qt::Key_Delete:
-        removeSelected();
+        if (isWiring())
+            takeWireBack();
+        else
+            removeSelected();
         return;
     case Qt::Key_Return:
     case Qt::Key_Enter:
         if (isHolding()) {
             putDown();
         } else if (const auto *hole = m_sheet.named(m_cursor)) {
-            if (const auto id = partAt(*hole); !id.isEmpty()) {
+            if (isLinkTool()) {
+                m_isByKeys = true;
+                pressLinkKey(*hole);
+            } else if (const auto id = partAt(*hole); !id.isEmpty()) {
                 m_isByKeys = true;
                 hold({{u"part"_s, id}});
                 say(tr("%1 is picked up. Move it with the arrow keys, R turns it, Enter puts it down.").arg(id));
@@ -207,7 +220,8 @@ void BoardPaper::pressHoleKey(const QKeyEvent &event) {
     default:
         break;
     }
-    const int right = event.key() == Qt::Key_Right ? 1 : event.key() == Qt::Key_Left ? -1 : 0;
+    const int turned = m_isUnderside ? -1 : 1; // the first column is on the right there
+    const int right = event.key() == Qt::Key_Right ? turned : event.key() == Qt::Key_Left ? -turned : 0;
     const int up = event.key() == Qt::Key_Up ? 1 : event.key() == Qt::Key_Down ? -1 : 0;
     const auto *from = m_sheet.named(m_cursor);
     if (from) {
@@ -240,7 +254,7 @@ void BoardPaper::moveCursor(const BoardHole &hole) {
 
 /** The board with all its holes is drawn once and kept: the pointer lights other holes many times a second. */
 void BoardPaper::paintHoles(QPainter &painter) {
-    const auto view = QTransform::fromTranslate(toWidget({}).x(), toWidget({}).y()).scale(m_zoom, -m_zoom);
+    const auto view = QTransform::fromTranslate(toWidget({}).x(), toWidget({}).y()).scale(m_isUnderside ? -m_zoom : m_zoom, -m_zoom);
     const double ratio = devicePixelRatioF();
     if (m_background.isNull() || m_backgroundView != view || m_background.size() != size() * ratio) {
         m_background = QPixmap(size() * ratio);
@@ -252,18 +266,26 @@ void BoardPaper::paintHoles(QPainter &painter) {
         m_sheet.draw(drawing, view, font());
     }
     painter.drawPixmap(0, 0, m_background);
-    const bool isMoving = isHolding() || (m_drag.started && (m_drag.what == Dragged::Part || m_drag.what == Dragged::Lead));
-    if (const int lit = litGroup(); lit >= 0 && !isMoving)
+    const bool movesPart = isMoving();
+    lightNext(painter, view);
+    if (const int lit = litGroup(); lit >= 0 && !movesPart)
         m_sheet.light(painter, view, lit);
 
-    const auto moved = isHolding() ? m_held.value(u"part").toString() : isMoving ? m_drag.id : QString();
-    const auto ghost = isMoving ? m_preview.value(u"drawing").toObject() : QJsonObject();
+    const auto moved = isHolding() ? m_held.value(u"part").toString() : movesPart ? m_drag.id : QString();
+    const auto ghost = movesPart ? m_preview.value(u"drawing").toObject() : QJsonObject();
     const auto parts = m_board.value(u"parts").toArray();
     painter.save();
     painter.setTransform(view, true);
-    for (const auto &one : parts)
-        if (ghost.isEmpty() || one["part"_L1].toString() != moved)
-            drawPart(painter, one.toObject(), false);
+    for (const auto &one : parts) {
+        if (!ghost.isEmpty() && one["part"_L1].toString() == moved)
+            continue;
+        auto part = one.toObject();
+        if (m_isUnderside) { // seen through the board: dashed and pale
+            part[u"side"_s] = u"bottom"_s;
+            painter.setOpacity(0.55);
+        }
+        drawPart(painter, part, false);
+    }
     if (!ghost.isEmpty())
         drawPart(painter, ghost, true);
     painter.restore();
@@ -277,8 +299,9 @@ void BoardPaper::paintHoles(QPainter &painter) {
             if (const auto *hole = m_sheet.named(leg["hole"_L1].toString()))
                 painter.drawEllipse(view.map(hole->at), 0.55 * m_zoom, 0.55 * m_zoom);
     }
+    drawLinks(painter, view);
     drawLabels(painter);
-    if (isMoving) {
+    if (movesPart) {
         const auto legs = m_preview.value(u"legs").toArray();
         for (const auto &leg : legs)
             drawLegMark(painter, view.map(QPointF(leg["x"_L1].toDouble(), leg["y"_L1].toDouble())), 0.42 * HoleSheet::PITCH * m_zoom, leg["good"_L1].toBool());
@@ -299,12 +322,13 @@ void BoardPaper::drawNote(QPainter &painter) const {
     if (text.isEmpty())
         return;
     const auto *over = m_sheet.named(m_over);
-    const bool isReason = isBusy();
+    const bool isReason = isMoving();
     const auto at = toWidget(isReason || !over ? (m_drag.what == Dragged::None ? m_pointer : m_drag.now) : over->at);
     if (isReason)
         text.prepend(u"⚠ "_s);
     const double margin = scaled(7.0);
     painter.setFont(font());
+    painter.setPen(INK); // first: without a pen Qt measures nothing
     const auto size = painter.boundingRect(QRectF(0, 0, std::min(scaled(340.0), width() - 4 * margin), 1000), Qt::TextWordWrap, text).size() + QSizeF(2 * margin, 2 * margin);
     QRectF box(at + QPointF(scaled(16.0), scaled(18.0)), size);
     if (box.right() > width() - 2)

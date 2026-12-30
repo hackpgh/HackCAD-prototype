@@ -1,6 +1,7 @@
 #include "core/electronics/legs.h"
 
 #include "core/electronics/netlist.h"
+#include "core/electronics/wiring.h"
 #include "core/json.h"
 
 #include <algorithm>
@@ -77,16 +78,9 @@ std::string place_text(const Run &run) {
 class Fitting {
 public:
     Fitting(const Model &model, const Layout &layout, const Holes &holes, std::string part, const Electronic &electronic, const Aim &aim)
-        : m_model(model), m_layout(layout), m_holes(holes), m_part(std::move(part)), m_electronic(electronic), m_aim(aim) {
-        for (const auto &placement : layout.placements)
-            if (placement.part == m_part)
-                m_now = &placement;
-            else
-                for (const auto &[pin, hole] : placement.holes)
-                    m_used.emplace(hole, "a leg of " + placement.part);
-        for (const auto &wire : layout.wires)
-            for (const auto &hole : {wire.from, wire.to})
-                m_used.emplace(hole, "a wire");
+        : m_model(model), m_layout(layout), m_holes(holes), m_part(std::move(part)), m_electronic(electronic), m_aim(aim), m_used(taken_holes(layout, m_part)) {
+        const auto now = std::ranges::find(layout.placements, m_part, &Placement::part);
+        m_now = now == layout.placements.end() ? nullptr : &*now;
     }
 
     [[nodiscard]] Fit best() const {
@@ -240,7 +234,7 @@ private:
     const Electronic &m_electronic;
     const Aim &m_aim;
     const Placement *m_now = nullptr; ///< Where it is already.
-    std::map<std::string, std::string, std::less<>> m_used;
+    std::map<std::string, std::string, std::less<>> m_used; ///< What is in the holes already.
 };
 
 /** The library part of a part of the circuit. */

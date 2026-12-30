@@ -1,11 +1,12 @@
 #include "core/electronics/holes.h"
 
+#include "core/electronics/links.h"
+
 #include <algorithm>
 #include <array>
 #include <cctype>
 #include <cmath>
 #include <cstddef>
-#include <numeric>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -112,24 +113,18 @@ private:
     void bridge() {
         if (m_layout.bridges.empty())
             return;
-        std::vector<std::size_t> into(m_holes.joined.size());
-        std::iota(into.begin(), into.end(), std::size_t{0});
-        const auto root = [&](std::size_t group) {
-            while (into[group] != group)
-                group = into[group] = into[into[group]];
-            return group;
-        };
+        Sets sets(m_holes.joined.size());
         for (const auto &one : m_layout.bridges) {
             const auto *from = m_holes.named(one.from), *to = m_holes.named(one.to);
             if (!from || !to)
                 continue;
-            const auto a = root(from->group), b = root(to->group);
-            into[std::max(a, b)] = std::min(a, b);
+            const auto a = sets.of(from->group), b = sets.of(to->group);
+            sets.join(std::max(a, b), std::min(a, b)); // so that the first group of a set is the one that names it
         }
         std::vector<Joined> merged;
-        std::vector<std::size_t> places(into.size());
-        for (std::size_t group = 0; group < into.size(); ++group) {
-            const auto first = root(group);
+        std::vector<std::size_t> places(m_holes.joined.size());
+        for (std::size_t group = 0; group < places.size(); ++group) {
+            const auto first = sets.of(group);
             if (first == group) {
                 places[group] = merged.size();
                 merged.push_back(std::move(m_holes.joined[group]));
@@ -179,6 +174,8 @@ bool has_rails(std::string_view type) {
     const auto *pattern = pattern_of(type);
     return pattern && pattern->rail > 0;
 }
+
+bool has_underside(std::string_view type) { return type == "perfboard" || type == "stripboard" || type == "buspattern"; }
 
 Holes holes_of(const Layout &layout) {
     if (!is_proto_board(layout.type) || layout.columns < 1 || layout.columns > MOST_PROTO || layout.rows > MOST_PROTO)

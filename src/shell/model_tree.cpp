@@ -202,6 +202,11 @@ void ModelTree::addBoards() {
         auto *row = new QTreeWidgetItem(m_tree, {board.name});
         row->setData(0, TYPE, LAYOUT);
         row->setData(0, FEATURE, board.id);
+        if (board.wires > 0) { // which opens the board too
+            auto *wires = new QTreeWidgetItem(row, {tr("Wires × %1").arg(board.wires)});
+            wires->setData(0, TYPE, LAYOUT);
+            wires->setData(0, FEATURE, board.id);
+        }
     }
 }
 
