@@ -57,6 +57,17 @@ std::shared_ptr<const render::Image> signPicture(double ratio) {
     return renderImage(picture);
 }
 
+/** What openCutting() takes for a sketch. */
+QByteArray sketchRequest(const QString &sketch) {
+    return QJsonDocument(QJsonObject{{QStringLiteral("sketch"), sketch}}).toJson(QJsonDocument::Compact);
+}
+
+bool isSketch(const Project &project, const QString &id) {
+    return std::ranges::any_of(project.parts(), [&](const Project::Part &part) {
+        return std::ranges::any_of(part.features, [&](const Project::Feature &step) { return step.id == id && step.type == QLatin1String("sketch"); });
+    });
+}
+
 } // namespace
 
 ExportMode::ExportMode(const ModeHost &host)
@@ -91,7 +102,7 @@ ExportMode::ExportMode(const ModeHost &host)
     connect(&m_project, &Project::changed, this, follow);
     connect(&m_project, &Project::bodiesChanged, this, &ExportMode::hideOpenEdges);
     connect(&host.tree, &ModelTree::cuttingWanted, this, [this](const QString &sketch) {
-        openCutting(QJsonDocument(QJsonObject{{QStringLiteral("sketch"), sketch}}).toJson(QJsonDocument::Compact));
+        openCutting(sketchRequest(sketch));
     });
     setShown(false);
     m_viewport.addLayer(*this, Rank::OpenEdges);
@@ -177,18 +188,23 @@ void ExportMode::open(const QString &format, const QStringList &bodies) {
     hideOpenEdges();
     QStringList selected = bodies;
     std::optional<render::Item> face;
+    QStringList sketches; // they are no bodies
     const std::vector<render::Item> none;
-    for (const auto &item : bodies.isEmpty() ? m_selection.items() : none)
-        if (item.kind == render::Kind::body)
-            selected << QString::fromStdString(item.body);
-        else if (item.kind == render::Kind::face && !face)
+    const auto &items = bodies.isEmpty() ? m_selection.items() : none;
+    for (const auto &item : items) {
+        const auto id = QString::fromStdString(item.body);
+        if (item.kind == render::Kind::face && !face)
             face = item;
+        else if (item.kind == render::Kind::body)
+            (isSketch(m_project, id) ? sketches : selected) << id;
+    }
+    const auto sketch = items.size() == 1 ? sketches.value(0) : QString(); // a file has the lines of one source
     const auto view = m_project.query(QStringLiteral("export"));
     const auto &shown = m_viewport.scene().bodies();
     QList<ExportDialog::Choice> choices;
     const auto offered = view ? QJsonDocument::fromJson(*view).object() : QJsonObject();
     auto bodiesOffered = offered[QLatin1String("bodies")].toArray();
-    if (selected.size() == 1) // a reference or a bought body is meant only when it alone is picked (R-FAB-002 C1)
+    if (selected.size() == 1 && sketches.isEmpty()) // a reference or a bought body is meant only when it alone is picked (R-FAB-002 C1)
         for (const auto &value : offered[QLatin1String("byHand")].toArray())
             if (value.toObject()[QLatin1String("id")].toString() == selected.front())
                 bodiesOffered.append(value);
@@ -201,7 +217,7 @@ void ExportMode::open(const QString &format, const QStringList &bodies) {
                                             .chosen = selected.isEmpty() || selected.contains(id)};
     }
     ExportDialog dialog(m_project, m_settings, choices, selected.isEmpty(), m_work, m_viewport.window());
-    if (face)
+    if (face || !sketch.isEmpty())
         dialog.offerCutting();
     if (!format.isEmpty())
         dialog.chooseFormat(format);
@@ -212,6 +228,8 @@ void ExportMode::open(const QString &format, const QStringList &bodies) {
         openCutting(QJsonDocument(QJsonObject{{QStringLiteral("body"), QString::fromStdString(face->body)}, {QStringLiteral("face"), double(face->number)}})
                         .toJson(QJsonDocument::Compact),
                     dialog.otherFormat());
+    else if (!sketch.isEmpty() && !dialog.otherFormat().isEmpty())
+        openCutting(sketchRequest(sketch), dialog.otherFormat());
     else if (dialog.openBody())
         showOpenEdges(*dialog.openBody());
     else if (!dialog.splitBody().isEmpty())

@@ -27,8 +27,10 @@
 #include <QStandardPaths>
 #include <QStringList>
 #include <QTemporaryDir>
+#include <QTreeWidget>
 #include <QtTest>
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -124,9 +126,25 @@ struct Panel {
 };
 
 QString textOf(const QWidget &dialog, const QString &label) {
-    const auto &found = in<QLabel>(dialog, label);
-    return found.isVisibleTo(&dialog) ? found.text() : QString();
+    // A note that was replaced is hidden, and lives until the event loop deletes it.
+    for (const auto *found : dialog.findChildren<QLabel *>(label))
+        if (found->isVisibleTo(&dialog))
+            return found->text();
+    return {};
 }
+
+// Selects rows of the model tree, as clicks on them do.
+void selectRows(const StartWindow &window, const QStringList &ids) {
+    auto &parts = in<QTreeWidget>(window, u"parts"_s);
+    parts.clearSelection();
+    for (const auto &id : ids) {
+        const auto rows = parts.findItems(u"*"_s, Qt::MatchWildcard | Qt::MatchRecursive);
+        const auto row = std::ranges::find_if(rows, [&](const auto *one) { return one->data(0, Qt::UserRole).toString() == id; });
+        QVERIFY(row != rows.end());
+        (*row)->setSelected(true);
+    }
+}
+
 bool shown(const QWidget &dialog, const QString &name) { return in(dialog, name).isVisibleTo(&dialog); }
 
 // The operation list's choice for the contour of this name.
@@ -147,6 +165,8 @@ class CuttingDialogTest : public QObject {
     void operationsAreRemembered();
     void whatCannotBeCut();
     void waysIn();
+    void aSelectedSketch();
+    void aSketchWithoutABody();
 };
 
 // R-XCH-012 TC-1: the check shows the gaps; Join closes 0.008 mm without asking and asks for 0.4 mm; the file waits for the open
@@ -326,6 +346,101 @@ void CuttingDialogTest::waysIn() {
     fromTree->trigger();
     QTRY_VERIFY(came);
     delete sketchMenu;
+}
+
+// R-XCH-003 TC-2: a sketch that is selected alone offers DXF and SVG in the export dialog, which go on with the same options as its
+// menu in the tree. With a second thing selected they are off, for a file has the lines of one source.
+void CuttingDialogTest::aSelectedSketch() {
+    Panel at({fourSquares(), panel()});
+    StartWindow window(at.project, at.settings);
+    window.resize(1280, 800);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QVERIFY(rebuilt(at.project));
+    window.findChild<ExportMode *>()->setCuttingWork(at.work);
+    // What the options are about, and how many contours they found.
+    const auto optionsOf = [](const CuttingDialog &dialog) {
+        QStringList texts;
+        for (const auto *label : dialog.findChildren<QLabel *>())
+            if (label->isVisibleTo(&dialog))
+                texts << label->text();
+        return texts;
+    };
+
+    QStringList fromMenu;
+    const std::unique_ptr<QMenu> menu(window.findChild<ModelTree *>()->rowMenu(u"sketch-1"_s));
+    QVERIFY(menu);
+    inTheDialog<CuttingDialog>([&](CuttingDialog &dialog) {
+        QCOMPARE(textOf(dialog, u"contourCheck"_s), u"2 closed · 2 open"_s);
+        in<QAbstractButton>(dialog, u"format-dxf"_s).click();
+        fromMenu = optionsOf(dialog);
+        dialog.reject();
+    });
+    menu->findChild<QAction *>(u"exportForCutting"_s)->trigger();
+    QTRY_VERIFY(!fromMenu.isEmpty());
+
+    for (const auto &format : {u"dxf"_s, u"svg"_s}) {
+        selectRows(window, {u"sketch-1"_s});
+        QStringList fromSheet;
+        inTheDialog<CuttingDialog>([&](CuttingDialog &dialog) {
+            QVERIFY(in<QAbstractButton>(dialog, u"format-"_s + format).isChecked());
+            in<QAbstractButton>(dialog, u"format-dxf"_s).click();
+            fromSheet = optionsOf(dialog);
+            dialog.reject();
+        });
+        QVERIFY(windowHasKeys(window));
+        QVERIFY(dialogCame<ExportDialog>([&] { QTest::keyClick(&window, Qt::Key_E, Qt::ControlModifier); },
+                                         [&](ExportDialog &dialog) {
+                                             // As with a face, the other formats are for every body in the view.
+                                             QCOMPARE(textOf(dialog, u"whatToExport"_s), u"Every visible body"_s);
+                                             auto &button = in<QAbstractButton>(dialog, u"format-"_s + format);
+                                             QVERIFY(button.isEnabled());
+                                             QVERIFY(button.toolTip().contains(u"sketch"_s));
+                                             button.click();
+                                         }));
+        QCOMPARE(fromSheet, fromMenu);
+    }
+
+    for (const auto &rows : {QStringList{u"sketch-1"_s, u"sketch-2"_s}, QStringList{u"sketch-1"_s, u"extrude-1"_s}}) {
+        selectRows(window, rows);
+        QCOMPARE(window.selection().items().size(), std::size_t(2));
+        QVERIFY(windowHasKeys(window));
+        QVERIFY(dialogCame<ExportDialog>([&] { QTest::keyClick(&window, Qt::Key_E, Qt::ControlModifier); },
+                                         [&](ExportDialog &dialog) {
+                                             QVERIFY(!in<QAbstractButton>(dialog, u"format-dxf"_s).isEnabled());
+                                             QVERIFY(!in<QAbstractButton>(dialog, u"format-svg"_s).isEnabled());
+                                             QCOMPARE(textOf(dialog, u"whatToExport"_s),
+                                                      rows.contains(u"extrude-1"_s) ? u"1 body · Block"_s : u"Every visible body"_s);
+                                         }));
+    }
+}
+
+// A project that has nothing but a sketch: the dialog says what can be exported, instead of that there is nothing.
+void CuttingDialogTest::aSketchWithoutABody() {
+    Panel at({});
+    QVERIFY(runCommand(at.project, "delete_feature", R"({"feature":"extrude-1"})"));
+    QVERIFY(addSketch(at.project, fourSquares()));
+    StartWindow window(at.project, at.settings);
+    window.resize(1280, 800);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QVERIFY(rebuilt(at.project));
+    window.findChild<ExportMode *>()->setCuttingWork(at.work);
+    selectRows(window, {u"sketch-1"_s});
+    bool came = false;
+    inTheDialog<CuttingDialog>([&](CuttingDialog &dialog) {
+        came = dialog.report().closed == 2;
+        dialog.reject();
+    });
+    QVERIFY(windowHasKeys(window));
+    QVERIFY(dialogCame<ExportDialog>([&] { QTest::keyClick(&window, Qt::Key_E, Qt::ControlModifier); },
+                                     [](ExportDialog &dialog) {
+                                         QCOMPARE(textOf(dialog, u"nothingToExport"_s),
+                                                  u"There's no body to export. DXF and SVG save the lines of what you selected"_s);
+                                         QVERIFY(!in<QAbstractButton>(dialog, u"exportFiles"_s).isEnabled());
+                                         in<QAbstractButton>(dialog, u"format-dxf"_s).click();
+                                     }));
+    QVERIFY(came);
 }
 
 QTEST_MAIN(CuttingDialogTest)

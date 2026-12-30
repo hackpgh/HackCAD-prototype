@@ -52,7 +52,7 @@ public:
     QString quality() const;
     bool onePerBody() const;
     bool inInches() const;
-    /** Makes DXF and SVG ready, for a face that is selected (DLG-EXPORT-01 E2, DLG-EXPORT-02 I1). */
+    /** Makes DXF and SVG ready, for a face or a sketch that is selected (DLG-EXPORT-01 E2, DLG-EXPORT-02 I1). */
     void offerCutting();
 
 signals:

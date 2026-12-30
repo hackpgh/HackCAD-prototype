@@ -33,8 +33,8 @@ class WorkspaceSwitch;
  * "Show me" for a body that is not closed leaves its open edges in the view: red and thick over everything, with a warning triangle, and
  * the view moves to them. They go with Esc, and when the bodies change.
  *
- * DXF and SVG in the dialog, for a face that is selected, and "Export for cutting…" in the menu of a face or of a sketch in the model
- * tree open DLG-EXPORT-02 (I1).
+ * DXF and SVG in the dialog, for a face or one sketch that is selected, and "Export for cutting…" in the menu of a face or of a sketch
+ * in the model tree open DLG-EXPORT-02 (I1).
  */
 class ExportMode : public QObject, public ViewLayer, public WorkspaceMode {
     Q_OBJECT

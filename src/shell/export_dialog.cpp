@@ -175,7 +175,11 @@ ExportDialog::ExportDialog(Project &project, Settings &settings, const QList<Cho
     scroll_dialog::fit(*this, [this] { return wantedSize(); });
 }
 
-void ExportDialog::offerCutting() { m_wanted->offerCutting(); }
+void ExportDialog::offerCutting() {
+    m_offersCutting = true;
+    m_wanted->offerCutting();
+    showNotes();
+}
 
 void ExportDialog::chooseFormat(const QString &format) { m_wanted->choose(format); }
 
@@ -515,7 +519,9 @@ void ExportDialog::showNotes() {
         delete item;
     }
     const auto wrong = wrongColour(palette()), check = checkColour(palette());
-    if (m_choices.isEmpty())
+    if (m_choices.isEmpty() && m_offersCutting)
+        addNote(QStringLiteral("nothingToExport"), tr("There's no body to export. DXF and SVG save the lines of what you selected"), check);
+    else if (m_choices.isEmpty())
         addNote(QStringLiteral("nothingToExport"), tr("There's nothing to export yet. Reference parts are left out"), check);
     else if (chosenBodies().isEmpty())
         addNote(QStringLiteral("nothingToExport"), tr("Choose at least one body"), check);

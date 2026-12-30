@@ -80,7 +80,7 @@ public:
     const std::optional<ExportBody> &openBody() const { return m_openBody; }
     /** The body that the member wants to split; empty when none. */
     const QString &splitBody() const { return m_splitBody; }
-    /** Makes DXF and SVG ready, for a face that is selected. */
+    /** Makes DXF and SVG ready, for a face or a sketch that is selected. */
     void offerCutting();
     /** Chooses a format, such as `3mf` from the Print tab. */
     void chooseFormat(const QString &format);
@@ -152,6 +152,7 @@ private:
     const Work m_work;
     QList<Choice> m_choices;
     QString m_otherFormat;
+    bool m_offersCutting = false; ///< DXF and SVG are ready.
     bool m_isEverything;
     QHash<QString, ExportReport> m_reports; ///< Of the bodies and qualities that were seen, by both.
     QString m_shown;                        ///< The key of the report on the screen; empty when none is.

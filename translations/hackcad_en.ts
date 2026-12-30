@@ -4470,7 +4470,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Lines for a laser or a cutter: select a flat face first, or right-click a face or a sketch ▸ Export for cutting</source>
+        <source>Lines for a laser or a cutter: select a flat face or one sketch first, or right-click it ▸ Export for cutting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4482,7 +4482,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Lines of the selected face for a laser or a cutter; continues in the next window</source>
+        <source>Lines of the selected face or sketch for a laser or a cutter; continues in the next window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4662,6 +4662,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Progress of file %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There&apos;s no body to export. DXF and SVG save the lines of what you selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -112,7 +112,7 @@ void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
     m_form->addItem(tr("AP214"), AP214);
     m_form->setToolTip(tr("AP242 is the newer form. Choose AP214 for a program that cannot read it"));
     row.addWidget(m_form);
-    const auto cutting = tr("Lines for a laser or a cutter: select a flat face first, or right-click a face or a sketch ▸ Export for cutting");
+    const auto cutting = tr("Lines for a laser or a cutter: select a flat face or one sketch first, or right-click it ▸ Export for cutting");
     m_cutting = {addOther(row, tr("DXF"), QStringLiteral("dxf"), false, cutting), addOther(row, tr("SVG"), QStringLiteral("svg"), false, cutting)};
     addOther(row, tr("PDF"), QStringLiteral("pdf"), true, tr("The drawing sheets, to print; continues in the next window"));
     row.addStretch();
@@ -132,7 +132,7 @@ void ExportChoices::addFormats(QHBoxLayout &row, const QString &last) {
 void ExportChoices::offerCutting() {
     for (auto *button : std::as_const(m_cutting)) {
         button->setEnabled(true);
-        button->setToolTip(tr("Lines of the selected face for a laser or a cutter; continues in the next window"));
+        button->setToolTip(tr("Lines of the selected face or sketch for a laser or a cutter; continues in the next window"));
     }
 }
 
