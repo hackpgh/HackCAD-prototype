@@ -2,7 +2,7 @@
 id: M-SKT-1
 title: Sketch
 status: active
-version: pending
+version: 0.21.4
 rev: 7
 page: ARCH.2
 slot: entities

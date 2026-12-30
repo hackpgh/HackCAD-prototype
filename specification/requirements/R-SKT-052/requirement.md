@@ -13,7 +13,7 @@ requires: [R-SKT-009, R-SKT-017, R-APP-029]
 design: [SCR-SKETCH-02.E8, SCR-SKETCH-02.S5, SCR-SKETCH-02.S6, SCR-SKETCH-02.I4, SCR-SKETCH-01.I20]
 hash: c9e683e0697e
 refs: [A-DOC-1, A-UI-1, R-SKT-058]
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-DOC-1 MUST keep with each polygon drawn by the Polygon tool its number of sides, its centre point, its construction circle and its lines, so that they are found again as one polygon after the project is saved and opened.

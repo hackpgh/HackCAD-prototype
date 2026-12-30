@@ -2,7 +2,7 @@
 id: M-FEAT-1.CR-4
 target: M-FEAT-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#85"
 summary: "as built (#85): tolerances are kept as deviations beside the settings of a feature; which sizes take none; the table of fits names its source; own values, unknown side and sizes that leave the table"

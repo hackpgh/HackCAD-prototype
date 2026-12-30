@@ -13,7 +13,7 @@ requires: [R-SKT-028, R-SKT-031]
 design: [SCR-SKETCH-04.S6, SCR-SKETCH-04.S7, SCR-SKETCH-04.I7]
 hash: 593a8057c61a
 refs: [A-SOLV-1, A-UI-1, R-SKT-023, R-SKT-028, R-SKT-031]
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-UI-1 MUST, when the items picked with the Dimension tool already have a dimension of the kind the mouse position chooses (the same length, horizontal or vertical extent, distance, diameter or radius of the same circle or arc, or angle between the same two lines), driving or reference, show no ghost, light that dimension's label, and say in the hint bar "‹item› already has a size, ‹value›. Click to change it", or for two items "‹item› and ‹item› already have a size, ‹value›. Click to change it".

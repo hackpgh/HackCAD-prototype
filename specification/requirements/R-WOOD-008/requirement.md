@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-UI-1, M-FEAT-1]
 design: [DLG-WOOD-01.E1, DLG-WOOD-01.E2, DLG-WOOD-01.E3, DLG-WOOD-01.S1, DLG-WOOD-01.S2, DLG-WOOD-01.I2, DLG-WOOD-01.I3, DLG-WOOD-01.I1, DLG-WOOD-01.A1]
 requires: [R-WOOD-005]
 hash: 555459d8055b
-pins: [specification@0.19.16]
+pins: [specification@0.21.4]
 refs: [A-EVAL-1, A-UI-1]
 ---
 

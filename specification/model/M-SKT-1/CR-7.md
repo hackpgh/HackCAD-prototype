@@ -2,7 +2,7 @@
 id: M-SKT-1.CR-7
 target: M-SKT-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#166"
 summary: "as built (#166): the count and place limits of a sketch pattern, how its copies behave and which are refused, and how a pattern is stored in the sketch"

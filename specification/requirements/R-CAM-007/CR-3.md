@@ -2,7 +2,7 @@
 id: R-CAM-007.CR-3
 target: R-CAM-007
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#91"
 summary: "as built (#91): a circuit board is a material of its own without numbers of the starter set, and neither it nor a bought part goes by the stock of the project"

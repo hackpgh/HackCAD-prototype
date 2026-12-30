@@ -2,7 +2,7 @@
 id: R-WOOD-007.CR-3
 target: R-WOOD-007
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): the cut list shows the note and the full length, on the screen, on paper and in the CSV file"

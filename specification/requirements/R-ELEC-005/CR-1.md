@@ -2,7 +2,7 @@
 id: R-ELEC-005.CR-1
 target: R-ELEC-005
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#119"
 summary: "as built (#119): joined holes are told apart by a band and larger holes, not by colour alone, within 16 ms on a full breadboard; words for free holes, strips and rails"

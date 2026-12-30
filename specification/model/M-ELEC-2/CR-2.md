@@ -2,7 +2,7 @@
 id: M-ELEC-2.CR-2
 target: M-ELEC-2
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): what a milled board keeps: outline around its centre, places on it, vias, holes, keep-out areas, the bit"

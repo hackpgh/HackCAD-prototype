@@ -2,7 +2,7 @@
 id: R-ELEC-008
 title: Board outline, layers and parts
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.ELEC
 slot: reqs

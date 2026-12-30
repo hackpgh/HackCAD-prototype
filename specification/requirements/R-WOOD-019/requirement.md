@@ -2,7 +2,7 @@
 id: R-WOOD-019
 title: Printed plan set
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.WOOD
 slot: reqs

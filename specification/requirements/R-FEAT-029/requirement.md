@@ -2,7 +2,7 @@
 id: R-FEAT-029
 title: Engrave scales and the router-table fence scale
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.FEAT
 slot: reqs

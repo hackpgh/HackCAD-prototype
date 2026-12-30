@@ -2,7 +2,7 @@
 id: M-CAM-3
 title: Cutting tool
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: ARCH.2
 slot: entities

@@ -2,7 +2,7 @@
 id: R-FEAT-016
 title: Make holes by screw or insert
 status: active
-version: pending
+version: 0.21.4
 rev: 2
 page: REQ.FEAT
 slot: reqs

@@ -2,7 +2,7 @@
 id: R-ELEC-003
 title: Proto board types and their joined holes
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.ELEC
 slot: reqs

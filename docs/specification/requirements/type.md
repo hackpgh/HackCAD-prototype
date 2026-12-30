@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.21.2
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-27
+updated: 2026-12-30
 page_id: REQ.TYPE
 ---
 
@@ -255,6 +255,7 @@ A finished sketch that is selected counts as a sketch, not as a body (C7): the t
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#79): the tool Turning profile and the button Turning template stand in their toolbars; as built (#84): metal sizes from two dealers' lists with the alloys they name, the length in the properties of the tool Metal bar, metal kept out of the lists for wood; audit (#402): mark_machined is a tool of machining projects, as built; as built (#83): woodworking also has the shelf Router bases; as built (#116): the shelf Components of an electronics project |
 | 0.21.2 | 2026-12-27 | as built (#77): Woodworking has the tools Panel from boards, Cabinet and Drawers; as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit; as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.19.12 | 2026-12-20 | As built (#41): Draft is an own tool of 3D print, after Shell (print3d split, shell, draft, fits, colour, orient, text), so that moulds and printed parts that come out of a mould find it beside Shell |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
@@ -274,6 +275,7 @@ A finished sketch that is selected counts as a sketch, not as a body (C7): the t
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.2 | 2026-12-27 | as built (#77): Woodworking has the tools Panel from boards, Cabinet and Drawers; as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit; as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.19.12 | 2026-12-20 | As built (#41): Draft is an own tool of 3D print, after Shell (print3d split, shell, draft, fits, colour, orient, text), so that moulds and printed parts that come out of a mould find it beside Shell |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.14.11 | 2026-12-18 | as built (#255): a group opened by its header shows its tools; the open groups before it shrink too, the nearest first (C8); TC-3 |

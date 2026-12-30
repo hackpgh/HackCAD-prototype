@@ -2,7 +2,7 @@
 id: R-CAM-002
 title: The blank and the machine's travel
 status: active
-version: pending
+version: 0.21.4
 rev: 2
 page: REQ.CAM
 slot: reqs

@@ -2,7 +2,7 @@
 id: R-WOOD-016.CR-2
 target: R-WOOD-016
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): the list is a view of the core and so is its CSV; texts that a spreadsheet would run as a formula get an apostrophe; glue-ups by their boards, turned parts by their blank, copies counted; parts made another way are named below the list"

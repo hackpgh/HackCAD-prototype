@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Assemblies"
-spec_version: 0.21.3
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-27
+updated: 2026-12-30
 page_id: REQ.ASM
 ---
 
@@ -110,7 +110,7 @@ page_id: REQ.ASM
 - The assembly solver must look for matches between the connectors of a library part dropped on a placed part (shaft axes, hole patterns, faces) and the flat face under the pointer with the holes of which the rim is within 20 px of it.
 - The assembly solver must order suggestions by the number of matching holes, then the matching shaft diameter, then the nearest face, and must add each suggestion turned by 90 degrees about its axis where the part allows it.
 - The app window must preview the first suggestion, accept it with Enter, go to the next with Tab, and leave the part where it is with Escape.
-- The assembly solver must cut missing holes into the host only on acceptance and only in Footprint mode, in the same undo step as the joint.
+- The assembly solver must cut missing holes into the host only on acceptance and only for a part inserted as a footprint or with its mount, never into a library part or a component of a circuit board, in the same undo step as the joint.
 - The assembly solver must add a fixed joint marked "added automatically" between two parts in contact when neither has a joint to the other and one would otherwise be loose. It looks for them while Assembly is shown, and leaves out references, hidden parts, parts that share volume and parts whose automatic joint was deleted. It must remove the automatic joint when the member adds one of their own for the part that it holds, or moves that part.
 - The app window must offer Make it move on every part in Model, place the part when it is not placed yet, and open Assembly with the Joint panel and the part already picked as the moving part.
 
@@ -235,6 +235,8 @@ page_id: REQ.ASM
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#102): the sources are parts of the project and sub-assemblies, the size is that of the part; boards and files of other projects cannot be placed yet; as built (#103): own solver in space, a set of joints of which none can be left out, one still part per sub-assembly, suggestions for library parts only and as fixed joints, limits of the automatic joints, ends and values as the project keeps them; audit (#402): suggestions cover shafts, holes are cut for footprints and mounts, every suggestion is a fixed joint |
 | 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.2.0 | 2026-12-14 | Page created |

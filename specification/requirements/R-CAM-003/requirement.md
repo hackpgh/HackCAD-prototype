@@ -2,7 +2,7 @@
 id: R-CAM-003
 title: Work zero, marker and explanations
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.CAM
 slot: reqs

@@ -11,7 +11,7 @@ source: [F-XCH-4.AC1, F-XCH-4.AC2, F-XCH-4.AC5, F-XCH-4.C6, SRC-15#p52, SRC-15#p
 constrained_by: [A-XCH-1, A-DRW-1]
 design: [DLG-EXPORT-03, UC-EXPORT-04]
 hash: ce3848c48580
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 refs: [A-UI-1, A-XCH-1]
 ---
 

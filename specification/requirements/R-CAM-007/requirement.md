@@ -2,7 +2,7 @@
 id: R-CAM-007
 title: Feeds and speeds presets within the machine's limits
 status: active
-version: pending
+version: 0.21.4
 rev: 3
 page: REQ.CAM
 slot: reqs

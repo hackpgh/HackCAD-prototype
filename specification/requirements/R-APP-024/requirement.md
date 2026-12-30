@@ -11,7 +11,7 @@ source: [F-APP-5.AC3, F-APP-5.C3, F-VIEW-1.AC4, SRC-15#p57]
 constrained_by: [A-UI-1, A-REND-1]
 requires: [R-VIEW-001]
 hash: 8fe09525e5e2
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 refs: [A-REND-1, A-UI-1]
 ---
 

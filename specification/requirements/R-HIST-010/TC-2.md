@@ -10,4 +10,4 @@ GoogleTest over the list of codes.
 
 **When** the texts are made.
 
-**Then** each has a step name, a cause of one sentence and no words such as BRep, TopoDS or exception; lengths read "5 mm" and "0.197 in"; the unknown code gives "This step could not be built".
+**Then** each has a step name, a cause of one sentence and no words such as BRep, TopoDS or exception; lengths read "5 mm" and "0.197 in"; the unknown code gives "<step> could not be built." with the general explanation.

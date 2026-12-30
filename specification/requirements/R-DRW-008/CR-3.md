@@ -2,7 +2,7 @@
 id: R-DRW-008.CR-3
 target: R-DRW-008
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 86
 summary: "as built (#86): the depth of a blind tapped hole is that of its thread"

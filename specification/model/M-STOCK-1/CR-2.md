@@ -2,7 +2,7 @@
 id: M-STOCK-1.CR-2
 target: M-STOCK-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): the grade is information; the waste factor is one setting of the project"

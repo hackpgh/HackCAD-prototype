@@ -2,7 +2,7 @@
 id: A-UI-1
 title: Qt desktop shell
 status: active
-version: pending
+version: 0.21.4
 rev: 15
 page: ARCH.1
 slot: elements

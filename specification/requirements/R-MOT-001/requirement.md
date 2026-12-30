@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-ASM-1]
 design: [SCR-MOTION-02.E1, SCR-MOTION-02.E2, SCR-MOTION-02.E3, SCR-MOTION-02.E5, SCR-MOTION-02.S2, SCR-MOTION-02.S3]
 requires: [R-ASM-005]
 hash: 39c279279539
+pins: [specification@0.21.4]
 ---
 
 C1: A-MOT-1 MUST offer these links: gear pair (revolute to revolute), belt (revolute to slider, or revolute to revolute), lead screw (revolute to slider or cylindrical) and rack and pinion (revolute to slider).

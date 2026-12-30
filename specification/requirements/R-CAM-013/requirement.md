@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1]
 design: [SCR-CAM-02.E1, SCR-CAM-02.E2, SCR-CAM-06.I2]
 requires: [R-CAM-009]
 hash: c399a1388459
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST create these sequences: plain hole, spot and drill; tapped hole, spot, tap drill and tap; countersunk hole, drill and countersink; counterbored hole, drill and counterbore pocket; hole with a fit, drill undersize and helical bore.

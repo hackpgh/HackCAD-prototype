@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1]
 design: [SCR-CAM-02.E7]
 requires: [R-CAM-010]
 hash: 246949b8dfe5
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST cut outside the line for an outer outline and inside for an opening, offset by the tool's radius, with no more than 0.02 mm cut into the part.

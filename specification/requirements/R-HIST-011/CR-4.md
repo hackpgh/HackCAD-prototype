@@ -2,7 +2,7 @@
 id: R-HIST-011.CR-4
 target: R-HIST-011
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#393"
 summary: "As built (#393): no picture is drawn from shapes that are out of date while the new ones are being read (V1); TC-3 also starts the second rebuild while the pictures of the first are being drawn, and counts them. Was: after a second change close behind the first, some pictures were drawn twice"

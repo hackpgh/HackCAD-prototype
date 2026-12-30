@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-HELP-1]
 requires: [R-SKT-008, R-SKT-009]
 design: [SCR-SKETCH-01.E4, SCR-SKETCH-01.E16, SCR-SKETCH-01.I20]
 hash: c406b18d48f0
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-UI-1 MUST draw each value field at the cursor as a field, with a 1 px frame, its label before it and its value selected while the pointer sets it.

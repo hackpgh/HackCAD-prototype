@@ -2,7 +2,7 @@
 id: M-ASM-2.CR-1
 target: M-ASM-2
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#103"
 summary: "as built (#103): own solver in space, a set of joints of which none can be left out, one still part per sub-assembly, suggestions for library parts only and as fixed joints, limits of the automatic joints, ends and values as the project keeps them"

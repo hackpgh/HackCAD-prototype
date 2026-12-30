@@ -2,7 +2,7 @@
 id: A-ELEC-1.CR-1
 target: A-ELEC-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): the common form of a board, and the bit typed at the board for now"

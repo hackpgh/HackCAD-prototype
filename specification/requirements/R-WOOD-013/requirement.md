@@ -2,7 +2,7 @@
 id: R-WOOD-013
 title: Turning profile and revolved leg
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.WOOD
 slot: reqs

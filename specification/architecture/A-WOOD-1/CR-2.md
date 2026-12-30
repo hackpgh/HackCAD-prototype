@@ -2,7 +2,7 @@
 id: A-WOOD-1.CR-2
 target: A-WOOD-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): cut list, order and layout are the views cut_list, cut_list_csv, lumber_order and sheet_layout with the command set_cut_list; the waste is not taken from a profile"

@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1]
 design: [SCR-CAM-02.E2, SCR-CAM-02.E8]
 requires: [R-CAM-009]
 hash: 46ca82e360d0
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST set a countersink's depth so that its diameter at the surface matches the hole's countersink diameter within 0.05 mm, for the angle of the bit that is used.

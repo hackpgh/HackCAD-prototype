@@ -2,7 +2,7 @@
 id: R-LIB-016
 title: Router bases by model, or measured by the member
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.LIB
 slot: reqs

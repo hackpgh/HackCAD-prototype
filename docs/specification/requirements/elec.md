@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Electronics"
-spec_version: 0.20.18
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-22
+updated: 2026-12-30
 page_id: REQ.ELEC
 ---
 
@@ -885,10 +885,12 @@ The sheet prints at 100% on Letter or A4 and can be saved as a PDF. A 50 mm bar 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#116): two more design errors, traces stay when their part moves, a pin of no net is asked for; as built (#116): the common form is made of drawn and typed boards for now; as built (#119): joined holes are told apart by a band and larger holes, not by colour alone, within 16 ms on a full breadboard; words for free holes, strips and rails; as built (#119): two more reasons, off_grid for legs that miss the 2.54 mm grid and lead_span for leads that are too short or too long; a two-row part turns across the channel by itself; known limits; as built (#119): the boards are those of BusBoard with rails that run through; the member sets the net of a rail and can delete a proto board; holes are named by row and column; as built (#116): the copper of a one-layer board is on the bottom, controls are placed by their shaft, the library ships 13 electronic parts with their source; as built (#116): the bit is typed at the board and kept with it, a typed value that a new bit cannot make gives way to the smallest |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.16 | 2026-12-22 | as built (#115): the first part makes the netlist too when no layout comes first (R-ELEC-001 C1); Export circuit sits in the File menu and the search until the breadboard view is built, grey while there are no parts (SCR-ELEC-01 E15) |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.16 | 2026-12-22 | as built (#115): the first part makes the netlist too when no layout comes first (R-ELEC-001 C1); Export circuit sits in the File menu and the search until the breadboard view is built, grey while there are no parts (SCR-ELEC-01 E15) |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -2,7 +2,7 @@
 id: A-DOC-1
 title: Document store and command log
 status: active
-version: pending
+version: 0.21.4
 rev: 7
 page: ARCH.1
 slot: elements

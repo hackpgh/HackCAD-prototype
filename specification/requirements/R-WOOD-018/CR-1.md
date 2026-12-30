@@ -2,7 +2,7 @@
 id: R-WOOD-018.CR-1
 target: R-WOOD-018
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): the kerf is that of the widest saw of the parts, or 1/8 in, until it is set; a changed name or setting makes the layout out of date too; a fixed amount of work, so every computer finds the same layout"

@@ -2,15 +2,15 @@
 id: R-CAM-001
 title: Job, setup and operation records
 status: active
-version: pending
-rev: 2
+version: 0.21.4
+rev: 3
 page: REQ.CAM
 slot: reqs
 order: 1
 source: [F-CAM-1.C1, F-CAM-1.C2]
 constrained_by: [A-CAM-1, A-DOC-1, A-FILE-1]
 design: [SCR-CAM-01.E1, SCR-CAM-01.E2, SCR-CAM-01.E3, SCR-CAM-01.S1, DLG-CAM-01.E8]
-hash: 398321bd3725
+hash: 54a647e58920
 pins: [specification@0.20.9]
 refs: [A-CAM-1, A-DOC-1, A-FILE-1, A-UI-1]
 ---

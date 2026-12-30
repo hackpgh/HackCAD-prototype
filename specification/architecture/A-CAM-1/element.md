@@ -2,22 +2,25 @@
 id: A-CAM-1
 title: Toolpath engine
 status: active
-version: 0.2.0
-rev: 0
+version: 0.21.4
+rev: 1
 page: ARCH.1
 slot: elements
 order: 17
 level: component
 realizes: [F-CAM-1, F-CAM-2, F-CAM-3, F-CAM-7, F-CAM-8]
-hash: b5b63d7004ce
+hash: 425ac700f647
+refs: [A-DOC-1, A-ELEC-1, A-EVAL-1, A-KERN-1, A-PROF-1, A-XCH-1]
 ---
 
-P1: provides: `toolpath(job, setup, operation)` — moves with feed and spindle speed, as a cancellable job
+P1: provides: `toolpath(job, setup, operation)` — moves with feed and spindle speed, as a cancellable job; not built
 P2: provides: operations from model features, and the explanation of each
 P3: provides: tool recommendation with its reason, and feeds and speeds in Gentle, Normal and Fast
 P4: provides: two-sided setups — flip axis, registration pins and pin alignment check
-P5: provides: height fields — from images, models and meshes
-P6: provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last
+P5: provides: height fields — from images, models and meshes; not built
+P6: provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last; not built
+P7: provides: machining jobs — the commands that add, change and delete jobs, setups and operations, and the views `jobs` and `job_plan`, which work out the blank, the zero, the reach of the machine and the reasons a job is not ready
+P8: provides: the tool library of starter, space and member bits, the view of which bit suits a cut, and the command `renumber_tools`
 U1: uses A-DOC-1 — job, setup and operation commands
 U2: uses A-EVAL-1 — the finished and as-cast shapes and their machining intent
 U3: uses A-KERN-1 — face outlines, sections and surface meshes

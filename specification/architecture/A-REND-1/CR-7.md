@@ -2,7 +2,7 @@
 id: A-REND-1.CR-7
 target: A-REND-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#107"
 summary: "as built (#107): the four displays, see-through parts and picking through"

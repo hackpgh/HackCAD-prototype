@@ -13,7 +13,7 @@ constrained_by: [A-DOC-1, A-FILE-1, A-LIB-1, A-UI-1, M-SKT-1]
 requires: [R-LIB-018, R-LIB-002, R-SKT-039, R-SKT-040, R-SKT-041]
 design: [SCR-LIB-01.E9, SCR-LIB-01.S6, SCR-LIB-01.I5, DLG-SKETCH-05.E3, DLG-SKETCH-05.S3, DLG-SKETCH-05.I3, UC-SKETCH-11]
 refs: [A-DOC-1, A-FILE-1, A-UI-1, R-LIB-001, R-LIB-018, R-SKT-040, R-SKT-041]
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-UI-1 MUST show in the details of a library part, while a sketch is open and in place of the insert choice, the sides Top, Front and Side with a picture of the outline at the chosen size and settings, the tick "With inner edges", and the buttons "Add to this sketch" and "Show as reference".

@@ -2,7 +2,7 @@
 id: A-TEST-1
 title: Acceptance test harness
 status: active
-version: pending
+version: 0.21.4
 rev: 7
 page: ARCH.1
 slot: elements

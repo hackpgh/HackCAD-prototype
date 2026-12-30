@@ -2,7 +2,7 @@
 id: R-FEAT-028
 title: Raise or engrave text and artwork
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.FEAT
 slot: reqs

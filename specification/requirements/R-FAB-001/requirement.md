@@ -11,7 +11,7 @@ source: [F-FAB-1.C1, F-FAB-1.C4, F-FAB-1.AC1, F-FAB-1.AC4, F-FAB-1.AC5]
 constrained_by: [A-DOC-1, A-PROF-1, A-UI-1, M-BODY-1]
 design: [SCR-WOOD-09.E1, SCR-WOOD-09.E2, SCR-WOOD-09.E3, SCR-WOOD-09.S1, SCR-WOOD-09.S2, SCR-WOOD-09.S4, SCR-WOOD-09.I1, SCR-WOOD-09.I2, SCR-WOOD-09.A1]
 hash: d80fb49b236e
-pins: [specification@0.21.1]
+pins: [specification@0.21.4]
 refs: [A-DOC-1, A-PROF-1, A-UI-1]
 ---
 

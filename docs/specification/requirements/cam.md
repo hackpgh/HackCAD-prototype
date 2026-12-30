@@ -1,8 +1,8 @@
 ---
 title: "Requirements: CAM"
-spec_version: 0.3.0
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-14
+updated: 2026-12-30
 page_id: REQ.CAM
 ---
 
@@ -776,6 +776,8 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#91): the tool library, the choice of a bit and its numbers without toolpaths. The starter set holds bits whose makers publish sizes and speeds, says where each number comes from and never counts as owned; a bit is added, changed and removed in the library of the space or of the member. Typed needs stand in for the shapes until #92; one material per job; Gentle, Normal and Fast from the published chip load within the limits of the machine, never deeper than published; no number where none is published; nobody has cut with them. A missing bit is named with what each other bit changes; tool numbers can be renumbered. Screens SCR-CAM-01, 02, 06 and the settings page as they are; as built (#91): the panel says by how many percent Fast, or a typed feed, lies above the published feed and names that feed; nothing is said when the machine holds it at or below; as built (#91): a circuit board is a material of its own without numbers of the starter set, and neither it nor a bought part goes by the stock of the project; as built (#90): jobs with the machine by ID and name, the body that is cut and one zero read in each setup; the setup list in the properties panel with buttons for the job; the sources of the Shapeoko's values, and what is still to be compared with the machine; audit (#402): test case for keeping the last setup |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32); TC-2 no longer cites the removed clause C7 (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32); TC-2 no longer cites the removed clause C7 (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

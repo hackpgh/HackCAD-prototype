@@ -2,7 +2,7 @@
 id: R-ELEC-009
 title: Trace rules from the milling bit
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.ELEC
 slot: reqs

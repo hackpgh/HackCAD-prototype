@@ -2,7 +2,7 @@
 id: R-WOOD-019.CR-1
 target: R-WOOD-019
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#82"
 summary: "as built (#82): the choice, the order and the paper are kept with the project when the plans are exported (C6); a part that cannot be computed gets no page and is named (new C8, TC-4); what counts as a curved edge, templates ticked at first"

@@ -2,7 +2,7 @@
 id: R-TYPE-001
 title: The four built-in project types
 status: active
-version: pending
+version: 0.21.4
 rev: 6
 page: REQ.TYPE
 slot: reqs

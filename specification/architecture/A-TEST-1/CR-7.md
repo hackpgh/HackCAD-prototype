@@ -2,7 +2,7 @@
 id: A-TEST-1.CR-7
 target: A-TEST-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#368"
 summary: "as built (#368): the tests hold on a busy computer; the autosave test judges the best of up to 24 runs, during the copy and after it on their own; the shared ways to wait and to judge a time are named"

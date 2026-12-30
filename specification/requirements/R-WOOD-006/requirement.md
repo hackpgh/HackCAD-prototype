@@ -2,8 +2,8 @@
 id: R-WOOD-006
 title: Mortise and tenon, dowels and pocket holes
 status: active
-version: 0.21.2
-rev: 1
+version: 0.21.4
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 6
@@ -11,7 +11,7 @@ source: [F-WOOD-3.C1, F-WOOD-3.C2, F-WOOD-3.AC2, F-WOOD-3.AC4, F-WOOD-3.AC5]
 constrained_by: [A-EVAL-1, A-KERN-1, M-FEAT-1]
 design: [SCR-WOOD-03.E1, SCR-WOOD-03.E3, SCR-WOOD-03.E4]
 requires: [R-WOOD-005]
-hash: 0dca1eb2d6c9
+hash: c631d32590ba
 pins: [specification@0.21.3]
 refs: [A-EVAL-1]
 ---

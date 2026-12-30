@@ -13,6 +13,7 @@ design: [SCR-CAM-05.I1, SCR-CAM-05.E1, SCR-CAM-05.S2, SCR-CAM-05.S3]
 requires: [R-CAM-036, R-CAM-026]
 hash: 044bb8d8f7fd
 refs: [A-CAM-1, A-CAM-3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST make a complete job from a board with one action: the space's board-milling machine, copper-clad stock of the board's thickness with a margin of at least 12.35 mm if pins are needed, the zero, and the operations of the board sequence.

@@ -2,7 +2,7 @@
 id: R-VIEW-008
 title: See-through parts in front of the selection
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.VIEW
 slot: reqs

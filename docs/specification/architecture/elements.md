@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.21.3
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-27
+updated: 2026-12-30
 page_id: ARCH.1
 ---
 
@@ -547,6 +547,7 @@ Sheets hold no copies of geometry. When the model changes, views are recomputed;
 | P3 | provides: dimension layout rules, in Guided and Standard label styles |
 | P4 | provides: hole table, thread callouts, datum labels, tolerance block and title block from model data |
 | P5 | provides: 1:1 templates — true-size outlines tiled over pages with a check square |
+| P6 | provides: marks on faces — the commands `mark_machined`, `unmark_machined`, `set_datum` and `remove_datum` and the view `machined_faces`, and the finish symbols, datum letters and geometric tolerance frames of a sheet |
 | U1 | uses A-KERN-1 — hidden lines and section cuts |
 | U2 | uses A-EVAL-1 — shapes, hole features and model dimensions |
 | U3 | uses A-DOC-1 — sheet commands and document properties |
@@ -690,12 +691,14 @@ For every operation the component recommends a tool from the space's library wit
 
 | | Statement |
 |---|---|
-| P1 | provides: `toolpath(job, setup, operation)` — moves with feed and spindle speed, as a cancellable job |
+| P1 | provides: `toolpath(job, setup, operation)` — moves with feed and spindle speed, as a cancellable job; not built |
 | P2 | provides: operations from model features, and the explanation of each |
 | P3 | provides: tool recommendation with its reason, and feeds and speeds in Gentle, Normal and Fast |
 | P4 | provides: two-sided setups — flip axis, registration pins and pin alignment check |
-| P5 | provides: height fields — from images, models and meshes |
-| P6 | provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last |
+| P5 | provides: height fields — from images, models and meshes; not built |
+| P6 | provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last; not built |
+| P7 | provides: machining jobs — the commands that add, change and delete jobs, setups and operations, and the views `jobs` and `job_plan`, which work out the blank, the zero, the reach of the machine and the reasons a job is not ready |
+| P8 | provides: the tool library of starter, space and member bits, the view of which bit suits a cut, and the command `renumber_tools` |
 | U1 | uses A-DOC-1 — job, setup and operation commands |
 | U2 | uses A-EVAL-1 — the finished and as-cast shapes and their machining intent |
 | U3 | uses A-KERN-1 — face outlines, sections and surface meshes |
@@ -1019,6 +1022,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#116): the common form of a board, and the bit typed at the board for now; as built (#83): hc_measured_plate; as built (#84): metal sizes from two dealers' lists with the alloys they name, the length in the properties of the tool Metal bar, metal kept out of the lists for wood; as built (#116): electronic parts for circuit boards; as built (#102): a body in a scene is a mesh and a placement, so that all placings share one mesh; as built (#107): the four displays, see-through parts and picking through; as built (#166): the count and place limits of a sketch pattern, how its copies behave and which are refused, and how a pattern is stored in the sketch; audit (#402): marks on faces and their symbols; refactor (#373): cutting profiles, saws and printers are loaded by one loader; behaviour unchanged; as built (#90): jobs with the machine by ID and name, the body that is cut and one zero read in each setup; the setup list in the properties panel with buttons for the job; the sources of the Shapeoko's values, and what is still to be compared with the machine; as built (#91): the tool library, the choice of a bit and its numbers without toolpaths. The starter set holds bits whose makers publish sizes and speeds, says where each number comes from and never counts as owned; a bit is added, changed and removed in the library of the space or of the member. Typed needs stand in for the shapes until #92; one material per job; Gentle, Normal and Fast from the published chip load within the limits of the machine, never deeper than published; no number where none is published; nobody has cut with them. A missing bit is named with what each other bit changes; tool numbers can be renumbered. Screens SCR-CAM-01, 02, 06 and the settings page as they are; as built (#81): cut list, order and layout are the views cut_list, cut_list_csv, lumber_order and sheet_layout with the command set_cut_list; the waste is not taken from a profile; as built (#82): the choice, the order and the paper are kept with the project when the plans are exported (C6); a part that cannot be computed gets no page and is named (new C8, TC-4); what counts as a curved edge, templates ticked at first; audit (#402): jobs and tool library as built, unbuilt parts marked; as built (#372): the view history plans the model once per read, and the shell reads it once per change (Project::history); what it gives is unchanged; as built (#107): the row of buttons in the view has the display mode; as built (#102): two flat lists of instances and sub-assemblies, a part made once and placed by a turn and a shift; no joints yet; as built (#103): own solver in space, a set of joints of which none can be left out, one still part per sub-assembly, suggestions for library parts only and as fixed joints, limits of the automatic joints, ends and values as the project keeps them; as built (#368): the tests hold on a busy computer; the autosave test judges the best of up to 24 runs, during the copy and after it on their own; the shared ways to wait and to judge a time are named; as built (#85): tolerances are kept as deviations beside the settings of a feature; which sizes take none; the table of fits names its source; own values, unknown side and sizes that leave the table |
 | 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#357): one reader for a part that is saved, sent or published, and one way in FloatingCard for a card to stay off the corner of the view; no behaviour change; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; A shell includes hackcad/hc_api.h, which includes hackcad/hc_library.h with the declarations of the printer profiles, the libraries and the samples (#355); as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process; as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#356): the pointer and key handling of the history timeline, with the dragging of steps and of the rollback bar, is in timeline_input.cpp; no behaviour change |
 | 0.21.1 | 2026-12-25 | The space library and the shapes of parts (#354); Variants and parameter sets as text (#354) |
@@ -1067,6 +1071,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#357): one reader for a part that is saved, sent or published, and one way in FloatingCard for a card to stay off the corner of the view; no behaviour change; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; A shell includes hackcad/hc_api.h, which includes hackcad/hc_library.h with the declarations of the printer profiles, the libraries and the samples (#355); as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process; as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#356): the pointer and key handling of the history timeline, with the dragging of steps and of the rollback bar, is in timeline_input.cpp; no behaviour change |
 | 0.21.1 | 2026-12-25 | The space library and the shapes of parts (#354); Variants and parameter sets as text (#354) |
 | 0.21.0 | 2026-12-25 | as built (#70): the PDF options, the ways to them, and Qt's PDF writer |

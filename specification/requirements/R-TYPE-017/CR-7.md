@@ -2,7 +2,7 @@
 id: R-TYPE-017.CR-7
 target: R-TYPE-017
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#79"
 summary: "as built (#79): the tool Turning profile and the button Turning template stand in their toolbars"

@@ -12,7 +12,7 @@ constrained_by: [A-BLD-1, A-SOLV-1]
 requires: [R-SKT-003]
 hash: 004ddcc70c57
 refs: [A-BLD-1, A-SOLV-1, R-APP-909]
-pins: [specification@0.12.7]
+pins: [specification@0.21.4]
 ---
 
 C1: A-SOLV-1 MUST complete a drag step of a 200-entity sketch in under 16 ms at the 95th percentile on the hardware floor.

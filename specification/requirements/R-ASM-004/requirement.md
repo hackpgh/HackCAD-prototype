@@ -2,7 +2,7 @@
 id: R-ASM-004
 title: Joint types and solving
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.ASM
 slot: reqs

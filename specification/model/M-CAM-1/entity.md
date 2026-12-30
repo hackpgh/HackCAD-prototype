@@ -2,7 +2,7 @@
 id: M-CAM-1
 title: Machine profile
 status: active
-version: pending
+version: 0.21.4
 rev: 2
 page: ARCH.2
 slot: entities

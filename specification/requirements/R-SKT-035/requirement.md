@@ -12,7 +12,7 @@ constrained_by: [A-UI-1]
 requires: [R-SKT-034, R-SKT-033]
 design: [SCR-SKETCH-03]
 hash: f7d86f9d9619
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 refs: [A-UI-1, R-SKT-033]
 ---
 

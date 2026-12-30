@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-UI-1]
 design: [SCR-SHELL-02.E2, SCR-SHELL-02.I4, DLG-SHELL-01]
 requires: [R-TYPE-006, R-APP-002]
 hash: 4f785f93c4dc
-pins: [specification@0.20.9]
+pins: [specification@0.21.4]
 refs: [A-DOC-1, A-UI-1, R-FAB-001]
 ---
 

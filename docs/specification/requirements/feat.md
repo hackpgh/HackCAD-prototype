@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.21.0
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-25
+updated: 2026-12-30
 page_id: REQ.FEAT
 ---
 
@@ -463,6 +463,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#80): raised and engraved text and artwork; as built (#80): drawings on a face, and what a file leaves out; as built (#86): a screw's sizes can be typed over and are marked, a tapped hole is drilled deeper than its thread, and the tables reach M12 and 1/2 in; as built (#80): engraved scales and the distance between their rules |
 | 0.21.0 | 2026-12-25 | as built (#322): tests for the template list of New sheet, the panel Undo of Print features, title_block, cutting_job and library_parts replace the coverage notes; as built (#137): the diffuser is built (E4 with the edge named by the click and Translucent white, S4 red ghost, I1 four kinds); the Lip tool offers Two bodies you click; the groove of a lip between two bodies has the gap on both sides (C5) |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.17 | 2026-12-22 | as built (#136): one Print features tool with a Make choice; snap fit gains Thickness and a shared Clearance row; hinge gap measured with a material note; spring gains Pressed and Show; Test fit opens the Fit tool; diffuser, S4 and dragging not built; snap strain is a step value; spring default turns and travel |
@@ -481,6 +482,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.0 | 2026-12-25 | as built (#322): tests for the template list of New sheet, the panel Undo of Print features, title_block, cutting_job and library_parts replace the coverage notes; as built (#137): the diffuser is built (E4 with the edge named by the click and Translucent white, S4 red ghost, I1 four kinds); the Lip tool offers Two bodies you click; the groove of a lip between two bodies has the gap on both sides (C5) |
 | 0.20.18 | 2026-12-22 | as built (#320 audit): new definition criteria covered by clauses and test cases (F-APP-4 AC7 AC8, F-APP-5 AC8, F-LIB-1 AC8, F-XCH-4 AC3 AC6 AC7, F-ELEC-3 AC14 AC15, F-FEAT-12 AC6 AC7, F-DRW-1 AC7); A-API-1 lists the printer, library, cutting and circuit functions |
 | 0.20.17 | 2026-12-22 | as built (#136): one Print features tool with a Make choice; snap fit gains Thickness and a shared Clearance row; hinge gap measured with a material note; spring gains Pressed and Show; Test fit opens the Fit tool; diffuser, S4 and dragging not built; snap strain is a step value; spring default turns and travel |
 | 0.20.10 | 2026-12-21 | as built (#310): the refusal of C8 is guarded by tests; TC-4 verifies C8 and names them |

@@ -2,7 +2,7 @@
 id: R-FAB-002.CR-3
 target: R-FAB-002
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): the cut list, the order and the layout ask the same rule; the part pages of the plans come with #82"

@@ -2,7 +2,7 @@
 id: A-PROF-1.CR-3
 target: A-PROF-1
 kind: clarification
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#373"
 summary: "refactor (#373): cutting profiles, saws and printers are loaded by one loader; behaviour unchanged"

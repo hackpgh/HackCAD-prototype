@@ -2,7 +2,7 @@
 id: R-CAM-008
 title: Missing bit, its consequence and renumbering
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.CAM
 slot: reqs

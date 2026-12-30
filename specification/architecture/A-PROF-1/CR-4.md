@@ -2,7 +2,7 @@
 id: A-PROF-1.CR-4
 target: A-PROF-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#90"
 summary: "as built (#90): jobs with the machine by ID and name, the body that is cut and one zero read in each setup; the setup list in the properties panel with buttons for the job; the sources of the Shapeoko's values, and what is still to be compared with the machine"

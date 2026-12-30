@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1]
 design: [DLG-CAM-05.E7, SCR-CAM-02.E1]
 requires: [R-CAM-031, R-CAM-020]
 hash: e976c4922381
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST create a roughing operation with a flat bit that leaves 0.5 mm by default, and a finishing operation with a ball or tapered ball nose.

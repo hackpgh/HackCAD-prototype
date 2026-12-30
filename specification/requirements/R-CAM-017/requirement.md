@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1]
 design: [DLG-CAM-02.E1, DLG-CAM-02.E3, DLG-CAM-02.E4, DLG-CAM-02.E6, DLG-CAM-02.S1, DLG-CAM-02.S2]
 requires: [R-CAM-009, R-CAM-003]
 hash: 570fae296285
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST turn the blank by 180 degrees about the stock's centre line parallel to X or to Y, so that a flip on X takes (x, y, z) to (x, -y, -z) measured from the stock's centre.

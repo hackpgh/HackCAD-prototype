@@ -2,7 +2,7 @@
 id: R-WOOD-007
 title: Point out parts that a joint made longer
 status: active
-version: pending
+version: 0.21.4
 rev: 3
 page: REQ.WOOD
 slot: reqs

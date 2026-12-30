@@ -1,8 +1,8 @@
 ---
 title: "Requirements: History and rebuild"
-spec_version: 0.19.10
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-20
+updated: 2026-12-30
 page_id: REQ.HIST
 ---
 
@@ -174,7 +174,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 **Requires:** R-HIST-003, R-HIST-006
 
-**Requirement.** A click on a red step opens a card that says what failed and why in two short sentences with real numbers: "Fillet 2 could not be built. The radius 5 mm is larger than the 3 mm wall beside this edge." The first button is a fix. When a single size is too large, HackCAD looks in the background for the largest one that works, with at most 8 trials in 2 s (assumed). It rounds that value down to what the project displays, builds the step with it once, and only then offers "Try 1.5 mm". If the search ends without a value, that button is left out. For a fillet that works at no size it offers a chamfer. Edit, Suppress and Undo last change always follow. Kernel messages go to the log, never to the member; an unknown error has a plain general text. The card does not block the window, and it moves on if the fix makes a later step fail.
+**Requirement.** A click on a red step opens a card that says what failed and why in two short sentences with real numbers: "Fillet 2 could not be built. The radius 5 mm is larger than the 3 mm wall beside this edge." The first button is a fix. When a single size is too large, HackCAD looks in the background for the largest one that works, with at most 8 trials in 2 s (assumed). It rounds that value down to what the project displays, builds the step with it once, and only then offers "Try 1.5 mm". If the search ends without a value, that button is left out. For a fillet that works at no size it offers a chamfer. Edit, Suppress and Undo last change always follow. What the kernel said stands under Details; an unknown error has a plain general text. The card does not block the window, and it moves on if the fix makes a later step fail.
 
 **Rationale.** Fillets and booleans fail often in this kernel, and members gave up on FreeCAD over messages that explain nothing (SRC-15#p61, SRC-16#p11, SRC-16#p14). A suggestion that then fails itself would destroy trust, so it is always tested first.
 
@@ -274,6 +274,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | audit (#402): a failure without a text shows a general explanation, the kernel's words stand under Details; As built (#393): no picture is drawn from shapes that are out of date while the new ones are being read (V1); TC-3 also starts the second rebuild while the pictures of the first are being drawn, and counts them. Was: after a second change close behind the first, some pictures were drawn twice |
 | 0.19.10 | 2026-12-20 | as built (#35): the Result / At this step switch in the banner reads the history pictures; the old outline is the lost edges; drags leave the rebuild waiting in the core; tests use a pocket in place of Shell; on release counts only the sketch's own rebuilds |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
@@ -285,6 +286,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 | 0.10.14 | 2026-12-16 | as built (#28): names, references, their repair and the corpus as they are made; the dialog shows one missing item at a time |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.10 | 2026-12-20 | as built (#35): the Result / At this step switch in the banner reads the history pictures; the old outline is the lost edges; drags leave the rebuild waiting in the core; tests use a pocket in place of Shell; on release counts only the sketch's own rebuilds |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.16.0 | 2026-12-18 | A sketch step's picture shows its drawing on its plane over the shape of the step before it (C9, TC-5); while the part has no body the camera fits its sketches (C2). Was: a sketch took the picture of the step before it, an empty grey box for a first sketch (developer's bug report, #253) |

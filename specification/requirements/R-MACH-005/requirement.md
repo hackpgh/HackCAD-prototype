@@ -2,7 +2,7 @@
 id: R-MACH-005
 title: Clearance holes, counterbores and countersinks
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.MACH
 slot: reqs

@@ -12,7 +12,7 @@ source: [F-FEAT-12.AC1, F-FEAT-12.C3, F-FEAT-12.C6, F-FEAT-12.AC6, F-FEAT-12.AC7
 constrained_by: [A-EVAL-1, A-KERN-1, A-PROF-1, A-UI-1]
 design: [SCR-MODEL-15.E3, SCR-MODEL-15.S3]
 hash: 348a36525949
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 refs: [A-EVAL-1, A-UI-1]
 ---
 

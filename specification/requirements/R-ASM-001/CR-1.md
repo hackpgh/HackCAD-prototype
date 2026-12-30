@@ -2,7 +2,7 @@
 id: R-ASM-001.CR-1
 target: R-ASM-001
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#102"
 summary: "as built (#102): the sources are parts of the project and sub-assemblies, the size is that of the part; boards and files of other projects cannot be placed yet"

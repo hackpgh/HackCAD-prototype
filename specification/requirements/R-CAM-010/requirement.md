@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1, ADR-5]
 design: [SCR-CAM-02.E8, SCR-CAM-02.S3]
 requires: [R-CAM-009]
 hash: 1060c433e331
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST keep the tool inside the pocket's boundary, with no more than 0.02 mm of cut outside it.

@@ -2,7 +2,7 @@
 id: R-WOOD-001
 title: Lumber and sheet stock with true sizes
 status: active
-version: pending
+version: 0.21.4
 rev: 3
 page: REQ.WOOD
 slot: reqs

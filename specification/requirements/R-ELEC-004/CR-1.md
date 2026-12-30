@@ -2,7 +2,7 @@
 id: R-ELEC-004.CR-1
 target: R-ELEC-004
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#119"
 summary: "as built (#119): two more reasons, off_grid for legs that miss the 2.54 mm grid and lead_span for leads that are too short or too long; a two-row part turns across the channel by itself; known limits"

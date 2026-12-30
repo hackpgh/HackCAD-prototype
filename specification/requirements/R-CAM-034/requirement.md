@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1]
 design: [SCR-CAM-02.E8, SCR-CAM-01.S3]
 requires: [R-CAM-033]
 hash: 92e7097fb1f4
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST recommend the largest finishing bit that keeps at least 95% of the relief's area within 0.1 mm, from the bits that the space owns.

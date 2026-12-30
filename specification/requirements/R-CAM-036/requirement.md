@@ -13,6 +13,7 @@ design: [SCR-CAM-05.E2]
 requires: [R-CAM-035, R-CAM-017, R-CAM-011]
 hash: 3e537760b8e3
 refs: [A-CAM-1]
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST order a single-sided board as isolation, one drilling operation per hole size from the smallest up, and the outline with tabs.

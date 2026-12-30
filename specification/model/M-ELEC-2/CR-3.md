@@ -2,7 +2,7 @@
 id: M-ELEC-2.CR-3
 target: M-ELEC-2
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#119"
 summary: "as built (#119): a layout keeps the net of each power rail; holes and the groups they join follow from type and size"

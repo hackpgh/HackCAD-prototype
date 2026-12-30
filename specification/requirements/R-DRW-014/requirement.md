@@ -12,7 +12,7 @@ source: [SRC-45, F-DRW-1.C9, F-DRW-1.AC10]
 constrained_by: [A-DRW-1, A-UI-1]
 design: [SCR-DRAW-01.E2, SCR-DRAW-01.I14]
 requires: [R-DRW-003]
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-UI-1 MUST show in the sheet list a picture of each sheet in the shape of its paper, with its name and paper size.

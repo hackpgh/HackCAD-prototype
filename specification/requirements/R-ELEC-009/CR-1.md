@@ -2,7 +2,7 @@
 id: R-ELEC-009.CR-1
 target: R-ELEC-009
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): the bit is typed at the board and kept with it, a typed value that a new bit cannot make gives way to the smallest"

@@ -2,7 +2,7 @@
 id: A-PROF-1
 title: Type, printer and machine profiles
 status: active
-version: pending
+version: 0.21.4
 rev: 5
 page: ARCH.1
 slot: elements

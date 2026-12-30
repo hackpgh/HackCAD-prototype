@@ -2,7 +2,7 @@
 id: A-DOC-1.CR-7
 target: A-DOC-1
 kind: clarification
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#372"
 summary: "as built (#372): the view history plans the model once per read, and the shell reads it once per change (Project::history); what it gives is unchanged"

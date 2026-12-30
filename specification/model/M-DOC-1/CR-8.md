@@ -2,7 +2,7 @@
 id: M-DOC-1.CR-8
 target: M-DOC-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): field cutList for the waste, the kerf and the grain setting"

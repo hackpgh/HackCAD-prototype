@@ -2,7 +2,7 @@
 id: R-ELEC-003.CR-1
 target: R-ELEC-003
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#119"
 summary: "as built (#119): the boards are those of BusBoard with rails that run through; the member sets the net of a rail and can delete a proto board; holes are named by row and column"

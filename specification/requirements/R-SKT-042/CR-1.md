@@ -2,7 +2,7 @@
 id: R-SKT-042.CR-1
 target: R-SKT-042
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#80"
 summary: "as built (#80): text in a sketch as outlines"

@@ -2,7 +2,7 @@
 id: R-FEAT-027.CR-1
 target: R-FEAT-027
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#80"
 summary: "as built (#80): drawings on a face, and what a file leaves out"

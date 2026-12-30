@@ -2,7 +2,7 @@
 id: M-LIB-1.CR-6
 target: M-LIB-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): the data of an electronic part for circuit boards"

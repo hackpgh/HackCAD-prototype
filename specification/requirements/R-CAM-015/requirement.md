@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1]
 design: [SCR-CAM-02.E1]
 requires: [R-CAM-009]
 hash: af6bd9eb147a
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST cover the whole chosen face with passes that overlap by at least 10% of the tool's diameter and run past its edges by half of the diameter, unless a neighbouring wall or a clamp is in the way.

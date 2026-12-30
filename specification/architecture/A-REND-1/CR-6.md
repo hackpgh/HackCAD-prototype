@@ -2,7 +2,7 @@
 id: A-REND-1.CR-6
 target: A-REND-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#102"
 summary: "as built (#102): a body in a scene is a mesh and a placement, so that all placings share one mesh"

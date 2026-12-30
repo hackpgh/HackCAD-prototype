@@ -2,7 +2,7 @@
 id: R-MACH-002
 title: Tolerances on dimensions
 status: active
-version: pending
+version: 0.21.4
 rev: 2
 page: REQ.MACH
 slot: reqs

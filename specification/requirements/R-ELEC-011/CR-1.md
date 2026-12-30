@@ -2,7 +2,7 @@
 id: R-ELEC-011.CR-1
 target: R-ELEC-011
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): the common form is made of drawn and typed boards for now"

@@ -2,7 +2,7 @@
 id: R-MACH-002.CR-2
 target: R-MACH-002
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 85
 summary: "as built (#85): a parameter that makes a tolerance impossible is accepted and the tolerance keeps its last values; a formula on a sheet dimension is worked out once"

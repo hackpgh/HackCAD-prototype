@@ -2,7 +2,7 @@
 id: R-ASM-001
 title: Instances of one source
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.ASM
 slot: reqs

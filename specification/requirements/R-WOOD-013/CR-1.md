@@ -2,7 +2,7 @@
 id: R-WOOD-013.CR-1
 target: R-WOOD-013
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#79"
 summary: "as built (#79): the turning profile and its 1:1 template"

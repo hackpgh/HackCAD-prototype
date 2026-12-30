@@ -11,7 +11,7 @@ source: [A-TEST-1.P5, F-APP-5, SRC-15#p57]
 constrained_by: [A-UI-1, A-EVAL-1, A-SOLV-1]
 requires: [R-APP-909]
 hash: 08e4582ec122
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 refs: [A-EVAL-1, A-SOLV-1, A-UI-1]
 ---
 

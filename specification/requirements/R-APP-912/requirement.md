@@ -11,7 +11,7 @@ source: [A-REND-1.K2, F-APP-5, SRC-15#p57]
 constrained_by: [A-REND-1]
 requires: [R-APP-909]
 hash: c92ac7311c74
-pins: [specification@0.20.9]
+pins: [specification@0.21.4]
 refs: [A-REND-1]
 ---
 

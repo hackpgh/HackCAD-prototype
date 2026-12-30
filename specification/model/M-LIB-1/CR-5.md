@@ -2,7 +2,7 @@
 id: M-LIB-1.CR-5
 target: M-LIB-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#83"
 summary: "as built (#83): footprint with a rounded recess, the screw of a router base, parts without sizes"

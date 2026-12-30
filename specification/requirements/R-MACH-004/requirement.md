@@ -2,7 +2,7 @@
 id: R-MACH-004
 title: Threads and tap drills
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.MACH
 slot: reqs

@@ -2,7 +2,7 @@
 id: R-VIEW-007.CR-2
 target: R-VIEW-007
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#107"
 summary: "as built (#107): bodies without edges, clicks round again, double-click, the View menu, and what the modes apply to"

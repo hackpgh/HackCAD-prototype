@@ -13,7 +13,7 @@ design: [SCR-CAM-05.E6, DLG-CAM-06.E1, DLG-CAM-06.E2, DLG-CAM-06.E3, DLG-CAM-06.
 requires: [R-CAM-035, R-CAM-025, R-CAM-029]
 hash: 13a228d49e29
 refs: [A-CAM-1, A-CAM-3]
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-CAM-1 MUST offer a grid of 5 x 3 points by default, from 2 x 2 to 20 x 20, over the area to be isolated.

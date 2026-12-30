@@ -2,7 +2,7 @@
 id: R-WOOD-015.CR-1
 target: R-WOOD-015
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#80"
 summary: "as built (#80): inlay pocket and insert, also from a drawing file"

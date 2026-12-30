@@ -13,7 +13,7 @@ constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-015, R-SKT-026, R-SKT-047]
 design: [SCR-SKETCH-01.E20, SCR-SKETCH-01.I23]
 refs: [A-REND-1, A-UI-1, R-VIEW-012]
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-UI-1 MUST NOT select a face, edge, vertex or body of the model, or a plane, from the 3D view while a sketch is open, by a click, a double-click, a click with Shift or a box drag, except as C3 says.

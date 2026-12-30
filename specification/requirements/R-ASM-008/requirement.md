@@ -12,7 +12,7 @@ constrained_by: [A-ASM-1, A-REND-1]
 design: [SCR-ASM-02.E1, SCR-ASM-02.E2, SCR-ASM-02.I2]
 requires: [R-ASM-004]
 hash: 05530fc3f719
-pins: [specification@0.20.9]
+pins: [specification@0.21.4]
 refs: [A-ASM-1, A-UI-1]
 ---
 

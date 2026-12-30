@@ -2,7 +2,7 @@
 id: R-DRW-008
 title: Hole table
 status: active
-version: pending
+version: 0.21.4
 rev: 3
 page: REQ.DRW
 slot: reqs

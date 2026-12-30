@@ -2,7 +2,7 @@
 id: R-HIST-011
 title: Draw a picture of every step
 status: active
-version: pending
+version: 0.21.4
 rev: 4
 page: REQ.HIST
 slot: reqs

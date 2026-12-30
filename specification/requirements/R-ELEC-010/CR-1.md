@@ -2,7 +2,7 @@
 id: R-ELEC-010.CR-1
 target: R-ELEC-010
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): two more design errors, traces stay when their part moves, a pin of no net is asked for"

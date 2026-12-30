@@ -2,7 +2,7 @@
 id: R-MACH-004.CR-1
 target: R-MACH-004
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 86
 summary: "as built (#86): the thread and tap drill sizes are checked against named sources, with their differences"

@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Machining and casting"
-spec_version: 0.2.0
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-14
+updated: 2026-12-30
 page_id: REQ.MACH
 ---
 
@@ -207,4 +207,6 @@ The flat heads are those of socket screws. Slotted and cross-recess screws can h
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#86): the clearance, counterbore and head sizes are checked against named sources; a flat head is measured to its sharp edge; as built (#85): tolerances are kept as deviations beside the settings of a feature; which sizes take none; the table of fits names its source; own values, unknown side and sizes that leave the table; as built (#85): a parameter that makes a tolerance impossible is accepted and the tolerance keeps its last values; a formula on a sheet dimension is worked out once; as built (#86): the thread and tap drill sizes are checked against named sources, with their differences; as built (#84): metal sizes from two dealers' lists with the alloys they name, the length in the properties of the tool Metal bar, metal kept out of the lists for wood |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

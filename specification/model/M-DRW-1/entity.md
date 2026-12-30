@@ -2,14 +2,14 @@
 id: M-DRW-1
 title: Drawing sheet
 status: active
-version: pending
-rev: 2
+version: 0.21.4
+rev: 3
 page: ARCH.2
 slot: entities
 order: 12
 level: entity
 realizes: [F-DRW-1, F-DRW-2, F-DRW-3, F-DRW-4]
-hash: e87a294050d3
+hash: c5ba724a636f
 refs: [M-ASM-1, M-PART-1]
 ---
 
@@ -28,6 +28,7 @@ F12: drawnBy: string — the member who made the sheet
 F13: changed: date — the day the sheet was last changed
 F14: depthHintOff: bool · optional — the hint about hidden depths was closed on this sheet
 F15: parts: list<PartID> — what the views show; a deleted part stays named
+F16: frames: list<map> · optional — the geometric tolerances: characteristic, value in mm, the face by persistent name, the letters of its datums in order, the view and the place of the frame on the paper
 R1: parts: → M-PART-1 (0..*) — what the views show
 R2: instances: → M-ASM-1 (0..*) — assemblies the views show
 I1: A dimension MUST measure the model, and its value MUST NOT be typed over

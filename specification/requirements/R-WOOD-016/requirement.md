@@ -2,7 +2,7 @@
 id: R-WOOD-016
 title: Cut list
 status: active
-version: pending
+version: 0.21.4
 rev: 2
 page: REQ.WOOD
 slot: reqs

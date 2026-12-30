@@ -12,7 +12,7 @@ constrained_by: [A-KERN-1, A-WOOD-1, A-UI-1]
 design: [SCR-WOOD-04.E1, SCR-WOOD-04.E2, SCR-WOOD-04.S1, SCR-WOOD-04.S2, SCR-WOOD-04.I1, SCR-WOOD-04.I2, SCR-WOOD-03.S3, SCR-WOOD-03.I5]
 requires: [R-WOOD-005, R-WOOD-006]
 hash: 641c716907b1
-pins: [specification@0.20.9]
+pins: [specification@0.21.4]
 refs: [A-UI-1, A-WOOD-1]
 ---
 

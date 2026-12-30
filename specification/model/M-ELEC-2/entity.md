@@ -2,7 +2,7 @@
 id: M-ELEC-2
 title: Board and breadboard layout
 status: active
-version: pending
+version: 0.21.4
 rev: 3
 page: ARCH.2
 slot: entities

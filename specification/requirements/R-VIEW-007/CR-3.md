@@ -2,7 +2,7 @@
 id: R-VIEW-007.CR-3
 target: R-VIEW-007
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#107"
 summary: "as built (#107): vertices and edges come before faces when clicking through"

@@ -2,7 +2,7 @@
 id: R-APP-007
 title: Autosave
 status: active
-version: pending
+version: 0.21.4
 rev: 6
 page: REQ.APP
 slot: reqs

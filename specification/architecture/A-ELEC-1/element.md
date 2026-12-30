@@ -2,7 +2,7 @@
 id: A-ELEC-1
 title: Netlist and board model
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: ARCH.1
 slot: elements

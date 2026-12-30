@@ -2,7 +2,7 @@
 id: A-ASM-1.CR-1
 target: A-ASM-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#102"
 summary: "as built (#102): two flat lists of instances and sub-assemblies, a part made once and placed by a turn and a shift; no joints yet"

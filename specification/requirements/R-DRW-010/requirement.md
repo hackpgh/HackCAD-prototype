@@ -2,7 +2,7 @@
 id: R-DRW-010
 title: General tolerance block and finish symbols
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.DRW
 slot: reqs

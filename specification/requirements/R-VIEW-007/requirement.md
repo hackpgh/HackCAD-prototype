@@ -2,8 +2,8 @@
 id: R-VIEW-007
 title: Display modes
 status: active
-version: pending
-rev: 3
+version: 0.21.4
+rev: 4
 page: REQ.VIEW
 slot: reqs
 order: 7
@@ -11,7 +11,7 @@ source: [F-VIEW-2.AC1, F-VIEW-2.AC2, F-VIEW-2.AC3, F-VIEW-2.C1, F-VIEW-2.C2, SRC
 constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-06.E3, SCR-SHELL-06.I6]
 requires: [R-VIEW-003]
-hash: a566cac68bff
+hash: caf133bbf26f
 pins: [specification@0.21.3]
 refs: [A-REND-1, A-UI-1]
 ---

@@ -2,7 +2,7 @@
 id: R-LIB-016.CR-1
 target: R-LIB-016
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#83"
 summary: "as built (#83): bases carry holes and screw, insert plates a recess and an opening; the pattern is offered in projects with the Router bases shelf; a measured plate has the same hole places, not the same hole size; TC-4 checks every entry"

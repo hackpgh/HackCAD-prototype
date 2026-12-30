@@ -2,7 +2,7 @@
 id: R-VIEW-008.CR-1
 target: R-VIEW-008
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#107"
 summary: "as built (#107): the number and names in the status block; Motion once it exists; how what is in front is found"

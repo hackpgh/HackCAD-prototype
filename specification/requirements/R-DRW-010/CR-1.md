@@ -2,7 +2,7 @@
 id: R-DRW-010.CR-1
 target: R-DRW-010
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#87"
 summary: "as built (#87): what gets no symbol and that the tool says so, which frames are refused, the diameter sign for every axis, and the standard named on the sheet"

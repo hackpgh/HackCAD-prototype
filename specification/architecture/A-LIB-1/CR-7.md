@@ -2,7 +2,7 @@
 id: A-LIB-1.CR-7
 target: A-LIB-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): electronic parts for circuit boards"

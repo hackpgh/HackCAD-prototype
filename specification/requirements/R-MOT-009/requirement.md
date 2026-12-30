@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-ASM-1]
 design: [SCR-MOTION-01.E5, SCR-MOTION-01.E6, SCR-MOTION-01.S2, SCR-MOTION-01.S3, SCR-MOTION-01.I2]
 requires: [R-MOT-008, R-ASM-009]
 hash: 769b7ef82086
+pins: [specification@0.21.4]
 ---
 
 C1: A-MOT-1 MUST check for collisions at least every 0.1 s of the study and at least every 2 mm of movement of any part.

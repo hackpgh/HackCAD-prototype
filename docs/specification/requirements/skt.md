@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.21.1
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-25
+updated: 2026-12-30
 page_id: REQ.SKT
 ---
 
@@ -1277,6 +1277,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#166): the count and place limits of a sketch pattern, how its copies behave and which are refused, and how a pattern is stored in the sketch; audit (#402): the limit of 10 000 copied lines and curves as built; as built (#80): text in a sketch as outlines |
 | 0.21.1 | 2026-12-25 | The list of references names each source, Library part for a part shape (#354); Source: the criterion for a held direction (#354) |
 | 0.21.0 | 2026-12-25 | as built (#62): the References section, dragging a card onto the canvas, refused and lost references; C2 names the field Angle of R-SKT-058 (#338); New R-SKT-057: Only the sketch can be picked while it is open |
 | 0.20.12 | 2026-12-21 | as built (#61): cards are list rows without hover enlarging or dragging; Use here sits under the list, Linked grey until linked copies are built; the placement handles are an Anchor list, Rotate 90°, Mirror and OK in the hint row, A takes the next anchor; Tags… gives tags; no search box entry; mockup and canvas as built |
@@ -1321,6 +1322,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.1 | 2026-12-25 | The list of references names each source, Library part for a part shape (#354); Source: the criterion for a held direction (#354) |
 | 0.21.0 | 2026-12-25 | as built (#62): the References section, dragging a card onto the canvas, refused and lost references; C2 names the field Angle of R-SKT-058 (#338); New R-SKT-057: Only the sketch can be picked while it is open |
 | 0.20.12 | 2026-12-21 | as built (#61): cards are list rows without hover enlarging or dragging; Use here sits under the list, Linked grey until linked copies are built; the placement handles are an Anchor list, Rotate 90°, Mirror and OK in the hint row, A takes the next anchor; Tags… gives tags; no search box entry; mockup and canvas as built |
 | 0.20.4 | 2026-12-21 | as built (#300): the origin dialog is a small window that closes on a click elsewhere, a formula is worked out once, the letter O stands at the lower right of the mark, Dimension takes the mark as a point, and rules keep the origin of their making in from |

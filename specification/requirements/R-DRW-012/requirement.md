@@ -12,7 +12,7 @@ source: [SRC-45, F-DRW-1.C7, F-DRW-1.AC8]
 constrained_by: [A-DRW-1, A-UI-1, A-DOC-1]
 design: [SCR-DRAW-01.E4, SCR-DRAW-01.I12]
 requires: [R-DRW-002, R-DRW-003]
-pins: [specification@0.21.3]
+pins: [specification@0.21.4]
 ---
 
 C1: A-UI-1 MUST offer under "Add view" front, back, left, right, top, bottom and isometric, also those already on the sheet.

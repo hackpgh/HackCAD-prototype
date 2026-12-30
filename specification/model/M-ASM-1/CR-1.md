@@ -2,7 +2,7 @@
 id: M-ASM-1.CR-1
 target: M-ASM-1
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: "#102"
 summary: "as built (#102): twelve numbers for the place, a name, the parent is the sub-assembly itself and not a placing of it, size is that of the part; grounded and placement rules not built"

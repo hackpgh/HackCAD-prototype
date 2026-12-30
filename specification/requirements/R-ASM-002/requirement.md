@@ -12,6 +12,7 @@ constrained_by: [A-ASM-1]
 design: [SCR-ASM-01.E2, SCR-ASM-01.I4]
 requires: [R-ASM-001]
 hash: 0deb55a80f64
+pins: [specification@0.21.4]
 ---
 
 C1: A-ASM-1 MUST create a sub-assembly from selected instances, or an empty one by name, keeping every part where it is in space.

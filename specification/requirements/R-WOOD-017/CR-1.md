@@ -2,7 +2,7 @@
 id: R-WOOD-017.CR-1
 target: R-WOOD-017
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): rough boards thinner than 1 in are counted as 1 in, as the trade does; one waste for the project; ready boards without waste, one part to a width; parts larger than their stock are named"

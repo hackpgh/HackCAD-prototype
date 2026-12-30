@@ -2,7 +2,7 @@
 id: A-WOOD-1
 title: Woodworking
 status: active
-version: pending
+version: 0.21.4
 rev: 4
 page: ARCH.1
 slot: elements

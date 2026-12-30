@@ -2,7 +2,7 @@
 id: R-MACH-005.CR-1
 target: R-MACH-005
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 86
 summary: "as built (#86): the clearance, counterbore and head sizes are checked against named sources; a flat head is measured to its sharp edge"

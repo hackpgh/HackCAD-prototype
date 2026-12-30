@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Woodworking"
-spec_version: 0.21.3
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-27
+updated: 2026-12-30
 page_id: REQ.WOOD
 ---
 
@@ -320,8 +320,10 @@ What is a curved edge: an arc or curve in the outline of the part, seen on its b
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#81): the list is a view of the core and so is its CSV; texts that a spreadsheet would run as a formula get an apostrophe; glue-ups by their boards, turned parts by their blank, copies counted; parts made another way are named below the list; as built (#81): the kerf is that of the widest saw of the parts, or 1/8 in, until it is set; a changed name or setting makes the layout out of date too; a fixed amount of work, so every computer finds the same layout; as built (#82): the choice, the order and the paper are kept with the project when the plans are exported (C6); a part that cannot be computed gets no page and is named (new C8, TC-4); what counts as a curved edge, templates ticked at first; as built (#81): rough boards thinner than 1 in are counted as 1 in, as the trade does; one waste for the project; ready boards without waste, one part to a width; parts larger than their stock are named; as built (#81): the cut list shows the note and the full length, on the screen, on paper and in the CSV file; audit (#402): test case for the face of pocket holes, not yet tested (#408); as built (#84): metal sizes from two dealers' lists with the alloys they name, the length in the properties of the tool Metal bar, metal kept out of the lists for wood; as built (#80): inlay pocket and insert, also from a drawing file; as built (#79): the turning profile and its 1:1 template |
 | 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#76): joinery; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit; as built (#77): cabinet, drawers and panel from boards |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#76): joinery; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#78): the test fit runs after each change of a project with joints and tells what a new joint leaves open; gaps up to 2 in; panels of a cabinet are refused; the build order leaves out references and screws of joints; the tool is called Test fit; as built (#77): cabinet, drawers and panel from boards |
 | 0.2.0 | 2026-12-14 | Page created |

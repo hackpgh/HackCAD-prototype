@@ -1,8 +1,8 @@
 ---
 title: "Data model"
-spec_version: 0.21.3
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-27
+updated: 2026-12-30
 page_id: ARCH.2
 ---
 
@@ -118,6 +118,8 @@ erDiagram
     map laidStock
     list_id_ buildOrder
     map cutList
+    map planSet
+    list_map_ faceMarks
   }
   Drawingsheet {
     string id PK
@@ -135,6 +137,7 @@ erDiagram
     date changed
     bool depthHintOff
     list_PartID_ parts
+    list_map_ frames
   }
   Electronicpartandnet {
     string id PK
@@ -355,6 +358,8 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F18 | laidStock: map · optional — the sheet or board that lies at the origin and is no part |
 | F19 | buildOrder: list<id> · optional — the bodies in the order in which they are put together, once a member changed it; an ID of a deleted body is passed over |
 | F20 | cutList: map · optional — the waste in percent, the kerf in mm and whether the grain is kept, for the cut list, the order and the layout, once a member changed them |
+| F21 | planSet: map · optional — the paper of the printed plans, the order of their sheets and those left out, once a member changed them |
+| F22 | faceMarks: list<map> · optional — per face, by persistent name, its finish as Ra in micrometres when it is marked as machined and its datum letter when it is a datum |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
 | R2 | variants: → M-PRM-2 (0..1) — the table of variants |
 | R3 | parts: → M-PART-1 (0..*) — every part made in the project |
@@ -656,6 +661,7 @@ The lines of a view are never stored: they are computed from the bodies. A dimen
 | F13 | changed: date — the day the sheet was last changed |
 | F14 | depthHintOff: bool · optional — the hint about hidden depths was closed on this sheet |
 | F15 | parts: list<PartID> — what the views show; a deleted part stays named |
+| F16 | frames: list<map> · optional — the geometric tolerances: characteristic, value in mm, the face by persistent name, the letters of its datums in order, the view and the place of the frame on the paper |
 | R1 | parts: → M-PART-1 (0..*) — what the views show |
 | R2 | instances: → M-ASM-1 (0..*) — assemblies the views show |
 | I1 | A dimension MUST measure the model, and its value MUST NOT be typed over |
@@ -893,6 +899,7 @@ What a space and a member keep beside the parts themselves: the approval setting
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#102): twelve numbers for the place, a name, the parent is the sub-assembly itself and not a placing of it, size is that of the part; grounded and placement rules not built; as built (#103): own solver in space, a set of joints of which none can be left out, one still part per sub-assembly, suggestions for library parts only and as fixed joints, limits of the automatic joints, ends and values as the project keeps them; as built (#81): field cutList for the waste, the kerf and the grain setting; audit (#402): plan set and face marks, which projects store; as built (#90): jobs with the machine by ID and name, the body that is cut and one zero read in each setup; the setup list in the properties panel with buttons for the job; the sources of the Shapeoko's values, and what is still to be compared with the machine; as built (#116): what a milled board keeps: outline around its centre, places on it, vias, holes, keep-out areas, the bit; as built (#119): a layout keeps the net of each power rail; holes and the groups they join follow from type and size; as built (#85): tolerances are kept as deviations beside the settings of a feature; which sizes take none; the table of fits names its source; own values, unknown side and sizes that leave the table; audit (#402): geometric tolerance frames, which sheets store; as built (#91): the tool library, the choice of a bit and its numbers without toolpaths. The starter set holds bits whose makers publish sizes and speeds, says where each number comes from and never counts as owned; a bit is added, changed and removed in the library of the space or of the member. Typed needs stand in for the shapes until #92; one material per job; Gentle, Normal and Fast from the published chip load within the limits of the machine, never deeper than published; no number where none is published; nobody has cut with them. A missing bit is named with what each other bit changes; tool numbers can be renumbered. Screens SCR-CAM-01, 02, 06 and the settings page as they are; as built (#166): the count and place limits of a sketch pattern, how its copies behave and which are refused, and how a pattern is stored in the sketch; as built (#81): the grade is information; the waste factor is one setting of the project; as built (#84): metal sizes from two dealers' lists with the alloys they name, the length in the properties of the tool Metal bar, metal kept out of the lists for wood; as built (#83): footprint with a rounded recess, the screw of a router base, parts without sizes; as built (#116): the data of an electronic part for circuit boards; as built (#103): a library part may bring its own mount |
 | 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.21.1 | 2026-12-25 | Parts and nets as stored (#354); The document holds the machine, the print settings and one variant table (#354); New M-LIB-2: Space library records; Only the table of variants is stored; sets travel as text (#354); Layouts as stored (#354); Fields of a sheet as stored (#354); Overlays may show a library part; polygons are stored (#354); Printer profile and packed plates as stored (#354); Print settings of a body as stored (#354) |
@@ -910,6 +917,7 @@ What a space and a member keep beside the parts themselves: the approval setting
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#75): cut from stock with grain, live arrow, and kerf and grain from the space's saw profile; as built (#73): the lumber and sheet goods library, the stock of a project, and the way to a stock from the Parameters panel; as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.21.1 | 2026-12-25 | Parts and nets as stored (#354); The document holds the machine, the print settings and one variant table (#354); New M-LIB-2: Space library records; Only the table of variants is stored; sets travel as text (#354); Layouts as stored (#354); Fields of a sheet as stored (#354); Overlays may show a library part; polygons are stored (#354); Printer profile and packed plates as stored (#354); Print settings of a body as stored (#354) |
 | 0.21.0 | 2026-12-25 | as built (#65): parts are dragged into the view with a red ghost of the cut, the mode is a chip on the tree row, and a machine is a library part with its travel box; as built (#66): parts of a length with ends that move, repeated cuts, counts and the process cut; the holes of a rail; the datasheet reminder also for parts cut to length; as built (#339): a part may say that its top is below, no rule holds the shape to the axes, circles about one centre have two free motions, the middle of the extent from the front and the side |

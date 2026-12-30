@@ -2,7 +2,7 @@
 id: R-MACH-003
 title: ISO 286 fits
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.MACH
 slot: reqs

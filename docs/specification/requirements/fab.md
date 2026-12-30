@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Fabrication process"
-spec_version: 0.21.3
+spec_version: 0.21.4
 status: draft
-updated: 2026-12-27
+updated: 2026-12-30
 page_id: REQ.FAB
 ---
 
@@ -56,8 +56,10 @@ page_id: REQ.FAB
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21.4 | 2026-12-30 | as built (#82): the choice, the order and the paper are kept with the project when the plans are exported (C6); a part that cannot be computed gets no page and is named (new C8, TC-4); what counts as a curved edge, templates ticked at first; as built (#81): the cut list, the order and the layout ask the same rule; the part pages of the plans come with #82 |
 | 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.21.3 | 2026-12-27 | specification audit (#371): woodworking, fabrication, stock and architecture items as built; test cases backfilled; criteria linked to their clauses |
 | 0.21.2 | 2026-12-27 | as built (#74): the process of every body with its chip, menu and filter, which bodies count in which output, and the export by process |
 | 0.2.0 | 2026-12-14 | Page created |

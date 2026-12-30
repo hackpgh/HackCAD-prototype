@@ -2,7 +2,7 @@
 id: R-ELEC-008.CR-1
 target: R-ELEC-008
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): the copper of a one-layer board is on the bottom, controls are placed by their shaft, the library ships 13 electronic parts with their source"

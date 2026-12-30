@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-ASM-1]
 design: [DLG-MOTION-05.E1, DLG-MOTION-05.E2, DLG-MOTION-05.E3, DLG-MOTION-05.S1, UXR-MOTION-001.C1]
 requires: [R-MOT-002, R-ASM-004]
 hash: 4467c9f5f4a6
+pins: [specification@0.21.4]
 ---
 
 C1: A-MOT-1 MUST mirror every body, joint, limit, link and drive of the selected mechanism about the chosen plane, in one undoable step.

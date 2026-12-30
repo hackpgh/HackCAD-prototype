@@ -2,7 +2,7 @@
 id: R-FEAT-016.CR-2
 target: R-FEAT-016
 kind: correction
-version: pending
+version: 0.21.4
 date: 2026-12-28
 issue: 86
 summary: "as built (#86): a screw's sizes can be typed over and are marked, a tapped hole is drilled deeper than its thread, and the tables reach M12 and 1/2 in"

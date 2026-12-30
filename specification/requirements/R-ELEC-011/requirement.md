@@ -2,7 +2,7 @@
 id: R-ELEC-011
 title: Board to 3D
 status: active
-version: pending
+version: 0.21.4
 rev: 1
 page: REQ.ELEC
 slot: reqs
