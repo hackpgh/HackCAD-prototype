@@ -2,7 +2,7 @@
 id: DLG-LIB-03
 title: Measure from my plate
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 area: LIB
 maturity: draft

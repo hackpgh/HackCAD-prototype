@@ -2,7 +2,7 @@
 id: SCR-MACH-01.CR-2
 target: SCR-MACH-01
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#84"
 summary: "as built (#84): metal sizes from two dealers' lists with the alloys they name, the length in the properties of the tool Metal bar, metal kept out of the lists for wood"

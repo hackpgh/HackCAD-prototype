@@ -1439,7 +1439,7 @@ AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and 
 |---|---|---|
 | Pocket depth | — | "1/8 in" |
 | Insert stock | the stocks of the project and of the library that are at least as thick as the pocket | a list, such as "Maple 1/8 in" |
-| Fit | — | "Tight (glue-in) · 0.002 in", "Standard · 0.005 in", "Loose · 0.010 in": the word with the number per side, in the unit of the project |
+| Fit | — | "Tight (glue-in) · 0.002 in", "Standard · 0.005 in", "Loose · 0.010 in": the word with the number per side, in the unit of the project; "Standard" at first |
 | Minimum inside radius | the shape and the bits | a value such as "1/16 in", half of the bit; it is read only, and hover shows the bit and the corner it makes |
 | Preview | — | the pocket in the face and the insert above it, with rings around the corners that become round; none while a finished step is changed |
 | Shape | where the shape comes from | "Shape of a sketch" or "Drawing file"; a drawing file has the fields of SCR-MODEL-14.E3 and E9, and the position and angle of SCR-MODEL-14.E5 as numbers |

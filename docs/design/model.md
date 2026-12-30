@@ -407,8 +407,8 @@
 
 **Alternatives and exceptions.**
 
-- **1a** the artwork has an open outline → "2 outlines are open" with "Show" and "Close gaps under 0.01 mm".
-- **1b** the text does not fit on the face → amber outline and "Text runs over the edge"; Enter still works.
+- **1a** the artwork has open outlines → the panel counts them, such as "14 closed outlines · 2 open", with "Show" and "Close gaps under 0.01 mm".
+- **1b** the text does not fit on the face → amber outline and "Runs over the edge of the face."; Enter still works.
 
 **Postconditions and record.** The face carries the shape as one step, and the text and size stay editable.
 
@@ -913,8 +913,8 @@ flowchart TD
   N6["For a scale, the member picks 'Scale' or 'Fence scale' and clicks the zero…"]
   N7["The member presses Enter"]
   N8(["The face carries the shape as one step, and the text and size stay editable"]):::done
-  N9(["'2 outlines are open' with 'Show' and 'Close gaps under 0.01 mm'"]):::done
-  N10(["amber outline and 'Text runs over the edge'; Enter still works"]):::done
+  N9(["the panel counts the open outlines, with 'Show' and 'Close gaps under 0.01 mm'"]):::done
+  N10(["amber outline and 'Runs over the edge of the face.'; Enter still works"]):::done
   N1 --> N2
   N2 --> N3
   N3 -- "yes" --> N9

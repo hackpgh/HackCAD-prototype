@@ -2,7 +2,7 @@
 id: SCR-WOOD-09.CR-5
 target: SCR-WOOD-09
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#82"
 summary: "as built (#82): the plans exist: Plan set in the bar of Drawing, plans.pdf in Export by process, Print order opens the plans with the exploded sheet, and in the window the number of pages, the keys that move a sheet and the parts that cannot be computed"

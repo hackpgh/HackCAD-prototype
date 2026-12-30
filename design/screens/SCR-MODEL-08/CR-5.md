@@ -2,7 +2,7 @@
 id: SCR-MODEL-08.CR-5
 target: SCR-MODEL-08
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: 86
 summary: "as built (#86): types in the order of the panel, a screw's sizes can be typed over, standard, closeness and result above and below the sizes"

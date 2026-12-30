@@ -2,7 +2,7 @@
 id: SCR-CAM-02.CR-3
 target: SCR-CAM-02
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#91"
 summary: "as built (#91): the panel says by how many percent Fast, or a typed feed, lies above the published feed and names that feed; nothing is said when the machine holds it at or below"

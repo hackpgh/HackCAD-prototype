@@ -2,50 +2,50 @@
 id: SCR-ELEC-01
 title: Breadboard view
 status: active
-version: pending
-rev: 3
+version: 0.17.4
+rev: 4
 area: ELEC
 source: [SRC-21#p3, SRC-21#p4, SRC-21#p5, SRC-21#p6, SRC-21#p7, SRC-28#p10, SRC-28#p11, SRC-28#p12, SRC-16#p30]
 serves: [F-ELEC-3, F-ELEC-4 (E10)]
 satisfies: [F-ELEC-3.AC2, F-ELEC-3.AC3, F-ELEC-3.AC4, F-ELEC-3.AC5, F-ELEC-3.AC7, F-ELEC-3.AC9, F-ELEC-3.AC13]
 maturity: draft
-hash: fbe68e606d21
-pins: [definition@0.12.3]
+hash: eff111898e53
+pins: [definition@0.12.4]
 refs: [DLG-ELEC-02]
 ---
 
-E1: View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side
+E1: View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side. Not built yet (#128)
 E2: Proto board | the layout's type and size | the board from above with column 1 at the left, its holes at their real 0.1 in pitch, with column numbers and row letters; a breadboard and a bus-pattern board have row j at the top and row a at the bottom, as on the bench, and rails marked + and − with their net; perfboard and stripboard have row a at the top
 E3: Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one
 E4: Part ghost | the part being dragged | a dashed outline over its holes; turns red with one line at the pointer when the drop is not allowed, for example "Both leads of R1 are in column 18, so it does nothing."
 E5: Joined holes | the hole under the pointer | every hole joined to it opens as a larger light square on one outlined band that runs through them, and a tooltip reads "Column 19, rows f–j: LDR1 leg, R2 leg · A0", with the net name at the end if it has one, or "free" when nothing is in them
 E6: Placement panel | the selected part | value (for example 220 Ω), span ("R1 · 4 holes"), the hole of each leg of a two-legged part, which can be typed, or the holes used, "Turn 90°" and "Take off the board"; above them "Both legs land in free holes", or for a larger part how many of its legs do, as in All 30 legs land in free holes
 E7: Parts to place | parts in the netlist that are not on this layout | heading "Not on the board yet"; pick a part, then click a hole; the list empties as parts land
-E8: Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading "Wires × 2 · 7 to go"
-E9: Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight and show their length in inches
-E10: Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02
-E11: Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them
-E12: Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard
-E13: Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts
-E14: Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete
+E8: Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading "Wires × 2 · 7 to go". Not built yet (#127)
+E9: Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight and show their length in inches. Not built yet (#127)
+E10: Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02. Not built yet (#129)
+E11: Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them. Not built yet (#127)
+E12: Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard. Not built yet (#127)
+E13: Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts. Not built yet (#127)
+E14: Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete. Not built yet (#127)
 E15: Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts
 E16: Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree
 E17: Power rails | the nets of the circuit | heading "Power rails" with a list of nets for each rail, "no net" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected
 E18: Delete this board | — | takes the layout away; its parts stay in the circuit
 S1: state empty: no parts on the layout → "Drag a part from the Parts shelf onto the holes."
-S2: state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map."
-S3: state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick
-S4: state extra wire: a wire joins pins that the netlist does not → the wire has a red outline and the marker "Extra connection"
-S5: state two named nets: a wire would join 5V and GND → the wire is not added, and the hint bar reads "This wire would join 5V and GND. Nothing was added."
+S2: state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map.". Not built yet (#127)
+S3: state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick. Not built yet (#127)
+S4: state extra wire: a wire joins pins that the netlist does not → the wire has a red outline and the marker "Extra connection". Not built yet (#127)
+S5: state two named nets: a wire would join 5V and GND → the wire is not added, and the hint bar reads "This wire would join 5V and GND. Nothing was added.". Not built yet (#127)
 S6: state rail without a name: a rail has no net → the rail shows "+ (no net)", and Power rails in the panel offers the nets of the circuit
 S7: state not for milling: Route or Design check is started while a board with holes is shown → "Traces and the design check are for boards that are milled. The holes of this board join its parts.", with a button that opens the milled board when the project has one
 I1: entry: adding a proto board, double-clicking "Breadboard layout" in the tree or pressing Enter on it, Place part, or Breadboard in the switcher; with more than one board the list in the strip of the view changes between them
 I2: drag a part from the library or pick it in Parts to place; release or click to drop it; R turns it by 90°; a part that sits is dragged to other holes, and Delete takes it off the board
 I3: drag a lead of a two-lead part to another hole within its reach to stretch it
-I4: W starts the Wire tool; click a hole, optional holes to bend at, then the last hole; the next connection then lights up; Tab skips to the following one; Esc stops
-I5: with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail
-I6: with Cut strip, click a hole to cut the strip there and again to restore it
-I7: Delete on a wire removes the wire; its connection shows as a dashed line again, and the hint bar offers "Remove the connection too"
-I8: right-click a connection ▸ Remove connection takes it out of the netlist
+I4: W starts the Wire tool; click a hole, optional holes to bend at, then the last hole; the next connection then lights up; Tab skips to the following one; Esc stops. Not built yet (#127)
+I5: with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail. Not built yet (#127)
+I6: with Cut strip, click a hole to cut the strip there and again to restore it. Not built yet (#127)
+I7: Delete on a wire removes the wire; its connection shows as a dashed line again, and the hint bar offers "Remove the connection too". Not built yet (#127)
+I8: right-click a connection ▸ Remove connection takes it out of the netlist. Not built yet (#127)
 A1: arrow keys move a hole cursor one hole at a time; Enter picks or places, R turns; the hole, its net and its parts are announced
 A2: every glow and marker has a shape as well as a colour (tick, cross, band, dash, hatch)

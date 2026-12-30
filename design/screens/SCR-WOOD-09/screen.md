@@ -2,7 +2,7 @@
 id: SCR-WOOD-09
 title: Process chips
 status: active
-version: pending
+version: 0.17.4
 rev: 5
 maturity: draft
 area: WOOD

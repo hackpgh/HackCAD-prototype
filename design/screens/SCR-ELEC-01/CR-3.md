@@ -2,7 +2,7 @@
 id: SCR-ELEC-01.CR-3
 target: SCR-ELEC-01
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#119"
 summary: "as built (#119): the breadboard view stands in the Model workspace with Fit and Back to 3D; the list of parts not on the board yet, the legs, the holes and the power rails are in the panel; joined holes are named beside the pointer; row j is at the top as on the boards of BusBoard"

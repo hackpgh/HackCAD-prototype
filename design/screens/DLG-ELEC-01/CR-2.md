@@ -2,7 +2,7 @@
 id: DLG-ELEC-01.CR-2
 target: DLG-ELEC-01
 kind: revision
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): the dialog also opens from the other board tools while the project has no board, and cards that are not built yet are off"

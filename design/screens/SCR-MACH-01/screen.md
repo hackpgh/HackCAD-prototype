@@ -2,7 +2,7 @@
 id: SCR-MACH-01
 title: Metal stock shelf
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: MACH
@@ -10,7 +10,7 @@ serves: [F-MACH-1]
 satisfies: [F-MACH-1.AC1, F-MACH-1.AC3]
 source: [SRC-16#p24]
 hash: f6e62dc0e8d6
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 E1: Shape buttons | — | "Flat bar", "Plate", "Round", "Square", "Tube", "Angle" with pictures

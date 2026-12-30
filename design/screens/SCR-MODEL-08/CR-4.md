@@ -2,7 +2,7 @@
 id: SCR-MODEL-08.CR-4
 target: SCR-MODEL-08
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#83"
 summary: "as built (#83): router bases shelf with screws and holes on the cards, Measure from my plate with holes on a bolt circle or by place, and the Pattern list of the Hole tool"

@@ -2,7 +2,7 @@
 id: SCR-MACH-02
 title: Tolerance and fit
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: MACH
@@ -10,7 +10,7 @@ serves: [F-MACH-2]
 satisfies: [F-MACH-2.AC1, F-MACH-2.AC2, F-MACH-2.AC3, F-MACH-2.AC4]
 source: [SRC-16#p24, SRC-22#p8]
 hash: ca928bb406e5
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 E1: Tolerance type | the size that is chosen, by its face, its label in the view, or the lists of parts and sizes above | "None", "±", "Plus and minus", "Limits", "Fit"

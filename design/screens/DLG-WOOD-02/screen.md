@@ -2,7 +2,7 @@
 id: DLG-WOOD-02
 title: Turning template
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: WOOD

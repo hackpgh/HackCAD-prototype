@@ -2,7 +2,7 @@
 id: SCR-MACH-04.CR-2
 target: SCR-MACH-04
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#87"
 summary: "as built (#87): the tools Finish symbol and Tolerance on a sheet, another finish value, Remove mark, and repairs of lost faces and datums"

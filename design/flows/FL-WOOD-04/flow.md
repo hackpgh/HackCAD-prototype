@@ -9,7 +9,7 @@ area: WOOD
 serves: [F-WOOD-6]
 realizes: [UC-WOOD-04]
 hash: 25fefb52b4b9
-pins: [definition@0.11.1]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 N1: start "The member selects the shape and clicks Inlay" [SCR-WOOD-07] → N2

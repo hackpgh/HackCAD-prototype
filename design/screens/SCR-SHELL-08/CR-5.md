@@ -2,7 +2,7 @@
 id: SCR-SHELL-08.CR-5
 target: SCR-SHELL-08
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#107"
 summary: "as built (#107): the see-through line says how many parts and which"

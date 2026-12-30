@@ -11,7 +11,7 @@ satisfies: [F-DRW-1.AC3]
 applies_to: [SCR-DRAW-01]
 source: [SRC-15#p41, SRC-16#p8]
 hash: 0516e669f443
-pins: [definition@0.12.1, design@0.17.1]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 C1: A sheet MUST look the same on screen, on paper and in an exported file, in light, dark and high-contrast themes.

@@ -2,22 +2,22 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: pending
-rev: 15
+version: 0.17.4
+rev: 16
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 E12 E13 S1 S2 S4 S5 S6 S7 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 I15 I16 I7 I17 I18 E14 S8 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-1.AC13, F-VIEW-1.AC14, F-VIEW-1.AC15, F-VIEW-1.AC16, F-VIEW-1.AC17, F-VIEW-1.AC18, F-VIEW-1.AC19, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-42, SRC-41, SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35, SRC-36, SRC-38]
-hash: 9d1860023a4c
-pins: [definition@0.12.3]
+hash: efc9059b27a3
+pins: [definition@0.12.4]
 refs: [DLG-SHELL-03, SCR-MODEL-01, SCR-MODEL-02]
 ---
 
 E1: View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice
 E2: Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip "Perspective: far things look smaller. Click for a flat view (O)" or "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)"
-E3: Display mode button, a box drawn in the current mode | the view | fifth and last in E11; tooltip with the current mode's name and what it shows; its menu, right under the button, lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked; View ▸ Display has the same list
+E3: Display mode button, a box drawn in the current mode | the view | fifth and last in E11; tooltip with the current mode's name and what it shows; its menu, right under the button, lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked; View ▸ Display has the same list; "Shaded with edges" at first; each workspace keeps its own choice while the project is open, and the choice is not saved with the project
 E4: View label "Bottom (flipped on X)" | the camera | top centre of the viewport, beside the corner widget or at the bottom where there is no room, only in the bottom view
 E5: Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, small letters without a box, only in the bottom view
 E7: Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others

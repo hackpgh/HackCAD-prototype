@@ -2,7 +2,7 @@
 id: UC-SHELL-05
 title: Keep the working part visible in an assembly
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: SHELL
@@ -14,7 +14,7 @@ screens: [SCR-SHELL-02, SCR-SHELL-08]
 flow: FL-SHELL-05
 source: [SRC-26#p14, SRC-16#p6, SRC-16#p30]
 hash: ff156d96705b
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-SHELL-02, SCR-SHELL-08]
 ---
 

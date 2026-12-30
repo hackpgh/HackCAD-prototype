@@ -2,7 +2,7 @@
 id: UC-SHELL-05.CR-2
 target: UC-SHELL-05
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#107"
 summary: "as built (#107): the list says how many parts are see-through and which"

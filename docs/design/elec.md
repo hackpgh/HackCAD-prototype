@@ -845,8 +845,8 @@ VStack(alignment: .leading, spacing: 18) {
 
 - state start: nothing picked → Continue is disabled and the line beside it reads "Pick how you want to make the board."
 - state size not valid: a size outside 1 to 100 holes → the field is outlined in red with "Use 1 to 100 holes."
-- state file not supported: the file is from another KiCad version → "This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10. In KiCad, choose File ▸ Export ▸ STEP and link that file." with Choose another file (the numbers come from the file and the app)
-- state file not readable: the file is damaged or is not a board → "HackCAD couldn't read a board in this file." with the first problem found and Choose another file
+- state file not supported: the file is from another KiCad version → "This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10. In KiCad, choose File ▸ Export ▸ STEP and link that file." with Choose another file (the numbers come from the file and the app). Not built yet (#117)
+- state file not readable: the file is damaged or is not a board → "HackCAD couldn't read a board in this file." with the first problem found and Choose another file. Not built yet (#117)
 
 **Elements.**
 
@@ -856,10 +856,10 @@ VStack(alignment: .leading, spacing: 18) {
 |---|---|---|
 | Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have" |
 | Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active; with Proto board picked the same button is E7 |
-| File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once |
+| File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once. Not built yet (#117) |
 | Proto board types | "Breadboard" ("Full", "Half", "Mini"), "Perfboard", "Stripboard", "Bus-pattern board" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too |
 | Size fields | "Columns" and "Rows" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18 |
-| Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page |
+| Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page. Not built yet; a photo is #124 (#121) |
 | Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing |
 
 </div>
@@ -869,7 +869,7 @@ VStack(alignment: .leading, spacing: 18) {
 - entry: Board in the Electronics toolbar, or "Board" in command search; also Place part, a part of the library, Route and Design check while the project has no board, with a line that says why
 - exit: drawing opens SCR-ELEC-02; a linked file opens SCR-ELEC-02 with the panel of SCR-ELEC-04
 - exit: a proto board opens SCR-ELEC-01; Netlist and "Breadboard layout" ("Perfboard", "Stripboard" and "Bus-pattern board" for the others, with a number when there are several) appear in the model tree
-- exit: a reference board opens DLG-ELEC-07
+- exit: a reference board opens DLG-ELEC-07. Not built yet (#121)
 - Esc or Cancel closes the dialog and changes nothing
 
 ### DLG-ELEC-02 Promote { #dlg-elec-02 }
@@ -1667,10 +1667,10 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 **States.**
 
 - state empty: no parts on the layout → "Drag a part from the Parts shelf onto the holes."
-- state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map."
-- state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick
-- state extra wire: a wire joins pins that the netlist does not → the wire has a red outline and the marker "Extra connection"
-- state two named nets: a wire would join 5V and GND → the wire is not added, and the hint bar reads "This wire would join 5V and GND. Nothing was added."
+- state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map.". Not built yet (#127)
+- state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick. Not built yet (#127)
+- state extra wire: a wire joins pins that the netlist does not → the wire has a red outline and the marker "Extra connection". Not built yet (#127)
+- state two named nets: a wire would join 5V and GND → the wire is not added, and the hint bar reads "This wire would join 5V and GND. Nothing was added.". Not built yet (#127)
 - state rail without a name: a rail has no net → the rail shows "+ (no net)", and Power rails in the panel offers the nets of the circuit
 - state not for milling: Route or Design check is started while a board with holes is shown → "Traces and the design check are for boards that are milled. The holes of this board join its parts.", with a button that opens the milled board when the project has one
 
@@ -1680,20 +1680,20 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side |
+| View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side. Not built yet (#128) |
 | Proto board | the layout's type and size | the board from above with column 1 at the left, its holes at their real 0.1 in pitch, with column numbers and row letters; a breadboard and a bus-pattern board have row j at the top and row a at the bottom, as on the bench, and rails marked + and − with their net; perfboard and stripboard have row a at the top |
 | Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one |
 | Part ghost | the part being dragged | a dashed outline over its holes; turns red with one line at the pointer when the drop is not allowed, for example "Both leads of R1 are in column 18, so it does nothing." |
 | Joined holes | the hole under the pointer | every hole joined to it opens as a larger light square on one outlined band that runs through them, and a tooltip reads "Column 19, rows f–j: LDR1 leg, R2 leg · A0", with the net name at the end if it has one, or "free" when nothing is in them |
 | Placement panel | the selected part | value (for example 220 Ω), span ("R1 · 4 holes"), the hole of each leg of a two-legged part, which can be typed, or the holes used, "Turn 90°" and "Take off the board"; above them "Both legs land in free holes", or for a larger part how many of its legs do, as in All 30 legs land in free holes |
 | Parts to place | parts in the netlist that are not on this layout | heading "Not on the board yet"; pick a part, then click a hole; the list empties as parts land |
-| Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading "Wires × 2 · 7 to go" |
-| Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight and show their length in inches |
-| Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02 |
-| Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them |
-| Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard |
-| Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts |
-| Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete |
+| Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading "Wires × 2 · 7 to go". Not built yet (#127) |
+| Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight and show their length in inches. Not built yet (#127) |
+| Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02. Not built yet (#129) |
+| Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them. Not built yet (#127) |
+| Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard. Not built yet (#127) |
+| Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts. Not built yet (#127) |
+| Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete. Not built yet (#127) |
 | Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts |
 | Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree |
 | Power rails | the nets of the circuit | heading "Power rails" with a list of nets for each rail, "no net" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected |
@@ -1706,11 +1706,11 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 - entry: adding a proto board, double-clicking "Breadboard layout" in the tree or pressing Enter on it, Place part, or Breadboard in the switcher; with more than one board the list in the strip of the view changes between them
 - drag a part from the library or pick it in Parts to place; release or click to drop it; R turns it by 90°; a part that sits is dragged to other holes, and Delete takes it off the board
 - drag a lead of a two-lead part to another hole within its reach to stretch it
-- W starts the Wire tool; click a hole, optional holes to bend at, then the last hole; the next connection then lights up; Tab skips to the following one; Esc stops
-- with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail
-- with Cut strip, click a hole to cut the strip there and again to restore it
-- Delete on a wire removes the wire; its connection shows as a dashed line again, and the hint bar offers "Remove the connection too"
-- right-click a connection ▸ Remove connection takes it out of the netlist
+- W starts the Wire tool; click a hole, optional holes to bend at, then the last hole; the next connection then lights up; Tab skips to the following one; Esc stops. Not built yet (#127)
+- with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail. Not built yet (#127)
+- with Cut strip, click a hole to cut the strip there and again to restore it. Not built yet (#127)
+- Delete on a wire removes the wire; its connection shows as a dashed line again, and the hint bar offers "Remove the connection too". Not built yet (#127)
+- right-click a connection ▸ Remove connection takes it out of the netlist. Not built yet (#127)
 
 ### SCR-ELEC-02 Board view { #scr-elec-02 }
 
@@ -1858,12 +1858,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size", with OK and Cancel below the fields
 - state no bit chosen: the project has no machine and bit → the rules read 0.6 mm and 0.4 mm with "Not checked against a bit" and "Choose bit"
 - state all routed and no errors: → green tick and "0 errors · 0 unrouted"
-- state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Make jumper
-- state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost
-- state overlap open: Mill this board is disabled, with "Clear 1 overlap first."
-- state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown
+- state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Make jumper. Not built yet (#118)
+- state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost. As built the traces stay where they are; stretching and re-routing are not built yet (#132)
+- state overlap open: Mill this board is disabled, with "Clear 1 overlap first.". Not built yet (#132)
+- state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown. Not built yet (#117)
 - state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
-- state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board."
+- state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board.". Not built yet (#125)
 
 **Elements.**
 
@@ -1871,26 +1871,26 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01 |
+| View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01. Not built yet (#128) |
 | Outline fields | outline (a rectangle, or a sketch of the project), width, height, corner radius and thickness; "Add hole" and "Keep-out area" | typed while the outline is dragged, and a typed value stays while the drag goes on; Tab moves to the next field; a new board starts with 100 × 60 mm and 3 mm corners |
 | Layers | 1 or 2 copper layers | "1 (single-sided)" or "2 (double-sided)" |
 | Layers | "Top copper", "Bottom copper", "Other side", "Silkscreen", "Drill" | the pressed copper layer is the one that is drawn on: it is on top and cannot be hidden, and X swaps the two; Other side shows or hides the copper of the other side; a board with one copper layer has it on the bottom, and Top copper then offers a second layer; Fit beside them shows the whole board |
 | Part panel | the selected part | X, Y, Rotation, Side (Top, Bottom), Height and Take off the board; X and Y are measured from the board's centre to the middle of the part, for a control to the middle of its shaft or lever |
 | Rules | width and clearance from the bit | two fields, below them "From the 30° V-bit at 0.1 mm" and "Change bit" with the kind, angle, tip or diameter and depth of the bit; a smaller value is refused with the smallest allowed, which a button takes |
-| Route panel | the selected trace, via or keep-out area, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing |
+| Route panel | the selected trace, via or keep-out area, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing. Assist is not built yet (#118) |
 | Design check result | the last check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place and offers what repairs it |
 | Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper |
-| Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05 |
-| Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it |
-| Case outline ghost | the case, or the template's case if there is none yet | violet dashed outline labelled REF around the board; not selectable for editing |
-| Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction |
-| Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper |
-| Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor" |
+| Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05. Not built yet (#131) |
+| Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132) |
+| Case outline ghost | the case, or the template's case if there is none yet | violet dashed outline labelled REF around the board; not selectable for editing. Not built yet (#122) |
+| Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction. Not built yet (#122) |
+| Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129) |
+| Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129) |
 | Board to 3D | on the strip above the board | shows the board as a solid with component bodies, and lists parts without a known height |
-| Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them |
-| Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit |
+| Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125) |
+| Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125) |
 | Connections made | connections made of the total | "9 / 10" in the panel of the board |
-| KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now |
+| KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now. Not built yet (#117) |
 
 </div>
 
@@ -1900,12 +1900,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - drag parts from the library, or click one that is not on the board yet; dashed guides appear when centres line up with another part within 0.5 mm; a connector within 3 mm of the outline turns outward and snaps to it
 - F puts the selected part on the other side; R turns it by 90°, also before it is put down
 - with Route, click a pad, click to bend, and finish on a pad; Shift keeps to 45°, Backspace takes the last bend back, Esc gives the trace up; V drops a via on a two-layer board; a pad of another net is refused with the reason, and one that no net joins offers "Connect and finish"
-- Assist routes the selected net; clicking a bend afterwards lets the member move it
-- drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked
+- Assist routes the selected net; clicking a bend afterwards lets the member move it. Not built yet (#118)
+- drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked. Tidy routing is not built yet (#118)
 - dragging a part never blocks; releasing it keeps the new place
-- J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back
-- with a part selected, Place from case, then click a screen window or button hole in the case
-- any sketch or face outline can be shown as a reference over the board with Show as reference
+- J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back. Not built yet (#129)
+- with a part selected, Place from case, then click a screen window or button hole in the case. Not built yet (#122)
+- any sketch or face outline can be shown as a reference over the board with Show as reference. Not built yet (#122)
 
 ### SCR-ELEC-03 Schematic view { #scr-elec-03 }
 

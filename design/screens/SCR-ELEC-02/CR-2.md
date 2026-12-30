@@ -2,7 +2,7 @@
 id: SCR-ELEC-02.CR-2
 target: SCR-ELEC-02
 kind: revision
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: 116
 summary: "as built (#116): layers are buttons with the side that is drawn on, the bit has fields of its own, Board to 3D stands above the board, connections made are counted in the panel"

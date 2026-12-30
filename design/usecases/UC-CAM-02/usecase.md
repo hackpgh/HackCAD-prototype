@@ -14,7 +14,7 @@ screens: [SCR-CAM-01, DLG-CAM-05, SCR-CAM-02, SCR-CAM-03]
 flow: FL-CAM-04
 source: [SRC-15#p10, SRC-16#p25]
 hash: 33d401612fec
-pins: [definition@0.11.2, design@0.16.15]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [DLG-CAM-05, SCR-CAM-02, SCR-CAM-03, UC-17]
 ---
 

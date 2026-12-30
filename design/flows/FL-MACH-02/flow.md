@@ -9,7 +9,7 @@ area: MACH
 serves: [F-MACH-1, F-MACH-2, F-MACH-3, F-MACH-4]
 realizes: [UC-MACH-01]
 hash: 26e7dde6c3b3
-pins: [definition@0.11.1]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 N1: start "The member opens the Metal stock shelf" [SCR-MACH-01] → N2

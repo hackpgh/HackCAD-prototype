@@ -2,7 +2,7 @@
 id: SCR-SKETCH-05.CR-2
 target: SCR-SKETCH-05
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-27
 issue: "#80"
 summary: "as built (#80): the panel for text in a sketch"

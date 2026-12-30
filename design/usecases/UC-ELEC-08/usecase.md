@@ -14,7 +14,7 @@ screens: [SCR-ELEC-04, SCR-ELEC-02]
 flow: FL-ELEC-08
 maturity: draft
 hash: 442bf8fafc92
-pins: [definition@0.11.1, design@0.16.6]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-ELEC-04]
 ---
 

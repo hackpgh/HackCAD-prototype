@@ -2,7 +2,7 @@
 id: SCR-WOOD-08.CR-2
 target: SCR-WOOD-08
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): the panel lies below the view and stays open while other tools work; one waste for the project; what to buy stands in the heading of each stock; one sheet at a time with its first three cuts; states for out of date, working, not in the list and no lumber; Save CSV writes the cut list from every tab"

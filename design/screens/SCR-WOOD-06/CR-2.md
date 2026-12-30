@@ -2,7 +2,7 @@
 id: SCR-WOOD-06.CR-2
 target: SCR-WOOD-06
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-27
 issue: "#79"
 summary: "as built (#79): the turning profile and its 1:1 template"

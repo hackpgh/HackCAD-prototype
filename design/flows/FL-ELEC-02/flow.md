@@ -10,7 +10,7 @@ serves: [F-ELEC-3]
 realizes: [UC-ELEC-03]
 maturity: draft
 hash: fa0e8eff7062
-pins: [definition@0.11.2, design@0.16.15]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 N1: start "Wire (W)" [SCR-ELEC-01] → N2

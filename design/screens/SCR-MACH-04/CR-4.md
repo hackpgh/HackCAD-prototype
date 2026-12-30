@@ -2,7 +2,7 @@
 id: SCR-MACH-04.CR-4
 target: SCR-MACH-04
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#87"
 summary: "as built (#87): started in another workspace, such as CAM, the tool goes to Model"

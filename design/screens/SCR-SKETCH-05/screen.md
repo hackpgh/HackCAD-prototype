@@ -2,7 +2,7 @@
 id: SCR-SKETCH-05
 title: Text panel
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 area: SKETCH
 serves: [F-SKT-9]
@@ -10,7 +10,7 @@ satisfies: [F-SKT-9.AC1, F-SKT-9.AC2]
 source: [SRC-18#p18, SRC-23#p12]
 maturity: draft
 hash: f87250bd695a
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-PARAM-02]
 ---
 

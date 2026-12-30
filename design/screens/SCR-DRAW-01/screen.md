@@ -2,7 +2,7 @@
 id: SCR-DRAW-01
 title: Drawing workspace
 status: active
-version: pending
+version: 0.17.4
 rev: 12
 maturity: draft
 area: DRAW

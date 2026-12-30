@@ -14,7 +14,7 @@ screens: [SCR-WOOD-01, SCR-WOOD-02, SCR-WOOD-03, SCR-WOOD-04]
 flow: FL-WOOD-01
 source: [SRC-15#p9, SRC-15#p11, SRC-16#p20]
 hash: 47ae04fb23d1
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-WOOD-01, SCR-WOOD-02, SCR-WOOD-03, SCR-WOOD-04, UC-11]
 ---
 

@@ -1696,7 +1696,7 @@ ZStack(alignment: .topLeading) {
 |---|---|---|
 | View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice |
 | Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip "Perspective: far things look smaller. Click for a flat view (O)" or "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)" |
-| Display mode button, a box drawn in the current mode | the view | fifth and last in E11; tooltip with the current mode's name and what it shows; its menu, right under the button, lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked; View ▸ Display has the same list |
+| Display mode button, a box drawn in the current mode | the view | fifth and last in E11; tooltip with the current mode's name and what it shows; its menu, right under the button, lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked; View ▸ Display has the same list; "Shaded with edges" at first; each workspace keeps its own choice while the project is open, and the choice is not saved with the project |
 | View label "Bottom (flipped on X)" | the camera | top centre of the viewport, beside the corner widget or at the bottom where there is no room, only in the bottom view |
 | Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, small letters without a box, only in the bottom view |
 | Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others |
@@ -1822,7 +1822,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 The one home for anything unusual about the view. It sits in the lower-right corner, where other overlays (the history preview, a tool's picture) stack above it, so the toolbar and the middle of the model stay free. Later areas add their own counts, such as unmade connections on a proto board.
 
-**As built (#63).** E1 to E3 are built, and E5 with #107. E4 and the "2 free" in E1 wait for joints, so the mockup shows more than the app does today. The dashed line of the pill is whole while the pointer or the keys are on it.
+**As built.** E1 to E3 and E5 are built. E4 and the "2 free" in E1 are not counted yet (#105), so the mockup shows more than the app does today. The dashed line of the pill is whole while the pointer or the keys are on it.
 
 **Mockup.**
 
@@ -1918,7 +1918,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
 | Pill, such as "2 REF · 2 free" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out |
 | "References" list | the reference overlays | name, source and "linked" per row, "Source lost" when its source is gone, or "Library part" for the shape of a part, which is linked to nothing; a list too long for the room above E1 scrolls |
 | Row actions: an eye that hides or shows it, "Copy into sketch", "Remove" | — | references are listed only while their sketch is open, so all three can always be used |
-| "Free parts" list | parts not fully placed | a click selects the part |
+| "Free parts" list | parts not fully placed | a click selects the part. Free parts are not counted yet, so the list and "free" in E1 are not there (#105) |
 | "See-through" line | the view | "Parts in front are see-through: 1" with their number, and under it their names, at most 12 and then "3 more", while that is active; E1 says "1 see-through" |
 
 </div>
@@ -1929,6 +1929,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electro
 - B, a click on E1, a change of tool, or the pointer leaving the block for 150 ms collapses it
 - the state the member last chose with I1 or B is used when a project opens; a collapse by I2's pointer or tool does not change it
 - "Remove" acts at once and can be undone
+- a click on a see-through part picks the selected part when that lies behind it, else the see-through part; parts turn see-through in Model and Assembly, in the two shaded display modes only
 
 ### SCR-SHELL-09 Appearance panel { #scr-shell-09 }
 

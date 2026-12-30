@@ -9,7 +9,7 @@ area: WOOD
 serves: [F-WOOD-1, F-WOOD-2, F-WOOD-7]
 realizes: [UC-WOOD-05]
 hash: e81feab45c9a
-pins: [definition@0.12.3, design@0.17.2]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 N1: start "The member clicks Cut list" [SCR-WOOD-01] → N2

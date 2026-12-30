@@ -2,7 +2,7 @@
 id: SCR-MODEL-08
 title: Hole
 status: active
-version: pending
+version: 0.17.4
 rev: 5
 area: MODEL
 maturity: draft

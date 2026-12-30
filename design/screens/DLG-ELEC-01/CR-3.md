@@ -2,7 +2,7 @@
 id: DLG-ELEC-01.CR-3
 target: DLG-ELEC-01
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#119"
 summary: "as built (#119): the kinds of proto board show under the cards; Full, Half and Mini are buttons; Continue becomes Add board; a bus-pattern board asks for its columns only"

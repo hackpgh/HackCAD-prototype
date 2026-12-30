@@ -2,7 +2,7 @@
 id: SCR-WOOD-07.CR-2
 target: SCR-WOOD-07
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-27
 issue: "#80"
 summary: "as built (#80): the inlay panel, with drawing files, a gap of one's own and the smallest bit"

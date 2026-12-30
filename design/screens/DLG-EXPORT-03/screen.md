@@ -2,7 +2,7 @@
 id: DLG-EXPORT-03
 title: PDF options
 status: active
-version: pending
+version: 0.17.4
 rev: 4
 maturity: draft
 area: EXPORT

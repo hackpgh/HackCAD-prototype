@@ -14,7 +14,7 @@ screens: [SCR-MACH-01, SCR-MACH-02, SCR-MACH-03, SCR-MACH-04]
 flow: FL-MACH-02
 source: [SRC-15#p9, SRC-16#p23, SRC-16#p24, SRC-22#p8]
 hash: f70d5258ee70
-pins: [definition@0.11.1]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-MACH-01, SCR-MACH-02, SCR-MACH-03, SCR-MACH-04, UC-15]
 ---
 

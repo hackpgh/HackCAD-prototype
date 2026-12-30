@@ -2,7 +2,7 @@
 id: SCR-ASM-01.CR-3
 target: SCR-ASM-01
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#102"
 summary: "as built (#102): the text of the empty state separates what is empty from what to do first, as all empty panels do"

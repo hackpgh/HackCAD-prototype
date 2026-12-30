@@ -2,7 +2,7 @@
 id: SCR-WOOD-08.CR-4
 target: SCR-WOOD-08
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#81"
 summary: "as built (#81): in a narrow window the buttons stand below the tabs, so that no tab is scrolled away"

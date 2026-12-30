@@ -2,7 +2,7 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: pending
+version: 0.17.4
 rev: 25
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-APP-6 (I1), F-SKT-3 (E5 E6 E14 S2 S9 S11 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6), F-SKT-12 (E17 E18 E19 S13 S14 I21 I22 A5)]
@@ -10,7 +10,7 @@ satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-2.AC7, F-SKT-3.AC1, F-SKT-3.AC5, F-S
 source: [SRC-44, SRC-43, SRC-41, SRC-38, SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
 hash: 02d960b5ce4e
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [DLG-SHELL-03, DLG-SKETCH-01, DLG-SKETCH-03, DLG-SKETCH-06, SCR-MODEL-01, SCR-MODEL-04, SCR-SKETCH-02, SCR-SKETCH-03]
 ---
 

@@ -2,7 +2,7 @@
 id: FL-DRAW-03
 title: Finish a shop drawing with holes and tolerances
 status: active
-version: pending
+version: 0.17.4
 rev: 1
 maturity: draft
 area: DRAW

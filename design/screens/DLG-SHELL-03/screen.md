@@ -2,7 +2,7 @@
 id: DLG-SHELL-03
 title: Settings
 status: active
-version: pending
+version: 0.17.4
 rev: 11
 maturity: draft
 area: SHELL
@@ -11,7 +11,7 @@ satisfies: [F-APP-5.AC5, F-TYPE-4.AC3, F-VIEW-1.AC6, F-VIEW-1.AC16, F-VIEW-1.AC1
 over: SCR-SHELL-02
 source: [SRC-45, SRC-42, SRC-41, SRC-16#p3, SRC-16#p10, SRC-16#p11, SRC-16#p35, SRC-15#p58, SRC-34]
 hash: 3a3aeb9cbe4f
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [DLG-HELP-02, SCR-CAM-06, SCR-SHELL-06]
 ---
 

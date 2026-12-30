@@ -2,7 +2,7 @@
 id: SCR-MODEL-14.CR-2
 target: SCR-MODEL-14
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-27
 issue: "#80"
 summary: "as built (#80): the panel for text, drawings and scales on a face"

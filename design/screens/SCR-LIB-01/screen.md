@@ -2,7 +2,7 @@
 id: SCR-LIB-01
 title: Library rail
 status: active
-version: pending
+version: 0.17.4
 rev: 9
 area: LIB
 maturity: draft

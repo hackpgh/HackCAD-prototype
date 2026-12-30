@@ -32,6 +32,7 @@
 - **3a** the outline crosses itself → no region shades and the hint bar names the crossing.
 - **2a** Alt is held while drawing → the shape is drawn without automatic rules.
 - **2b** a polygon stands the wrong way → select it and type its Angle, or click Turn, in Properties (SCR-SKETCH-02.E8, I7).
+- **2c** several equal shapes are needed → draw one, then Sketch pattern repeats it in a row, a grid or a circle, and the copies follow it (SCR-SKETCH-01.I24, SCR-SKETCH-02.E10).
 
 **Postconditions and record.** The sketch is in the history, attached to the face, with its regions ready for a feature. A sketch that is not fully defined carries a blue dot.
 
@@ -250,7 +251,7 @@
 
 **Alternatives and exceptions.**
 
-- **1a** the field is empty → OK is disabled and the hint bar says "Type the words first".
+- **1a** the field is empty → OK is disabled; the hint bar reads "Type the text · Click moves it · Enter writes it · Esc cancels".
 - **2a** the font lacks a letter → that letter is drawn in the built-in font and named under the field.
 
 **Postconditions and record.** The letters are closed regions. Double-clicking the text opens the same panel again.
@@ -656,7 +657,7 @@ flowchart TD
   N5{"the font lacks a letter?"}
   N6["Click OK. The text can be dimensioned and aligned by its anchor point"]
   N7(["The letters are closed regions. Double-clicking the text opens the same panel…"]):::done
-  N8(["OK is disabled and the hint bar says 'Type the words first'"]):::done
+  N8(["OK is disabled until a letter is typed"]):::done
   N9(["that letter is drawn in the built-in font and named under the field"]):::done
   N1 --> N2
   N2 --> N3

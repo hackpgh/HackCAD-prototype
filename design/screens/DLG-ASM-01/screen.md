@@ -2,15 +2,15 @@
 id: DLG-ASM-01
 title: Joint
 status: active
-version: pending
-rev: 2
+version: 0.17.4
+rev: 3
 maturity: draft
 area: ASM
 kind: Panel
 serves: [F-ASM-2]
 satisfies: [F-ASM-2.AC1, F-ASM-2.AC3, F-ASM-2.AC4]
-hash: 9c1088d3d025
-pins: [definition@0.12.3]
+hash: 6ce1b2939f06
+pins: [definition@0.12.4]
 ---
 
 E1: Type | - | Fixed, Slider, Revolute, Cylindrical, Planar and Ball, each with a small picture and one line, such as "Slider" with "moves along one line, like a drawer"
@@ -23,6 +23,7 @@ E7: How they meet | check boxes | "Bring them together" moves the part so that b
 S1: state picking: one part picked → "Now click what it moves on"
 S2: state preview: both picked → the part sways through a tenth of its range once, or shows an arrow with reduced motion
 S3: state contradiction: no solution → E6; the part stays where it was
+S4: state wrong picks: what was picked cannot form this type, or both picks are on one part → the reason, such as what a joint of this type needs, or that a part cannot be joined to itself; nothing is added
 I1: entry: Joint (M), Make it move, or double-click a joint to edit it
 I2: Enter or OK adds the joint; Escape removes the preview
 A1: Type is a radio group; the line under each type is read with it

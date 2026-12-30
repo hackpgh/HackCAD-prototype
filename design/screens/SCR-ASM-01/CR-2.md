@@ -2,7 +2,7 @@
 id: SCR-ASM-01.CR-2
 target: SCR-ASM-01
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#102"
 summary: "as built (#102): Open, Dissolve and Export assembly in the toolbar, properties of a placed part, Insert from a list instead of dragging, Use another part for a missing one"

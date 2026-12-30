@@ -2,7 +2,7 @@
 id: UC-DRAW-03.CR-3
 target: UC-DRAW-03
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#87"
 summary: "as built (#87): the tools Finish symbol and Tolerance on a sheet, another finish value, Remove mark, repairs of lost faces and datums, and tolerances in the note of the PDF options"

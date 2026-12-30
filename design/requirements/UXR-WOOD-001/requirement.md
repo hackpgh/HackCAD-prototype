@@ -11,7 +11,7 @@ satisfies: [F-WOOD-1.AC1, F-WOOD-7.AC5]
 applies_to: [SCR-WOOD-01, SCR-WOOD-02, SCR-WOOD-08, DLG-WOOD-01]
 source: [SRC-16#p10, SRC-16#p32]
 hash: ab12c759475e
-pins: [definition@0.12.3, design@0.17.2]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 C1: Lengths of a stock and of the parts cut from it MUST be shown as fractions of an inch where they are a whole number of 1/32 in, and with decimals where they are not, such as 0.71 in; a fraction of a stock shows its decimal on hover.

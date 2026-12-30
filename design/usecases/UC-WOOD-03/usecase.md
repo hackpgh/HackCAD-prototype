@@ -14,7 +14,7 @@ screens: [SCR-WOOD-06, DLG-WOOD-02]
 flow: FL-WOOD-03
 source: [SRC-26#p6, SRC-26#p7, SRC-26#p8]
 hash: 6750041ffcc8
-pins: [definition@0.11.1]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [DLG-WOOD-02, SCR-WOOD-06]
 ---
 

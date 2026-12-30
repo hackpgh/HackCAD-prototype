@@ -14,7 +14,7 @@ screens: [DLG-EXPORT-01, DLG-EXPORT-03]
 flow: FL-EXPORT-01
 source: [SRC-16#p17, SRC-20#p17, SRC-22#p19]
 hash: 45897f464d98
-pins: [definition@0.12.3, design@0.17.2]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 G1: Get a PDF that can be measured with a ruler.

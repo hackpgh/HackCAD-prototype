@@ -14,7 +14,7 @@ screens: [DLG-ELEC-03, DLG-ELEC-04, SCR-ELEC-02]
 flow: FL-ELEC-05
 maturity: draft
 hash: 3a781bf4aa51
-pins: [definition@0.11.1, design@0.16.6]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [DLG-ELEC-03, DLG-ELEC-04]
 ---
 

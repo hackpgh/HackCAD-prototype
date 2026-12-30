@@ -2,7 +2,7 @@
 id: DLG-WOOD-03
 title: Plan set
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: WOOD
@@ -10,7 +10,7 @@ serves: [F-WOOD-7]
 satisfies: [F-WOOD-7.AC4, F-WOOD-7.AC5, F-WOOD-7.AC6]
 source: [SRC-15#p11, SRC-16#p20, SRC-26#p18]
 hash: d47c0a42583e
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-WOOD-04]
 ---
 

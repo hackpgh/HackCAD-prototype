@@ -10,7 +10,7 @@ serves: [F-ELEC-4, F-ELEC-2 (E3)]
 satisfies: [F-ELEC-4.AC3, F-ELEC-4.AC5, F-ELEC-4.AC6, F-ELEC-4.AC8, F-ELEC-4.AC9]
 maturity: draft
 hash: 0f991d7380ba
-pins: [definition@0.3.0]
+pins: [definition@0.12.4, design@0.17.4]
 ---
 
 E1: Result line | the layout | "Routed 9 of 10 connections · 0 jumpers · board 70 × 50 mm"

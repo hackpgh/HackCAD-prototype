@@ -2,7 +2,7 @@
 id: SCR-CAM-01.CR-3
 target: SCR-CAM-01
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#90"
 summary: "as built (#90): the text of the empty CAM tab ends with its first action, as every empty panel does"

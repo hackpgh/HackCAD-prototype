@@ -2,7 +2,7 @@
 id: SCR-CAM-06
 title: Tool library
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: CAM
@@ -10,7 +10,7 @@ kind: Panel
 serves: [F-CAM-3]
 satisfies: [F-CAM-3.AC1, F-CAM-3.AC5]
 hash: 3b2338a55f68
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-CAM-02]
 ---
 

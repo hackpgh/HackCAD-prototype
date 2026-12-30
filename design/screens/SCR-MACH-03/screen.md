@@ -2,7 +2,7 @@
 id: SCR-MACH-03
 title: "Hole wizard: threads and screws"
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: MACH
@@ -10,7 +10,7 @@ serves: [F-MACH-3]
 satisfies: [F-MACH-3.AC1, F-MACH-3.AC2, F-MACH-3.AC3]
 source: [SRC-16#p24, SRC-20#p11]
 hash: fd7a4f6ba8b8
-pins: [definition@0.12.3]
+pins: [definition@0.12.4, design@0.17.4]
 refs: [SCR-MODEL-08]
 ---
 

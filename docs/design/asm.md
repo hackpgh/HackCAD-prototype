@@ -20,15 +20,15 @@
 
 **Main success scenario.**
 
-1. While dragging, matching holes and faces on the target light up (SCR-ASM-01).
-2. On release, the most likely joint is previewed; the member presses Enter to accept.
+1. The member drops a library part on a hole, a shaft or a flat face of a placed part (SCR-ASM-01); lighting up what matches while the part is still dragged is not built yet (#331).
+2. On the drop, the most likely way to seat it is previewed, always as a fixed joint; the member presses Enter to accept.
 3. For a moving joint, the member picks the type in the Joint panel (DLG-ASM-01), then the moving part and what it moves on.
 4. The member types the limits, such as 0 and travel, and drags the part to test it.
 
 **Alternatives and exceptions.**
 
 - **2a** the suggestion is wrong → Tab shows the next one; after the last, the part stays where it was dropped.
-- **3a** the two picks cannot form this joint → the panel says what is missing, such as "A slider needs a straight edge or a flat face on each part".
+- **3a** the two picks cannot form this joint → the panel says what the type needs, such as "A slider joint needs a straight edge, a flat face or something round" and more.
 - **4a** the new joint contradicts another → both joints are named, nothing moves, and Remove this joint and Change to are offered.
 - **4b** the lower limit is above the upper one → the fields are marked and the old limits stay in use.
 
@@ -162,12 +162,12 @@ Use case [UC-ASM-01](#uc-asm-01) · screens [SCR-ASM-01](#scr-asm-01), [DLG-ASM-
 flowchart TD
   N1(["Part dropped"])
   N2{"Matching shaft, hole or face nearby?"}
-  N3["Preview the most likely joint"]
+  N3["Show the most likely way to seat the part, always as a fixed joint"]
   N4{"Enter, Tab or Escape?"}
-  N5{"Footprint mode with missing holes?"}
+  N5{"Footprint mode with missing holes? (not built yet, #331; until then → N9)"}
   N6{"Another suggestion left?"}
   N7(["Part stays where it was dropped, not joined"]):::done
-  N8["Cut the missing holes into the host"]
+  N8["Cut the missing holes into the host (not built yet, #331)"]
   N9(["Joint added"]):::done
   N1 --> N2
   N2 -- "yes" --> N3
@@ -407,6 +407,7 @@ VStack(alignment: .leading, spacing: 14) {
 - state picking: one part picked → "Now click what it moves on"
 - state preview: both picked → the part sways through a tenth of its range once, or shows an arrow with reduced motion
 - state contradiction: no solution → E6; the part stays where it was
+- state wrong picks: what was picked cannot form this type, or both picks are on one part → the reason, such as what a joint of this type needs, or that a part cannot be joined to itself; nothing is added
 
 **Elements.**
 
@@ -540,7 +541,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 **States.**
 
-- state empty: nothing is placed → "Nothing is placed yet · Choose Insert in the toolbar, or a part of the library."
+- state empty: nothing is placed → "Nothing is placed yet · Choose Insert to place a part, or insert one from the library"
 - state simplified: folded groups are drawn simply → the status block says "Simplified: Gantry"
 - state missing source: an instance's source cannot be found → dashed outline, a triangle with its name, "1 missing" in the status block, and Use another part in the properties
 
@@ -554,10 +555,10 @@ VStack(alignment: .leading, spacing: 14) {
 | Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts" |
 | Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; double-click changes one, Delete takes it away |
 | Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited |
-| Joint suggestion | connectors | A part dropped from the library is shown in place with "Enter to accept · Tab for next (1 of 4)"; Esc leaves it where it was dropped |
-| Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them |
+| Joint suggestion | connectors | A part dropped from the library is shown in place with "Enter to accept · Tab for next (1 of 4)"; Esc leaves it where it was dropped; what is offered is always a fixed joint |
+| Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them. Not built yet (#104) |
 | Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked |
-| Placement count | part constraints | In the status block: "6 placed · 2 free" |
+| Placement count | part constraints | In the status block: "6 placed · 2 free". Not built yet (#105) |
 | Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view", "Stays still" |
 
 </div>

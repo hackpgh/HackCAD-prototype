@@ -2,7 +2,7 @@
 id: SCR-WOOD-09.CR-4
 target: SCR-WOOD-09
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-27
 issue: "#81"
 summary: "as built (#81): by process writes cut-list.csv for the cut group; the plans are still missing from it"

@@ -2,7 +2,7 @@
 id: SCR-ASM-01.CR-4
 target: SCR-ASM-01
 kind: revision
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: "#103"
 summary: "as built (#103): the picks of a joint are buttons, two check boxes say how the parts meet, limits for every free movement, the marks of the Joints list, Stays still for a placed part, and what Make it move places"

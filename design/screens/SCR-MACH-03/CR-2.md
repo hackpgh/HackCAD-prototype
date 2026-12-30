@@ -2,7 +2,7 @@
 id: SCR-MACH-03.CR-2
 target: SCR-MACH-03
 kind: correction
-version: pending
+version: 0.17.4
 date: 2026-12-28
 issue: 86
 summary: "as built (#86): the type names of the Hole tool, sizes with units and drill names, the button for a through hole and the Hole wizard button"

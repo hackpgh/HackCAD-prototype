@@ -2,7 +2,7 @@
 id: SCR-CAM-01
 title: CAM workspace
 status: active
-version: pending
+version: 0.17.4
 rev: 4
 maturity: draft
 area: CAM

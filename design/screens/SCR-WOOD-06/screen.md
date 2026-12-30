@@ -2,7 +2,7 @@
 id: SCR-WOOD-06
 title: Turning profile
 status: active
-version: pending
+version: 0.17.4
 rev: 2
 maturity: draft
 area: WOOD
