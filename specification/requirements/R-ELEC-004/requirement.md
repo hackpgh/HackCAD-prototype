@@ -2,8 +2,8 @@
 id: R-ELEC-004
 title: Placing parts on the holes
 status: active
-version: 0.21.4
-rev: 1
+version: pending
+rev: 2
 page: REQ.ELEC
 slot: reqs
 order: 4
@@ -11,7 +11,7 @@ source: [F-ELEC-3.C3, F-ELEC-3.C4, F-ELEC-3.AC2, F-ELEC-3.AC3, SRC-28#p10]
 requires: [R-ELEC-003]
 constrained_by: [A-ELEC-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-01.E3, SCR-ELEC-01.E4, SCR-ELEC-01.E6, SCR-ELEC-01.E7, SCR-ELEC-01.S1, SCR-ELEC-01.I2, SCR-ELEC-01.I3, SCR-ELEC-01.A1, UXR-ELEC-002, UXR-ELEC-003]
-hash: abf55eab44d4
+hash: 555516a3fb86
 pins: [specification@0.21.3]
 refs: [A-ELEC-1, A-REND-1, A-UI-1]
 ---

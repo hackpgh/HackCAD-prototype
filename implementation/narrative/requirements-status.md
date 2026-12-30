@@ -89,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (110)
+## Not started (108)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -138,8 +138,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-012 | Add a view to a sheet | — | 0.21.0 |  |  |
 | R-DRW-013 | Notes on a sheet | — | 0.21.0 |  |  |
 | R-DRW-014 | Pictures of the sheets in the sheet list | — | 0.21.0 |  |  |
-| R-ELEC-006 | Wires, solder bridges and strip cuts | — | 0.2.0 |  |  |
-| R-ELEC-007 | Open connections and the next wire | — | 0.2.0 |  |  |
 | R-ELEC-012 | Route assist | — | 0.2.0 |  |  |
 | R-ELEC-013 | Controller template and the KiCad suggestion | — | 0.2.0 |  |  |
 | R-ELEC-014 | Three views of one netlist | — | 0.2.0 |  |  |
@@ -204,7 +202,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (219)
+## Implemented (221)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -260,6 +258,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-003 | Proto board types and their joined holes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-004 | Placing parts on the holes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-005 | Joined holes shown on hover | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-006 | Wires, solder bridges and strip cuts | 0.2.0 | 0.2.0 | 2026-12-30 | #127 |
+| R-ELEC-007 | Open connections and the next wire | 0.2.0 | 0.2.0 | 2026-12-30 | #127 |
 | R-ELEC-008 | Board outline, layers and parts | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-009 | Trace rules from the milling bit | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-010 | Hand-drawn traces and the board design check | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |

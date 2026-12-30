@@ -8,7 +8,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part")
-  ToolButton("Wire", checked: true).id("E12"); Callout(12)
+  ToolButton("Route")
   ToolButton("Promote ▾").id("E10"); Callout(10)
   ToolButton("Design check"); ToolButton("Build sheet")
 } left: {
@@ -33,7 +33,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
     ViewStrip {
       ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
       PushButton("Fit"); PushButton("Back to 3D").id("E16"); Callout(16)
-      PushButton("Underside").id("E13"); Callout(13)
+      ToolButton("Wire", checked: true).border(.separator).id("E12"); Callout(12)
       Spacer()
       Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
       ToolButton("☰", checked: true)
@@ -62,21 +62,16 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   .padding(6).id("E6")
   Separator()
   HBoxLayout { Callout(8); Label("Wires × 2 · 7 to go").bold() }
-  VStack(spacing: 1) {
-    NetRow(color: .yellow, name: "D9 to R1", done: true)
-    NetRow(color: .black, name: "LED to GND", done: true)
-    NetRow(color: .green, name: "D2 to S1", next: true)
-    NetRow(color: .gray, name: "S1 to GND")
-    NetRow(color: .blue, name: "A0 to sensor")
-    NetRow(color: .red, name: "Sensor to 5V")
-    NetRow(color: .red, name: "5V to rail")
-    NetRow(color: .gray, name: "GND to rail")
-    NetRow(color: .gray, name: "GND rails")
+  VStack(alignment: .leading, spacing: 2) {
+    Label("✓ D9: U1 to R1"); Label("✓ GND: D1 to U1")
+    Label("▸ D2: U1 to S1").bold()
+    Label("○ GND: S1 to U1"); Label("○ A0: U1 to LDR1"); Label("○ 5V: LDR1 to U1")
+    HBoxLayout { PushButton("Remove connection"); Spacer() }
   }
   .padding(6).id("E8")
   Separator()
   HBoxLayout { Callout(9); Label("Wire style").bold() }
-  VBoxLayout(spacing: 6) { RadioButton("Flat jumper", checked: true); RadioButton("Flexible") }.padding(6).id("E9")
+  HBoxLayout(spacing: 6) { RadioButton("Flat jumper", checked: true); RadioButton("Flexible"); Spacer() }.padding(6).id("E9")
   Spacer()
 } history: {
   Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires", state: "active")
@@ -99,11 +94,20 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
     .id("E17")
     HBoxLayout { PushButton("Delete this board").id("E18"); Callout(18) }
   }
+  OtherState(when: "A wire is selected", width: 260) {
+    VBoxLayout(spacing: 4) { Label("Wire a18 to a5 · flat jumper · 1.3 in · D2"); HBoxLayout { PushButton("Delete the wire"); Spacer() } }
+  }
+  OtherState(when: "A wire joins what the circuit keeps apart", width: 260) {
+    Label("⚠ The wire at a5 joins D2 and GND, which the circuit keeps apart.").foregroundStyle(.red)
+  }
+  OtherState(when: "A wire is new in the circuit", width: 420) {
+    HBoxLayout { Label("The circuit now joins U1.D2 and U1.D3, which it did not before."); PushButton("Undo") }
+  }
   OtherState(when: "Promote menu", width: 130) { Label("Milled board"); Label("Perfboard") }
   OtherState(when: "Tools on a perfboard or bus-pattern board", width: 260) {
-    HBoxLayout { ToolButton("Wire"); ToolButton("Bridge"); Spacer() }
+    HBoxLayout { ToolButton("Wire"); ToolButton("Bridge"); ToolButton("Underside").border(.separator).id("E13"); Callout(13) }
   }
-  OtherState(when: "Tools on a stripboard", width: 200) {
-    HBoxLayout { ToolButton("Wire"); ToolButton("Cut strip"); Spacer() }
+  OtherState(when: "Tools on a stripboard", width: 260) {
+    HBoxLayout { ToolButton("Wire"); ToolButton("Cut strip"); ToolButton("Underside"); Spacer() }
   }
 }

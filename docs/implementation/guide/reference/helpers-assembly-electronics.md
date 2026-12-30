@@ -45,6 +45,8 @@ title: "Helpers: assembly and electronics"
 | Proto board | Board | Breadboard (full, half, mini), perfboard, stripboard or bus-pattern board. Parts snap to holes; a green ring with a tick or a red ring with a cross shows where the legs go, and one line says why a part cannot stay there; pointing at a hole marks every hole joined to it and names what is in them (UF-92, UF-93) |
 | Power rails | Panel of a breadboard | Gives each rail a net of the circuit, such as 5V or GND |
 | Wire (W) | Proto board | Click two holes. Flat jumper (snapped to 0.1 in) or flexible lead; colour follows the net (UF-94) |
+| Next connection | Wire on a proto board | Lights the two strips to join next in blue, with a dashed line between them. Tab skips to the one after; the list Wires ticks what is made |
+| Extra connection | Proto board | Marks a wire, bridge or strip that joins what the circuit keeps apart, and says what it joins |
 | Solder bridge, strip cut | Perfboard, stripboard | Click between two pads to bridge them; click a hole to cut the strip. Edited from the underside view (UF-94) |
 | Board · Breadboard · Schematic | Top-left of the viewport | Three views of the same connections. Show as breadboard draws a breadboard picture of any board (UF-96, UF-98, UF-99) |
 | Promote | Breadboard view | Turns a tested breadboard into a milled board or perfboard; trace width and clearance come from your milling bit (UF-100, UF-101) |

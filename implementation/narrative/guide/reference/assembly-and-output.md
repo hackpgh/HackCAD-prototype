@@ -148,7 +148,7 @@ Each project type shows its own tools first. Every tool is still reachable from 
 |---|---|
 | Woodworking | Cut from stock, Joinery (dado, rabbet, mortise and tenon, dowel, pocket hole, box joint), Cabinet, Drawers, Edge profile, Inlay, Turning profile; outputs Cut list, Sheet layout, Lumber order, Plans |
 | 3D print | Printer, Orient, Colour (per body or face), Text, Supports, Bed check, Pack, Pack variants, Test fit, Export 3MF, Open in slicer |
-| Electronics | Board, Place part, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; on a breadboard or other proto board Fit and Back to 3D; later Cutout, Boss; with the Electronics tool set above |
+| Electronics | Board, Place part, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; on a breadboard or other proto board Wire (W), Bridge, Cut strip, Underside, Fit and Back to 3D; later Cutout, Boss; with the Electronics tool set above |
 | Machining | Metal bar (from the shelf Metal stock); Tolerance (with ISO 286 fits), Mark as machined; casting: Make pattern, Shrink, Draft check, Core check, Machining allowance, and the Show switch (Finished, Pattern, As-cast) |
 | CAM tab | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet; so far Job setup and Add setup work, and Plan a cut under the job picks bit and speeds; the others come in later versions |
 | Drawing tab | New sheet, Add view, Section, Dimension, Import model dims, Finish symbol, Tolerance, Note, Cut list, Export PDF |

@@ -170,9 +170,9 @@ R-DRW-014 | requirements | active | 0.21.0 r0 | REQ.DRW | Pictures of the sheets
 R-ELEC-001 | requirements | active | 0.20.18 r2 | REQ.ELEC | Project netlist
 R-ELEC-002 | requirements | active | 0.20.18 r1 | REQ.ELEC | Circuit export for HackBench
 R-ELEC-003 | requirements | active | 0.21.4 r1 | REQ.ELEC | Proto board types and their joined holes
-R-ELEC-004 | requirements | active | 0.21.4 r1 | REQ.ELEC | Placing parts on the holes
-R-ELEC-005 | requirements | active | 0.21.4 r1 | REQ.ELEC | Joined holes shown on hover
-R-ELEC-006 | requirements | active | 0.2.0 r0 | REQ.ELEC | Wires, solder bridges and strip cuts
+R-ELEC-004 | requirements | active | pending r2 | REQ.ELEC | Placing parts on the holes
+R-ELEC-005 | requirements | active | pending r2 | REQ.ELEC | Joined holes shown on hover
+R-ELEC-006 | requirements | active | pending r1 | REQ.ELEC | Wires, solder bridges and strip cuts
 R-ELEC-007 | requirements | active | 0.2.0 r0 | REQ.ELEC | Open connections and the next wire
 R-ELEC-008 | requirements | active | 0.21.4 r1 | REQ.ELEC | Board outline, layers and parts
 R-ELEC-009 | requirements | active | 0.21.4 r1 | REQ.ELEC | Trace rules from the milling bit

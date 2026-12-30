@@ -4,9 +4,9 @@ title: Breadboards and other proto boards
 
 # Breadboards and other proto boards
 
-How a circuit is laid out on a breadboard, perfboard, stripboard or bus-pattern board, as the code on `main` is built (#119). It implements
-R-ELEC-003 (kinds of board and their joined holes), R-ELEC-004 (parts on the holes) and R-ELEC-005 (joined holes on hover) on the dialog
-DLG-ELEC-01 and the page SCR-ELEC-01, for A-ELEC-1. The parts and their connections come from [the project netlist](electronics.md); the
+How a circuit is laid out and wired on a breadboard, perfboard, stripboard or bus-pattern board, as the code on `main` is built (#119, #127). It
+implements R-ELEC-003 (kinds of board and their joined holes), R-ELEC-004 (parts on the holes), R-ELEC-005 (joined holes on hover), R-ELEC-006
+(wires, solder bridges and strip cuts) and R-ELEC-007 (open connections and the next wire) on the dialog DLG-ELEC-01 and the page SCR-ELEC-01, for A-ELEC-1. The parts and their connections come from [the project netlist](electronics.md); the
 page, its panel and the library parts are those of [circuit boards](circuit-boards.md).
 
 ## What a member can do
@@ -21,6 +21,18 @@ page, its panel and the library parts are those of [circuit boards](circuit-boar
 - One leg of a resistor, an LED or a photoresistor can be dragged to another hole, or its hole typed in the panel.
 - **Pointing at a hole** marks all holes that the board joins to it with a band and larger holes, and says what is in them: "Column 19, rows f–j: LDR1 leg,
   R2 leg · A0". The arrow keys do the same, and a screen reader says the words.
+- **Wire** (W) joins two holes with two clicks. Shift+click bends the wire at a hole on the way. While the tool is on, the next connection to make is lit in
+  blue with a dashed line between its two ends; **Tab** goes to the one after it. The arrow keys and Enter do the same without a mouse.
+- **Flat jumper** or **Flexible** in the panel is the style of the next wire. A flat one says its length in inches. Wires on a supply net are red, on
+  ground black, and every other net keeps a colour of its own.
+- **Wires** in the panel lists every connection, with a tick when it is made. The status line says how many are left, such as "7 unmade".
+- **Bridge**, on a perfboard or bus-pattern board, joins two neighbouring pads with solder. Dragging over pads makes a trail.
+- **Cut strip**, on a stripboard, parts the strip at a free hole. With each strip cut in the middle between its rows of pins, a Nano fits on a stripboard.
+- **Underside** turns the board over from left to right, as in the hand. Bridges, cuts and wires below are made there; the parts show through, pale.
+- A wire between two nets that both have a name is refused with their names. One that joins pins the circuit did not have together adds that
+  connection, says which and offers **Undo**.
+- When the board joins what the circuit keeps apart, the place is marked "⚠ Extra connection" and the panel says what is joined. The circuit is not changed.
+- Taking a wire away leaves its connection open. **Remove the connection too** takes it out of the circuit.
 - **Power rails** in the panel gives each rail a net. **Delete this board** takes the board away; the circuit stays.
 
 A project can have several boards of the same circuit. A part that is new is added to the circuit, so it shows up as "not on the board yet" on the others.
@@ -62,8 +74,9 @@ flowchart LR
 ```
 
 `holes.h` works out the groups from the type and size each time; nothing of it is kept in the file. Solder bridges join groups and strip cuts part them.
-**Wires join nothing there.** They connect groups, so airwires and the count of open connections can be built on the groups and the
-wires without a second model (#127). The preview and the command ask the same function in `legs.h`, so what looks right can be put down.
+**Wires join nothing there.** `wiring.h` goes on from the groups: those that bridges or wires connect are one *conductor*. It compares the conductors
+with the netlist, which is the truth, and finds three things: the connections that are made, those still open (the shortest lines that would
+join the conductors of a net), and the *extras*, where a wire, a bridge or a group of holes joins what the circuit keeps apart. The preview and the command ask the same function in `legs.h`, so what looks right can be put down.
 
 The page draws the holes from one answer of the view `proto_board`, which has the group of each hole. Hovering looks up the group there and asks
 the core nothing. On a full breadboard a move took 2.5 to 3 ms on an Apple M5 Pro, and the marks under a dragged Nano at most 15 ms.
@@ -72,9 +85,15 @@ the core nothing. On a full breadboard a move took 2.5 to 3 ms on an Apple M5 Pr
 |---|---|
 | `src/core/electronics/holes.h` | The holes, rails and groups of each kind of board |
 | `src/core/electronics/legs.h` | Where the legs of a part go, and why not |
-| `src/core/electronics/proto_commands.cpp`, `proto_views.cpp` | Commands and views |
+| `src/core/electronics/links.h` | The shortest lines that join what is still apart; milled boards use it too |
+| `src/core/electronics/wiring.h` | Conductors, connections made and open, extras, lengths and colours of the wires |
+| `src/core/electronics/join_nets.h` | When two nets become one and when not; the command `connect_pins` uses it too |
+| `src/core/electronics/proto_commands.cpp`, `wire_commands.cpp`, `proto_views.cpp` | Commands and views |
 | `src/shell/proto_types.h` | The kinds and sizes in the dialog |
 | `src/shell/hole_sheet.h`, `board_paper_holes.cpp` | The holes and the parts on them, drawn and found under the pointer |
+| `src/shell/board_paper_wires.cpp` | Wires, solder, cuts and lines to the next hole: drawing and clicks |
+| `src/shell/board_mode_wires.cpp` | The tools, the messages with Undo or Remove the connection too, the menu and the count in the status line |
+| `src/shell/wire_fields.h` | The list Wires, the style and the selected wire, in the panel |
 | `src/shell/proto_fields.h` | Holes of the legs, power rails and Delete this board, in the panel |
 
 ## Commands and views
@@ -86,9 +105,14 @@ the core nothing. On a full breadboard a move took 2.5 to 3 ms on an Apple M5 Pr
 | `take_off_board` | Takes a part off; it stays in the circuit |
 | `set_part_value` | The value of a part, such as 220 Ω, on all its boards |
 | `set_rail_net` | The net of a power rail, or none |
+| `add_wire` | A wire from hole `from` to hole `to`, with `bends`, a `style` (`flat` or `flexible`) and a `side`; `bottom` is below the board |
+| `delete_wire` | Takes the wire between two holes away; the circuit stays |
+| `solder_bridge` | Two neighbouring pads: joins or parts them. More than two: adds the bridges that are missing along them |
+| `cut_strip` | Cuts the strip at a free hole of a stripboard, or mends it |
+| `remove_connection` | Takes the connection between two pins, or a pin and a rail, out of the circuit |
 | `delete_layout` | Takes a proto board away. It refuses a milled board, whose 3D body others may use |
 
-The view `proto_board` has all that is drawn, `joined_holes` one group with what is in it, and `hole_preview` where a part would land.
+The view `proto_board` has all that is drawn, with `wires`, `bridges`, `cuts`, `connections` (each made or not), `unmade` and `extras`; `joined_holes` one group with what is in it, and `hole_preview` where a part would land.
 
 A part is refused with one of these reasons, and nothing changes:
 
@@ -101,12 +125,26 @@ A part is refused with one of these reasons, and nothing changes:
 | `off_grid` | Its legs are not a multiple of 2.54 mm apart |
 | `lead_span` | The two holes are too close or too far apart for its leads |
 
+A wire, bridge or cut is refused in the same way:
+
+| Reason | When |
+|---|---|
+| `hole_used` | A leg or another wire is in the hole. Below the board a wire may end at the pad of a leg |
+| `already_joined` | The two holes are connected already |
+| `net_name_conflict` | Both sides are on nets with given names, such as 5V and GND |
+| `not_adjacent` | The pads of a bridge are not next to each other in a row or column |
+
+With 30 parts and 60 connections on a board, working out the view after a wire took 0.3 ms (median, Apple M5 Pro).
+
 ## Known limits
 
-- **No wires, solder bridges or strip cuts yet** (#127). Those in a file count for the joined holes but are not drawn.
 - **Five parts do not fit** because their legs miss the 2.54 mm grid: battery plug, USB-C socket, analog stick, barrel jack and potentiometer.
-- **A Nano on a stripboard is always refused as shorted**, since its two rows stand on the same strips and these cannot be cut yet.
-- **Two nets in one column are not refused.** Pointing at the holes shows both names. There is no check of a proto board.
+- **A Nano on a stripboard needs 15 cuts first**, one under each pair of pins. The refusal does not say that cutting helps.
+- **Two nets in one column are not refused**, only marked as an extra connection. There is no design check of a proto board.
+- **A wire to a rail without a net does not give the rail one.** It is chosen under Power rails.
+- **A wire stays when its connection is removed from the circuit.** It is then marked as an extra connection until it is deleted.
+- **A wire cannot be moved or bent afterwards.** Delete it and draw it again.
+- **The lengths of flat wires are not a parts list yet**, and nothing checks whether a jumper of that length is sold.
 - **Holes under a part's body are not blocked**, only those its legs are in.
 - **A board made before the circuit has nets has rails without a net.** They are chosen by hand under Power rails.
 - **The nets of the rails are not in the circuit file for HackBench.**
@@ -118,6 +156,8 @@ A part is refused with one of these reasons, and nothing changes:
 | Test | Covers |
 |---|---|
 | `tests/core/proto_test.cpp` | `ProtoBoards.*`: R-ELEC-003 TC-1 to TC-3; `ProtoParts.*`: R-ELEC-004 TC-1 and TC-2; `JoinedHoles.*`: R-ELEC-005 TC-1 |
+| `tests/core/wires_test.cpp` | `ProtoWires.*`: R-ELEC-006, with the Nano on a cut stripboard; `OpenConnections.*`: R-ELEC-007 |
+| `tests/shell/viewport_wires_test.cpp` | R-ELEC-006 TC-3 and R-ELEC-007 TC-2 with the mouse and keyboard; that holes, bridges, cuts and wires are at the mirrored place on the underside |
 | `tests/shell/viewport_proto_test.cpp` | R-ELEC-003 TC-4, R-ELEC-004 TC-3 and R-ELEC-005 TC-2 with the mouse and keyboard, and how quick they are |
 | `tests/shell/screens/elec_breadboard.cpp`, `dlg_add_board.cpp` | The clauses of SCR-ELEC-01 and DLG-ELEC-01 |
 
@@ -126,3 +166,4 @@ A part is refused with one of these reasons, and nothing changes:
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-28 | The page: four kinds of proto board, parts on their holes and joined holes (#119) |
+| 2 | 2026-12-30 | Wires, solder bridges, strip cuts, the underside, open and extra connections, and the next connection (#127) |

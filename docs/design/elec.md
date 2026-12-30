@@ -1563,7 +1563,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part")
-  ToolButton("Wire", checked: true).id("E12"); Callout(12)
+  ToolButton("Route")
   ToolButton("Promote ▾").id("E10"); Callout(10)
   ToolButton("Design check"); ToolButton("Build sheet")
 } left: {
@@ -1588,7 +1588,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
     ViewStrip {
       ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
       PushButton("Fit"); PushButton("Back to 3D").id("E16"); Callout(16)
-      PushButton("Underside").id("E13"); Callout(13)
+      ToolButton("Wire", checked: true).border(.separator).id("E12"); Callout(12)
       Spacer()
       Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
       ToolButton("☰", checked: true)
@@ -1617,21 +1617,16 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   .padding(6).id("E6")
   Separator()
   HBoxLayout { Callout(8); Label("Wires × 2 · 7 to go").bold() }
-  VStack(spacing: 1) {
-    NetRow(color: .yellow, name: "D9 to R1", done: true)
-    NetRow(color: .black, name: "LED to GND", done: true)
-    NetRow(color: .green, name: "D2 to S1", next: true)
-    NetRow(color: .gray, name: "S1 to GND")
-    NetRow(color: .blue, name: "A0 to sensor")
-    NetRow(color: .red, name: "Sensor to 5V")
-    NetRow(color: .red, name: "5V to rail")
-    NetRow(color: .gray, name: "GND to rail")
-    NetRow(color: .gray, name: "GND rails")
+  VStack(alignment: .leading, spacing: 2) {
+    Label("✓ D9: U1 to R1"); Label("✓ GND: D1 to U1")
+    Label("▸ D2: U1 to S1").bold()
+    Label("○ GND: S1 to U1"); Label("○ A0: U1 to LDR1"); Label("○ 5V: LDR1 to U1")
+    HBoxLayout { PushButton("Remove connection"); Spacer() }
   }
   .padding(6).id("E8")
   Separator()
   HBoxLayout { Callout(9); Label("Wire style").bold() }
-  VBoxLayout(spacing: 6) { RadioButton("Flat jumper", checked: true); RadioButton("Flexible") }.padding(6).id("E9")
+  HBoxLayout(spacing: 6) { RadioButton("Flat jumper", checked: true); RadioButton("Flexible"); Spacer() }.padding(6).id("E9")
   Spacer()
 } history: {
   Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires", state: "active")
@@ -1654,12 +1649,21 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
     .id("E17")
     HBoxLayout { PushButton("Delete this board").id("E18"); Callout(18) }
   }
+  OtherState(when: "A wire is selected", width: 260) {
+    VBoxLayout(spacing: 4) { Label("Wire a18 to a5 · flat jumper · 1.3 in · D2"); HBoxLayout { PushButton("Delete the wire"); Spacer() } }
+  }
+  OtherState(when: "A wire joins what the circuit keeps apart", width: 260) {
+    Label("⚠ The wire at a5 joins D2 and GND, which the circuit keeps apart.").foregroundStyle(.red)
+  }
+  OtherState(when: "A wire is new in the circuit", width: 420) {
+    HBoxLayout { Label("The circuit now joins U1.D2 and U1.D3, which it did not before."); PushButton("Undo") }
+  }
   OtherState(when: "Promote menu", width: 130) { Label("Milled board"); Label("Perfboard") }
   OtherState(when: "Tools on a perfboard or bus-pattern board", width: 260) {
-    HBoxLayout { ToolButton("Wire"); ToolButton("Bridge"); Spacer() }
+    HBoxLayout { ToolButton("Wire"); ToolButton("Bridge"); ToolButton("Underside").border(.separator).id("E13"); Callout(13) }
   }
-  OtherState(when: "Tools on a stripboard", width: 200) {
-    HBoxLayout { ToolButton("Wire"); ToolButton("Cut strip"); Spacer() }
+  OtherState(when: "Tools on a stripboard", width: 260) {
+    HBoxLayout { ToolButton("Wire"); ToolButton("Cut strip"); ToolButton("Underside"); Spacer() }
   }
 }
 ```
@@ -1667,12 +1671,13 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 **States.**
 
 - state empty: no parts on the layout → "Drag a part from the Parts shelf onto the holes."
-- state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map.". Not built yet (#127)
-- state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick. Not built yet (#127)
-- state extra wire: a wire joins pins that the netlist does not → the wire has a red outline and the marker "Extra connection". Not built yet (#127)
-- state two named nets: a wire would join 5V and GND → the wire is not added, and the hint bar reads "This wire would join 5V and GND. Nothing was added.". Not built yet (#127)
+- state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map."
+- state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick
+- state extra wire: a wire, a bridge or a strip joins pins that the netlist keeps apart → the wire has a red outline and the marker "Extra connection", and the Wires panel gives the reason, for example "The wire at a5 joins D2 and GND, which the circuit keeps apart."
+- state two named nets: a wire would join 5V and GND → the wire is not added, and the message under the board reads "This wire would join 5V and GND. Nothing was changed."
 - state rail without a name: a rail has no net → the rail shows "+ (no net)", and Power rails in the panel offers the nets of the circuit
-- state not for milling: Route or Design check is started while a board with holes is shown → "Traces and the design check are for boards that are milled. The holes of this board join its parts.", with a button that opens the milled board when the project has one
+- state not for milling: Design check is started while a board with holes is shown → "The design check is for boards that are milled. The holes of this board join its parts.", with a button that opens the milled board when the project has one
+- state new in the circuit: a wire, solder or a mended strip joined pins that the circuit did not connect → the message under the board reads, for example, "The circuit now joins U1.D2 and U1.D3, which it did not before." with the button "Undo"
 
 **Elements.**
 
@@ -1687,13 +1692,13 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 | Joined holes | the hole under the pointer | every hole joined to it opens as a larger light square on one outlined band that runs through them, and a tooltip reads "Column 19, rows f–j: LDR1 leg, R2 leg · A0", with the net name at the end if it has one, or "free" when nothing is in them |
 | Placement panel | the selected part | value (for example 220 Ω), span ("R1 · 4 holes"), the hole of each leg of a two-legged part, which can be typed, or the holes used, "Turn 90°" and "Take off the board"; above them "Both legs land in free holes", or for a larger part how many of its legs do, as in All 30 legs land in free holes |
 | Parts to place | parts in the netlist that are not on this layout | heading "Not on the board yet"; pick a part, then click a hole; the list empties as parts land |
-| Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading "Wires × 2 · 7 to go". Not built yet (#127) |
-| Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight and show their length in inches. Not built yet (#127) |
+| Wires panel | the netlist's connections | heading "Wires × 2 · 7 to go"; one row per connection, such as "D2: U1 to S1": ✓ in front of one that is made, ▸ and bold for the next one, ○ for the others; a click on one still to make makes it the next; under the list "Remove connection" for the picked row; a wire selected on the board is named with its length above "Delete the wire" |
+| Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight, and a selected one shows its length in inches; flexible wires arch over the board |
 | Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02. Not built yet (#129) |
-| Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them. Not built yet (#127) |
-| Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard. Not built yet (#127) |
-| Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts. Not built yet (#127) |
-| Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete. Not built yet (#127) |
+| Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them |
+| Wire, Bridge, Cut strip tools | — | small buttons in the strip of the view, in the toolbar as Route and on the key W for Wire; Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard |
+| Underside | a toggle beside these tools | shown for perfboard, stripboard and bus-pattern boards; shows the board turned over, labelled "Underside (flipped on X)", with column 1 at the right, readable words and the parts of the top as ghosts |
+| Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete |
 | Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts |
 | Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree |
 | Power rails | the nets of the circuit | heading "Power rails" with a list of nets for each rail, "no net" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected |
@@ -1706,11 +1711,11 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 - entry: adding a proto board, double-clicking "Breadboard layout" in the tree or pressing Enter on it, Place part, or Breadboard in the switcher; with more than one board the list in the strip of the view changes between them
 - drag a part from the library or pick it in Parts to place; release or click to drop it; R turns it by 90°; a part that sits is dragged to other holes, and Delete takes it off the board
 - drag a lead of a two-lead part to another hole within its reach to stretch it
-- W starts the Wire tool; click a hole, optional holes to bend at, then the last hole; the next connection then lights up; Tab skips to the following one; Esc stops. Not built yet (#127)
-- with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail. Not built yet (#127)
-- with Cut strip, click a hole to cut the strip there and again to restore it. Not built yet (#127)
-- Delete on a wire removes the wire; its connection shows as a dashed line again, and the hint bar offers "Remove the connection too". Not built yet (#127)
-- right-click a connection ▸ Remove connection takes it out of the netlist. Not built yet (#127)
+- W starts the Wire tool; click a hole, with Shift+click the holes to bend at, then the last hole; Backspace takes a bend back; the next connection then lights up; Tab skips to the following one and Shift+Tab goes back; Esc stops
+- with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail
+- with Cut strip, click a free hole to cut the strip there and again to restore it
+- Delete on a wire removes the wire; its connection shows as a dashed line again, and the message under the board offers "Remove the connection too"
+- right-click a connection ▸ Remove connection, or the button under the list, takes it out of the netlist; a wire that made it stays and is then an extra one
 
 ### SCR-ELEC-02 Board view { #scr-elec-02 }
 

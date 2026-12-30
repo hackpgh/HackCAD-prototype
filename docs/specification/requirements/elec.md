@@ -95,7 +95,7 @@ Resistors, diodes and other two-lead parts stretch: the second lead can go to an
 
 **Rationale.** Standing a resistor in one column is the most common breadboard mistake, and catching it before the drop worked best in the tutorial review (SRC-21#p16). The 50 ms figure is assumed.
 
-Three limits are known. Holes under the body of a part are not blocked, only the holes its legs use. A part that joins two nets by standing in one column with another part is not refused: pointing at the hole shows both nets. On a stripboard a part with two rows of legs across the same strips, such as the Nano, counts as shorted, because strips cannot be cut in the app yet (#127). The shortest and longest lead spans of the resistor, the LED and the photoresistor are our own judgement.
+Three limits are known. Holes under the body of a part are not blocked, only the holes its legs use. A part that joins two nets by standing in one column with another part is not refused: the board marks it as an extra connection and the panel names both nets. On a stripboard a part with two rows of legs across the same strips, such as the Nano, counts as shorted until each of those strips is cut between the rows with **Cut strip**. The shortest and longest lead spans of the resistor, the LED and the photoresistor are our own judgement.
 
 **Verification.** Core tests try each reason with a Nano, a resistor and an LED. Shell tests replay steps 2 to 4 of the night light tutorial.
 
@@ -109,7 +109,7 @@ Three limits are known. Holes under the body of a part are not blocked, only the
 
 A tooltip says which holes these are and what is plugged into them: "Column 19, rows f–j: LDR1 leg, R2 leg". If the holes belong to a net, its name is added. Moving to a hole with the arrow keys gives the same text to a screen reader.
 
-On a stripboard and a perfboard the words are "Strip c, columns 1–24" and "Hole c4". The holes of a rail are counted along the rail, so "−16" is the sixteenth hole and not column 16. Cuts, bridges and wires that a project file holds are counted; the app cannot draw or make them yet (#127).
+On a stripboard and a perfboard the words are "Strip c, columns 1–24" and "Hole c4". The holes of a rail are counted along the rail, so "−16" is the sixteenth hole and not column 16. Cuts, bridges and wires are counted, whether drawn in the app or held by a project file.
 
 **Rationale.** The proposals call this the most useful single aid for breadboard work (SRC-28#p10): members see how a breadboard is wired inside without having to learn it first.
 
@@ -125,9 +125,9 @@ On a stripboard and a perfboard the words are "Strip c, columns 1–24" and "Hol
 
 - On perfboard and bus-pattern boards, a click between two neighbouring pads makes a solder bridge, and another click removes it. Dragging over a row of pads makes a trail.
 - On stripboard, a click on a free hole cuts the strip there, and another click restores it.
-- The underside view shows the board turned over, mirrored left to right and labelled "Underside (flipped on X)". Bridges, cuts and underside wires are worked on there, with the top parts as ghosts.
+- The underside view shows the board turned over, mirrored left to right and labelled "Underside (flipped on X)". Bridges, cuts and underside wires are worked on there, with the top parts as ghosts. A wire on the underside is soldered to its pads, so it may end at a pad that has a leg in it.
 
-A wire that connects pins which were not connected adds that connection to the netlist. A wire between holes that are already joined, or between two named nets such as 5V and GND, is refused and nothing changes. Deleting a wire does not change the circuit: its connection shows as open again. Remove connection is a separate command that takes it out of the netlist.
+A wire that connects pins which were not connected adds that connection to the netlist, and the message under the board says which one, with **Undo** beside it. A wire between holes that are already joined, or between two named nets such as 5V and GND, is refused and nothing changes. Deleting a wire does not change the circuit: its connection shows as open again. Remove connection is a separate command that takes it out of the netlist.
 
 **Rationale.** A wire is how a circuit is built, while the netlist is what it should be. If deleting a wire also deleted the connection, every view would lose it without a word (SRC-28#p12: nothing is silently rewired). The rule for deleting is assumed from that text.
 

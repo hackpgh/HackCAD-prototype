@@ -15,6 +15,6 @@ Resistors, diodes and other two-lead parts stretch: the second lead can go to an
 
 **Rationale.** Standing a resistor in one column is the most common breadboard mistake, and catching it before the drop worked best in the tutorial review (SRC-21#p16). The 50 ms figure is assumed.
 
-Three limits are known. Holes under the body of a part are not blocked, only the holes its legs use. A part that joins two nets by standing in one column with another part is not refused: pointing at the hole shows both nets. On a stripboard a part with two rows of legs across the same strips, such as the Nano, counts as shorted, because strips cannot be cut in the app yet (#127). The shortest and longest lead spans of the resistor, the LED and the photoresistor are our own judgement.
+Three limits are known. Holes under the body of a part are not blocked, only the holes its legs use. A part that joins two nets by standing in one column with another part is not refused: the board marks it as an extra connection and the panel names both nets. On a stripboard a part with two rows of legs across the same strips, such as the Nano, counts as shorted until each of those strips is cut between the rows with **Cut strip**. The shortest and longest lead spans of the resistor, the LED and the photoresistor are our own judgement.
 
 **Verification.** Core tests try each reason with a Nano, a resistor and an LED. Shell tests replay steps 2 to 4 of the night light tutorial.
