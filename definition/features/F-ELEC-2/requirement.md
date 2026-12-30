@@ -2,14 +2,14 @@
 id: F-ELEC-2
 title: In-app 1–2 layer boards and route assist
 status: active
-version: 0.3.0
-rev: 1
+version: 0.12.4
+rev: 2
 page: FEAT.ELEC
 slot: features
 order: 2
 source: [SRC-15#p7, SRC-15#p20, SRC-15#p28, SRC-15#p32, SRC-15#p61, SRC-16#p22, SRC-18#p30, SRC-18#p38, SRC-19#p4, SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p12, SRC-21#p14, SRC-28#p13, SRC-28#p14, SRC-31]
 requires: [F-ELEC-3, F-LIB-1, F-LIB-2, F-CAM-3, F-CAM-8]
-hash: 06864cec7a50
+hash: 5ecfac27ca9d
 refs: [UC-1, UC-2, UC-3, UC-4]
 pins: [definition@0.12.3]
 ---
@@ -26,7 +26,7 @@ C8: Must: the board is handed to the space's CNC in one step, and the milling jo
 C9: A board has at most two copper layers; larger designs use the KiCad link.
 AC1: A board drawn as 220 × 88 mm with 22 mm corners and two copper layers appears in the project as a part made on the CNC (UC-1) (SRC-19#p6, step 3).
 AC2: A part given the position X −92, Y 22 sits exactly there, a part put on the bottom is shown as being on the other side, and a connector near an edge lines up with the outline (UC-1) (SRC-19#p7, step 4; SRC-19#p8, step 5).
-AC3: With a 30° V-bit the board's rules are 0.6 mm traces with 0.4 mm clearance, and a bit that cuts wider raises them (UC-1) (SRC-19#p10, step 7).
+AC3: With a 30° V-bit with a 0.1 mm tip cutting 0.1 mm deep the board's rules are 0.6 mm traces with 0.4 mm clearance, and a bit that cuts wider raises them (UC-1) (SRC-19#p10, step 7).
 AC4: Route assist completes the chosen net, moves only traces that are not locked, and leaves no clearance error (UC-1) (SRC-19#p10, step 7).
 AC5: A finished board reports 0 errors and 0 unrouted connections (UC-1) (SRC-19#p10, step 7).
 AC6: The 3D board shows each part at its library height and names any part whose height is not known (UC-2) (SRC-19#p11, step 8).

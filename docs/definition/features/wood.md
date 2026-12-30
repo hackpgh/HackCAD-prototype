@@ -1,8 +1,8 @@
 ---
 title: "Features: Woodworking"
-def_version: 0.12.3
+def_version: 0.12.4
 status: draft
-updated: 2026-12-27
+updated: 2026-12-30
 page_id: FEAT.WOOD
 ---
 
@@ -130,7 +130,7 @@ page_id: FEAT.WOOD
 
 ### F-WOOD-6 — Inlay
 
-**Requires:** F-WOOD-2
+**Requires:** F-WOOD-2, F-FEAT-11
 
 **Problem.** Cut a pocket and a matching piece from the same drawing and they will not go together: the bit rounds the corners of one and not the other, and there is no room for glue.
 
@@ -150,7 +150,7 @@ page_id: FEAT.WOOD
 
 **Problem.** The model is done, but the saw needs a list, the lumber yard sells by the board foot, and the bench needs drawings.
 
-**Change.** All of it comes from the model. The cut list groups parts by stock, with grain and quantity. The lumber order goes back to rough sizes and adds waste for the lumber's grade. The sheet layout shows how the parts fit on real 4 × 8 sheets, saw cuts included. Plans print as a set: the whole thing, the exploded view, a page per part and the joints. Nothing is stored as a list, so nothing goes out of date.
+**Change.** All of it comes from the model. The cut list groups parts by stock, with grain and quantity. The lumber order goes back to rough sizes and adds waste for the lumber's grade. The sheet layout shows how the parts fit on real 4 × 8 sheets, saw cuts included. Plans print as a set: the whole thing, the exploded view, a page for each distinct part and the joints. Nothing is stored as a list, so nothing goes out of date.
 
 **F-WOOD-7.UC-1 — Know what to buy**
 
@@ -204,6 +204,8 @@ page_id: FEAT.WOOD
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.4 | 2026-12-30 | #402 audit: the fit numbers as built, and artwork comes from F-FEAT-11 (requires); #402 audit: the plan set is the chosen sheets, with one page for each distinct cut part, as built |
 | 0.12.3 | 2026-12-27 | definition audit (#371): requires F-FAB-1 for the cut process; refusal of a too large part made measurable; definition audit (#371): cabinet panels, their list, drawer proportions, boards and refusals stated as built; definition audit (#371): dado depth, meeting tolerance and refusals of a joint made measurable as built; definition audit (#371): plain and birch plywood thickness named, a criterion for measured sizes and opening without the library; definition audit (#371): gap and overlap limits and the played order made measurable; test fit includes bought and reference bodies |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.3 | 2026-12-27 | definition audit (#371): requires F-FAB-1 for the cut process; refusal of a too large part made measurable; definition audit (#371): cabinet panels, their list, drawer proportions, boards and refusals stated as built; definition audit (#371): dado depth, meeting tolerance and refusals of a joint made measurable as built; definition audit (#371): plain and birch plywood thickness named, a criterion for measured sizes and opening without the library; definition audit (#371): gap and overlap limits and the played order made measurable; test fit includes bought and reference bodies |
 | 0.2.0 | 2026-12-14 | Page created |

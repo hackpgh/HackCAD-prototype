@@ -2,21 +2,21 @@
 id: F-SKT-2
 title: Sketch tools
 status: active
-version: 0.12.1
-rev: 3
+version: 0.12.4
+rev: 4
 page: FEAT.SKT
 slot: features
 order: 2
 source: [SRC-44, SRC-41, SRC-15#p14, SRC-16#p12, SRC-18#p18, SRC-18#p19, SRC-18#p33, SRC-20#p7, SRC-20#p8, SRC-22#p7, SRC-24#p8, SRC-24#p10, SRC-24#p11, SRC-25#p4, SRC-27#p10]
 requires: [F-SKT-1]
-hash: 6aaa82fc3213
+hash: 36bf0f6e0152
 pins: [definition@0.11.1]
 refs: [UC-1, UC-2]
 ---
 
 G1: A member can draw the flat outline of a real part quickly, with the shapes that makers use.
 C1: Must: draw lines, arcs, circles, rectangles (from two corners or from the centre), slots, polygons, ellipses and splines (SK-2).
-C2: Must: round a sketch corner, offset curves by a distance, trim and extend, mirror across a line, and repeat shapes in a linear or circular pattern (SK-2).
+C2: Must: round a sketch corner, offset curves by a distance, trim and extend, mirror across a line, and repeat shapes in a row, a grid or a circular pattern (SK-2).
 C3: Must: accept typed sizes while a shape is being drawn.
 C4: Must: show which closed regions can be made solid.
 C5: Must: turn any item into a construction helper that guides other geometry and makes no face.

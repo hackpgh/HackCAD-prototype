@@ -1,8 +1,8 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.12.1
+def_version: 0.12.4
 status: draft
-updated: 2026-12-25
+updated: 2026-12-30
 page_id: FEAT.VIEW
 ---
 
@@ -66,7 +66,7 @@ page_id: FEAT.VIEW
 
 **Problem.** A shaded model is easy to read but hides what is inside it. A wireframe shows everything but is hard to read. No single look suits every task.
 
-**Change.** The model can be shown shaded, shaded with edges, as a wireframe or as an x-ray. The current mode is always visible. Changing it affects only what is on screen, never the model, the selection or an export.
+**Change.** The model can be shown shaded, shaded with edges, as a wireframe or as an x-ray. Shaded with edges is the start, each workspace keeps its own mode while the project is open, and the current mode is always visible. Changing it affects only what is on screen, never the model, the selection or an export.
 
 **Done when.** A bearing inside a closed housing can be seen and selected in x-ray; each mode is two actions away; and exports do not depend on the mode.
 
@@ -190,6 +190,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.4 | 2026-12-30 | #402 audit: what counts as faded, how it is reported and how a click behaves made measurable as built; #402 audit: default display, per workspace choice and picking hidden items made measurable as built |
 | 0.12.1 | 2026-12-25 | AC2 measurable, AC4 from the built section view (#354); AC4 from the built block: opening, closing and the choice kept; requires the references it lists (#354) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC16 as built, a left drag turns the view wherever it starts, not only from empty space (R-VIEW-002 C16) |
@@ -204,6 +205,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 | 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.1 | 2026-12-25 | AC2 measurable, AC4 from the built section view (#354); AC4 from the built block: opening, closing and the choice kept; requires the references it lists (#354) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC16 as built, a left drag turns the view wherever it starts, not only from empty space (R-VIEW-002 C16) |
 | 0.10.0 | 2026-12-19 | SRC-42 (#271, #272): the chosen step comes to the middle of the view, never closer; on demand and can be turned off (C12, C13, AC17-AC19, UC-4) |

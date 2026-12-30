@@ -11,7 +11,7 @@ source: [SRC-15#p17, SRC-15#p29, SRC-18#p28, SRC-18#p29, SRC-19#p22, SRC-19#p26,
 requires: [F-ASM-2, F-FAB-1]
 hash: 004f96a90b7a
 refs: [F-FAB-1, UC-1, UC-2, UC-3]
-pins: [definition@0.12.3]
+pins: [definition@0.12.4]
 ---
 
 G1: A member finds parts that do not fit before making them, and leaves with one list of what to make and buy.

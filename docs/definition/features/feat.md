@@ -1,8 +1,8 @@
 ---
 title: "Features: Modelling features"
-def_version: 0.11.2
+def_version: 0.12.4
 status: draft
-updated: 2026-12-22
+updated: 2026-12-30
 page_id: FEAT.FEAT
 ---
 
@@ -252,7 +252,7 @@ page_id: FEAT.FEAT
 
 ### F-FEAT-11 — Decoration: import, emboss, engrave, scales
 
-**Requires:** F-FEAT-1, F-FEAT-2, F-XCH-4
+**Requires:** F-FEAT-1, F-FEAT-2, F-XCH-4, F-SKT-9
 
 **Problem.** Lettering, logos and rulers are what make a part look finished, and the hardest to draw by hand. Members draw them in Illustrator and then cannot get them onto the part at the right size.
 
@@ -320,12 +320,14 @@ page_id: FEAT.FEAT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.4 | 2026-12-30 | #402 audit: raised and sunk text comes from sketch text (requires F-SKT-9) |
 | 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292); as built: draft pull plane, 12 ribs, red preview instead of refusal, toolbar wording (#292) |
 | 0.7.1 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.2 | 2026-12-22 | definition audit 10: measurable bars, built behaviour of #55 #57 #61 #64 #67 #71 #115 #136, missing requires (#320) |
 | 0.10.2 | 2026-12-20 | as built: shell, draft, split, fit, edge profile, conditions and final-result acceptance criteria made measurable (#292); as built: draft pull plane, 12 ribs, red preview instead of refusal, toolbar wording (#292) |
 | 0.7.1 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |

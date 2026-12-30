@@ -11,7 +11,7 @@ source: [SRC-38, SRC-15#p14, SRC-15#p15, SRC-15#p40, SRC-18#p6, SRC-18#p7, SRC-1
 requires: [F-SKT-2]
 hash: c7e3578d433d
 refs: [UC-1, UC-2]
-pins: [definition@0.10.1]
+pins: [definition@0.12.4]
 ---
 
 G1: A member always knows which rules hold a sketch together, in words they understand.

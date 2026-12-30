@@ -1,8 +1,8 @@
 ---
 title: "Features: Machining and casting"
-def_version: 0.2.0
+def_version: 0.12.4
 status: draft
-updated: 2026-12-14
+updated: 2026-12-30
 page_id: FEAT.MACH
 ---
 
@@ -14,7 +14,7 @@ page_id: FEAT.MACH
 
 **Problem.** Machinists start from what is on the rack: a bar, a plate, a tube. A model that starts from nothing often ends in a size that has to be milled down from something much larger.
 
-**Change.** Metal stock is a shelf in the library, like lumber: flat bar, plate, round, square, tube and angle, in inch and metric sizes and in the common alloys. The member drags one in, sets its length, and works from there. The part knows what it is made of, which the drawing and the CNC job use later.
+**Change.** Metal stock is a shelf in the library, like lumber: flat bar, plate, round, square, tube and angle, in inch and metric sizes and in the alloys that the sources sell them in. The member drags one in, sets its length, and works from there. The part knows what it is made of, which the drawing and the CNC job use later.
 
 **F-MACH-1.UC-1 — Start a bracket from a bar**
 
@@ -30,7 +30,7 @@ page_id: FEAT.MACH
 
 **Problem.** Two parts drawn at 22 mm might fall together or need a hammer. Machinists write how far each size may be off, and there is a standard code for the usual fits. Beginners know neither.
 
-**Change.** Any dimension can have a tolerance: plus and minus, or an upper and a lower limit. For a hole or a shaft, the member picks what the parts should do (slide, locate, press) and HackCAD gives the ISO 286 code and the limits for that size. The model keeps its plain size; the tolerance travels with the dimension to the drawing and to the CNC job.
+**Change.** Any length or angle dimension can have a tolerance: plus and minus, or an upper and a lower limit. For a hole or a shaft, the member picks what the parts should do (slide, locate, press) and HackCAD gives the ISO 286 code and the limits for that size. The model keeps its plain size; the tolerance travels with the dimension to the drawing and to the CNC job.
 
 **F-MACH-2.UC-1 — Say how exact a size must be**
 
@@ -100,4 +100,6 @@ page_id: FEAT.MACH
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.4 | 2026-12-30 | #402 audit: the thread sizes that the app holds, as built; #402 audit: the finishes a machined mark can have, as built; #402 audit: which dimensions take a tolerance and which fits are held, as built; #402 audit: how many metal sizes and which alloys, as built |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

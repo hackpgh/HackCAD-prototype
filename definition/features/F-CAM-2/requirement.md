@@ -10,6 +10,7 @@ order: 2
 source: [SRC-15#p20, SRC-15#p27, SRC-15#p34, SRC-15#p46, SRC-15#p54, SRC-15#p56, SRC-20#p19, SRC-22#p15]
 requires: [F-CAM-1, F-CAM-3, F-MACH-3]
 hash: 079863e6a457
+pins: [definition@0.12.4]
 ---
 
 G1: The pockets, holes and text already on the model turn into toolpaths, so a member does not describe the same shape twice.

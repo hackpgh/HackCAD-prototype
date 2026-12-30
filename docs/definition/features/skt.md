@@ -1,8 +1,8 @@
 ---
 title: "Features: Sketching"
-def_version: 0.12.1
+def_version: 0.12.4
 status: draft
-updated: 2026-12-25
+updated: 2026-12-30
 page_id: FEAT.SKT
 ---
 
@@ -52,7 +52,7 @@ While a sketch is open the axes stay in the view: the red X, green Y and blue Z 
 
 **Problem.** A part starts as a flat outline. Drawing it line by line, then repairing gaps and copies by hand, is where beginners lose most of their time.
 
-**Change.** HackCAD draws the shapes makers use directly: lines, arcs, circles, rectangles from a corner or the centre, slots, polygons, ellipses and splines. Sizes can be typed while drawing. Corners can be rounded, outlines offset, stray pieces trimmed, and shapes mirrored or repeated. Mirrored, offset and patterned shapes keep following the original.
+**Change.** HackCAD draws the shapes makers use directly: lines, arcs, circles, rectangles from a corner or the centre, slots, polygons, ellipses and splines. Sizes can be typed while drawing. Corners can be rounded, outlines offset, stray pieces trimmed, and shapes mirrored, or repeated in a row, a grid or a circle. Mirrored, offset and patterned shapes keep following the original.
 
 Closed shapes shade, which shows that they can be pushed or pulled into a solid. A helper (construction) line guides other geometry without making a face.
 
@@ -356,6 +356,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.4 | 2026-12-30 | #402 audit: text height is the height of a capital H, as built; #402 audit: a sketch pattern repeats in a row, a grid or a circle, as built |
 | 0.12.1 | 2026-12-25 | AC6 from the built references: loop refused, lost source marked (#354); AC11: a polygon whose direction another rule sets cannot be turned, as built (#354); AC8 measurable: how the geometry of a hovered rule is drawn (#354); AC8: placing, turning and mirroring the shape, as built (#354) |
 | 0.12.0 | 2026-12-25 | Only the sketch can be picked while it is open, and its face is shown: C10, C11, AC12, AC13 (#337); A polygon's angle can be changed after it is drawn: C6, AC10 (#338) |
 | 0.11.0 | 2026-12-20 | axes stay visible while a sketch is open (C9, AC11); rulers and the sketch origin are F-SKT-12 (#298 #299 #300, SRC-43); New F-SKT-12: Sketch rulers and origin |
@@ -369,6 +370,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.1 | 2026-12-25 | AC6 from the built references: loop refused, lost source marked (#354); AC11: a polygon whose direction another rule sets cannot be turned, as built (#354); AC8 measurable: how the geometry of a hovered rule is drawn (#354); AC8: placing, turning and mirroring the shape, as built (#354) |
 | 0.12.0 | 2026-12-25 | Only the sketch can be picked while it is open, and its face is shown: C10, C11, AC12, AC13 (#337); A polygon's angle can be changed after it is drawn: C6, AC10 (#338) |
 | 0.11.0 | 2026-12-20 | axes stay visible while a sketch is open (C9, AC11); rulers and the sketch origin are F-SKT-12 (#298 #299 #300, SRC-43); New F-SKT-12: Sketch rulers and origin |
 | 0.10.1 | 2026-12-19 | definition audit (#278): AC10 names the selection box as Shift + drag, as SRC-41 built it |

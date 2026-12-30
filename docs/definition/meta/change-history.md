@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.12.4 | 2026-12-30 | `FEAT.ASM`, `FEAT.CAM`, `FEAT.ELEC`, `FEAT.FEAT`, `FEAT.MACH`, `FEAT.SKT`, `FEAT.VIEW`, `FEAT.WOOD` | definition audit (#402): criteria made measurable as built, suggested joints are fixed joints, two missing requires |
 | 0.12.3 | 2026-12-27 | `FEAT.FAB`, `FEAT.LIB`, `FEAT.PRM`, `FEAT.WOOD` | definition audit: woodworking, process-per-part and stock criteria made measurable as built (#371) |
 | 0.12.2 | 2026-12-27 | `FEAT.FAB` | The change records of #355 to #357, #364 and #73 to #78, as built (#371) |
 | 0.12.1 | 2026-12-25 | `FEAT.APP`, `FEAT.ASM`, `FEAT.CAM`, `FEAT.DRW`, `FEAT.LIB`, `FEAT.PRM`, `FEAT.PRT`, `FEAT.SKT`, `FEAT.VIEW`, `FEAT.XCH` | definition audit: measurable bars, built behaviour of the print, library, drawing, section and sketch work, missing requires (#354) |

@@ -15,6 +15,6 @@
 
 - The T-track pocket recommends the 1/4 in flat upcut from drawer B3 and says why (SRC-20#p19, step 17) (UC-1).
 - The fence scale's engraving recommends the 60° V-bit (SRC-20#p20, step 18) (UC-1).
-- With no 82° countersink in the library, the countersink operation warns, offers the 90° V-bit and states that the screw head sits about 0.01 in proud; accepting it clears the warning (SRC-20#p21, step 19) (UC-2).
+- With no 82° countersink in the library, the countersink operation warns, offers the 90° V-bit and states that the screw head sits about 0.01 in proud when the screw hole's diameter is given; accepting it clears the warning (SRC-20#p21, step 19) (UC-2).
 - Changing the preset changes the feed shown, and no preset ever exceeds the machine's maximum feed or spindle speed (UC-1).
 - After a substitution leaves a gap in the tool numbers, renumbering makes them consecutive in the order they are used (SRC-20#p28) (UC-2).

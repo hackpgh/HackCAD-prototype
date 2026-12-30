@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p9, SRC-15#p17, SRC-15#p20, SRC-15#p23, SRC-15#p24, SRC-16#p16, SRC-16#p17, SRC-18#p27, SRC-22#p17, SRC-27#p5, SRC-27#p13, SRC-27#p14, SRC-27#p16, SRC-27#p18]
 requires: [F-ASM-2]
 hash: 9ed859fbbbe2
+pins: [definition@0.12.4]
 ---
 
 G1: A member can make gears, belts and screws that work, without knowing the engineering terms, and gets the numbers the firmware needs.

@@ -2,15 +2,16 @@
 id: F-FEAT-11
 title: "Decoration: import, emboss, engrave, scales"
 status: active
-version: 0.2.0
-rev: 0
+version: 0.12.4
+rev: 1
 page: FEAT.FEAT
 slot: features
 order: 11
-requires: [F-FEAT-1, F-FEAT-2, F-XCH-4]
+requires: [F-FEAT-1, F-FEAT-2, F-XCH-4, F-SKT-9]
 source: [SRC-15#p13, SRC-15#p20, SRC-15#p25, SRC-18#p19, SRC-18#p25, SRC-20#p12, SRC-23#p12, SRC-24#p22, SRC-26#p15]
-hash: 82abd8213ee5
+hash: 3f5652b05157
 pins: [definition@0.12.1]
+refs: [F-PRT-2, F-SKT-9, F-WOOD-6, UC-1, UC-2]
 ---
 
 G1: A member puts artwork, lettering and scales on a part as real geometry.
