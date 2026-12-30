@@ -192,8 +192,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/cam_job.cpp src/shell/cam_job.h src/shell/cam_mode.cpp src/shell/cam_mode.h src/shell/focus_tip.cpp src/shell/focus_tip.h
         src/shell/job_overview.cpp src/shell/job_overview.h src/shell/job_panel.cpp src/shell/job_panel.h
         src/shell/machine_library.cpp src/shell/machine_library.h src/shell/setup_tree.cpp src/shell/setup_tree.h src/shell/zero_field.cpp src/shell/zero_field.h
-        src/shell/add_board_dialog.cpp src/shell/add_board_dialog.h src/shell/board_mode.cpp src/shell/board_mode.h src/shell/board_page.cpp src/shell/board_page.h src/shell/board_panel.cpp src/shell/board_panel.h
-        src/shell/board_drawing.h src/shell/board_paper.cpp src/shell/board_paper.h src/shell/board_paper_holes.cpp src/shell/hole_sheet.cpp src/shell/hole_sheet.h src/shell/proto_fields.cpp src/shell/proto_fields.h src/shell/proto_types.cpp src/shell/proto_types.h
+        src/shell/add_board_dialog.cpp src/shell/add_board_dialog.h src/shell/board_mode.cpp src/shell/board_mode_edit.cpp src/shell/board_mode.h src/shell/board_page.cpp src/shell/board_page.h src/shell/board_panel.cpp src/shell/board_panel.h
+        src/shell/board_drawing.h src/shell/board_paper.cpp src/shell/board_paper.h src/shell/board_paper_draw.cpp src/shell/board_paper_input.cpp src/shell/board_paper_shared.h src/shell/board_paper_holes.cpp src/shell/hole_sheet.cpp src/shell/hole_sheet.h src/shell/proto_fields.cpp src/shell/proto_fields.h src/shell/proto_types.cpp src/shell/proto_types.h
         src/shell/board_rules_fields.cpp src/shell/board_rules_fields.h src/shell/board_words.cpp src/shell/board_words.h
         src/shell/cut_list_mode.cpp src/shell/cut_list_mode.h src/shell/cut_list_page.cpp src/shell/cut_list_page.h src/shell/cut_list_panel.cpp src/shell/cut_list_panel.h
         src/shell/cut_tables.cpp src/shell/cut_tables.h src/shell/lumber_order_page.cpp src/shell/lumber_order_page.h

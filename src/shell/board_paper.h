@@ -174,6 +174,7 @@ private:
         int index = 0;
     };
 
+    // hitAt(), copperAt(), routed(), clickRoute(), startDrag() and the keys are in board_paper_input.cpp
     Hit hitAt(const QPointF &at) const;
     std::optional<Copper> copperAt(const QPointF &at) const;
     QPointF routed(const QPointF &at, bool straight) const;
@@ -206,6 +207,8 @@ private:
     void paintHoles(QPainter &painter);
     void drawNote(QPainter &painter) const;
 
+    // The drawing of a board to mill, in board_paper_draw.cpp
+    QJsonArray restingParts() const;
     void paintBoard(QPainter &painter) const;
     void drawGrid(QPainter &painter) const;
     void drawBoard(QPainter &painter) const;
