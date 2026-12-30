@@ -1569,6 +1569,7 @@ VStack(alignment: .leading, spacing: 8) {
 - with "Show all tools" on, the first group, All crafts, begins with the common tools in the order of E2
 - clicking E7 shrinks or opens its group; a group opened so shows its tools on the bar, the open groups before it shrinking too, the nearest first, while one of its tools would be under "More ▾"; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
 - Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all; Option (Alt) + Enter does the same
+- a tool of Model that starts in another workspace, such as when a step of the History bar is opened on the CAM tab, shows the Model workspace first; Measure works in the workspace where it is started
 
 ### SCR-SHELL-06 View controls { #scr-shell-06 }
 

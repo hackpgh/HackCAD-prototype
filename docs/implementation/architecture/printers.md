@@ -99,7 +99,7 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 |---|---|
 | `tests/core/printers_test.cpp` | The shipped numbers (R-PRT-001 TC-1), broken files named and skipped (TC-2), the layers (TC-4); default gaps and presets (R-PRT-002 TC-1), formulas following the printer (TC-2), no printer (TC-3), an edit that makes the member's copy (core of TC-4), the C interface |
 | `tests/core/bed_check_test.cpp` | The limits of the MK4 (R-PRT-003 TC-1), no printer (TC-3), the bodies of a project |
-| `tests/shell/printer_test.cpp` | The cards, choosing the MK4, undo, save and open (R-PRT-001 TC-3); 2.5 refused and 0.15 saved as the member's (R-PRT-002 TC-4); the line, the buttons and the outline following `plate_x` (R-PRT-003 TC-2) |
+| `tests/shell/printer_test.cpp` | The cards, choosing the MK4, undo, save and open (R-PRT-001 TC-3); 2.5 refused and 0.15 saved as the member's (R-PRT-002 TC-4); the line, the buttons and the outline following `plate_x` (R-PRT-003 TC-2); Split on the Print tab goes to Model with that body |
 | `tests/core/examples/print.h` | The view in the examples of the schema test |
 
 ## Known limits

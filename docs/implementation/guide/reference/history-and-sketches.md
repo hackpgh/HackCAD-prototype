@@ -14,7 +14,7 @@ The History bar along the bottom lists every step that built your model. With pi
 | Hover a step | A larger picture appears in the lower-right corner of the viewport. Your model doesn't move |
 | Press V (or Split view on the preview) | The viewport splits: that step on the left, the end of history on the right. Both turn, pan and zoom together; click Cameras linked to move them separately. Click another step to change the left side. V again closes it |
 | Click a step | Rolls the history back to that step |
-| Double-click a step | Edits it. An amber banner says which step you are editing; Back to latest returns to the end |
+| Double-click a step | Edits it. An amber banner says which step you are editing; Back to latest returns to the end. From another tab, such as CAM or Assembly, HackCAD goes to Model first |
 | Right-click a face ▸ Edit | Lists the steps that made that face, newest first |
 
 ## Editing a sketch that already made a solid

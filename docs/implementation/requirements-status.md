@@ -385,7 +385,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
-| R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-30 | #395 |
 | R-TYPE-010 | When the Print tab appears | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-TYPE-017 | Common tools in every project type | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |

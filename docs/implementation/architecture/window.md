@@ -208,6 +208,11 @@ A finished sketch in the selection (a `Kind::body` item whose id is a sketch fea
 Sketch, Extrude, Revolve, Sweep, Loft and Measure take it; Pattern, Mirror, Combine, Hole and Fillet ask for something else ("Select a sketch
 first" is the hint of a tool that needs one).
 
+**A tool of Model starts in Model** (#395). The History bar and the tree are there on every tab, and in Assembly, Drawing, CAM and Print a click is
+for something else: a placed part, the zero of a job, a part on the plate. So `ToolRegister` sends `modelWanted()` before any tool starts, and
+`WorkspaceFrame` goes to Model, which closes what was open on the other tab, such as Job setup. This holds for a step that is opened again too. A
+tool that has another place says so once with `worksAnywhere()`: Measure, Job setup (it goes to CAM) and Print plans (a dialog). A new tool needs nothing.
+
 A tool that needs a selection and is started without one, from the command search or by its key, is active at once, and the hint bar asks for what it needs.
 The keys of tools are single letters. They work while a project is open, and not while somebody types.
 
@@ -489,7 +494,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `frame_texts_test` | What the hint bar, the properties and the bars say in each state, with the guided setting on and off, and which of tool, selection, sketch and view mode wins |
 | `focus_order_test` | The order of Tab through the regions with no sketch, with a sketch, with the parameters panel, and after rules or groups of tools are added |
 | `workspace_modes_test` | The registered modes: who wins, Esc, menu items, and what is left of a mode or of the list when the other is deleted first |
-| `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline; `wholeNamesWhileThereIsRoom`: every name whole on a tab bar as wide as it asks for, at 8 to 30 pt in steps of 0.1 pt, and the first letter and "…" at the least width (#189) |
+| `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline; `wholeNamesWhileThereIsRoom`: every name whole on a tab bar as wide as it asks for, at 8 to 30 pt in steps of 0.1 pt, and the first letter and "…" at the least width (#189); `toolsOfModelGoThere`: every tool that is built, started in Assembly, Drawing, CAM and Print, goes to Model first, and Measure stays (R-TYPE-006 TC-4) |
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice, a group opened after "All crafts" (1280 to 1920 px, with and without pictures; also with wide letters). Runs a second time at 200% |
 | `sketch_tools_test` | A selected finished sketch in every project type: Extrude, Revolve, Sweep and Loft are enabled, and Extrude starts on its material regions (#249) |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |

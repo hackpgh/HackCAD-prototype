@@ -403,7 +403,7 @@ R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles overri
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions
 R-TYPE-005 | requirements | active | 0.2.0 r0 | REQ.TYPE | Workspace tabs keep everything
-R-TYPE-006 | requirements | active | 0.4.5 r1 | REQ.TYPE | Toolbar: tool sets and selection
+R-TYPE-006 | requirements | active | pending r2 | REQ.TYPE | Toolbar: tool sets and selection
 R-TYPE-007 | requirements | active | 0.21.2 r1 | REQ.TYPE | Change the type, add tool sets, show all tools
 R-TYPE-008 | requirements | active | 0.7.1 r1 | REQ.TYPE | Command search
 R-TYPE-009 | requirements | active | 0.2.0 r0 | REQ.TYPE | Guided mode belongs to the member
