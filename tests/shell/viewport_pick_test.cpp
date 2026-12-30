@@ -1,5 +1,6 @@
 // The 3D view without a display, picking: lit item, add and clear, drag boxes, the selection following the model (R-VIEW-003).
 #include "viewport_fixture.h"
+#include "../render/seams.h"
 #include "interface_scale.h"
 #include "left_behind.h"
 #include "theme.h"
@@ -23,6 +24,7 @@ private slots:
     void cleanupTestCase() { setInterfaceScale(100); }
 
     void litIsPicked();
+    void betweenTwoTriangles();
     void addClearChainBody();
     void dragBoxes();
     void atEveryScale_data();
@@ -81,6 +83,64 @@ void ViewportPickTest::litIsPicked() {
     QVERIFY(counts[int(Kind::edge)] > 5);
     qInfo() << "The longest search took" << longest << "ms";
     QVERIFY(longest < 50);
+}
+
+// R-VIEW-003 TC-5, on a plain box and on one with six holes from the top to the bottom.
+void ViewportPickTest::betweenTwoTriangles() {
+    Opened opened(R"("width":40,"depth":40,"distance":40)");
+    auto &view = opened.view;
+    const auto pointAtAll = [&](StandardView from, bool perspective, const Vec3 &outwards) {
+        opened.look(from, {20, 20, 20}, 60, perspective);
+        const auto &body = *view.scene().find("extrude-1");
+        quint32 face = 1; // the faces are counted from 1
+        while (face < body.faces.size()) {
+            const auto &normal = body.vertices[body.triangles[body.faces[face].first]].normal;
+            if (dot({normal[0], normal[1], normal[2]}, outwards) > 0.999)
+                break;
+            ++face;
+        }
+        QVERIFY(face < body.faces.size());
+        const auto height = [&](const auto &p) { return dot({p[0], p[1], p[2]}, outwards); };
+        const double here = height(body.vertices[body.triangles[body.faces[face].first]].position);
+        int points = 0;
+        for (const auto &[low, high] : seams::of(body, body.faces[face]).sides) {
+            for (int i = 0; i <= 10; ++i) {
+                const QPointF at = opened.seen(low + (high - low) * (0.25 + 0.05 * i));
+                const auto isNear = [&](const auto &s) { // an edge of the face within reach would be taken before it
+                    if (std::abs(height(s.from) - here) > 1e-3 || std::abs(height(s.to) - here) > 1e-3)
+                        return false;
+                    const QPointF p = opened.seen({s.from[0], s.from[1], s.from[2]}), q = opened.seen({s.to[0], s.to[1], s.to[2]}) - p;
+                    const double size = std::max(QPointF::dotProduct(q, q), 1e-12);
+                    const QPointF off = at - p - q * std::clamp(QPointF::dotProduct(at - p, q) / size, 0.0, 1.0);
+                    return std::hypot(off.x(), off.y()) < 7;
+                };
+                if (std::ranges::any_of(body.segments, isNear))
+                    continue;
+                ++points;
+                opened.move(at);
+                const Item expected{"extrude-1", Kind::face, face};
+                QVERIFY(view.hovered());
+                QCOMPARE(*view.hovered(), expected);
+                opened.click(at);
+                QCOMPARE(opened.selected(), std::vector<Item>{expected});
+            }
+        }
+        QVERIFY(points >= 11);
+    };
+    const auto pointAtEachView = [&] {
+        for (const auto &[from, outwards] : {std::pair{StandardView::front, Vec3{0, -1, 0}}, {StandardView::top, Vec3{0, 0, 1}}, {StandardView::right, Vec3{1, 0, 0}}}) {
+            pointAtAll(from, false, outwards);
+            if (QTest::currentTestFailed())
+                return;
+        }
+        pointAtAll(StandardView::isometric, true, {0, 0, 1});
+    };
+    pointAtEachView();
+    if (QTest::currentTestFailed())
+        return;
+    QVERIFY(runCommand(opened.project, "add_hole", R"({"part":"part-1","kind":"simple","size":"custom","diameter":4,"through":true,"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"positions":[{"x":10,"y":10},{"x":20,"y":10},{"x":30,"y":10},{"x":10,"y":30},{"x":20,"y":30},{"x":30,"y":30}]})"));
+    QVERIFY(opened.project.waitForRebuild());
+    pointAtEachView();
 }
 
 // R-VIEW-003 TC-2

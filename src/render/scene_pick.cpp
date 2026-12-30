@@ -207,16 +207,19 @@ std::vector<Hit> Scene::pick_all(const Camera &camera, const Size &size, const V
     for (const auto &[id, placed] : bodies_) {
         const Body &body = *placed;
         const Ray ray{placed.at.back(whole.from), placed.at.unturned(whole.direction)}; // as the mesh has it, at the same distances
-        const Vec3 inverse{1 / ray.direction.x, 1 / ray.direction.y, 1 / ray.direction.z};
+        const BoxAim to_box(ray);
+        const auto &boxes = body.tree().nodes;
+        if (boxes.empty() || to_box.enter(boxes[0].low, boxes[0].high, 0, ENDLESS) == ENDLESS)
+            continue; // most bodies of a large assembly end here
+        const TriangleAim to_triangle(ray);
         body.walk(
             [&](const Bounds &box) {
-                const float low[]{static_cast<float>(box.low.x), static_cast<float>(box.low.y), static_cast<float>(box.low.z)};
-                const float high[]{static_cast<float>(box.high.x), static_cast<float>(box.high.y), static_cast<float>(box.high.z)};
-                return enter(low, high, ray.from, inverse, 0, ENDLESS) != ENDLESS;
+                const double low[]{box.low.x, box.low.y, box.low.z}, high[]{box.high.x, box.high.y, box.high.z};
+                return to_box.enter(low, high, 0, ENDLESS) != ENDLESS;
             },
             [&](std::uint32_t triangle) {
                 const auto corner = [&](std::uint32_t k) -> const Body::Vertex & { return body.vertices[body.triangles[triangle + k]]; };
-                const double distance = meet(ray, vec(corner(0).position), vec(corner(1).position), vec(corner(2).position));
+                const double distance = to_triangle.meet(corner(0).position, corner(1).position, corner(2).position);
                 if (distance == ENDLESS || (slice && slice->cut.hides(whole.from + whole.direction * distance)))
                     return false;
                 const Vec3 outwards = vec(corner(0).normal) + vec(corner(1).normal) + vec(corner(2).normal);

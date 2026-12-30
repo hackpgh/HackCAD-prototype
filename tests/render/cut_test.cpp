@@ -4,6 +4,7 @@
 #include "detail.h"
 #include "meshes.h"
 #include "scene.h"
+#include "seams.h"
 #include "solids.h"
 
 #include "../core/timing.h"
@@ -17,6 +18,7 @@
 #include <iostream>
 #include <memory>
 #include <numbers>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -27,6 +29,7 @@ using render::Cut;
 using render::Kind;
 using render::Scene;
 using render::Size;
+using render::StandardView;
 using render::Vec2;
 using render::Vec3;
 
@@ -126,6 +129,24 @@ TEST(Cut, OnlyWhatIsSeenIsFound) {
     EXPECT_FALSE(scene.pick(camera, VIEW, pixel(19, 3)));
     scene.set_cut(std::nullopt);
     EXPECT_EQ(scene.pick(camera, VIEW, pixel(0, 0))->point.y, -20);
+}
+
+// R-VIEW-003.C9: nor does one point through a cut face between two of its triangles.
+TEST(Cut, NothingIsSeenBetweenTheTrianglesOfACutFace) {
+    const auto shape = solids::cut(solids::block(-20, -20, -20, 40, 40, 40), solids::cylinder(4, 3, -30, 9, 60));
+    const std::pair<Vec3, StandardView> cuts[] = {{FRONT, StandardView::front}, {{0, 0, 1}, StandardView::top}, {{1, 0, 0}, StandardView::right}};
+    for (const auto &[normal, view] : cuts) {
+        const Scene scene = cut_scene(body(solids::mesh(shape)), {0, 0, 0}, normal);
+        ASSERT_TRUE(scene.slice());
+        const auto found = seams::of(*scene.slice()->caps.at("part").body);
+        EXPECT_FALSE(found.sides.empty());
+        for (const bool perspective : {false, true}) {
+            const Camera camera{{0, 0, 0}, render::direction(view).azimuth, render::direction(view).elevation, 100, perspective};
+            for (const auto &[from, to] : found.sides)
+                for (const double part : {0.25, 0.5, 0.7})
+                    EXPECT_FALSE(scene.pick(camera, VIEW, camera.project(from + (to - from) * part, VIEW).at, 0));
+        }
+    }
 }
 
 TEST(Cut, AnEdgeIsFoundOnlyWhereItIsLeft) {

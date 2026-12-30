@@ -1,6 +1,7 @@
 // What is under the pointer, without a window or a graphics device (R-VIEW-003).
 #include "meshes.h"
 #include "scene.h"
+#include "seams.h"
 
 #include "../core/timing.h"
 
@@ -8,9 +9,14 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -187,6 +193,143 @@ TEST(scene, numbers_that_are_not_there) {
     Scene nothing;
     nothing.set("empty", std::make_shared<Body>(empty));
     EXPECT_FALSE(nothing.pick({}, VIEW, {500, 400}));
+}
+
+// A flat square face of n * n squares, each of two triangles, in the plane z = 0 with its middle at the origin.
+meshes::Mesh sheet(double side, std::uint32_t n) {
+    meshes::Mesh mesh;
+    for (std::uint32_t row = 0; row <= n; ++row) {
+        for (std::uint32_t column = 0; column <= n; ++column) {
+            for (const double v : {side * column / n - side / 2, side * row / n - side / 2, 0.0})
+                mesh.positions.push_back(static_cast<float>(v));
+            mesh.normals.insert(mesh.normals.end(), {0, 0, 1});
+        }
+    }
+    for (std::uint32_t row = 0; row < n; ++row) {
+        for (std::uint32_t column = 0; column < n; ++column) {
+            const std::uint32_t at = row * (n + 1) + column, above = at + n + 1;
+            mesh.triangles.insert(mesh.triangles.end(), {at, at + 1, above + 1, at, above + 1, above});
+            mesh.faces.insert(mesh.faces.end(), 2, 1);
+        }
+    }
+    return mesh;
+}
+
+// The corners where triangles of a face meet, and three points on each side that two of them share.
+std::vector<Vec3> points_between(const seams::Seams &found) {
+    std::vector<Vec3> points = found.corners;
+    for (const auto &[from, to] : found.sides)
+        for (const double part : {0.25, 0.5, 0.7})
+            points.push_back(from + (to - from) * part);
+    return points;
+}
+
+// R-VIEW-003 TC-5
+TEST(scene, a_point_between_two_triangles_is_on_the_face) {
+    Scene scene = with(meshes::block(-20, -20, -20, 40, 40, 40));
+    scene.set("inside", body(meshes::block(-5, -5, -5, 10, 10, 10)));
+    const auto &box = *scene.find("block");
+    const std::tuple<StandardView, bool, std::uint32_t> views[] = {
+        {StandardView::front, false, 3}, {StandardView::top, false, 2}, {StandardView::right, false, 4}, {StandardView::isometric, true, 2},
+        {StandardView::isometric, false, 2}};
+    for (const auto &[view, perspective, face] : views) {
+        Camera camera{{}, 0, 0, 100, perspective};
+        camera.turn_to(direction(view), {});
+        const auto shared = seams::of(box, box.faces[face]).sides;
+        ASSERT_EQ(shared.size(), 1U);
+        const auto &[from, to] = shared.front();
+        for (int i = 0; i <= 10; ++i) {
+            const Vec3 point = from + (to - from) * (0.25 + 0.05 * i);
+            const Vec2 pixel = camera.project(point, VIEW).at;
+            const auto hit = scene.pick(camera, VIEW, pixel);
+            ASSERT_TRUE(hit) << "view " << static_cast<int>(view) << ", point " << i;
+            EXPECT_EQ(hit->item, (Item{"block", Kind::face, face}));
+            EXPECT_LT(length(hit->point - point), 1e-6);
+            const auto all = scene.pick_all(camera, VIEW, pixel); // corners and edges come first, also those behind the face
+            const auto first = std::ranges::find(all, Kind::face, [](const render::Hit &h) { return h.item.kind; });
+            ASSERT_NE(first, all.end());
+            EXPECT_EQ(first->item, hit->item);
+        }
+    }
+}
+
+// R-VIEW-003 TC-5: corners in a face with a hole, and a body behind it.
+TEST(scene, a_corner_of_triangles_beside_a_hole_is_on_the_face) {
+    auto mesh = sheet(40, 8);
+    for (std::size_t i = mesh.triangles.size(); i > 0; i -= 3) { // the hole, 10 mm wide
+        const auto *corners = &mesh.triangles[i - 3];
+        const bool is_in_hole = std::all_of(corners, corners + 3, [&](std::uint32_t point) {
+            return std::abs(mesh.positions[point * 3]) <= 5 && std::abs(mesh.positions[point * 3 + 1]) <= 5;
+        });
+        if (is_in_hole) {
+            mesh.triangles.erase(mesh.triangles.begin() + static_cast<std::ptrdiff_t>(i - 3), mesh.triangles.begin() + static_cast<std::ptrdiff_t>(i));
+            mesh.faces.pop_back();
+        }
+    }
+    const auto face = body(mesh);
+    Scene scene;
+    scene.set("face", face);
+    scene.set("behind", body(meshes::block(-20, -20, -30, 40, 40, 10)));
+    const auto found = seams::of(*face);
+    ASSERT_EQ(found.corners.size(), 49U - 9);
+    for (const bool perspective : {false, true}) {
+        const Camera camera{{}, direction(StandardView::top).azimuth, direction(StandardView::top).elevation, 60, perspective};
+        for (const Vec3 &point : points_between(found)) {
+            const auto hit = scene.pick(camera, VIEW, camera.project(point, VIEW).at);
+            ASSERT_TRUE(hit) << point.x << ", " << point.y;
+            EXPECT_EQ(hit->item, (Item{"face", Kind::face, 1})) << point.x << ", " << point.y;
+        }
+        const auto through = scene.pick(camera, VIEW, camera.project({0, 0, 0}, VIEW).at);
+        ASSERT_TRUE(through);
+        EXPECT_EQ(through->item.body, "behind");
+    }
+}
+
+// The same for each corner and side in a face of many triangles, also small ones, wherever it is and however it is turned.
+TEST(scene, no_ray_slips_through_a_face) {
+    std::vector<Camera> cameras;
+    for (const bool perspective : {false, true}) {
+        for (const auto view : {StandardView::top, StandardView::isometric})
+            cameras.push_back({{}, direction(view).azimuth, direction(view).elevation, 60, perspective});
+        cameras.push_back({{1, 2, 3}, 17, 62, 45, perspective, 31});
+        cameras.push_back({{0, 0, 0}, -128.3, 8, 45, perspective});
+    }
+    const double c = std::cos(0.7), s = std::sin(0.7);
+    const render::Placement places[] = {{}, {{1, 0, 0, 0, 1, 0, 0, 0, 1}, {300, -200, 50}}, {{c, -s, 0, s, c, 0, 0, 0, 1}, {0.1, 0.2, 0.3}}};
+    for (const double side : {40.0, 1.0, 0.1}) {
+        const auto face = body(sheet(side, 16));
+        const auto points = points_between(seams::of(*face));
+        for (const auto &place : places) {
+            Scene scene;
+            scene.set("sheet", face, place);
+            for (Camera camera : cameras) {
+                camera.centre = camera.centre + place.shift;
+                camera.height *= side / 40;
+                std::size_t missed = 0, missed_in_all = 0;
+                for (const Vec3 &point : points) {
+                    const Vec2 pixel = camera.project(place.point(point), VIEW).at;
+                    missed += !scene.pick(camera, VIEW, pixel, 0);
+                    missed_in_all += scene.pick_all(camera, VIEW, pixel, 0).size() != 1;
+                }
+                EXPECT_EQ(missed, 0U) << side << " mm, seen from " << camera.azimuth << ", " << camera.elevation << (camera.perspective ? " in perspective" : "");
+                EXPECT_EQ(missed_in_all, 0U) << side << " mm, seen from " << camera.azimuth << ", " << camera.elevation;
+            }
+        }
+    }
+}
+
+// What lets no ray through takes nothing beside a face either.
+TEST(scene, beside_a_face_there_is_nothing) {
+    const Scene scene = with(sheet(40, 16));
+    const Camera camera{{}, 0, 90, 80, false}; // 0.1 mm per pixel
+    for (int i = -20; i <= 20; ++i) {
+        const double along = i;
+        for (const auto &[x, y] : {std::pair{20.0, along}, {-20.0, along}, {along, 20.0}, {along, -20.0}}) {
+            const bool upright = std::abs(x) == 20;
+            const Vec3 out{upright ? std::copysign(1e-6, x) : 0, upright ? 0 : std::copysign(1e-6, y), 0};
+            EXPECT_FALSE(scene.pick(camera, VIEW, camera.project(Vec3{x, y, 0} + out, VIEW).at, 0));
+        }
+    }
 }
 
 // Prints times for the documents. Only a limit far above them fails, because these computers are shared.

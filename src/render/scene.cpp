@@ -185,34 +185,46 @@ void Scene::share_slice(const Scene &full) {
 Scene::Found Scene::nearest(const Ray &whole, double limit, const std::set<std::string> &without) const {
     Found found;
     found.distance = limit;
-    std::vector<std::uint32_t> open;
+    struct Open {
+        std::uint32_t node;
+        double begins;
+    };
+    std::vector<Open> open; // boxes that the ray meets
     const auto look_in = [&](const std::string &id, const Placed &placed, double begin, bool is_cut) {
         const Body &body = *placed;
         const Ray ray{placed.at.back(whole.from), placed.at.unturned(whole.direction)}; // as the mesh has it, at the same distances
-        const Vec3 inverse{1 / ray.direction.x, 1 / ray.direction.y, 1 / ray.direction.z};
+        const BoxAim to_box(ray);
         const auto &tree = body.tree();
         if (tree.nodes.empty())
             return;
-        open.assign(1, 0);
+        const auto add = [&](const Open &box) {
+            if (box.begins != ENDLESS)
+                open.push_back(box);
+        };
+        const auto box = [&](std::uint32_t node) {
+            return Open{node, to_box.enter(tree.nodes[node].low, tree.nodes[node].high, begin, found.distance)};
+        };
+        add(box(0));
+        if (open.empty())
+            return;
+        const TriangleAim to_triangle(ray);
         while (!open.empty()) {
-            const std::uint32_t at = open.back();
+            const auto [at, begins] = open.back();
             open.pop_back();
+            if (begins > found.distance)
+                continue; // a nearer face has been found since
             const auto &node = tree.nodes[at];
-            if (enter(node.low, node.high, ray.from, inverse, begin, found.distance) == ENDLESS)
-                continue;
             if (node.count == 0) {
-                const std::uint32_t first = at + 1, second = node.first;
-                const auto &a = tree.nodes[first], &b = tree.nodes[second];
-                const bool second_nearer = enter(b.low, b.high, ray.from, inverse, begin, found.distance) <
-                                           enter(a.low, a.high, ray.from, inverse, begin, found.distance);
-                open.push_back(second_nearer ? first : second); // the nearer one comes first, from the end of the list
-                open.push_back(second_nearer ? second : first);
+                const Open first = box(at + 1), second = box(node.first);
+                const bool second_nearer = second.begins < first.begins;
+                add(second_nearer ? first : second); // the nearer one comes first, from the end of the list
+                add(second_nearer ? second : first);
                 continue;
             }
             for (std::uint32_t i = node.first; i < node.first + node.count; ++i) {
                 const std::uint32_t triangle = tree.order[i] * 3;
-                const auto corner = [&](std::uint32_t k) { return vec(body.vertices[body.triangles[triangle + k]].position); };
-                const double distance = meet(ray, corner(0), corner(1), corner(2));
+                const auto corner = [&](std::uint32_t k) { return body.vertices[body.triangles[triangle + k]].position; };
+                const double distance = to_triangle.meet(corner(0), corner(1), corner(2));
                 if (distance >= found.distance || distance < begin)
                     continue;
                 found = {&id, face_at(body, triangle), distance, is_cut};
