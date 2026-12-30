@@ -79,6 +79,7 @@ CamMode::CamMode(const ModeHost &host)
     });
 
     // The tool is not kept, as the parts stay to be looked at and picked while the panel is open.
+    host.tools.worksAnywhere(u"job_setup"_s); // it goes to CAM itself
     host.tools.build(u"job_setup"_s, [this, &tools = host.tools] {
         tools.endActive();
         m_host.workspaces.go(WorkspaceSwitch::Cam);

@@ -271,6 +271,8 @@ void ToolRegister::toggle(const QString &id, bool on) {
             endActive(); // a second click on its button
         return;
     }
+    if (!m_anywhere.contains(id))
+        emit modelWanted(); // which may end the active tool, but never this one
     endActive();
     m_active = id;
     const auto start = m_tools[id].start; // a copy, as starting it may change the list

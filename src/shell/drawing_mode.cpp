@@ -80,6 +80,7 @@ DrawingMode::DrawingMode(const ModeHost &host) : m_host(host), m_project(host.pr
     });
     connect(m_bar, &DrawingBar::templateWanted, this, &DrawingMode::openTemplate);
     connect(m_bar, &DrawingBar::plansWanted, this, [this] { openPlans(); });
+    host.tools.worksAnywhere(u"print_plans"_s); // a dialog, also for the drawing that is open
     host.tools.build(u"print_plans"_s, [this, &tools = host.tools] {
         tools.endActive(); // it is done with the dialog
         openPlans();

@@ -48,6 +48,8 @@ public:
     const QString &held() const { return m_held; }
     /** Lets a tool start also while the others are held, as Measure does in an open sketch (R-VIEW-012 C1), but without its key then. hold() still ends it. */
     void keepFree(const QString &id) { m_free.insert(id); }
+    /** Lets a tool start in every workspace. All others are tools of Model, and modelWanted() comes before they start. */
+    void worksAnywhere(const QString &id) { m_anywhere.insert(id); }
 
     /** Tools of one craft. */
     struct Group {
@@ -97,6 +99,8 @@ signals:
     void changed();
     /** active() is different. */
     void activeChanged();
+    /** A tool of Model is about to start, from wherever it was asked for. The window goes there first, as elsewhere a click is for something else. */
+    void modelWanted();
 
 private:
     struct Tool {
@@ -123,6 +127,7 @@ private:
     QStringList m_added;
     QString m_held;
     QSet<QString> m_free; ///< Tools that hold() does not keep from starting.
+    QSet<QString> m_anywhere; ///< Tools that are not of Model alone.
     Uses m_selected = Nothing; ///< Everything that is selected, or Nothing.
     QString m_active;
 };

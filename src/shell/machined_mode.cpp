@@ -81,10 +81,6 @@ MachinedMode::MachinedMode(const ModeHost &host)
 }
 
 void MachinedMode::start() {
-    if (m_host.workspaces.workspace() != WorkspaceSwitch::Model) { // elsewhere a click is for the blank, the zero or a placed part
-        m_host.workspaces.go(WorkspaceSwitch::Model);              // which ends the tool
-        return m_host.tools.start(u"mark_machined"_s);
-    }
     m_isOn = true;
     m_picked.clear();
     for (const auto &item : m_host.selection.items())

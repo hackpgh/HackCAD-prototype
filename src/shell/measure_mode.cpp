@@ -56,6 +56,7 @@ MeasureMode::MeasureMode(const ModeHost &host) : m_host(host), m_viewport(host.v
     host.properties.insertWidget(host.properties.count() - 1, m_panel, 1);
     m_panel->hide();
     host.tools.keepFree(QStringLiteral("measure")); // also in an open sketch (C1)
+    host.tools.worksAnywhere(QStringLiteral("measure"));
     host.tools.build(QStringLiteral("measure"), [this] { start(); }, [this] { end(); }, this);
     m_viewport.addLayer(*this, Rank::Measure);
     m_viewport.keep(*this);

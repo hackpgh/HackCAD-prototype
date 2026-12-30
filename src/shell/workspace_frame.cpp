@@ -151,6 +151,10 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
         showLibrary();
         emit toolSetChanged();
     });
+    connect(&tools, &ToolRegister::modelWanted, this, [this] {
+        if (workspace() != Model) // else nothing changes, also not what is open
+            setWorkspace(Model);
+    });
     connect(&tools, &ToolRegister::activeChanged, this, [this] {
         if (!m_tools.active().isEmpty())
             m_viewport->modes().set(ViewMode::Select); // a tool needs the left button

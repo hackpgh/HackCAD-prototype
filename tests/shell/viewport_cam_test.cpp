@@ -15,6 +15,7 @@
 #include "selection.h"
 #include "setup_tree.h"
 #include "theme.h"
+#include "timeline.h"
 #include "tool_button.h"
 #include "tool_register.h"
 #include "viewport.h"
@@ -66,6 +67,7 @@ private slots:
     void setupsAndOperations();
     void onlyOnTheCamTab();
     void markingFacesTakesNoClicks();
+    void aStepOpenedWhileTheZeroIsPicked();
     void placedPartsAreLeftAlone();
     void aProjectWithoutAPart();
 };
@@ -392,6 +394,38 @@ void ViewportCamTest::markingFacesTakesNoClicks() {
     shop.view().offScreen();
     QVERIFY(marking.labels().isEmpty());
     QCOMPARE(shop.job(), job);
+}
+
+// The history stays under the view on the CAM tab, so a step can be opened there while the zero is picked (DLG-CAM-01 E4, #395).
+void ViewportCamTest::aStepOpenedWhileTheZeroIsPicked() {
+    Shop shop;
+    auto &tabs = *shop.window.findChild<WorkspaceSwitch *>();
+    const Vec3 onTop{4.5 * INCH, 5.5 * INCH, 0.75 * INCH};
+    QVERIFY(shop.openPanel());
+    shop.look(StandardView::top, 20 * INCH, false);
+    shop.in<QToolButton>(u"zeroPick"_s).click();
+    QVERIFY(shop.panel().isPicking());
+    auto *step = shop.window.findChild<Timeline *>()->button(u"extrude-1"_s);
+    QVERIFY(step && step->isVisible());
+    QTest::mouseDClick(step, Qt::LeftButton);
+    QVERIFY(QTest::qWaitFor([&] { return shop.window.tools().active() == "extrude"_L1; }, 5000));
+    QVERIFY(shop.ready());
+    if (shop.panel().isVisible()) { // then a click is for the zero
+        shop.click(shop.seen(onTop));
+        QVERIFY2(!shop.panel().isPicking(), "the open step took the click for the zero");
+    }
+    QCOMPARE(tabs.workspace(), WorkspaceSwitch::Model);
+    QVERIFY(!shop.panel().isVisible());
+    // Back on the CAM tab the step is closed, and the click is for the zero again.
+    QVERIFY(shop.openPanel());
+    QVERIFY(shop.window.tools().active().isEmpty());
+    shop.look(StandardView::top, 20 * INCH, false);
+    shop.in<QToolButton>(u"zeroPick"_s).click();
+    shop.click(shop.seen(onTop));
+    QVERIFY(!shop.panel().isPicking());
+    QTest::mouseClick(&shop.ok(), Qt::LeftButton);
+    QVERIFY(shop.ready());
+    QVERIFY(shop.job()["zero"_L1]["at"_L1].isObject());
 }
 
 // A job cuts the part as it is in Model, wherever and however often Assembly places it (R-CAM-001 C1, R-ASM-001 C1).

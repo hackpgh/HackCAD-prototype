@@ -5,8 +5,11 @@
 #include "printer_dialog.h"
 #include "printer_profiles.h"
 #include "settings.h"
+#include "split_mode.h"
 #include "start_window.h"
 #include "theme.h"
+#include "tool_register.h"
+#include "workspace_tabs.h"
 
 #include "renderer.h"
 
@@ -205,6 +208,17 @@ void PrinterTest::lineFollowsTheModel() {
     at.bed().draw(view, viewColours(at.window->palette()));
     QCOMPARE(view.layers.size(), size_t(1));
     QCOMPARE(view.layers.front().width, 3.0);
+
+    // Split is a tool of Model: from the Print tab it goes there with the body that does not fit (#395).
+    auto &workspaces = *at.window->findChild<WorkspaceSwitch *>();
+    const auto unfit = at.bed().unfit().first();
+    workspaces.go(WorkspaceSwitch::Print);
+    QVERIFY(split->isVisible());
+    QTest::mouseClick(split, Qt::LeftButton);
+    QCOMPARE(workspaces.workspace(), WorkspaceSwitch::Model);
+    QCOMPARE(at.window->tools().active(), u"split"_s);
+    QCOMPARE(at.window->findChild<SplitMode *>()->body(), unfit);
+    at.window->tools().endActive();
 
     QVERIFY(runCommand(at.project, "edit_parameter", R"({"parameter":"parameter-1","formula":"3"})"));
     at.settle();

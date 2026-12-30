@@ -2,6 +2,7 @@
 #include "model.h"
 #include "side_panel.h"
 #include "start_window.h"
+#include "tool_register.h"
 #include "viewport.h"
 #include "workspace_frame.h"
 #include "workspace_tabs.h"
@@ -89,6 +90,8 @@ private slots:
     void theTypeIsShown();
     void theTreeSelects();
     void theTimelineSelects();
+    void toolsOfModelGoThere_data();
+    void toolsOfModelGoThere();
 };
 
 // R-TYPE-004 TC-1
@@ -428,6 +431,39 @@ void WorkspacesTest::theTimelineSelects() {
     QVERIFY(!step->isChecked());
     app.project.undo();
     QVERIFY(!app.find(u"step-extrude-2"_s));
+}
+
+void WorkspacesTest::toolsOfModelGoThere_data() {
+    QTest::addColumn<int>("workspace");
+    for (const auto workspace : {WorkspaceFrame::Assembly, WorkspaceFrame::Drawing, WorkspaceFrame::Cam, WorkspaceFrame::Print})
+        QTest::newRow(qPrintable(WorkspaceSwitch::nameOf(workspace))) << int(workspace);
+}
+
+// Elsewhere a click is for a placed part, the sheet, the blank or the plate, so a tool of Model that is started there goes to Model (#395).
+void WorkspacesTest::toolsOfModelGoThere() {
+    QFETCH(int, workspace);
+    const auto elsewhere = WorkspaceFrame::Workspace(workspace);
+    App app;
+    QVERIFY(addBlock(app.project, 1));
+    auto &tools = app.window.tools();
+    const QStringList notOfModel{u"measure"_s, u"job_setup"_s, u"print_plans"_s};
+    int started = 0;
+    for (const auto &group : tools.groups())
+        for (const auto &tool : group.tools) {
+            if (!tools.isBuilt(tool) || notOfModel.contains(tool))
+                continue;
+            app.frame.setWorkspace(elsewhere);
+            QCOMPARE(app.frame.workspace(), elsewhere);
+            tools.start(tool);
+            QVERIFY2(app.frame.workspace() == WorkspaceFrame::Model, qPrintable(tool));
+            tools.endActive();
+            ++started;
+        }
+    QVERIFY2(started > 25, qPrintable(QString::number(started)));
+    app.frame.setWorkspace(elsewhere);
+    tools.start(u"measure"_s); // it reads sizes where it is (R-VIEW-012 C1)
+    QCOMPARE(app.frame.workspace(), elsewhere);
+    QCOMPARE(tools.active(), u"measure"_s);
 }
 
 QTEST_MAIN(WorkspacesTest)
