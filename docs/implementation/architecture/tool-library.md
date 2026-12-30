@@ -57,6 +57,7 @@ flowchart TD
 | `src/core/cam/choice.h`, `choice_view.cpp` | Which bit suits, which is best, which can stand in, and the view `bit_choice` |
 | `src/core/hc_bits.cpp` | `hc_load_bits`, `hc_bits_text`, `hc_free_bits`, `hc_change_bit_library` |
 | `src/shell/bit_library.h`, `tool_library_dialog.h`, `bit_editor.h` | The library in the window |
+| `src/shell/library_shelf.h` | `LibraryShelf`, which `BitLibrary` and the stock library share: whose library, the folders, the two jobs beside the window and the signals `read` and `changed` (#405) |
 | `src/shell/cut_panel.h`, `rate_field.h` | Plan a cut, and a field for a speed or a feed |
 | `src/shell/bit_words.h`, `bit_icon.h` | The words and pictures of the bit types |
 

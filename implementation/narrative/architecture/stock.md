@@ -45,6 +45,7 @@ flowchart TD
 | `src/core/hc_stock.cpp` | `hc_load_stock`, `hc_stock_text`, `hc_free_stock`, `hc_change_stock_library` |
 | `src/shell/stock_mode.h` | Joins the cards, the panel, the list, the view and the project |
 | `src/shell/stock_library.h`, `stock_facts.h` | Read the library beside the window, and keep what the window knows of a stock |
+| `src/shell/library_shelf.h` | `LibraryShelf`, which `StockLibrary` and the [bit library](tool-library.md) share: whose library, the folders, the two jobs and the signals (#405) |
 | `src/shell/stock_picture.h` | The pictures of boards and sheets |
 
 ## The library

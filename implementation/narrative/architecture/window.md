@@ -68,7 +68,7 @@ flowchart TD
 | `choice_button.h` | `ChoiceButton`: one of a few buttons of which one is on, with a bar along its foot and not only another colour; it may have shorter words for a crowded row (`setShortText()`, `setCompact()`), its tooltip then starting with its words |
 | `compact_button.h` | `CompactButton<Button>`, the base of `ChoiceButton` (a `QPushButton`) and `PictureToggle` (a `QToolButton`) (#238): the compact form for a crowded row (`setCompact()`, `isCompact()`, `fullWidth()`), and the tooltip that then begins with the button's words (`compactTip()`). A button says what its compact form shows and whether it has one now (`hasCompactForm()`), and draws and measures it itself |
 | `window_watch.h` | `WindowWatch` (#238): the window a widget is in, with the widget as its event filter, so that it hears the window's resize. `follow(this)` in `showEvent`, `resized(object, event)` or `watches(object)` in `eventFilter`. The toolbar and the timeline watch the window's height this way |
-| `render_image.h` | `renderImage()` (#238): a picture painted with Qt (`Format_RGBA8888_Premultiplied`) as the renderer takes it (`render::Image`); the labels and marks drawn in the 3D view and the view corner use it |
+| `render_image.h` | `renderImage()` (#238): a picture painted with Qt (`Format_RGBA8888_Premultiplied`) as the renderer takes it (`render::Image`); the labels and marks drawn in the 3D view and the view corner use it. `paintedPicture()` sets up a clear picture and its painter for a label, that of a value and that of a gap or overlap (#405) |
 | `status_bar.h`, `click_label.h` | Save state, units, what is selected, one message: that of the mode, then for 5 s the time of a rebuild. `ClickLabel` is the text that can be clicked, also with the keyboard |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |
@@ -80,6 +80,8 @@ flowchart TD
 | `src/shell/wrapped_label.h`, `src/shell/wrapped_label.cpp` | `WrappedLabel` (A-UI-1; #28): a plain text that goes on in the next line also within a name without spaces, with "…" when it has fewer lines than it needs, its tooltip and its accessible text holding all of it. The repair card (`repair_card.cpp`, [naming](naming.md)) uses it for the sentences of its rows (`sentences()`), and `print_feature_panel.h` for the reason it gives (`m_why`) |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 | `latest_job.h`, `window_thread.h` | `LatestJob`: [work beside the window](#state-and-threads) whose latest result alone counts; `onWindowThread()`, the check that the shell's state is touched on the window's thread |
+| `read_soon.h` | `readSoonAfterChanges()`: the CAM tab and the cut list read the project again soon after its changes while they are shown (#405) |
+| `titled_column.h` | `titledColumn()`: the column of a panel that begins with its title in bold, for Corners and the sketch pattern (#405) |
 
 `Project::isClosed()` is true until something was created, opened or restored, and the start screen shows as long. There is always a document
 in the core; an empty one stands in when no project is open.
