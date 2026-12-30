@@ -75,8 +75,8 @@ tried on HackPGH's laser (R-XCH-013 TC-M1).
 
 ## The dialog
 
-Three ways in (I1): DXF or SVG in the export dialog (DLG-EXPORT-01) while a flat face is selected; **Export for cutting…** in the menu of a
-face in the view; and the same in the menu of a sketch in the model tree. Without a flat face selected, DXF and SVG in DLG-EXPORT-01 are
+Three ways in (I1): DXF or SVG in the export dialog (DLG-EXPORT-01) while a flat face, or one sketch and nothing else, is selected; **Export for cutting…** in the menu of a
+face in the view; and the same in the menu of a sketch in the model tree. Without one of them selected, DXF and SVG in DLG-EXPORT-01 are
 disabled and their tip says how to get there.
 
 `CuttingDialog` shows the preview (`CuttingPreview`: cut solid, score dashed, engrave dotted in their profile colours, the kerf path
@@ -117,7 +117,7 @@ computer for each project (`Settings::lastCutting()`); a project without any get
 | `tests/core/cutting_files_test.cpp` | The plate as the kernel makes it, in both versions; a face seen from outside, flat at 0,0, also on a slanted side (R-XCH-010 TC-3); engraved recesses; the file waits for open lines and the sketch does not change; a refused slot; requests that cannot be met; a space's profiles |
 | `tests/core/profile_files_test.cpp` | Faulty, doubled and replacing files of the laser profiles, the saws and the printers: the whole list with its order and owners, and every reason |
 | `tests/core/cutting_readers.h` | A DXF reader and an XML reader that share no code with the writers: every file of the tests is read back with them |
-| `tests/shell/cutting_dialog_test.cpp` | R-XCH-012 TC-1 in the dialog (Join, the question, the tick, a file read back, the sketch unchanged); R-XCH-013 TC-2 (a label set to Score stays so after a restart); a curved face and a missing sketch; the three ways in |
+| `tests/shell/cutting_dialog_test.cpp` | R-XCH-012 TC-1 in the dialog (Join, the question, the tick, a file read back, the sketch unchanged); R-XCH-013 TC-2 (a label set to Score stays so after a restart); a curved face and a missing sketch; the three ways in; a selected sketch leads to the same options as its menu, also in a project without a body (R-XCH-003 TC-2) |
 | `tests/shell/cutting_job_test.cpp` | `cutting_job.cpp` without the dialog: built-in and space profiles and the refused one, the options as JSON, the report, closing a gap, the file waiting for open lines to be confirmed, the operation chosen for a contour in the file |
 | `tests/shell/screens/dlg_export_cut.cpp` | The mockup state, open loop, export with open loops, kerf too wide and not flat, for the pictures, the idle test and the comparison with the mockup |
 
@@ -142,3 +142,4 @@ its 17 lines on CUT at true size.
 | 2 | 2026-12-27 | The queued refactor of the profile loaders (audit, #371) |
 | 3 | 2026-12-27 | One loader for the profile files of the laser, the saws and the printers (#373) |
 | 4 | 2026-12-30 | Text in a sketch exists and is not written to laser files (audit, #402) |
+| 5 | 2026-12-30 | A selected sketch leads here from the export dialog (#361) |

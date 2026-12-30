@@ -365,7 +365,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 **States.**
 
-- state nothing to export: no visible body that is made: a reference and a bought body are offered only when that one body alone was picked → "There's nothing to export yet. Reference parts are left out", and "Export" is disabled; with every body unticked it reads "Choose at least one body"; when bodies are exported and references are among those chosen, a line still says "Reference parts are left out"
+- state nothing to export: no visible body that is made: a reference and a bought body are offered only when that one body alone was picked → "There's nothing to export yet. Reference parts are left out", and "Export" is disabled; with every body unticked it reads "Choose at least one body"; with a face or a sketch selected and no such body it reads "There's no body to export. DXF and SVG save the lines of what you selected"; when bodies are exported and references are among those chosen, a line still says "Reference parts are left out"
 - state too large: a body exceeds the printer's bed → amber "Lid is 262 mm long; the Prusa MK4 bed is 250 mm" with "Split for printing", which closes the dialog and starts the Split tool on that body; at most four bodies are named, then "2 more are larger than the bed"
 - state not closed: a body's mesh is open → red "Front isn't a closed solid. It is left out" with "Show me"; that body is not exported, nor one whose step failed: "Front is left out: ‹reason›"
 - state working: → a progress bar per file with "Cancel", which stops the export and keeps the dialog open: "Cancelled. No file was written"
@@ -383,7 +383,7 @@ VStack(alignment: .leading, spacing: 14) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | "What to export" line, such as "3 bodies · Front, Back, Lid" | the selection | with nothing selected, "Every visible body"; the "Change" button at the right folds out a list of the visible and selected bodies with check boxes under the line; a long line of names is shortened, with all of them in its tooltip |
-| "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03, which is always enabled and offers a new drawing when there is none; DXF and SVG are shown but disabled, with a tip that says to select a flat face or to right-click a face or a sketch ▸ Export for cutting, until a flat face is selected; with "STEP" a second choice stands beside it, "AP242" at first or "AP214" |
+| "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03, which is always enabled and offers a new drawing when there is none; DXF and SVG are shown but disabled, with a tip that says to select a flat face or one sketch or to right-click it ▸ Export for cutting, until a flat face, or one sketch and nothing else, is selected; as with a face, the other formats are then for every visible body; with "STEP" a second choice stands beside it, "AP242" at first or "AP214" |
 | "Quality" choice "Draft", "Normal", "Fine" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres; with STEP it is disabled and reads "exact" |
 | "One file per body" check box | — | STL and STEP; on at first for STL and off for STEP, whose one file has every part once and each body at its place; off merges everything into one file; remembered for each format; with 3MF it is off and disabled, its tip saying "A 3MF file has every body once, on its plate; PrusaSlicer gets one file per plate" |
 | "Units" choice "Millimetres" / "Inches" | — | STL only; millimetres at first; with STEP and 3MF it reads millimetres and is disabled, since those files are always in millimetres and say so |
@@ -498,7 +498,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 **Entry and exit.**
 
-- entry: DXF or SVG in DLG-EXPORT-01 with a flat face selected, or right-click a face in the view or a sketch in the model tree ▸ "Export for cutting…"
+- entry: DXF or SVG in DLG-EXPORT-01 with a flat face or one sketch selected, or right-click a face in the view or a sketch in the model tree ▸ "Export for cutting…"
 - zoom and pan work in the preview; double-click fits it
 - the choices (profile, format, version, polylines, kerf, folder and each contour's operation) are remembered for the project on this computer
 

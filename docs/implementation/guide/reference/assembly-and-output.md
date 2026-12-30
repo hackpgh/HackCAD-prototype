@@ -101,7 +101,7 @@ Drive (right-click a motor or a joint ▸ Drive) turns that joint at a set speed
 | Print prep | Bodies with the print chip | Plates per printer, colour per filament slot, auto orientation; Export 3MF opens your slicer |
 | CAM | Bodies with the CNC chip | Setups, toolpaths, simulation and G-code for your machine profile |
 | Drawing | Any body or assembly | Orthographic views with dimensions; PDF, DXF or SVG |
-| Export | Any body | STL, 3MF, STEP, DXF of a face, SVG of a face |
+| Export | Any body, a flat face or one sketch | STL, 3MF and STEP of bodies; DXF and SVG of a flat face or a sketch |
 | BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with cut lengths and cable lengths |
 
 ## Process chips

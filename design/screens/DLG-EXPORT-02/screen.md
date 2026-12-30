@@ -2,16 +2,16 @@
 id: DLG-EXPORT-02
 title: Cutting file options
 status: active
-version: 0.16.12
-rev: 2
+version: pending
+rev: 3
 maturity: draft
 area: EXPORT
 serves: [F-XCH-4]
 satisfies: [F-XCH-4.AC1, F-XCH-4.AC3, F-XCH-4.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p19, SRC-15#p52, SRC-15#p23, SRC-23#p17]
-hash: 83e922739d29
-pins: [definition@0.12.1, design@0.17.1]
+hash: 8fab95e9fb78
+pins: [definition@0.12.3]
 refs: [DLG-EXPORT-01]
 ---
 
@@ -29,7 +29,7 @@ S3: state larger gap: 0.01 mm or more → "Close a 0.4 mm gap with a straight li
 S4: state export with open loops: → "1 open line will be exported as it is" must be ticked first
 S5: state kerf too wide: the offset makes a contour vanish or cross itself → "‹contour›: the 2 mm slot is narrower than the cut." below the list, and the contour is drawn in red; contours that lie on each other or cross are named there too, without stopping the export
 S6: state not flat: the chosen face is curved → "Pick a flat face or a sketch"; a missing sketch or a failed step is named the same way; the preview stays empty and "Export" is disabled
-I1: entry: DXF or SVG in DLG-EXPORT-01 with a flat face selected, or right-click a face in the view or a sketch in the model tree ▸ "Export for cutting…"
+I1: entry: DXF or SVG in DLG-EXPORT-01 with a flat face or one sketch selected, or right-click a face in the view or a sketch in the model tree ▸ "Export for cutting…"
 I2: zoom and pan work in the preview; double-click fits it
 I3: the choices (profile, format, version, polylines, kerf, folder and each contour's operation) are remembered for the project on this computer
 A1: every row in E5 can be reached and set from the keyboard

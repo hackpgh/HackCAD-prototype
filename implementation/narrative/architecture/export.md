@@ -114,7 +114,7 @@ that differ only in capital letters, get `-2`, `-3`.
 ## The dialog
 
 `ExportMode` puts "Export…" (Ctrl+E, Cmd+E on a Mac) into the File menu and the command search, and opens the dialog for the selected bodies, or for
-every visible one. `ExportDialog` makes the triangles with a `LatestJob` beside the window and keeps the result of every quality seen
+every visible one. A selected sketch is no body, so the bodies offered with it are those of an empty selection. `ExportDialog` makes the triangles with a `LatestJob` beside the window and keeps the result of every quality seen
 while it is open, so going back to one is immediate. It shows:
 
 - the bodies, with **Change** to tick others; the format, the quality with its tolerance, one file per body or one file, and the unit;
@@ -177,7 +177,7 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 
 ## Known limits
 
-- **PDF** continues in the PDF options, described in [Drawing sheets](drawings.md#the-pdf); in the Drawing workspace Ctrl/Cmd+E opens them directly. DXF and SVG are disabled until a flat face is selected, and then continue in the cutting dialog of [Files for the laser cutter](cutting.md).
+- **PDF** continues in the PDF options, described in [Drawing sheets](drawings.md#the-pdf); in the Drawing workspace Ctrl/Cmd+E opens them directly. DXF and SVG are disabled until a flat face, or one sketch and nothing else, is selected, and then continue in the cutting dialog of [Files for the laser cutter](cutting.md).
 - **STEP files have not been opened in another program** as part of the tests (R-XCH-007 TC-M1 asks for that by hand). HackCAD reads its own files back.
 - **3MF files have not been opened in a slicer** as part of the tests. They are read back by HackCAD's own reader and were checked with
   `unzip -t` and `xmllint`; loading them into Bambu Studio and PrusaSlicer is a check by hand (R-XCH-004 TC-M1).
@@ -185,7 +185,7 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 - **On Linux** an AppImage that is not on the `PATH` is not found: choose it once with **Choose the program…**.
 - **ASCII STL** is an option of the core without a control in the dialog.
 - **Export by process** is an entry of its own in the File menu ([How each body is made](processes.md#export-by-process)); the arrow beside Export is not built.
-- **A selected sketch is not offered as DXF or SVG** in the export dialog (R-XCH-003; queued, #361); it is exported for cutting from its own menu ([Files for the laser cutter](cutting.md)).
+- **One sketch per file:** with two sketches selected, or a sketch and a body, DXF and SVG stay disabled.
 
 ## Revision history
 
@@ -198,3 +198,4 @@ only while it exists. Otherwise `ProjectFiles::folderOf()` gives the folder of t
 | 5 | 2026-12-25 | PDF leads to the options for drawing sheets (#70) |
 | 6 | 2026-12-26 | Bought parts are left out like references, and one picked by hand is written (#74) |
 | 7 | 2026-12-27 | The sketch that the export dialog does not offer (audit, #371) |
+| 8 | 2026-12-30 | DXF and SVG also for one selected sketch (#361) |

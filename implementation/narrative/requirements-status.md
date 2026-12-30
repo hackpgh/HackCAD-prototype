@@ -420,7 +420,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-019 | Printed plan set | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
-| R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |
+| R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-30 | #361 |
 | R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
 | R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.21.2 | 0.21.2 | 2026-12-27 | #74 |
