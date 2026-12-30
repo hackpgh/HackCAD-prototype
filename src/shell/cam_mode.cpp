@@ -8,6 +8,7 @@
 #include "job_panel.h"
 #include "library_rail.h"
 #include "project.h"
+#include "read_soon.h"
 #include "screen_part.h"
 #include "selection.h"
 #include "setup_tree.h"
@@ -130,13 +131,7 @@ CamMode::CamMode(const ModeHost &host)
         show();
     });
     connect(&host.selection, &Selection::changed, this, [this] { announce(); });
-    const auto soon = [this] {
-        if (isShown())
-            m_soon.start();
-    };
-    for (const auto changed : {&Project::changed, &Project::opened, &Project::unitsChanged, &Project::rebuildMoved})
-        connect(&host.project, changed, this, soon);
-    connect(&host.project, &Project::bodiesChanged, this, soon);
+    readSoonAfterChanges(host.project, *this, m_soon);
     host.onNarrowChanged([this] { m_isRailOpened = (m_isSettingUp || m_isCutting) && m_host.openProperties(true); });
     m_panel->setMachines(m_machines->machines());
     join(host.modes);

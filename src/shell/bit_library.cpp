@@ -1,18 +1,14 @@
 #include "bit_library.h"
 
-#include "settings.h"
-
 #include <hackcad/hc_api.h>
 #include <hackcad/hc_library.h>
 
-#include <QDir>
 #include <QJsonDocument>
 
 #include <algorithm>
 #include <functional>
 #include <map>
 #include <memory>
-#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -27,35 +23,9 @@ QJsonObject load(const QJsonObject &reading) {
 } // namespace
 
 BitLibrary::BitLibrary(const Settings &settings, QObject *parent)
-    : QObject(parent), m_settings(settings),
-      m_reading([](const Reading &reading, const JobToken &) { return readShelf(reading); },
-                [this](const Reading &reading) { return reading == this->reading(reading.trySpace); },
-                [this](const Reading &reading, Shelf shelf) {
-                    m_shelf = std::move(shelf);
-                    if (!reading.trySpace && !reading.space.isEmpty())
-                        m_reading.start(this->reading(true)); // the folder of the space may be slow
-                    emit read();
-                }),
-      m_changing(
-          [](const QJsonObject &change, const JobToken &) {
-              const auto text = QJsonDocument(change).toJson(QJsonDocument::Compact);
-              return hc_change_bit_library(text.constData()) == HC_OK ? QString() : QString::fromUtf8(hc_last_error()); // of this thread
-          },
-          [](const QJsonObject &) { return true; }, // a refusal is said even when another change follows
-          [this](const QJsonObject &, const QString &refusal) {
-              readAgain();
-              emit changed(refusal);
-          }) {}
+    : LibraryShelf(settings, parent), m_jobs(*this, u"cache/space-bits.json"_s, &readShelf, &hc_change_bit_library) {}
 
-BitLibrary::Reading BitLibrary::reading(bool trySpace) const {
-    const auto member = m_settings.memberFolder();
-    return {.space = m_settings.spaceFolder(),
-            .member = member,
-            .cache = member.isEmpty() ? QString() : QDir(member).filePath(u"cache/space-bits.json"_s),
-            .trySpace = trySpace};
-}
-
-void BitLibrary::readAgain() { m_reading.start(reading(!m_shelf.bits.isEmpty())); }
+void BitLibrary::readAgain() { m_jobs.readAgain(); }
 
 BitLibrary::Shelf BitLibrary::readShelf(const Reading &reading) {
     const auto read = load({{u"space"_s, reading.space}, {u"member"_s, reading.member}, {u"cache"_s, reading.cache}, {u"trySpace"_s, reading.trySpace}});
@@ -74,23 +44,15 @@ BitLibrary::Shelf BitLibrary::readShelf(const Reading &reading) {
 }
 
 QJsonObject BitLibrary::find(const QString &id) const {
-    for (const auto &bit : m_shelf.bits)
+    for (const auto &bit : bits())
         if (bit["id"_L1].toString() == id)
             return bit.toObject();
     return {};
 }
 
-QString BitLibrary::folder(Whose whose) const { return whose == Whose::space ? m_settings.spaceFolder() : m_settings.memberFolder(); }
+void BitLibrary::save(Whose whose, const QJsonObject &bit) { m_jobs.start(whose, {{u"do"_s, u"save"_s}, {u"bit"_s, bit}}); }
 
-void BitLibrary::start(Whose whose, QJsonObject change) {
-    change.insert(u"to"_s, whose == Whose::space ? u"space"_s : u"mine"_s);
-    change.insert(u"folder"_s, folder(whose));
-    m_changing.start(std::move(change));
-}
-
-void BitLibrary::save(Whose whose, const QJsonObject &bit) { start(whose, {{u"do"_s, u"save"_s}, {u"bit"_s, bit}}); }
-
-void BitLibrary::remove(Whose whose, const QString &id) { start(whose, {{u"do"_s, u"remove"_s}, {u"id"_s, id}}); }
+void BitLibrary::remove(Whose whose, const QString &id) { m_jobs.start(whose, {{u"do"_s, u"remove"_s}, {u"id"_s, id}}); }
 
 QStringList starterFlatWidths() {
     std::map<double, QString, std::greater<>> widths;

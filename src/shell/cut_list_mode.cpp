@@ -5,6 +5,7 @@
 #include "lumber_order_page.h"
 #include "page_printing.h"
 #include "project.h"
+#include "read_soon.h"
 #include "scene.h"
 #include "selection.h"
 #include "sheet_layout_page.h"
@@ -53,13 +54,7 @@ CutListMode::CutListMode(const ModeHost &host)
             open();
     }, [] {}, this);
 
-    const auto soon = [this] {
-        if (isShown())
-            m_soon.start();
-    };
-    for (const auto changed : {&Project::changed, &Project::opened, &Project::unitsChanged, &Project::rebuildMoved})
-        connect(&host.project, changed, this, soon);
-    connect(&host.project, &Project::bodiesChanged, this, soon);
+    readSoonAfterChanges(host.project, *this, m_soon);
     connect(&host.selection, &Selection::changed, this, &CutListMode::markSelected);
     connect(&host.tools, &ToolRegister::activeChanged, this, [this] { announce(); });
 

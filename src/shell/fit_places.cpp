@@ -68,29 +68,24 @@ QImage labelPicture(const FitPlace &place, const QColor &tint, double ratio) {
     const QFontMetricsF metrics(font);
     const double pad = scaled(5.0), sign = metrics.height() * 0.85;
     const QSizeF size(metrics.horizontalAdvance(place.what()) + sign + 3 * pad, metrics.height() + pad);
-    QImage picture((size * ratio).toSize(), QImage::Format_RGBA8888_Premultiplied);
-    picture.fill(Qt::transparent);
-    QPainter painter(&picture);
-    painter.scale(ratio, ratio);
-    painter.setRenderHint(QPainter::Antialiasing);
-    const auto palette = QGuiApplication::palette();
-    painter.setPen(QPen(tint, scaled(1.5)));
-    painter.setBrush(palette.base().color());
-    painter.drawRoundedRect(QRectF(QPointF(1, 1), size - QSizeF(2, 2)), pad, pad);
-    const QRectF box(pad, (size.height() - sign) / 2, sign, sign);
-    QPainterPath triangle(QPointF(box.center().x(), box.top()));
-    triangle.lineTo(box.bottomRight());
-    triangle.lineTo(box.bottomLeft());
-    triangle.closeSubpath();
-    painter.fillPath(triangle, tint);
-    painter.setPen(QPen(palette.base().color(), sign / 9, Qt::SolidLine, Qt::RoundCap));
-    painter.drawLine(QPointF(box.center().x(), box.top() + sign * 0.38), QPointF(box.center().x(), box.top() + sign * 0.65));
-    painter.drawPoint(QPointF(box.center().x(), box.top() + sign * 0.83));
-    painter.setFont(font);
-    painter.setPen(palette.text().color());
-    painter.drawText(QRectF(box.right() + pad, 0, size.width(), size.height()), Qt::AlignVCenter | Qt::AlignLeft, place.what());
-    painter.end();
-    return picture;
+    return paintedPicture(size, ratio, [&](QPainter &painter) {
+        const auto palette = QGuiApplication::palette();
+        painter.setPen(QPen(tint, scaled(1.5)));
+        painter.setBrush(palette.base().color());
+        painter.drawRoundedRect(QRectF(QPointF(1, 1), size - QSizeF(2, 2)), pad, pad);
+        const QRectF box(pad, (size.height() - sign) / 2, sign, sign);
+        QPainterPath triangle(QPointF(box.center().x(), box.top()));
+        triangle.lineTo(box.bottomRight());
+        triangle.lineTo(box.bottomLeft());
+        triangle.closeSubpath();
+        painter.fillPath(triangle, tint);
+        painter.setPen(QPen(palette.base().color(), sign / 9, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(QPointF(box.center().x(), box.top() + sign * 0.38), QPointF(box.center().x(), box.top() + sign * 0.65));
+        painter.drawPoint(QPointF(box.center().x(), box.top() + sign * 0.83));
+        painter.setFont(font);
+        painter.setPen(palette.text().color());
+        painter.drawText(QRectF(box.right() + pad, 0, size.width(), size.height()), Qt::AlignVCenter | Qt::AlignLeft, place.what());
+    });
 }
 
 } // namespace

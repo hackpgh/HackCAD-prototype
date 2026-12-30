@@ -7,6 +7,7 @@
 #include "sketch_canvas.h"
 #include "sketch_pattern.h"
 #include "sketch_rules.h"
+#include "titled_column.h"
 #include "translations.h"
 #include "value_field.h"
 
@@ -48,14 +49,7 @@ SketchPatternPanel::SketchPatternPanel(Project &project, SketchPattern &patterns
     : QWidget(parent), m_project(project), m_patterns(patterns), m_rules(rules), m_title(new QLabel), m_kind(new QComboBox), m_centre(new QComboBox),
       m_centreName(new QLabel(tr("Around"))), m_two(new QCheckBox(tr("Second direction"))), m_message(new QLabel) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-02.E10"), tr("Sketch pattern"));
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*layout, 6);
-    auto bold = m_title->font();
-    bold.setBold(true);
-    m_title->setFont(bold);
-    m_title->setObjectName(u"patternTitle"_s);
-    layout->addWidget(m_title);
+    auto *layout = titledColumn(*this, *m_title, u"patternTitle"_s);
 
     m_first = makeWay(tr("Along"), tr("Direction of the pattern"), "patternWay");
     m_second = makeWay(tr("Along"), tr("Second direction of the pattern"), "patternWay2");

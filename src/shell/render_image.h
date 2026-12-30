@@ -6,11 +6,14 @@
 
 #include "renderer.h"
 
+#include <functional>
 #include <memory>
 #include <vector>
 
 class QColor;
 class QImage;
+class QPainter;
+class QSizeF;
 class QString;
 
 /** The pixels of a picture in QImage::Format_RGBA8888_Premultiplied, row by row from the top, as the renderer takes them. */
@@ -21,6 +24,12 @@ QImage qtImage(const render::Image &image);
 
 /** The corners of a box, for Camera::fit(). */
 std::vector<render::Vec3> cornersOf(const render::Bounds &box);
+
+/**
+ * A clear picture of `size` pixels of the view, with `ratio` device pixels to each, on which `paint` paints in pixels of the view,
+ * with smooth edges; what the labels in the 3D view are painted on.
+ */
+QImage paintedPicture(const QSizeF &size, double ratio, const std::function<void(QPainter &)> &paint);
 
 /**
  * A value in a small rounded box, as the labels in the 3D view have it (SCR-MODEL-05 E8, SCR-SHELL-10 E5); a cut puts its icon, a

@@ -4,6 +4,7 @@
 #include "screen_part.h"
 #include "sketch_corners.h"
 #include "theme.h"
+#include "titled_column.h"
 #include "value_field.h"
 
 #include <QAbstractButton>
@@ -401,14 +402,7 @@ CornersPanel::CornersPanel(SketchCorners &corners, QWidget *parent)
     : QWidget(parent), m_corners(corners), m_title(new QLabel(tr("Corners"))), m_openOutline(new QLabel(tr("Close this outline to set its corners"))),
       m_problem(new QLabel), m_content(new QWidget), m_rowsBox(new QWidget), m_own(smallButton(tr("Own value"))), m_equal(smallButton(tr("Make equal"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-03"), tr("Corners"));
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*layout, 6);
-    auto bold = m_title->font();
-    bold.setBold(true);
-    m_title->setFont(bold);
-    m_title->setObjectName(u"cornersTitle"_s);
-    layout->addWidget(m_title);
+    auto *layout = titledColumn(*this, *m_title, u"cornersTitle"_s);
     m_openOutline->setObjectName(u"cornersOpen"_s);
     m_openOutline->setWordWrap(true);
     layout->addWidget(m_openOutline);
