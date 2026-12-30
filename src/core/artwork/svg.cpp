@@ -36,6 +36,9 @@ constexpr std::size_t MOST_NESTED = 500;            ///< Groups in groups.
 constexpr int MOST_COPIES_IN_COPIES = 8;            ///< `use` of a `use`.
 constexpr std::size_t MOST_TAGS = 5'000'000;        ///< Tags looked at, copies counted each time.
 constexpr std::size_t MOST_RULES = 20'000;          ///< Rules of style sheets.
+constexpr std::size_t MOST_WORK = 200'000'000;      ///< Letters looked at, those of copies and rules each time they are used.
+constexpr std::size_t WORK_OF_A_SEARCH = 64;        ///< Finding or using one rule, in letters.
+constexpr std::size_t WORK_OF_AN_ATTRIBUTE = 16;    ///< Stepping over it for each one that is looked for, in letters.
 
 std::string_view trimmed(std::string_view text) {
     const auto from = text.find_first_not_of(" \t\r\n");
@@ -366,6 +369,8 @@ class Reader {
         const Move to_mm{UNIT, 0, 0, -UNIT, 0, 0};
         if (auto why = walk(root, {to_mm.after(view_move(root, w, h)), {}}, 0))
             return std::move(*why);
+        if (work_ > MOST_WORK) // reached at the last element, whose style is not complete
+            return too_much_work();
         return std::move(runs_);
     }
 
@@ -388,8 +393,12 @@ class Reader {
             }
             if (const auto id = tags.value("id"); !id.empty())
                 ids_.emplace(id, tags);
-            if (tags.name() == "style" && !tags.is_whole())
-                rules(tags.rest().substr(0, tags.rest().find("</")));
+            if (tags.name() == "style" && !tags.is_whole()) {
+                const auto sheet = tags.rest().substr(0, tags.rest().find("</"));
+                if (!may_look_at(sheet.size()))
+                    return too_much_work();
+                rules(sheet);
+            }
             if (!tags.is_whole() && ++depth > MOST_NESTED)
                 return Refusal{"This SVG file has too many groups inside each other."};
         }
@@ -419,21 +428,31 @@ class Reader {
         }
     }
 
-    void apply(Style &style, bool &hidden, const std::string &selector) const {
+    /** Counts the work for some letters more; false when it is too much. */
+    bool may_look_at(std::size_t letters) {
+        work_ += letters;
+        return work_ <= MOST_WORK;
+    }
+    static Refusal too_much_work() { return {"This drawing takes too long to read: its style sheet is too large, or it repeats its parts too often."}; }
+
+    void apply(Style &style, bool &hidden, const std::string &selector) {
         const auto [from, to] = rules_.equal_range(selector);
-        for (auto rule = from; rule != to; ++rule)
+        bool may = may_look_at(WORK_OF_A_SEARCH);
+        for (auto rule = from; rule != to && may; ++rule) {
+            may = may_look_at(WORK_OF_A_SEARCH + rule->second.size());
             set_all(style, hidden, rule->second);
+        }
     }
 
     /** The style of an element inside another; false when it is not shown at all. */
-    bool styled(Style &style, const Tags &tag) const {
+    bool styled(Style &style, const Tags &tag) {
         bool hidden = false;
         for (const std::string_view name : {"fill", "stroke", "fill-rule", "visibility", "display", "opacity"})
             set(style, hidden, name, tag.value(name));
         if (!rules_.empty()) {
             apply(style, hidden, std::string(tag.name()));
             auto classes = trimmed(tag.value("class"));
-            while (!classes.empty()) {
+            while (!classes.empty() && work_ <= MOST_WORK) {
                 const auto end = std::min(classes.find_first_of(" \t\r\n"), classes.size());
                 apply(style, hidden, "." + std::string(classes.substr(0, end)));
                 classes = trimmed(classes.substr(end));
@@ -453,7 +472,16 @@ class Reader {
         std::vector<State> open{outside};
         std::size_t left_out = 0; // how deep in an element that is not drawn
         bool first = true;
+        std::size_t letters = tags.attributes().size();
+        const auto next = [&] {
+            const auto before = tags.rest().size();
+            const bool found = tags.next();
+            letters = before - tags.rest().size();
+            return found;
+        };
         do {
+            if (!may_look_at(letters + WORK_OF_AN_ATTRIBUTE * static_cast<std::size_t>(std::ranges::count(tags.attributes(), '='))))
+                return too_much_work();
             if (++tags_ > MOST_TAGS)
                 return Refusal{"This drawing is too large: it repeats its parts too often."};
             if (tags.closes()) {
@@ -495,7 +523,7 @@ class Reader {
             }
             if (inside)
                 open.push_back(here);
-        } while (open.size() + left_out > 1 && tags.next());
+        } while (open.size() + left_out > 1 && next());
         return std::nullopt;
     }
 
@@ -536,7 +564,7 @@ class Reader {
     std::map<std::string_view, Tags> ids_;
     std::multimap<std::string, std::string_view> rules_;
     Runs runs_;
-    std::size_t tags_ = 0;
+    std::size_t tags_ = 0, work_ = 0;
 };
 
 } // namespace

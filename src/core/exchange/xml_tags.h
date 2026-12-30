@@ -59,6 +59,8 @@ class Tags {
     bool closes() const { return closes_; }
     /** Whether an element opens and closes with this tag. */
     bool is_whole() const { return whole_; }
+    /** All attributes, as they are written. */
+    std::string_view attributes() const { return tag_; }
     /** What comes after this tag. */
     std::string_view rest() const { return rest_; }
     bool damaged() const { return damaged_; }

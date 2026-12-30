@@ -31,6 +31,9 @@ TEST(json, reads_every_kind_of_value) {
     EXPECT_EQ(*value->member("s")->as<std::string>(), "x");
     EXPECT_EQ(value->member("missing"), nullptr);
     EXPECT_EQ(value->member("s")->member("x"), nullptr);
+    const auto tiny = json::parse(json::write(json::Value{1e-310}));
+    ASSERT_TRUE(tiny && tiny->as<double>());
+    EXPECT_LT(*tiny->as<double>(), 1e-300);
 }
 
 TEST(json, reads_text_with_escapes) {

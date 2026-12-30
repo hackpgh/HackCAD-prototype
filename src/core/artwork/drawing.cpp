@@ -79,11 +79,22 @@ class Ends {
     std::multimap<Cell, std::size_t> cells_;
 };
 
+/** Whether every number of an outline is one that can be kept. Its box alone does not tell: it leaves out what is not a number. */
 bool all_numbers(const Outline &outline) {
-    return std::ranges::all_of(outline, [](const Curve &curve) {
+    const auto usable = [](const Point2 &point) { return std::abs(point.x) < 1e6 && std::abs(point.y) < 1e6; }; // false for what is not a number
+    const auto all_usable = [&](const Curve &curve) {
+        if (const auto *arc = std::get_if<kernel::Arc>(&curve))
+            return usable(arc->through);
+        if (const auto *circle = std::get_if<kernel::Circle>(&curve))
+            return usable(circle->centre) && circle->radius < 1e6;
+        if (const auto *free = std::get_if<kernel::Bezier>(&curve))
+            return std::ranges::all_of(free->poles, usable) && std::ranges::all_of(free->weights, [](double weight) { return weight > 0 && std::isfinite(weight); }) &&
+                   usable(point_on(curve, 0.5));
+        return true;
+    };
+    return std::ranges::all_of(outline, [&](const Curve &curve) {
         const auto box = box_of(curve);
-        return std::isfinite(box.low.x) && std::isfinite(box.low.y) && std::isfinite(box.high.x) && std::isfinite(box.high.y) &&
-               std::max({std::abs(box.low.x), std::abs(box.low.y), std::abs(box.high.x), std::abs(box.high.y)}) < 1e6;
+        return usable(start_of(curve)) && usable(end_of(curve)) && all_usable(curve) && usable(box.low) && usable(box.high);
     });
 }
 

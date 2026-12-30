@@ -9,7 +9,9 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
 #include <string>
 
@@ -199,6 +201,105 @@ TEST(Drawing, damaged_bytes_do_no_harm) {
         if (const auto *drawing = std::get_if<Drawing>(&read))
             EXPECT_TRUE(drawing_from(kept_text(*drawing)));
     }
+}
+
+constexpr const char *TOO_FAR = "This file has numbers that are too large to be a drawing.";
+constexpr const char *TOO_MUCH_WORK = "This drawing takes too long to read: its style sheet is too large, or it repeats its parts too often.";
+
+std::string repeated(const std::string &text, int times) {
+    std::string all;
+    for (int i = 0; i < times; ++i)
+        all += text;
+    return all;
+}
+
+/** R-FEAT-027 TC-5: every number of a curve counts, also those that its box does not show. */
+TEST(Drawing, numbers_that_are_not_finite_are_refused) {
+    EXPECT_EQ(refused("a.svg", svg("<path d='M0 0q1-1e308 1 2 2 2z'/>")), TOO_FAR);
+    EXPECT_EQ(refused("a.svg", svg("<path fill='none' stroke='red' d='M0 0c1 1 1e308 1 2 2'/>", "viewBox='0 0 1 1' width='99' height='99'")), TOO_FAR);
+    EXPECT_EQ(refused("a.svg", svg("<g transform='scale(1e200)'><path transform='scale(1e200 0)' d='M0 0L1 1L2 0z'/></g>")), TOO_FAR);
+    EXPECT_EQ(refused("a.svg", svg("<path d='M0 0a1e200 1e-200 0 0 1 5 5z'/>")), TOO_FAR);
+    const std::string spline = "0\nSPLINE\n71\n2\n40\n0\n40\n0\n40\n0\n40\n1\n40\n1\n40\n1\n10\n0\n20\n0\n41\n1\n10\n1\n20\n5\n41\n";
+    const std::string end = "\n10\n2\n20\n0\n41\n1\n";
+    EXPECT_EQ(refused("a.dxf", dxf(spline + "1" + end, "4")), "");
+    EXPECT_EQ(refused("a.dxf", dxf(spline + "1e308" + end, "4")), TOO_FAR);
+    EXPECT_EQ(refused("a.dxf", dxf("0\nLINE\n10\n0\n20\n0\n11\n5\n21\n1e308\n", "6")), TOO_FAR);
+    EXPECT_EQ(refused("a.dxf", dxf("0\nELLIPSE\n10\n0\n20\n0\n11\n1e308\n21\n1e308\n40\n1e308\n")), TOO_FAR);
+    // One that is as good as 0 is no reason to refuse a file.
+    const auto tiny = good("a.dxf", dxf("0\nLINE\n10\n1e-310\n20\n0\n11\n5\n21\n0\n", "4"));
+    EXPECT_TRUE(drawing_from(kept_text(tiny)));
+}
+
+/** R-FEAT-027 TC-5: absurd numbers anywhere in a file, by a fixed seed: it is refused, or what is kept can be read back. */
+TEST(Drawing, absurd_numbers_are_refused_or_can_be_read_back) {
+    const std::string first = svg("<g transform='translate(1 2) rotate(4) scale(2 3) skewX(5) matrix(1 2 3 4 5 6)'><path d='M0 0 A20 10 5 0 1 40 0 C1 2 3 4 5 6 S7 8 9 9 Q1 2 3 4 T5 5 H7 V8z'/>"
+                                  "<rect rx='2' x='1' width='9' height='9'/><ellipse cx='4' cy='5' rx='3' ry='2'/><polyline fill='none' stroke='red' points='0,0 4,5 9,3'/></g>",
+                                  "viewBox='0 0 40 40' width='50mm' height='60mm'");
+    const std::string second = dxf(line(0, 0, 1, 1) + "0\nLWPOLYLINE\n70\n1\n10\n0\n20\n0\n42\n1\n10\n10\n20\n0\n0\nARC\n10\n1\n20\n2\n40\n3\n50\n4\n51\n95\n"
+                                                      "0\nELLIPSE\n10\n1\n20\n2\n11\n3\n21\n4\n40\n0.5\n41\n1\n42\n2\n0\nCIRCLE\n10\n4\n20\n4\n40\n2\n"
+                                                      "0\nSPLINE\n71\n2\n40\n0\n40\n0\n40\n0\n40\n1\n40\n1\n40\n1\n10\n0\n20\n0\n41\n1\n10\n1\n20\n5\n41\n2\n10\n2\n20\n0\n41\n1\n"
+                                                      "0\nSPLINE\n11\n0\n21\n0\n11\n4\n21\n2\n11\n8\n21\n0\n0\nINSERT\n2\nB\n10\n3\n20\n4\n41\n2\n42\n3\n50\n30\n",
+                                   "4", "0\nBLOCK\n2\nB\n10\n1\n20\n0\n" + line(1, 0, 3, 0) + "0\nARC\n10\n1\n20\n2\n40\n3\n50\n4\n51\n95\n0\nENDBLK\n");
+    const std::array<std::string, 10> absurd{"1e308", "-1e308", "1e200", "-1e155", "1e100", "1e-155", "1e-308", "1e-320", "999999", "0"};
+    unsigned seed = 381;
+    const auto any = [&](std::size_t most) {
+        seed = seed * 1103515245U + 12345U;
+        return (seed >> 8) % most;
+    };
+    int read_back = 0;
+    for (int i = 0; i < 800; ++i) {
+        const bool is_svg = i % 2;
+        auto text = is_svg ? first : second;
+        for (std::size_t j = 0, count = 1 + any(2); j < count; ++j) {
+            auto from = text.find_first_of("0123456789", any(text.size()));
+            if (from == std::string::npos)
+                continue;
+            while (from > 0 && text[from - 1] >= '0' && text[from - 1] <= '9')
+                --from;
+            const auto end = std::min(text.find_first_not_of("0123456789.", from), text.size());
+            text.replace(from, end - from, absurd.at(any(absurd.size())));
+        }
+        const auto read = read_drawing(is_svg ? "a.svg" : "a.dxf", text);
+        if (const auto *drawing = std::get_if<Drawing>(&read)) {
+            EXPECT_TRUE(drawing_from(kept_text(*drawing))) << "variant " << i;
+            ++read_back;
+        }
+    }
+    EXPECT_GT(read_back, 100);
+}
+
+/** R-FEAT-027 TC-6: a small file that asks for much work is refused, whichever way it does so. */
+TEST(Drawing, work_for_styles_and_copies_has_one_limit) {
+    // Many rules for one class, and many elements that have it.
+    EXPECT_EQ(refused("a.svg", svg("<style>" + repeated(".a{fill:none}", 19'000) + "</style>" + repeated("<path class='a' d='M0 0h1'/>", 20'000))), TOO_MUCH_WORK);
+    // One element alone.
+    EXPECT_EQ(refused("a.svg", svg("<style>" + repeated(".a{fill:none}", 19'000) + "</style><path class='" + repeated("a ", 20'000) + "' d='M0 0h1v1z'/>")), TOO_MUCH_WORK);
+    // An element with a long attribute, or a long comment, that is copied again and again.
+    const auto copied = [](const std::string &inside) { return svg("<defs><g id='a'>" + inside + "</g></defs>" + repeated("<use href='#a'/>", 20'000)); };
+    const std::string shape = "<path d='M0 0h1v1z'/>";
+    EXPECT_EQ(refused("a.svg", copied("<g transform='" + repeated("scale(1)", 20'000) + "'>" + shape + "</g>")), TOO_MUCH_WORK);
+    EXPECT_EQ(refused("a.svg", copied("<g style='" + repeated("fill:red;", 20'000) + "'>" + shape + "</g>")), TOO_MUCH_WORK);
+    EXPECT_EQ(refused("a.svg", "<svg><style>.b{fill:none}</style>" + copied("<g class='" + repeated("a ", 20'000) + "'>" + shape + "</g>").substr(5)), TOO_MUCH_WORK);
+    EXPECT_EQ(refused("a.svg", copied("<!--" + std::string(200'000, 'x') + "-->" + shape)), TOO_MUCH_WORK);
+    EXPECT_EQ(refused("a.svg", copied("<path d='" + repeated("M0 0", 50'000) + "'/>")), TOO_MUCH_WORK);
+}
+
+/** R-FEAT-027 TC-6: styles as Illustrator and Inkscape write them, in a drawing as large as they come, stay well under the limit. */
+TEST(Drawing, large_drawings_with_ordinary_styles_are_read) {
+    std::string classes, shapes, inkscape;
+    for (int i = 0; i < 500; ++i)
+        classes += ".st" + std::to_string(i) + "{fill:#1D1D1B;stroke:#FFFFFF;stroke-width:0.25;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}\n";
+    for (int i = 0; i < 20'000; ++i) {
+        const auto d = "' d='M" + std::to_string(i % 200) + "," + std::to_string(i / 200) + "h0.5v0.5h-0.5z'/>\n";
+        shapes += "<path class='st0 st" + std::to_string(i % 500) + d;
+        inkscape += "<path id='path" + std::to_string(i) +
+                    "' style='color:#000000;fill:#ffcc00;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;"
+                    "stroke-opacity:1;display:inline;overflow:visible;visibility:visible;opacity:1;marker:none;enable-background:accumulate" + d;
+    }
+    EXPECT_EQ(good("a.svg", svg("<style type='text/css'>\n" + classes + "</style>" + shapes)).filled.size(), 20'000U);
+    EXPECT_EQ(good("a.svg", svg(inkscape)).filled.size(), 20'000U);
+    // One part, used very often.
+    EXPECT_EQ(good("a.svg", svg("<style>.a{fill:red}</style><defs><circle id='a' class='a' r='1'/></defs>" + repeated("<use href='#a'/>", 50'000))).filled.size(), 50'000U);
 }
 
 } // namespace

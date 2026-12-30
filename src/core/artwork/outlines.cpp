@@ -158,7 +158,8 @@ Move turned(double degrees, Point2 to) {
 
 void add_moved(Outline &to, const Curve &curve, const Move &move) {
     const auto as_pieces = [&](const Turn &turn) {
-        const int count = std::max(1, static_cast<int>(std::ceil(std::abs(turn.by) / (PI / 2) - 1e-9)));
+        const double quarters = std::ceil(std::abs(turn.by) / (PI / 2) - 1e-9);
+        const int count = quarters > 1 && quarters <= 4 ? static_cast<int>(quarters) : 1; // 1 also when it is not a number
         for (int i = 0; i < count; ++i) {
             auto piece = as_bezier({turn.centre, turn.radius, turn.from + turn.by * i / count, turn.by / count});
             for (auto &pole : piece.poles)

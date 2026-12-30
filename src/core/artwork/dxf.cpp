@@ -297,7 +297,7 @@ class Reader {
             layer_.reset();
         else if (pair.code == 2)
             layer_->name = pair.value;
-        else if ((pair.code == 62 && pair.value.starts_with('-')) || (pair.code == 70 && static_cast<int>(whole_number(pair.value).value_or(0)) % 2 == 1))
+        else if ((pair.code == 62 && pair.value.starts_with('-')) || (pair.code == 70 && static_cast<int>(std::clamp(whole_number(pair.value).value_or(0), -1e6, 1e6)) % 2 == 1))
             hidden_.insert(layer_->name);
     }
 

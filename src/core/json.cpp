@@ -133,7 +133,8 @@ class Reader {
         stream.imbue(std::locale::classic());
         double result = 0;
         stream >> result;
-        if (stream.fail() || !std::isfinite(result))
+        // Some libraries call a number below 1e-307 a failure; it is as good as 0, and json::write writes it.
+        if (!std::isfinite(result) || (stream.fail() && std::abs(result) > 1))
             return std::nullopt;
         return Value{result};
     }
