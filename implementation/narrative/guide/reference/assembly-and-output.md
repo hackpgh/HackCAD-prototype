@@ -5,7 +5,7 @@ title: "Assembly, motion and output"
 
 ## Placing parts
 
-Placing parts and joints are built. Links and the rest of this page describe what is planned, unless a section says otherwise.
+Placing parts, joints, links between joints and motors are built. The rest of this page describe what is planned, unless a section says otherwise.
 
 1. Make the parts in Model, or insert them from the library.
 2. Open the tab **Assembly** and choose **Insert**. Every part and sub-assembly of the project is in the list. Insert the same part as often as you need it: when you change it in Model, it changes at every place.
@@ -72,16 +72,26 @@ The list **Joints of the assembly** under the tree has them all. Double-click on
 
 ## Links between joints
 
-| Link | Settings | Result |
+This is built, except where a line says otherwise. First give each part that turns or slides its joint. Then choose **Links** in the toolbar, pick the joint that drives and the one that follows it, and click **OK**.
+
+| Link | You choose | Result |
 |---|---|---|
-| Gear pair | Ratio first · Tooth size Fine, Medium or Coarse (module, pressure angle and backlash under More) | Makes both gears with their revolute joints and this link, so they turn together straight away. Mesh check over a full turn |
-| Belt drive | Pulley · Idler(s) · Clamp point | Sizes the belt, couples motor turns to a slider: mm per turn |
-| Lead screw | Screw · Nut · Pitch | Turns become travel: mm per turn |
-| Rack and pinion | Pinion · Rack | Turns become straight travel |
+| Gear pair | Two joints that turn · Driver teeth · Driven teeth | They turn against each other |
+| Belt drive | A joint that turns, and one that turns or slides · Driver teeth · Driven teeth or Belt pitch | They turn the same way, or turns become travel |
+| Lead screw | The joint of the screw and the slider of the nut · Travel per turn | Turns become travel: mm per turn |
+| Rack and pinion | The joint of the pinion and the slider · Driver teeth · Module | Turns become straight travel |
 
-Links show the numbers firmware needs (steps per mm, steps per degree), worked out from the motor's steps and your microstepping.
+- When a part states its teeth, pitch or module, the panel takes them from there. You can type another number.
+- Drag either part in the view and the other goes with it. When one reaches its limit, all stop.
+- If the part goes the wrong way, turn on **Reverse direction**.
+- **Drive together** turns two screws of a gantry as one.
+- **For the firmware** shows the steps per mm or per degree, worked out from the motor's steps and your microstepping.
+- If you delete one of the joints, the link stays in the list and says "incomplete". Choose **Repair** to pick another joint.
 
-Drive (right-click a motor or a joint ▸ Drive) turns that joint at a set speed, taken from the motor part. A driven joint is the input for Motion studies.
+**Drive a joint.** Right-click a joint in the list and choose **Drive joint**. Drag the **Turn** handle round, as often as you like, or type a value. **Add a motor** gives the joint a speed, taken from the motor part where it states one; **Run** moves everything until you
+press **Stop** or Esc, or a limit is reached. Undo takes the whole run back. The N20 gear motor of the library knows its speed without load at 6 V; with a load it turns slower.
+
+Planned: making both gears or a belt with its pulleys for you, a check of the mesh, and motion studies that take the driven joint as their input.
 
 ## Checking
 

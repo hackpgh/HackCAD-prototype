@@ -33,6 +33,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Machined faces and geometric tolerances](architecture/machined-faces.md)
 - [Assembly](architecture/assembly.md)
 - [Joints of the assembly](architecture/assembly-joints.md)
+- [Links and motors](architecture/assembly-links.md)
 - [Joinery](architecture/joinery.md)
 - [Cabinets, drawers and panels from boards](architecture/cabinets.md)
 - [Test fit and build order](architecture/test-fit.md)

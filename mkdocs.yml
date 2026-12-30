@@ -144,6 +144,7 @@ nav:
       - Machined faces and geometric tolerances: implementation/architecture/machined-faces.md
       - Assembly: implementation/architecture/assembly.md
       - Joints of the assembly: implementation/architecture/assembly-joints.md
+      - Links and motors: implementation/architecture/assembly-links.md
       - Joinery: implementation/architecture/joinery.md
       - Cabinets, drawers and panels from boards: implementation/architecture/cabinets.md
       - Test fit and build order: implementation/architecture/test-fit.md

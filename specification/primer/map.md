@@ -49,7 +49,7 @@ M-ELEC-2 | model | active | 0.21.4 r3 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | 0.21.4 r4 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.21.4 r7 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
-M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
+M-MOT-1 | model | active | pending r1 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.21.2 r1 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
@@ -300,8 +300,8 @@ R-MACH-008 | requirements | active | 0.2.0 r0 | REQ.MACH | Shrink from a sourced
 R-MACH-009 | requirements | active | 0.2.0 r0 | REQ.MACH | Mirror warning and casting title block
 R-MACH-010 | requirements | active | 0.2.0 r0 | REQ.MACH | Draft check and draft
 R-MACH-011 | requirements | active | 0.2.0 r0 | REQ.MACH | Machining allowance and core check
-R-MOT-001 | requirements | active | 0.2.0 r0 | REQ.MOT | Links between joints
-R-MOT-002 | requirements | active | 0.2.0 r0 | REQ.MOT | Drive a joint with a motor
+R-MOT-001 | requirements | active | pending r1 | REQ.MOT | Links between joints
+R-MOT-002 | requirements | active | pending r1 | REQ.MOT | Drive a joint with a motor
 R-MOT-003 | requirements | active | 0.2.0 r0 | REQ.MOT | Gear pair from a ratio and a tooth size
 R-MOT-004 | requirements | active | 0.2.0 r0 | REQ.MOT | Gear geometry, joints made with it, and mesh check
 R-MOT-005 | requirements | active | 0.2.0 r0 | REQ.MOT | Drive this gear

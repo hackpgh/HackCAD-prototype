@@ -10,7 +10,7 @@ part (R-ASM-007) is on [Inserting library parts](inserting-parts.md#a-part-with-
 
 **Two things are called joint.** The joints of woodwork, such as a dado, cut wood and are described in [Joinery](joinery.md); their code is `src/core/joints`. A joint
 of the assembly cuts nothing and says how a part may move. In the code it is a **mate**: `src/core/assembly/mate*`, the commands `add_mate` and so on,
-and `src/shell/mate_*`.
+and `src/shell/mate_*`. How one joint moves another is on [Links and motors](assembly-links.md).
 
 ## What a member can do
 
@@ -115,7 +115,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 ## Limits
 
-- Not built here: explode along joints, positioning rules and the count of free movements in the status block, links, motors, gears, belts and motion studies.
+- Not built here: explode along joints, positioning rules and the count of free movements in the status block, gears and belts as parts, and motion studies. [Links and motors](assembly-links.md) have a page of their own.
 - A part inside a closed sub-assembly cannot be moved from outside ("movable from outside", R-ASM-002 C3).
 - A [circuit board](circuit-boards.md) moves as one part, with the components on it: a potentiometer on it does not turn by itself. Joints follow its size, thickness and holes. An offer on a
   component never cuts it; an offer on the plate cuts the plate in 3D, as Insert does in Model, and the drawing of the board does not know that hole. Add holes for screws in the drawing.
@@ -142,4 +142,5 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 | Version | Date | Change |
 |---|---|---|
+| 2 | 2026-12-30 | Links and motors are built and have their own page (#108) |
 | 1 | 2026-12-30 | Which file reads the joints in the window (audit, #402) |

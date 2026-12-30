@@ -2,27 +2,31 @@
 id: SCR-MOTION-02
 title: Links and drive
 status: active
-version: 0.4.0
-rev: 1
+version: pending
+rev: 2
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-1]
 satisfies: [F-MOT-1.AC2, F-MOT-1.AC5, F-MOT-1.AC6]
-hash: 5eb08c08febc
-pins: [definition@0.3.0]
+hash: 58af1c72f79e
+pins: [definition@0.12.4]
 ---
 
-E1: Links menu | - | Gear pair, Belt drive, Lead screw, and Rack and pinion
-E2: Link details | link | The parts, the ratio or travel per turn, and Reverse direction
-E3: For the firmware | motor | Steps per mm or per degree, with microstepping
-E4: Drive | motor or joint | Speed from the part, such as 60 rpm, editable, with a Turn handle to move it by hand
-E5: Drive together | several screws | Ties screws to one motion
-E6: Check mesh | gear link | Runs one full turn and reports
-E7: Drive this gear | gear's right-click menu | Motor list, with the slot length, ±1.5 mm by default
-E8: Rail-end snap | motor near a rail | Belt side: Front or Back, and a dimension that can be dragged or typed
+E1: Links menu | while a joint turns or slides | "Gear pair", "Belt drive", "Lead screw", "Rack and pinion", and "Motor", which drives a joint without a link
+E2: Link details | link | "Driver" and "Driven" as lists of the joints that fit, the sizes that the kind needs, such as "Belt pitch" and "Driver teeth", "Ratio", and "Reverse direction"
+E3: For the firmware | link | "80.00 steps per mm" or per degree, with "Steps per turn" of the motor and "Microstepping"
+E4: Drive | link or joint | "Add a motor" or "Delete motor"; the speed of a motor, such as 60 rpm, "from the part" or typed, with "Run"; and a Turn handle to move the joint by hand
+E5: Drive together | driver of a link | Ties more joints, such as the second screw of a gantry, to one motion
+E6: Check mesh | gear link | Runs one full turn and reports. Not built yet (#109)
+E7: Drive this gear | gear's right-click menu | Motor list, with the slot length, ±1.5 mm by default. Not built yet (#109)
+E8: Rail-end snap | motor near a rail | Belt side: Front or Back, and a dimension that can be dragged or typed. Not built yet (#110)
 S1: state linked: → details as above
-S2: state incomplete: a linked joint was deleted → red triangle with Repair or Delete link
-S3: state loop: the new link would fight another → "This joint is already driven by Belt drive" and it is not added
-I1: entry: click a link in the Joints list, or the Links menu
-A1: The Turn handle has a number field beside it
+S2: state incomplete: a linked joint was deleted → red triangle with "Repair" or "Delete link", and nothing to drive
+S3: state loop: the new link would fight another → "This joint is already driven by Belt drive." and it is not added
+S4: state running: a motor runs → "Stop" in place of "Run", the parts move in the view, and Esc or a limit ends it where it stands, as one step of undo
+S5: state stopped: the parts cannot move further → the handle stops there and a line names the joint and its limit
+I1: entry: click a link in the Joints list, Drive joint in the menu of a joint there, or the Links menu
+I2: A new link is added by OK, and the panel stays open to try it; a change of a link that is there counts at once, each as one step of undo
+I3: The Turn handle goes round as often as wanted; on a joint that slides one turn moves the part 10 mm (1/2 in)
+A1: The Turn handle has a number field beside it, and the arrow keys turn it

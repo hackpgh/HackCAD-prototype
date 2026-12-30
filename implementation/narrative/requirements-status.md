@@ -89,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (112)
+## Not started (110)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -183,8 +183,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MACH-009 | Mirror warning and casting title block | — | 0.2.0 |  |  |
 | R-MACH-010 | Draft check and draft | — | 0.2.0 |  |  |
 | R-MACH-011 | Machining allowance and core check | — | 0.2.0 |  |  |
-| R-MOT-001 | Links between joints | — | 0.2.0 |  |  |
-| R-MOT-002 | Drive a joint with a motor | — | 0.2.0 |  |  |
 | R-MOT-003 | Gear pair from a ratio and a tooth size | — | 0.2.0 |  |  |
 | R-MOT-004 | Gear geometry, joints made with it, and mesh check | — | 0.2.0 |  |  |
 | R-MOT-005 | Drive this gear | — | 0.2.0 |  |  |
@@ -206,7 +204,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (217)
+## Implemented (219)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -317,6 +315,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MACH-004 | Threads and tap drills | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-MACH-005 | Clearance holes, counterbores and countersinks | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-MACH-006 | Mark faces as machined | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
+| R-MOT-001 | Links between joints | 0.2.0 | 0.2.0 | 2026-12-30 | #108 |
+| R-MOT-002 | Drive a joint with a motor | 0.2.0 | 0.2.0 | 2026-12-30 | #108 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

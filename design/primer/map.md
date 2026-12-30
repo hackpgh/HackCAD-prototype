@@ -139,7 +139,7 @@ FL-WOOD-03 | flows | active | 0.16.7 r0 | - | Design a turned leg and print its 
 FL-WOOD-04 | flows | active | 0.16.7 r0 | - | Inlay a compass rose
 FL-WOOD-05 | flows | active | 0.16.7 r0 | - | Cut list, shopping and plans
 FL-WOOD-06 | flows | active | 0.17.2 r1 | - | One project, several shops
-SCR-ASM-01 | screens | active | 0.17.4 r5 | - | Assembly workspace
+SCR-ASM-01 | screens | active | pending r6 | - | Assembly workspace
 SCR-ASM-02 | screens | active | 0.4.0 r1 | - | Explode and interference
 SCR-ASM-03 | screens | active | 0.4.0 r1 | - | Bill of materials
 SCR-ASM-04 | screens | active | 0.4.0 r1 | - | Position panel
@@ -187,7 +187,7 @@ SCR-MODEL-13 | screens | active | 0.16.7 r5 | - | Revolve, Sweep and Loft
 SCR-MODEL-14 | screens | active | 0.17.4 r2 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.17.0 r4 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
-SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
+SCR-MOTION-02 | screens | active | pending r2 | - | Links and drive
 SCR-PARAM-01 | screens | active | 0.17.2 r8 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.17.0 r2 | - | Variant table
