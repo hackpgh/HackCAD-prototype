@@ -2,14 +2,14 @@
 id: A-ASM-1
 title: Assembly and joint solver
 status: active
-version: 0.21.4
-rev: 2
+version: pending
+rev: 3
 page: ARCH.1
 slot: elements
 order: 15
 level: component
 realizes: [F-ASM-1, F-ASM-2, F-ASM-3, F-ASM-4, F-WOOD-8, F-SKT-11]
-hash: 42d979bf750f
+hash: ece90231f05a
 refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-LIB-1, A-SOLV-1]
 ---
 

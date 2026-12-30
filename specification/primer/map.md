@@ -3,7 +3,7 @@
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
-A-ASM-1 | architecture | active | 0.21.4 r2 | ARCH.1 | Assembly and joint solver
+A-ASM-1 | architecture | active | pending r3 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.21.4 r1 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation

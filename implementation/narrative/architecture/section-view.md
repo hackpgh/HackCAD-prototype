@@ -11,7 +11,7 @@ project. Sections on paper are something else, see [Drawing sheets](drawings.md#
 | File | What it does |
 |---|---|
 | `src/render/cut.h` | `Cut`: the plane that hides what is in front of it; `cap()`: the cut face of one body; `Slice`: the cut faces of a scene |
-| `src/render/scene.cpp` | `Scene::set_cut()` and `slice()`. `pick()`, the edges and corners, and `inside()` find only what is left |
+| `src/render/scene.cpp`, `scene_pick.cpp` | `Scene::set_cut()` and `slice()` in the first. `pick()`, the edges and corners, and `inside()`, in the second, find only what is left |
 | `src/render/shaders.h`, `renderer_pen.cpp` | Faces are discarded and edges cut off in front of the plane; the cut faces in the colour of their body, with lines from the lower left to the upper right on the screen |
 | `src/shell/viewport.h` | `setCut()`, for the full and the lighter meshes alike, and `wholePicture()`, the picture of the project without the cut |
 | `src/shell/section_mode.h` | `SectionMode`: a [workspace mode](adding-a-feature.md#a-new-workspace-mode) and a [layer](viewport.md#layers): the plane, its rectangle and arrow, the chip |

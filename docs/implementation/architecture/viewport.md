@@ -30,7 +30,10 @@ flowchart TD
 | `src/render/camera.h` | `Camera`: where the model is seen from; orbit, pan, zoom, fit, the standard views, free rotation and the way back to upright |
 | `src/shell/camera_turn.h` | `CameraTurn`: the animated jumps, and an orbit that stands a tilted model up first |
 | `src/shell/step_framing.h` | `StepFraming`: [brings a chosen step into view](#bringing-a-chosen-step-into-view) (R-VIEW-017), and on demand with View ▸ Bring into view (R-VIEW-018); `framedCamera()`: where the camera goes for an area |
-| `src/render/scene.h` | `Scene` and `Body`: copies of the meshes, `pick()`, `inside()` for boxes, `chain()` for tangent edges |
+| `src/render/scene.h`, `scene.cpp` | `Scene` and `Body`. `scene.cpp`: what the scene holds, its box, its cut, the nearest face along a ray, `chain()` for tangent edges |
+| `src/render/scene_body.cpp` | `Body`: the copy of a mesh and the tree of boxes around its triangles |
+| `src/render/scene_pick.cpp` | `pick()`, `pick_all()` and `inside()` for boxes |
+| `src/render/scene_inside.h` | The arithmetic of boxes, rays and triangles that these share |
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |

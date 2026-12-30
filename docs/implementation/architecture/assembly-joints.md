@@ -58,7 +58,9 @@ flowchart TD
 |---|---|
 | `mate.h` | What the project keeps of a joint |
 | `mate_frames.h` | What a picked face, edge or corner is good for, and where it is after the part has changed |
-| `solver.h` | Rigid bodies and what holds them. It knows no model and no shape |
+| `solver.h`, `solver.cpp` | Rigid bodies and what holds them. It knows no model and no shape. `solver.cpp` has the calls: settle, pull, drive, what contradicts and what is free |
+| `solver_system.h`, `.cpp`, `solver_pose.h` | Behind those calls: the tree of the bodies with the equations of its loops and their solution, and the arithmetic of places and errors |
+| `lists.h` | A place and a list of texts as JSON, for what is kept and shown |
 | `mates.h` | What the solver gets of a sub-assembly, and what happens to joints when instances are moved, grouped or deleted |
 | `mate_commands.h`, `mate_views.h` | The commands and the views, listed in [Document](document.md) |
 | `touching.h`, `offers.h` | Automatic joints, and the offers for a dropped part |
