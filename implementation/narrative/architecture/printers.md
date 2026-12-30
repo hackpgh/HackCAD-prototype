@@ -7,7 +7,7 @@ title: Printers and the bed check
 How a 3D print project gets its printer, where the printer profiles and their clearances live, and how the status bar tells whether
 every body fits on the bed, as the code on `main` is built (#48). It implements R-PRT-001 (printer profiles, the two that ship, the
 choice in the project), R-PRT-002 (clearances by name, edited as the member's own copy) and R-PRT-003 (the bed check), on the dialog
-DLG-PRINT-01 and the part E5 of the status bar SCR-SHELL-04. The profiles are the work of A-PROF-1, the check of A-PRT-1.
+DLG-PRINT-01 and the part E5 of the status bar SCR-SHELL-04. The profiles are the work of A-PROF-1, the check of A-PRT-1, and a profile is M-PRT-1.
 
 ## From the files to the project
 
@@ -120,3 +120,4 @@ printers. `ModeHost` carries the project types and the workspace switch for it.
 | 3 | 2026-12-25 | The printer functions are declared in `hc_library.h` (#355) |
 | 4 | 2026-12-26 | Which bodies are checked comes from the rule in [How each body is made](processes.md) (#74) |
 | 5 | 2026-12-27 | The printer files are loaded by the loader that all profile files with an ID share (#373) |
+| 6 | 2026-12-30 | The entity that a printer profile is (audit, #402) |

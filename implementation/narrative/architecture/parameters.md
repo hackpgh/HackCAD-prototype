@@ -5,7 +5,7 @@ title: Parameters and formulas
 # Parameters and formulas
 
 How a value gets a name and a formula, what a name means where, how changes spread, how values go from project to project, and the
-windows for it. It realizes the project and part scopes of A-PRM-1 and implements R-PRM-001, R-PRM-002, R-PRM-005, R-PRM-007, R-PRM-011
+windows for it. It realizes the project and part scopes of A-PRM-1, keeps each parameter as M-PRM-1 and implements R-PRM-001, R-PRM-002, R-PRM-005, R-PRM-007, R-PRM-011
 and, in part, R-PRM-003, R-PRM-004, R-PRM-006 and R-PRM-008 to R-PRM-010, with the screens SCR-PARAM-01 (without the Variants tab),
 SCR-PARAM-02, DLG-PARAM-01, DLG-PARAM-02 and DLG-PARAM-03.
 
@@ -201,3 +201,9 @@ only keeps that place out of the list of other uses; the host then calls `setFor
 - **Remove group** means taking its parameters out of it; none is deleted.
 - **Two ways to write inches.** The field gives the other system in decimals, `0.75 in`; `LengthField` and the status bar still give
   fractions.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The entity that a parameter is kept as (audit, #402) |

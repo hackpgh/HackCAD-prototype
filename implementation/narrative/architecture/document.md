@@ -4,7 +4,7 @@ title: Document store and C interface
 
 # Document store and C interface
 
-How a change gets into a project, and back out of it. It realizes A-DOC-1 and A-API-1 as far as they are built, and
+How a change gets into a project, and back out of it. It realizes A-DOC-1, M-DOC-1 and A-API-1 as far as they are built, and
 implements R-APP-001, R-APP-002 and R-APP-003.
 
 ## From a click to an event
@@ -87,6 +87,16 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted |
 | `bit_choice` | `bits` as `hc_bits_text` gives them; optional `machine`, `job`, `operation`, `type`, `material`, `tool`, `need`, `settings` | Which bit is [recommended for a cut](tool-library.md) and why, which can stand in and what they change, and the numbers of the three presets |
 | `job_plan` | optional `machine`, `body`, `blank`, `zero` | What a job would be before it is made: the bodies it can cut, the blank, its size as text, whether it fits, and why not |
+| `text_outlines` | `words`; optional `font`, `letters`, `align` | The outlines of [words while they are typed](decoration.md) |
+| `artwork` | `feature` | What a step that raises or engraves something is made of ([Decoration and inlay](decoration.md)) |
+| `turning` | `feature`; optional `square` | The sketch of a [turning profile](turning.md), and how much of the blank would stay square |
+| `turning_template` | `body`, `paper` | The pages of the full-size [template](turning.md) of a turned part; also read apart |
+| `board_check` | `layout` | What is wrong on a [circuit board](circuit-boards.md); also read apart |
+| `trace_preview` | `layout`; a trace as `add_trace` or `change_trace` takes it | Where the trace would run, before it is made; also read apart |
+| `spot_preview` | `layout`, `x`, `y`; optional `part`, `library`, `rotation`, `side` | Whether a part fits at a place of a board; also read apart |
+| `proto_board` | `layout` | The holes, rails and parts of a [proto board](proto-boards.md); also read apart |
+| `joined_holes` | `layout`, `hole` | The holes joined to one hole, with their parts and nets; also read apart |
+| `hole_preview` | `layout`; a part as `place_in_holes` takes it | Whether the part fits in these holes, or why not; also read apart |
 | `sketch_overlay` | `feature`, `sketch` | What the second sketch [would bring into the first](reference-overlays.md#commands-and-view), as lines of its own and as a reference |
 | `part_shapes` | `feature`, `file`; optional `size`, `settings`, `inner` | [What a library part looks like](part-shapes.md#into-the-open-sketch) from the top, the front and the side, or why it has no shape from there |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
@@ -317,8 +327,11 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `measure` | none | `measure_views.cpp`: `measure` ([Measure](measure.md)) | `tests/core/examples/measure.h` |
 | `print` | `print/process.cpp`: `set_process`; `print/slot_commands.cpp`: `set_slot`, `set_filament`, `set_quantity`; `print/orient_views.cpp`: `set_orientation`; `print/plates.cpp`: `set_plates`, `move_on_plate` | `bed_check`, `print_processes`, `slot_map`, `print_orient`, `print_supports`, `print_pack`, `print_plates` ([Printers and the bed check](printers.md), [Colours and filaments](print-colours.md), [Orient, supports and packing](print-preparation.md)) | `tests/core/examples/print.h` |
 | `exchange` | `exchange/import_commands.cpp`: `import`, `move_reference` ([Import and references](import.md)); the functions of `hc_export.cpp` ([Export](export.md)) and `hc_import.cpp` | `exchange/views.cpp`: `export`; `exchange/import_commands.cpp`: `imports` | `tests/core/examples/exchange.h` |
+| `artwork` | `artwork/commands.cpp`: `add_artwork`, `edit_artwork` ([Decoration and inlay](decoration.md)); the texts of a sketch, `add_`/`edit_`/`delete_sketch_text`, are the module `sketch`'s (`sketch/text_commands.cpp`) | `artwork/views.cpp`: `artwork`, `text_outlines` | `tests/core/examples/artwork.h` |
+| `inlay` | `inlay/commands.cpp`: `add_inlay`, `edit_inlay` | none | `tests/core/examples/inlay.h` |
+| `turning` | `turning/commands.cpp`: `start_turning`, `add_turning`, `edit_turning` ([Turning profile and template](turning.md)) | `turning/views.cpp`: `turning`, `turning_template` | `tests/core/examples/turning.h` |
 | `drawing` | `drawing/commands.cpp` with `dimension_commands.cpp`, `section_commands.cpp`, `hole_table_commands.cpp`, `geometric_tolerance_commands.cpp` ([Drawing sheets](drawings.md)) | `sheets`, `sheet_plan`, `sheet`, `sheet_edges`, `dimension_of`, `dimension_at`, `geometric_tolerance`, `import_plan` | `tests/core/examples/drawing.h` |
-| `electronics` | `electronics/commands.cpp` ([The project netlist](electronics.md)) | `netlist` | `tests/core/examples/electronics.h` |
+| `electronics` | `electronics/commands.cpp` ([The project netlist](electronics.md)), with `board_commands.cpp` ([Circuit boards](circuit-boards.md)) and `proto_commands.cpp` ([Proto boards](proto-boards.md)) | `netlist`; `board_check`, `trace_preview`, `spot_preview` (`board_views.cpp`); `proto_board`, `joined_holes`, `hole_preview` (`proto_views.cpp`) | `tests/core/examples/electronics.h` |
 | `library` | `library/insert_commands.cpp`: `insert_part`, `edit_part`, `update_part`; `library/sketch_shapes.cpp`: `add_part_shape`, `show_part_shape` ([Inserting library parts](inserting-parts.md), [The shape of a library part](part-shapes.md)) | `inserted_parts`, `part_matches`, `parts_list`, `part_template`, `machine_travel`, `part_shapes` | `tests/core/examples/library.h` |
 | `stock` | `stock/project.cpp`: `use_stock`, `change_stock`; `stock/cut.cpp`: `add_stock_cut`, `edit_stock_cut`, `add_stock_bar`, `edit_stock_bar`; `stock/glue_up.cpp`: `add_glue_up`, `edit_glue_up`; `stock/cut_list.cpp`: `set_cut_list` ([Lumber and sheet goods](stock.md), [Cutting parts from stock](stock-cuts.md), [Cut list](cut-list.md)) | `stock`, `stock_cuts`, `glue_ups`, `glue_up_preview`; `cut_list`, `cut_list_csv`, `lumber_order`, `sheet_layout` (also read apart) | `tests/core/examples/stock.h` |
 | `tolerance` | `tolerance/commands.cpp`: `set_tolerance`, `set_sheet_tolerance` ([Tolerances and fits](tolerances.md)) | `tolerance/views.cpp`: `tolerance`, `tolerance_sizes` | `tests/core/examples/tolerance.h` |
@@ -446,3 +459,9 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 - A command that changes nothing, such as a rename to the same name, is logged and is an undo step.
 - The order of parts cannot change. Features of a part can (`move_steps`), but events have no word for an order: a reader that needs it reads the view `history` or `outline` after a change.
 - Not there yet: the graph of references between features (A-DOC-1 P6).
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The views of artwork, turning and the boards, and the modules `artwork`, `inlay` and `turning` (audit, #402) |

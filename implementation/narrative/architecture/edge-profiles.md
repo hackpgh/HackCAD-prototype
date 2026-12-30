@@ -78,7 +78,7 @@ body was at this step (`model_steps::last_before()`, in `model_reads.cpp`), so t
 ## Known limits
 
 - No pictures of recent profiles and no "Sketch a new one" in the panel (SCR-MODEL-12 E1 as designed first): a profile is drawn with the Sketch tool, on any plane, before the tool is used.
-- The Woodworking toolbar and router bits from the Hardware shelf do not exist yet; the tool is on the toolbar of 3D print and in the command search.
+- The Woodworking toolbar does not have the tool, and there are no router bits on the Hardware shelf; the tool is on the toolbar of 3D print and in the command search.
 - Edges that branch (three picked edges at one corner) are refused; pick the loops one by one.
 
 ## Revision history
@@ -86,3 +86,4 @@ body was at this step (`model_steps::last_before()`, in `model_reads.cpp`), so t
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-20 | The page: Edge profile (#47) |
+| 2 | 2026-12-30 | What the Woodworking toolbar lacks (audit, #402) |

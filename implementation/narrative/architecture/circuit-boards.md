@@ -63,7 +63,7 @@ bottom side is written in the same direction, so nothing is mirrored before it i
   legs stand on the bare side and are soldered below.
 - For each part its place, turn and side, and a height when somebody typed one. A part is placed by the middle of its body, a control by the
   middle of its shaft or lever.
-- `traces`, `vias`, `holes` and `keepOuts` with IDs that are not used again: `trace-4`, `via-2`, `drill-1`, `keepout-1`.
+- `traces`, `vias`, `holes` and `keep_outs` with IDs that are not used again: `trace-4`, `via-2`, `drill-1`, `keepout-1`.
 - The bit, and a width or clearance only when it was typed.
 
 A milled layout of an older file has none of this; it opens as before and has no 3D body until its size is set.

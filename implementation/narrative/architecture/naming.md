@@ -211,7 +211,12 @@ On the model with 50 steps of the [rebuild benchmark](rebuilding.md#tests-and-ti
 - **Only sketches and projected edges have references in a document.** Steps with `picks` exist in the tests only. So there is no command to remove or replace a reference of a step, and nothing checks yet that a chosen part exists before that step (R-HIST-006.C4, C5).
 - **Deleting a step does not name those that use it** (R-HIST-006.C7), because no command of the window deletes one.
 - **While picking, the whole model is shown,** not the model as it was before the step (R-HIST-006.C9).
-- **Edit and Suppress** of a failed step are shown and disabled, with the reason.
 - **"Top face" and "Bottom face"** assume that an extrude goes up. When extrudes get directions, `words.cpp` has to know them.
 - **After opening**, the references of sketches are checked on the thread that opens the project, which builds the bodies with sketches on them there.
 - **The corpus has 51 models.** Version 1.0 needs 200 and no gaps (R-HIST-007.C8).
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | Edit and Suppress of a failed step work (audit, #402) |

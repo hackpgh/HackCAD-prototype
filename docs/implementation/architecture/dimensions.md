@@ -153,5 +153,11 @@ D switches the tool on. With labels: Tab and Shift+Tab go from one to the next i
 - **Four angles** can cover labels that are there already while one is being placed.
 - **A moved label** has no entry in the menu to go back to its own place; undo does it, and `place_label` without `at`.
 - **The distance of an offset** cannot become a reference, as nothing measures it.
-- **Drawings and exports** do not exist yet; when they come they take `drawingLabels()` (R-SKT-033 C9).
+- **Nothing takes `drawingLabels()` yet** (R-SKT-033 C9): [drawing sheets](drawings.md) are drawn from the bodies, not from the labels of sketches.
 - **One sketch is open at a time,** so "every open sketch" (R-SKT-033 C4) is the open one and those opened afterwards.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | Drawings exist; what still does not take the labels of a sketch (audit, #402) |

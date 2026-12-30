@@ -27,7 +27,7 @@ flowchart TD
 | File | What it does |
 |---|---|
 | `vcpkg.json` | The libraries and the one vcpkg commit (`builtin-baseline`) that fixes their versions. `ports/` holds overlay ports for libraries vcpkg does not have: PlaneGCS. The feature `shell` holds Qt, `renderer` holds Dawn, `tests` holds GoogleTest. |
-| `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang, for C++ and for the one C file, a test. Each shows only on its own system. |
+| `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang, for C++ and for the one C file, a test. Each shows only on its own system. `ios-arm64` and `wasm` build the core and its tests for the [smoke builds](smoke-builds.md). |
 | `cmake/HackCADLibrarySource.cmake` | Runs before `project()`. Picks vcpkg or the installed libraries, the triplet, and where Qt comes from. |
 | `cmake/HackCADLibraries.cmake` | Finds the libraries and reports all missing ones in one message. |
 | `cmake/HackCADWarnings.cmake` | Warnings for our own code, as errors. Outside Windows it also includes `cmake/portability_prelude.h` before each C++ file, and with libc++ (the Mac) it defines `_LIBCPP_REMOVE_TRANSITIVE_INCLUDES` and `_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY` (#179). |
@@ -200,3 +200,9 @@ A test of speed can rightly fail there, for those cores are slower than the comp
   every library.
 - **A test with a time limit can still fail on a computer that is busy all the time.** The tight ones judge the shortest of a few runs (#368, see
   [Tests on a busy computer](#tests-on-a-busy-computer)); if one fails, run it alone before taking it for a fault.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The two presets of the smoke builds (audit, #402) |

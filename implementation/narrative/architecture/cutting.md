@@ -130,7 +130,7 @@ its 17 lines on CUT at true size.
 - **Not tried on the laser.** The files have not been opened in HackPGH's laser software or cut (R-XCH-013 TC-M1); layer names and
   colours are those the specification assumes.
 - **Open with…** is disabled: no laser program is found or started.
-- **Text in sketches** is not built, so a sketch has no text to write; engraved text on a face is written as its outlines.
+- **The [text of a sketch](decoration.md) is not written:** it is kept as a construction line, which the export of a sketch leaves out. Engraved text on a face is written as its outlines.
 - **One face or sketch per file**; several parts on one sheet, nesting and the order of cuts are not done.
 - **Faces with steps that fail** cannot be exported until the step is repaired.
 
@@ -141,3 +141,4 @@ its 17 lines on CUT at true size.
 | 1 | 2026-12-22 | The page: DXF and SVG for cutting, the outline check, kerf and profiles (#71) |
 | 2 | 2026-12-27 | The queued refactor of the profile loaders (audit, #371) |
 | 3 | 2026-12-27 | One loader for the profile files of the laser, the saws and the printers (#373) |
+| 4 | 2026-12-30 | Text in a sketch exists and is not written to laser files (audit, #402) |

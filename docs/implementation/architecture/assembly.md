@@ -5,7 +5,7 @@ title: Assembly
 # Assembly
 
 How parts are placed any number of times and put together in sub-assemblies, and how the view stays quick with hundreds of them, as the
-code on `main` is built (#102, #103). It implements R-ASM-001, R-ASM-002 and R-ASM-003 on the screen SCR-ASM-01. How placed parts are joined so that they move
+code on `main` is built (#102, #103). It implements R-ASM-001, R-ASM-002 and R-ASM-003 on the screen SCR-ASM-01, as part of A-ASM-1, and keeps each placing as M-ASM-1. How placed parts are joined so that they move
 is on [Joints of the assembly](assembly-joints.md). Positioning rules, the exploded view, interference and the parts list are not built yet.
 
 ## What a member can do
@@ -50,6 +50,7 @@ flowchart TD
 | `src/shell/assembly_mode.h` | The workspace: tab, hint, status, properties, STEP file |
 | `src/shell/assembly_work.h` | What is open, chosen and simplified, and the commands that the window gives |
 | `src/shell/assembly_scene.h` | What is drawn for it |
+| `src/shell/assembly_picks.h`, `assembly_tree.h`, `assembly_list.h`, `assembly_bar.h`, `assembly_properties.h` | Pointer and keys in the view, the tree, the answer of the view `assembly`, the toolbar, and the properties |
 
 ## What the project keeps
 
@@ -155,3 +156,9 @@ Not measured: the minimum hardware, Windows and Linux.
 | R-ASM-002 TC-4, R-ASM-003 TC-2, the workspace | `tests/shell/assembly_test.cpp` |
 | Joints | [Joints of the assembly](assembly-joints.md#tests) |
 | R-ASM-003 TC-1, C3 with a slider, and the speed of see-through parts, x-ray and wireframe | `tests/shell/assembly_scale_test.cpp` |
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The entity of a placing and the rest of the window files (audit, #402) |

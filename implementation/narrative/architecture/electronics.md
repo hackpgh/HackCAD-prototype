@@ -5,7 +5,7 @@ title: The project netlist and the circuit file
 # The project netlist and the circuit file
 
 How an electronics project keeps its circuit, and how the circuit becomes a file for HackBench, as the code on `main` is built (#115).
-It implements R-ELEC-001 (the project netlist) and R-ELEC-002 (circuit export) for A-ELEC-1 and A-XCH-1. The netlist
+It implements R-ELEC-001 (the project netlist) and R-ELEC-002 (circuit export) for A-ELEC-1 and A-XCH-1, keeping parts and nets as M-ELEC-1. The netlist
 is drawn on [breadboards and other proto boards](proto-boards.md) and on [circuit boards](circuit-boards.md).
 
 ## What the document keeps
@@ -103,3 +103,9 @@ a proto board it is in the menu of the right mouse button too.
 | `tests/core/circuit_export_test.cpp` | R-ELEC-002 TC-1 and TC-2: the night light wired on a half breadboard, the same bytes after saving and opening, `nothing_to_export` with no file, through the C interface |
 | `tests/shell/circuit_export_mode_test.cpp` | Export circuit only in an electronics project, grey with its reason, and the file where the member chose |
 | `tests/core/walks/electronics.h`, `tests/core/examples/electronics.h` | Every command in the random walk of 500 changes, undone and done again, and in the examples |
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The entity that the netlist keeps (audit, #402) |

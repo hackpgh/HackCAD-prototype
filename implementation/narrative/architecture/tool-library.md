@@ -5,7 +5,7 @@ title: Tool library and speeds
 # Tool library and speeds
 
 How the bits of a CNC machine are kept, how one is chosen for a cut, and how the speeds of the cut are worked out, as the code is built (#91).
-It implements R-CAM-005 to R-CAM-008 on the screens SCR-CAM-06 and SCR-CAM-02 and extends the [machining jobs](machining-jobs.md).
+It implements R-CAM-005 to R-CAM-008 on the screens SCR-CAM-06 and SCR-CAM-02, keeps a bit as M-CAM-3, gives the recommendation and speeds of A-CAM-1 (P3) and extends the [machining jobs](machining-jobs.md).
 Toolpaths, the simulation and G-code are not made yet; they will read what is recorded here.
 
 !!! warning "Nobody has cut with these numbers"
@@ -163,3 +163,4 @@ saves it to the library.
 |---|---|---|
 | 1 | 2026-12-28 | The page: bits, recommendation, speeds and substitutes (#91) |
 | 2 | 2026-12-28 | Circuit boards as a material, drills by their names (#91) |
+| 3 | 2026-12-30 | The elements of the architecture that the page realizes (audit, #402) |

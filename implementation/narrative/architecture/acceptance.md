@@ -134,8 +134,7 @@ build job. No second build is needed. The download is about 100 KB per picture.
 | `acceptance.S8.01` | S8 step 1: a 3D print project `flying-toaster` with Motion and Electronics | the start screen |
 | `acceptance.Sample.01`, `Sample.02` | A two-step sample: create, then change the units to decimal inches | the saved step 1, or a replay |
 
-Only step 1 of the tutorials is scripted. The later steps need tools that are not built yet (sketches, extrusions from the
-toolbar, parameters), and are added as they come.
+Only step 1 of the tutorials is scripted. The later steps are added as they are scripted.
 
 ## Known gaps
 
@@ -143,3 +142,9 @@ toolbar, parameters), and are added as they come.
   accepts the first ones.
 - The steps have run on macOS; their first run on Linux and Windows is GitHub's.
 - `Driver` has no drag yet; no step needs one.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | Why the later steps are missing (audit, #402) |

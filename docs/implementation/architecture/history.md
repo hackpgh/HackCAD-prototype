@@ -64,7 +64,7 @@ The panel of a step that is opened again still reads that step's condition from 
 | The bar | A handle of 4 × 22 px after the last built step, dragged between the steps; "Release to build up to Extrude 1" while it moves |
 | Roll to end | A small button ⇥ just after the bar, shown only while the part is rolled back |
 | Drag a step | A thin insertion mark follows; it is red where `history_move` refuses, and the hint bar says "It cannot go here: Push-pull 1 needs a face made by Extrude 1"; releasing there changes nothing |
-| Right-click | The menu SCR-MODEL-02.E9: Edit, Rename, Suppress or Switch on, Only when… (disabled: not built yet), Roll back to here, Delete |
+| Right-click | The menu SCR-MODEL-02.E9: Edit, Rename, Suppress or Switch on, Only when… (not for a sketch, nor for a step without a panel; [Conditions on features](conditions.md)), Roll back to here, Delete |
 | Rename | A field over the name; Enter keeps the new name, Esc or a click elsewhere the old one |
 | Delete a step others use | "Push-pull 1 uses Extrude 1. Delete it anyway?" with Delete, Suppress instead and Cancel (I7) |
 | Hover | Small link marks on the steps that need the hovered one (E8) |
@@ -213,7 +213,9 @@ the Used by strip turns red.
   Used by strip finishes the sketch and opens it again after the panel, rather than keeping it open behind it. Hovering a red chip gives the reason as
   a tooltip, without Fix (SCR-MODEL-04 I4). A face in the left pane of Split view still only opens sketches.
 - **R-HIST-006:** a picked part is not checked to exist before the step, and while picking the view shows the whole model, not the part just before the step.
-- **R-HIST-010:** no search for a working value, no chamfer in place of a fillet; Edit in the card stays disabled.
+- **R-HIST-010:** the card's [error coach](hints-and-coach.md#the-error-coach) looks for a size that builds, but only for the size of a fillet or
+  chamfer and the wall of a shell, not for a distance or a depth. It halves the range in steps of 0.5 mm or 1/32 in for up to 0.9 s; the requirement
+  says at most 8 tries within 2 s (C2). No chamfer is offered in place of a fillet (C5).
 - **R-HIST-011:** the step pictures do not wait for [previews](rebuilding.md#previews), so C5 waits only for a rebuild. A sketch is read again for its picture after every change of the project,
   on the window's thread.
 - **R-HIST-012:** section and measure are not built in either pane (C6); a face in the left pane opens a sketch for editing, but another step is only
@@ -238,3 +240,4 @@ the Used by strip turns red.
 | 10 | 2026-12-27 | Shell exists; the queued refactor of the history view (audit, #371) |
 | 11 | 2026-12-28 | Step pictures that come late no longer take the pulled-apart parts out of the view (#368) |
 | 12 | 2026-12-28 | Step pictures wait until the new shapes are read, so that none is drawn twice (#393) |
+| 13 | 2026-12-30 | The limits of the failed-step card as built: the coach finds a size that builds and Edit opens the step (audit, #402) |

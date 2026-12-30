@@ -64,7 +64,7 @@ flowchart TD
 | `touching.h`, `offers.h` | Automatic joints, and the offers for a dropped part |
 
 `src/core/params/joint_limits.h` makes a limit a place for a formula like any other. In the window, `mate_panel` and `mate_mode` are the panel and its picks,
-`mate_rows` the list, `mate_offers` the drop, `mate_keeping` the upkeep, `make_it_move` the button and `mate_notice` the message when a limit moved a part.
+`mate_rows` the list, `mate_offers` the drop, `mate_keeping` the upkeep, `assembly_mates` reads the view `mates`, `make_it_move` is the button and `mate_notice` the message when a limit moved a part.
 
 ## What the project keeps
 
@@ -135,3 +135,9 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 | The panel, the list, drags, offers and Make it move in the window; beside the tool Mark as machined | `tests/shell/assembly_joints_test.cpp` |
 | The wording of DLG-ASM-01 and SCR-ASM-01 | `tests/shell/screens/dlg_mate.cpp`, `asm_workspace.cpp` |
 | R-ASM-003 C3: dragging a joined part among 500 | `tests/shell/assembly_scale_test.cpp` |
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | Which file reads the joints in the window (audit, #402) |

@@ -43,9 +43,15 @@ Measuring is a query, so it adds nothing to the history, does not mark the proje
 
 - Sketch curves as picks (R-VIEW-011 C1): only corners, edges and faces of bodies.
 - An arc for an angle (R-VIEW-012 C6): the angle is shown in the panel; the line is drawn only for distances.
-- The Assembly workspace (R-VIEW-012 C1) does not exist yet; Measure works in the Model workspace.
+- The toolbar of [Assembly](assembly.md) has no Measure button; measuring placed parts there (R-VIEW-012 C1) has not been tried.
 - The 100 ms limit on the hardware floor (R-VIEW-012 C9, TC-5) is not measured.
 
 ## Tests
 
 `measure_test` (the kernel, R-VIEW-011 TC-1 to TC-4), `measure_view_test` (the view and TC-5), `viewport_measure_test` (R-VIEW-012 TC-1 to TC-4 and SCR-SHELL-10 S1 to S5, also at 200 %). `screens_test` opens the panel with two corners picked (`tests/shell/screens/shell_measure.cpp`) and checks E1 to E4 and E6 against the design; E5, the line in the view, is no control and is left to `viewport_measure_test`.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The Assembly workspace exists (audit, #402) |

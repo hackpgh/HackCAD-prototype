@@ -8,7 +8,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-28 | #368 |
+| R-APP-007 | Autosave | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-017 | Error coach | 0.20.13 | 0.20.13 | 2026-12-22 | #64 |
 | R-APP-018 | Installers for each system | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
@@ -19,7 +19,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-027 | All wording can be translated | 0.21.0 | 0.21.0 | 2026-12-25 | #142 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
-| R-ASM-001 | Instances of one source | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-001 | Instances of one source | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-002 | Sub-assemblies | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
@@ -27,7 +27,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #72 |
 | R-DRW-009 | Hole and thread callouts | 0.21.0 | 0.21.0 | 2026-12-25 | #72 |
-| R-FAB-003 | Export by process | 0.21.3 | 0.21.3 | 2026-12-28 | #82 |
+| R-FAB-003 | Export by process | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -36,7 +36,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-009 | Show a ghost while dragging or typing | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
 | R-FEAT-010 | Fillet edges in groups | 0.14.4 | 0.14.4 | 2026-12-21 | #307 |
 | R-FEAT-014 | Make a shell with two layers | 0.19.11 | 0.19.11 | 2026-12-20 | #41 |
-| R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-28 | #86 |
+| R-FEAT-016 | Make holes by screw or insert | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-FEAT-019 | Mirror a step or body and keep it linked | 0.20.10 | 0.20.10 | 2026-12-21 | #310 |
@@ -48,7 +48,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-006 | Repair a lost or likely reference | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-008 | Show the history and roll it back | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
-| R-HIST-010 | Explain a failed step and offer fixes that work | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
+| R-HIST-010 | Explain a failed step and offer fixes that work | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.10.38 | 0.10.38 | 2026-12-21 | #307 |
 | R-LIB-005 | Snap a dragged part into place and propose how it joins | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
 | R-LIB-006 | Cut a part's footprint into its host | 0.21.1 | 0.21.1 | 2026-12-25 | #56 |
@@ -81,7 +81,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-012 | One picture per tool | 0.11.1 | 0.11.1 | 2026-12-21 | #307 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
+| R-VIEW-002 | Move the camera | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-25 | #268 |
 | R-VIEW-005 | Status block | 0.21.1 | 0.21.1 | 2026-12-29 | #107 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
@@ -241,35 +241,35 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-912 | Smooth view with large models | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
-| R-ASM-004 | Joint types and solving | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-004 | Joint types and solving | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-005 | Joint limits and dragging | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
-| R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-007 | An inserted mount is its own step | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
-| R-CAM-001 | Job, setup and operation records | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
-| R-CAM-002 | The blank and the machine's travel | 0.3.0 | 0.3.0 | 2026-12-28 | #90 |
-| R-CAM-003 | Work zero, marker and explanations | 0.2.0 | 0.2.0 | 2026-12-28 | #90 |
-| R-CAM-004 | Machine profiles that ship with HackCAD | 0.3.0 | 0.3.0 | 2026-12-28 | #90 |
-| R-CAM-005 | Tool library and the space's bits | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
-| R-CAM-006 | Recommended bit with a reason | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
-| R-CAM-007 | Feeds and speeds presets within the machine's limits | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
-| R-CAM-008 | Missing bit, its consequence and renumbering | 0.2.0 | 0.2.0 | 2026-12-28 | #91 |
+| R-CAM-001 | Job, setup and operation records | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-002 | The blank and the machine's travel | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-003 | Work zero, marker and explanations | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-004 | Machine profiles that ship with HackCAD | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-005 | Tool library and the space's bits | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-006 | Recommended bit with a reason | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-007 | Feeds and speeds presets within the machine's limits | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-008 | Missing bit, its consequence and renumbering | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
-| R-DRW-008 | Hole table | 0.21.1 | 0.21.1 | 2026-12-28 | #86 |
-| R-DRW-010 | General tolerance block and finish symbols | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
-| R-DRW-011 | Datums and basic geometric tolerances | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
+| R-DRW-008 | Hole table | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-DRW-010 | General tolerance block and finish symbols | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-DRW-011 | Datums and basic geometric tolerances | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-001 | Project netlist | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
 | R-ELEC-002 | Circuit export for HackBench | 0.20.18 | 0.20.18 | 2026-12-22 | #115 |
-| R-ELEC-003 | Proto board types and their joined holes | 0.2.0 | 0.2.0 | 2026-12-28 | #119 |
-| R-ELEC-004 | Placing parts on the holes | 0.2.0 | 0.2.0 | 2026-12-28 | #119 |
-| R-ELEC-005 | Joined holes shown on hover | 0.2.0 | 0.2.0 | 2026-12-28 | #119 |
-| R-ELEC-008 | Board outline, layers and parts | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
-| R-ELEC-009 | Trace rules from the milling bit | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
-| R-ELEC-010 | Hand-drawn traces and the board design check | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
-| R-ELEC-011 | Board to 3D | 0.2.0 | 0.2.0 | 2026-12-28 | #116 |
+| R-ELEC-003 | Proto board types and their joined holes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-004 | Placing parts on the holes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-005 | Joined holes shown on hover | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-008 | Board outline, layers and parts | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-009 | Trace rules from the milling bit | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-010 | Hand-drawn traces and the board design check | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-011 | Board to 3D | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
-| R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.3 | 0.21.3 | 2026-12-28 | #82 |
+| R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
@@ -282,9 +282,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-024 | Cut a socket shaped like the part it holds | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
-| R-FEAT-027 | Put a drawing on a face at an exact size | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
-| R-FEAT-028 | Raise or engrave text and artwork | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
-| R-FEAT-029 | Engrave scales and the router-table fence scale | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
+| R-FEAT-027 | Put a drawing on a face at an exact size | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-FEAT-028 | Raise or engrave text and artwork | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-FEAT-029 | Engrave scales and the router-table fence scale | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-030 | Join two bodies with snap fits | 0.21.0 | 0.21.0 | 2026-12-25 | #136 |
 | R-FEAT-031 | Join two bodies with a living hinge | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
 | R-FEAT-032 | Print a zigzag spring in place | 0.20.18 | 0.20.18 | 2026-12-22 | #136 |
@@ -294,7 +294,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-004 | Name faces and edges by how they were made | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
-| R-HIST-011 | Draw a picture of every step | 0.16.0 | 0.16.0 | 2026-12-28 | #393 |
+| R-HIST-011 | Draw a picture of every step | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-014 | List the steps built on an open sketch | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
@@ -309,14 +309,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-009 | Publish a part with open and locked settings | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-010 | Show the owner, take suggestions, and ship the Gridfinity sizes | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-013 | Show the cut while dragging and the mode in the tree | 0.2.0 | 0.2.0 | 2026-12-25 | #65 |
-| R-LIB-016 | Router bases by model, or measured by the member | 0.2.0 | 0.2.0 | 2026-12-28 | #83 |
+| R-LIB-016 | Router bases by model, or measured by the member | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-LIB-018 | The shape of a library part, seen from a side | 0.21.0 | 0.21.0 | 2026-12-25 | #339 |
 | R-LIB-019 | Bring a library part's shape into the open sketch | 0.21.1 | 0.21.1 | 2026-12-25 | #340 |
-| R-MACH-001 | Metal stock library | 0.2.0 | 0.2.0 | 2026-12-28 | #84 |
-| R-MACH-002 | Tolerances on dimensions | 0.2.0 | 0.2.0 | 2026-12-28 | #85 |
-| R-MACH-003 | ISO 286 fits | 0.2.0 | 0.2.0 | 2026-12-28 | #85 |
-| R-MACH-004 | Threads and tap drills | 0.2.0 | 0.2.0 | 2026-12-28 | #86 |
-| R-MACH-005 | Clearance holes, counterbores and countersinks | 0.2.0 | 0.2.0 | 2026-12-28 | #86 |
+| R-MACH-001 | Metal stock library | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-MACH-002 | Tolerances on dimensions | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-MACH-003 | ISO 286 fits | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-MACH-004 | Threads and tap drills | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-MACH-005 | Clearance holes, counterbores and countersinks | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-MACH-006 | Mark faces as machined | 0.2.0 | 0.2.0 | 2026-12-28 | #87 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
@@ -345,7 +345,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-010 | Obvious rules are added while drawing | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-011 | Closed outlines become regions | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-012 | Splines and rounded sketch corners | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
-| R-SKT-014 | Mirrored and patterned shapes follow the original | 0.9.3 | 0.9.3 | 2026-12-28 | #166 |
+| R-SKT-014 | Mirrored and patterned shapes follow the original | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-SKT-016 | The sketch shows free, defined and in conflict | 0.10.4 | 0.10.4 | 2026-12-16 | #20 |
 | R-SKT-018 | Rule marks beside the geometry can be filtered and hidden | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-019 | Only the rules that fit the selection are offered | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
@@ -366,7 +366,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-039 | Use a sketch again as an independent copy | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
 | R-SKT-040 | Add to this sketch, or show as reference: always asked | 0.21.0 | 0.21.0 | 2026-12-25 | #62 |
 | R-SKT-041 | Reference overlays line up but never join in | 0.21.1 | 0.21.1 | 2026-12-25 | #62 |
-| R-SKT-042 | Text in a sketch becomes outlines | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
+| R-SKT-042 | Text in a sketch becomes outlines | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.7 | 0.12.7 | 2026-12-21 | #307 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
@@ -380,7 +380,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-056 | A sketch has an origin that the member can set | 0.20.4 | 0.20.4 | 2026-12-21 | #300 |
 | R-SKT-057 | Only the sketch can be picked while it is open | 0.21.0 | 0.21.0 | 2026-12-25 | #337 |
 | R-SKT-058 | A polygon can be turned after it is drawn | 0.21.1 | 0.21.1 | 2026-12-25 | #338 |
-| R-TYPE-001 | The four built-in project types | 0.21.2 | 0.21.2 | 2026-12-27 | #307 |
+| R-TYPE-001 | The four built-in project types | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
@@ -388,36 +388,36 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-010 | When the Print tab appears | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
-| R-TYPE-017 | Common tools in every project type | 0.21.2 | 0.21.2 | 2026-12-27 | #307 |
+| R-TYPE-017 | Common tools in every project type | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-006 | Section view in the viewport | 0.21.1 | 0.21.1 | 2026-12-25 | #69 |
-| R-VIEW-007 | Display modes | 0.9.0 | 0.9.0 | 2026-12-28 | #107 |
-| R-VIEW-008 | See-through parts in front of the selection | 0.2.0 | 0.2.0 | 2026-12-28 | #107 |
+| R-VIEW-007 | Display modes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-VIEW-008 | See-through parts in front of the selection | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-19 | #268 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-16 | #36 |
 | R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
 | R-VIEW-016 | A grid on the ground plane shows the size of things | 0.14.6 | 0.14.6 | 2026-12-18 | #242 |
 | R-VIEW-017 | Bring a chosen step into view | 0.19.0 | 0.19.0 | 2026-12-19 | #271 |
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | 0.19.0 | 0.19.0 | 2026-12-19 | #272 |
-| R-WOOD-001 | Lumber and sheet stock with true sizes | 0.21.3 | 0.21.3 | 2026-12-27 | #73 |
+| R-WOOD-001 | Lumber and sheet stock with true sizes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-WOOD-002 | Use a stock in a project | 0.21.3 | 0.21.3 | 2026-12-27 | #73 |
 | R-WOOD-003 | Cut a part from stock | 0.21.3 | 0.21.3 | 2026-12-27 | #75 |
 | R-WOOD-004 | Grain direction and the space's saw | 0.21.2 | 0.21.2 | 2026-12-27 | #75 |
 | R-WOOD-005 | Dado, rabbet and box joints | 0.21.3 | 0.21.3 | 2026-12-27 | #76 |
-| R-WOOD-006 | Mortise and tenon, dowels and pocket holes | 0.21.2 | 0.21.2 | 2026-12-27 | #76 |
-| R-WOOD-007 | Point out parts that a joint made longer | 0.21.3 | 0.21.3 | 2026-12-27 | #81 |
+| R-WOOD-006 | Mortise and tenon, dowels and pocket holes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-007 | Point out parts that a joint made longer | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-WOOD-008 | Cabinet from its outside size | 0.21.3 | 0.21.3 | 2026-12-27 | #77 |
 | R-WOOD-009 | Drawers for an opening | 0.21.3 | 0.21.3 | 2026-12-27 | #77 |
 | R-WOOD-010 | Panel from boards | 0.21.2 | 0.21.2 | 2026-12-27 | #81 |
 | R-WOOD-011 | Test fit | 0.21.3 | 0.21.3 | 2026-12-27 | #78 |
 | R-WOOD-012 | Build order in an exploded view | 0.21.3 | 0.21.3 | 2026-12-28 | #368 |
-| R-WOOD-013 | Turning profile and revolved leg | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
-| R-WOOD-014 | Full-size turning template | 0.2.0 | 0.2.0 | 2026-12-27 | #79 |
-| R-WOOD-015 | Inlay pocket and insert | 0.2.0 | 0.2.0 | 2026-12-27 | #80 |
-| R-WOOD-016 | Cut list | 0.21.3 | 0.21.3 | 2026-12-27 | #81 |
-| R-WOOD-017 | Board feet and lumber order | 0.2.0 | 0.2.0 | 2026-12-27 | #81 |
-| R-WOOD-018 | Sheet layout | 0.2.0 | 0.2.0 | 2026-12-27 | #81 |
-| R-WOOD-019 | Printed plan set | 0.2.0 | 0.2.0 | 2026-12-28 | #82 |
+| R-WOOD-013 | Turning profile and revolved leg | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-014 | Full-size turning template | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-015 | Inlay pocket and insert | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-016 | Cut list | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-017 | Board feet and lumber order | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-018 | Sheet layout | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-019 | Printed plan set | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-25 | #53 |

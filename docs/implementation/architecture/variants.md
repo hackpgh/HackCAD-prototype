@@ -5,7 +5,7 @@ title: Variants and batch export
 # Variants and batch export
 
 How one project holds several sizes of the same model and writes a file for each, as the code on `main` is built (#54). It
-implements R-PRM-014 (the table of variants), R-PRM-015 (seeing one variant, or all of them) and R-PRM-016 (a file for each variant,
+keeps the table as M-PRM-2 and implements R-PRM-014 (the table of variants), R-PRM-015 (seeing one variant, or all of them) and R-PRM-016 (a file for each variant,
 named from its values) on the screens SCR-PARAM-03 (the Variants tab of the Parameters panel) and DLG-PARAM-04 (Batch export).
 
 A variant is a row of values for some of the project's parameters, such as the sizes of a Gridfinity bin: Screws 1 × 1 × 3, Bits
@@ -109,3 +109,9 @@ the dialog waits for it first.
 - A formula of a variant is not rewritten when a parameter it names is renamed.
 - The arrow beside Export in DLG-EXPORT-01 that would list Batch…; batch export is in the File menu instead.
 - A variant that builds no shape at all is missing from Show all; its row says why.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The entity that the table is kept as (audit, #402) |

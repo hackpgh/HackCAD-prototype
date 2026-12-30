@@ -4,7 +4,7 @@ title: Sketches on planes and faces
 
 # Sketches on planes and faces
 
-How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
+How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It keeps a sketch as M-SKT-1, realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
 R-SKT-005, R-SKT-006, R-SKT-007, R-SKT-051, R-SKT-054, R-SKT-055, R-SKT-056 and R-SKT-057, and builds DLG-SKETCH-01, DLG-SKETCH-06 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a sketch
@@ -337,6 +337,12 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 - **R-SKT-005.C1:** library parts cannot be inserted yet, so no sketch lies on one. Datum planes have the command `add_plane` and no control in the window.
 - **R-SKT-007, curved faces:** no command makes one yet. The core's tests use cylinders, and the pop-over is tested with made answers.
 - **SCR-SKETCH-01:** the count of what is free comes with issue 18.
-- **R-SKT-015.C8:** C is Circle in a sketch. Chamfer, its meaning outside, is not built, so only half of the shared key can be seen.
+- **R-SKT-015.C8:** C is Circle in a sketch and [Chamfer](rounds.md) outside.
 - A finished sketch is not drawn in the model, only named in the tree and the timeline.
 - **Rulers in inch fractions:** the lines are labelled in steps of 1, 2, 5, 10 …, so with a grid of 1/4 in the labels can be 1 1/4 in apart.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The entity that a sketch is (audit, #402) |

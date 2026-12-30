@@ -76,7 +76,7 @@ The functions of A-REND-1 are `Renderer::start(window)` and `draw(scene, view)` 
 The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers, the ghosts of the view from below and the plane of the [section view](section-view.md). The ghost of a model tool (#31) is two layers of the view: its faces in the theme's `ghost` colour at 30 %, and its
 edges as dashes over the model (`ghostFailed`, red, when the step cannot be built); see [Extrude, Revolve, Sweep and Loft](model-tools.md). The view also says which of [four displays](#the-four-displays) is used and which bodies are
 [in front of the selection](#parts-in-front-of-the-selection). Toolpaths and height fields are not built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; two views link their cameras only in the Split view, where each follows the other's `cameraChanged()`.
-`picture()` serves the tests and a window without a display; history step pictures and thumbnails are not built. In the shell (A-UI-1 P5) the corner,
+`picture()` serves the tests, a window without a display and the pictures of the steps in the [history](history.md); thumbnails of project files are not built. In the shell (A-UI-1 P5) the corner,
 its row of buttons, the keys and gestures and the selection by click and box are on this page.
 
 ## Drawing
@@ -205,7 +205,7 @@ view. Pan, zoom and "Zoom to fit" keep a tilt; a standard view ends it.
   (`SketchPicks::press()`). A press on empty space in an open sketch therefore orbits too. The box is provisional (SRC-41): which gesture draws it
   is to be decided again with testers.
 - **The hint.** `ModelSelectionMode::hint()` says how the left button works while nothing is selected and no tool is on, once the project has a
-  step: "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux.
+  step: "Click to select · Drag turns the view · Option + drag moves it · Shift + drag for a box", with Alt on Windows and Linux.
 - **Alt and the menu bar.** `QMenuBar` takes the keyboard when Alt is released, unless the mouse was used meanwhile, and a wheel does not count.
   After scrolling with Alt the view therefore sends itself a mouse move.
 
@@ -563,3 +563,9 @@ Without a device the programs that need one are reported as skipped, with the re
   it hides nothing any more, until the two are apart on the screen or something else is selected.
 - The displays and see-through parts were tested with made events, not yet by hand.
 - Not built: looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E6 and A1).
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The words of the selection hint as the app says them (audit, #402) |
