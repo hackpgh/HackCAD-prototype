@@ -1,5 +1,6 @@
 #include "core/assembly/mate.h"
 
+#include "core/assembly/lists.h"
 #include "core/eval/model_steps.h"
 
 #include <algorithm>
@@ -29,12 +30,6 @@ bool flag(const json::Value &value, const char *name) {
     return given && *given->as<bool>();
 }
 
-json::Value numbers(const At &at) {
-    json::Array list;
-    for (const double number : at)
-        list.push_back({number});
-    return {std::move(list)};
-}
 At numbers_in(const json::Value *value) {
     At at = HERE;
     if (const auto given = eval::model_steps::numbers_of(value, at.size()); !given.empty())

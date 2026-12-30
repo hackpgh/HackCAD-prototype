@@ -8,6 +8,7 @@
 
 #include "core/json.h"
 #include "core/kernel/kernel.h"
+#include "core/library/space_layer.h"
 
 #include <cstdint>
 #include <exception>
@@ -35,6 +36,12 @@ template <typename Function> hc_status run(Function function) noexcept {
 
 /** Reads an object that a definition of the schema describes; the reason when it is something else. */
 std::optional<std::string> read_object(const char *text, const char *definition, json::Value &result);
+
+/**
+ * Reads what hc_load_stock() and hc_load_bits() are asked to read, by the definition `stock_reading`; nothing, with the reason
+ * kept as by fail(), when it is something else. Without a text everything is at its default.
+ */
+std::optional<library::LayerReading> stock_reading(const char *text);
 
 /** The answer to a call for a document that was closed. */
 inline hc_status no_document() noexcept { return fail(HC_NO_DOCUMENT, "The document is closed."); }

@@ -1,5 +1,6 @@
 #include "core/assembly/instance_commands.h"
 #include "core/assembly/instances.h"
+#include "core/assembly/lists.h"
 #include "core/assembly/mates.h"
 #include "core/print/process.h"
 #include "core/session.h"
@@ -13,13 +14,6 @@
 
 namespace assembly {
 namespace {
-
-json::Value numbers(const At &at) {
-    json::Array list;
-    for (const double number : at)
-        list.push_back({number});
-    return {std::move(list)};
-}
 
 /** What the source of a missing one was, in plain words. */
 std::string missing_words(const Instance &one) {

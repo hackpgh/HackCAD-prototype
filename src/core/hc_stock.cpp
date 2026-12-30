@@ -6,6 +6,7 @@
 
 #include "core/context.h"
 #include "core/hc_support.h"
+#include "core/json_fields.h"
 #include "core/schema.h"
 #include "core/stock/library.h"
 
@@ -13,28 +14,17 @@
 #include <string>
 #include <utility>
 
+using json_fields::text_of;
 using hc_support::fail;
 using hc_support::run;
-
-namespace {
-
-std::string text_of(const json::Value &object, const char *name) {
-    const auto *member = object.member(name);
-    const auto *text = member ? member->as<std::string>() : nullptr;
-    return text ? *text : std::string();
-}
-
-} // namespace
 
 hc_stock *hc_load_stock(const char *reading) {
     hc_stock *result = nullptr;
     run([&] {
-        const auto given = json::parse(reading ? reading : "{}");
-        if (!given)
-            return fail(HC_BAD_ARGUMENT, "What to read is not JSON.");
-        if (const auto problem = schema::check(*given, *schema::definition("stock_reading")))
-            return fail(HC_BAD_ARGUMENT, problem->c_str());
-        result = new hc_stock{json::write(stock::to_json(stock::load_library(library::reading_of(*given))))};
+        const auto wanted = hc_support::stock_reading(reading);
+        if (!wanted)
+            return HC_BAD_ARGUMENT;
+        result = new hc_stock{json::write(stock::to_json(stock::load_library(*wanted)))};
         return HC_OK;
     });
     return result;

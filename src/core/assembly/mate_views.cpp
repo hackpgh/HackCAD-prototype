@@ -1,6 +1,7 @@
 #include "core/assembly/mate_views.h"
 
 #include "core/assembly/instances.h"
+#include "core/assembly/lists.h"
 #include "core/assembly/mate.h"
 #include "core/assembly/mate_commands.h"
 #include "core/assembly/mate_frames.h"
@@ -31,20 +32,6 @@ namespace {
 
 using core::Model;
 using solver::Type;
-
-json::Value numbers(const At &at) {
-    json::Array list;
-    for (const double number : at)
-        list.push_back({number});
-    return {std::move(list)};
-}
-
-json::Value texts(const std::vector<std::string> &all) {
-    json::Array list;
-    for (const auto &text : all)
-        list.push_back({text});
-    return {std::move(list)};
-}
 
 /** Why the pick of an end was not found again. */
 std::string lost(const Model &model, const End &end) {

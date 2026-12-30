@@ -25,12 +25,10 @@ struct hc_bits {
 hc_bits *hc_load_bits(const char *reading) {
     hc_bits *result = nullptr;
     run([&] {
-        const auto given = json::parse(reading ? reading : "{}");
-        if (!given)
-            return fail(HC_BAD_ARGUMENT, "What to read is not JSON.");
-        if (const auto problem = schema::check(*given, *schema::definition("stock_reading")))
-            return fail(HC_BAD_ARGUMENT, problem->c_str());
-        auto text = json::write(core::cam::to_json(core::cam::load_bits(library::reading_of(*given))));
+        const auto wanted = hc_support::stock_reading(reading);
+        if (!wanted)
+            return HC_BAD_ARGUMENT;
+        auto text = json::write(core::cam::to_json(core::cam::load_bits(*wanted)));
         result = new hc_bits{std::move(text)};
         return HC_OK;
     });

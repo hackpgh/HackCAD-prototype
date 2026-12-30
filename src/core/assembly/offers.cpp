@@ -1,6 +1,7 @@
 #include "core/assembly/offers.h"
 
 #include "core/assembly/instances.h"
+#include "core/assembly/lists.h"
 #include "core/assembly/mate_commands.h"
 #include "core/assembly/mate_frames.h"
 #include "core/assembly/mates.h"
@@ -50,13 +51,6 @@ double length(const Vec3 &a) { return std::sqrt(dot(a, a)); }
 double off_line(const Vec3 &point, const Vec3 &on, const Vec3 &way) {
     const auto to = less(point, on);
     return length(along(to, way, -dot(to, way)));
-}
-
-json::Value numbers(const At &at) {
-    json::Array list;
-    for (const double number : at)
-        list.push_back({number});
-    return {std::move(list)};
 }
 
 /** The step `library_part` of a part of the project; null for a part that was drawn here. */
