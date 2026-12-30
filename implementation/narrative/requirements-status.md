@@ -15,7 +15,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-019 | Library and update packages are verified | 0.2.0 | 0.2.0 | 2026-12-22 | #138 |
 | R-APP-024 | Speed on the hardware floor | 0.21.0 | 0.21.0 | 2026-12-25 | #141 |
 | R-APP-025 | Everything from the keyboard, announced to screen readers | 0.21.0 | 0.21.0 | 2026-12-25 | #142 |
-| R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-22 | #142 |
+| R-APP-026 | Scale, themes, contrast and motion | 0.12.5 | 0.12.5 | 2026-12-30 | #352 |
 | R-APP-027 | All wording can be translated | 0.21.0 | 0.21.0 | 2026-12-25 | #142 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |

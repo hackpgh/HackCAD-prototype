@@ -2130,7 +2130,7 @@ Members learn one cycle and it holds everywhere, from push-pull to a CAM pocket.
 
 ### UXR-SHELL-002 Colour roles, never colour alone { #uxr-shell-002 }
 
-Colour-blind members and printed screenshots must read the same as the colour screen. Purple text is always a parameter value; violet dashed lines are always a reference.
+Colour-blind members and printed screenshots must read the same as the colour screen. Purple text is always a parameter value; violet dashed lines are always a reference. An empty box or field is only its edge, so that edge is drawn stronger than the frames around groups of controls.
 
 | | Statement |
 |---|---|
@@ -2138,6 +2138,7 @@ Colour-blind members and printed screenshots must read the same as the colour sc
 | C2 | Every colour state MUST also have its paired cue: thicker outline (selected), thin outline (hover), dashed edges (preview), warning triangle (error), exclamation circle (warning), check mark (valid), "REF" label and dashes (reference overlay), lock icon (reference object). |
 | C3 | Text MUST have a contrast of at least 4.5:1 and geometry outlines at least 3:1 in every theme. |
 | C4 | A value that comes from a parameter MUST be purple and show its name. |
+| C5 | The edge of an enabled tick box, radio button or field MUST have a contrast of at least 3:1 to the ground it stands on, in every theme, with and without the keyboard focus. |
 | V1 | Screenshots of each state in greyscale are still told apart; contrast is measured per theme. |
 
 ### UXR-SHELL-003 Keyboard map { #uxr-shell-003 }

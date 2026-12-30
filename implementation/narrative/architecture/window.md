@@ -309,7 +309,7 @@ flowchart LR
 ```
 
 - It comes on top of the system's scale: the units of Qt stay those of the desktop, and the 3D view still draws one pixel for one pixel of the screen.
-- At 100 % Qt's plain Fusion style is in use, without `InterfaceStyle`, so nothing changes for who never sets a scale.
+- `InterfaceStyle` draws the app at every scale and in every theme (#352). At 100 % it leaves the sizes of Qt's Fusion style as they are.
 - **It can always be undone.** Dialogs are never larger than the screen and scroll, so "Interface scale" can be reached at 200 % in a window of 1280 × 800, by the menu, the
   command search and the keyboard.
 - **A window looks the same whichever way it got its size**: opened at a scale, or changed to it from a smaller or a larger one. Three things of Qt stand in the way.
@@ -345,9 +345,23 @@ flowchart LR
   `SentenceButton` too (#83, `src/shell/sentence_button.h`): as a `QPushButton` its words made the rail wider at large scales.
 - **Not scaled:** the menu bar at the top of the screen on macOS, title bars, and the dialogs for files. The system draws them.
 - macOS has fonts of its own for some sorts of widgets. `QApplication::setFont()` takes them away, so `applyInterfaceFonts()` gives each back at its new size.
+- The theme "System" follows light and dark, not the system's setting for more contrast.
 
-High contrast also needs `InterfaceStyle`, because the lines of Fusion are only a little darker than the ground and cannot be seen on black. "System"
-follows light and dark, not the system's setting for more contrast.
+#### Outlines
+
+The lines of Fusion are only a little darker than the ground: 1.0 to 1.2 to 1 around an empty tick box in the dark theme, 1.7 to 1.9 to 1 in the light one.
+`InterfaceStyle` draws over them (R-APP-026.C8, #352):
+
+| What | Light and dark | High contrast |
+|---|---|---|
+| Tick boxes (also in lists, menus and the titles of groups), radio buttons, text fields, drop-downs, number fields | `PlaceholderText`, the colour of quiet text | `WindowText`, dotted when greyed out |
+| The same with the keyboard focus | `viewColours().accent`, twice as thick; `Highlight` has only 2.8:1 on the dark window | the same |
+| A box in a selected row | `WindowText`; in the colour of the row's own text, boxes of rows that touch would run into one | the same |
+| Buttons, tabs, frames, menus, tooltips, scroll bars, sliders | as Fusion draws them | `WindowText`, with the focus `Highlight` |
+
+- A drop-down has `State_Selected` while it has the focus, so only the box of a row or an entry looks at that state.
+- `QApplication::style()->name()` is empty, because `InterfaceStyle` is a `QProxyStyle`; the name `fusion` is that of its `baseStyle()`.
+- Not changed: an entry of a menu that is one of several shows a dot when it is chosen and nothing when it is not, and the boxes in menus do not grow with the interface scale.
 
 ### A drop-down that changes its own width
 
@@ -503,6 +517,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones, and the conflict card, the parameters panel and the start screen with letters twice as wide (`shell.three_screens_with_wider_letters`); the card is checked on its own there, without the sketch's hint bar |
+| `outlines_test` | The edges of empty boxes and fields against the ground, on panels, lists, menus and the colour of the 3D view, in three themes, at 100 and 200 %, with and without the focus (R-APP-026 TC-6) |
 | `rebuild_test` | The window during a rebuild, and what it says of a step that failed |
 | `latest_job_test` | [Work beside the window](#state-and-threads): one hand-over on the window's thread, outdated and cancelled results dropped, a second start cancels the first, the destructor joins every thread |
 | `status_bar_test` | What is selected, areas and lengths, the message and the time of a rebuild, shortened texts |

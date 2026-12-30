@@ -3,8 +3,8 @@ requirement: R-APP-026
 title: Scale, themes, contrast and motion
 status: partial
 version: 0.12.5
-date: 2026-12-22
-issue: 142
+date: 2026-12-30
+issue: 352
 ---
 
 # R-APP-026 — Scale, themes, contrast and motion
@@ -13,6 +13,7 @@ issue: 142
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.12.5 | 2026-12-30 | partial | #352 | The edges of tick boxes, radio buttons and fields to type or choose in have at least 3:1 to the ground in the light, dark and high contrast theme, with and without the keyboard focus, also in lists, menus and selected rows (C8, TC-6, outlines_test); before it was 1.0 to 1.2 in dark and 1.7 to 1.9 in light, and number fields had no edge in high contrast. InterfaceStyle now draws the app at every scale and in every theme. Buttons, tabs, group frames and sliders keep the lines of Fusion in light and dark. Not met, as before: C7 for some small targets, C4 for disabled words, C5 and C6 in part | [Window and projects](../narrative/architecture/window.md), [Screens and mockups](../narrative/architecture/screens.md) |
 | 0.12.5 | 2026-12-22 | partial | #142 | The Language field of Settings > Appearance is enabled and lists each language that has a file, with how much is translated. Left as before: hit targets below 24 px, words of disabled controls in light and dark, shortened group names at 200 %, stepped playback under reduced motion, and appearance_test in each language | [Languages, names and keys](../narrative/architecture/languages-and-keys.md), [Window and projects](../narrative/architecture/window.md) |
 | 0.12.5 | 2026-12-21 | partial | #307 | Audit of the implementation site: the clauses were reworded or added by later specification audits to match the code as built; the code was read again and is unchanged by this. What is recorded before still holds. | [Window and projects](../narrative/architecture/window.md) |
 | 0.10.28 | 2026-12-18 | partial | #219 | With letters twice as wide, at every scale from 100 to 200 %, the conflict card, the parameters panel and the start screen keep all their text (C2): the card's Remove another rule instead and the two lines of the tutorial card go on in a second line, and the tabs of the parameters panel keep their whole names, the search and + Add going below them, instead of scroll arrows on top of each other. Normal letters look as before, but that button is 1 px higher, as high as its neighbours. Test shell.three_screens_with_wider_letters. Not met with such letters: C2 for the sketch's hint bar and, at 175 %, the left label of the split panel. Not met, as before: C7 for the start screen's name field and units, the status bar's units, the axis widget's balls and rows of lists; C4 for disabled words. Not there yet: C5, C6, other languages | [Window and projects](../narrative/architecture/window.md) |

@@ -337,7 +337,7 @@ UXR-PARAM-001 | requirements | active | 0.1.0 r0 | - | Every number field is the
 UXR-PARAM-002 | requirements | active | 0.1.0 r0 | - | Values read in the project's units
 UXR-PRINT-001 | requirements | active | 0.1.0 r0 | - | Gaps are shown with a number and a plain word
 UXR-SHELL-001 | requirements | active | 0.1.0 r0 | - | One cycle for every tool
-UXR-SHELL-002 | requirements | active | 0.1.0 r0 | - | Colour roles, never colour alone
+UXR-SHELL-002 | requirements | active | pending r1 | - | Colour roles, never colour alone
 UXR-SHELL-003 | requirements | active | 0.17.3 r2 | - | Keyboard map
 UXR-SHELL-004 | requirements | active | 0.6.4 r2 | - | Size, density and motion
 UXR-SHELL-005 | requirements | active | 0.1.0 r0 | - | Units and values in fields

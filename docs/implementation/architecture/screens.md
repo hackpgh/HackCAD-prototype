@@ -117,6 +117,8 @@ The palettes follow the colours of the mockups. The selection colour is darker, 
 white text on the latter has a contrast of only 3.7:1. Every pair of text and ground has at least 4.5:1, which a test measures; greyed-out
 text is measured in high contrast only.
 
+The edges of boxes and fields have at least 3:1 in every theme ([Outlines](window.md#outlines)).
+
 High contrast is light text on black with white lines, and yellow for what is selected, which is also marked by its outline, its check mark or its bar.
 
 A new palette reaches open windows only while the event loop runs. A test that changes the theme opens its window afterwards.
@@ -132,7 +134,7 @@ A new palette reaches open windows only while the event loop runs. A test that c
 - The states preview and error of a face have no look yet, because nothing shows them (R-APP-026.C5).
 - The change of theme is tested only on a computer with a display.
 - Pictures are for people. Comparing them with earlier ones comes with R-APP-907.
-- **Queued:** an unticked tick box can hardly be seen in the dark theme (#352), and `appearance_test` uses a second window without checking that it opened (#359).
+- **Queued:** `appearance_test` uses a second window without checking that it opened (#359).
 
 ## How the registrations get into the tests
 
