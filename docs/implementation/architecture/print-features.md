@@ -81,7 +81,7 @@ twice the inset fails with `nothing_left`.
 |---|---|
 | `print_feature_mode.h` | `PrintFeatureMode`: the tool `print_features`. Keeps the two bodies, or for a diffuser the edge named by the core (`pickEdge()`, through `edge_pick::ask`), measures the hinge gap from their bounds, reads the sizes, sends the add command and opens the Fit tool for Test fit. Listed once in `buildModes()` |
 | `print_feature_panel.h` | `PrintFeaturePanel`: the Make choice and one box of rows per kind (E1 to E4), the shared Clearance row with Test fit (E6) and the why line (E5) |
-| `tool_words.cpp`, `pictures.cpp` | The words and the picture of `print_features` |
+| `tool_words.cpp`, `pictures_tools.cpp` | The words and the picture of `print_features` |
 
 ## Tests
 
@@ -107,3 +107,4 @@ twice the inset fails with `nothing_left`.
 |---|---|---|
 | 1 | 2026-12-22 | The page: snap fits, living hinges and springs (#136) |
 | 2 | 2026-12-22 | Diffusers (#137) |
+| 3 | 2026-12-30 | Refactor (#407): the picture tables are in files of their own by area |

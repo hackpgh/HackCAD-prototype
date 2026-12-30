@@ -35,6 +35,7 @@ flowchart TD
 |---|---|
 | `start_window.h` | `StartWindow`: puts the others together. An issue should rarely need to change it |
 | `start_screen.h`, `cards.h`, `pictures.h` | The start screen, its cards, and the pictures on them, drawn by code in the colours of the theme; its recent list, templates and samples: [Recent projects, templates and samples](start-screen.md) |
+| `pictures_kinds.cpp`, `pictures_tools.cpp`, `pictures_stock.cpp` | The shapes of the pictures, one table each (`pictures_shapes.h`): types and the kinds to choose from (`type-`, `part-`, `hole-`, `drawer-`, `joint-`, `mate-`), tools (`tool-`), and stock and boards (`stock-`, `board-`, `proto-`). A new picture goes to the file of its area; `pictures.cpp` draws from all three |
 | `project_files.h` | `ProjectFiles`: everything that replaces or closes the open project, with its questions; `folderOf()`, the folder suggested for its files |
 | `export_mode.h`, `export_dialog.h` | "Export…" in the File menu and its dialog: [Export](export.md) |
 | `import_mode.h`, `import_dialog.h`, `move_reference_dialog.h`, `imported_bodies.h` | "Import…" in the File menu, its dialog, and what references look like: [Import and references](import.md) |
@@ -536,7 +537,7 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Letters twice as wide:** the sketch's hint bar (SCR-SKETCH-01) loses words, and at 175 % the label of the left side of the split panel (SCR-MODEL-03).
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
-- **Toolbar:** 24 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
+- **Toolbar:** 24 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn by code (`pictures.cpp`, their shapes in `pictures_tools.cpp` and its neighbours), not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
 - **Printer and bed check** (SCR-SHELL-04.E5) is built ([Printers and the bed check](printers.md)); its "Orient" button is disabled ("Comes in a later version").
 - **Some tools cannot be used yet.** Each comes with its own issue; until then "Show all tools" lists it as one that is coming.
 - **At 200 % in a small window** the open properties panel covers the end of the hint row (queued, #377).

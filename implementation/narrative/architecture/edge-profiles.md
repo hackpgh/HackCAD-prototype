@@ -53,7 +53,7 @@ body was at this step (`model_steps::last_before()`, in `model_reads.cpp`), so t
 |---|---|
 | `edge_profile_mode.h` | `EdgeProfileMode`: the tool `edge_profile`. Picks tangent chains, keeps the body, lists the part's sketches, draws the picked edges in the accent colour and the failing corner red, sends `add_edge_profile`; opening a step again sends `edit_edge_profile`. Listed once in `buildModes()` (`workspace_modes.cpp`) |
 | `edge_profile_panel.h` | `EdgeProfilePanel`: Profile (E1), the number of edges with a cross (E2), Cut, Join and New body as three toggle buttons, Cut first (E3), Fit with each fit's feel (E4), Upside down and Other side in the row Turn (E5), Inset as a value field that takes `=name` (E6), then the red and amber lines and OK and Cancel |
-| `tool_words.cpp`, `pictures.cpp` | The words and the picture of `edge_profile`; `data/tool_sets.json` and `data/profiles/print3d.json` put it on the toolbar after Fit |
+| `tool_words.cpp`, `pictures_tools.cpp` | The words and the picture of `edge_profile`; `data/tool_sets.json` and `data/profiles/print3d.json` put it on the toolbar after Fit |
 
 ## In the core
 
@@ -87,3 +87,4 @@ body was at this step (`model_steps::last_before()`, in `model_reads.cpp`), so t
 |---|---|---|
 | 1 | 2026-12-20 | The page: Edge profile (#47) |
 | 2 | 2026-12-30 | What the Woodworking toolbar lacks (audit, #402) |
+| 3 | 2026-12-30 | Refactor (#407): the picture tables are in files of their own by area |

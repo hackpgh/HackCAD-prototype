@@ -36,7 +36,7 @@ nothing.
 | `pattern_mode.h` | `PatternMode`: the tools `pattern` (key P), `mirror` and `combine`, listed once in `buildModes()` (`workspace_modes.cpp`). Picks bodies from clicks and the selection, hands the panel's arguments to the ghost through `preview()`, and says in the hint what is still needed. Owns the action "Make this an idler end…" (E11), which `StartWindow::showTools()` puts into the Insert menu only in the Model workspace with the model's own tools; it asks the view `idler_offer` whether the selected body is a mirrored motor mount, and is grey with "Works on a copy of a motor mount" when not (S5) |
 | `pattern_panel.h` | `PatternPanel`: Items (E1), Kind (E2: Linear, Circular, and Along path grey for now), two directions with count, spacing and Fit evenly (E3, E6; Direction 2 off until ticked), the circle's axis, count and angle (E4), Merge into one body (E7), the mirror plane with an offset, a body's middle across X, Y or Z, or a flat face (E8), Keep linked (E9), the combine rows (E10) and the idler's slot length. `total()` says what will be made: "3 by 2, 6 copies" (A1), "1 copy" (S2), "0 copies: the original goes too" (S1). Built on `operation_panel_parts.h` |
 | `model_operation_mode.h` | `faceName()` moved here from `ExtrudeMode`, shared by Extrude and Mirror; `added()` is called after the step was added, which Mirror uses to send `edit_mirror` with `keepLinked` false when Keep linked was taken off (a second undo step) |
-| `tool_words.cpp`, `pictures.cpp` | The words and the picture of `mirror`: its card says "Copy to the other side", the command search "Makes a matching copy on the other side" (R-FEAT-019 C6) |
+| `tool_words.cpp`, `pictures_tools.cpp` | The words and the picture of `mirror`: its card says "Copy to the other side", the command search "Makes a matching copy on the other side" (R-FEAT-019 C6) |
 
 Mirror is on the print3d, machining and woodworking toolbars after Pattern (`data/profiles/*.json`, `data/catalogue.json`).
 
@@ -82,3 +82,4 @@ a pattern grows; a mirror has the one copy `1` ([Naming](naming.md)).
 | 2 | 2026-12-21 | The kept shape of an unlinked mirror is checked when it is read (#306) |
 | 3 | 2026-12-25 | The holes of a repeated library part are repeated with it (#66) |
 | 4 | 2026-12-30 | An unlinked mirror keeps what it is a copy of, and its own shape without the steps after it (#347) |
+| 5 | 2026-12-30 | Refactor (#407): the picture tables are in files of their own by area |

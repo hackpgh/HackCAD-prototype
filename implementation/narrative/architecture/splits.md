@@ -43,7 +43,7 @@ in two halves", "Lip 1 added: the lip on one body, the groove in the other".
 |---|---|
 | `split_mode.h` | `SplitMode`: the tool `split`. Keeps the body and its part, puts the cut in the middle of the body from the scene's bounds (`placeMiddle()`), picks a body or a flat face by a click, and builds the command; for a lip the part is the split's, or that of the body with the lip; `lipBodies()` keeps the two bodies of a lip between bodies. `ModelOperationMode::commit()` waits for the last feature an enclosure adds, `lip-N`. Listed once in `buildModes()` (`workspace_modes.cpp`) |
 | `split_panel.h` | `SplitPanel`: the Make choice (I1, object name `splitMake`), plane or face and offset (E2), Join with (E3), How many and the screw (E4), the clearance (E5), wall (E6), split at height (E7), lip on (E8) and the split for a lip or "Two bodies you click" (E9, `betweenBodies()`, `setLipBodies()`); rows are shown by kind (`showRows()`). `setMiddle()` replaces only a field that still shows the middle put last and was not typed in. Who changes Make while typing in a field that the other kind hides goes on in its first field (`enter()`). Built on `operation_panel_parts.h` as the other panels are |
-| `tool_words.cpp`, `pictures.cpp` | The words and the picture `tool-split` |
+| `tool_words.cpp`, `pictures_tools.cpp` | The words and the picture `tool-split` |
 
 ## In the core
 
@@ -82,3 +82,4 @@ in two halves", "Lip 1 added: the lip on one body, the groove in the other".
 |---|---|---|
 | 1 | 2026-12-20 | The page: Split with pins, dovetails and bosses, two-part enclosure, lip (#44) |
 | 2 | 2026-12-22 | A lip and groove between two bodies (#137) |
+| 3 | 2026-12-30 | Refactor (#407): the picture tables are in files of their own by area |

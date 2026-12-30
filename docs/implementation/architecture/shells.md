@@ -38,7 +38,7 @@ panel (`opens()`, `replace_step`).
 | `shell_panel.h` | `ShellPanel`: for Shell the wall (E1, a value field that takes `=name`), the faces to open (E2), Inside or Outside (E3), the layers with gap, liner and 0 to 12 ribs (E4; two layers are always inside), the section with its sizes as text under it (E5, A1); for Draft the faces (E6), the angle, 2° by default (E7), and the pull direction with a button that turns it (E8). Built on `operation_panel_parts.h` as the other panels are |
 | `section_view.h` | `SectionView`: the body before the step without its open faces, and the faces the ghost holds (a preview carries only the faces a step makes), cut through the middle from the front with `render::section()` and drawn in the colour of the text; each layer of the left wall at mid height is labelled "Wall 2 mm", "Gap 1.5 mm", "Liner 1.2 mm" in the project's units. The 3D view is not changed, so nothing has to be put back when the tool ends |
 | `preview_ghost.h` | `failedElement()`: the face number from 1 of the place where a red ghost failed, from the preview's `element` |
-| `tool_words.cpp`, `pictures.cpp` | The words and the pictures `tool-shell` and `tool-draft` of the two tools |
+| `tool_words.cpp`, `pictures_tools.cpp` | The words and the pictures `tool-shell` and `tool-draft` of the two tools |
 
 | File in `src/render/` | What it does |
 |---|---|
@@ -80,3 +80,4 @@ panel (`opens()`, `replace_step`).
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-20 | The page: Shell and Draft, the section in the panel, the red outline of a failed place (#41) |
+| 2 | 2026-12-30 | Refactor (#407): the picture tables are in files of their own by area |
