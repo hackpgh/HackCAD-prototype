@@ -102,6 +102,10 @@ a footprint, the plan adds a step `footprint_copies` to the bodies of the same p
 - Nothing is stored for a copy: another count or spacing moves, adds and removes the cuts with the copies, and a copy that is switched
   off (`skip`) has no hole and is not counted (C4).
 - The holes are named by the pattern's step and the copy, as the faces of a pattern are ([Naming](naming.md)).
+- A mirrored part whose **Keep linked** is switched off keeps its holes and its line in the parts list (C5). The mirror then keeps, beside its shape,
+  what it is a copy of, in `frozenPart`: the part with its size, settings, mode and process, the bodies it cuts, and where its copies stand
+  (`src/core/eval/model_kept_parts.h`). It needs nothing of the original any more, so it stays as it is when the original moves, changes its
+  mode or is deleted. Its holes go when the copy is deleted. A pattern or mirror of it cuts and counts as one of any other inserted part.
 
 ### How a part is made (R-LIB-014 C4)
 
@@ -166,6 +170,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | `src/core/library/build.h`, `.cpp` | `model_of()`, `cuts_of()`, `preset_mode()`, `is_locked()`, `keep()` |
 | `src/core/eval/model_library.h`, `.cpp` | The step `library_part`: its settings, its place |
 | `src/core/eval/model_footprints.h`, `.cpp` | The steps `footprint` and `footprint_copies`, the count of copies |
+| `src/core/eval/model_kept_parts.h`, `.cpp` | What a mirror keeps of a library part when Keep linked is switched off, written and read back |
 | `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: settings with padlocks, Insert as and its line, Insert |
 | `src/shell/library_insert.h`, `.cpp` | `LibraryInsert`: Insert and the tree's Insert as as commands, the modes shown in the tree |
 | `src/shell/model_tree.h`, `.cpp` | `showInserted()`, the Insert as menu |
@@ -181,7 +186,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 |---|---|
 | `tests/core/library/insert_test.cpp` | Each mode in the list and the files (R-LIB-004 TC-1), the mode changed and undone (TC-2), settings by a parameter and a locked one refused (TC-3), the ranking (R-LIB-005 TC-1), a joined part follows its hole (TC-3), holes not cut twice (R-LIB-006 TC-1), the T-track let in with the slip fit (TC-2), a magnet pocket with the press fit (TC-3) |
 | `tests/core/library/mount_test.cpp` | A mount as one step, moved with its part, switched off without it, and why it fails (R-ASM-007 TC-1 to TC-3) |
-| `tests/core/library/copies_test.cpp` | Magnets under two feet by a pattern of a pattern (R-LIB-015 TC-2), mirrors, a footprint added after the pattern, another count and spacing, a copy switched off |
+| `tests/core/library/copies_test.cpp` | Magnets under two feet by a pattern of a pattern (R-LIB-015 TC-2), mirrors, a footprint added after the pattern, another count and spacing, a copy switched off; Keep linked switched off, with the original moved, the project saved and opened, the copy deleted and all undone (TC-3), without the original, and with patterns and mirrors before and after |
 | `tests/core/library/motion_test.cpp` | The wheels of a carriage and their number (R-LIB-015 TC-1) |
 | `tests/shell/library_insert_test.cpp` | The preset mode and its line, settings with padlocks, Insert as one step with the chosen settings, the tree's mode and its menu |
 | `tests/core/library/machines_test.cpp` | The Shapeoko as a Reference only and its travel box (R-LIB-012 TC-1), a post that is too high (TC-2) |
@@ -202,7 +207,9 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 - **A mesh around the whole travel box**, with no triangle in it, is not reported as reaching in.
 - **Travel envelope on or off** is not kept with the project: it is on again when the project is opened.
 - **The first size shown** is the middle one, not the most used in the space (E1).
-- **An unlinked mirror** of an inserted part (Keep linked off) is a plain shape: its holes in the host go, and it is no longer counted as a copy. R-LIB-015 C5 asks to keep both; not built, queued as #347.
+- **A copy unlinked before 2026-12-30** has no holes and is not counted, because the project did not keep what it was. Undo, or delete the copy and mirror the part again.
+- **An unlinked copy and a newer version of its part:** after the update its holes are those of the new version, while its shape stays the old one.
+- **A footprint that is switched off** when Keep linked is switched off stays off for the copy.
 
 ## Revision history
 
@@ -213,3 +220,4 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | 3 | 2026-12-25 | The holes of copies, the parts list by settings and process with copies, the process from the part (#66) |
 | 4 | 2026-12-25 | Site audit #354: the unlinked mirror is a queued fix (#347) |
 | 5 | 2026-12-28 | Part + mount (#103) |
+| 6 | 2026-12-30 | A mirrored part keeps its holes and its count when Keep linked is switched off (#347) |

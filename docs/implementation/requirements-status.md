@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (82)
+## Partly implemented (81)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -39,7 +39,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-016 | Make holes by screw or insert | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
-| R-FEAT-019 | Mirror a step or body and keep it linked | 0.20.10 | 0.20.10 | 2026-12-21 | #310 |
+| R-FEAT-019 | Mirror a step or body and keep it linked | 0.20.10 | 0.20.10 | 2026-12-30 | #347 |
 | R-FEAT-021 | Split a body with pins, dovetails or screw bosses | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-FEAT-022 | Make a two-part enclosure in one go | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
@@ -55,7 +55,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-011 | Publish a project as a sample and start from it | 0.21.1 | 0.21.1 | 2026-12-25 | #60 |
 | R-LIB-012 | Insert the space's machines with their travel | 0.21.0 | 0.21.0 | 2026-12-25 | #65 |
 | R-LIB-014 | Fill the Motion and Profiles shelves | 0.21.0 | 0.21.0 | 2026-12-25 | #66 |
-| R-LIB-015 | Repeat an inserted part together with its holes | 0.21.0 | 0.21.0 | 2026-12-25 | #66 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -208,7 +207,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (215)
+## Implemented (216)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -309,6 +308,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-009 | Publish a part with open and locked settings | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-010 | Show the owner, take suggestions, and ship the Gridfinity sizes | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-013 | Show the cut while dragging and the mode in the tree | 0.2.0 | 0.2.0 | 2026-12-25 | #65 |
+| R-LIB-015 | Repeat an inserted part together with its holes | 0.21.0 | 0.21.0 | 2026-12-30 | #347 |
 | R-LIB-016 | Router bases by model, or measured by the member | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-LIB-018 | The shape of a library part, seen from a side | 0.21.0 | 0.21.0 | 2026-12-25 | #339 |
 | R-LIB-019 | Bring a library part's shape into the open sketch | 0.21.1 | 0.21.1 | 2026-12-25 | #340 |
