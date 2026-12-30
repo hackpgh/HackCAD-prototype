@@ -68,7 +68,9 @@ part, and says that the words can be changed only in another font.
 ## Files from outside
 
 A drawing file is read by the core's own readers, not by a library. A file over 50 MB or 100,000 curves is refused, nesting is limited, and scripts, links and
-entities are never followed. A damaged file gives a reason instead of a part. Lines, arcs, ellipses and splines up to the third degree stay exact; higher splines
+entities are never followed. A damaged file gives a reason instead of a part. Every number of a curve is checked, not only the box round it, so that what is
+accepted can be read again from the project. In an SVG the letters looked at are counted, those of a copied part and of a style rule each time they are used;
+at more than 200,000,000 the file is refused (`MOST_WORK` in `svg.cpp`). Lines, arcs, ellipses and splines up to the third degree stay exact; higher splines
 become eight cubic curves for each span.
 
 ## Many shapes on one face
@@ -97,6 +99,8 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
   a tip are HackCAD's own. Try the fit in scrap.
 - **Text in a drawing file is left out** and counted: turn it into paths first. So are pictures, clip paths, masks and patterns in SVG, and hatches, solids and
   tilted entities in DXF. Compressed SVG and binary DXF files are refused.
+- **The limit for style sheets and copies is our own**, measured on one Mac: the worst file found took 1.5 s of computing time until it was refused. Rules beyond
+  the first 20,000 of a file are not used.
 - **A white shape over a black one** in an SVG is not a hole, and an outline that crosses itself is refused.
 - **Letters are set one after the other.** Pairs are not moved closer together; scripts that join or reorder letters are not set correctly.
 - **No preview while a finished step is changed.** OK shows the result.
@@ -113,3 +117,4 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 |---|---|---|
 | 1 | 2026-12-27 | The page: text, drawings and scales on a face, text in a sketch, inlay (#80) |
 | 2 | 2026-12-27 | The insert and the cut list (#81) |
+| 3 | 2026-12-30 | Every number of a drawing is checked, and one limit for style sheets and copies (#381) |

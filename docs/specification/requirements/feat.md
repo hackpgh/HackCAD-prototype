@@ -343,6 +343,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 **As built (#80).** A drawing may go on any face with Text or Engrave, and an SVG or DXF file that is dropped on a face starts Engrave with it. The file is read on another thread, so the window stays usable. What is left out: text (turn it into paths first; the panel counts it), pictures, clip paths, masks and patterns in SVG; hatches, solids and entities that stand at an angle to the drawing plane in DXF. A white shape over a black one in an SVG is not a hole. A DXF file without units is read in millimetres, which is assumed. Compressed SVG and binary DXF files are refused. An outline that crosses itself is refused when it is raised or sunk, with the reason.
 
+**As built (#381).** Every number of a curve is checked, also control points and weights, so a drawing that is accepted can always be read again from the project. The work for style sheets, attributes and parts that are used many times counts towards one limit. The limit of 200,000,000 letters is our own, from measurements on one Mac on 2026-12-30: files made to reach it are refused after at most 1.5 s of computing time, a 47 MB drawing with 24,000 shapes and 1,000 classes stays below it, and none of the 3,550 drawing files that come with Inkscape is refused for it. Rules of a style sheet beyond the first 20,000 are not used.
+
 **Rationale.** Members bring artwork from Illustrator and Inkscape, and it usually arrives at the wrong size (SRC-26#p15). Shared files must not be able to run anything (SRC-15#p58).
 
 **Verification.** Known drawings with checked sizes.

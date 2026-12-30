@@ -281,7 +281,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-024 | Cut a socket shaped like the part it holds | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
-| R-FEAT-027 | Put a drawing on a face at an exact size | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-FEAT-027 | Put a drawing on a face at an exact size | 0.21.4 | 0.21.4 | 2026-12-30 | #381 |
 | R-FEAT-028 | Raise or engrave text and artwork | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-030 | Join two bodies with snap fits | 0.21.0 | 0.21.0 | 2026-12-25 | #136 |
