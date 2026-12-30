@@ -430,8 +430,30 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         return Refusal{*problem};
 
     Model model;
-    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "print", "variants", "geometry", "sheets", "netlist", "layouts",
-                                       "stock", "nextStock", "laidStock", "buildOrder", "cutList", "planSet", "faceMarks", "jobs", "instances", "assemblies", "mates"});
+    model.unknown = without(document, {
+        "lastNumbers",
+        "parts",
+        "parameters",
+        "printer",
+        "machine",
+        "print",
+        "variants",
+        "geometry",
+        "sheets",
+        "netlist",
+        "layouts",
+        "stock",
+        "nextStock",
+        "laidStock",
+        "buildOrder",
+        "cutList",
+        "planSet",
+        "faceMarks",
+        "jobs",
+        "instances",
+        "assemblies",
+        "mates",
+    });
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
