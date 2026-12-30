@@ -789,6 +789,10 @@ hackcad_add_shell_test(focus_order_test)
     set_tests_properties(shell.screens_folder PROPERTIES LABELS shell FIXTURES_SETUP screens_folder)
     hackcad_add_sharded_test(shell.screens_test screens_test ROWS everyScreenMatchesItsClauses ENVIRONMENT ${smallest_screen}
         BEFORE screens_folder)
+    # The outlines of boxes and fields against the ground they stand on, in every theme.
+    add_executable(outlines_test shell/outlines_test.cpp)
+    target_link_libraries(outlines_test PRIVATE hackcad_screens)
+    hackcad_add_shell_test(outlines_test)
     # The same screens at every interface scale, live.
     add_executable(appearance_test shell/graphics.h shell/shard.h shell/appearance_test.cpp)
     target_compile_definitions(appearance_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\"")

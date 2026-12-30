@@ -132,10 +132,7 @@ Theme currentTheme() { return themeNow(); }
 
 void useTheme(Theme theme) {
     themeNow() = theme;
-    if (interfaceScale() == 1 && theme != Theme::HighContrast)
-        QApplication::setStyle(QStringLiteral("fusion"));
-    else
-        QApplication::setStyle(new InterfaceStyle(theme == Theme::HighContrast)); // the app owns it
+    QApplication::setStyle(new InterfaceStyle(theme == Theme::HighContrast)); // the app owns it
     QApplication::setPalette(themePalette(theme)); // also replaces the colours macOS gives to single sorts of controls
     applyInterfaceFonts();                         // a change of the system's colours also gives macOS's fonts back
 }

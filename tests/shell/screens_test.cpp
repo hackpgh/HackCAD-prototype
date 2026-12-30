@@ -22,6 +22,7 @@
 #include <QList>
 #include <QMenu>
 #include <QMenuBar>
+#include <QProxyStyle>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QStyle>
@@ -46,6 +47,12 @@ Screen trialScreen(const QJsonObject &built) {
              {u"E3"_s, u"\"Section on\" chip | — | while the panel is closed"_s},
              {u"E4"_s, u"Picture | the model | no words"_s}},
             {u"E3"_s}, built};
+}
+
+/** The name of the style that draws the app, which is below the one that adds the scale and the outlines. */
+QString styleName() {
+    const auto *proxy = qobject_cast<const QProxyStyle *>(QApplication::style());
+    return proxy ? proxy->baseStyle()->name() : QApplication::style()->name();
 }
 
 } // namespace
@@ -235,7 +242,7 @@ void ScreensTest::aMissingOrRewordedElementFails() {
 
 // R-APP-915 TC-2; each system's CI run repeats it
 void ScreensTest::fusionInLightAndDark() {
-    QCOMPARE(QApplication::style()->name(), u"fusion"_s);
+    QCOMPARE(styleName(), u"fusion"_s);
     Project project;
     Settings settings;
     const auto light = takePicture(*std::make_unique<StartWindow>(project, settings));
@@ -244,7 +251,7 @@ void ScreensTest::fusionInLightAndDark() {
     QCOMPARE(light.pixelColor(720, 880), themePalette(Theme::Light).window().color());
 
     useTheme(Theme::Dark); // reaches windows that are already open only while the app's event loop runs
-    QCOMPARE(QApplication::style()->name(), u"fusion"_s);
+    QCOMPARE(styleName(), u"fusion"_s);
     QCOMPARE(takePicture(*std::make_unique<StartWindow>(project, settings)).pixelColor(720, 880), themePalette(Theme::Dark).window().color());
 
     for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
@@ -274,7 +281,7 @@ void ScreensTest::followsTheSystem() {
         QSKIP("Without a display there is no system theme to change; run with QT_QPA_PLATFORM=cocoa, windows or xcb");
     QTRY_COMPARE(QApplication::palette().window(), wanted().window());
     QCOMPARE(QApplication::palette("QMenu").window(), wanted().window());
-    QCOMPARE(QApplication::style()->name(), u"fusion"_s);
+    QCOMPARE(styleName(), u"fusion"_s);
     QGuiApplication::styleHints()->unsetColorScheme();
 }
 

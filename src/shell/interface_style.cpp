@@ -1,6 +1,7 @@
 #include "interface_style.h"
 
 #include "interface_scale.h"
+#include "theme.h"
 
 #include <QPainter>
 #include <QPen>
@@ -10,18 +11,40 @@
 
 namespace {
 
-/** Draws the outline of a control over what Fusion drew, in the colour of its text. */
-void drawOutline(QPainter &painter, const QStyleOption &option, const QRect &rect, double radius = 2) {
-    const bool focused = option.state & QStyle::State_HasFocus, disabled = !(option.state & QStyle::State_Enabled);
-    const double width = scaled(focused ? 2.0 : 1.0);
+/** Draws an outline over what Fusion drew. */
+void drawLine(QPainter &painter, const QRect &rect, double radius, const QPen &pen) {
     painter.save();
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setBrush(Qt::NoBrush);
-    painter.setPen(QPen(option.palette.color(focused ? QPalette::Highlight : QPalette::WindowText), width,
-                        disabled ? Qt::DotLine : Qt::SolidLine));
-    const double in = width / 2;
+    painter.setPen(pen);
+    const double in = pen.widthF() / 2;
     painter.drawRoundedRect(QRectF(rect).adjusted(in, in, -in, -in), scaled(radius), scaled(radius));
     painter.restore();
+}
+
+/** Draws the outline of a control in high contrast, in the colour of its text. */
+void drawOutline(QPainter &painter, const QStyleOption &option, const QRect &rect, double radius = 2) {
+    const bool isFocused = option.state & QStyle::State_HasFocus, isEnabled = option.state & QStyle::State_Enabled;
+    drawLine(painter, rect, radius,
+             QPen(option.palette.color(isFocused ? QPalette::Highlight : QPalette::WindowText), scaled(isFocused ? 2.0 : 1.0),
+                  isEnabled ? Qt::SolidLine : Qt::DotLine));
+}
+
+/**
+ * Draws the outline of a box to tick, or of a field to type or choose in: what is seen of it while it is empty, so it has 3:1 to
+ * every ground of its theme (R-APP-026 C8). `isInSelectedRow` is for the box of a list or a menu; it is not read from the option,
+ * because a combo box calls itself selected while it has the focus.
+ */
+void drawEntry(QPainter &painter, const QStyleOption &option, double radius, bool strongLines, bool isInSelectedRow = false) {
+    const bool isEnabled = option.state & QStyle::State_Enabled, isFocused = option.state & QStyle::State_HasFocus;
+    const auto &palette = option.palette;
+    auto colour = palette.color(isEnabled && !strongLines ? QPalette::PlaceholderText : QPalette::WindowText);
+    if (isFocused)
+        colour = viewColours(palette).accent; // Highlight is too dark for a line on the dark window
+    if (isEnabled && isInSelectedRow)
+        colour = palette.color(QPalette::WindowText); // boxes of rows that touch stay apart, which the text colour of the row would join
+    drawLine(painter, option.rect, radius,
+             QPen(colour, scaled(isFocused ? 2.0 : 1.0), isEnabled || !strongLines ? Qt::SolidLine : Qt::DotLine));
 }
 
 } // namespace
@@ -38,23 +61,27 @@ int InterfaceStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, 
 
 void InterfaceStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const {
     QProxyStyle::drawPrimitive(element, option, painter, widget);
-    if (!m_strongLines)
-        return;
     switch (element) {
+    case PE_IndicatorCheckBox:
+        drawEntry(*painter, *option, 2, m_strongLines, option->state & State_Selected);
+        break;
     case PE_FrameLineEdit:
+        drawEntry(*painter, *option, 2, m_strongLines);
+        break;
+    case PE_IndicatorRadioButton:
+        drawEntry(*painter, *option, option->rect.height() / 2.0 / interfaceScale(), m_strongLines);
+        break;
     case PE_FrameMenu:
     case PE_FrameGroupBox:
     case PE_FrameTabWidget:
-    case PE_IndicatorCheckBox:
     case PE_PanelButtonCommand:
     case PE_PanelTipLabel:
-        drawOutline(*painter, *option, option->rect);
+        if (m_strongLines)
+            drawOutline(*painter, *option, option->rect);
         break;
     case PE_Frame:
-        drawOutline(*painter, *option, option->rect, 0);
-        break;
-    case PE_IndicatorRadioButton:
-        drawOutline(*painter, *option, option->rect, option->rect.height() / 2.0 / interfaceScale());
+        if (m_strongLines)
+            drawOutline(*painter, *option, option->rect, 0);
         break;
     default:
         break;
@@ -70,10 +97,10 @@ void InterfaceStyle::drawControl(ControlElement element, const QStyleOption *opt
 void InterfaceStyle::drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter,
                                         const QWidget *widget) const {
     QProxyStyle::drawComplexControl(control, option, painter, widget);
+    if (control == CC_ComboBox || control == CC_SpinBox)
+        drawEntry(*painter, *option, 2, m_strongLines);
     if (!m_strongLines)
         return;
-    if (control == CC_ComboBox)
-        drawOutline(*painter, *option, option->rect);
     if (control == CC_ScrollBar) {
         auto slider = proxy()->subControlRect(CC_ScrollBar, option, SC_ScrollBarSlider, widget);
         painter->fillRect(slider.adjusted(scaled(3), scaled(3), -scaled(3), -scaled(3)), option->palette.color(QPalette::WindowText));
