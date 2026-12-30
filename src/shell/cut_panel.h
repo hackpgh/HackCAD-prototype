@@ -7,6 +7,7 @@
 #include "cam_job.h"
 #include "panel_status.h"
 #include "tool_panel.h"
+#include "widget_forwards.h"
 
 #include <QJsonObject>
 #include <QList>
@@ -16,13 +17,6 @@
 
 class LengthField;
 class Project;
-class QButtonGroup;
-class QComboBox;
-class QFormLayout;
-class QLabel;
-class QLineEdit;
-class QPushButton;
-class QVBoxLayout;
 class RateField;
 
 /**

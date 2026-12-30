@@ -219,7 +219,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/parameters_mode.cpp src/shell/parameters_mode.h src/shell/region_pick.cpp src/shell/region_pick.h
         src/shell/shape_mode.cpp src/shell/shape_mode.h src/shell/revolve_axes.cpp src/shell/revolve_axes.h src/shell/shape_panel.cpp src/shell/shape_panel.h src/shell/shape_ghost.cpp src/shell/shape_ghost.h
         src/shell/edges_mode.cpp src/shell/edges_mode.h src/shell/edges_panel.cpp src/shell/edges_panel.h
-        src/shell/hole_mode.cpp src/shell/hole_mode.h src/shell/hole_panel.cpp src/shell/hole_panel.h
+        src/shell/hole_mode.cpp src/shell/hole_mode.h src/shell/hole_panel.cpp src/shell/hole_panel.h src/shell/hole_panel_sizes.cpp src/shell/widget_forwards.h
         src/shell/section_view.cpp src/shell/section_view.h src/shell/shell_mode.cpp src/shell/shell_mode.h src/shell/shell_panel.cpp src/shell/shell_panel.h
         src/shell/edge_pick.cpp src/shell/edge_pick.h src/shell/panel_status.cpp src/shell/panel_status.h src/shell/edge_profile_mode.cpp src/shell/edge_profile_mode.h src/shell/edge_profile_panel.cpp src/shell/edge_profile_panel.h
         src/shell/split_mode.cpp src/shell/split_mode.h src/shell/split_panel.cpp src/shell/split_panel.h

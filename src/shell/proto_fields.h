@@ -4,15 +4,11 @@
  */
 #pragma once
 
+#include "widget_forwards.h"
+
 #include <QJsonObject>
 #include <QString>
 #include <QWidget>
-
-class QComboBox;
-class QFormLayout;
-class QLabel;
-class QLineEdit;
-class QPushButton;
 
 /** Shows what the views `proto_board` and `hole_preview` say and asks for commands; it changes nothing itself. */
 class ProtoFields : public QWidget {

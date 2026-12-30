@@ -101,6 +101,8 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    static constexpr QLatin1StringView CUSTOM{"custom"}; ///< The size of a hole without a screw.
+
     void listSizes();
     void takeStandard();
     void findTyped();

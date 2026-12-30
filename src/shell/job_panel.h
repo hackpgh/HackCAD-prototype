@@ -8,6 +8,7 @@
 #include "machine_library.h"
 #include "panel_status.h"
 #include "tool_panel.h"
+#include "widget_forwards.h"
 
 #include <QJsonObject>
 #include <QList>
@@ -15,12 +16,6 @@
 
 class LengthField;
 class Project;
-class QButtonGroup;
-class QComboBox;
-class QFormLayout;
-class QLabel;
-class QLineEdit;
-class QPushButton;
 class ZeroField;
 
 /** A stock that a blank can be cut from. */

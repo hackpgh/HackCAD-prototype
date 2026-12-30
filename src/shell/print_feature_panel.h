@@ -8,6 +8,7 @@
 #include "panel_status.h"
 #include "project.h"
 #include "tool_panel.h"
+#include "widget_forwards.h"
 #include "wrapped_label.h"
 
 #include <QJsonObject>
@@ -17,12 +18,6 @@
 #include <array>
 #include <functional>
 
-class QComboBox;
-class QFormLayout;
-class QLabel;
-class QLineEdit;
-class QPushButton;
-class QSpinBox;
 class ValueField;
 
 /**

@@ -9,6 +9,7 @@
 #include "file_saving.h"
 #include "latest_job.h"
 #include "sheet_pdf.h"
+#include "widget_forwards.h"
 
 #include <QByteArray>
 #include <QDialog>
@@ -19,12 +20,6 @@
 
 class PlanThumbnails;
 class Project;
-class QCheckBox;
-class QComboBox;
-class QLabel;
-class QPushButton;
-class QVBoxLayout;
-class QWidget;
 class Settings;
 class SteadyScrollArea;
 

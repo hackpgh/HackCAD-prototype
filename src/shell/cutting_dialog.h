@@ -6,6 +6,7 @@
 #pragma once
 
 #include "cutting_job.h"
+#include "widget_forwards.h"
 
 #include <QDialog>
 #include <QHash>
@@ -20,14 +21,6 @@
 class ChoiceButton;
 class CuttingPreview;
 class Project;
-class QCheckBox;
-class QComboBox;
-class QDoubleSpinBox;
-class QFrame;
-class QLabel;
-class QPushButton;
-class QVBoxLayout;
-class QWidget;
 class Settings;
 class SteadyScrollArea;
 

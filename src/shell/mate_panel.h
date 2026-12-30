@@ -8,6 +8,7 @@
 #include "operation_panel_parts.h"
 #include "panel_status.h"
 #include "tool_panel.h"
+#include "widget_forwards.h"
 
 #include <QJsonObject>
 #include <QList>
@@ -18,12 +19,6 @@
 #include <optional>
 
 class Project;
-class QButtonGroup;
-class QCheckBox;
-class QFormLayout;
-class QLabel;
-class QPushButton;
-class QToolButton;
 class ValueField;
 class WrappedLabel;
 
