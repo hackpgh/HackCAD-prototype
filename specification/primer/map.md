@@ -284,7 +284,7 @@ R-LIB-011 | requirements | active | 0.21.1 r2 | REQ.LIB | Publish a project as a
 R-LIB-012 | requirements | active | 0.21.0 r1 | REQ.LIB | Insert the space's machines with their travel
 R-LIB-013 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the cut while dragging and the mode in the tree
 R-LIB-014 | requirements | active | 0.21.0 r1 | REQ.LIB | Fill the Motion and Profiles shelves
-R-LIB-015 | requirements | active | 0.21.0 r1 | REQ.LIB | Repeat an inserted part together with its holes
+R-LIB-015 | requirements | active | pending r2 | REQ.LIB | Repeat an inserted part together with its holes
 R-LIB-016 | requirements | active | 0.21.4 r1 | REQ.LIB | Router bases by model, or measured by the member
 R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports
 R-LIB-018 | requirements | active | 0.21.0 r0 | REQ.LIB | The shape of a library part, seen from a side

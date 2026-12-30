@@ -308,7 +308,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-009 | Publish a part with open and locked settings | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-010 | Show the owner, take suggestions, and ship the Gridfinity sizes | 0.2.0 | 0.2.0 | 2026-12-23 | #59 |
 | R-LIB-013 | Show the cut while dragging and the mode in the tree | 0.2.0 | 0.2.0 | 2026-12-25 | #65 |
-| R-LIB-015 | Repeat an inserted part together with its holes | 0.21.0 | 0.21.0 | 2026-12-30 | #347 |
+| R-LIB-015 | Repeat an inserted part together with its holes | 0.21.0 | 0.21.0 | 2026-12-30 | #409 |
 | R-LIB-016 | Router bases by model, or measured by the member | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-LIB-018 | The shape of a library part, seen from a side | 0.21.0 | 0.21.0 | 2026-12-25 | #339 |
 | R-LIB-019 | Bring a library part's shape into the open sketch | 0.21.1 | 0.21.1 | 2026-12-25 | #340 |

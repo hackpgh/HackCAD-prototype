@@ -53,7 +53,22 @@ Deleting a `library_part` step deletes its footprints with it (`project_commands
 
 A body is left out of exports and of print checks through `eval::model_imports::is_left_out()`, which now knows library parts as well
 as imported references; `exchange::left_out()` names them. The view `parts_list` counts the inserted parts in Part and Footprint mode
-with every copy (R-LIB-015 C3), by part, size, settings and process, so that two lengths are two lines; a part cut to length says its length; `inserted_parts` lists every inserted part with its mode, size, settings, place, joint and footprints.
+with every copy (R-LIB-015 C3), by part, size, process and the settings that shape the part (below); `inserted_parts` lists every inserted part with its mode, size, settings, place, joint and footprints.
+
+### What makes a line of its own (R-LIB-015 C6, C7)
+
+Two rails of one size with 300 and 500 mm are two lines. A line stands for one part, size and process with equal values of the
+settings that change the part itself:
+
+- `library::shape_values_of()` gives those settings with their values: the ones that a step of the part's own file uses, directly, through
+  another setting or through one that counts what fits. In the built-in library that is the length (`length`, `L`) and the `bore`
+  of pulleys and idlers. `depth`, how deep the screws go into the host, is used by the footprint only and never separates lines.
+- Values are compared, not texts: 300 mm, 30 cm and a parameter worth 300 mm are one line. Less than 0.01 mm (or degrees) apart is equal.
+- A line has `length` when the part is cut to length, and `settings` with the values that were changed from the size.
+- When the values cannot be worked out, only parts with the same settings text are counted together.
+
+The settings come from `eval::model_library::settings_of()`, which holds for copies and unlinked mirrors too. The cut list, the
+plan set and the exports measure the bodies and do not read these settings.
 
 ## Joints (R-LIB-005)
 
@@ -167,7 +182,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 |---|---|
 | `src/core/library/insert_commands.h`, `.cpp` | The module `library`: `insert_part`, `edit_part`, the views `inserted_parts`, `parts_list`, `part_matches` |
 | `src/core/library/matches.cpp` | `read_part_matches()`: the joints, best first |
-| `src/core/library/build.h`, `.cpp` | `model_of()`, `cuts_of()`, `preset_mode()`, `is_locked()`, `keep()` |
+| `src/core/library/build.h`, `.cpp` | `model_of()`, `shape_values_of()`, `cuts_of()`, `preset_mode()`, `is_locked()`, `keep()` |
 | `src/core/eval/model_library.h`, `.cpp` | The step `library_part`: its settings, its place |
 | `src/core/eval/model_footprints.h`, `.cpp` | The steps `footprint` and `footprint_copies`, the count of copies |
 | `src/core/eval/model_kept_parts.h`, `.cpp` | What a mirror keeps of a library part when Keep linked is switched off, written and read back |
@@ -186,7 +201,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 |---|---|
 | `tests/core/library/insert_test.cpp` | Each mode in the list and the files (R-LIB-004 TC-1), the mode changed and undone (TC-2), settings by a parameter and a locked one refused (TC-3), the ranking (R-LIB-005 TC-1), a joined part follows its hole (TC-3), holes not cut twice (R-LIB-006 TC-1), the T-track let in with the slip fit (TC-2), a magnet pocket with the press fit (TC-3) |
 | `tests/core/library/mount_test.cpp` | A mount as one step, moved with its part, switched off without it, and why it fails (R-ASM-007 TC-1 to TC-3) |
-| `tests/core/library/copies_test.cpp` | Magnets under two feet by a pattern of a pattern (R-LIB-015 TC-2), mirrors, a footprint added after the pattern, another count and spacing, a copy switched off; Keep linked switched off, with the original moved, the project saved and opened, the copy deleted and all undone (TC-3), without the original, and with patterns and mirrors before and after |
+| `tests/core/library/copies_test.cpp` | Magnets under two feet by a pattern of a pattern (R-LIB-015 TC-2), mirrors, a footprint added after the pattern, another count and spacing, a copy switched off; Keep linked switched off, with the original moved, the project saved and opened, the copy deleted and all undone (TC-3), without the original, and with patterns and mirrors before and after; lines of the parts list by length, also for copies and against the cut list, and what a line says was changed (TC-4) |
 | `tests/core/library/motion_test.cpp` | The wheels of a carriage and their number (R-LIB-015 TC-1) |
 | `tests/shell/library_insert_test.cpp` | The preset mode and its line, settings with padlocks, Insert as one step with the chosen settings, the tree's mode and its menu |
 | `tests/core/library/machines_test.cpp` | The Shapeoko as a Reference only and its travel box (R-LIB-012 TC-1), a post that is too high (TC-2) |
@@ -210,6 +225,8 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 - **A copy unlinked before 2026-12-30** has no holes and is not counted, because the project did not keep what it was. Undo, or delete the copy and mirror the part again.
 - **An unlinked copy and a newer version of its part:** after the update its holes are those of the new version, while its shape stays the old one.
 - **A footprint that is switched off** when Keep linked is switched off stays off for the copy.
+- **A size and a changed length are two lines:** a part of one size that is changed to the measures of another size is not counted with that size.
+- **No screen shows the parts list yet:** it is a view of the core; the bill of materials is queued (#104).
 
 ## Revision history
 
@@ -221,3 +238,4 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | 4 | 2026-12-25 | Site audit #354: the unlinked mirror is a queued fix (#347) |
 | 5 | 2026-12-28 | Part + mount (#103) |
 | 6 | 2026-12-30 | A mirrored part keeps its holes and its count when Keep linked is switched off (#347) |
+| 7 | 2026-12-30 | Two lengths of a part are two lines of the parts list (#409) |
