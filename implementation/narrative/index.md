@@ -30,6 +30,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Machining jobs](architecture/machining-jobs.md)
 - [Tool library and speeds](architecture/tool-library.md)
 - [Toolpaths for pockets and contours](architecture/toolpaths.md)
+- [Simulation of a job](architecture/toolpath-simulation.md)
 - [Tolerances and fits](architecture/tolerances.md)
 - [Machined faces and geometric tolerances](architecture/machined-faces.md)
 - [Assembly](architecture/assembly.md)

@@ -89,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (80)
+## Not started (77)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -102,9 +102,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-017 | Flipped setup on registration pins | — | 0.2.0 |  |  |
 | R-CAM-018 | Flip animation and flip wording | — | 0.2.0 |  |  |
 | R-CAM-019 | Export a side with layers by depth | — | 0.2.0 |  |  |
-| R-CAM-020 | Simulation finds what could go wrong | — | 0.2.0 |  |  |
-| R-CAM-021 | Simulation playback and run time | — | 0.2.0 |  |  |
-| R-CAM-022 | Workholding and grip check | — | 0.2.0 |  |  |
 | R-CAM-023 | Nothing unsafe can be posted | — | 0.3.0 |  |  |
 | R-CAM-024 | Motion rules in every G-code file | — | 0.2.0 |  |  |
 | R-CAM-025 | Dialect templates and the file's summary | — | 0.2.0 |  |  |
@@ -174,7 +171,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (249)
+## Implemented (252)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -229,6 +226,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-014 | Countersink, engrave and V-carve | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-015 | Facing | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-016 | Operation names explain themselves | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
+| R-CAM-020 | Simulation finds what could go wrong | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
+| R-CAM-021 | Simulation playback and run time | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
+| R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |

@@ -6,7 +6,7 @@ title: Machining jobs
 
 How a job for a CNC machine is set up on the CAM tab, as the code is built (#90). It implements R-CAM-001 to R-CAM-004 on the screens
 SCR-CAM-01 and DLG-CAM-01, keeps the machine as M-CAM-1 and the job as M-CAM-2, and is the job part of A-CAM-1. This is the base of the CAM tab. Bits and speeds are on their own page, [Tool library and speeds](tool-library.md);
-so are the toolpaths for [pockets and contours](toolpaths.md) and for [holes, lines and the top](hole-and-line-toolpaths.md). The simulation and G-code come with later issues.
+so are the toolpaths for [pockets and contours](toolpaths.md) and for [holes, lines and the top](hole-and-line-toolpaths.md). The [simulation](toolpath-simulation.md) checks a job, and what holds the blank. G-code comes with a later issue.
 
 ## What a member can do
 
@@ -89,11 +89,10 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 
 - **The travel was not compared with the real machine.** Nobody has measured it yet. That has to be done before the first cut (R-CAM-004 TC-M1), and so
   has a look at which router, Z axis and firmware settings the machine at the space has.
-- **Toolpaths for pockets and contours only.** Face, Drill and the other operations, Simulate, Post G-code and Setup sheet stand in the toolbar and say that they come
-  in a later version. Holes, countersinks and engraving of the model get their operation, but no path yet.
+- **No G-code.** Relief, Post G-code and Setup sheet stand in the toolbar and say that they come in a later version.
 - **No new machine in the app.** A machine is added as a file. The form for it comes later.
-- **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box.
-- **Room for clamps** beside the blank is not part of the check, nor is the height of the blank against the travel in Z.
+- **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box, for the paths too; only the [simulation](toolpath-simulation.md) and the check of the grip take its real shape.
+- **Room for clamps** beside the blank is not part of this check; nor is the height of the blank against the travel in Z. The simulation finds a move that goes further than the machine, also in Z.
 - **A piece from the stock library** has to be as thick as the part or thicker: "3/4 in" plywood is 23/32 in, so it does not hold a part of exactly 3/4 in.
 - **The traces of a circuit board** are not milled yet (#125).
 
@@ -110,3 +109,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 6 | 2026-12-30 | A new job has the cuts of its model; toolpaths have their own page (#92) |
 | 7 | 2026-12-30 | Holes, lines and facing have toolpaths too (#93) |
 | 8 | 2026-12-30 | From where depths count, whatever the zero is (#423) |
+| 9 | 2026-12-30 | What holds the blank is part of a setup, and the simulation has its own page (#95) |

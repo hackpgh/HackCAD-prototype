@@ -116,7 +116,7 @@ R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints
 R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
 R-CAM-001 | requirements | active | 0.21.4 r3 | REQ.CAM | Job, setup and operation records
 R-CAM-002 | requirements | active | 0.21.4 r2 | REQ.CAM | The blank and the machine's travel
-R-CAM-003 | requirements | active | 0.21.4 r1 | REQ.CAM | Work zero, marker and explanations
+R-CAM-003 | requirements | active | pending r2 | REQ.CAM | Work zero, marker and explanations
 R-CAM-004 | requirements | active | 0.21.4 r3 | REQ.CAM | Machine profiles that ship with HackCAD
 R-CAM-005 | requirements | active | 0.21.4 r1 | REQ.CAM | Tool library and the space's bits
 R-CAM-006 | requirements | active | 0.21.4 r1 | REQ.CAM | Recommended bit with a reason
@@ -133,9 +133,9 @@ R-CAM-016 | requirements | active | pending r1 | REQ.CAM | Operation names expla
 R-CAM-017 | requirements | active | 0.2.0 r0 | REQ.CAM | Flipped setup on registration pins
 R-CAM-018 | requirements | active | 0.2.0 r0 | REQ.CAM | Flip animation and flip wording
 R-CAM-019 | requirements | active | 0.2.0 r0 | REQ.CAM | Export a side with layers by depth
-R-CAM-020 | requirements | active | 0.2.0 r0 | REQ.CAM | Simulation finds what could go wrong
-R-CAM-021 | requirements | active | 0.2.0 r0 | REQ.CAM | Simulation playback and run time
-R-CAM-022 | requirements | active | 0.2.0 r0 | REQ.CAM | Workholding and grip check
+R-CAM-020 | requirements | active | pending r1 | REQ.CAM | Simulation finds what could go wrong
+R-CAM-021 | requirements | active | pending r1 | REQ.CAM | Simulation playback and run time
+R-CAM-022 | requirements | active | pending r1 | REQ.CAM | Workholding and grip check
 R-CAM-023 | requirements | active | 0.3.0 r1 | REQ.CAM | Nothing unsafe can be posted
 R-CAM-024 | requirements | active | 0.2.0 r0 | REQ.CAM | Motion rules in every G-code file
 R-CAM-025 | requirements | active | 0.2.0 r0 | REQ.CAM | Dialect templates and the file's summary

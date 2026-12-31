@@ -6,7 +6,7 @@ verifies: [C1, C8]
 
 **Runner.** GoogleTest (core)
 
-**Given** a 6 mm deep pocket in a part, with the operation set to 7 mm.
+**Given** a 6 mm deep pocket in a part, with a path that goes to 7 mm. (HackCAD refuses to plan a pocket that is deeper than drawn, so the test lowers the finished path.)
 
 **When** it is simulated.
 

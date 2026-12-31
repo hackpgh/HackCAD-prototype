@@ -10,4 +10,4 @@ verifies: [C3]
 
 **When** the time is estimated.
 
-**Then** it is within 10% of the reference simulator, and the value includes 30 s for the change.
+**Then** it is within 10% of a calculation in the test that follows the same moves in small steps of time, and the value includes 30 s for the change.

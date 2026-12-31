@@ -518,7 +518,7 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "castframe — HackCAD", id: "DLG-CAM-01", device: .wide)
 
-AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face selected", hint: "Click the face that sits in the jaws") tools: {
+AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face selected", hint: "Click a corner of the blank to put the zero there, or drag the zero") tools: {
   CamTools(on: "Job setup")
 } left: {
   Label("Model tree")
@@ -566,12 +566,12 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
       RadioButton("Spoilboard and clamps")
       RadioButton("Vise with soft jaws", checked: true)
       RadioButton("Tape")
-      Text("Click the face that sits in the jaws").foregroundStyle(.secondary)
-      Text("✓ 1 face").bold()
+      HStack(spacing: 6) { Text("✓ 1 face").bold(); PushButton("Pick another face") }
+      HStack(spacing: 6) { Text("Jaw width:"); LineEdit("100 mm").frame(width: 70); Text("Jaw height:"); LineEdit("25 mm").frame(width: 64) }
     }
     .id("E6")
     HStack(spacing: 6) {
-      VStack { GreenLine(text: "The jaws have enough contact") }.frame(maxWidth: .infinity).id("E7").ref("F-CAM-4.AC4")
+      VStack { GreenLine(text: "The jaws have enough contact: 82 % of their area.") }.frame(maxWidth: .infinity).id("E7").ref("F-CAM-4.AC4")
       Callout(7)
     }
     HStack(spacing: 6) { Text("Zero").bold(); Callout(4) }
@@ -618,8 +618,8 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 | Size line | stock and machine travel | Size and thickness of the blank with a check mark if it fits, and the travel below it, such as "Blank 21 × 15 in, 3/4 in thick ✓" and "Travel 32 × 16 in"; both in red if it does not fit; "Travel not known" and no check mark for a machine without travel |
 | Zero | stock | Top or bottom, nine positions, and Pick a point for any other place on the blank; the default is the top, front-left corner |
 | Explanations | help text | On hover or focus. Zero: "The point on your blank where you touch off the bit. The machine measures everything from here." Stock margin: "Extra material around the part. It holds the tabs and the pins." |
-| Workholding | model | Spoilboard and clamps, Vise with soft jaws, or Tape; then "Click the face that sits in the jaws" |
-| Grip check | contact result | Green check "The jaws have enough contact", or an amber reason with I have checked the grip |
+| Workholding | model | Spoilboard and clamps, Vise with soft jaws, or Tape, for the setup that is chosen in the job; none is chosen at the start. With clamps "Add a clamp", a list of them and for the chosen one "From the left", "From the front", "Along X", "Along Y" and "Height"; with a vise "Click the face that sits in the jaws", then "✓ 1 face" and "Pick another face", with "Jaw width" and "Jaw height" |
+| Grip check | contact result | A green check with "The jaws have enough contact" and the share of their area, or an amber reason with "I have checked the grip". Tape, no clamp and no choice are never green, because HackCAD cannot check them |
 | Create job | - | Creates the job and setup A, or saves the change of one that exists (the button then reads Save); unavailable while the blank does not hold the part or does not fit, with the reason above it |
 | Name and part | model | The name of the job, which starts as that of the project, and Part to cut when the model has more than one body |
 
@@ -629,6 +629,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 
 - entry: Job setup in the toolbar; Escape cancels without creating a job
 - Clicking a corner, an edge middle or the centre of the stock in the viewport, or dragging the zero marker there, sets the same value as the Zero field; with Pick a point any place on the blank can be clicked
+- A clamp or a jaw is drawn in the view where its numbers put it, and follows them
 
 ### DLG-CAM-02 Add setup { #dlg-cam-02 }
 
@@ -1348,7 +1349,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief, Simulate, Post G-code and Setup sheet are not built yet and say on hover that they come in a later version |
+| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief, Post G-code and Setup sheet are not built yet and say on hover that they come in a later version |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
 | Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete |
 | Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
@@ -1568,25 +1569,14 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "router-table-top — HackCAD", id: "SCR-CAM-03", device: .wide)
 
-AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots selected", hint: "Drag the scrubber to any move · Space plays and pauses") tools: {
+AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "Drag the scrubber to any move · Space plays and pauses") tools: {
   CamTools(on: "Simulate")
 } left: {
-  Label("Job").bold()
-  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 21 × 15 in ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
-  VStack(alignment: .leading, spacing: 0) {
-    SetupRow(name: "Setup A · top")
-    OpRow(name: "1 Drill · pin holes", bit: "T3 · 1/8 in flat")
-    OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
-    OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
-    OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
-    OpRow(name: "5 Countersink · screws", bit: "T5 · 90° V-bit")
-    OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit")
-    SetupRow(name: "Setup B · flip on X")
-    OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
-    OpRow(name: "8 Contour · outline, tabs", bit: "T1 · 1/4 in flat upcut")
-    Spacer()
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Table top").selected()
   }
-  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+  .frame(maxHeight: .infinity)
 } viewport: {
   CamPicture(picture: "SCR-CAM-03/simulation.svg", cube: "shared/cube-iso.svg", height: 574)
   HStack(alignment: .center, spacing: 8) {
@@ -1596,14 +1586,14 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots 
   .padding(.top, 4)
   HStack(spacing: 8) {
     HStack(spacing: 6) {
-      PushButton("Play"); PushButton("Pause", checked: true); PushButton("Step")
+      PushButton("Play"); PushButton("Step")
       Text("Speed").padding(.leading, 14)
       PushButton("1×"); PushButton("10×", checked: true); PushButton("50×"); PushButton("Fit to 30 s")
     }
     .id("E1")
     Callout(1)
     Spacer()
-    Text("Setup A · 2 Pocket · 8:45")
+    Text("Setup A · 2 Pocket: slots · 8:45")
   }
   .padding(6)
 } right: {
@@ -1639,7 +1629,16 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots 
       HStack { Text("Pin holes").frame(maxWidth: .infinity, alignment: .leading); Text("0.250 in").frame(width: 70); Text("1/4 in").frame(width: 66) }
     }
     .padding(7).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E6")
+    HStack(spacing: 6) { Text("What this simulation does not know").bold(); Callout(7) }
+    VStack(alignment: .leading, spacing: 4) {
+      Text("Whether the bit bends or runs out of true, and whether the part comes loose.")
+      Text("How fast your machine speeds up: 400 mm/s² is assumed.")
+    }
+    .frame(maxWidth: .infinity).id("E7")
+    HStack(spacing: 6) { Text("Good to know").bold(); Callout(8) }
+    VStack(alignment: .leading, spacing: 4) { Text("2 Pocket · Setup A: inside corners stay round, as the bit is.") }.frame(maxWidth: .infinity).id("E8")
     Spacer()
+    PushButton("Close")
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
@@ -1650,11 +1649,11 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots 
 
 **States.**
 
-- state not run: no simulation for the current job → the stock uncut, with Simulate
+- state not run: no simulation for the current job → the stock uncut, "Not simulated", and Simulate, or the reason why it cannot be simulated yet
 - state running: checks are being made → progress and Cancel; the result line stays empty until it is complete
-- state clean: no findings → E5 with a check mark; Post G-code opens DLG-CAM-03 with nothing blocked
+- state clean: no findings and nothing left to do → E5 with a check mark; nothing of the simulation blocks Post G-code in DLG-CAM-03
 - state findings: one or more → E4 sorted by time, and posting blocked
-- state out of date: the job changed → the old picture is greyed with "Changed since this simulation"
+- state out of date: the job changed → the old picture is greyed with "Changed since this simulation" and Simulate again
 
 **Elements.**
 
@@ -1662,20 +1661,22 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots 
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Play, Pause, Step | simulation | Steps move by one tool move; speed 1×, 10×, 50× or Fit to 30 s |
-| Scrubber | simulation time | One line for the whole job, divided by operation and setup; findings are marked on it |
+| Playback | simulation | One button for Play and Pause, Step to the end of the next tool move, speed 1×, 10×, 50× or Fit to 30 s, and beside them the setup, operation and time that are shown |
+| Scrubber | simulation time | One line under the view for the whole job, divided by operation and setup; findings are marked on it |
 | Run time | estimate | Per setup and in total, such as "31 min + 18 min" |
 | Findings list | simulation | Kind, operation, setup and size, such as "Gouge · 2 Pocket · Setup A · 1.0 mm too deep" |
-| Result line | simulation | "0 warnings. Ready to post." with a check mark, or "3 problems. Posting is blocked." with a red triangle |
+| Result line | simulation | "0 warnings. Ready to post." with a check mark, "3 problems. Posting is blocked." with a red triangle, or "0 warnings, but not ready to post" with what is still to do, such as the grip that nobody confirmed |
 | Finished size | simulation and model | For fitted holes and finished faces, the size reached beside the size asked for |
+| What it does not know | simulation | Under "What this simulation does not know", with every result, also a clean one: what was not looked at and what was assumed |
+| Notes | simulation | Under "Good to know": what is no problem but worth reading, such as inside corners that stay round |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Simulate in the toolbar
+- entry: Simulate in the toolbar. The panel stands where the job stood, and Close shows the job again and keeps the result
 - Clicking a finding moves the scrubber to its move, turns the view to it, draws the place in red with hatching, and selects the operation
-- A cancelled simulation counts as not run
+- A cancelled or failed simulation counts as not run
 
 ### SCR-CAM-04 Setup sheet { #scr-cam-04 }
 

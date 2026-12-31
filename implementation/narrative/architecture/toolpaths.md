@@ -7,7 +7,7 @@ title: Toolpaths for pockets and contours
 How HackCAD finds the cuts of a part and works out where the bit goes for pockets and contours, as the code is built (#92).
 It implements R-CAM-009 to R-CAM-012 on the screens SCR-CAM-01 and SCR-CAM-02 and is the toolpath part of A-CAM-1 (P1). It builds on the
 [machining jobs](machining-jobs.md) and takes bit, depth per pass and speeds from the [tool library](tool-library.md).
-[Holes, lines and facing](hole-and-line-toolpaths.md) have a page of their own. Reliefs and two-sided work (#94), the simulation (#95) and G-code (#96) come later.
+[Holes, lines and facing](hole-and-line-toolpaths.md) have a page of their own. The [simulation](toolpath-simulation.md) cuts the blank along them on the screen. Reliefs and two-sided work (#94) and G-code (#96) come later.
 
 !!! warning "Nobody has cut along these paths"
     The paths are checked by calculation against the shape of the part. No machine has run one, and HackCAD cannot write G-code yet.
@@ -171,7 +171,7 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 - **Loose by two outlines.** A part that two outlines from both sides free together is not noticed as loose, only one outline through the blank without tabs. A zero on a frame that was cut loose is not noticed either.
 - **Tabs and other cuts.** Only facing from the other side is checked against the tabs, not a pocket or a hole there.
 - **The order of setups** cannot be changed in the window.
-- **Clamps are unknown.** HackCAD does not know where they are, so a path can run through one.
+- **Clamps do not bend a path.** The path does not go around a clamp; the [simulation](toolpath-simulation.md) finds where it comes too close to one that was entered.
 - **Creating a job** with the cuts of its model held the window for about half a second with the router table top.
 
 ## Tests

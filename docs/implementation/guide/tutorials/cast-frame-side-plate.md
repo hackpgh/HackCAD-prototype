@@ -195,7 +195,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 **Why:** a casting isn't a block, so the stock is the casting's real shape, allowance and all. Toolpaths then cut only where there's metal, and the simulation shows exactly how much comes off each face.
 
-**What happens:** the as-cast plate sits in a vise outline with its machined faces 2 mm proud, shown in amber. The setup check confirms the soft jaws have enough contact on the rib face.
+**What happens:** the as-cast plate sits in a vise outline with its machined faces 2 mm proud, shown in amber. The line under Workholding says how much of the soft jaws touches the rib face, or what is wrong with the grip. HackCAD cannot measure how hard the vise holds, so pull at the casting before you cut.
 
 ### Step 13 · Face, drill, tap and bore
 

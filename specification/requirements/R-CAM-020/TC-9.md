@@ -6,8 +6,8 @@ verifies: [C13]
 
 **Runner.** Qt Test (shell)
 
-**Given** a job with the gouge of TC-1.
+**Given** a job whose outline runs on its line instead of outside it, which is a gouge, and a clamp that stands in the pocket.
 
-**When** its line is clicked.
+**When** the line of each finding is clicked.
 
-**Then** the scrubber is at the move, the place is in view, hatched in red, and the pocket operation is selected.
+**Then** the scrubber is at the move, the place is in view, hatched in red, and the operation of the finding is selected.

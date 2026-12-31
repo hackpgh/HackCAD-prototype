@@ -3,25 +3,14 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "router-table-top — HackCAD", id: "SCR-CAM-03", device: .wide)
 
-AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots selected", hint: "Drag the scrubber to any move · Space plays and pauses") tools: {
+AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "Drag the scrubber to any move · Space plays and pauses") tools: {
   CamTools(on: "Simulate")
 } left: {
-  Label("Job").bold()
-  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 21 × 15 in ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
-  VStack(alignment: .leading, spacing: 0) {
-    SetupRow(name: "Setup A · top")
-    OpRow(name: "1 Drill · pin holes", bit: "T3 · 1/8 in flat")
-    OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
-    OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
-    OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
-    OpRow(name: "5 Countersink · screws", bit: "T5 · 90° V-bit")
-    OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit")
-    SetupRow(name: "Setup B · flip on X")
-    OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
-    OpRow(name: "8 Contour · outline, tabs", bit: "T1 · 1/4 in flat upcut")
-    Spacer()
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Table top").selected()
   }
-  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+  .frame(maxHeight: .infinity)
 } viewport: {
   CamPicture(picture: "SCR-CAM-03/simulation.svg", cube: "shared/cube-iso.svg", height: 574)
   HStack(alignment: .center, spacing: 8) {
@@ -31,14 +20,14 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots 
   .padding(.top, 4)
   HStack(spacing: 8) {
     HStack(spacing: 6) {
-      PushButton("Play"); PushButton("Pause", checked: true); PushButton("Step")
+      PushButton("Play"); PushButton("Step")
       Text("Speed").padding(.leading, 14)
       PushButton("1×"); PushButton("10×", checked: true); PushButton("50×"); PushButton("Fit to 30 s")
     }
     .id("E1")
     Callout(1)
     Spacer()
-    Text("Setup A · 2 Pocket · 8:45")
+    Text("Setup A · 2 Pocket: slots · 8:45")
   }
   .padding(6)
 } right: {
@@ -74,7 +63,16 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots 
       HStack { Text("Pin holes").frame(maxWidth: .infinity, alignment: .leading); Text("0.250 in").frame(width: 70); Text("1/4 in").frame(width: 66) }
     }
     .padding(7).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E6")
+    HStack(spacing: 6) { Text("What this simulation does not know").bold(); Callout(7) }
+    VStack(alignment: .leading, spacing: 4) {
+      Text("Whether the bit bends or runs out of true, and whether the part comes loose.")
+      Text("How fast your machine speeds up: 400 mm/s² is assumed.")
+    }
+    .frame(maxWidth: .infinity).id("E7")
+    HStack(spacing: 6) { Text("Good to know").bold(); Callout(8) }
+    VStack(alignment: .leading, spacing: 4) { Text("2 Pocket · Setup A: inside corners stay round, as the bit is.") }.frame(maxWidth: .infinity).id("E8")
     Spacer()
+    PushButton("Close")
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {

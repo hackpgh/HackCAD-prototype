@@ -1,7 +1,7 @@
 **Requirement.** The simulation runs every move of every setup against the real blank, the finished part, the bit with its holder, the workholding and the machine's travel. It reports six kinds of problem, and only a complete run with no findings counts as a pass.
 
 - The simulation must report a gouge where the tool cuts more than 0.1 mm into the finished part.
-- The simulation must report uncut stock where more than 0.1 mm is left in a place that an operation was to clear, and must list the rounding that the chosen bit leaves in inside corners as a note, not as a finding.
+- The simulation must report uncut stock where more than 0.1 mm is left in a place that an operation was to clear, and must list what the shape of the chosen bit leaves (the rounding in inside corners, and the round ends and the ridges of engraved lines) as a note, not as a finding.
 - The simulation must report every rapid move during which any part of the tool or the holder touches stock that is still there at that moment.
 - The simulation must report a tool that is too short when the cut is deeper than its cutting length, or when its shank or holder touches the stock or the part.
 - The simulation must report contact, or a distance of less than 2 mm, between the moving tool or holder and the workholding.
@@ -9,8 +9,11 @@
 - The simulation must give each finding its kind, its setup, its operation, its move, its place and its size.
 - The simulation must check every move with a cell size of 0.1 mm or less, whatever the playback speed is, and must give the same findings with and without a GPU.
 - The simulation must store with its result a fingerprint of every input (stock, part, workholding, zero, setups, operations, tools, feeds, toolpaths and machine profile), and must report "not simulated" if the run was cancelled, failed or ran out of memory.
+- The simulation must name with every result what it does not know or did not check, such as an axis whose travel the machine profile does not give.
 - The app window must move the scrubber, the view and the selected operation to a finding when it is clicked.
 
 **Rationale.** This check decides whether G-code may be written, so it runs in the core at a fixed precision and does not depend on what the screen can draw. A cancelled or partial run must never look like a pass. The six kinds are from SRC-15#p54; **assumed:** the 0.1 mm limits and the 2 mm distance from clamps. The travel check compares sizes only, because HackCAD does not know where zero lies on the machine.
 
-**Verification.** GoogleTest keeps a pair of jobs for each kind, one wrong and one right, and runs them with the GPU switched off as well. Cancelled and failed runs are tested as "not simulated". A job made to contain each problem is caught, and its corrected twin is clean.
+**As built.** The simulation runs in the core on the processor alone, on a field of heights with cells of 0.1 mm, and starts from the blank that the earlier setups leave. A click on a point, a drill or a bit with a slope is taken with its real shape. When the memory for the cells would pass 3 GiB the run fails as "not simulated". Values that nobody published are **assumed**, and the result names them: a holder 35 mm wide, 400 mm/s² where the machine profile gives no acceleration, and 118° for the point of a drill. What it cannot know is listed with every result: a bit that bends, wobbles or is worn, a part or an offcut that comes loose, a blank of another size than entered, a zero that is set wrong, and clamps that nobody placed. The moves that a G-code program adds, such as those before the first cut, are not among the moves that are checked (#96).
+
+**Verification.** GoogleTest keeps a pair of jobs for each kind, one wrong and one right, and runs them with and without drawing a picture, at 1x and at 50x; no part of the check uses the GPU. A sweep of the bit that is worked out apart from it in the test checks what is left. Cancelled and failed runs are tested as "not simulated". A job made to contain each problem is caught, and its corrected twin is clean.

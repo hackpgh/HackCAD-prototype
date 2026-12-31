@@ -8,6 +8,6 @@ verifies: [C9, C10]
 
 **Given** the jobs of TC-1 to TC-6.
 
-**When** they are simulated with the GPU and without it, at 1x and at 50x.
+**When** they are simulated without a picture, and with one that is played at 1x and at 50x. (No part of the check uses the GPU.)
 
 **Then** the lists of findings are equal.

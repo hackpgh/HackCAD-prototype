@@ -2,8 +2,8 @@
 id: R-CAM-003
 title: Work zero, marker and explanations
 status: active
-version: 0.21.4
-rev: 1
+version: pending
+rev: 2
 page: REQ.CAM
 slot: reqs
 order: 3
@@ -11,7 +11,7 @@ source: [F-CAM-1.AC2, F-CAM-1.C3]
 constrained_by: [A-CAM-1, A-REND-1, A-HELP-1]
 design: [DLG-CAM-01.E4, DLG-CAM-01.E5, SCR-CAM-01.E5, DLG-CAM-01.I2, UXR-CAM-002.C1]
 requires: [R-CAM-002]
-hash: c2438c829e01
+hash: 1c68e5158820
 pins: [specification@0.20.9]
 refs: [A-CAM-1, A-REND-1, A-UI-1]
 ---

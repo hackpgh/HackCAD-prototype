@@ -63,7 +63,7 @@ A piece of stock is as thick as the library says. Plywood sold as 3/4 in is 23/3
 
 **Rationale.** "Zero" and "stock margin" are new ideas for most woodworkers (SRC-20#p26, UF-26). A wrong zero is also the easiest way to cut in the wrong place.
 
-A job has one zero. A place such as "top, front-left" is read on the blank as it lies in each setup, so after a flip it is again the corner in front on the left; a picked point stays where it is on the blank. The marker is dragged in the view or set in Job setup. No simulation exists yet; a simulation carries the key of the job it was made from, and the check says "out of date" when that key has changed (#95).
+A job has one zero. A place such as "top, front-left" is read on the blank as it lies in each setup, so after a flip it is again the corner in front on the left; a picked point stays where it is on the blank. The marker is dragged in the view or set in Job setup. A simulation carries the key of the job it was made from, and the check says "out of date" when that key has changed (#95).
 
 **Verification.** GoogleTest checks coordinates against hand-worked values. Qt Test checks the marker and the explanations. Changing the zero from a corner to the centre moves every coordinate by half of the blank.
 
@@ -390,7 +390,7 @@ A profile of the space or of the member takes the place of the shipped one with 
 **Requirement.** The simulation runs every move of every setup against the real blank, the finished part, the bit with its holder, the workholding and the machine's travel. It reports six kinds of problem, and only a complete run with no findings counts as a pass.
 
 - The simulation must report a gouge where the tool cuts more than 0.1 mm into the finished part.
-- The simulation must report uncut stock where more than 0.1 mm is left in a place that an operation was to clear, and must list the rounding that the chosen bit leaves in inside corners as a note, not as a finding.
+- The simulation must report uncut stock where more than 0.1 mm is left in a place that an operation was to clear, and must list what the shape of the chosen bit leaves (the rounding in inside corners, and the round ends and the ridges of engraved lines) as a note, not as a finding.
 - The simulation must report every rapid move during which any part of the tool or the holder touches stock that is still there at that moment.
 - The simulation must report a tool that is too short when the cut is deeper than its cutting length, or when its shank or holder touches the stock or the part.
 - The simulation must report contact, or a distance of less than 2 mm, between the moving tool or holder and the workholding.
@@ -398,11 +398,14 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The simulation must give each finding its kind, its setup, its operation, its move, its place and its size.
 - The simulation must check every move with a cell size of 0.1 mm or less, whatever the playback speed is, and must give the same findings with and without a GPU.
 - The simulation must store with its result a fingerprint of every input (stock, part, workholding, zero, setups, operations, tools, feeds, toolpaths and machine profile), and must report "not simulated" if the run was cancelled, failed or ran out of memory.
+- The simulation must name with every result what it does not know or did not check, such as an axis whose travel the machine profile does not give.
 - The app window must move the scrubber, the view and the selected operation to a finding when it is clicked.
 
 **Rationale.** This check decides whether G-code may be written, so it runs in the core at a fixed precision and does not depend on what the screen can draw. A cancelled or partial run must never look like a pass. The six kinds are from SRC-15#p54; **assumed:** the 0.1 mm limits and the 2 mm distance from clamps. The travel check compares sizes only, because HackCAD does not know where zero lies on the machine.
 
-**Verification.** GoogleTest keeps a pair of jobs for each kind, one wrong and one right, and runs them with the GPU switched off as well. Cancelled and failed runs are tested as "not simulated". A job made to contain each problem is caught, and its corrected twin is clean.
+**As built.** The simulation runs in the core on the processor alone, on a field of heights with cells of 0.1 mm, and starts from the blank that the earlier setups leave. A click on a point, a drill or a bit with a slope is taken with its real shape. When the memory for the cells would pass 3 GiB the run fails as "not simulated". Values that nobody published are **assumed**, and the result names them: a holder 35 mm wide, 400 mm/s² where the machine profile gives no acceleration, and 118° for the point of a drill. What it cannot know is listed with every result: a bit that bends, wobbles or is worn, a part or an offcut that comes loose, a blank of another size than entered, a zero that is set wrong, and clamps that nobody placed. The moves that a G-code program adds, such as those before the first cut, are not among the moves that are checked (#96).
+
+**Verification.** GoogleTest keeps a pair of jobs for each kind, one wrong and one right, and runs them with and without drawing a picture, at 1x and at 50x; no part of the check uses the GPU. A sweep of the bit that is worked out apart from it in the test checks what is left. Cancelled and failed runs are tested as "not simulated". A job made to contain each problem is caught, and its corrected twin is clean.
 
 ---
 
@@ -414,13 +417,15 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 - The viewport must play the stock removal of the router table job at 60 frames a second on the minimum hardware.
 - The simulation must show the state at any scrubber position within 100 ms, equal to the state reached by playing up to it.
-- The simulation must estimate each setup's run time from the feeds, the rapid speed, acceleration, spindle starts and 30 s for each bit change, within 10% of the reference simulator.
+- The simulation must estimate each setup's run time from the feeds, the rapid speed, acceleration, spindle starts and 30 s for each bit change, within 10% of an independent calculation that follows the same moves in small steps of time.
 - The app window must offer play, pause, single steps and the speeds 1x, 10x, 50x and fit to 30 s, and must move in steps when the system asks for reduced motion.
 - The simulation must start setup B from the stock that setup A left, turned over.
 
 **Rationale.** The simulation is the preview for CAM (SRC-20#p23). The 60 frames a second are from SRC-15#p56. The 10%, the 100 ms and the 30 s are assumed.
 
-**Verification.** A performance test in CI, GoogleTest for the time and the states, and Qt Test for the controls. Both setups of the router table play one after the other and show two run times.
+**As built.** The time counts the speeding up and slowing down of every move, 3 s for each start of the spindle (**assumed**) and 30 s for each bit change. Where the machine profile gives no acceleration it counts with 400 mm/s², and the result says so. It was compared with a second calculation in the tests only: no other simulator and no real machine was at hand. Playing takes from the picture only the tiles whose heights changed. The frame rate was measured on one Mac and not on the minimum hardware.
+
+**Verification.** A performance test, GoogleTest for the time and the states, and Qt Test for the controls. Both setups of the router table play one after the other and show two run times.
 
 ---
 
@@ -433,10 +438,12 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The toolpath engine must let the member choose spoilboard and clamps, a vise with soft jaws, or tape, and place clamps or pick the gripped face.
 - The simulation must work out the contact area between the jaws and the stock body itself, not its bounding box.
 - The simulation must warn when the contact is less than 50% of the jaw's area, when the gripped wall is thinner than 6 mm, or when the gripped face is an as-cast surface that is not flat within 0.5 mm, naming the cause and the value.
-- The toolpath engine must require the member to confirm a grip warning for this setup before posting, and must ask for the confirmation again when the stock, the face or the workholding changes.
-- The toolpath engine must ask for confirmation when no workholding has been chosen, and must not treat missing workholding as a passed check.
+- The toolpath engine must require the member to confirm a grip warning for this setup before posting, and must ask for the confirmation again when the stock, the part, the face or the workholding changes.
+- The toolpath engine must ask for confirmation when no workholding has been chosen, when tape is chosen, and when a clamp or the gripped face is still missing, and must not treat missing workholding as a passed check.
 
 **Rationale.** Soft jaws on a casting are a guess today (UF-43, SRC-22#p21). It is a warning and not a block, because HackCAD cannot measure clamping force. The three limits are assumed.
+
+**As built.** A clamp is a box with its place on the blank, its two sizes and its height; a new one starts at 40 x 20 mm and 15 mm above the blank, which is a start to type over and not the size of a real clamp. Placed clamps need no confirmation, and the text says that only the member can tell whether they hold tight. The jaws are 100 x 25 mm until other sizes are typed, and count as 50 mm thick (**assumed**); a surface within 0.5 mm of a jaw counts as touching it. What the vise looks like below its jaws is not known. The contact is measured on the blank as cast or as delivered; when the setup itself cuts at the jaws, a reason says that this is not counted. The job tells whether each setup is confirmed, and posting (#96) asks it.
 
 **Verification.** GoogleTest with the as-cast plate and modified copies. The side plate in soft jaws on its rib side passes, and a thin flange does not.
 

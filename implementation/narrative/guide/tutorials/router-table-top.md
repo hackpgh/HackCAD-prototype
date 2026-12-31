@@ -250,7 +250,7 @@ Two steps turn the model into a printed, dimensioned plan with a cut list, for t
 
 Eight steps set up the Shapeoko job, check every operation's bit, add the flipped setup for the bottom recess, simulate, and post two G-code files with a printed setup sheet.
 
-Of this part, only step 16 and adding a flipped setup work so far. Operations, bits, the simulation and G-code come in later versions; the other steps show what they will be.
+Of this part, the job, its cuts and bits, a flipped setup and the simulation work so far. The registration pins of step 20 and G-code come in later versions; the pictures show what they will be.
 
 ### Step 16 · Create the CAM job
 
@@ -323,11 +323,12 @@ Of this part, only step 16 and adding a flipped setup work so far. Operations, b
 
 1. Click Simulate.
 2. Drag the scrubber to watch any part of the cut.
-3. Check both setups show 0 warnings.
+3. Click a problem in the list to see its place, repair it and simulate again until no problem is left.
+4. Read What this simulation does not know. Place your clamps in Job setup first, or the simulation cannot keep the bit away from them.
 
 **Why:** the simulation is the preview for CAM: problems such as gouges or uncut material show here, not on the machine.
 
-**What happens:** run time is shown (31 + 18 minutes) and posting is unlocked.
+**What happens:** the run time of each setup is shown. How long your machine really takes was not measured yet, and posting comes in a later version.
 
 ### Step 22 · Post the G-code
 

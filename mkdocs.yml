@@ -142,6 +142,7 @@ nav:
       - Tool library and speeds: implementation/architecture/tool-library.md
       - Toolpaths for pockets and contours: implementation/architecture/toolpaths.md
       - Toolpaths for holes, lines and the top: implementation/architecture/hole-and-line-toolpaths.md
+      - Simulation of a job: implementation/architecture/toolpath-simulation.md
       - Tolerances and fits: implementation/architecture/tolerances.md
       - Machined faces and geometric tolerances: implementation/architecture/machined-faces.md
       - Assembly: implementation/architecture/assembly.md
