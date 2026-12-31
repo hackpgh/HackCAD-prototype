@@ -25,6 +25,7 @@ class AssemblyTree;
 class AssemblyWork;
 class BillDialog;
 class ExplodeMode;
+class GearMode;
 class LinkMode;
 class MakeItMove;
 class MateKeeping;
@@ -51,6 +52,8 @@ public:
     ExplodeMode &explode() const { return *m_explode; }
     /** The panel of links and motors. */
     LinkMode &links() const { return *m_links; }
+    /** The panel that makes and changes a pair of gears. */
+    GearMode &gears() const { return *m_gears; }
     /** The joints offered for a dropped library part. */
     MateOffers &offers() const { return *m_offers; }
     /** What brings a part from Model to its joint. */
@@ -91,6 +94,7 @@ private:
     };
 
     void show(bool isShown);
+    void joinGears();
     void save(const Made &made);
     static Made makeStep(const Taken &taken, const JobToken &token);
     QList<StatusBlock::Count> counts() const;
@@ -102,6 +106,7 @@ private:
     MateMode *m_mates;
     ExplodeMode *m_explode;
     LinkMode *m_links;
+    GearMode *m_gears;
     MateOffers *m_offers;
     MakeItMove *m_makeItMove;
     QPointer<AssemblyBar> m_bar;

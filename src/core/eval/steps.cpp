@@ -14,6 +14,7 @@
 #include "core/eval/model_imports.h"
 #include "core/eval/model_inlay.h"
 #include "core/eval/model_footprints.h"
+#include "core/eval/model_gears.h"
 #include "core/eval/model_joints.h"
 #include "core/eval/model_board.h"
 #include "core/eval/model_library.h"
@@ -327,6 +328,22 @@ const Registry &registry() {
           .place = &model_footprints::place_footprint,
           .read = &model_footprints::read_footprint,
           .either_way = {}}},
+        {model_gears::GEAR,
+         {.version = 1,
+          .evaluate = &model_gears::gear,
+          .sizes = {"module", "width", "bore", "flat", "backlash"},
+          .place = &own_body,
+          .read = &model_gears::read_gear,
+          .either_way = {},
+          .numbers = {"teeth", "angle"}}},
+        {model_gears::MOUNT,
+         {.version = 1,
+          .evaluate = &model_gears::mount,
+          .sizes = {"depth", "movement"},
+          .place = &onto_body,
+          .read = &model_gears::read_mount,
+          .either_way = {},
+          .numbers = {"slot"}}},
         {"footprint_copies", // no feature: a pattern or a mirror adds it (is_added())
          {.version = 1, .evaluate = &model_footprints::footprint, .sizes = {}, .place = &onto_body, .read = {}, .either_way = {}}}};
     return types;

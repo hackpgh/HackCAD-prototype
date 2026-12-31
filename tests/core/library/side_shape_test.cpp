@@ -203,15 +203,15 @@ TEST(side_shape, motor_with_and_without_inner_edges) {
     const auto whole = shape(motor, Side::top, true);
     expect_free_in_place_only(whole, "with inner edges");
     EXPECT_FALSE(whole.held_as_one);
-    EXPECT_EQ(edges(whole.sketch, Kind::line).size(), 4U);
+    EXPECT_EQ(edges(whole.sketch, Kind::line).size(), 5U); // the four sides and the flat of the shaft
     const auto circles = edges(whole.sketch, Kind::circle);
-    EXPECT_EQ(circles.size(), 6U); // the boss, the shaft and four holes
+    EXPECT_EQ(circles.size(), 5U); // the boss and four holes
     EXPECT_EQ(circles_at(circles, 0, 0, 22), 1);
-    EXPECT_EQ(circles_at(circles, 0, 0, 5), 1);
+    EXPECT_EQ(circles_at(circles, 0, 0, 5), 0);
     for (const double x : {-15.5, 15.5})
         for (const double y : {-15.5, 15.5})
             EXPECT_EQ(circles_at(circles, x, y, 3), 1) << x << ", " << y;
-    EXPECT_TRUE(edges(whole.sketch, Kind::arc).empty());
+    EXPECT_EQ(edges(whole.sketch, Kind::arc).size(), 1U); // the round part of the shaft
 }
 
 // R-LIB-018 TC-2 (C9): a part so thin that it has no closed outline from the front says so, and still has one from the top.

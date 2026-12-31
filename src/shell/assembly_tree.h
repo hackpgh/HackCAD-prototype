@@ -12,6 +12,9 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <functional>
+#include <utility>
+
 class AssemblyWork;
 class NameField;
 class ProcessPicks;
@@ -40,6 +43,8 @@ public:
     QTreeWidget &rows() const { return *m_tree; }
     /** Puts the list of joints under it. */
     void addBelow(QWidget &joints) { layout()->addWidget(&joints); }
+    /** Lets others add to the menu of the one part that is chosen, given its path. */
+    void setMore(std::function<void(QMenu &menu, const QString &path)> more) { m_more = std::move(more); }
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -64,5 +69,6 @@ private:
     QSet<QString> m_unfolded; ///< Paths of sub-assemblies.
     QSet<QString> m_spread;   ///< The rows of several placings that show each of them.
     QPointer<NameField> m_field;
+    std::function<void(QMenu &menu, const QString &path)> m_more;
     bool m_isShowing = false; ///< While the rows are changed from here.
 };

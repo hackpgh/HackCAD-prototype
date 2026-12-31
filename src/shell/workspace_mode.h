@@ -118,6 +118,15 @@ private:
     bool m_isLast = false; ///< Joined with joinLast().
 };
 
+/** A mode that works in a panel of its own: while that is open its hint is for everybody, and Esc is for it. */
+class PanelMode : public WorkspaceMode {
+public:
+    /** Whether its panel is open. */
+    virtual bool isInUse() const = 0;
+    bool hintIsNeeded() const override { return isInUse(); }
+    bool wantsEscape() const override { return isInUse(); }
+};
+
 /**
  * The modes of one window, in the order they joined. A window deletes the modes that are its children before
  * the list; a mode with another owner goes on without the list.

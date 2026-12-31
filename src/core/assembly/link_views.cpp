@@ -1,5 +1,6 @@
 #include "core/assembly/link_views.h"
 
+#include "core/assembly/gear_views.h"
 #include "core/assembly/link_commands.h"
 #include "core/assembly/lists.h"
 #include "core/assembly/mates.h"
@@ -82,6 +83,8 @@ json::Object shown(const Model &model, const MotionLink &link) {
                      {"complete", {its.has_value()}}};
     if (its && !its->parent.empty())
         all.emplace("parent", json::Value{its->parent});
+    if (auto gears = gears_shown(model, link))
+        all.emplace("gears", std::move(*gears));
     if (!its) {
         all.emplace("problem", json::Value{incomplete(model, link)});
         // It is listed where a joint of it still is.

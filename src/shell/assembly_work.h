@@ -90,6 +90,11 @@ public:
     /** Places it at a place in the project, as a step of undo with all others of the group. */
     bool insert(QJsonObject source, const render::Placement &place, const QString &group = {});
     /**
+     * Places a part of the project where it stands in Model, and in an assembly with nothing in it every other part before it, as the
+     * first one placed stays still; one step of undo. Without a part it places all of them, but only into an empty assembly.
+     */
+    bool placeAll(const QString &part = {});
+    /**
      * Moves the chosen ones by a way in the project, as far as their joints allow (R-ASM-005 C8). `grip` is where the pointer took them:
      * a joined part follows with this point alone, so that it can turn.
      */

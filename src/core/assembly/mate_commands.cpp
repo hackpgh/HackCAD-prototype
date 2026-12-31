@@ -3,6 +3,7 @@
 #include "core/assembly/instances.h"
 #include "core/assembly/lists.h"
 #include "core/assembly/mate_frames.h"
+#include "core/assembly/mate_picks.h"
 #include "core/assembly/mates.h"
 #include "core/assembly/motion_links.h"
 #include "core/command_support.h"
@@ -38,11 +39,6 @@ using State = naming::Outcome::State;
 
 Clash no(std::string reason) { return {std::move(reason)}; }
 
-std::string text_in(const json::Value &args, const char *name) {
-    const auto *given = args.member(name);
-    return given ? *given->as<std::string>() : std::string();
-}
-
 std::vector<std::string> list_in(const json::Value &args, const char *name) {
     std::vector<std::string> ids;
     for (const auto &id : *args.member(name)->as<json::Array>())
@@ -71,60 +67,6 @@ void keep(Model &model, Mate mate) {
 }
 
 // ----------------------------------------------------------------------------------------------------------- the two ends
-
-/** An end while a joint is made: where its frame stands in the sub-assembly. */
-struct Picked {
-    End end;
-    bool centred = false;
-    std::string source; ///< The part.
-    Motion body;        ///< Where the instance that moves stands.
-    Motion in_body;     ///< Where the part is in it.
-
-    Motion part() const { return kernel::then(in_body, body); }
-    Motion frame() const { return kernel::then(motion_of(end.frame), part()); }
-};
-
-/** Reads a pick. What does not suit the type stays without a sort, for the message. */
-std::variant<Picked, Clash> picked(const Model &model, const core::attach::Bodies &bodies, const std::string &parent, Type type, const json::Value &pick,
-                                   const char *field, bool &unsuited) {
-    Picked result;
-    result.end.place = text_in(pick, "place");
-    const auto there = reached(model, parent, result.end.place);
-    if (!there)
-        return missing(field, result.end.place);
-    result.source = there->instance->source;
-    result.in_body = there->in_body;
-    result.body = motion_of(find(model, result.end.body())->at);
-    if (pick.member("on"))
-        result.end.on = text_in(pick, "on");
-    const auto kind = part_named(result.end.on);
-    if (!kind)
-        return result;
-    const auto name = core::attach::part_name_from(pick.member("name"));
-    if (!name)
-        return no("`args." + std::string(field) + "` says no name of what was picked.");
-    const auto *part = core::attach::part_of(model, name->feature);
-    if (!part || part->id != result.source)
-        return no("What was picked is not on " + there->instance->name + ".");
-    const auto body = bodies(name->feature);
-    if (!body)
-        return no(there->instance->name + " has no shape to join.");
-    const auto outcome = body->find(*kind, *name);
-    if (outcome.state != State::found)
-        return no("What was picked on " + there->instance->name + " is no longer there. Pick it again.");
-    auto found = found_on(*body, *kind, outcome.numbers.front());
-    found = found ? suited(type, std::move(*found)) : std::nullopt;
-    if (!found) {
-        unsuited = true;
-        return result;
-    }
-    result.end.name = *name;
-    result.end.name.seen = body->looks(*kind, outcome.numbers, name->path);
-    result.end.sort = found->sort;
-    result.end.frame = found->frame;
-    result.centred = found->centred;
-    return result;
-}
 
 /** Gives a whole part the frame of the other end as it stands there; on a flat joint it lies below the origin of the part. */
 void follow(Picked &whole, const Picked &other, Type type) {

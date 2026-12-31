@@ -1,11 +1,15 @@
 // Links and drive (SCR-MOTION-02) in the Assembly workspace: a belt from a wheel to a carriage with a motor; "motor" has the panel of the
-// motor alone, "together" two screws that lift one carriage, "incomplete" a link whose joint is gone, "loop" a joint that is driven already.
+// motor alone, "together" two screws that lift one carriage, "incomplete" a link whose joint is gone, "loop" a joint that is driven already, "gears" a printed
+// pair whose teeth were checked.
 #include "screen_states.h"
 
+#include "../geared_parts.h"
 #include "../linked_parts.h"
 #include "assembly_mode.h"
 #include "assembly_work.h"
+#include "gear_link_box.h"
 #include "link_mode.h"
+#include "link_panel.h"
 #include "start_window.h"
 #include "viewport.h"
 #include "workspace_frame.h"
@@ -20,7 +24,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-const QString MOTOR = u"motor"_s, TOGETHER = u"together"_s, INCOMPLETE = u"incomplete"_s, LOOP = u"loop"_s;
+const QString MOTOR = u"motor"_s, TOGETHER = u"together"_s, INCOMPLETE = u"incomplete"_s, LOOP = u"loop"_s, GEARS = u"gears"_s;
 
 bool linked(Project &project, const QString &state) {
     if (state == TOGETHER)
@@ -33,7 +37,7 @@ bool linked(Project &project, const QString &state) {
 void openLinks(Opened &opened, const QString &state) {
     auto &project = *opened.project;
     if (!project.create(Project::Start{u"print3d"_s, u"empty"_s, {}, {}}) || !runCommand(project, "set_units", R"({"units":"mm"})") ||
-        !linked_parts::joined(project) || !linked(project, state))
+        !(state == GEARS ? geared_parts::carriage(project) && geared_parts::pair(project) : linked_parts::joined(project) && linked(project, state)))
         return;
     auto window = std::make_unique<StartWindow>(project, *opened.settings);
     window->resize(1440, 900);
@@ -56,6 +60,12 @@ void openLinks(Opened &opened, const QString &state) {
     } else {
         links.edit(u"link-1"_s);
     }
+    if (auto &gears = links.panel().gears(); state == GEARS) {
+        settleLayout();
+        gears.check();
+        if (!QTest::qWaitFor([&gears] { return !gears.isChecking(); }, 30000))
+            return;
+    }
     if (!QTest::qWaitFor([&] { return !mode.work().isPreparing(); }))
         return;
     settleLayout();
@@ -66,7 +76,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-MOTION-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{MOTOR, TOGETHER, INCOMPLETE, LOOP};
+    screen.states = QStringList{MOTOR, TOGETHER, INCOMPLETE, LOOP, GEARS};
     screen.open = openLinks;
     return screen;
 }());

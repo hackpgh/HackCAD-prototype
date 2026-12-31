@@ -1852,7 +1852,41 @@
     },
     "E5": {
       "state": "together"
+    },
+    "E6": {
+      "state": "gears"
+    },
+    "E7": {
+      "state": "gears",
+      "except": {
+        "Room to move": "in the menu of the button; assembly_gears_test putsAMotorUnderAGear",
+        "On the side of the gear": "in the menu of the button; assembly_gears_test putsAMotorUnderAGear"
+      }
     }
+  },
+  "DLG-MOTION-01": {
+    "E1": {
+      "except": {
+        "Whole teeth give 3.143 : 1 instead of 3.141 : 1, with 21 and 66 teeth.": "after a ratio that whole teeth do not give; assembly_gears_test saysWhatWholeTeethGive"
+      }
+    },
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "except": {
+        "fixed by the shafts": "with two shafts; assembly_gears_test offersWhatFitsBetweenShafts"
+      }
+    },
+    "E5": {},
+    "E6": {
+      "except": {
+        "Use the printer's": "once another backlash is typed; assembly_gears_test changesTheSameGears"
+      }
+    },
+    "E7": {
+      "state": "offers"
+    },
+    "E8": {}
   },
   "DLG-ASM-01": {
     "E1": {

@@ -28,7 +28,7 @@ QString inMenu(QString name) { return name.replace(u'&', u"&&"_s); }
 
 AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     : QWidget(parent), m_work(work), m_sources(new QMenu(this)), m_kinds(new QMenu(this)), m_insert(new QAction(tr("Insert"), this)),
-      m_joint(new QAction(tr("Joint"), this)), m_links(new QAction(tr("Links"), this)),
+      m_joint(new QAction(tr("Joint"), this)), m_links(new QAction(tr("Links"), this)), m_gears(new QAction(tr("Make gears"), this)),
       m_group(new QAction(tr("New sub-assembly"), this)), m_open(new QAction(tr("Open"), this)), m_dissolve(new QAction(tr("Dissolve"), this)),
       m_explode(new QAction(tr("Explode"), this)), m_interference(new QAction(tr("Interference"), this)), m_bill(new QAction(tr("Print BOM"), this)),
       m_export(new QAction(tr("Export assembly"), this)), m_strip(new ToolStrip) {
@@ -53,7 +53,8 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     m_insert->setMenu(m_sources);
     name(*m_links, u"assembly-links"_s, tr("Lets one joint move another, as gears, a belt, a lead screw or a rack do, or puts a motor on a joint."));
     listLinks();
-    m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint, m_links}},
+    name(*m_gears, u"assembly-gears"_s, tr("Makes two gears that fit each other, for a ratio such as 3 : 1, with the joints that they turn on."));
+    m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint, m_links, m_gears}},
                        {.title = {}, .actions = {m_group, m_open, m_dissolve}},
                        {.title = {}, .actions = {m_explode, m_interference, m_bill}},
                        {.title = {}, .actions = {m_export}}},
@@ -66,6 +67,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     layout->addWidget(m_strip, 1);
     connect(m_sources, &QMenu::aboutToShow, this, &AssemblyBar::listSources);
     connect(m_joint, &QAction::triggered, this, &AssemblyBar::jointWanted);
+    connect(m_gears, &QAction::triggered, this, &AssemblyBar::gearsWanted);
     connect(m_group, &QAction::triggered, &work, &AssemblyWork::group);
     connect(m_open, &QAction::triggered, &work, [&work] { work.openGroup(work.chosen().value(0)); });
     connect(m_dissolve, &QAction::triggered, &work, &AssemblyWork::dissolve);
@@ -108,7 +110,7 @@ void AssemblyBar::showTools() {
     m_open->setEnabled(m_work.choseGroup());
     m_dissolve->setEnabled(m_work.choseGroup());
     const bool isPlaced = !m_work.list().places.isEmpty();
-    for (auto *action : {m_explode, m_bill, m_export})
+    for (auto *action : {m_gears, m_explode, m_bill, m_export})
         action->setEnabled(isPlaced);
 }
 
@@ -141,7 +143,7 @@ QList<SearchEntry> AssemblyBar::searchEntries(bool isShown) const {
         if (!isShown)
             entry.reason = tr("Go to Assembly first");
         else if (!action->isEnabled())
-            entry.reason = action == m_export || action == m_explode || action == m_bill ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : action == m_links ? tr("Join two parts first, so that one turns or slides") : tr("Choose a sub-assembly first");
+            entry.reason = action == m_export || action == m_explode || action == m_bill || action == m_gears ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : action == m_links ? tr("Join two parts first, so that one turns or slides") : tr("Choose a sub-assembly first");
         else
             entry.place = tr("Assembly");
         entries << entry;

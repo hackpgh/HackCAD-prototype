@@ -5,6 +5,9 @@
 #include "example.h"
 #include "joints.h"
 
+#include "core/json.h"
+#include "core/library/part.h"
+
 namespace examples {
 
 inline Set assembly() {
@@ -38,6 +41,11 @@ inline Set assembly() {
     list.push_back({"add_automatic_mates", R"({"pairs":[{"still":"inst-1","moving":"inst-2"}]})"});
     list.push_back({"settle_mates", R"({})"});
     list.push_back({"accept_offer", R"({"instance":"inst-4","at":[1,0,0,0,1,0,0,0,1,0,400,0],"still":{"place":"inst-1"}})"});
+    list.push_back({"add_gear_pair", R"({"host":{"place":"inst-1","on":"face","name":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}},"ratio":2,"direction":90})"});
+    list.push_back({"edit_gear_pair", R"({"link":"link-2","ratio":3,"module":1.5,"backlash":0.2})"});
+    list.push_back({"move_gear", R"({"link":"link-2","direction":120})"});
+    list.push_back({"drive_gear", R"({"mate":"mate-5","side":"gear","motor":{"file":)" +
+                                      json::write(json::Value{library::find_part(library::builtin_library(), "gear-motor-n20")->text}) + "}}"});
     list.push_back({"delete_instances", R"({"instances":["inst-1","inst-2","inst-4"]})"});
     return {"assembly", std::move(list)};
 }

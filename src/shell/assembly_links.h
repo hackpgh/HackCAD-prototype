@@ -12,6 +12,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <optional>
+
 /** How joints move each other, and which of them a motor drives. */
 struct LinkList {
     /** What the ratio of a link is worked out from. */
@@ -20,6 +22,14 @@ struct LinkList {
         double value = 0;
         bool isStated = false; ///< A part says it.
         bool isTyped = false;  ///< A member typed it, so it does not follow the part.
+    };
+    /** The two gears of a link that HackCAD made as a pair (R-MOT-003, R-MOT-004). */
+    struct Gears {
+        QString pinionJoint, gearJoint;  ///< The joints that they turn on.
+        QStringList steps;               ///< The steps that made their teeth: of the pinion, of the large gear.
+        QStringList motors;              ///< The joints of those that a motor of the assembly stands on.
+        QString meshKey;                 ///< Another one when a check of the teeth is out of date (R-MOT-004 C6).
+        bool isFixed = false;            ///< They stand on two shafts, whose distance does not change.
     };
     /** Gears, a belt, a lead screw or a rack between joints. */
     struct Link {
@@ -32,6 +42,7 @@ struct LinkList {
         bool isReverse = false, isWhole = true;
         int steps = 200, microsteps = 16;
         QString problem; ///< Why it moves nothing.
+        std::optional<Gears> gears = {}; ///< None for gears that a member linked by hand.
     };
     /** A motor on a joint. */
     struct Motor {
@@ -50,6 +61,10 @@ struct LinkList {
 
     /** A link by its ID; null when it is gone. */
     const Link *link(const QString &id) const;
+    /** The pair whose gear turns on a joint; null for none. */
+    const Link *gearsOn(const QString &mate) const;
+    /** The pair that a step made a gear of; null for none. */
+    const Link *gearsOf(const QString &step) const;
     /** The motor on a joint; null for none. */
     const Motor *motorOn(const QString &mate) const;
     /** What a kind is called, such as "Belt drive" for `belt`. */

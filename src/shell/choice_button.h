@@ -22,6 +22,8 @@ public:
 
     /** Sets the shorter words, and what the tooltip says about the button. */
     void setShortText(const QString &words, const QString &tip);
+    /** Lets it be hardly wider than its words, for a panel in which the usual least width of a button leaves no room for all in a row. */
+    void beNarrow();
     /** The words it shows. */
     QString shownText() const { return isCompact() ? m_short : text(); }
 
@@ -38,4 +40,5 @@ private:
     QSize sizeWith(const QString &words) const;
 
     QString m_short;
+    bool m_isNarrow = false;
 };

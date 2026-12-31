@@ -33,6 +33,19 @@ LinkList::Link LinkList::read(const QJsonObject &one) {
                            .value = size["value"_L1].toDouble(),
                            .isStated = size["stated"_L1].toBool(),
                            .isTyped = size["typed"_L1].toBool()};
+    if (const auto pair = one["gears"_L1].toObject(); !pair.isEmpty()) {
+        Gears gears{.pinionJoint = link.drivers.value(0),
+                    .gearJoint = link.driven,
+                    .steps = {},
+                    .motors = {},
+                    .meshKey = pair["meshKey"_L1].toString(),
+                    .isFixed = pair["fixed"_L1].toBool()};
+        for (const auto &step : pair["steps"_L1].toArray())
+            gears.steps << step.toString();
+        for (const auto &mate : pair["motors"_L1].toArray())
+            gears.motors << mate.toString();
+        link.gears = gears;
+    }
     return link;
 }
 
@@ -53,6 +66,16 @@ LinkList LinkList::read(const QByteArray &answer) {
 
 const LinkList::Link *LinkList::link(const QString &id) const {
     const auto found = std::ranges::find(links, id, &Link::id);
+    return found == links.end() ? nullptr : &*found;
+}
+
+const LinkList::Link *LinkList::gearsOn(const QString &mate) const {
+    const auto found = std::ranges::find_if(links, [&](const Link &link) { return link.gears && (link.gears->pinionJoint == mate || link.gears->gearJoint == mate); });
+    return found == links.end() ? nullptr : &*found;
+}
+
+const LinkList::Link *LinkList::gearsOf(const QString &step) const {
+    const auto found = std::ranges::find_if(links, [&](const Link &link) { return link.gears && link.gears->steps.contains(step); });
     return found == links.end() ? nullptr : &*found;
 }
 

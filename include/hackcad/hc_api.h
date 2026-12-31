@@ -216,6 +216,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `links`: the links between joints with their ratio, what the firmware of a machine is told, and what is wrong with them; and the
  *   motors on joints with their speed.
  * - `link_preview`: a link as it would be if it were made or changed, or why it cannot be; the document stays.
+ * - `gear_plan`: the pair of gears that a ratio gives, or why there is none and what fits instead; the document stays. Can be read apart.
+ * - `mesh_check`: whether the teeth of a pair run free over a full turn. Can be read apart.
  * - `drive_preview`: where the parts come when a joint is driven to a value; the document stays. Can be read apart.
  * - `mate_upkeep`: whether joints have to follow changed shapes, and which loose parts touch another one. It builds what is not built
  *   yet: read it with hc_query_apart().

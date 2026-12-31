@@ -341,6 +341,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New sub-assembly</source>
         <translation type="unfinished"></translation>
     </message>
@@ -419,6 +423,10 @@
     </message>
     <message>
         <source>Lets one joint move another, as gears, a belt, a lead screw or a rack do, or puts a motor on a joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes two gears that fit each other, for a ratio such as 3 : 1, with the joints that they turn on.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7132,6 +7140,344 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>drawn %1:1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GearDrive</name>
+    <message>
+        <source>Drive this gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It has a motor already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts it on the axis of the gear, with its holes, and gives the gear a bore for its shaft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library is still being read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the side of the gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otherwise it goes under the part that carries the gear, away from the teeth. On the side of the gear it needs a holder of its own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Room to move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>± %1, along the line between the gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None: round holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long holes let the motor be pushed until the teeth run well</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GearLinkBox</name>
+    <message>
+        <source>Check mesh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drive a gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns the gears once round, step by step, and looks for teeth that run into each other or lose contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes the ratio, the tooth size or the number of teeth of these gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts a motor of the library under one of the gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gear pair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The small gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The large gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking a full turn…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project is being worked out. Check again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gears changed since the last check. Check again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Good</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look at this</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GearMode</name>
+    <message>
+        <source>Gears stand on a part · Make one in Model, or place one with Insert, then click a flat face of it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the flat face that the gears stand on, where the middle of the large gear goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the shaft that the small gear sits on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the shaft of the large gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the small gear round the large one to move it · OK keeps the pair · Esc closes the panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK keeps the pair · Esc closes the panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gear pair</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GearPanel</name>
+    <message>
+        <source>Fine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Coarse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two shafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fixed by the shafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from your printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many turns of the small gear make one turn of the large one. The large gear turns that much slower, and that much stronger.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small teeth, for small gears that turn smoothly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right for most printed gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Large teeth, which are the strongest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tooth size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teeth of the small gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teeth of the large gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and</source>
+        <comment>20 and 60 teeth</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teeth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gears stand beside each other on a flat face, at the distance that their teeth need</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gears sit on two shafts that are there, whose distance decides which teeth fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance between the centres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What a good pair needs nobody to set: module, pressure angle, backlash and width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Module</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size of the teeth: the diameter on which the gears roll, divided by the number of teeth. Only gears with the same module fit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pressure angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How steep the sides of the teeth are. 20° is the usual one, which most bought gears have too.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the printer&apos;s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the gap from the printer again, and follows it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backlash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gap between the teeth, so that printed gears do not jam. Both gears give half of it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the gears are. Wider ones carry more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What fits instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the shaft of the small gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the shaft of the large gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stands on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaft of the small gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shaft of the large gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <comment>what was picked, as in: Shaft of the small gear: Motor · Round face</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>module %1</source>
+        <comment>the size of the teeth of a gear</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 to 1</source>
+        <comment>a ratio, read aloud</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At least %1 teeth on this printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whole teeth give %1 instead of %2, with %3 and %4 teeth.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 between centres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The gears with %1 and %2 teeth, and their teeth in each other enlarged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 teeth</source>
+        <comment>Fine, Medium or Coarse</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 and %3 teeth) · %4</source>
+        <comment>ratio, both numbers of teeth and the size of the teeth</comment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -21098,6 +21444,18 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>rail, carriage, lead screw, bearing, gear, belt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make two gears that fit each other, for a ratio such as 3 : 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make two gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gears, spur gear, pinion, teeth, module, ratio, reduction, gearbox, involute</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

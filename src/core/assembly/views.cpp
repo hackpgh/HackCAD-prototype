@@ -5,6 +5,8 @@
 #include "core/assembly/assembly.h"
 
 #include "core/assembly/build_order.h"
+#include "core/assembly/gear_commands.h"
+#include "core/assembly/gear_views.h"
 #include "core/assembly/instance_commands.h"
 #include "core/assembly/interference.h"
 #include "core/assembly/link_commands.h"
@@ -193,6 +195,8 @@ std::vector<core::Command> commands() {
     all.insert(all.end(), of_joints.begin(), of_joints.end());
     const auto of_links = link_commands();
     all.insert(all.end(), of_links.begin(), of_links.end());
+    const auto of_gears = gear_commands();
+    all.insert(all.end(), of_gears.begin(), of_gears.end());
     const auto of_offers = offer_commands();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
     all.insert(all.end(), {{"fix_fit", &fix_fit, &core::always_needs_bodies}, {"set_build_order", &set_order}});
@@ -203,6 +207,8 @@ std::vector<core::NamedView> views() {
     auto all = mate_views();
     const auto of_links = link_views();
     all.insert(all.end(), of_links.begin(), of_links.end());
+    const auto of_gears = gear_views();
+    all.insert(all.end(), of_gears.begin(), of_gears.end());
     const auto of_offers = offer_views();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
     all.insert(all.end(),
@@ -218,6 +224,8 @@ std::vector<core::ApartView> apart_views() {
     auto all = mate_apart_views();
     const auto of_links = link_apart_views();
     all.insert(all.end(), of_links.begin(), of_links.end());
+    const auto of_gears = gear_apart_views();
+    all.insert(all.end(), of_gears.begin(), of_gears.end());
     const auto of_offers = offer_apart_views();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
     all.insert(all.end(), {{"test_fit", &test_fit}, {"build_order", &build_order}, {"interference", &interference_view}});

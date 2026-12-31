@@ -66,6 +66,13 @@ target_include_directories(cam_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJ
 target_link_libraries(cam_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(cam_tests)
 
+# Gear pairs (R-MOT-003 to R-MOT-005): the teeth, their choice, the pair, its motor and the check of its mesh.
+add_executable(gear_tests core/gears/gear_mesh_test.cpp core/gears/gear_motor_test.cpp core/gears/gear_pair_test.cpp core/gears/gear_work.h core/gears/gear_shape_test.cpp core/gears/gear_teeth_test.cpp)
+target_compile_definitions(gear_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(gear_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests" "${PROJECT_SOURCE_DIR}/tests/core")
+target_link_libraries(gear_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(gear_tests)
+
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
 add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
@@ -265,6 +272,10 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(assembly_links_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(assembly_links_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(assembly_links_test)
+    add_executable(assembly_gears_test shell/assembly_fixture.h shell/geared_parts.h shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_gears_test.cpp)
+    target_compile_definitions(assembly_gears_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(assembly_gears_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(assembly_gears_test)
     add_executable(assembly_test shell/assembly_fixture.h shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_test.cpp)
     target_link_libraries(assembly_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(assembly_test)

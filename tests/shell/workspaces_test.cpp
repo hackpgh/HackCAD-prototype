@@ -454,7 +454,7 @@ void WorkspacesTest::toolsOfModelGoThere() {
     App app;
     QVERIFY(addBlock(app.project, 1));
     auto &tools = app.window.tools();
-    const QStringList notOfModel{u"measure"_s, u"job_setup"_s, u"print_plans"_s};
+    const QStringList notOfModel{u"measure"_s, u"gear_pair"_s, u"job_setup"_s, u"print_plans"_s};
     int started = 0;
     for (const auto &group : tools.groups())
         for (const auto &tool : group.tools) {
@@ -472,6 +472,8 @@ void WorkspacesTest::toolsOfModelGoThere() {
     tools.start(u"measure"_s); // it reads sizes where it is (R-VIEW-012 C1)
     QCOMPARE(app.frame.workspace(), elsewhere);
     QCOMPARE(tools.active(), u"measure"_s);
+    tools.start(u"gear_pair"_s); // gears turn on joints, which are made in Assembly
+    QCOMPARE(app.frame.workspace(), WorkspaceFrame::Assembly);
 }
 
 QTEST_MAIN(WorkspacesTest)

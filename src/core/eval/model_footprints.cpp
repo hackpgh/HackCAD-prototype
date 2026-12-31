@@ -377,6 +377,17 @@ void take_gaps(Step &step, const core::Model &model, std::string_view part) {
         step.values["gap." + std::string(features::name(fit))] = features::gap_of(model, in, fit).value;
 }
 
+kernel::Result<std::vector<library::PlacedCut>> cuts_of(const Step &step, const library::Part &part) {
+    library::Gaps gaps;
+    for (const auto &[name, gap] : step.values)
+        if (name.starts_with("gap."))
+            gaps.emplace(name.substr(4), gap);
+    const auto cuts = library::cuts_of(part, reference(step, "size"), model_library::settings_of(step), gaps);
+    if (const auto *refusal = std::get_if<core::Refusal>(&cuts))
+        return Failure{Error::bad_input, refusal->reason};
+    return std::get<std::vector<library::PlacedCut>>(cuts);
+}
+
 kernel::Result<Solid> footprint(const Inputs &inputs) {
     const auto &step = inputs.step;
     if (!inputs.body)
@@ -391,18 +402,14 @@ kernel::Result<Solid> footprint(const Inputs &inputs) {
         return copies.failure();
     if (copies->empty())
         return *inputs.body;
-    library::Gaps gaps;
-    for (const auto &[name, gap] : step.values)
-        if (name.starts_with("gap."))
-            gaps.emplace(name.substr(4), gap);
-    const auto cuts = library::cuts_of(*part, reference(step, "size"), model_library::settings_of(step), gaps);
-    if (const auto *refusal = std::get_if<core::Refusal>(&cuts))
-        return Failure{Error::bad_input, refusal->reason};
+    const auto cuts = cuts_of(step, *part);
+    if (!cuts)
+        return cuts.failure();
     auto bores = kernel::bores(inputs.body->shape);
     if (!bores)
         return bores.failure();
     const bool chosen = step.type == FOOTPRINT || reference(step, "chosen") == "yes", only = reference(step, "from").empty();
-    Host host{step, *part, std::get<std::vector<library::PlacedCut>>(cuts), std::move(*bores), chosen, *inputs.body};
+    Host host{step, *part, *cuts, std::move(*bores), chosen, *inputs.body};
     const bool mounts = reference(step, "mount") == "yes";
     if (mounts) {
         const auto pieces = library::mount_of(*part, reference(step, "size"), model_library::settings_of(step));

@@ -148,6 +148,10 @@
         { "$ref": "#/$defs/command:edit_mate" },
         { "$ref": "#/$defs/command:delete_mates" },
         { "$ref": "#/$defs/command:add_link" },
+        { "$ref": "#/$defs/command:add_gear_pair" },
+        { "$ref": "#/$defs/command:edit_gear_pair" },
+        { "$ref": "#/$defs/command:move_gear" },
+        { "$ref": "#/$defs/command:drive_gear" },
         { "$ref": "#/$defs/command:edit_link" },
         { "$ref": "#/$defs/command:delete_links" },
         { "$ref": "#/$defs/command:add_drive" },
@@ -3590,6 +3594,89 @@
         }
       }
     },
+    "command:add_gear_pair": {
+      "description": "Makes a pair of printed gears (R-MOT-003, R-MOT-004) in one step: two parts with involute teeth, a joint for each, and the link between them. They go on a flat face, `host`, or on two round shafts, `shafts` with that of the pinion first, whose distance then stays. Refused with what would fit when no whole teeth do.",
+      "properties": {
+        "type": { "const": "add_gear_pair" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "into": { "description": "The sub-assembly; without it that of the project.", "$ref": "#/$defs/id" },
+            "host": { "$ref": "#/$defs/mate_pick" },
+            "at": { "description": "x, y and z of where on the face the large gear turns, in the axes of the sub-assembly; without it the pair goes around the middle of the face.", "type": "array", "items": { "type": "number" } },
+            "direction": { "$ref": "#/$defs/gear_direction" },
+            "height": { "description": "How far above the face the gears stand, in mm; without it 0.5, so that they do not rub.", "type": "number", "minimum": 0, "maximum": 1000 },
+            "shafts": { "type": "array", "items": { "$ref": "#/$defs/mate_pick" } },
+            "ratio": { "$ref": "#/$defs/gear_ratio" },
+            "teeth": { "$ref": "#/$defs/gear_teeth" },
+            "module": { "$ref": "#/$defs/gear_number" },
+            "angle": { "$ref": "#/$defs/gear_number" },
+            "backlash": { "$ref": "#/$defs/gear_number" },
+            "width": { "$ref": "#/$defs/length" },
+            "name": { "$ref": "#/$defs/name" }
+          }
+        }
+      }
+    },
+    "command:edit_gear_pair": {
+      "description": "Gives the gears of a pair other teeth (R-MOT-003 C5 to C7). The parts, their joints and the link stay the same ones. On shafts the distance stays, else the pinion moves to its new distance.",
+      "properties": {
+        "type": { "const": "edit_gear_pair" },
+        "args": {
+          "type": "object",
+          "required": ["link"],
+          "additionalProperties": false,
+          "properties": {
+            "link": { "$ref": "#/$defs/id" },
+            "ratio": { "$ref": "#/$defs/gear_ratio" },
+            "teeth": { "$ref": "#/$defs/gear_teeth" },
+            "module": { "$ref": "#/$defs/gear_number" },
+            "angle": { "$ref": "#/$defs/gear_number" },
+            "backlash": { "$ref": "#/$defs/gear_number" },
+            "follow": { "description": "The backlash follows the printer again.", "type": "boolean" },
+            "width": { "$ref": "#/$defs/length" }
+          }
+        }
+      }
+    },
+    "command:drive_gear": {
+      "description": "Puts a motor on a gear of a pair that stands on a face (R-MOT-005): the motor, fastened below what carries the gear, the bore of the gear for its shaft, long holes for its boss and screws along the line between the gears, and the drive of the joint. Refused, naming it, when the motor meets another part or its shaft does not reach half of the gear.",
+      "properties": {
+        "type": { "const": "drive_gear" },
+        "args": {
+          "type": "object",
+          "required": ["mate", "motor"],
+          "additionalProperties": false,
+          "properties": {
+            "mate": { "description": "The joint of the gear.", "$ref": "#/$defs/id" },
+            "motor": {
+              "type": "object",
+              "required": ["file"],
+              "additionalProperties": false,
+              "properties": {
+                "file": { "description": "The component's file as text, as the library has it. It states its `shaft` and `shaft_length`.", "type": "string", "minLength": 1 },
+                "size": { "type": "string" }
+              }
+            },
+            "side": { "description": "Missing for the side of the part that is away from the gear. On the side of the gear it needs a holder of its own.", "enum": ["away", "gear"] },
+            "movement": { "description": "How far the motor can move to each side in its holes, in mm; 1.5 when missing.", "type": "number", "minimum": 0, "maximum": 10 }
+          }
+        }
+      }
+    },
+    "command:move_gear": {
+      "description": "Moves the pinion of a pair on a face round the large gear, at the same distance and with its teeth in the gaps (R-MOT-003 C9).",
+      "properties": {
+        "type": { "const": "move_gear" },
+        "args": {
+          "type": "object",
+          "required": ["link", "direction"],
+          "additionalProperties": false,
+          "properties": { "link": { "$ref": "#/$defs/id" }, "direction": { "$ref": "#/$defs/gear_direction" } }
+        }
+      }
+    },
     "command:add_link": {
       "description": "Lets one joint move another (R-MOT-001): the gears, the belt, the screw or the rack is between them. Sizes that the parts state are read from them, unless typed. Refused, naming the other link, when the driven joint is driven already or a loop would turn at another ratio.",
       "properties": {
@@ -5878,6 +5965,10 @@
     "mate_type": { "description": "The type of a joint (R-ASM-004 C1). `fastened` is what people read as Fixed.", "enum": ["fastened", "revolute", "slider", "cylindrical", "planar", "ball"] },
     "mate_point": { "type": "array", "items": { "type": "number" } },
     "mate_on": { "enum": ["part", "face", "edge", "corner"] },
+    "gear_direction": { "description": "Where the pinion stands, seen from the large gear, in degrees from the x axis of the face.", "type": "number", "minimum": -3600, "maximum": 3600 },
+    "gear_ratio": { "description": "Turns of the pinion for one of the large gear; the command says what it can be.", "type": "number", "minimum": -1000, "maximum": 1000 },
+    "gear_teeth": { "description": "Two whole numbers, of the pinion and of the large gear; the command says how many there can be.", "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 10000 } },
+    "gear_number": { "description": "A tooth size (module) or a backlash in mm, or a pressure angle in degrees; the command says what it can be.", "type": "number", "minimum": -1000, "maximum": 1000 },
     "mate_pick": {
       "description": "What is joined: a placed part, by the way from the sub-assembly of the joint, and what was picked on it; without `on` all of it.",
       "type": "object",
@@ -6702,6 +6793,45 @@
             "at": { "$ref": "#/$defs/import_place" },
             "move": { "$ref": "#/$defs/library_move" },
             "joint": { "$ref": "#/$defs/library_joint" }
+          }
+        }
+      }
+    },
+    "feature:gear": {
+      "description": "A printed gear (R-MOT-004) about the z axis of its part, from z = 0 up, with the middle of its first tooth on the x axis. Without `backlash` its teeth are thinned by the running gap of the printer. `bore` and `flat` are those of the shaft, which is held by a press fit: `flat` is measured across from the flat side; `holds` names the body of the shaft.",
+      "properties": {
+        "type": { "const": "gear" },
+        "params": {
+          "type": "object",
+          "required": ["module", "teeth", "angle", "width"],
+          "properties": {
+            "module": { "type": "number" },
+            "teeth": { "type": "number" },
+            "angle": { "type": "number" },
+            "width": { "type": "number" },
+            "backlash": { "type": "number" },
+            "bore": { "type": "number" },
+            "flat": { "type": "number" },
+            "holds": { "type": "string" }
+          }
+        }
+      }
+    },
+    "feature:gear_mount": {
+      "description": "The holes for the motor of a pair of gears (R-MOT-005): those of its footprint, each drawn out so that the motor can move towards the other gear and away.",
+      "properties": {
+        "type": { "const": "gear_mount" },
+        "params": {
+          "type": "object",
+          "required": ["of", "body", "at", "depth", "movement"],
+          "properties": {
+            "of": { "description": "The step `library_part` of the motor.", "$ref": "#/$defs/id" },
+            "body": { "description": "The body it cuts into.", "$ref": "#/$defs/id" },
+            "at": { "description": "Where the motor stands, in the axes of the body.", "$ref": "#/$defs/import_place" },
+            "joint": { "description": "The joint that holds the motor.", "$ref": "#/$defs/id" },
+            "slot": { "description": "The direction in which the holes are drawn out, in degrees from the x axis of the motor.", "type": "number" },
+            "depth": { "description": "How thick the body is there.", "type": "number" },
+            "movement": { "description": "How far the motor can move to each side.", "type": "number" }
           }
         }
       }
@@ -7706,6 +7836,20 @@
       "required": ["type", "args"],
       "additionalProperties": false,
       "properties": { "type": { "enum": ["add_link", "edit_link"] }, "args": { "type": "object" } }
+    },
+    "query:gear_plan": {
+      "description": "The arguments of the view `gear_plan` of hc_query(): the command to try and its arguments.",
+      "type": "object",
+      "required": ["type", "args"],
+      "additionalProperties": false,
+      "properties": { "type": { "enum": ["add_gear_pair", "edit_gear_pair"] }, "args": { "type": "object" } }
+    },
+    "query:mesh_check": {
+      "description": "The arguments of the view `mesh_check` of hc_query(): the link of the pair.",
+      "type": "object",
+      "required": ["link"],
+      "additionalProperties": false,
+      "properties": { "link": { "$ref": "#/$defs/id" } }
     },
     "query:drive_preview": {
       "description": "The arguments of the view `drive_preview` of hc_query(): those of `drive_joint`, and where the joints stand before it, when that is not where the document has them.",
@@ -12263,7 +12407,78 @@
         "steps_each": { "type": "string" },
         "firmware": { "type": "string" },
         "complete": { "type": "boolean" },
-        "problem": { "type": "string" }
+        "problem": { "type": "string" },
+        "gears": {
+          "description": "Only of a pair of printed gears: as `gear_pair_shown`, with the distance that its shafts have now. `printed` when the backlash follows the printer, `fixed` when it stands on shafts, `direction` of the pinion from the large gear in degrees, `steps` of both gears, `motors` the joints whose gear has one, and `meshKey`, which is another one when a result of `mesh_check` is out of date.",
+          "allOf": [{ "$ref": "#/$defs/gear_pair_shown" }],
+          "required": ["angle", "backlash", "printed", "fixed", "direction", "steps", "motors", "meshKey"],
+          "properties": {
+            "angle": { "type": "number" },
+            "backlash": { "type": "number" },
+            "printed": { "type": "boolean" },
+            "fixed": { "type": "boolean" },
+            "direction": { "type": "number" },
+            "steps": { "$ref": "#/$defs/ids" },
+            "motors": { "$ref": "#/$defs/ids" },
+            "meshKey": { "type": "string" }
+          }
+        }
+      }
+    },
+    "gear_pair_shown": {
+      "description": "The teeth of the pinion and of the large gear, the turns of the pinion for one of the large gear, how far apart the shafts are, and `size` when the module has a name.",
+      "type": "object",
+      "required": ["teeth", "module", "ratio", "ratioText", "distance", "distanceText"],
+      "properties": {
+        "teeth": { "type": "array", "items": { "type": "number" } },
+        "module": { "type": "number" },
+        "ratio": { "type": "number" },
+        "ratioText": { "type": "string" },
+        "distance": { "type": "number" },
+        "distanceText": { "type": "string" },
+        "size": { "enum": ["fine", "medium", "coarse"] }
+      }
+    },
+    "view:gear_plan": {
+      "description": "What hc_query() gives for `gear_plan` (R-MOT-003): `pair` when it fits, else `reason` and `offers` that do. `asked` is the ratio that was wished for, `exact` when whole teeth give it. `least` teeth print well at this size. `fixed` is how far apart picked shafts are. `at` and `outlines` (x, y, x, y and so on, of the pinion and of the large gear) show it: in the axes of the large gear, the pinion `height` above it. Without `host` and `shafts` the pair stands nowhere yet: then there is no `at`, and the outlines lie side by side.",
+      "type": "object",
+      "required": ["fits", "offers", "remarks"],
+      "additionalProperties": false,
+      "properties": {
+        "fits": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "offers": { "type": "array", "items": { "$ref": "#/$defs/gear_pair_shown" } },
+        "remarks": { "type": "array", "items": { "type": "string" } },
+        "asked": { "type": "number" },
+        "askedText": { "type": "string" },
+        "realText": { "description": "The ratio that whole teeth give, with enough digits to differ from `askedText`; only when it is not `exact`.", "type": "string" },
+        "exact": { "type": "boolean" },
+        "pair": { "$ref": "#/$defs/gear_pair_shown" },
+        "least": { "type": "number" },
+        "angle": { "type": "number" },
+        "backlash": { "type": "number" },
+        "printed": { "type": "boolean" },
+        "fixed": { "type": "number" },
+        "fixedText": { "type": "string" },
+        "at": { "type": "array", "items": { "type": "number" } },
+        "height": { "type": "number" },
+        "width": { "type": "number" },
+        "direction": { "type": "number" },
+        "outlines": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } }
+      }
+    },
+    "view:mesh_check": {
+      "description": "What hc_query() gives for `mesh_check` (R-MOT-004): the first place in a full turn of the large gear where teeth run into each other or lose contact, in degrees from how it stands, and by how much in mm; null when it was stopped.",
+      "type": ["object", "null"],
+      "required": ["state", "said", "key"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["free", "overlap", "apart", "beside", "lean", "none"] },
+        "said": { "type": "string" },
+        "key": { "type": "string" },
+        "angle": { "type": "number" },
+        "size": { "type": "number" },
+        "looked": { "type": "number" }
       }
     },
     "view:links": {

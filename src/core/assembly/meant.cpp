@@ -1,6 +1,7 @@
 #include "core/assembly/meant.h"
 
 #include "core/eval/model_footprints.h"
+#include "core/eval/model_gears.h"
 #include "core/eval/model_library.h"
 #include "core/eval/model_steps.h"
 #include "core/features/fits.h"
@@ -29,6 +30,12 @@ double depth_of(features::Fit fit, double gap) { return std::max(0.0, -features:
 double number(const eval::Step &step, const char *name) {
     const auto found = step.values.find(name);
     return found == step.values.end() ? 0 : found->second;
+}
+
+/** The flat of a gear turns with the gear, while the shaft of its motor is drawn as it stands still: so its rim lies in the gear. */
+double turned_flat(const eval::Step &step) {
+    const double flat = step.type == eval::model_gears::GEAR ? number(step, "flat") : 0;
+    return flat > 0 ? number(step, "bore") - flat : 0;
 }
 
 } // namespace
@@ -80,7 +87,7 @@ void MeantOverlaps::of_steps(const PlacedBody &host, const PlacedBody &inside, s
             const auto held = reference(step, "holds");
             const auto &named = bought(held);
             if (held == inside.body || (!its.part.empty() && named.part == its.part && named.size == its.size))
-                if (const double depth = depth_of(*fit, number(step, "gap")); depth > 0)
+                if (const double depth = depth_of(*fit, number(step, "gap")) + turned_flat(step); depth > 0)
                     all.push_back({.why = std::string(features::label(*fit)) + " fit of " + step.name, .depth = depth, .round = false});
         }
         if (step.type == "footprint" && !its.part.empty() && reference(step, "part") == its.part && reference(step, "size") == its.size) {

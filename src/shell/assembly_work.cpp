@@ -330,6 +330,18 @@ bool AssemblyWork::insert(QJsonObject source) {
     return insert(std::move(source), {.turn = render::Placement().turn, .shift = to}); // it stands as its source does, however the open one is turned
 }
 
+bool AssemblyWork::placeAll(const QString &part) {
+    QStringList wanted;
+    if (m_list.instances.isEmpty())
+        for (const auto &one : m_list.sources)
+            if (one.part != part)
+                wanted << one.part;
+    if (!part.isEmpty())
+        wanted << part;
+    const auto group = newId();
+    return std::ranges::all_of(wanted, [&](const auto &one) { return run(u"insert_instance"_s, {{u"part"_s, one}}, group); });
+}
+
 bool AssemblyWork::insert(QJsonObject source, const render::Placement &place, const QString &group) {
     source.insert("at"_L1, numbersOf(m_list.placementOf(m_open).undone().then_inside(place)));
     if (!m_open.isEmpty())

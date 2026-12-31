@@ -1,6 +1,7 @@
 #include "link_panel.h"
 
 #include "drive_box.h"
+#include "gear_link_box.h"
 #include "interface_scale.h"
 #include "length_field.h"
 #include "pictures.h"
@@ -41,7 +42,7 @@ LinkPanel::LinkPanel(Project &project, QWidget *parent)
       m_driver(new QComboBox), m_driven(new QComboBox), m_microsteps(new QComboBox), m_joint(new QComboBox), m_ratio(new QLabel), m_firmware(new QLabel),
       m_others(new QLabel), m_problem(new QLabel), m_reverse(new QCheckBox(tr("Reverse direction"))), m_together(new QPushButton(tr("Drive together"))),
       m_delete(new QPushButton(tr("Delete link"))), m_ok(nullptr), m_cancel(nullptr), m_choices(new QMenu(this)), m_steps(new QSpinBox),
-      m_drive(new DriveBox(project)) {
+      m_drive(new DriveBox(project)), m_gears(new GearLinkBox(project)) {
     auto *layout = panelLayout(*this);
     auto *fields = new QWidget;
     m_form = formOf(*fields);
@@ -117,6 +118,9 @@ LinkPanel::LinkPanel(Project &project, QWidget *parent)
     nameScreenPart(*m_motorSteps, "SCR-MOTION-02.E3"_L1, tr("For the firmware"));
     m_parts.append({m_motorSteps, "SCR-MOTION-02.E3"_L1});
     m_form->addRow(m_motorSteps);
+
+    m_parts.append({m_gears, "SCR-MOTION-02.E6"_L1});
+    m_form->addRow(m_gears);
 
     auto *driving = new QWidget;
     auto *box = new QVBoxLayout(driving);
@@ -238,6 +242,8 @@ void LinkPanel::load(const LinkList::Link &link, const QList<Joint> &joints, boo
         if (size != m_link.sizes.end())
             showSize(*row, *size);
     }
+    m_gears->load(link);
+    m_form->setRowVisible(m_gears, link.gears.has_value());
     m_ratio->setText(link.ratio);
     m_firmware->setText(link.firmware);
     m_reverse->setChecked(link.isReverse);
@@ -274,7 +280,7 @@ void LinkPanel::load(const LinkList::Link &link, const QList<Joint> &joints, boo
 
 void LinkPanel::loadMotor(const QString &mate, const QList<Joint> &joints) {
     m_joints = joints;
-    for (auto *part : {m_broken, m_details, m_motorSteps, static_cast<QWidget *>(m_delete)})
+    for (auto *part : {m_broken, m_details, m_motorSteps, static_cast<QWidget *>(m_gears), static_cast<QWidget *>(m_delete)})
         m_form->setRowVisible(part, false);
     m_joint->clear();
     for (const auto &joint : joints)

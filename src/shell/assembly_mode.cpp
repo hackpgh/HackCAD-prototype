@@ -8,6 +8,9 @@
 #include "bill_dialog.h"
 #include "explode_mode.h"
 #include "export_job.h"
+#include "gear_drive.h"
+#include "gear_link_box.h"
+#include "gear_mode.h"
 #include "library_placing.h"
 #include "link_mode.h"
 #include "make_it_move.h"
@@ -18,6 +21,7 @@
 #include "mate_rows.h"
 #include "model_tree.h"
 #include "project.h"
+#include "tool_register.h"
 #include "viewport.h"
 #include "workspace_tabs.h"
 
@@ -44,7 +48,7 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
     : m_host(host), m_work(new AssemblyWork(host.project, host.selection, host.viewport, this)),
       m_picks(new AssemblyPicks(host.project, *m_work, host.viewport, this)), m_keeping(new MateKeeping(host.project, *m_work, this)), m_mates(new MateMode(host, *m_work, this)),
       m_explode(new ExplodeMode(host, *m_work, this)),
-      m_links(new LinkMode(host, *m_work, this)),
+      m_links(new LinkMode(host, *m_work, this)), m_gears(new GearMode(host, *m_work, this)),
       m_offers(new MateOffers(host, *m_work, *m_keeping, this)), m_makeItMove(new MakeItMove(host, *m_work, *m_mates, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
       m_tree(new AssemblyTree(*m_work)), m_properties(new AssemblyProperties(host.project, *m_work)),
       m_askFile([](QWidget &over, const QString &suggested) {
@@ -70,22 +74,26 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
         if (!m_mates->isInUse())
             return;
         m_links->close();
+        m_gears->close();
         m_explode->close();
     });
     connect(m_links, &LinkMode::openChanged, m_mates, [this] {
         if (m_links->isInUse()) {
             m_mates->close();
+            m_gears->close();
             m_explode->close();
             m_offers->leave();
         }
         if (m_properties)
-            m_properties->setCovered(m_links->isInUse());
+            m_properties->setCovered(m_links->isInUse() || m_gears->isInUse());
     });
     connect(m_explode, &ExplodeMode::opening, m_mates, [this] {
         m_offers->leave();
         m_mates->close();
+        m_gears->close();
         m_links->close(); // a motor that runs ends here, and its parts go back to where they stood
     });
+    joinGears();
     auto *joints = new MateRows(host.project, *m_work);
     m_tree->addBelow(*joints);
     connect(joints, &MateRows::editWanted, m_mates, &MateMode::edit);
@@ -114,6 +122,39 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
 
 AssemblyMode::~AssemblyMode() = default;
 
+/** The panel of a pair of gears, its tool in Model, and the motors for them. */
+void AssemblyMode::joinGears() {
+    connect(m_bar, &AssemblyBar::gearsWanted, m_gears, &GearMode::open);
+    connect(m_gears, &GearMode::openChanged, m_mates, [this] {
+        if (m_gears->isInUse()) {
+            m_mates->close();
+            m_links->close();
+            m_explode->close();
+            m_offers->leave();
+        }
+        if (m_properties)
+            m_properties->setCovered(m_links->isInUse() || m_gears->isInUse());
+    });
+    connect(m_gears, &GearMode::made, m_links, &LinkMode::edit); // where they can be turned and checked
+    auto *motors = new GearDrive(m_host.project, *m_work, m_host.library, this);
+    auto &box = m_links->panel().gears();
+    box.setMotors(*motors);
+    connect(&box, &GearLinkBox::changeWanted, m_gears, [this](const QString &link) { m_gears->edit(QString(link)); });
+    connect(motors, &GearDrive::done, m_links, [this](const QString &why) {
+        if (m_links->isInUse())
+            m_links->panel().refuse(why);
+    });
+    m_tree->setMore([motors](QMenu &menu, const QString &path) { motors->addTo(menu, path); });
+    auto &tools = m_host.tools;
+    tools.worksAnywhere(u"gear_pair"_s);
+    tools.build(u"gear_pair"_s, [this, &tools] {
+        tools.endActive(); // the panel has its own OK and Cancel, and Select goes on
+        m_host.workspaces.go(WorkspaceSwitch::Assembly);
+        if (m_work->placeAll())
+            m_gears->open();
+    }, [] {}, this);
+}
+
 void AssemblyMode::show(bool isShown) {
     if (isShown == m_work->isShown())
         return;
@@ -123,6 +164,7 @@ void AssemblyMode::show(bool isShown) {
         m_mates->close();
         m_explode->close();
         m_links->close();
+        m_gears->close();
     }
     m_work->setShown(isShown);
     m_picks->setShown(isShown);

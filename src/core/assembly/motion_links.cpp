@@ -2,6 +2,7 @@
 
 #include "core/assembly/instances.h"
 #include "core/command_support.h"
+#include "core/eval/model_gears.h"
 #include "core/eval/model_library.h"
 #include "core/library/build.h"
 #include "core/library/part.h"
@@ -108,6 +109,11 @@ Values values_of(const Model &model, const core::Part &part) {
             all.emplace(one->name, value->value);
     std::optional<core::params::Names> names;
     for (const auto &feature : part.features) {
+        if (feature->type == eval::model_gears::GEAR && !feature->suppressed) {
+            const auto teeth = eval::model_gears::teeth_of(model, *feature);
+            all.emplace("teeth", teeth.count);
+            all.emplace("module", teeth.module);
+        }
         if (feature->type != "library_part" || feature->suppressed)
             continue;
         const auto kept = model.library.find(param(*feature, "part"));
@@ -341,6 +347,11 @@ std::vector<LinkSize> stated(const Model &model, const MotionLink &link) {
         if (stated.size(link, static_cast<LinkSize>(i)))
             all.push_back(static_cast<LinkSize>(i));
     return all;
+}
+std::optional<double> stated_by(const Model &model, const core::Part &part, std::string_view name) {
+    const auto values = values_of(model, part);
+    const auto found = values.find(name);
+    return found == values.end() ? std::nullopt : std::optional(found->second);
 }
 std::optional<double> stated_speed(const Model &model, const std::string &mate) { return Stated(model).at(mate, "speed"); }
 

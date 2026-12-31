@@ -8,7 +8,6 @@
 #include "properties_name.h"
 #include "screen_part.h"
 #include "selection.h"
-#include "sketch_command.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "tool_register.h"
@@ -16,8 +15,6 @@
 #include "workspace_tabs.h"
 
 #include <QBoxLayout>
-#include <QJsonObject>
-#include <QStringList>
 
 #include <algorithm>
 #include <utility>
@@ -74,18 +71,8 @@ bool MakeItMove::start(const QString &id) {
         const auto found = std::ranges::find_if(m_work.list().places, [&](const auto &one) { return one.source == part; });
         return found == m_work.list().places.end() ? QString() : found->path;
     };
-    if (placed().isEmpty()) {
-        QStringList wanted;
-        if (m_work.list().instances.isEmpty())
-            for (const auto &one : m_work.list().sources)
-                if (one.part != part)
-                    wanted << one.part; // before it, as the first one placed stays still
-        wanted << part;
-        const auto group = newId();
-        for (const auto &one : std::as_const(wanted))
-            if (!m_work.run(u"insert_instance"_s, {{"part"_L1, one}}, group))
-                return false;
-    }
+    if (placed().isEmpty() && !m_work.placeAll(part))
+        return false;
     const auto path = placed();
     if (path.isEmpty())
         return false;

@@ -84,6 +84,18 @@ eval::Step magnet(const std::string &type, int number) {
     return step;
 }
 
+/** The long holes of a motor whose seat is below the middle of the plate (#109). */
+eval::Step motor_holes() {
+    auto step = steps::picking("gear_mount", 2, {});
+    step.data = std::make_shared<const std::string>(library::find_part(library::builtin_library(), "stepper-motor-nema-14")->text);
+    step.references = {{"part", "stepper-motor-nema-14"}, {"size", "28 mm long"}, {"data", eval::text_of(eval::sha256(*step.data))}};
+    step.values = {{"depth", 10}, {"movement", 1.5}, {"slot", 30}};
+    const std::vector<double> at{1, 0, 0, 0, -1, 0, 0, 0, -1, 40, 20, 0};
+    for (std::size_t i = 0; i < at.size(); ++i)
+        step.values["at" + std::to_string(i)] = at[i];
+    return step;
+}
+
 /** A circuit board of 80 x 40 with a mounting hole (#116). */
 eval::Step circuit_board() {
     auto step = steps::picking("board", 1, {});
@@ -392,6 +404,13 @@ TEST(names, every_step_names_every_face) {
         // A circuit board and a part on it (#116); their names after a change are in board_test.
         {"board", {circuit_board()}},
         {"board_component", {button()}},
+        // A printed gear with the bore for a flat shaft, and the holes for its motor (#109).
+        {"gear", {[] {
+             auto gear = steps::picking("gear", 1, {});
+             gear.values = {{"module", 1}, {"teeth", 20}, {"angle", 20}, {"width", 8}, {"backlash", 0.22}, {"bore", 5}, {"flat", 4.5}};
+             return gear;
+         }()}},
+        {"gear_mount", {plate(), motor_holes()}},
     };
     // The other body of a step that uses one, built before the plate.
     const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},

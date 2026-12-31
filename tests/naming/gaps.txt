@@ -76,6 +76,18 @@ footprint_copies: merge
 footprint_copies: draw again
 footprint_copies: reorder
 footprint_copies: suppress
+gear: resize
+gear: divide
+gear: merge
+gear: draw again
+gear: reorder
+gear: suppress
+gear_mount: resize
+gear_mount: divide
+gear_mount: merge
+gear_mount: draw again
+gear_mount: reorder
+gear_mount: suppress
 glue_up: resize
 glue_up: divide
 glue_up: merge

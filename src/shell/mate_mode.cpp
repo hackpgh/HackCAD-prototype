@@ -3,6 +3,7 @@
 #include "assembly_work.h"
 #include "camera_turn.h"
 #include "ghosts.h"
+#include "picked_place.h"
 #include "project.h"
 #include "renderer.h"
 #include "sketch_command.h"
@@ -208,24 +209,11 @@ void MateMode::close() {
 
 /** What a click in the view is on, for the end that is next. */
 void MateMode::take(const QPointF &at) {
-    const auto hit = m_view.scene().pick(m_view.camera(), sizeOf(m_view), {at.x(), at.y()});
-    if (!hit)
-        return;
-    const auto path = assembly_scene::pathOf(hit->item.body);
-    if (AssemblyList::unitIn(path, m_work.open()).isEmpty())
-        return; // it is not in the open sub-assembly
-    const auto on = hit->item.kind == render::Kind::vertex ? u"corner"_s : hit->item.kind == render::Kind::edge ? u"edge"_s : u"face"_s;
-    QString why;
-    const QJsonObject asked{{"body"_L1, QString::fromStdString(assembly_scene::bodyOf(hit->item.body))}, {"on"_L1, on}, {"number"_L1, int(hit->item.number)}};
-    const auto answer = m_project.query(u"mate_pick"_s, QJsonDocument(asked).toJson(QJsonDocument::Compact), &why);
-    const auto found = QJsonDocument::fromJson(answer.value_or(QByteArray())).object();
-    if (!answer || !found.contains("name"_L1)) {
-        m_panel->refuse(answer ? found["reason"_L1].toString() : why);
-        return;
-    }
-    const auto words = found["words"_L1].toString();
-    put(path, {{"on"_L1, on}, {"name"_L1, found["name"_L1]}}, tr("%1 · %2", "a part and what was picked on it").arg(nameAt(path), words),
-        found["sort"_L1].toString(), hit->item);
+    const auto picked = PickedPlace::at(m_view, m_work, m_project, at);
+    if (picked && picked->pick.isEmpty())
+        m_panel->refuse(picked->problem);
+    else if (picked)
+        put(picked->path, picked->pick, picked->words, picked->sort, picked->item);
 }
 
 /** A part from the tree or from Make it move, without a place on it. */
@@ -397,9 +385,7 @@ void MateMode::hover(const std::optional<QPointF> &at) {
     m_hovered.reset();
     if (!at || !isShown())
         return;
-    if (const auto hit = m_view.scene().pick(m_view.camera(), sizeOf(m_view), {at->x(), at->y()}))
-        if (!AssemblyList::unitIn(assembly_scene::pathOf(hit->item.body), m_work.open()).isEmpty())
-            m_hovered = hit->item;
+    m_hovered = PickedPlace::under(m_view, m_work, *at);
 }
 
 /** A double-click opens no sub-assembly while parts are picked. */

@@ -5,6 +5,8 @@
 
 #include "core/assembly/mate.h"
 #include "core/assembly/motion_link.h"
+#include "core/json.h"
+#include "core/library/part.h"
 
 #include "walk.h"
 
@@ -155,6 +157,40 @@ inline Walk assembly() {
             return commands::make("delete_drives", R"({"drives":[)" + drive + "]}");
         default:
             return commands::make("delete_links", R"({"links":[)" + link + "]}");
+        }
+    });
+    walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> { // a pair of gears with its motor, on a block of its own
+        static constexpr std::size_t FIRST = 64;
+        if (step.number < FIRST || step.number > FIRST + 8)
+            return std::nullopt;
+        const auto last = [&](const auto &all, std::size_t back, const char *none) {
+            return "\"" + (all.size() > back ? all[all.size() - 1 - back]->id : std::string(none)) + "\"";
+        };
+        const auto link = last(step.model.links, 0, "link-0");
+        const auto place = [&](std::size_t back) { return last(step.model.instances, back, "inst-0"); };
+        switch (step.number - FIRST) {
+        case 0:
+            return commands::part("Carrier");
+        case 1:
+            return commands::make("add_extrude", R"({"part":)" + last(step.model.parts, 0, "part-0") + R"(,"width":60,"depth":60,"distance":3})");
+        case 2:
+            return commands::make("insert_instance", R"({"part":)" + last(step.model.parts, 0, "part-0") + "}");
+        case 3: {
+            const std::string block = step.model.parts.empty() || step.model.parts.back()->features.empty() ? "extrude-0" : step.model.parts.back()->features.back()->id;
+            return commands::make("add_gear_pair", R"({"host":{"place":)" + place(0) + R"(,"on":"face","name":{"feature":")" + block + R"(","path":")" + block +
+                                                       R"(/region(line-1,line-2,line-3,line-4)/end"}},"ratio":2.5})");
+        }
+        case 4:
+            return commands::make("edit_gear_pair", R"({"link":)" + link + R"(,"module":0.8})");
+        case 5:
+            return commands::make("move_gear", R"({"link":)" + link + R"(,"direction":180})");
+        case 6:
+            return commands::make("drive_gear", R"({"mate":)" + last(step.model.mates, 1, "mate-0") + R"(,"motor":{"file":)" +
+                                                    json::write(json::Value{library::find_part(library::builtin_library(), "gear-motor-n20")->text}) + "}}");
+        case 7:
+            return commands::make("delete_links", R"({"links":[)" + link + "]}");
+        default:
+            return commands::make("delete_instances", R"({"instances":[)" + place(0) + "," + place(1) + "," + place(2) + "," + place(3) + "]}");
         }
     });
     return walk;

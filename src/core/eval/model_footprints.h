@@ -23,12 +23,14 @@
 
 #include "core/eval/plan.h"
 #include "core/eval/steps.h"
+#include "core/library/build.h"
 
 #include <cstddef>
 #include <optional>
 #include <set>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace eval::model_footprints {
 
@@ -49,6 +51,9 @@ void add_copies(Plan &plan, const Step &made, const std::string &of, std::string
 
 /** The gaps of the fits of the printer or machine of a part of the project, as values `gap.<fit>`. */
 void take_gaps(Step &step, const core::Model &model, std::string_view part);
+
+/** What the part of a step cuts, in the size, the settings and with the gaps that the step has. */
+kernel::Result<std::vector<library::PlacedCut>> cuts_of(const Step &step, const library::Part &part);
 
 /** What the copies of a library part cut, and into what. */
 struct Cutter {

@@ -23,7 +23,7 @@ class Project;
  * the joints cannot be linked (S3), before OK adds it; of a link that is there each change counts at once. While the panel is open the
  * handle turns the joint that drives, and the parts follow in the view.
  */
-class LinkMode : public QObject, public WorkspaceMode {
+class LinkMode : public QObject, public PanelMode {
     Q_OBJECT
 public:
     /** Builds its panel into the host; `work` must live longer. */
@@ -42,13 +42,11 @@ public:
     void close();
     /** Adds the new link, whose panel stays open; false when it cannot be. */
     bool accept();
-    bool isInUse() const { return m_shows != Shows::nothing; }
+    bool isInUse() const override { return m_shows != Shows::nothing; }
 
     std::optional<QString> hint() const override;
-    bool hintIsNeeded() const override { return isInUse(); }
     std::optional<QString> name() const override;
     std::optional<QString> properties() const override;
-    bool wantsEscape() const override { return isInUse(); }
     void escape() override;
 
 signals:

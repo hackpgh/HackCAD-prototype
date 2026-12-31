@@ -394,7 +394,21 @@ struct Motor {
     double plate;            ///< How thick the flange is where the body behind it is round; 0: a square body with threads in it.
     double hole, hole_depth; ///< Of the flange: the thread, or the hole all through it.
     std::string through;     ///< Of the screws in the host.
+    double flat_length = 0;  ///< Of the flat on the shaft, from its end; 0: up to the pilot, because the maker does not say.
 };
+
+/** How much every one of these shafts is flattened, in mm. */
+constexpr double SHAFT_FLAT = 0.5;
+
+/** What a gear or a pulley needs to know of the shaft it goes on (R-MOT-005 C2), and the flat of it, away from x. */
+void state_shaft(Drawing &drawing, double diameter, double length, double boss, double flat_length) {
+    drawing.setting("shaft", with_unit(diameter, false));
+    drawing.setting("shaft_flat", with_unit(SHAFT_FLAT, false));
+    drawing.setting("shaft_length", with_unit(length, false));
+    drawing.setting("boss", with_unit(boss, false));
+    drawing.block_at(-diameter / 2 + SHAFT_FLAT - 1, 0, 2, diameter + 2, flat_length + 1,
+                     {.operation = "cut", .reverse = true, .offset = with_unit(length - flat_length, false)});
+}
 
 /** The four wires of a stepper motor with two coils, leaving in the middle of a side near the back. */
 Object stepper_wires(const Motor &motor) {
@@ -418,6 +432,8 @@ File motor(const Motor &motor) {
         drawing.disc(mm(motor.flange), "body", {.operation = "join"});
     drawing.disc(mm(motor.pilot), mm(motor.pilot_height), {.operation = "join", .reverse = true});
     drawing.disc(mm(motor.shaft), mm(motor.shaft_length), {.operation = "join", .reverse = true});
+    const double free_length = motor.shaft_length - motor.pilot_height;
+    state_shaft(drawing, motor.shaft, motor.shaft_length, motor.pilot_height, motor.flat_length > 0 ? motor.flat_length : free_length);
     Facts facts{.id = "stepper-motor-nema-" + motor.size,
                 .name = "NEMA " + motor.size + " stepper motor",
                 .shelf = "motion",
@@ -455,6 +471,7 @@ File gear_motor() {
     drawing.block("12 mm", "10 mm", "body");
     drawing.disc("4 mm", "0.7 mm", {.operation = "join", .reverse = true});
     drawing.disc("3 mm", "10 mm", {.operation = "join", .reverse = true});
+    state_shaft(drawing, 3, 10, 0.7, 9.3);
     Facts facts{.id = "gear-motor-n20",
                 .name = "N20 gear motor",
                 .shelf = "motion",
@@ -597,6 +614,8 @@ File wheel(bool eccentric) {
 
 std::vector<File> motion_and_profiles() {
     const std::string songyang = "Drawing of Changzhou Songyang's motor ";
+    const std::string flat = "; the flat of the shaft, 0.5 mm deep, from pololu.com/product/";
+    const std::string along = ", checked 30 December 2026, which does not say how long it is: drawn up to the pilot";
     return {profile("v-slot-2020", "V-slot 2020", "2020", Profile({"#"}), {"20x20", "20 × 20"}),
             profile("v-slot-2040", "V-slot 2040", "2040", Profile({"#", "#"}), {"20x40", "20 × 40"}),
             profile("c-beam-40x80", "C-beam 40 × 80", "40 × 80", Profile({"####", "#..#"}), {"cbeam", "4080", "40x80"}),
@@ -611,9 +630,9 @@ std::vector<File> motion_and_profiles() {
             flange_nut(),
             nut_block(),
             linear_bearing(),
-            motor({"14", songyang + "SY35ST28-0504A", 35.2, 26, 22, 2, 5, 21, 28, 0, 3, 3.5, "3.4 mm"}),
-            motor({"17", songyang + "SY42STH47-1206A", 42.3, 31, 22, 2, 5, 24, 47, 0, 3, 4.5, "3.4 mm"}),
-            motor({"23", songyang + "SY57STH56-2006A", 56.4, 47.14, 38.1, 1.6, 6.35, 20.6, 56, 5, 5, 5, "5 mm"}),
+            motor({"14", songyang + "SY35ST28-0504A" + flat + "1208" + along, 35.2, 26, 22, 2, 5, 21, 28, 0, 3, 3.5, "3.4 mm"}),
+            motor({"17", songyang + "SY42STH47-1206A" + flat + "1200" + along, 42.3, 31, 22, 2, 5, 24, 47, 0, 3, 4.5, "3.4 mm"}),
+            motor({"23", songyang + "SY57STH56-2006A; the flat of the shaft, 0.5 mm deep and 15 mm long, from its drawing SY57STH76-2804A of the same series, checked 30 December 2026", 56.4, 47.14, 38.1, 1.6, 6.35, 20.6, 56, 5, 5, 5, "5 mm", 15}),
             gear_motor(),
             pulley(false),
             pulley(true),

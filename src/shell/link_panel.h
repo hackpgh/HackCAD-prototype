@@ -16,6 +16,7 @@
 #include <QString>
 
 class DriveBox;
+class GearLinkBox;
 class LengthField;
 class Project;
 class QMenu;
@@ -50,6 +51,8 @@ public:
     void nameParts(bool isNamed);
 
     DriveBox &drive() const { return *m_drive; }
+    /** The check of a pair of printed gears (E6), and the way to its panel. */
+    GearLinkBox &gears() const { return *m_gears; }
     QComboBox &driver() const { return *m_driver; }
     QComboBox &driven() const { return *m_driven; }
     QComboBox &microsteps() const { return *m_microsteps; }
@@ -96,5 +99,6 @@ private:
     QSpinBox *m_steps;
     QFormLayout *m_form = nullptr, *m_detailRows = nullptr;
     DriveBox *m_drive;
+    GearLinkBox *m_gears;
     operation_panel::NamedParts m_parts;
 };

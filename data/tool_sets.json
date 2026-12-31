@@ -1,6 +1,6 @@
 [
   { "id": "motion", "name": "Motion", "summary": "linkages, drives, motion studies",
-    "toolbar": ["motion_parts", "joints", "links", "drive"], "shelves": ["motion", "hardware"] },
+    "toolbar": ["motion_parts", "gear_pair", "joints", "links", "drive"], "shelves": ["motion", "hardware"] },
   { "id": "electronics", "name": "Electronics", "summary": "modules, wiring, enclosures",
     "toolbar": ["board", "place_part", "route", "enclosure", "design_check", "wiring", "pin_map"], "shelves": ["boards", "components", "controls", "power"] },
   { "id": "cnc", "name": "CNC toolpaths", "summary": "the CAM tools, tool library, machine profiles",

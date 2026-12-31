@@ -56,6 +56,8 @@ bool take_stated(const core::Model &model, MotionLink &link);
 bool take_stated(const core::Model &model, MotorDrive &drive);
 /** Which sizes the parts state. */
 std::vector<LinkSize> stated(const core::Model &model, const MotionLink &link);
+/** What a part states under a name: a parameter of its own, or a setting of a library part in it; nothing when it states none. */
+std::optional<double> stated_by(const core::Model &model, const core::Part &part, std::string_view name);
 /** The speed that the motor at a joint states in turns per minute. */
 std::optional<double> stated_speed(const core::Model &model, const std::string &mate);
 

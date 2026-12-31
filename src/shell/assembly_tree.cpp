@@ -383,6 +383,8 @@ QMenu *AssemblyTree::menu() {
     menu->addAction(isHidden ? tr("Show") : tr("Hide"), &m_work, [this, isHidden] { m_work.hide(!isHidden); })->setObjectName(u"assembly-hide"_s);
     menu->addAction(tr("New sub-assembly of these"), &m_work, &AssemblyWork::group)->setObjectName(u"assembly-row-group"_s);
     addMoves(*menu);
+    if (chosen.size() == 1 && m_more)
+        m_more(*menu, chosen.first());
     menu->addSeparator();
     menu->addAction(tr("Delete"), &m_work, &AssemblyWork::remove)->setObjectName(u"assembly-delete"_s);
     return menu;
