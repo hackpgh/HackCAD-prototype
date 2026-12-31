@@ -5,6 +5,7 @@
 #include "core/assembly/mate_commands.h"
 #include "core/assembly/mate_frames.h"
 #include "core/assembly/mates.h"
+#include "core/assembly/shelf_parts.h"
 #include "core/attach/attachment.h"
 #include "core/attach/body.h"
 #include "core/command_support.h"
@@ -51,27 +52,6 @@ double length(const Vec3 &a) { return std::sqrt(dot(a, a)); }
 double off_line(const Vec3 &point, const Vec3 &on, const Vec3 &way) {
     const auto to = less(point, on);
     return length(along(to, way, -dot(to, way)));
-}
-
-/** The step `library_part` of a part of the project; null for a part that was drawn here. */
-std::shared_ptr<const core::Feature> library_part_of(const Model &model, const std::string &source) {
-    for (const auto &part : model.parts)
-        if (part->id == source)
-            for (const auto &feature : part->features)
-                if (feature->type == "library_part" && !feature->suppressed && !feature->params.contains("joint"))
-                    return feature;
-    return nullptr;
-}
-
-/** Where a library part stands in the part of the project that it is in. */
-Motion own_place(const core::Feature &feature) {
-    const auto found = feature.params.find("at");
-    const auto *list = found == feature.params.end() ? nullptr : found->second.as<json::Array>();
-    if (!list || list->size() != 12)
-        return {};
-    At at{};
-    std::ranges::transform(*list, at.begin(), [](const json::Value &number) { return number.as<double>() ? *number.as<double>() : 0; });
-    return motion_of(at);
 }
 
 std::vector<std::uint32_t> all_of(std::size_t count) {

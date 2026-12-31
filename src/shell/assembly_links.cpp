@@ -46,6 +46,17 @@ LinkList::Link LinkList::read(const QJsonObject &one) {
             gears.motors << mate.toString();
         link.gears = gears;
     }
+    if (const auto its = one["belt"_L1]; its.isObject()) {
+        Belt belt{.wheels = {}, .clamp = its["clamp"_L1].toString(), .isClosed = its["closed"_L1].toBool(), .length = its["loopText"_L1].toString(),
+                  .buy = its[its["stockText"_L1].isString() ? "stockText"_L1 : "buyText"_L1].toString(), .remarks = {}};
+        if (const auto slot = its["slot"_L1]; slot.isDouble())
+            belt.slot = slot.toDouble();
+        for (const auto &wheel : its["wheels"_L1].toArray())
+            belt.wheels << wheel.toString();
+        for (const auto &remark : its["remarks"_L1].toArray())
+            belt.remarks << remark.toString();
+        link.belt = belt;
+    }
     return link;
 }
 

@@ -23,6 +23,7 @@ class AssemblyPicks;
 class AssemblyProperties;
 class AssemblyTree;
 class AssemblyWork;
+class BeltMode;
 class BillDialog;
 class ExplodeMode;
 class GearMode;
@@ -33,6 +34,7 @@ class MateMode;
 class MateOffers;
 class MateRows;
 class ModelTree;
+class SnapMode;
 
 /** Shows the assembly while its tab is chosen, and the parts of the project again afterwards. */
 class AssemblyMode : public QObject, public WorkspaceMode {
@@ -54,6 +56,10 @@ public:
     LinkMode &links() const { return *m_links; }
     /** The panel that makes and changes a pair of gears. */
     GearMode &gears() const { return *m_gears; }
+    /** The panel that lays a belt round pulleys. */
+    BeltMode &belts() const { return *m_belts; }
+    /** The panel of a motor at the end of a rail. */
+    SnapMode &snap() const { return *m_snap; }
     /** The joints offered for a dropped library part. */
     MateOffers &offers() const { return *m_offers; }
     /** What brings a part from Model to its joint. */
@@ -95,6 +101,9 @@ private:
 
     void show(bool isShown);
     void joinGears();
+    void joinBelts();
+    void closeOthers(const QObject *kept);
+    void showCovered();
     void save(const Made &made);
     static Made makeStep(const Taken &taken, const JobToken &token);
     QList<StatusBlock::Count> counts() const;
@@ -107,6 +116,8 @@ private:
     ExplodeMode *m_explode;
     LinkMode *m_links;
     GearMode *m_gears;
+    BeltMode *m_belts;
+    SnapMode *m_snap;
     MateOffers *m_offers;
     MakeItMove *m_makeItMove;
     QPointer<AssemblyBar> m_bar;

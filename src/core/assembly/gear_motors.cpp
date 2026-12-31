@@ -6,6 +6,7 @@
 #include "core/assembly/mate_picks.h"
 #include "core/assembly/motion_links.h"
 #include "core/assembly/placed_parts.h"
+#include "core/assembly/shelf_parts.h"
 #include "core/attach/body.h"
 #include "core/command_support.h"
 #include "core/eval/key.h"
@@ -52,8 +53,6 @@ constexpr double WALL = 1;
 double dot(const Vec3 &a, const Vec3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 Vec3 plus(const Vec3 &a, const Vec3 &b, double by) { return {a.x + b.x * by, a.y + b.y * by, a.z + b.z * by}; }
 Vec3 cross(const Vec3 &a, const Vec3 &b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
-Vec3 column(const Motion &at, std::size_t which) { return {at.turn[which], at.turn[3 + which], at.turn[6 + which]}; }
-
 /** What stands at `origin` with these axes; `x` is made square to `z` first. */
 Motion frame_of(const Vec3 &origin, Vec3 x, const Vec3 &z) {
     x = plus(x, z, -dot(x, z));
@@ -64,11 +63,6 @@ Motion frame_of(const Vec3 &origin, Vec3 x, const Vec3 &z) {
     at.turn = {x.x, y.x, z.x, x.y, y.y, z.y, x.z, y.z, z.z};
     at.shift = origin;
     return at;
-}
-
-std::shared_ptr<const core::Part> part_with(const Model &model, const std::string &id) {
-    const auto at = std::ranges::find_if(model.parts, [&](const auto &one) { return one->id == id; });
-    return at == model.parts.end() ? nullptr : *at;
 }
 
 const GearAt &gear_of(const GearPair &pair, bool pinion) { return pinion ? pair.pinion : pair.gear; }
@@ -191,19 +185,11 @@ std::vector<std::string> in_the_way(const Model &model, const std::string &motor
     std::vector<std::string> names;
     const auto all = placed_parts(model, [] { return false; });
     const auto is = [](const PlacedBody &one, const std::string &instance) { return one.path == instance || one.path.ends_with("/" + instance); };
-    for (const auto &one : all->bodies) {
-        if (!is(one, motor) || !one.solid)
-            continue;
-        for (const auto &other : all->bodies) {
-            if (is(other, motor) || is(other, gear) || !other.solid || !share(one.box, other.box, 0))
-                continue;
-            const auto first = kernel::placed(one.solid->shape, one.at), second = kernel::placed(other.solid->shape, other.at);
-            const auto common = first && second ? kernel::combine(kernel::Boolean::intersect, first->shape, second->shape) : kernel::Result<kernel::Shape>(kernel::Failure{.error = kernel::Error::empty_result, .reason = {}});
-            const auto measured = common ? kernel::measure(*common) : kernel::Result<kernel::Measures>(common.failure());
-            if (measured && measured->volume > SAME && std::ranges::find(names, other.name) == names.end())
-                names.push_back(other.name);
-        }
-    }
+    for (const auto &one : all->bodies)
+        if (const auto its = is(one, motor) && one.solid ? std::optional(kernel::placed(one.solid->shape, one.at)) : std::nullopt; its && *its)
+            for (auto &met : met_by(*all, (*its)->shape, [&](const auto &other) { return is(other, motor) || is(other, gear); }))
+                if (std::ranges::find(names, met.name) == names.end())
+                    names.push_back(std::move(met.name));
     return names;
 }
 
@@ -251,17 +237,6 @@ void bore_for(Model &model, const GearAt &gear, const Known &motor) {
     take(model, *gear.part, gear.gear, std::move(step));
 }
 
-std::string mm(double length) {
-    return features::number_text(std::round(length * 100) / 100) + " mm";
-}
-
-std::string listed(const std::vector<std::string> &names) {
-    std::string all;
-    for (std::size_t i = 0; i < names.size(); ++i)
-        all += (i == 0 ? "" : i + 1 == names.size() ? " and " : ", ") + names[i];
-    return all;
-}
-
 /** How high the seat of a motor is on the side of its gear: above the gear, and no part of its shaft below it. */
 double above(const Known &motor, double width) { return std::max(width + motor.boss + ROOM, motor.length); }
 
@@ -285,10 +260,7 @@ std::variant<Applied, Clash> driven(const Model &before, const json::Value &args
     Applied result{before, gear.part->name};
     auto &model = result.model;
     const auto &given = *args.member("motor");
-    json::Object file{{"file", *given.member("file")}};
-    if (const auto *size = given.member("size"))
-        file.emplace("size", *size);
-    if (auto clash = insert(model, gear.joint->parent, {{"library", json::Value{std::move(file)}}}, {}))
+    if (auto clash = insert(model, gear.joint->parent, shelf_source(given), {}))
         return std::move(*clash);
     const auto instance = model.instances.back()->id;
     auto read = known(model, instance);
@@ -319,11 +291,7 @@ std::variant<Applied, Clash> driven(const Model &before, const json::Value &args
 
     const auto at = motor_place(model, *pair, motor);
     put_body(model, instance, at);
-    Mate joint{.id = "mate-" + next_number(model, "mate"), .parent = gear.joint->parent, .type = solver::Type::fastened,
-               .still = End{.place = gear.joint->still.place}, .moving = End{.place = instance}};
-    joint.still.frame = at_of(kernel::then(at, back(host_at(model, *gear.joint))));
-    motor.mate = joint.id;
-    model.mates.push_back(std::make_shared<const Mate>(std::move(joint)));
+    motor.mate = fasten(model, gear.joint->parent, gear.joint->still.place, instance);
     if (host)
         cut_holes(model, gear, its, motor, *host, at, movement);
     bore_for(model, gear, its);

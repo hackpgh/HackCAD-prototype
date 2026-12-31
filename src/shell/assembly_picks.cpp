@@ -143,13 +143,14 @@ bool AssemblyPicks::move(const QMouseEvent &event) {
     return true;
 }
 
-bool AssemblyPicks::release(const QMouseEvent &) {
+bool AssemblyPicks::release(const QMouseEvent &event) {
     const auto drag = std::exchange(m_drag, std::nullopt);
     if (!drag)
         return false;
-    if (drag->moves)
-        m_work.moveBy(drag->way, drag->from);
-    else
+    if (drag->moves) {
+        if (m_work.moveBy(drag->way, drag->from) && m_work.chosen().size() == 1)
+            emit letGo(QString(m_work.chosen().first()), event.position());
+    } else
         click(drag->pressed); // on one of several, or to go on behind it
     return true;
 }

@@ -42,7 +42,7 @@ LinkPanel::LinkPanel(Project &project, QWidget *parent)
       m_driver(new QComboBox), m_driven(new QComboBox), m_microsteps(new QComboBox), m_joint(new QComboBox), m_ratio(new QLabel), m_firmware(new QLabel),
       m_others(new QLabel), m_problem(new QLabel), m_reverse(new QCheckBox(tr("Reverse direction"))), m_together(new QPushButton(tr("Drive together"))),
       m_delete(new QPushButton(tr("Delete link"))), m_ok(nullptr), m_cancel(nullptr), m_choices(new QMenu(this)), m_steps(new QSpinBox),
-      m_drive(new DriveBox(project)), m_gears(new GearLinkBox(project)) {
+      m_drive(new DriveBox(project)), m_gears(new GearLinkBox(project)), m_belt(new QWidget), m_beltSaid(new WrappedLabel) {
     auto *layout = panelLayout(*this);
     auto *fields = new QWidget;
     m_form = formOf(*fields);
@@ -121,6 +121,19 @@ LinkPanel::LinkPanel(Project &project, QWidget *parent)
 
     m_parts.append({m_gears, "SCR-MOTION-02.E6"_L1});
     m_form->addRow(m_gears);
+
+    auto *belt = new QVBoxLayout(m_belt);
+    belt->setContentsMargins(0, 0, 0, 0);
+    m_beltSaid->setObjectName(u"linkBelt"_s);
+    auto *change = new QPushButton(tr("Change the belt"));
+    change->setObjectName(u"beltChange"_s);
+    change->setToolTip(tr("Changes the kind of belt, the closed loop or the slot of the idler"));
+    connect(change, &QPushButton::clicked, this, [this] { emit beltWanted(m_link.id); });
+    belt->addWidget(m_beltSaid);
+    belt->addWidget(change, 0, Qt::AlignLeft);
+    nameScreenPart(*m_belt, "SCR-MOTION-02.E9"_L1, tr("Belt"));
+    m_parts.append({m_belt, "SCR-MOTION-02.E9"_L1});
+    m_form->addRow(m_belt);
 
     auto *driving = new QWidget;
     auto *box = new QVBoxLayout(driving);
@@ -244,6 +257,13 @@ void LinkPanel::load(const LinkList::Link &link, const QList<Joint> &joints, boo
     }
     m_gears->load(link);
     m_form->setRowVisible(m_gears, link.gears.has_value());
+    m_form->setRowVisible(m_belt, link.belt.has_value());
+    if (link.belt) {
+        QStringList words;
+        if (!link.belt->length.isEmpty())
+            words << tr("The belt is %1 long. Buy %2.").arg(link.belt->length, link.belt->buy);
+        m_beltSaid->showText((words + link.belt->remarks).join(u' '));
+    }
     m_ratio->setText(link.ratio);
     m_firmware->setText(link.firmware);
     m_reverse->setChecked(link.isReverse);
@@ -280,7 +300,7 @@ void LinkPanel::load(const LinkList::Link &link, const QList<Joint> &joints, boo
 
 void LinkPanel::loadMotor(const QString &mate, const QList<Joint> &joints) {
     m_joints = joints;
-    for (auto *part : {m_broken, m_details, m_motorSteps, static_cast<QWidget *>(m_gears), static_cast<QWidget *>(m_delete)})
+    for (auto *part : {m_broken, m_details, m_motorSteps, m_belt, static_cast<QWidget *>(m_gears), static_cast<QWidget *>(m_delete)})
         m_form->setRowVisible(part, false);
     m_joint->clear();
     for (const auto &joint : joints)

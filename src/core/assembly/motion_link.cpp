@@ -56,6 +56,40 @@ double per_degree(const MotionLink &link, bool turns, std::size_t driver) {
     return (link.opposed[driver] != link.reverse ? -1 : 1) * per_degree(link, turns);
 }
 
+static json::Value to_json(const BeltRun &belt) {
+    auto known = belt.unknown;
+    known.insert_or_assign("wheels", texts(belt.wheels));
+    if (belt.closed)
+        known.insert_or_assign("closed", json::Value{true});
+    if (!belt.clamp.empty())
+        known.insert_or_assign("clamp", json::Value{json::Object{{"instance", {belt.clamp}}, {"at", {json::Array{{belt.at[0]}, {belt.at[1]}, {belt.at[2]}}}}}});
+    if (belt.loop)
+        known.insert_or_assign("loop", json::Value{*belt.loop});
+    if (belt.slot)
+        known.insert_or_assign("slot", json::Value{*belt.slot});
+    return {std::move(known)};
+}
+
+static BeltRun belt_run_of(const json::Value &value) {
+    BeltRun belt;
+    for (const auto &id : *value.member("wheels")->as<json::Array>())
+        belt.wheels.push_back(*id.as<std::string>());
+    belt.closed = flag(value, "closed");
+    if (const auto *clamp = value.member("clamp")) {
+        belt.clamp = *clamp->member("instance")->as<std::string>();
+        const auto &at = *clamp->member("at")->as<json::Array>();
+        for (std::size_t i = 0; i < std::min(at.size(), belt.at.size()); ++i)
+            belt.at[i] = *at[i].as<double>();
+    }
+    for (const auto &[name, number] : {std::pair("loop", &belt.loop), std::pair("slot", &belt.slot)})
+        if (const auto *given = value.member(name))
+            *number = *given->as<double>();
+    belt.unknown = *value.as<json::Object>();
+    for (const char *name : {"wheels", "closed", "clamp", "loop", "slot"})
+        belt.unknown.erase(name);
+    return belt;
+}
+
 json::Value to_json(const MotionLink &link) {
     auto known = link.unknown;
     known.insert_or_assign("id", json::Value{link.id});
@@ -84,6 +118,8 @@ json::Value to_json(const MotionLink &link) {
     known.insert_or_assign("offsets", json::Value{std::move(offsets)});
     known.insert_or_assign("steps", json::Value{static_cast<double>(link.steps)});
     known.insert_or_assign("microsteps", json::Value{static_cast<double>(link.microsteps)});
+    if (link.belt)
+        known.insert_or_assign("belt", to_json(*link.belt));
     return {std::move(known)};
 }
 
@@ -121,8 +157,10 @@ MotionLink motion_link_of(const json::Value &value) {
     link.offsets.resize(link.drivers.size());
     link.steps = static_cast<int>(*value.member("steps")->as<double>());
     link.microsteps = static_cast<int>(*value.member("microsteps")->as<double>());
+    if (const auto *belt = value.member("belt"))
+        link.belt = belt_run_of(*belt);
     link.unknown = *value.as<json::Object>();
-    for (const char *name : {"id", "name", "kind", "drivers", "driven", "sizes", "typed", "opposed", "reverse", "offsets", "steps", "microsteps"})
+    for (const char *name : {"id", "name", "kind", "drivers", "driven", "sizes", "typed", "opposed", "reverse", "offsets", "steps", "microsteps", "belt"})
         link.unknown.erase(name);
     return link;
 }

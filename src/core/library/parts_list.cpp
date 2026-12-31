@@ -1,5 +1,6 @@
 #include "core/library/parts_list.h"
 
+#include "core/assembly/belt_drive.h"
 #include "core/assembly/placings.h"
 #include "core/at_once.h"
 #include "core/bodies.h"
@@ -218,11 +219,33 @@ void take_drawn(const Model &model, const Placings &placings, const std::functio
     }
 }
 
+/** The belts of the belt drives, each as long as its pulleys stand (R-MOT-006 C10). */
+void take_belts(const Model &model, Needed &needed) {
+    for (const auto &belt : assembly::belts_of(model)) {
+        Line line;
+        line.name = belt.closed ? "GT2 belt, 6 mm wide, closed loop" : "GT2 belt, 6 mm wide";
+        line.process = "bought";
+        line.length = belt.length;
+        line.shown = stock::length_text(std::round(belt.length * 10) / 10, model.units);
+        line.belt = !belt.closed; // one that is closed is bought as it is
+        line.note = belt.name;
+        const auto same = std::ranges::find_if(needed.lines, [&](const Line &one) { return one.part.empty() && one.name == line.name && one.shown == line.shown; });
+        if (same == needed.lines.end()) {
+            line.count = static_cast<double>(belt.count);
+            needed.lines.push_back(std::move(line));
+        } else {
+            same->count += static_cast<double>(belt.count);
+            same->note += ", " + belt.name;
+        }
+    }
+}
+
 Needed needed_for(const Model &model, const std::function<bool()> &stop) {
     Needed needed;
     const Placings placings(model);
     take_library(model, eval::plan_of(model), placings, needed);
     take_drawn(model, placings, stop, needed);
+    take_belts(model, needed);
     std::ranges::stable_sort(needed.lines, [](const Line &one, const Line &other) {
         const auto first = std::tuple(rank(one.process), one.part.empty()), second = std::tuple(rank(other.process), other.part.empty());
         return std::tie(first, one.part, one.size, one.shaping) < std::tie(second, other.part, other.size, other.shaping);

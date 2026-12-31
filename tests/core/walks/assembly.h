@@ -8,6 +8,7 @@
 #include "core/json.h"
 #include "core/library/part.h"
 
+#include "belts.h"
 #include "walk.h"
 
 #include <algorithm>
@@ -193,6 +194,7 @@ inline Walk assembly() {
             return commands::make("delete_instances", R"({"instances":[)" + place(0) + "," + place(1) + "," + place(2) + "," + place(3) + "]}");
         }
     });
+    walk.scheduled.emplace_back(belts);
     return walk;
 }
 

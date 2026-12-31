@@ -95,7 +95,7 @@ private slots:
     void linksTwoJoints() {
         Machine app;
         QVERIFY(app.action("assembly-links").isEnabled());
-        QCOMPARE(app.action("assembly-links").menu()->actions().size(), 6);
+        QCOMPARE(app.action("assembly-links").menu()->actions().size(), 8); // with a belt drive that is worked out, and a line between
         app.action("link-belt").trigger();
         settleLayout();
         QVERIFY(app.panel.isVisible());

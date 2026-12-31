@@ -42,6 +42,8 @@ signals:
     void billWanted();
     /** A link of a kind was chosen, such as `belt`. */
     void linkWanted(const QString &kind);
+    /** Belt drive was chosen: a belt round pulleys, with its length. */
+    void beltWanted();
     /** Motor was chosen. */
     void motorWanted();
     /** Make gears was chosen. */

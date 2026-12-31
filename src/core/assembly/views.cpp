@@ -4,6 +4,8 @@
  */
 #include "core/assembly/assembly.h"
 
+#include "core/assembly/belt_commands.h"
+#include "core/assembly/belt_views.h"
 #include "core/assembly/build_order.h"
 #include "core/assembly/gear_commands.h"
 #include "core/assembly/gear_views.h"
@@ -16,6 +18,7 @@
 #include "core/assembly/mate_views.h"
 #include "core/assembly/offers.h"
 #include "core/assembly/placed_parts.h"
+#include "core/assembly/rail_end.h"
 #include "core/assembly/scene.h"
 #include "core/assembly/test_fit.h"
 #include "core/eval/model_steps.h"
@@ -197,6 +200,9 @@ std::vector<core::Command> commands() {
     all.insert(all.end(), of_links.begin(), of_links.end());
     const auto of_gears = gear_commands();
     all.insert(all.end(), of_gears.begin(), of_gears.end());
+    const auto of_belts = belt_commands();
+    all.insert(all.end(), of_belts.begin(), of_belts.end());
+    all.push_back({"snap_motor", &snap_motor, &core::always_needs_bodies});
     const auto of_offers = offer_commands();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
     all.insert(all.end(), {{"fix_fit", &fix_fit, &core::always_needs_bodies}, {"set_build_order", &set_order}});
@@ -209,6 +215,10 @@ std::vector<core::NamedView> views() {
     all.insert(all.end(), of_links.begin(), of_links.end());
     const auto of_gears = gear_views();
     all.insert(all.end(), of_gears.begin(), of_gears.end());
+    const auto of_belts = belt_views();
+    all.insert(all.end(), of_belts.begin(), of_belts.end());
+    all.push_back({"snap_plan", [](const core::Session &session, const json::Value &args) { return snap_plan(*session.document().snapshot(), args, [] { return false; }); }, true});
+    all.push_back({"snap_ends", [](const core::Session &session, const json::Value &args) { return snap_ends(*session.document().snapshot(), args); }, true});
     const auto of_offers = offer_views();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
     all.insert(all.end(),
@@ -226,6 +236,9 @@ std::vector<core::ApartView> apart_views() {
     all.insert(all.end(), of_links.begin(), of_links.end());
     const auto of_gears = gear_apart_views();
     all.insert(all.end(), of_gears.begin(), of_gears.end());
+    const auto of_belts = belt_apart_views();
+    all.insert(all.end(), of_belts.begin(), of_belts.end());
+    all.push_back({"snap_plan", &snap_plan});
     const auto of_offers = offer_apart_views();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
     all.insert(all.end(), {{"test_fit", &test_fit}, {"build_order", &build_order}, {"interference", &interference_view}});

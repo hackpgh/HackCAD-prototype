@@ -2,18 +2,15 @@
 
 #include "assembly_work.h"
 #include "gear_preview.h"
-#include "ghosts.h"
 #include "picked_place.h"
 #include "print_meshes.h"
 #include "project.h"
-#include "renderer.h"
 #include "step_edit.h"
 #include "theme.h"
 #include "viewport.h"
 #include "workspace_tabs.h"
 
 #include <QBoxLayout>
-#include <QKeyEvent>
 #include <QLineF>
 #include <QMouseEvent>
 #include <QTransform>
@@ -31,8 +28,6 @@ using render::Vec3;
 
 namespace {
 
-/** A dash that is longer than any outline: the line is drawn whole. */
-constexpr double WHOLE = 1e9;
 /** A drag that is shorter was a click, in degrees round the large gear. */
 constexpr double STILL = 0.05;
 
@@ -44,19 +39,8 @@ double shortWay(double from, double to) { return std::remainder(to - from, 360.0
 } // namespace
 
 GearMode::GearMode(const ModeHost &host, AssemblyWork &work, QObject *parent)
-    : QObject(parent), m_project(host.project), m_work(work), m_view(host.viewport), m_panel(new GearPanel(host.project, host.properties.parentWidget())),
-      m_openProperties(host.openProperties), m_trial(host.project, u"gear_plan"_s, [this](const QJsonObject &plan) { show(plan); }) {
-    host.properties.insertWidget(host.properties.count() - 1, m_panel, 1); // above the free space, which it takes
-    m_panel->hide();
-    connect(m_panel, &GearPanel::edited, this, &GearMode::tryIt);
-    connect(m_panel, &GearPanel::accepted, this, &GearMode::accept);
-    connect(m_panel, &GearPanel::cancelled, this, &GearMode::close);
-    connect(&work, &AssemblyWork::listChanged, this, &GearMode::follow);
-    connect(&host.project, &Project::bodiesChanged, this, &GearMode::tryIt);
-    connect(&work, &AssemblyWork::choiceChanged, this, [this] {
-        if (isInUse() && m_place != m_work.open())
-            close(); // what was picked is in another sub-assembly
-    });
+    : AssemblyTool(host, work, new GearPanel(host.project, host.properties.parentWidget()), parent), m_panel(&static_cast<GearPanel &>(shownPanel())),
+      m_trial(host.project, u"gear_plan"_s, [this](const QJsonObject &plan) { show(plan); }) {
     if (auto *steps = host.modes.find<StepEdit>())
         steps->offer(u"gear"_s, [this, &switcher = host.workspaces](const QString &step) { // R-HIST-013
             switcher.go(WorkspaceSwitch::Assembly);
@@ -66,11 +50,6 @@ GearMode::GearMode(const ModeHost &host, AssemblyWork &work, QObject *parent)
             edit(QString(link->id));
             return isInUse();
         });
-    host.onNarrowChanged([this] { m_opened = isInUse() && m_openProperties(true); });
-    setShown(false);
-    m_view.addLayer(*this, Rank::Mates);
-    m_view.keep(*this);
-    join(host.modes);
 }
 
 GearMode::~GearMode() = default;
@@ -98,39 +77,17 @@ void GearMode::edit(const QString &link) {
 
 void GearMode::begin(Shows shows) {
     m_shows = shows;
-    m_place = m_work.open();
-    m_work.choose({}); // what is clicked now is a place for the gears
-    m_work.setExact(true);
-    setShown(true);
-    m_panel->nameParts(true);
-    m_panel->setVisible(true);
-    m_opened = m_openProperties(true);
-    m_panel->enter();
-    tryIt();
-    announce();
-    emit openChanged();
+    AssemblyTool::begin();
 }
 
-void GearMode::close() {
-    if (!isInUse())
-        return;
-    m_shows = Shows::nothing;
+void GearMode::forget() {
     m_trial.cancel();
-    setShown(false);
     m_link.clear();
     m_direction.reset();
     m_hovered.reset();
     m_drag.reset();
     m_plan = {};
     m_outlines = {};
-    m_panel->hide();
-    m_panel->nameParts(false);
-    m_work.setExact(false);
-    if (std::exchange(m_opened, false))
-        m_openProperties(false);
-    m_view.update();
-    announce();
-    emit openChanged();
 }
 
 /** What add_gear_pair or edit_gear_pair takes. */
@@ -140,18 +97,15 @@ QJsonObject GearMode::arguments() const {
         args.insert("link"_L1, m_link);
         return args;
     }
-    if (const auto into = m_work.list().groupAt(m_work.open()); !into.isEmpty())
-        args.insert("into"_L1, into);
+    args = inOpen(args);
     if (m_direction && args.contains("host"_L1))
         args.insert("direction"_L1, *m_direction);
     return args;
 }
 
 void GearMode::tryIt() {
-    if (!isInUse())
-        return;
-    if (m_project.rebuild().isRunning || m_project.rebuildWaits())
-        return m_trial.cancel(); // bodiesChanged() comes after the rebuild, and tries it then
+    if (!canAsk())
+        return m_trial.cancel();
     if (!m_trial.read({{"type"_L1, m_shows == Shows::newPair ? u"add_gear_pair"_s : u"edit_gear_pair"_s}, {"args"_L1, arguments()}})) {
         m_panel->refuse(m_project.problem());
         m_panel->setAcceptable(false);
@@ -174,10 +128,7 @@ void GearMode::show(const QJsonObject &plan) {
     announce();
 }
 
-/** The project changed under the panel, as by undo. */
 void GearMode::follow() {
-    if (!isInUse())
-        return;
     const auto isGone = [&](GearPanel::Pick one) {
         const auto &its = m_panel->picked(one);
         return its && !m_work.list().instance(AssemblyList::join(m_work.open(), its->pick["place"_L1].toString()));
@@ -201,19 +152,11 @@ bool GearMode::accept() {
     }
     if (!m_panel->isPlaced())
         return false;
-    const auto shows = m_shows;
-    const auto args = arguments();
     const auto before = m_work.links().links;
-    // The list is read again within the command, which would try the pair once more.
-    m_shows = Shows::nothing;
-    const bool isMade = m_work.run(shows == Shows::newPair ? u"add_gear_pair"_s : u"edit_gear_pair"_s, args);
-    m_shows = shows;
-    if (!isMade) {
-        m_panel->refuse(m_project.problem());
+    if (!run(m_shows == Shows::newPair ? u"add_gear_pair"_s : u"edit_gear_pair"_s, arguments()))
         return false;
-    }
     auto link = m_link;
-    if (shows == Shows::newPair)
+    if (m_shows == Shows::newPair)
         for (const auto &one : m_work.links().links)
             if (std::ranges::none_of(before, [&](const auto &old) { return old.id == one.id; }))
                 link = one.id;
@@ -227,7 +170,7 @@ bool GearMode::accept() {
 /** The axes of the large gear in the project. */
 render::Placement GearMode::place() const {
     const auto at = print_meshes::placementOf(m_plan["at"_L1]);
-    return m_work.list().placementOf(m_work.open()).then_inside(at ? render::Placement::of(*at) : render::Placement());
+    return frame().then_inside(at ? render::Placement::of(*at) : render::Placement());
 }
 
 double GearMode::top() const { return m_plan["width"_L1].toDouble() + m_plan["height"_L1].toDouble(); }
@@ -269,12 +212,7 @@ void GearMode::draw(render::View &view, const ViewColours &colours) {
             line.push_back(at.point({point.x(), point.y(), height}));
         line.push_back(line.front());
     }
-    if (auto body = render::dashes(lines, WHOLE, 1))
-        view.layers.push_back({.body = std::move(body),
-                               .fill = {},
-                               .line = {colours.accent.redF(), colours.accent.greenF(), colours.accent.blueF(), 1},
-                               .width = 2,
-                               .over = true});
+    drawOver(view, lines, colours.accent);
 }
 
 void GearMode::hover(const std::optional<QPointF> &at) {
@@ -284,15 +222,7 @@ void GearMode::hover(const std::optional<QPointF> &at) {
 }
 
 /** Where a point of the view is on top of the gears, in the axes of the large one. */
-std::optional<QPointF> GearMode::onTop(const QPointF &at) const {
-    const auto ray = m_view.camera().ray({at.x(), at.y()}, {double(m_view.width()), double(m_view.height())});
-    const auto frame = place();
-    const auto from = frame.back(ray.from), way = frame.unturned(ray.direction);
-    if (std::abs(way.z) < 1e-6)
-        return {};
-    const auto there = from + way * ((top() - from.z) / way.z);
-    return QPointF(there.x, there.y);
-}
+std::optional<QPointF> GearMode::onTop(const QPointF &at) const { return onLevel(at, place(), top()); }
 
 /** Shafts hold the pinion where it is. */
 bool GearMode::canDrag() const { return isShown() && !m_outlines[0].isEmpty() && !m_plan.contains("fixed"_L1) && m_plan["fits"_L1].toBool(); }
@@ -358,7 +288,7 @@ void GearMode::take(const QPointF &at) {
     const auto wanted = m_panel->wanted();
     if (wanted == GearPanel::Face)
         m_direction.reset(); // it counted from another face
-    const auto point = m_work.list().placementOf(m_work.open()).back(picked->point);
+    const auto point = frame().back(picked->point);
     m_panel->take({.pick = picked->pick, .at = {point.x, point.y, point.z}, .words = picked->words});
     announce();
 }
@@ -367,15 +297,6 @@ bool GearMode::click(const QPointF &at) {
     if (!isShown())
         return false;
     take(at);
-    return true;
-}
-
-bool GearMode::key(QKeyEvent &event) {
-    if (!isShown() || event.type() == QEvent::KeyRelease || (event.key() != Qt::Key_Return && event.key() != Qt::Key_Enter))
-        return false;
-    event.accept();
-    if (event.type() == QEvent::KeyPress && !event.isAutoRepeat() && m_panel->isAcceptable())
-        accept();
     return true;
 }
 
@@ -409,4 +330,3 @@ std::optional<QString> GearMode::hint() const {
 }
 
 std::optional<QString> GearMode::name() const { return isInUse() ? std::optional(tr("Gear pair")) : std::nullopt; }
-std::optional<QString> GearMode::properties() const { return isInUse() ? std::optional(QString()) : std::nullopt; }

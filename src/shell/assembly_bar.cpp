@@ -86,12 +86,17 @@ AssemblyBar::~AssemblyBar() = default;
 void AssemblyBar::listLinks() {
     m_kinds->setObjectName(u"assembly-kinds"_s);
     m_kinds->setAccessibleName(tr("Links"));
+    auto *belt = m_kinds->addAction(pictureIcon(u"link-belt"_s), LinkList::nameOf(u"belt"_s), this, &AssemblyBar::beltWanted);
+    belt->setObjectName(u"belt-drive"_s);
+    belt->setToolTip(tr("A GT2 belt round the pulley of a motor and an idler, with its length worked out"));
+    m_kinds->addSeparator();
     const std::pair<QString, QString> kinds[] = {{u"gears"_s, tr("One gear turns another, by their teeth")},
                                                 {u"belt"_s, tr("A pulley moves a slide or turns another pulley, by the pitch of the belt and the teeth")},
                                                 {u"screw"_s, tr("A turning screw moves its nut, by the pitch and the starts")},
                                                 {u"rack"_s, tr("A gear moves a rack, by the module and the teeth")}};
     for (const auto &[kind, line] : kinds) {
-        auto *action = m_kinds->addAction(pictureIcon(u"link-"_s + kind), LinkList::nameOf(kind), this, [this, kind] { emit linkWanted(kind); });
+        const auto name = kind == u"belt"_s ? tr("Belt between two joints") : LinkList::nameOf(kind);
+        auto *action = m_kinds->addAction(pictureIcon(u"link-"_s + kind), name, this, [this, kind] { emit linkWanted(kind); });
         action->setObjectName(u"link-"_s + kind);
         action->setToolTip(line);
     }

@@ -4,10 +4,8 @@
  */
 #pragma once
 
+#include "assembly_tool.h"
 #include "choice_button.h"
-#include "operation_panel_parts.h"
-#include "panel_status.h"
-#include "tool_panel.h"
 #include "widget_forwards.h"
 
 #include <QJsonArray>
@@ -28,7 +26,7 @@ class WrappedLabel;
  * The ratio, how large the teeth are and where the gears stand; what whole teeth make of it is worked out by the core and shown here. It
  * keeps what somebody asked for, and nothing that follows from it: so another ratio finds its teeth again, and typed teeth their ratio.
  */
-class GearPanel : public ToolPanel, public PanelStatus {
+class GearPanel : public AssemblyToolPanel {
     Q_OBJECT
 public:
     /** What is picked in the view: the face that both gears stand on, or the shafts of the small and of the large one. */
@@ -49,10 +47,7 @@ public:
     bool isNew() const { return m_isNew; }
     /** Whether something was asked for that the pair does not have yet. */
     bool isChanged() const { return !m_asked.isEmpty(); }
-    /** Puts the focus where somebody starts. */
-    void enter();
-    /** Gives the parts their names of DLG-MOTION-01 while the panel is open. */
-    void nameParts(bool isNamed);
+    void enter() override;
 
     /** What the next click in the view is for. */
     Pick wanted() const { return m_wanted; }
@@ -117,5 +112,4 @@ private:
     GearPreview *m_preview;
     QFormLayout *m_form = nullptr, *m_foot = nullptr;
     QScrollArea *m_area = nullptr;
-    operation_panel::NamedParts m_parts;
 };

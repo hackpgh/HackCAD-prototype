@@ -1,5 +1,6 @@
 #include "core/assembly/link_views.h"
 
+#include "core/assembly/belt_views.h"
 #include "core/assembly/gear_views.h"
 #include "core/assembly/link_commands.h"
 #include "core/assembly/lists.h"
@@ -49,54 +50,6 @@ json::Value joint(const Model &model, const std::string &id) {
     return {std::move(its)};
 }
 
-json::Object shown(const Model &model, const MotionLink &link) {
-    const auto its = joined(model, link);
-    const auto driven = find_mate(model, link.driven);
-    const bool turns = its ? its->turns : link.kind == LinkKind::gears || (link.kind == LinkKind::belt && driven && driven->type == solver::Type::revolute);
-    json::Array drivers, sizes;
-    for (const auto &id : link.drivers)
-        drivers.push_back(joint(model, id));
-    const auto from_parts = stated(model, link);
-    for (const auto size : sizes_of(link.kind, turns)) {
-        json::Object one{{"name", {std::string(name_of(size))}}, {"value", {link.size(size)}}};
-        const bool states = std::ranges::find(from_parts, size) != from_parts.end();
-        one.emplace("stated", json::Value{states});
-        one.emplace("typed", json::Value{link.typed[static_cast<std::size_t>(size)]});
-        sizes.push_back({std::move(one)});
-    }
-    const double steps = link.steps * link.microsteps / (360 * per_degree(link, turns));
-    const auto amount = amount_words(model, link, turns), each = steps_words(steps);
-    json::Object all{{"id", {link.id}},
-                     {"name", {link.name}},
-                     {"kind", {std::string(name_of(link.kind))}},
-                     {"drivers", {std::move(drivers)}},
-                     {"driven", joint(model, link.driven)},
-                     {"turns", {turns}},
-                     {"sizes", {std::move(sizes)}},
-                     {"amount", {amount}},
-                     {"ratio", {turns ? amount : amount + " per turn"}},
-                     {"reverse", {link.reverse}},
-                     {"steps", {static_cast<double>(link.steps)}},
-                     {"microsteps", {static_cast<double>(link.microsteps)}},
-                     {"steps_each", {each}},
-                     {"firmware", {each + (turns ? " steps per degree" : " steps per mm")}},
-                     {"complete", {its.has_value()}}};
-    if (its && !its->parent.empty())
-        all.emplace("parent", json::Value{its->parent});
-    if (auto gears = gears_shown(model, link))
-        all.emplace("gears", std::move(*gears));
-    if (!its) {
-        all.emplace("problem", json::Value{incomplete(model, link)});
-        // It is listed where a joint of it still is.
-        auto ids = link.drivers;
-        ids.push_back(link.driven);
-        for (const auto &id : ids)
-            if (const auto mate = find_mate(model, id); mate && !mate->parent.empty())
-                all.emplace("parent", json::Value{mate->parent});
-    }
-    return all;
-}
-
 /** The joints of a sub-assembly that cannot move because of what holds them: neither of their parts has a movement left. */
 std::vector<std::string> stuck(const Model &model, const std::string &parent) {
     const auto there = held(model, parent);
@@ -115,7 +68,7 @@ json::Value links_view(const core::Session &session, const json::Value & /*args*
     std::map<std::string, std::vector<std::string>> still; // by sub-assembly
     json::Array links, drives;
     for (const auto &link : model->links) {
-        auto its = shown(*model, *link);
+        auto its = link_shown(*model, *link);
         if (const auto where = joined(*model, *link)) {
             const auto found = still.contains(where->parent) ? still.find(where->parent) : still.emplace(where->parent, stuck(*model, where->parent)).first;
             if (std::ranges::find(found->second, link->driven) != found->second.end())
@@ -153,7 +106,7 @@ json::Value link_preview(const core::Session &session, const json::Value &args) 
     }
     const auto &after = std::get<core::Applied>(tried).model;
     const auto *id = its.member("link");
-    return {json::Object{{"holds", {true}}, {"link", {shown(after, id ? *find_link(after, *id->as<std::string>()) : *after.links.back())}}}};
+    return {json::Object{{"holds", {true}}, {"link", {link_shown(after, id ? *find_link(after, *id->as<std::string>()) : *after.links.back())}}}};
 }
 
 json::Value drive_preview(const Model &model, const json::Value &args, const std::function<bool()> & /*stop*/) {
@@ -190,6 +143,56 @@ json::Value drive_preview(const Model &model, const json::Value &args, const std
 }
 
 } // namespace
+
+json::Object link_shown(const Model &model, const MotionLink &link) {
+    const auto its = joined(model, link);
+    const auto driven = find_mate(model, link.driven);
+    const bool turns = its ? its->turns : link.kind == LinkKind::gears || (link.kind == LinkKind::belt && driven && driven->type == solver::Type::revolute);
+    json::Array drivers, sizes;
+    for (const auto &id : link.drivers)
+        drivers.push_back(joint(model, id));
+    const auto from_parts = stated(model, link);
+    for (const auto size : sizes_of(link.kind, turns)) {
+        json::Object one{{"name", {std::string(name_of(size))}}, {"value", {link.size(size)}}};
+        const bool states = std::ranges::find(from_parts, size) != from_parts.end();
+        one.emplace("stated", json::Value{states});
+        one.emplace("typed", json::Value{link.typed[static_cast<std::size_t>(size)]});
+        sizes.push_back({std::move(one)});
+    }
+    const double steps = link.steps * link.microsteps / (360 * per_degree(link, turns));
+    const auto amount = amount_words(model, link, turns), each = steps_words(steps);
+    json::Object all{{"id", {link.id}},
+                     {"name", {link.name}},
+                     {"kind", {std::string(name_of(link.kind))}},
+                     {"drivers", {std::move(drivers)}},
+                     {"driven", joint(model, link.driven)},
+                     {"turns", {turns}},
+                     {"sizes", {std::move(sizes)}},
+                     {"amount", {amount}},
+                     {"ratio", {turns ? amount : amount + " per turn"}},
+                     {"reverse", {link.reverse}},
+                     {"steps", {static_cast<double>(link.steps)}},
+                     {"microsteps", {static_cast<double>(link.microsteps)}},
+                     {"steps_each", {each}},
+                     {"firmware", {each + (turns ? " steps per degree" : " steps per mm")}},
+                     {"complete", {its.has_value()}}};
+    if (its && !its->parent.empty())
+        all.emplace("parent", json::Value{its->parent});
+    if (auto gears = gears_shown(model, link))
+        all.emplace("gears", std::move(*gears));
+    if (auto belt = belt_shown(model, link))
+        all.emplace("belt", std::move(*belt));
+    if (!its) {
+        all.emplace("problem", json::Value{incomplete(model, link)});
+        // It is listed where a joint of it still is.
+        auto ids = link.drivers;
+        ids.push_back(link.driven);
+        for (const auto &id : ids)
+            if (const auto mate = find_mate(model, id); mate && !mate->parent.empty())
+                all.emplace("parent", json::Value{mate->parent});
+    }
+    return all;
+}
 
 std::vector<core::NamedView> link_views() {
     return {{"links", &links_view},

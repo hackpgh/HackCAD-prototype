@@ -9,6 +9,7 @@
 
 #include <array>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -20,6 +21,17 @@ enum class LinkKind { gears, belt, screw, rack };
 /** What the ratio of a link is worked out from; lengths in mm. */
 enum class LinkSize { teeth, driven_teeth, pitch, lead, module };
 inline constexpr std::size_t LINK_SIZES = 5;
+
+/** The parts that the belt of a belt drive goes round, and what it holds (R-MOT-006). Its way and its length follow from where they stand. */
+struct BeltRun {
+    std::vector<std::string> wheels = {}; ///< The IDs of the instances of the pulleys and idlers, that of the motor first.
+    bool closed = false;                  ///< A closed loop, not an open belt whose ends go into a clamp.
+    std::string clamp = {};               ///< The ID of the instance that holds the belt; empty when none does.
+    std::array<double, 3> at{};           ///< Where the belt goes through it, in the axes of its part.
+    std::optional<double> loop = {};      ///< The length of the closed loop that was chosen.
+    std::optional<double> slot = {};      ///< How far the idler can be moved in its slot, to either side.
+    json::Object unknown = {};            ///< As in MotionLink.
+};
 
 struct MotionLink {
     std::string id = {};                ///< `link-` and a number.
@@ -33,6 +45,7 @@ struct MotionLink {
     bool reverse = false;               ///< A member turned that round (C7).
     std::vector<double> offsets = {};   ///< For each driver: where the driven joint stands when that driver is at 0.
     int steps = 200, microsteps = 16;   ///< Of the motor: steps in a turn, and into how many the driver board splits each (C8).
+    std::optional<BeltRun> belt = {};   ///< Of a belt drive that was made between pulleys.
     json::Object unknown = {};          ///< Fields that a newer HackCAD wrote, kept.
 
     double size(LinkSize which) const { return sizes[static_cast<std::size_t>(which)]; }

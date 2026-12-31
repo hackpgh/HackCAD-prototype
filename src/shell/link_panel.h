@@ -64,6 +64,8 @@ public:
     QString firmware() const;
 
 signals:
+    /** The belt of a link shall be changed. */
+    void beltWanted(const QString &link);
     /** Somebody changed something of the link: arguments as edit_link takes them. */
     void given(const QJsonObject &changes);
     /** The link is to be deleted. */
@@ -100,5 +102,7 @@ private:
     QFormLayout *m_form = nullptr, *m_detailRows = nullptr;
     DriveBox *m_drive;
     GearLinkBox *m_gears;
+    QWidget *m_belt;
+    WrappedLabel *m_beltSaid;
     operation_panel::NamedParts m_parts;
 };

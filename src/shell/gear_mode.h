@@ -5,33 +5,26 @@
 #pragma once
 
 #include "apart_reader.h"
+#include "assembly_tool.h"
 #include "gear_panel.h"
 #include "placement.h"
 #include "scene.h"
-#include "view_layer.h"
-#include "workspace_mode.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
-#include <QObject>
 #include <QPointF>
 #include <QPolygonF>
 #include <QString>
 
 #include <array>
-#include <functional>
 #include <optional>
-
-class AssemblyWork;
-class Project;
-class Viewport;
 
 /**
  * Shows the panel of a pair of gears and the outlines of both where they would stand. A click picks the face that they stand on, or the
  * two shafts that they sit on; the pinion can be dragged round the large gear, at the distance that their teeth need. Nothing in the
  * project changes before OK, but for the pinion of a pair that is there: it is moved when the pointer lets go of it.
  */
-class GearMode : public QObject, public PanelMode, public ViewLayer {
+class GearMode : public AssemblyTool {
     Q_OBJECT
 public:
     /** Builds its panel into the host; `work` must live longer. */
@@ -43,11 +36,7 @@ public:
     void open();
     /** Opens the panel for the pair of a link; nothing when that has none. */
     void edit(const QString &link);
-    /** Closes the panel without a change. */
-    void close();
-    /** Makes or changes the pair, and closes; false when it cannot be, which the panel then says. */
-    bool accept();
-    bool isInUse() const override { return m_shows != Shows::nothing; }
+    bool accept() override;
     /** Whether the core is still working out the pair. */
     bool isTrying() const { return m_trial.isRunning(); }
 
@@ -58,27 +47,22 @@ public:
 
     std::optional<QString> hint() const override;
     std::optional<QString> name() const override;
-    std::optional<QString> properties() const override;
     void escape() override;
 
     void draw(render::View &view, const ViewColours &colours) override;
     void hover(const std::optional<QPointF> &at) override;
     bool click(const QPointF &at) override;
-    bool box(const render::Rectangle &, bool) override { return isShown(); }
-    bool key(QKeyEvent &event) override;
     // The pinion on its way round the large gear.
     bool press(const QMouseEvent &event, bool twice) override;
     bool move(const QMouseEvent &event) override;
     bool release(const QMouseEvent &event) override;
 
 signals:
-    /** The panel opened or closed. */
-    void openChanged();
     /** A pair was made or changed. */
     void made(const QString &link);
 
 private:
-    enum class Shows { nothing, newPair, pair };
+    enum class Shows { newPair, pair };
     /** The pinion on its way round the large gear. */
     struct Drag {
         double at = 0;      ///< The angle of the pointer, in degrees.
@@ -87,9 +71,10 @@ private:
     };
 
     void begin(Shows shows);
-    void tryIt();
+    void tryIt() override;
+    void follow() override;
+    void forget() override;
     void show(const QJsonObject &plan);
-    void follow();
     void take(const QPointF &at);
     void bring(double by);
     bool canDrag() const;
@@ -98,14 +83,9 @@ private:
     std::optional<QPointF> onTop(const QPointF &at) const;
     QJsonObject arguments() const;
 
-    Project &m_project;
-    AssemblyWork &m_work;
-    Viewport &m_view;
     GearPanel *m_panel;
-    std::function<bool(bool)> m_openProperties;
-    Shows m_shows = Shows::nothing;
-    bool m_opened = false; ///< Whether it opened the properties over a narrow window.
-    QString m_link, m_place; ///< The pair that is changed, and the sub-assembly that was open.
+    Shows m_shows = Shows::newPair;
+    QString m_link; ///< The pair that is changed.
     std::optional<double> m_direction; ///< Where the pinion of a new pair was dragged to.
     std::optional<render::Item> m_hovered;
     QJsonObject m_plan;

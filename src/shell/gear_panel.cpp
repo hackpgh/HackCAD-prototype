@@ -61,7 +61,7 @@ QWidget *stackOf(std::initializer_list<QWidget *> widgets) {
 } // namespace
 
 GearPanel::GearPanel(Project &project, QWidget *parent)
-    : ToolPanel(parent), m_ratio(new QDoubleSpinBox), m_angle(new QDoubleSpinBox), m_pinion(new QSpinBox), m_gear(new QSpinBox),
+    : AssemblyToolPanel(parent), m_ratio(new QDoubleSpinBox), m_angle(new QDoubleSpinBox), m_pinion(new QSpinBox), m_gear(new QSpinBox),
       m_onFace(new ChoiceButton(tr("Flat face"))), m_onShafts(new ChoiceButton(tr("Two shafts"))), m_moduleSaid(new QLabel), m_least(new QLabel),
       m_distance(new QLabel), m_lock(new QLabel(tr("fixed by the shafts"))), m_fromPrinter(new QLabel(tr("from your printer"))), m_problem(new QLabel),
       m_warning(new QLabel), m_real(new WrappedLabel), m_module(new LengthField(project)), m_backlash(new LengthField(project)), m_width(new LengthField(project)),
@@ -281,11 +281,6 @@ void GearPanel::enter() {
     m_ratio->selectAll();
     // In large letters the picture alone fills the panel; the first plan, which shows it, comes after this.
     QTimer::singleShot(0, this, [this] { m_area->ensureWidgetVisible(m_ratio, 0, 0); });
-}
-
-void GearPanel::nameParts(bool isNamed) {
-    for (const auto &[part, clause] : std::as_const(m_parts))
-        part->setObjectName(isNamed ? QString(clause) : QString());
 }
 
 ChoiceButton &GearPanel::size(const QString &name) const {

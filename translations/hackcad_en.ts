@@ -430,6 +430,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A GT2 belt round the pulley of a motor and an idler, with its length worked out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>One gear turns another, by their teeth</source>
         <translation type="unfinished"></translation>
     </message>
@@ -443,6 +447,10 @@
     </message>
     <message>
         <source>A gear moves a rack, by the module and the teeth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt between two joints</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -513,6 +521,14 @@
     </message>
     <message>
         <source>Assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set beside a rail end…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next click picks the rail, near the end where the motor goes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1023,6 +1039,203 @@
     </message>
     <message>
         <source>Cut the body into pieces that fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BeltMode</name>
+    <message>
+        <source>The library is still being read: its belt clamp and its closed loops are not there yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Esc closes the panel</source>
+        <comment>what to do next</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BeltPanel</name>
+    <message>
+        <source>Move it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line up pulleys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulley</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Idler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clamp on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pulley on the shaft of the motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pulley at the other end, which turns freely or drives a second shaft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part that the belt pulls, such as a carriage. The clamp is put on it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulleys and clamp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open belt with clamp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closed loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An open belt is cut to length and held by a clamp. A closed loop is bought in fixed lengths, and the idler is moved to fit it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The nearest closed loop of the library, or type the length of one that you have</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closed loop of</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the idler can be moved to each side. With it a loop that needs more is refused.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Idler slot ±</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>5 % more than the loop for the ends in the clamp, up to the next 50 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For the firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Into how many parts the driver board of the motor splits each step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Microstepping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the other pulleys along their shafts to the level of that of the motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the idler so that the loop is tight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the idler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the pulley of the motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the idler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part, if the belt pulls one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the belt clamps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <comment>no part is clamped</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <comment>what was picked, as in: Idler: GT2 idler</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the belt, then OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the pulley, then the idler, then where the belt clamps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK makes the belt drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the pulley of the motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click the idler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now click where the belt clamps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 per motor turn</source>
+        <comment>how far a belt goes, such as 40 mm</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loop %1</source>
+        <comment>the length of a belt round its pulleys</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buy the closed loop of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buy %1</source>
+        <comment>a length of belt</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The belt runs into %1, drawn in red.</source>
+        <comment>one or more parts</comment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9915,6 +10128,18 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Change the belt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes the kind of belt, the closed loop or the slot of the idler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Joint that is driven</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9944,6 +10169,10 @@ Travel %3</source>
     </message>
     <message>
         <source>No joint fits yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The belt is %1 long. Buy %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18997,6 +19226,74 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>What the formulas come to</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SnapMode</name>
+    <message>
+        <source>The library is still being read, so the motor gets no pulley yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That is no rail or extrusion of the library. Click one near the end where the motor goes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a rail or an extrusion near the end where the motor goes · Esc closes the panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a dimension or type it · OK puts the motor there · Esc leaves it where it was</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SnapPanel</name>
+    <message>
+        <source>Front</source>
+        <comment>the side of a rail</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <comment>the side of a rail</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add pulley GT2 20T</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motor at the end of the rail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The belt runs along this side of the rail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the end of the rail to the shaft of the motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the middle of the rail to the shaft of the motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the rail end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the rail centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts a pulley with 20 teeth on the shaft, level with an idler that is there</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

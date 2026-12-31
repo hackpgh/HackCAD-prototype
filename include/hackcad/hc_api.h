@@ -217,6 +217,9 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  *   motors on joints with their speed.
  * - `link_preview`: a link as it would be if it were made or changed, or why it cannot be; the document stays.
  * - `gear_plan`: the pair of gears that a ratio gives, or why there is none and what fits instead; the document stays. Can be read apart.
+ * - `belt_plan`: the belt between pulleys as it would be, or why none goes round them; the document stays. Can be read apart.
+ * - `snap_plan`: where a motor would stand at the end of a rail, or why it cannot; the document stays. Can be read apart.
+ * - `snap_ends`: the ends of the rails that stand in the assembly, and the motors that `snap_motor` can set there.
  * - `mesh_check`: whether the teeth of a pair run free over a full turn. Can be read apart.
  * - `drive_preview`: where the parts come when a joint is driven to a value; the document stays. Can be read apart.
  * - `mate_upkeep`: whether joints have to follow changed shapes, and which loose parts touch another one. It builds what is not built

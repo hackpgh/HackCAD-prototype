@@ -11,6 +11,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace link_work {
 
@@ -29,6 +30,8 @@ struct Machine : mate_work::Bench {
     std::string frame;
     int made = 0;
     Machine() { frame = place(box("Frame", 1000, 1000, 20)); }
+    /** On with a model that a test changed by hand. */
+    explicit Machine(core::Model model) : Bench(std::move(model)) {}
 
     /** A wheel that turns about a line along z through a corner of a post at (x, y); the joint. */
     std::string wheel(double x, double y, const std::string &more = {}) {

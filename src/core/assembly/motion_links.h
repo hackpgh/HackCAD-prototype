@@ -72,7 +72,7 @@ std::string free_name(const core::Model &model, const std::string &wanted);
 /** After every command: drops what has no joint left, and lets the sizes follow the parts. */
 void settle_links(const core::Model &before, core::Model &after);
 
-/** Joints were copied under new IDs: so are the links and drives between them. */
-void copy_links(core::Model &model, const std::map<std::string, std::string> &became);
+/** Joints were copied under new IDs, and with them instances: so are the links and drives between them. */
+void copy_links(core::Model &model, const std::map<std::string, std::string> &became, const std::map<std::string, std::string> &instances);
 
 } // namespace assembly

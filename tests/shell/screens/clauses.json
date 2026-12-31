@@ -212,6 +212,20 @@
     },
     "not_in_mockup": []
   },
+  "DLG-MOTION-02": {
+    "title": "Belt drive",
+    "clauses": {
+      "E1": "Pulley, Idler, Clamp on | picks | Three picks in order, each named when it is made; a click on a name picks that one again",
+      "E2": "Belt | member | \"Open belt with clamp\", or \"Closed loop\", which needs no clamp when the idler turns a shaft",
+      "E3": "Ratio | result | \"40 mm per motor turn\"",
+      "E4": "Length | result | \"Loop 1370 mm\" and \"Buy 1450 mm\", or \"Buy the closed loop of 232 mm\"",
+      "E5": "For the firmware | motor and microstepping | \"80.00 steps per mm\" with a \"Microstepping\" list, 1/16 by default",
+      "E6": "Idler move | closed loop | \"Move the idler 2.0 mm away from the motor\" with \"Move it\"",
+      "E7": "Closed loop of | closed loop | The nearest closed loop of the library, or the length of one that the member has",
+      "E8": "Idler slot ± | closed loop | How far the idler can be moved to each side; a loop that needs more is refused. 0 stands for no slot given, and then nothing is refused"
+    },
+    "not_in_mockup": []
+  },
   "DLG-PARAM-01": {
     "title": "New parameter",
     "clauses": {
@@ -888,14 +902,15 @@
   "SCR-MOTION-02": {
     "title": "Links and drive",
     "clauses": {
-      "E1": "Links menu | while a joint turns or slides | \"Gear pair\", \"Belt drive\", \"Lead screw\", \"Rack and pinion\", and \"Motor\", which drives a joint without a link",
+      "E1": "Links menu | while a joint turns or slides | \"Gear pair\", \"Belt drive\", which opens DLG-MOTION-02, \"Belt between two joints\", \"Lead screw\", \"Rack and pinion\", and \"Motor\", which drives a joint without a link",
       "E2": "Link details | link | \"Driver\" and \"Driven\" as lists of the joints that fit, the sizes that the kind needs, such as \"Belt pitch\" and \"Driver teeth\", \"Ratio\", and \"Reverse direction\"",
       "E3": "For the firmware | link | \"80.00 steps per mm\" or per degree, with \"Steps per turn\" of the motor and \"Microstepping\"",
       "E4": "Drive | link or joint | \"Add a motor\" or \"Delete motor\"; the speed of a motor, such as 60 rpm, \"from the part\" or typed, with \"Run\"; and a Turn handle to move the joint by hand",
       "E5": "Drive together | driver of a link | Ties more joints, such as the second screw of a gantry, to one motion",
       "E6": "Check mesh | gear link | \"Check mesh\" looks at one full turn and says \"No tooth collisions in a full turn.\" or where teeth run into each other or lose contact; a change of the gears marks the result as out of date; \"Change the gears\" opens DLG-MOTION-01",
       "E7": "Drive this gear | gear's right-click menu, or \"Drive a gear\" at the link | The motors of the library that turn, \"Room to move\" for the length of the slots, ± 1.5 mm by default, and \"On the side of the gear\"; one click adds the motor, its holes, the bore of the gear and the drive",
-      "E8": "Rail-end snap | motor near a rail | Belt side: Front or Back, and a dimension that can be dragged or typed. Not built yet (#110)"
+      "E8": "Rail-end snap | motor put down near the end of a rail, or \"Set beside a rail end…\" in its menu in the tree | \"Belt side\" with \"Front\" or \"Back\", \"From the rail end\" and \"From the rail centre\", which can be typed or dragged in the view, and \"Add pulley GT2 20T\"",
+      "E9": "Belt | link with a real belt | \"The belt is 1370 mm long. Buy 1450 mm.\" with what is wrong with it now, and \"Change the belt\", which opens DLG-MOTION-02"
     },
     "not_in_mockup": []
   },

@@ -31,6 +31,16 @@ struct LinkList {
         QString meshKey;                 ///< Another one when a check of the teeth is out of date (R-MOT-004 C6).
         bool isFixed = false;            ///< They stand on two shafts, whose distance does not change.
     };
+    /** The belt of a link that HackCAD laid round pulleys (R-MOT-006). */
+    struct Belt {
+        QStringList wheels; ///< The instances of its pulleys, that of the motor first.
+        QString clamp;      ///< The instance that it pulls; empty when it turns a pulley.
+        bool isClosed = false;
+        std::optional<double> slot = {}; ///< How far the idler can be moved, when somebody said it.
+        QString length;     ///< As people read them: the loop, and what to buy for it.
+        QString buy;
+        QStringList remarks;
+    };
     /** Gears, a belt, a lead screw or a rack between joints. */
     struct Link {
         QString id, kind, name;
@@ -43,6 +53,7 @@ struct LinkList {
         int steps = 200, microsteps = 16;
         QString problem; ///< Why it moves nothing.
         std::optional<Gears> gears = {}; ///< None for gears that a member linked by hand.
+        std::optional<Belt> belt = {};   ///< None for a belt between two joints that a member linked by hand.
     };
     /** A motor on a joint. */
     struct Motor {

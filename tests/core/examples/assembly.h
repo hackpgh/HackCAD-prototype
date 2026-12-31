@@ -2,6 +2,7 @@
 // Then the part placed twice in the assembly, grouped, taken apart, joined and out again.
 #pragma once
 
+#include "belts.h"
 #include "example.h"
 #include "joints.h"
 
@@ -47,6 +48,8 @@ inline Set assembly() {
     list.push_back({"drive_gear", R"({"mate":"mate-5","side":"gear","motor":{"file":)" +
                                       json::write(json::Value{library::find_part(library::builtin_library(), "gear-motor-n20")->text}) + "}}"});
     list.push_back({"delete_instances", R"({"instances":["inst-1","inst-2","inst-4"]})"});
+    const auto more = belts(8, 3, 2);
+    list.insert(list.end(), more.begin(), more.end());
     return {"assembly", std::move(list)};
 }
 

@@ -1870,6 +1870,42 @@
         "Room to move": "in the menu of the button; assembly_gears_test putsAMotorUnderAGear",
         "On the side of the gear": "in the menu of the button; assembly_gears_test putsAMotorUnderAGear"
       }
+    },
+    "E8": {
+      "state": "snap",
+      "except": {
+        "Set beside a rail end…": "in the menu of the motor in the tree; assembly_belts_test picksTheRailFromTheTree"
+      }
+    },
+    "E9": {
+      "state": "belt"
+    }
+  },
+  "DLG-MOTION-02": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "Closed loop": "the other choice of the list; assembly_belts_test fitsAClosedLoop"
+      }
+    },
+    "E3": {},
+    "E4": {
+      "except": {
+        "Buy the closed loop of 232 mm": "with a closed loop; assembly_belts_test fitsAClosedLoop"
+      }
+    },
+    "E5": {},
+    "E6": {
+      "state": "closed",
+      "except": {
+        "Move the idler 2.0 mm away from the motor": "with a loop of 240 mm; assembly_belts_test fitsAClosedLoop"
+      }
+    },
+    "E7": {
+      "state": "closed"
+    },
+    "E8": {
+      "state": "closed"
     }
   },
   "DLG-MOTION-01": {

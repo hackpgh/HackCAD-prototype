@@ -1,5 +1,6 @@
 #include "core/assembly/motion_links.h"
 
+#include "core/assembly/belt_drive.h"
 #include "core/assembly/instances.h"
 #include "core/command_support.h"
 #include "core/eval/model_gears.h"
@@ -309,6 +310,8 @@ void take_hold(const Model &model, MotionLink &link) {
     link.opposed.clear();
     for (const auto &id : link.drivers)
         link.opposed.push_back(opposed(model, link.kind, *find_mate(model, id), *driven, its->turns));
+    if (const auto by_belt = belt_opposed(model, link))
+        link.opposed.front() = *by_belt;
     hold_offsets(model, link, *its);
 }
 
@@ -445,8 +448,9 @@ void settle_links(const Model &before, Model &after) {
     });
     Stated stated(after);
     change_links(after, [&](MotionLink &link) {
+        const bool swept = sweep_belt(after, link);
         if (!take(stated, link))
-            return false;
+            return swept;
         if (const auto its = joined(after, link))
             hold_offsets(after, link, *its);
         return true;
@@ -458,7 +462,7 @@ void settle_links(const Model &before, Model &after) {
     }
 }
 
-void copy_links(Model &model, const std::map<std::string, std::string> &became) {
+void copy_links(Model &model, const std::map<std::string, std::string> &became, const std::map<std::string, std::string> &instances) {
     const auto links = model.links;
     for (const auto &link : links) {
         auto copy = *link;
@@ -473,6 +477,14 @@ void copy_links(Model &model, const std::map<std::string, std::string> &became) 
         rename(copy.driven);
         if (!all)
             continue;
+        if (copy.belt) {
+            const auto now = [&](std::string &id) {
+                if (const auto found = instances.find(id); found != instances.end())
+                    id = found->second;
+            };
+            std::ranges::for_each(copy.belt->wheels, now);
+            now(copy.belt->clamp);
+        }
         copy.id = "link-" + core::command_support::next_number(model, "link");
         copy.name = free_name(model, std::string(said(copy.kind)));
         model.links.push_back(std::make_shared<const MotionLink>(std::move(copy)));

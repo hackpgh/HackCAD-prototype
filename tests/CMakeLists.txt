@@ -12,7 +12,7 @@ target_include_directories(first_use_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(first_use_child PRIVATE hackcad_core hackcad_warnings TKTopAlgo)
 
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
-    core/document_work.h core/bore_and_pin.h core/examples/assembly.h core/examples/tolerance.h core/examples/marks.h core/examples/turning.h core/examples/artwork.h core/examples/inlay.h core/walks/assembly.h core/walks/tolerance.h core/walks/marks.h core/walks/turning.h core/walks/artwork.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
+    core/document_work.h core/bore_and_pin.h core/examples/assembly.h core/examples/belts.h core/examples/tolerance.h core/examples/marks.h core/examples/turning.h core/examples/artwork.h core/examples/inlay.h core/walks/assembly.h core/walks/belts.h core/walks/tolerance.h core/walks/marks.h core/walks/turning.h core/walks/artwork.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp core/messages_test.cpp
     core/hc_contract.c core/instances_test.cpp core/link_test.cpp core/link_work.h core/interference_test.cpp core/mate_solver_test.cpp core/mate_test.cpp core/placed_order_test.cpp core/face_marks_test.cpp core/finish_symbols_test.cpp core/first_use_test.cpp core/geometric_tolerance_test.cpp core/marked_plate.h core/marked_plate_commands.h core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/screw_hole_test.cpp core/hole_work.h core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/dimension_test.cpp core/dimension_import_test.cpp core/section_test.cpp core/hole_table_test.cpp core/drawing_work.h core/drawing_parts.h core/sheet_work.h core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp core/tutorials_test.cpp core/board_test.cpp core/proto_test.cpp core/proto_work.h core/wires_test.cpp core/schematic_test.cpp core/view_differences_test.cpp core/routed.h
@@ -72,6 +72,13 @@ target_compile_definitions(gear_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_D
 target_include_directories(gear_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests" "${PROJECT_SOURCE_DIR}/tests/core")
 target_link_libraries(gear_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(gear_tests)
+
+# Belt drives and motors at a rail's end (R-MOT-006, R-MOT-007).
+add_executable(belt_tests core/belts/belt_drive_test.cpp core/belts/belt_work.h core/belts/loop_test.cpp core/belts/rail_end_test.cpp)
+target_compile_definitions(belt_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(belt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests" "${PROJECT_SOURCE_DIR}/tests/core")
+target_link_libraries(belt_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(belt_tests)
 
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
@@ -272,6 +279,10 @@ if(HACKCAD_BUILD_SHELL)
     target_compile_definitions(assembly_links_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(assembly_links_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(assembly_links_test)
+    add_executable(assembly_belts_test shell/assembly_fixture.h shell/driven_parts.h shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_belts_test.cpp)
+    target_compile_definitions(assembly_belts_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(assembly_belts_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(assembly_belts_test)
     add_executable(assembly_gears_test shell/assembly_fixture.h shell/geared_parts.h shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_gears_test.cpp)
     target_compile_definitions(assembly_gears_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(assembly_gears_test PRIVATE hackcad_shell hackcad_warnings)

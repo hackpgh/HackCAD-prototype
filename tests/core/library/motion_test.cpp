@@ -108,11 +108,39 @@ const std::vector<Measured> TABLE = with_speeds({
     {"smooth-rod-8", "8 mm", 8, 8, 0, 300},
     {"gt2-pulley", "16 teeth", 13, 13, 0, 14.5, {{"axis", 5, 1}}},
     {"gt2-pulley", "20 teeth", 16, 16, 0, 14.5, {{"axis", 5, 1}}},
+    {"gt2-pulley", "40 teeth", 28, 28, 0, 14.5, {{"axis", 8, 1}}},
     {"gt2-pulley", "60 teeth", 42, 42, 0, 14.5, {{"axis", 8, 1}}},
     {"gt2-idler", "16 teeth", 13, 13, 0, 9, {{"axis", 5, 1}}},
     {"gt2-idler", "20 teeth", 18, 18, 0, 9, {{"axis", 5, 1}}},
     {"gt2-idler", "60 teeth", 42, 42, 0, 9, {{"axis", 5, 1}}},
     {"gt2-belt", "6 mm wide", 500, 6, 0, 1.38},
+    {"gt2-belt-clamp", "6 mm belt", 20, 18, 0, 10},
+    {"gt2-belt-loop", "150 mm", 48.5, 48.5, 0, 6},
+    {"gt2-belt-loop", "152 mm", 49.14, 49.14, 0, 6},
+    {"gt2-belt-loop", "180 mm", 58.05, 58.05, 0, 6},
+    {"gt2-belt-loop", "188 mm", 60.59, 60.59, 0, 6},
+    {"gt2-belt-loop", "200 mm", 64.41, 64.41, 0, 6},
+    {"gt2-belt-loop", "202 mm", 65.05, 65.05, 0, 6},
+    {"gt2-belt-loop", "208 mm", 66.96, 66.96, 0, 6},
+    {"gt2-belt-loop", "232 mm", 74.6, 74.6, 0, 6},
+    {"gt2-belt-loop", "264 mm", 84.79, 84.79, 0, 6},
+    {"gt2-belt-loop", "280 mm", 89.88, 89.88, 0, 6},
+    {"gt2-belt-loop", "450 mm", 143.99, 143.99, 0, 6},
+    {"gt2-belt-loop", "600 mm", 191.74, 191.74, 0, 6},
+    {"gt2-belt-loop", "616 mm", 196.83, 196.83, 0, 6},
+    {"gt2-belt-loop", "640 mm", 204.47, 204.47, 0, 6},
+    {"gt2-belt-loop", "660 mm", 210.84, 210.84, 0, 6},
+    {"gt2-belt-loop", "752 mm", 240.12, 240.12, 0, 6},
+    {"gt2-belt-loop", "784 mm", 250.31, 250.31, 0, 6},
+    {"gt2-belt-loop", "848 mm", 270.68, 270.68, 0, 6},
+    {"gt2-belt-loop", "930 mm", 296.78, 296.78, 0, 6},
+    {"gt2-belt-loop", "1100 mm", 350.89, 350.89, 0, 6},
+    {"gt2-belt-loop", "1140 mm", 363.63, 363.63, 0, 6},
+    {"gt2-belt-loop", "1164 mm", 371.26, 371.26, 0, 6},
+    {"gt2-belt-loop", "1220 mm", 389.09, 389.09, 0, 6},
+    {"gt2-belt-loop", "1228 mm", 391.64, 391.64, 0, 6},
+    {"gt2-belt-loop", "1850 mm", 589.63, 589.63, 0, 6},
+    {"gt2-belt-loop", "2400 mm", 764.7, 764.7, 0, 6},
     {"v-slot-2020", "2020", 20, 20, 0, 500, {{"bore 1", 4.2, 1}}, {{0, 0}}, 5.5},
     {"v-slot-2040", "2040", 20, 40, 0, 500, {{"bore 1", 4.2, 1}, {"bore 2", 4.2, 1}}, {{0, -10}, {0, 10}}, 5.5},
     {"c-beam-40x80", "40 × 80", 80, 40, 0, 500, {{"bore 1", 4.2, 1}, {"bore 6", 4.2, 1}},
@@ -228,20 +256,25 @@ TEST(motion_shelf, lengths_follow_settings_and_are_cut) {
     }
 }
 
-// R-LIB-014 C4: what is sawn to length is cut, everything else on the two shelves is bought.
+// R-LIB-014 C4: what is sawn to length is cut and everything else on the two shelves is bought, but for the belt clamp, which is printed.
 TEST(motion_shelf, every_part_is_cut_or_bought) {
     int cut = 0, bought = 0;
     for (const auto &part : library::builtin_library().parts) {
         if (part.shelf != "motion" && part.shelf != "profiles")
             continue;
         SCOPED_TRACE(part.id);
+        if (part.process == "print") {
+            EXPECT_EQ(part.id, "gt2-belt-clamp");
+            EXPECT_FALSE(part.bought);
+            continue;
+        }
         const bool sawn = std::find(part.exposed.begin(), part.exposed.end(), "length") != part.exposed.end();
         EXPECT_EQ(part.process, sawn ? "cut" : "");
         EXPECT_EQ(part.bought, !sawn);
         ++(sawn ? cut : bought);
     }
     EXPECT_EQ(cut, 8);
-    EXPECT_EQ(bought, 16);
+    EXPECT_EQ(bought, 17);
 }
 
 // F-LIB-1 N2: the process of a part is where it starts; people choose another one for the body, and its own one again.

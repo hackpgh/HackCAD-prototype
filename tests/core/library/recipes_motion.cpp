@@ -525,7 +525,8 @@ File pulley(bool idler) {
                 .name = idler ? "GT2 idler" : "GT2 pulley",
                 .shelf = "motion",
                 .source = std::string("Outside of the teeth from the GT2 belt's pitch of 2 mm and its cord 0.254 mm above them; the flanges") +
-                          (idler ? "" : ", the hub") + " and the widths are typical of pulleys for 6 mm belts, those with 60 teeth an estimate. The teeth are not drawn",
+                          (idler ? "" : ", the hub") + " and the widths are typical of pulleys for 6 mm belts, those with " +
+                          (idler ? "" : "40 and ") + "60 teeth an estimate. The teeth are not drawn",
                 .standard = {},
                 .bom = idler ? "GT2 idler" : "GT2 pulley",
                 .tags = {"pulley", "timing", "belt", "2gt", "metric"},
@@ -534,12 +535,14 @@ File pulley(bool idler) {
                 .footprint = {},
                 .connectors = axis_and_seat()};
     facts.connectors.push_back(connector("belt", "axis", {Value{0.0}, Value{0.0}, text(above + " + belt / 2")}, {0, 0, 1}));
-    const std::tuple<const char *, const char *, const char *> sizes[] = {
+    std::vector<std::tuple<const char *, const char *, const char *>> sizes{
         {"16", "13 mm", "5 mm"}, {"20", idler ? "18 mm" : "16 mm", "5 mm"}, {"60", "42 mm", idler ? "5 mm" : "8 mm"}};
+    if (!idler)
+        sizes.insert(sizes.end() - 1, {"40", "28 mm", "8 mm"});
     for (const auto &[teeth, flange, bore] : sizes) {
         Row row{std::string(teeth) + " teeth", {{"teeth", teeth}, {"flange", flange}, {"bore", bore}}};
         if (!idler)
-            row.second["hub"] = std::string(teeth) == "60" ? "20 mm" : flange;
+            row.second["hub"] = std::string(bore) == "8 mm" ? "20 mm" : flange;
         facts.rows.push_back(std::move(row));
     }
     return file(facts, drawing);
@@ -568,6 +571,63 @@ File belt() {
     for (const double end : {-1.0, 1.0})
         facts.connectors.push_back(connector(end < 0 ? "end 1" : "end 2", "seat", {text(end < 0 ? "length / -2" : "length / 2"), Value{0.0}, Value{0.69}},
                                              {-end, 0, 0}));
+    return file(facts, drawing);
+}
+
+/**
+ * A closed GT2 belt as a ring, for the list of what is sold (R-MOT-006 C3): the lengths are those of the cord, and the ring lies
+ * round it as a belt round a pulley, 1.004 mm inside with its teeth and 0.376 mm outside.
+ */
+File belt_loop() {
+    Drawing drawing("loop");
+    drawing.setting("length", "200 mm");
+    drawing.setting("w", "6 mm");
+    drawing.disc("length / 3.14159265 + 0.752 mm", "w");
+    drawing.disc("length / 3.14159265 - 2.008 mm", "w + 20 mm", {.operation = "cut", .offset = "-5 mm"});
+    Facts facts{.id = "gt2-belt-loop",
+                .name = "GT2 closed belt",
+                .shelf = "motion",
+                .source = "Lengths of closed GT2 belts, 6 mm wide, in the lists of 3dprintingcanada.com, filastruder.com (Gates 2GT), dfh.fm, west3d.com and "
+                          "adafruit.com (product 1184), checked 2026-12-30; not every shop has every length. Thickness as the open GT2 belt; "
+                          "drawn as a ring without teeth",
+                .standard = {},
+                .bom = "GT2 closed belt, 6 mm wide",
+                .tags = {"timing belt", "2gt", "belt loop", "metric"},
+                .exposed = {},
+                .rows = {},
+                .footprint = {},
+                .connectors = axis_and_seat()};
+    for (const int length : {150, 152, 180, 188, 200, 202, 208, 232, 264, 280, 450, 600, 616, 640, 660, 752, 784, 848, 930, 1100, 1140, 1164, 1220, 1228, 1850, 2400})
+        facts.rows.push_back({std::to_string(length) + " mm", {{"length", std::to_string(length) + " mm"}}});
+    return file(facts, drawing);
+}
+
+/**
+ * A block that holds the two ends of an open GT2 belt (R-MOT-006 C5): each end is folded back on itself, teeth in teeth, and pushed
+ * into the slot from above. `belt` is where the cord runs: x along the belt, z along the axes of the pulleys.
+ */
+File belt_clamp() {
+    Drawing drawing("clamp");
+    drawing.setting("slot", "2.2 mm", true);
+    drawing.setting("screw", "3.4 mm", true);
+    drawing.block("20 mm", "18 mm", "10 mm");
+    drawing.block("30 mm", "slot", "20 mm", {.operation = "cut", .offset = "3 mm"});
+    for (const double y : {-5.5, 5.5})
+        drawing.disc_at({0, y}, "screw", "20 mm", {.operation = "cut", .offset = "-5 mm"});
+    Facts facts{.id = "gt2-belt-clamp",
+                .name = "GT2 belt clamp",
+                .shelf = "motion",
+                .source = "A simple block drawn for HackCAD, no part of a maker: its slot of 2.2 mm takes a 6 mm GT2 belt folded back on itself, about 2 mm "
+                          "thick with the teeth in each other. The slot is a best guess that was not printed and tried; the screws are M3",
+                .standard = {},
+                .bom = "GT2 belt clamp",
+                .tags = {"clamp", "timing belt", "2gt", "printed", "metric"},
+                .exposed = {"slot", "screw"},
+                .rows = {{"6 mm belt", {{"slot", "2.2 mm"}}}},
+                .footprint = {},
+                .connectors = axis_and_seat(),
+                .process = "print"};
+    facts.connectors.push_back(connector("belt", "axis", {Value{0.0}, Value{0.0}, Value{6.5}}, {0, 0, 1}));
     return file(facts, drawing);
 }
 
@@ -637,6 +697,8 @@ std::vector<File> motion_and_profiles() {
             pulley(false),
             pulley(true),
             belt(),
+            belt_loop(),
+            belt_clamp(),
             wheel(false),
             wheel(true)};
 }

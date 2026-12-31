@@ -418,7 +418,7 @@ void mates_dissolved(Model &model, const Model &before, const Instance &group, c
         }
     }
     model.mates.insert(model.mates.end(), copies.begin(), copies.end());
-    copy_links(model, renamed);
+    copy_links(model, renamed, became);
 }
 
 void mates_regrouped(Model &model, const Model &before, const std::vector<std::string> &ids, const std::string &from, const std::string &into) {

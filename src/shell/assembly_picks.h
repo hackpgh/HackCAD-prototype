@@ -44,6 +44,10 @@ public:
     /** Ends a drag without moving anything; false when there was none. */
     bool cancel();
 
+signals:
+    /** A chosen part was dragged, and the pointer let go of it here in the view. */
+    void letGo(const QString &path, const QPointF &at);
+
 private:
     /** A drag of what is chosen. */
     struct Drag {

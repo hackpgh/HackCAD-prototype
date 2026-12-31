@@ -152,6 +152,9 @@
         { "$ref": "#/$defs/command:edit_gear_pair" },
         { "$ref": "#/$defs/command:move_gear" },
         { "$ref": "#/$defs/command:drive_gear" },
+        { "$ref": "#/$defs/command:add_belt_drive" },
+        { "$ref": "#/$defs/command:edit_belt_drive" },
+        { "$ref": "#/$defs/command:snap_motor" },
         { "$ref": "#/$defs/command:edit_link" },
         { "$ref": "#/$defs/command:delete_links" },
         { "$ref": "#/$defs/command:add_drive" },
@@ -3619,6 +3622,89 @@
         }
       }
     },
+    "command:add_belt_drive": {
+      "description": "Lays a belt round pulleys that stand in the assembly and links their joints with it (R-MOT-006): the length follows from where they stand. An open belt is held by `clamp`, a part that slides; with `clamp_part` a clamp is put between them, fixed to that part. A closed loop has a length of its own, for which the last of `idlers` has to be moved.",
+      "properties": {
+        "type": { "const": "add_belt_drive" },
+        "args": {
+          "type": "object",
+          "required": ["pulley", "idlers"],
+          "additionalProperties": false,
+          "properties": {
+            "into": { "description": "The sub-assembly that the pulleys are in. Missing for the assembly of the project.", "$ref": "#/$defs/id" },
+            "pulley": { "description": "The one that a motor turns: a Revolute joint holds it.", "$ref": "#/$defs/instance_path" },
+            "idlers": { "description": "The others in any order. Without `clamp` the first of them is driven.", "type": "array", "items": { "$ref": "#/$defs/instance_path" } },
+            "clamp": { "$ref": "#/$defs/instance_path" },
+            "clamp_part": { "$ref": "#/$defs/library_source" },
+            "closed": { "type": "boolean" },
+            "loop": { "$ref": "#/$defs/length" },
+            "stock": { "$ref": "#/$defs/belt_stock" },
+            "slot": { "$ref": "#/$defs/belt_slot" },
+            "line_up": { "$ref": "#/$defs/belt_line_up" },
+            "move_idler": { "$ref": "#/$defs/belt_move" },
+            "name": { "$ref": "#/$defs/name" },
+            "steps": { "$ref": "#/$defs/motor_steps" },
+            "microsteps": { "$ref": "#/$defs/motor_steps" }
+          }
+        }
+      }
+    },
+    "command:edit_belt_drive": {
+      "description": "Changes the belt of a belt drive (R-MOT-006); what is missing stays.",
+      "properties": {
+        "type": { "const": "edit_belt_drive" },
+        "args": {
+          "type": "object",
+          "required": ["link"],
+          "additionalProperties": false,
+          "properties": {
+            "link": { "$ref": "#/$defs/id" },
+            "closed": { "type": "boolean" },
+            "loop": { "$ref": "#/$defs/length" },
+            "stock": { "$ref": "#/$defs/belt_stock" },
+            "slot": { "$ref": "#/$defs/belt_slot" },
+            "line_up": { "$ref": "#/$defs/belt_line_up" },
+            "move_idler": { "$ref": "#/$defs/belt_move" },
+            "name": { "$ref": "#/$defs/name" },
+            "steps": { "$ref": "#/$defs/motor_steps" },
+            "microsteps": { "$ref": "#/$defs/motor_steps" }
+          }
+        }
+      }
+    },
+    "library_source": {
+      "type": "object",
+      "required": ["file"],
+      "additionalProperties": false,
+      "properties": { "file": { "description": "The component's file as text, as the library has it.", "type": "string", "minLength": 1 }, "size": { "type": "string" } }
+    },
+    "belt_stock": { "description": "The lengths of closed loops to choose from: the one that moves the idler least is taken.", "type": "array", "items": { "$ref": "#/$defs/length" } },
+    "belt_slot": { "description": "How far the idler can be moved in its slot to either side, in mm. A loop that needs more is refused.", "type": "number", "minimum": 0 },
+    "belt_line_up": { "description": "Sets the other pulleys level with that of the motor and parallel to it.", "type": "boolean" },
+    "belt_move": { "description": "Moves the last idler to where the closed loop is tight.", "type": "boolean" },
+    "command:snap_motor": {
+      "description": "Sets a motor beside the end of a rail, its shaft upright, and fixes it there, so that it stays with that end (R-MOT-007). The offsets are from the end along the rail, and from the middle of the rail to its side.",
+      "properties": {
+        "type": { "const": "snap_motor" },
+        "args": {
+          "type": "object",
+          "required": ["motor", "rail", "end"],
+          "additionalProperties": false,
+          "properties": {
+            "into": { "$ref": "#/$defs/id" },
+            "motor": { "$ref": "#/$defs/instance_path" },
+            "rail": { "$ref": "#/$defs/instance_path" },
+            "end": { "enum": ["start", "end"] },
+            "side": { "$ref": "#/$defs/belt_side" },
+            "out": { "$ref": "#/$defs/snap_offset" },
+            "beside": { "$ref": "#/$defs/snap_offset" },
+            "pulley": { "description": "Put on its shaft with a joint that turns, level with an idler on that side if there is one.", "$ref": "#/$defs/library_source" }
+          }
+        }
+      }
+    },
+    "belt_side": { "description": "Seen with the rail from left to right; back without it.", "enum": ["front", "back"] },
+    "snap_offset": { "description": "In mm. Missing for the first one that keeps the motor clear of the rail and what slides on it.", "type": "number", "minimum": -10000, "maximum": 10000 },
     "command:edit_gear_pair": {
       "description": "Gives the gears of a pair other teeth (R-MOT-003 C5 to C7). The parts, their joints and the link stay the same ones. On shafts the distance stays, else the pinion moves to its new distance.",
       "properties": {
@@ -6102,7 +6188,23 @@
         "opposed": { "type": "array", "items": { "type": "boolean" } },
         "offsets": { "type": "array", "items": { "type": "number" } },
         "steps": { "$ref": "#/$defs/motor_steps" },
-        "microsteps": { "$ref": "#/$defs/motor_steps" }
+        "microsteps": { "$ref": "#/$defs/motor_steps" },
+        "belt": {
+          "description": "Of a belt between pulleys (R-MOT-006): the instances that it goes round, that of the motor first, and what holds it at which point of its part. `loop` is the closed loop that was chosen, `slot` how far the idler can be moved. All else follows from where they stand.",
+          "type": "object",
+          "required": ["wheels"],
+          "properties": {
+            "wheels": { "$ref": "#/$defs/ids" },
+            "closed": { "type": "boolean" },
+            "clamp": {
+              "type": "object",
+              "required": ["instance", "at"],
+              "properties": { "instance": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/point_xyz" } }
+            },
+            "loop": { "$ref": "#/$defs/length" },
+            "slot": { "$ref": "#/$defs/belt_slot" }
+          }
+        }
       }
     },
     "motor_drive": {
@@ -7836,6 +7938,25 @@
       "required": ["type", "args"],
       "additionalProperties": false,
       "properties": { "type": { "enum": ["add_link", "edit_link"] }, "args": { "type": "object" } }
+    },
+    "query:belt_plan": {
+      "description": "The arguments of the view `belt_plan` of hc_query(): the command to try and its arguments.",
+      "type": "object",
+      "required": ["type", "args"],
+      "additionalProperties": false,
+      "properties": { "type": { "enum": ["add_belt_drive", "edit_belt_drive"] }, "args": { "type": "object" } }
+    },
+    "query:snap_ends": {
+      "description": "The arguments of the view `snap_ends` of hc_query().",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "into": { "$ref": "#/$defs/id" } }
+    },
+    "query:snap_plan": {
+      "description": "The arguments of the view `snap_plan` of hc_query(): those of the command `snap_motor`. Without `end` that nearest to `at` is taken.",
+      "type": "object",
+      "required": ["motor", "rail"],
+      "properties": { "at": { "$ref": "#/$defs/mate_point" } }
     },
     "query:gear_plan": {
       "description": "The arguments of the view `gear_plan` of hc_query(): the command to try and its arguments.",
@@ -12533,6 +12654,7 @@
         "firmware": { "type": "string" },
         "complete": { "type": "boolean" },
         "problem": { "type": "string" },
+        "belt": { "$ref": "#/$defs/belt_shown" },
         "gears": {
           "description": "Only of a pair of printed gears: as `gear_pair_shown`, with the distance that its shafts have now. `printed` when the backlash follows the printer, `fixed` when it stands on shafts, `direction` of the pinion from the large gear in degrees, `steps` of both gears, `motors` the joints whose gear has one, and `meshKey`, which is another one when a result of `mesh_check` is out of date.",
           "allOf": [{ "$ref": "#/$defs/gear_pair_shown" }],
@@ -12562,6 +12684,83 @@
         "distance": { "type": "number" },
         "distanceText": { "type": "string" },
         "size": { "enum": ["fine", "medium", "coarse"] }
+      }
+    },
+    "belt_shown": {
+      "description": "The belt of a belt drive as its pulleys stand now (R-MOT-006): `loop` round them, `buy` for an open belt, `stock` the closed loop that was chosen and `move` how far the idler goes away from the motor for it. `off` in mm and `lean` in degrees are how far the pulleys are out of line; `lineText` says it when it is too much.",
+      "type": "object",
+      "required": ["closed", "wheels", "remarks"],
+      "additionalProperties": false,
+      "properties": {
+        "closed": { "type": "boolean" },
+        "wheels": { "$ref": "#/$defs/ids" },
+        "clamp": { "$ref": "#/$defs/id" },
+        "slot": { "type": "number" },
+        "loop": { "type": "number" },
+        "loopText": { "type": "string" },
+        "buy": { "type": "number" },
+        "buyText": { "type": "string" },
+        "stock": { "type": "number" },
+        "stockText": { "type": "string" },
+        "move": { "type": "number" },
+        "moveText": { "type": "string" },
+        "off": { "type": "number" },
+        "lean": { "type": "number" },
+        "lineText": { "type": "string" },
+        "remarks": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "view:belt_plan": {
+      "description": "What hc_query() gives for `belt_plan` (R-MOT-006): `link` as the command would make it, or `reason`. `blocked` names the parts that the belt runs through, `path` is the middle of the belt as points in the sub-assembly.",
+      "type": "object",
+      "required": ["fits", "remarks", "blocked"],
+      "additionalProperties": false,
+      "properties": {
+        "fits": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "remarks": { "type": "array", "items": { "type": "string" } },
+        "link": { "$ref": "#/$defs/link_shown" },
+        "blocked": {
+          "type": "array",
+          "items": { "type": "object", "required": ["path", "name"], "additionalProperties": false, "properties": { "path": { "type": "string" }, "name": { "type": "string" } } }
+        },
+        "path": { "description": "The line of the belt round the pulleys, as places of three numbers in mm.", "type": "array", "items": { "type": "array", "items": { "type": "number" } } }
+      }
+    },
+    "view:snap_ends": {
+      "description": "What hc_query() gives for `snap_ends` (R-MOT-007): where the middles of the ends are in the sub-assembly, and the instances that are motors.",
+      "type": "object",
+      "required": ["ends", "motors"],
+      "additionalProperties": false,
+      "properties": {
+        "ends": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rail", "end", "at"],
+            "additionalProperties": false,
+            "properties": { "rail": { "$ref": "#/$defs/id" }, "end": { "enum": ["start", "end"] }, "at": { "$ref": "#/$defs/mate_point" } }
+          }
+        },
+        "motors": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "view:snap_plan": {
+      "description": "What hc_query() gives for `snap_plan` (R-MOT-007): where the motor would stand, with the offsets that it gets. `place` is the frame of the rail's end in the sub-assembly: its origin in the middle of the end, x along the rail, out of it at one end and into it at the other, y to the back, z up the shaft. `motor` and `pulley` are their places there.",
+      "type": "object",
+      "required": ["fits", "remarks"],
+      "additionalProperties": false,
+      "properties": {
+        "fits": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "remarks": { "type": "array", "items": { "type": "string" } },
+        "end": { "enum": ["start", "end"] },
+        "side": { "$ref": "#/$defs/belt_side" },
+        "out": { "type": "number" },
+        "beside": { "type": "number" },
+        "place": { "$ref": "#/$defs/import_place" },
+        "motor": { "$ref": "#/$defs/import_place" },
+        "pulley": { "$ref": "#/$defs/import_place" }
       }
     },
     "view:gear_plan": {
