@@ -3,13 +3,13 @@ id: SCR-ELEC-06
 title: Wiring list
 status: active
 version: pending
-rev: 4
+rev: 5
 area: ELEC
 source: [SRC-19#p9, SRC-22#p18, SRC-23#p12, SRC-24#p21, SRC-27#p20, SRC-18#p38]
 serves: [F-ELEC-6, F-ELEC-7 (E6 S4)]
 satisfies: [F-ELEC-6.AC1, F-ELEC-6.AC2, F-ELEC-6.AC5]
 maturity: draft
-hash: 3fa721e4d19e
+hash: 24e932c036ce
 pins: [definition@0.12.4]
 ---
 
@@ -18,7 +18,7 @@ E2: Preset | "2-axis stepper controller", "Emulator controls" | wires the parts 
 E3: Paste pin list | the clipboard, or a text box | shows what will be added before it is added
 E4: Wires in the model | — | thin lines in the net's colour, along the body that both parts are on or straight; the check box Show wires hides them
 E5: Total | all rows | "7 connections · 2.9 m with spare", and how many have no length
-E6: Cable path | the moving cable's row | "Free cable", "Cable chain"; asked for when one end moves
+E6: Cable path | the chosen connection, or the first cable that a joint moves | "Free cable", "Cable chain"; asked for when one end moves, with Thickness, Smallest bend and the points that the cable goes through
 E7: Length field | the routed length | typing a value replaces it and marks it "typed", until Work the length out measures it again
 S1: state empty: → "Click a pin, then where it goes, or choose a preset."
 S2: state preset incomplete: a part the preset needs is missing → "This preset needs 2 stepper drivers. The project has 1." with Add from library, and with Connect them once the part is there

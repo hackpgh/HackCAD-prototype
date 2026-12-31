@@ -244,7 +244,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 1. From the Electronics shelf, place a Controller (FluidNC, 4 axis) and three Stepper driver, external modules on a mounting plate under the machine.
 2. Click Wiring, then each motor and its driver; the Y motors go to one axis with two drivers.
-3. Choose Cable chain for the gantry's moving cables, length from work_y.
+3. Choose Cable chain for the gantry's moving cables. The length comes from the travel of the slider joint.
 
 **Why:** wiring a moving machine is mostly about cable lengths and how cables follow the gantry. HackCAD sizes the chain from the travel and gives each cable a length with spare.
 

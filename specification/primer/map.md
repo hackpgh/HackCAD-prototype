@@ -111,7 +111,7 @@ R-ASM-006 | requirements | active | 0.21.4 r2 | REQ.ASM | Joint suggestions, aut
 R-ASM-007 | requirements | active | 0.2.0 r0 | REQ.ASM | An inserted mount is its own step
 R-ASM-008 | requirements | active | pending r2 | REQ.ASM | Exploded view and build order
 R-ASM-009 | requirements | active | pending r1 | REQ.ASM | Interference and tightest gap
-R-ASM-010 | requirements | active | pending r3 | REQ.ASM | Bill of materials by process
+R-ASM-010 | requirements | active | pending r4 | REQ.ASM | Bill of materials by process
 R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints for parts
 R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
 R-CAM-001 | requirements | active | 0.21.4 r3 | REQ.CAM | Job, setup and operation records
@@ -202,9 +202,9 @@ R-ELEC-031 | requirements | active | pending r1 | REQ.ELEC | Wiring list with le
 R-ELEC-032 | requirements | active | pending r1 | REQ.ELEC | Pin map, presets and the automatic ADC
 R-ELEC-033 | requirements | active | pending r1 | REQ.ELEC | Paste a pin list and export an Arduino header
 R-ELEC-034 | requirements | active | 0.2.0 r0 | REQ.ELEC | Machine config export
-R-ELEC-035 | requirements | active | 0.2.0 r0 | REQ.ELEC | E-stop safety rule and the electronics design check
-R-ELEC-036 | requirements | active | 0.2.0 r0 | REQ.ELEC | Battery pocket and checklist
-R-ELEC-037 | requirements | active | 0.2.0 r0 | REQ.ELEC | Cables, cable path and cable chain
+R-ELEC-035 | requirements | active | pending r1 | REQ.ELEC | E-stop safety rule and the electronics design check
+R-ELEC-036 | requirements | active | pending r2 | REQ.ELEC | Battery pocket and checklist
+R-ELEC-037 | requirements | active | pending r1 | REQ.ELEC | Cables, cable path and cable chain
 R-ELEC-038 | requirements | active | 0.2.0 r0 | REQ.ELEC | Display picture area and Measure my display
 R-ELEC-039 | requirements | active | 0.2.0 r0 | REQ.ELEC | Board from a photo
 R-ELEC-040 | requirements | active | 0.2.0 r0 | REQ.ELEC | Automatic placement

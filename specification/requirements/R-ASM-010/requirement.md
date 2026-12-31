@@ -3,7 +3,7 @@ id: R-ASM-010
 title: Bill of materials by process
 status: active
 version: pending
-rev: 3
+rev: 4
 page: REQ.ASM
 slot: reqs
 order: 10
@@ -11,7 +11,7 @@ source: [F-ASM-3.AC3, F-ASM-3.AC4, F-ASM-3.AC5, F-ASM-3.C3, F-ASM-3.C4]
 constrained_by: [A-ASM-1, A-DRW-1, A-XCH-1]
 design: [SCR-ASM-03.E1, SCR-ASM-03.E2, SCR-ASM-03.E3, SCR-ASM-03.E4, SCR-ASM-03.E5, SCR-ASM-03.S2, SCR-ASM-03.S3, SCR-ASM-01.E6]
 requires: [R-ASM-002]
-hash: 1462d2d9cf5e
+hash: 8ff693d2b669
 pins: [specification@0.21.4]
 refs: [A-ASM-1, A-DRW-1, A-UI-1, A-XCH-1, R-ELEC-031]
 ---

@@ -7,7 +7,7 @@ WindowAndStates(title: "camera-slider — HackCAD") window: {
 AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", hint: "Click a pin, then where it goes, or choose a preset.") tools: {
   HBoxLayout(spacing: 0) { ToolButton("Model"); ToolButton("Motion"); ToolButton("Electronics", checked: true) }
   Separator()
-  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring", checked: true); ToolButton("Cable chain"); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring", checked: true); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
 } left: {
   Label("Model tree")
   TreeWidget {
@@ -19,7 +19,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     TreeWidgetItem("TMC2209 × 2") { ProcessChip(process: "bought") }
     TreeWidgetItem("Buck 12 V to 5 V") { ProcessChip(process: "bought") }
     TreeWidgetItem("Limit switch") { ProcessChip(process: "bought") }
-    TreeWidgetItem("Cable chain") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Motor cable", expanded: true) { TreeWidgetItem("Cable chain") }
     TreeWidgetItem("Mounting plate") { ProcessChip(process: "print") }
   }
   .frame(maxHeight: .infinity)
@@ -89,11 +89,16 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
       HBoxLayout { Spacer(); PushButton("Cancel"); PushButton("Add 2 connections") }
     }
   }
-  OtherState(when: "One end moves (planned)", width: 260) {
+  OtherState(when: "One end moves", width: 260) {
     VBoxLayout(spacing: 6) {
       Text("The pan motor moves. How does its cable travel?")
       HBoxLayout(spacing: 6) {
-        VBoxLayout(spacing: 7) { RadioButton("Free cable"); RadioButton("Cable chain", checked: true) }.id("E6")
+        VBoxLayout(spacing: 7) {
+          HBoxLayout(spacing: 6) { Label("Thickness").frame(width: 90); LineEdit("6 mm").frame(width: 90) }
+          HBoxLayout(spacing: 6) { Label("Smallest bend").frame(width: 90); LineEdit("25 mm").frame(width: 90) }
+          HBoxLayout(spacing: 6) { PushButton("Free cable"); PushButton("Cable chain") }
+          HBoxLayout { PushButton("Add point"); Spacer() }
+        }.id("E6")
         Callout(6); Spacer()
       }
     }

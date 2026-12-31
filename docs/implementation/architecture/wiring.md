@@ -121,7 +121,7 @@ always valid in C++. Two equal names stop the export and both rows are red. A te
 
 ## Known limits
 
-- **The way of a cable** through a chain or as a free loop is not built; it comes with the checks and cables (#123). Short circuits and a supply on a signal pin are not checked here either.
+- **Short circuits and a supply voltage on a signal pin are not checked**, here or in Design check. How a cable runs, free or in a chain, is on [Safety checks and cables](safety-checks.md).
 - **A pin with a maker's note can still be chosen**; the note is shown.
 - **LED strips and 3.3 V**: the data sheet of the WS2812B asks for 3.5 V of signal at a supply of 5 V. A controller of 3.3 V is a little below; many strips work, but nothing in HackCAD warns.
 - **Pins are not picked on the drawing of a board** in Pin map, only in the table and lists.
@@ -148,3 +148,4 @@ always valid in C++. Two equal names stop the export and both rows are red. A te
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The page: the wiring list, lengths, the pin map, presets, the ADC, pasting and the Arduino header (#120) |
+| 2 | 2026-12-31 | Cables, and what is not checked (#123) |

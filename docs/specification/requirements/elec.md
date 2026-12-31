@@ -669,11 +669,14 @@ Numbers always use a decimal point. If an axis has no motor, limits or pins, the
 
 - **Passes** when every path goes through the E-stop, or through a relay that drops out when the E-stop is pressed.
 - **Error** when the E-stop only tells a controller pin, when a controller pin drives the relay without passing the E-stop, or when one motor's supply goes around it. The motor is named.
-- **Warning** when the E-stop is not connected at all.
+- **Warning** when a contact of the E-stop is not connected.
+- **Not checked** when the circuit has a motor and no E-stop, or does not say what supplies a motor.
 
-Design check lists all findings of the electronics area in one panel, each with a level and one sentence. After any change the list is marked as out of date.
+Design check lists all findings of the electronics area in one panel, each with a level and one sentence. After any change the list is marked as out of date. Where the wiring does not say enough, the check takes the worse case. A wire to the ground does not count as a way to stop a motor.
 
-**Rationale.** A software-only emergency stop fails exactly when it is needed. This is a Must because a member can be hurt (UF-01, SRC-23#p12).
+The check helps a member to find mistakes. It does not certify a machine, and the panel says so. It names what it does not look at: short circuits, wrong voltages on a pin, what a wire, a contact or a relay can carry, whether the button stays pressed in, power that a controller gets over USB, and a motor that runs straight from a controller.
+
+**Rationale.** A software-only emergency stop fails exactly when it is needed. This is a Must because a member can be hurt (UF-01, SRC-23#p12). The EU Machinery Directive 2006/42/EC asks in Annex I, 1.2.4.1, that the energy supply to the actuators is cut off once a machine has stopped, and in 1.2.4.3 that the emergency stop latches and is available and operational at all times, regardless of the operating mode, and that it backs up other safeguards and does not replace them ([text of the directive](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32006L0042), checked 2026-12-31). That it is wired to the motor power and not through a program is this project's own requirement: no source that was read says it in those words. ISO 13850, NFPA 79 and OSHA 1910.144 could not be read and are not used.
 
 **Verification.** Core tests build the safe and unsafe circuits. A shell test does step 11 of the mill stand.
 
@@ -683,11 +686,11 @@ Design check lists all findings of the electronics area in one panel, each with 
 
 **Requires:** R-ELEC-035
 
-**Requirement.** A battery dragged in as a reference can have a pocket built around it: ribs 4 mm high and two slots for a strap, with 1 mm of room on every side. The panel shows the distance to the board.
+**Requirement.** The library has a flat battery with the sizes of six packs that are sold, and any other size can be typed. Placed on a part, it brings its pocket along: ribs 4 mm high and two slots for a strap, with 1 mm of room on every side. Design check shows the distance to the board.
 
-Every battery has a checklist with three points to confirm: the cell is protected, a fuse is fitted, and no sharp edges are near the pocket. Design check shows a warning until all three are ticked. Exchanging the battery clears the ticks. Screws and sharp edges within 5 mm of the battery are found and named, to help with the third point, but the member confirms it.
+Every battery has a checklist with three points to confirm: the cell is protected, a fuse is fitted, and no sharp edges are near the pocket. Design check shows a warning until all three are ticked. Exchanging the battery, or giving it another size, clears the ticks. Screws and sharp edges within 5 mm of the battery are found and named, to help with the third point, but the member confirms it. An edge of 90° or blunter is not reported.
 
-**Rationale.** LiPo cells swell with age, and a punctured or shorted cell can catch fire. The model cannot know whether a cell is protected, so it asks (UF-61). The clearance and rib height are the tutorial's; the 5 mm and the warning below 1 mm are assumed.
+**Rationale.** LiPo cells swell with age, and a punctured or shorted cell can catch fire. The model cannot know whether a cell is protected, so it asks (UF-61). The clearance and rib height are the tutorial's; the 5 mm and the warning below 1 mm are assumed. No source was found for how much room a cell needs to swell, so the panel names that as not checked. The sizes of the six packs are those of their sellers (checked 2026-12-31); the size of a 4000 mAh pack could not be confirmed, so it is measured and typed.
 
 **Verification.** Core tests measure the pocket and place a screw too close. A shell test ticks the list.
 
@@ -697,11 +700,13 @@ Every battery has a checklist with three points to confirm: the cell is protecte
 
 **Requires:** R-ELEC-031, R-ELEC-035
 
-**Requirement.** Cables, such as the handheld's display cable, are reference parts with a thickness and a smallest bend radius. A cable runs as a smooth curve between its connectors, and its points can be moved. Design check reports a bend that is too tight ("Display cable bends to 8 mm. It needs at least 12 mm.") and a cable that runs through a part. For a moving machine this is checked at both ends of the travel too.
+**Requirement.** The wires between two parts, such as the handheld's display cable, can be made one cable with a thickness and a smallest bend radius from its data sheet. While the radius is not known, Design check says so as a warning. A cable runs as a smooth curve between its connectors, and points can be added and moved by typing their numbers. Dragging them in the view is not built. Design check reports a bend that is too tight ("Display cable bends to 8 mm. It needs at least 12 mm.") and a cable that runs through a part. For a moving machine this is checked at both ends of the travel too, one joint at a time. A joint that slides without a limit is named, because its ends are not known. The way of the chain itself through the model is not checked.
 
 When one end of a wire moves, HackCAD asks whether it hangs free or runs in a cable chain. A chain is sized from the travel and the cables in it: the bend radius is the smallest of 18, 28 and 38 mm that all cables allow, and the length is half the travel plus π times the radius plus 20 mm, in whole 10 mm links. The slider's 500 mm of travel with a cable that bends to 15 mm needs a chain with an 18 mm radius and 33 links (330 mm). The wires in the chain get its length in the wiring list.
 
-**Rationale.** A cable that bends too tightly in a moving axis breaks after some time (SRC-27#p20). The length formula is the usual one for a chain whose fixed end is at the middle of the travel; it, the three radii and the 20 mm are assumed, because the source only names travel and bend radius.
+**Rationale.** A cable that bends too tightly in a moving axis breaks after some time (SRC-27#p20). The length formula is that of a maker of chains whose fixed end is at the middle of the travel: half the travel, plus the curve, which is π times the radius plus two links ([Dynatect: how to size a carrier](https://dynatect.com/resources/how-to-size-your-carrier/) and [terminology](https://dynatect.com/resources/cable-carrier-terminology/), checked 2026-12-31). With links of 10 mm the two links are the 20 mm of the clause. The same maker asks for a chain radius larger than that of the stiffest cable in it. The three radii are assumed: no source confirms them, so the panel asks the member to compare the chain with the one that is bought.
+
+The smallest bend is a property of each cable: its diameter times a factor from its data sheet, which is larger for a cable that moves ([igus](https://toolbox.igus.com/motion-plastics-blog/what-is-a-cable-bend-radius-and-why-is-it-important/), checked 2026-12-31). HackCAD therefore has no cables with a radius in its library, and asks for it. The 5 mm that a cable leaves its connector straight are assumed too.
 
 **Verification.** Core tests check bends and chain sizes. A shell test does the cable question of step 19 of the slider.
 

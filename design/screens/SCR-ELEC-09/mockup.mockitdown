@@ -44,6 +44,10 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     }
     .id("E1")
     Text("1 problem found.")
+    HBoxLayout(spacing: 5) {
+      Text("This check helps you to find mistakes. It does not certify a machine. Not checked: a short circuit, a wrong voltage on a pin and what a wire can carry; whether the E-stop stays pressed in; the first bit of a cable at each plug.").frame(maxWidth: .infinity).id("E7")
+      Callout(7)
+    }
     Spacer()
     HBoxLayout { Spacer(); PushButton("Close") }
   }
@@ -56,7 +60,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   OtherState(when: "In a project with a battery (pocket-arcade)", width: 330) {
     HBoxLayout(spacing: 8) {
       VBoxLayout(spacing: 8) {
-        Finding(level: "Warning", line: "Battery: 2 of 3 points to confirm")
+        Finding(level: "Warning", line: "Battery: 1 of 3 points confirmed")
         CheckBox("Protected cell", checked: true); CheckBox("Fuse fitted"); CheckBox("No sharp edges near the pocket")
       }
       .id("E3")
@@ -66,23 +70,20 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   OtherState(when: "In a project with a moving cable (camera-slider)", width: 330) {
     HBoxLayout(spacing: 8) {
       VBoxLayout(spacing: 6) {
-        Label("Cable chain").bold()
-        FormLayout {
-          FormRow("Length:") { Label("338 mm") }
-          FormRow("Links:") { Label("23") }
-          FormRow("Bend radius:") { Label("28 mm") }
-          FormRow("Travel covered:") { Label("500 mm") }
-        }
+        Finding(level: "OK", line: "Motor cable is in a cable chain: 360 mm long, 36 links, bent to 28 mm, for 500 mm of travel.")
       }
       .id("E6")
       Callout(6)
     }
   }
+  OtherState(when: "When the circuit has a motor and no E-stop", width: 330) {
+    Finding(level: "Not checked", line: "There is no E-stop in the circuit, so nothing breaks the power of the mill motor in an emergency.")
+  }
   OtherState(when: "When something changed since the check", width: 330) {
     Text("Out of date: something changed since this check.")
     HBoxLayout { PushButton("Run again"); Spacer(); PushButton("Close") }
   }
-  OtherState(when: "If the E-stop were wired to a pin only", width: 330) {
+  OtherState(when: "When the E-stop is wired to a pin only", width: 330) {
     Finding(level: "Error", line: "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.")
   }
 }

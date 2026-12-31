@@ -69,7 +69,7 @@ Both views are read beside the window, as they measure the bodies. While a new l
   PDF say so: "Placed more than once, with wires counted for one: Lamp". Buy the length for the others yourself. The CSV file does not have this line.
 - Wires count also when their part is a reference or is not placed. A wire whose pin is not in the model has no length until one is typed; the list says how many there are.
 - Wires on a [proto board](proto-boards.md) are not in the list.
-- Cables are not listed: there are none yet (#123).
+- A [cable](safety-checks.md) and a cable chain have a line each. The wires in a cable are also in the lines by colour, so buy one or the other.
 - There are no prices.
 
 ## Tests
@@ -90,3 +90,4 @@ Both views are read beside the window, as they measure the bodies. While a new l
 | 2 | 2026-12-30 | One count for every list (#418) |
 | 3 | 2026-12-30 | The wires by colour (#120) |
 | 4 | 2026-12-30 | The belts of belt drives (#110) |
+| 5 | 2026-12-31 | Cables and cable chains (#123) |

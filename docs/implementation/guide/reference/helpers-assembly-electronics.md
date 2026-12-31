@@ -33,14 +33,14 @@ title: "Helpers: assembly and electronics"
 | Pins that fit | Pin map | Lists only the free pins that can do what the part needs, and says what a pin is also used for, such as at the start of the board |
 | Export as Arduino header | Pin map | Saves `<project>_pins.h` with one name and number for each pin in use |
 | Wire lengths | Wiring | Measures each wire along the body or straight, at its longest when a part moves, and adds 10 % spare in the parts list. Type a length to replace it |
-| E-stop rule | E-stop part, Design check | The E-stop must break motor power directly or through a relay; wiring it only to a GPIO is flagged (UF-01) |
+| E-stop rule | E-stop button, Design check | The E-stop must break motor power itself or through a relay; wiring it only to a pin of the controller is an error. The check helps to find mistakes and does not certify a machine; it names what it did not look at (UF-01) |
 | Board from photo | Board | Trace a photo taken over a ruler, then type the true size (UF-07) |
 | Case ghost | Placing controls on a board | Shows the case outline around the board as a reference overlay (UF-55, UF-108) |
 | Route assist | Route | One net at a time with push-and-shove, also used by live traces; complex boards point to KiCad (UF-56) |
 | Measure my display | Display parts | Active-area offset from the library, or measured with calliper prompts (UF-57) |
-| Cables | Electronics shelf | Reference parts with a bend radius; cable-path check in Assembly (UF-58) |
+| Cables | Wiring, Design check | **Make a cable** turns the wires between two parts into one cable. Type its thickness and smallest bend; Design check names bends that are too tight and parts in its way. For a moving part, choose Free cable or Cable chain (UF-58) |
 | Stack-up section | Button clearances | A live section through one button while you set clearances (UF-60) |
-| Battery checklist | Battery pockets | Protected cell, fuse, no sharp edges nearby (UF-61) |
+| Battery checklist | LiPo battery, Design check | Three points to tick: protected cell, fuse fitted, no sharp edges near the pocket. Screws and sharp edges within 5 mm are named (UF-61) |
 | Finger notch | Port cutouts | Adds a notch to press a push-push card (UF-64) |
 | Paste pin list | Wiring list | Pastes connections, one per line such as `U1 D9 -> R1 1`. Shows which lines work and why others do not before anything is added; wires show in the model as thin lines (UF-76) |
 | Firmware choice | Export config | FluidNC, Marlin or a custom script (UF-20) |

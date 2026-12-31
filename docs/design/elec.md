@@ -1888,7 +1888,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Part panel | the selected part | X, Y, Rotation, Side (Top, Bottom), Height and Take off the board; X and Y are measured from the board's centre to the middle of the part, for a control to the middle of its shaft or lever |
 | Rules | width and clearance from the bit | two fields, below them "From the 30° V-bit at 0.1 mm" and "Change bit" with the kind, angle, tip or diameter and depth of the bit; a smaller value is refused with the smallest allowed, which a button takes |
 | Route panel | the selected trace, via or keep-out area, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing. Assist is not built yet (#118) |
-| Design check result | the last check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place and offers what repairs it |
+| Design check result | the last check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place and offers what repairs it; a line below says that emergency stops, batteries, cables and modules are checked with the board closed |
 | Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper |
 | Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05. Not built yet (#131) |
 | Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132) |
@@ -2278,7 +2278,7 @@ WindowAndStates(title: "camera-slider — HackCAD") window: {
 AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", hint: "Click a pin, then where it goes, or choose a preset.") tools: {
   HBoxLayout(spacing: 0) { ToolButton("Model"); ToolButton("Motion"); ToolButton("Electronics", checked: true) }
   Separator()
-  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring", checked: true); ToolButton("Cable chain"); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring", checked: true); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
 } left: {
   Label("Model tree")
   TreeWidget {
@@ -2290,7 +2290,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     TreeWidgetItem("TMC2209 × 2") { ProcessChip(process: "bought") }
     TreeWidgetItem("Buck 12 V to 5 V") { ProcessChip(process: "bought") }
     TreeWidgetItem("Limit switch") { ProcessChip(process: "bought") }
-    TreeWidgetItem("Cable chain") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Motor cable", expanded: true) { TreeWidgetItem("Cable chain") }
     TreeWidgetItem("Mounting plate") { ProcessChip(process: "print") }
   }
   .frame(maxHeight: .infinity)
@@ -2360,11 +2360,16 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
       HBoxLayout { Spacer(); PushButton("Cancel"); PushButton("Add 2 connections") }
     }
   }
-  OtherState(when: "One end moves (planned)", width: 260) {
+  OtherState(when: "One end moves", width: 260) {
     VBoxLayout(spacing: 6) {
       Text("The pan motor moves. How does its cable travel?")
       HBoxLayout(spacing: 6) {
-        VBoxLayout(spacing: 7) { RadioButton("Free cable"); RadioButton("Cable chain", checked: true) }.id("E6")
+        VBoxLayout(spacing: 7) {
+          HBoxLayout(spacing: 6) { Label("Thickness").frame(width: 90); LineEdit("6 mm").frame(width: 90) }
+          HBoxLayout(spacing: 6) { Label("Smallest bend").frame(width: 90); LineEdit("25 mm").frame(width: 90) }
+          HBoxLayout(spacing: 6) { PushButton("Free cable"); PushButton("Cable chain") }
+          HBoxLayout { PushButton("Add point"); Spacer() }
+        }.id("E6")
         Callout(6); Spacer()
       }
     }
@@ -2390,7 +2395,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Paste pin list | the clipboard, or a text box | shows what will be added before it is added |
 | Wires in the model | — | thin lines in the net's colour, along the body that both parts are on or straight; the check box Show wires hides them |
 | Total | all rows | "7 connections · 2.9 m with spare", and how many have no length |
-| Cable path | the moving cable's row | "Free cable", "Cable chain"; asked for when one end moves |
+| Cable path | the chosen connection, or the first cable that a joint moves | "Free cable", "Cable chain"; asked for when one end moves, with Thickness, Smallest bend and the points that the cable goes through |
 | Length field | the routed length | typing a value replaces it and marks it "typed", until Work the length out measures it again |
 
 </div>
@@ -2726,7 +2731,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Build sheet", hin
 
 **Kind:** — · **Use cases:** [UC-ELEC-06](#uc-elec-06), [UC-ELEC-07](#uc-elec-07) · **Status:** draft
 
-**Purpose.** Design check looks at the project's electronics for things that are unsafe or will not fit. Every finding is one plain sentence that can be clicked.
+**Purpose.** Design check looks at the project's electronics for things that could hurt somebody or will not fit. Every finding is one plain sentence that can be clicked. The check helps to find mistakes; it does not certify a machine, and it says what it did not look at.
 
 **Mockup.**
 
@@ -2777,6 +2782,10 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     }
     .id("E1")
     Text("1 problem found.")
+    HBoxLayout(spacing: 5) {
+      Text("This check helps you to find mistakes. It does not certify a machine. Not checked: a short circuit, a wrong voltage on a pin and what a wire can carry; whether the E-stop stays pressed in; the first bit of a cable at each plug.").frame(maxWidth: .infinity).id("E7")
+      Callout(7)
+    }
     Spacer()
     HBoxLayout { Spacer(); PushButton("Close") }
   }
@@ -2789,7 +2798,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   OtherState(when: "In a project with a battery (pocket-arcade)", width: 330) {
     HBoxLayout(spacing: 8) {
       VBoxLayout(spacing: 8) {
-        Finding(level: "Warning", line: "Battery: 2 of 3 points to confirm")
+        Finding(level: "Warning", line: "Battery: 1 of 3 points confirmed")
         CheckBox("Protected cell", checked: true); CheckBox("Fuse fitted"); CheckBox("No sharp edges near the pocket")
       }
       .id("E3")
@@ -2799,23 +2808,20 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   OtherState(when: "In a project with a moving cable (camera-slider)", width: 330) {
     HBoxLayout(spacing: 8) {
       VBoxLayout(spacing: 6) {
-        Label("Cable chain").bold()
-        FormLayout {
-          FormRow("Length:") { Label("338 mm") }
-          FormRow("Links:") { Label("23") }
-          FormRow("Bend radius:") { Label("28 mm") }
-          FormRow("Travel covered:") { Label("500 mm") }
-        }
+        Finding(level: "OK", line: "Motor cable is in a cable chain: 360 mm long, 36 links, bent to 28 mm, for 500 mm of travel.")
       }
       .id("E6")
       Callout(6)
     }
   }
+  OtherState(when: "When the circuit has a motor and no E-stop", width: 330) {
+    Finding(level: "Not checked", line: "There is no E-stop in the circuit, so nothing breaks the power of the mill motor in an emergency.")
+  }
   OtherState(when: "When something changed since the check", width: 330) {
     Text("Out of date: something changed since this check.")
     HBoxLayout { PushButton("Run again"); Spacer(); PushButton("Close") }
   }
-  OtherState(when: "If the E-stop were wired to a pin only", width: 330) {
+  OtherState(when: "When the E-stop is wired to a pin only", width: 330) {
     Finding(level: "Error", line: "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.")
   }
 }
@@ -2824,8 +2830,8 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 **States.**
 
 - state not run: → the check runs as soon as Design check is clicked, so this state is not shown
-- state all clear: → "No problems found."
-- state checklist open: a battery is not confirmed → amber "Battery: 2 of 3 points to confirm". Not built yet (#123)
+- state all clear: → "No problems found.", followed by how many things could not be checked
+- state checklist open: a battery is not confirmed → amber "Battery: 1 of 3 points confirmed"
 - state out of date: the project changed since the check → "Out of date: something changed since this check." with "Run again"
 
 **Elements.**
@@ -2834,20 +2840,21 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence and the name of the module |
-| E-stop row | each emergency stop | "The E-stop breaks the mill's power through the relay." or "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay." Not built yet (#123) |
-| Battery checklist | each battery pocket | "Protected cell", "Fuse fitted", "No sharp edges near the pocket", each to be ticked. Not built yet (#123) |
-| Cable row | each cable | "Display cable bends to 8 mm. It needs at least 12 mm." Not built yet (#123) |
+| Result list | the last check | errors (red), warnings (amber), what was not checked, and passes (green), each with one sentence and the name of the module |
+| E-stop row | each emergency stop | "The E-stop breaks the mill's power through the relay." or "It must cut motor power itself, or through a relay."; without an emergency stop the row reads "Not checked" |
+| Battery checklist | each battery | "Protected cell", "Fuse fitted", "No sharp edges near the pocket", each to be ticked |
+| Cable row | each cable | a bend that is too tight with both radii, a part that the cable goes through, and what is missing to check it |
 | Clearance row | each module inside a body, and each of its ports | "3 mm clear around every part" and "USB port lines up with the side hole"; an error "Touches a part or cuts into it"; warnings for a gap that is too small, a port off the middle of its hole by more than 1 mm, and a wall without a hole before a port. A module that is in no case reads "Not checked" |
-| Cable chain | the moving cable | length, links, bend radius and the travel it covers. Not built yet (#123) |
+| Cable chain | the moving cable | length, links, bend radius and the travel it covers |
+| Limits | the last check | "This check helps you to find mistakes. It does not certify a machine.", and what was not looked at |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Design check in the Electronics tools with the 3D view open and a module in the project; with a board open the same tool checks the board (SCR-ELEC-03)
+- entry: Design check in the Electronics tools with the 3D view open and a module, a circuit or a battery in the project; with a board open the same tool checks the board (SCR-ELEC-03)
 - clicking a row selects the module and zooms to the place
-- ticking a battery point records it in the project; changing the battery clears the ticks. Not built yet (#123)
+- ticking a battery point records it in the project; changing the battery clears the ticks
 
 ## UX requirements
 

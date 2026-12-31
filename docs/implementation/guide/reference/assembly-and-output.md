@@ -131,7 +131,7 @@ Planned: motion studies that take the driven joint as their input.
 | CAM | Bodies with the CNC chip | Setups, toolpaths, simulation and G-code for your machine profile |
 | Drawing | Any body or assembly | Orthographic views with dimensions; PDF, DXF or SVG |
 | Export | Any body, a flat face or one sketch | STL, 3MF and STEP of bodies; DXF and SVG of a flat face or a sketch |
-| BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with the lengths to cut and the wires to buy by colour; cables are not in it yet. Wires of a part you placed more than once count for one, and the list names the part |
+| BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with the lengths to cut the wires to buy by colour, and cables and cable chains. Wires of a part you placed more than once count for one, and the list names the part |
 
 **How many of each part?** As many as you placed in Assembly. Draw a leg once and place it four times, and the BOM, the cut list, the lumber order, the sheet layout, the plans and the
 laser file all have four legs. As long as you have placed nothing, each part counts once.
@@ -162,7 +162,7 @@ A tool set adds a toolbar group and library shelves to a project without changin
 | Tool set | Adds |
 |---|---|
 | Motion | Linkage (sketch), Make links, Drive, Motion shelf (motors, bearings, servos) |
-| Electronics | Mounting plate, Reference board, Wiring, Pin map, Design check; Electronics shelf with modules, which are dragged from it; later Enclosure and Cable chain |
+| Electronics | Mounting plate, Reference board, Wiring, Pin map, Design check; Electronics shelf with modules, which are dragged from it; later Enclosure |
 | CNC toolpaths | The CAM tab's tools in any project type; tool library and machine profiles |
 
 ## Type tools

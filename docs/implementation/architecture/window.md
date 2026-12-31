@@ -75,7 +75,7 @@ flowchart TD
 | `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |
 | `rebuild_mode.h`, `rebuild_state.h` | [Rebuilding the model](rebuilding.md): the banner of the last good model, the progress line, and the marks in the tree and the timeline |
 | `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
-| `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
+| `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use, see [Interface scale](#interface-scale); `FittingScrollArea`, which panels use: as high as its content while there is room |
 | `scroll_dialog.h` | `scroll_dialog::fill`, `wantedSize` and `fit`: the frame of the export, import and printer dialogs (a `SteadyScrollArea` above the buttons) and the size that they ask for, written once (#309) |
 | `warning_sign.h` | `drawWarningSign()` and `WARNING_SIGN`: the red triangle with an exclamation mark, scaled with the interface, drawn on a failed step of the timeline (`timeline_step.cpp`) and as a label in the view of the export mode (`export_mode.cpp`) |
 | `src/shell/wrapped_label.h`, `src/shell/wrapped_label.cpp` | `WrappedLabel` (A-UI-1; #28): a plain text that goes on in the next line also within a name without spaces, with "…" when it has fewer lines than it needs, its tooltip and its accessible text holding all of it. The repair card (`repair_card.cpp`, [naming](naming.md)) uses it for the sentences of its rows (`sentences()`), and `print_feature_panel.h` for the reason it gives (`m_why`) |

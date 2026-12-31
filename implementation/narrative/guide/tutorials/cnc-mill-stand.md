@@ -176,7 +176,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 **Why:** engraved labels are cut by the laser in the same job as the holes. The wiring list records which control goes to which pin, so the firmware and the hardware match. The E-stop goes through the relay because it must cut power even if the ESP32 crashes.
 
-**What happens:** the labels appear as engraved text on the face, and the right panel lists six connections with cable lengths. Design check confirms the E-stop breaks the mill's power through the relay; an E-stop wired only to a GPIO pin would be flagged red.
+**What happens:** the labels appear as engraved text on the face, and the right panel lists six connections with cable lengths. Design check says "The E-stop breaks the mill's power through the relay." An E-stop wired only to a GPIO pin is an error. The check helps you to find mistakes; it does not certify the machine.
 
 ## Part 4 · Printed parts
 

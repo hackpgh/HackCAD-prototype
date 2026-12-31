@@ -123,7 +123,7 @@ Use this route if your board is designed in KiCad and made by a fab house. The r
 
 **Why:** the Pi sits under the board, behind the screen. Parts on the edge tell the case where to cut ports later.
 
-**What happens:** the Pi shows dashed (it is on the other side); the edge parts snap to the outline. The display cable is a reference part with its bend radius, so Assembly can check its path later.
+**What happens:** the Pi shows dashed (it is on the other side); the edge parts snap to the outline. Later, Make a cable in Wiring turns the wires of the display into a cable with a smallest bend, and Design check looks at its path.
 
 ### Step 6 · Map each control to a Pi pin
 
@@ -291,13 +291,13 @@ Ten steps build the case around the board: an outline, a tapered body, rounded e
 
 ![Step 18: Make a battery pocket](img/retro-handheld/step-18.jpg)
 
-1. From the Power shelf, drag LiPo 4000 mAh in as Reference.
-2. Set clearance 1 mm and ribs 4 mm.
-3. Check the ribs and the two strap slots.
+1. From the Power shelf, drag LiPo battery onto the floor of the back shell. Measure your battery and type its size.
+2. Leave the clearance at 1 mm. The ribs of 4 mm and two strap slots come with it.
+3. Click Design check and tick the three points of the battery when they are true.
 
 **Why:** LiPo cells swell over time; a 1 mm gap and ribs hold the cell without pinching it.
 
-**What happens:** ribs and slots are added to the back shell floor; the panel confirms 1.2 mm clearance to the board. A battery checklist in the panel asks you to confirm a protected cell, a fuse and no sharp edges near the pocket.
+**What happens:** ribs and slots are added to the back shell floor; Design check shows the clearance to the board. Its battery checklist asks you to confirm a protected cell, a fuse and no sharp edges near the pocket.
 
 ## Part 3 · Check the fit and print
 

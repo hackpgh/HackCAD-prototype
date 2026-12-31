@@ -1,1 +1,1 @@
-Design check looks at the project's electronics for things that are unsafe or will not fit. Every finding is one plain sentence that can be clicked.
+Design check looks at the project's electronics for things that could hurt somebody or will not fit. Every finding is one plain sentence that can be clicked. The check helps to find mistakes; it does not certify a machine, and it says what it did not look at.

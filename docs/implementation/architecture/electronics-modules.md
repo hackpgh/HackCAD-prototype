@@ -80,7 +80,7 @@ Commands: `add_mounting_plate`, `edit_mounting_plate`, `add_reference_board`, `e
 - Modules moved after the plate was made are pushed apart again only when the plate is edited. A plate whose module was deleted says so until it is edited.
 - Standoffs lower than the pins or parts under a board are refused.
 - A typed board is drawn as the bare board; the tallest part is a number. A port without a height is compared sideways only.
-- The check says "not checked" for a module that is inside no body. It does not look at the E-stop, batteries or cables (#123).
+- The check says "not checked" for a module that is inside no body. E-stops, batteries and cables are on [Safety checks and cables](safety-checks.md).
 - A board cannot be taken from a photo (#124), and there is no enclosure yet (#122).
 - The sizes were taken from drawings. No module was measured and no plate was printed.
 
@@ -100,3 +100,4 @@ Commands: `add_mounting_plate`, `edit_mounting_plate`, `add_reference_board`, `e
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The page: modules, standoffs, the mounting plate, boards from measurements and the check (#121) |
+| 2 | 2026-12-31 | The check of E-stops, batteries and cables is on its own page (#123) |

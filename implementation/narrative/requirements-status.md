@@ -90,7 +90,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (74)
+## Not started (71)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -135,9 +135,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-029 | Case outline ghost and Place from case | — | 0.2.0 |  |  |
 | R-ELEC-030 | Handheld sample project | — | 0.2.0 |  |  |
 | R-ELEC-034 | Machine config export | — | 0.2.0 |  |  |
-| R-ELEC-035 | E-stop safety rule and the electronics design check | — | 0.2.0 |  |  |
-| R-ELEC-036 | Battery pocket and checklist | — | 0.2.0 |  |  |
-| R-ELEC-037 | Cables, cable path and cable chain | — | 0.2.0 |  |  |
 | R-ELEC-038 | Display picture area and Measure my display | — | 0.2.0 |  |  |
 | R-ELEC-039 | Board from a photo | — | 0.2.0 |  |  |
 | R-ELEC-040 | Automatic placement | — | 0.2.0 |  |  |
@@ -169,7 +166,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (254)
+## Implemented (257)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -209,7 +206,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-007 | An inserted mount is its own step | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-ASM-008 | Exploded view and build order | 0.21.3 | 0.21.3 | 2026-12-30 | #104 |
-| R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
+| R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
 | R-CAM-001 | Job, setup and operation records | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-002 | The blank and the machine's travel | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-003 | Work zero, marker and explanations | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -226,9 +223,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-016 | Operation names explain themselves | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-017 | Flipped setup on registration pins | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
 | R-CAM-019 | Export a side with layers by depth | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
-| R-CAM-020 | Simulation finds what could go wrong | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
+| R-CAM-020 | Simulation finds what could go wrong | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
 | R-CAM-021 | Simulation playback and run time | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
-| R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
+| R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
@@ -251,9 +248,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-023 | Electronics modules and their standoffs | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-ELEC-024 | Mounting plate for several modules | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-ELEC-025 | Reference board typed from measurements | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
-| R-ELEC-031 | Wiring list with lengths | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
+| R-ELEC-031 | Wiring list with lengths | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
 | R-ELEC-032 | Pin map, presets and the automatic ADC | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-ELEC-033 | Paste a pin list and export an Arduino header | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
+| R-ELEC-035 | E-stop safety rule and the electronics design check | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
+| R-ELEC-036 | Battery pocket and checklist | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
+| R-ELEC-037 | Cables, cable path and cable chain | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
 | R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FAB-003 | Export by process | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |

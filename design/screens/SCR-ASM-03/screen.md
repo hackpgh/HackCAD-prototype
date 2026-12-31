@@ -3,20 +3,20 @@ id: SCR-ASM-03
 title: Bill of materials
 status: active
 version: pending
-rev: 3
+rev: 4
 maturity: draft
 area: ASM
 kind: Preview
 serves: [F-ASM-3]
 satisfies: [F-ASM-3.AC3, F-ASM-3.AC4]
-hash: 5995dcc63ec5
+hash: b9fd3aa2ef96
 pins: [definition@0.12.4]
 ---
 
 E1: Groups | processes | Print, Cut, Laser, CNC, Cast and Buy, each with its word and a chip; empty groups are left out
 E2: Rows | parts and library data | "Qty", "Name", size or cut length, "Material" and, where a part has one, the supplier part; equal parts are added through all sub-assemblies
 E3: Cut list | stock parts | "Cut list" beside the Cut group: stock, length in project units and pieces
-E4: Cables and belts | belts of the library, wires of the wiring list | "Cables and belts" with the length to buy and the spare that is included; wires are one line for each colour, such as "Red wire" with how many, and "Not known" when none of them has a length; there are no cables in HackCAD yet (#123)
+E4: Cables and belts | belts of the library, wires, cables and cable chains of the wiring list | "Cables and belts" with the length to buy and the spare that is included; wires are one line for each colour, such as "Red wire" with how many, and "Not known" when none of them has a length; a cable and a cable chain are a line each, by name
 E5: Print, PDF, CSV | - | "Print", "PDF" and "CSV", and at the left "Letter" or "A4"; at the top right is on how many pages it prints
 S2: state empty: no parts to make or buy → "Reference parts are never listed. Add a part to make or buy."; Print, PDF and CSV are off
 S3: state left out: a drawn part is not placed while others are, or a part has no shape now → a line below the lists, on paper too: "Not counted, as it is not placed in the assembly: Knob"

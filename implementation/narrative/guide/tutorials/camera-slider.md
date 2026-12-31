@@ -281,11 +281,11 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 1. From the Hardware shelf, drop a Microswitch on the idler end of the rail.
 2. Click Wiring ▸ Preset ▸ 2-axis stepper controller: the motors, drivers and ESP32 pins are wired in one step. Then click the switch and the ESP32 pin it uses.
-3. When HackCAD asks how the pan motor's cable travels, choose Cable chain.
+3. When HackCAD asks how the pan motor's cable travels, type its thickness and the smallest bend from its data sheet, then choose Cable chain.
 
 **Why:** the pan motor rides on the carriage, so its cable moves with it. A cable chain carries the cable and stops it snagging or bending too tightly. The limit switch tells the slide where home is when it starts up.
 
-**What happens:** each connection gets a route and a length, with 10% spare added on the BOM. The cable chain is sized from travel and its minimum bend radius.
+**What happens:** each connection gets a route and a length, with 10% spare added on the BOM. The cable chain is sized from the travel and the smallest bend of the cable. Compare its radius with the chain you buy.
 
 ### Step 20 · Wrap the plate in an enclosure
 

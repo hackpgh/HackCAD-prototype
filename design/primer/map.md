@@ -141,7 +141,7 @@ FL-WOOD-05 | flows | active | 0.16.7 r0 | - | Cut list, shopping and plans
 FL-WOOD-06 | flows | active | 0.17.2 r1 | - | One project, several shops
 SCR-ASM-01 | screens | active | pending r7 | - | Assembly workspace
 SCR-ASM-02 | screens | active | pending r2 | - | Explode and interference
-SCR-ASM-03 | screens | active | pending r3 | - | Bill of materials
+SCR-ASM-03 | screens | active | pending r4 | - | Bill of materials
 SCR-ASM-04 | screens | active | 0.4.0 r1 | - | Position panel
 SCR-CAM-01 | screens | active | pending r11 | - | CAM workspace
 SCR-CAM-02 | screens | active | pending r9 | - | Operation panel
@@ -151,14 +151,14 @@ SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | pending r8 | - | Breadboard view
-SCR-ELEC-02 | screens | active | pending r4 | - | Board view
+SCR-ELEC-02 | screens | active | pending r5 | - | Board view
 SCR-ELEC-03 | screens | active | pending r2 | - | Schematic view
 SCR-ELEC-04 | screens | active | 0.4.0 r1 | - | Linked board panel
 SCR-ELEC-05 | screens | active | 0.4.0 r1 | - | Layout result card and fix chip
-SCR-ELEC-06 | screens | active | pending r4 | - | Wiring list
+SCR-ELEC-06 | screens | active | pending r5 | - | Wiring list
 SCR-ELEC-07 | screens | active | pending r4 | - | Pin map
 SCR-ELEC-08 | screens | active | 0.4.0 r1 | - | Build sheet
-SCR-ELEC-09 | screens | active | pending r2 | - | Electronics design check
+SCR-ELEC-09 | screens | active | pending r3 | - | Electronics design check
 SCR-HELP-01 | screens | active | 0.17.1 r3 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
