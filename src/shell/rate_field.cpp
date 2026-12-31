@@ -98,9 +98,15 @@ void RateField::keyPressEvent(QKeyEvent *event) {
     showProblem({});
 }
 
+void RateField::explain(const QString &text) {
+    m_explained = text;
+    showProblem(m_problem);
+}
+
 void RateField::showProblem(const QString &problem) {
     m_problem = problem;
-    setToolTip(problem);
-    setAccessibleDescription(problem);
+    const auto &says = problem.isEmpty() ? m_explained : problem;
+    setToolTip(says);
+    setAccessibleDescription(says);
     markField(*this, !problem.isEmpty());
 }

@@ -98,13 +98,14 @@ std::optional<std::vector<Lap>> laps_of(const Space &room, double radius, double
 /** Clears one connected room: the order of its contours, the same in every layer. */
 struct Room {
     std::size_t entry = 0;
+    double begin = 0; ///< Where along the entry it goes down.
     bool ramp = true;
     std::vector<Link> links; ///< After the entry, one for every other contour.
 };
 
 class Clearing {
   public:
-    Clearing(const Space &room, const Cutter &cutter, std::vector<Lap> laps) : room_(room), cutter_(cutter), laps_(std::move(laps)) {}
+    Clearing(const Space &room, const Cutter &cutter, std::vector<Lap> laps, const std::function<bool(Point)> &air) : room_(room), cutter_(cutter), laps_(std::move(laps)), air_(air) {}
 
     /** The rooms that are not connected at this depth; those that the bit cannot get down into go to `no_way`. */
     std::vector<Room> rooms(std::vector<Point> &no_way) {
@@ -134,9 +135,9 @@ class Clearing {
     void cut(const Room &room, Pen &pen, double above, double z) const {
         const auto &entry = laps_[room.entry].ring;
         const double round = length_of(entry);
-        pen.over(entry.front().from);
+        double place = room.begin;
+        pen.over(point_at(entry, place));
         pen.height(Motion::rapid, above + OVER);
-        double place = 0;
         if (room.ramp) {
             place = ramp_length(above + OVER - z);
             pen.down_along(stretch(entry, 0, place), z);
@@ -192,13 +193,34 @@ class Clearing {
             }
     }
 
+    // trace: R-CAM-015.C4
+    /** Down beside the blank, on the outermost way that gets there. */
+    std::optional<Room> from_outside(const std::vector<std::size_t> &members) const {
+        std::optional<Room> room;
+        for (const auto i : members) {
+            if (!air_ || (room && laps_[i].distance >= laps_[room->entry].distance))
+                continue;
+            const auto &ring = laps_[i].ring;
+            const double round = length_of(ring);
+            const int parts = std::max(1, static_cast<int>(std::ceil(round / cutter_.radius)));
+            for (int part = 0; part < parts; ++part)
+                if (const double place = round * part / parts; air_(point_at(ring, place))) {
+                    room = Room{.entry = i, .begin = place, .ramp = false, .links = {}};
+                    break;
+                }
+        }
+        return room;
+    }
+
     // trace: R-CAM-010.C4, R-CAM-010.C5
     std::optional<Room> ordered(const std::vector<std::size_t> &members) const {
         Room room;
         const auto better = [&](std::size_t a, std::size_t b) { return std::pair(laps_[a].distance, length_of(laps_[a].ring)) < std::pair(laps_[b].distance, length_of(laps_[b].ring)); };
         std::vector<std::size_t> wide;
         std::ranges::copy_if(members, std::back_inserter(wide), [&](std::size_t i) { return extent(laps_[i].ring) >= needed_across(cutter_); });
-        if (!wide.empty()) {
+        if (const auto outside = from_outside(members)) {
+            room = *outside;
+        } else if (!wide.empty()) {
             room.entry = *std::ranges::max_element(wide, better);
         } else if (cutter_.centre_cutting) {
             room.ramp = false;
@@ -226,6 +248,7 @@ class Clearing {
     const Space &room_;
     Cutter cutter_;
     std::vector<Lap> laps_;
+    const std::function<bool(Point)> &air_;
     std::vector<Link> links_ = {};
 };
 
@@ -241,7 +264,7 @@ std::vector<double> layers(double top, double floor, double per_pass) {
 }
 
 // trace: R-CAM-010.C1, R-CAM-010.C2, R-CAM-010.C6, R-CAM-010.C8
-Path clear(const Space &room, const Cutter &cutter, const Depths &depths, double stepover, const std::function<bool()> &stop) {
+Path clear(const Space &room, const Cutter &cutter, const Depths &depths, double stepover, const std::function<bool()> &stop, const std::function<bool(cutting::Point)> &air) {
     Path path;
     auto laps = laps_of(room, cutter.radius - GRAZE, stepover, stop);
     path.stopped = stop();
@@ -255,18 +278,19 @@ Path clear(const Space &room, const Cutter &cutter, const Depths &depths, double
         path.problem = "The bit does not fit.";
         return path;
     }
-    Clearing clearing(room, cutter, *std::move(laps));
+    Clearing clearing(room, cutter, *std::move(laps), air);
     const auto rooms = clearing.rooms(path.no_way_down);
     if (rooms.empty()) {
         path.problem = "The bit cannot get down here.";
         return path;
     }
-    const auto all = layers(depths.top, depths.floor, depths.per_pass);
+    const double start = depths.from.value_or(depths.top);
+    const auto all = layers(start, depths.floor, depths.per_pass);
     path.layers = static_cast<int>(all.size());
     Pen pen(path.moves, depths.top);
     // One room after the other, all the way down, so that the bit crosses the part less often.
     for (const auto &one : rooms) {
-        double above = depths.top;
+        double above = start;
         for (const double z : all) {
             clearing.cut(one, pen, above, z);
             above = z;

@@ -1,5 +1,7 @@
 #include "cam_job.h"
 
+#include "bit_words.h"
+
 #include <QJsonArray>
 
 #include <QCoreApplication>
@@ -32,7 +34,10 @@ CamOperation readOperation(const QJsonObject &read) {
 
 render::Vec3 vectorOf(const QJsonValue &read) { return {read["x"_L1].toDouble(), read["y"_L1].toDouble(), read["z"_L1].toDouble()}; }
 
-bool hasToolpath(const QString &type) { return type == "pocket"_L1 || type == "contour"_L1; }
+bool hasToolpath(const QString &type) {
+    const auto *kind = cutKind(type);
+    return kind && !kind->pick.isEmpty();
+}
 
 const CamOperation *operationOf(const CamJob &job, const QString &id) {
     for (const auto &setup : job.setups)

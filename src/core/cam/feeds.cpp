@@ -83,6 +83,31 @@ Numbers numbers(const Bit &bit, std::string_view material, std::string_view pres
     return result;
 }
 
+// trace: R-CAM-013.C3
+Numbers of_drill(Numbers now, const Bit &drill, const Typed &typed, const Limits &limits) {
+    const double peck = PECK * drill.width();
+    now.depth = std::min(now.depth.value_or(peck), peck);
+    if (!typed.plunge && now.feed) {
+        now.plunge = now.feed;
+        now.plunge_limited = hold(*now.plunge, limits.feed_z);
+    }
+    return now;
+}
+
+// trace: R-CAM-013.C5
+Numbers of_tap(Numbers now, double pitch, const Limits &limits) {
+    double feed = now.speed * pitch;
+    if (hold(feed, limits.feed_z)) {
+        now.speed = feed / pitch;
+        now.speed_limited = true;
+    }
+    now.feed = now.plunge = feed;
+    now.chip_load = now.plain_feed = now.depth = std::nullopt;
+    now.over = 0;
+    now.feed_limited = now.plunge_limited = false;
+    return now;
+}
+
 // trace: R-CAM-007.C9
 std::optional<std::string> limit_problem(const json::Object &settings, const Limits &limits, Units units) {
     struct Field {

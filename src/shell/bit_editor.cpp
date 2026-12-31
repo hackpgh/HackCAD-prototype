@@ -26,6 +26,8 @@ using namespace Qt::StringLiterals;
 namespace {
 
 constexpr int MOST_FLUTES = 12;
+/** The sizes that a bit may be kept without. */
+const QStringList MAY_BE_UNKNOWN{u"angle"_s, u"cornerRadius"_s, u"tipWidth"_s, u"pitch"_s};
 
 QString textOf(double number) { return QLocale().toString(number, 'g', 6); }
 
@@ -92,6 +94,8 @@ BitEditor::BitEditor(QWidget *parent)
     m_form->addRow(tr("Sizes in"), m_unit);
     addNumber(*m_form, "diameter", tr("Diameter"), m_sizes);
     addNumber(*m_form, "angle", tr("Angle of the tip"), m_sizes);
+    addNumber(*m_form, "tipWidth", tr("Width of the tip"), m_sizes)->setToolTip(tr("How wide the flat end of the point is: 0 when it is sharp. Leave it empty when nobody says, then lines come out a little wider than drawn."));
+    addNumber(*m_form, "pitch", tr("Pitch"), m_sizes)->setToolTip(tr("From one turn of the thread to the next, such as 0.8 mm for M5. The feed of the tap comes from it."));
     addNumber(*m_form, "cornerRadius", tr("Corner radius"), m_sizes);
     addNumber(*m_form, "cuttingLength", tr("Cutting length"), m_sizes);
     addNumber(*m_form, "reach", tr("Reach"), m_sizes)->setToolTip(tr("How far it goes in before the collet touches the work."));
@@ -166,6 +170,10 @@ void BitEditor::showType() {
             m_form->setRowVisible(size.field, hasAngle);
         if (size.key == "cornerRadius"_L1)
             m_form->setRowVisible(size.field, hasRadius);
+        if (size.key == "tipWidth"_L1)
+            m_form->setRowVisible(size.field, type == "v_bit"_L1);
+        if (size.key == "pitch"_L1)
+            m_form->setRowVisible(size.field, type == "tap"_L1);
     }
 }
 
@@ -238,7 +246,7 @@ std::optional<QJsonObject> BitEditor::bit() {
         }
         if (!take(size, bit))
             return {};
-        if (!bit.contains(key) && key != "angle"_L1 && key != "cornerRadius"_L1) {
+        if (!bit.contains(key) && !MAY_BE_UNKNOWN.contains(key)) {
             m_problem = tr("%1 is missing").arg(size.name);
             return {};
         }

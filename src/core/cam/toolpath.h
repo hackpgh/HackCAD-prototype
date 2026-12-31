@@ -77,6 +77,7 @@ struct Shop {
     Material material;
     Limits limits;
     double thickness = 0; ///< Of the blank.
+    bool tapping = false; ///< Whether the machine says that it can tap (R-CAM-013 C6).
     PathStore &store;
     const std::function<bool()> &stop;
 };
@@ -100,7 +101,7 @@ Room room_of(const Operation &operation, const Workpiece &piece, const Chosen &c
 void ask_of_room(Need &need, const Room &room, const Workpiece &piece);
 
 /** The same, read off the body for what the operation cuts, with the settings that it is given with. Returns why it cannot be cut, or nothing. */
-std::string ask_of_body(Need &need, const Workpiece &piece, const Operation &operation);
+std::string ask_of_body(Need &need, const Model &model, const Workpiece &piece, const Operation &operation);
 
 /** Tabs as the settings of an operation have them, or the usual ones for a blank (R-CAM-011 C2). */
 TabWish tabs_in(const json::Object &settings, double thickness);

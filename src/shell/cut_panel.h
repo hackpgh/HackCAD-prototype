@@ -96,18 +96,20 @@ private:
     Project &m_project;
     QString m_job, m_setup, m_operation, m_type, m_tool, m_jobMaterial;
     QJsonObject m_machine, m_bit, m_recommended, m_suggested, m_typed, m_opened; ///< `m_bit` is empty until somebody chose one here.
+    QJsonObject m_kept; ///< What the operation asks of its bit, as it was when the panel opened.
     bool m_isFilling = false; ///< The panel shows something itself; nobody typed.
-    bool m_hasDepth = false;
+    bool m_hasDepth = false, m_hasAngle = false; ///< Somebody typed it.
 
     QLabel *m_heading, *m_line;
     QLineEdit *m_name;
     QComboBox *m_types, *m_materials;
     QList<NeedRow> m_needs;
     QLineEdit *m_angle;
+    QString m_shownAngle; ///< The angle as the panel put it there itself.
     LengthField *m_depth;
     QWidget *m_bitCard = nullptr, *m_missingCard = nullptr, *m_presetRow = nullptr;
     QLabel *m_picture, *m_bitName, *m_bitPlace, *m_why, *m_missing;
-    QPushButton *m_use, *m_other, *m_add;
+    QPushButton *m_use, *m_other, *m_library, *m_add;
     QVBoxLayout *m_others;
     QButtonGroup *m_presets;
     RateField *m_speed, *m_feed, *m_plunge;

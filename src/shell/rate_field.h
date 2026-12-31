@@ -29,6 +29,8 @@ public:
     void setLimits(std::optional<double> lowest, std::optional<double> highest);
     /** Why the text cannot be taken; empty when it can. */
     const QString &problem() const { return m_problem; }
+    /** Says what the number is about, on hover and to a screen reader, while nothing is wrong with it. */
+    void explain(const QString &text);
     /** Takes what was typed, as leaving the field does. */
     void read();
 
@@ -47,5 +49,5 @@ private:
     const Kind m_kind;
     const Project &m_project;
     std::optional<double> m_rate, m_lowest, m_highest;
-    QString m_shown, m_problem;
+    QString m_shown, m_problem, m_explained;
 };

@@ -85,6 +85,10 @@ std::optional<std::string> problem_of(const Bit &bit) {
         return "The angle must be from 10° to 170°.";
     if (bit.corner_radius && !(*bit.corner_radius >= 0 && *bit.corner_radius <= bit.diameter / 2))
         return "The corner radius must be from 0 to half the diameter.";
+    if (bit.tip_width && !(*bit.tip_width >= 0 && *bit.tip_width < bit.diameter))
+        return "The width of the tip must be from 0 to less than the diameter.";
+    if (bit.pitch && !(over_zero(*bit.pitch) && *bit.pitch < bit.diameter))
+        return "The pitch must be more than 0 and less than the diameter.";
     for (const auto &[material, cutting] : bit.cutting) {
         const auto in = " for " + word_for(MATERIALS, material) + " must be more than 0.";
         if (cutting.chip_load && !over_zero(*cutting.chip_load))
@@ -110,6 +114,8 @@ json::Value to_json(const Bit &bit) {
     put(result, "flute", bit.flute);
     put(result, "angle", bit.angle);
     put(result, "cornerRadius", bit.corner_radius);
+    put(result, "tipWidth", bit.tip_width);
+    put(result, "pitch", bit.pitch);
     put(result, "drawer", bit.drawer);
     if (bit.centre_cutting)
         result.emplace("centreCutting", json::Value{true});
@@ -132,6 +138,8 @@ Bit bit_of(const json::Value &value) {
             .unit = text_of(value, "unit"),
             .diameter = number_of(value, "diameter", 0),
             .angle = number_in(value, "angle"),
+            .tip_width = number_in(value, "tipWidth"),
+            .pitch = number_in(value, "pitch"),
             .corner_radius = number_in(value, "cornerRadius"),
             .cutting_length = number_of(value, "cuttingLength", 0),
             .reach = number_of(value, "reach", 0),
@@ -140,7 +148,7 @@ Bit bit_of(const json::Value &value) {
             .centre_cutting = yes(value, "centreCutting", false),
             .drawer = text_of(value, "drawer"),
             .in_drawer = yes(value, "inDrawer", true),
-            .unknown = others(value, {"id", "name", "type", "flute", "unit", "diameter", "angle", "cornerRadius", "cuttingLength", "reach", "shank", "flutes", "centreCutting", "drawer", "inDrawer", "cutting",
+            .unknown = others(value, {"id", "name", "type", "flute", "unit", "diameter", "angle", "cornerRadius", "tipWidth", "pitch", "cuttingLength", "reach", "shank", "flutes", "centreCutting", "drawer", "inDrawer", "cutting",
                                "owner", "file", "owned", "typeName", "kind", "size", "width"})}; // the last ones are those of library_json()
     if (const auto *cutting = value.member("cutting"); cutting && cutting->as<json::Object>())
         for (const auto &[material, one] : *cutting->as<json::Object>())

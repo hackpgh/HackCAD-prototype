@@ -1,12 +1,9 @@
 // Pockets and contours in the window: the cuts that a new job gets from its model, what the panel reads from the shapes, the paths in the
 // view and what the bit does not reach (R-CAM-009 TC-4, R-CAM-010, R-CAM-011, R-CAM-012 TC-3, SCR-CAM-01 E7, SCR-CAM-02 E2, E7, E8).
-#include "cam_bits.h"
+#include "cam_milling.h"
 #include "cam_paths.h"
-#include "cam_shop.h"
-#include "cut_panel.h"
 #include "cut_shape.h"
 #include "selection.h"
-#include "setup_tree.h"
 #include "toolpath_layer.h"
 
 #include <QCheckBox>
@@ -20,70 +17,11 @@ namespace {
 using namespace Qt::StringLiterals;
 using joinery_table::INCH;
 using joinery_table::run;
+using cam_milling::Milling;
 using cam_table::Corners;
 
-const Corners SQUARE{{4, 4}, {8, 4}, {8, 7}, {4, 7}};
 /** A pocket of 3 × 3 in with a neck of 0.2 in that leads out of it to the right. */
 const Corners NECK{{4, 4}, {7, 4}, {7, 5}, {9, 5}, {9, 5.2}, {7, 5.2}, {7, 7}, {4, 7}};
-
-/** The table top with a pocket of 3/8 in in it, a job on the Shapeoko and the bits of a space. */
-struct Milling : cam_shop::Shop {
-    QTemporaryDir space;
-
-    explicit Milling(const Corners &corners = SQUARE) {
-        [&] {
-            QVERIFY(cam_bits::fill(space.path()));
-            app.settings.setSpaceFolder(space.path());
-            QVERIFY(cam_table::pocket(project, corners));
-            go();
-            QVERIFY(create());
-            QVERIFY(run(project, u"change_job"_s, {{u"job"_s, u"job-1"_s}, {u"material"_s, u"softwood"_s}}));
-            QVERIFY(ready());
-        }();
-    }
-    CutPanel &cut() const { return mode().cut(); }
-    SetupTree &tree() const { return overview().setups(); }
-    template <typename Widget> Widget &part(const QString &name) const { return *cut().findChild<Widget *>(name); }
-    bool press(const QWidget &where, const QString &name) const {
-        auto *button = where.findChild<QPushButton *>(name);
-        if (!button || !button->isVisible() || !button->isEnabled())
-            return false;
-        button->click();
-        return ready();
-    }
-    QString id(const QString &type) const {
-        for (const auto &one : job()["setups"_L1][0]["operations"_L1].toArray())
-            if (one["type"_L1].toString() == type)
-                return one["id"_L1].toString();
-        return {};
-    }
-    QTreeWidgetItem *row(const QString &type) const {
-        const auto operations = job()["setups"_L1][0]["operations"_L1].toArray();
-        for (int i = 0; i < operations.size(); ++i)
-            if (operations[i]["type"_L1].toString() == type)
-                return tree().topLevelItem(0)->child(i);
-        return nullptr;
-    }
-    void choose(const QString &type) const {
-        QVERIFY(row(type));
-        tree().setCurrentItem(row(type));
-        QVERIFY(ready());
-    }
-    void open(const QString &type) const {
-        choose(type);
-        QTest::keyClick(&tree(), Qt::Key_Return);
-        QVERIFY(ready());
-        QVERIFY(cut().isVisible());
-    }
-    /** Gives the cut the bit that is recommended for it. */
-    void takeBit(const QString &type) const {
-        open(type);
-        QVERIFY2(press(cut(), u"cutUseBit"_s), qPrintable(words(cut(), u"cutNeeds"_s)));
-        QVERIFY2(press(cut(), u"cutOk"_s), qPrintable(words(cut(), u"cutProblem"_s)));
-        QVERIFY(!cut().isVisible());
-    }
-    ToolpathLayer::Drawn drawn(const QString &type) const { return mode().lines().drawn(id(type)); }
-};
 
 } // namespace
 
@@ -127,7 +65,7 @@ void ViewportToolpathTest::aNewJobHasTheCutsOfItsModel() {
     QVERIFY(shop.row(u"pocket"_s));
 }
 
-// An engraving has no path before issue #93: the path of the pocket fades for it all the same, and the outline shows how a path is drawn.
+// An engraving that has no line yet has no path: the path of the pocket fades for it all the same, and the outline shows how a path is drawn.
 // trace: R-CAM-009.TC-4, C10, SCR-CAM-01.E7
 void ViewportToolpathTest::theOneThatIsChosenIsSolid() {
     const Milling shop;

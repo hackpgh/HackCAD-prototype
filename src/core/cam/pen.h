@@ -45,6 +45,11 @@ class Pen {
         if (apart(p, at()) > 1e-9)
             moves_.push_back({.motion = Motion::cut, .to = p, .z = z()});
     }
+    /** Goes straight to a point at another height, cutting on the way. */
+    void to(cutting::Point p, double z) {
+        if (apart(p, at()) > 1e-9 || std::abs(z - this->z()) > 1e-9)
+            moves_.push_back({.motion = z < this->z() - 1e-9 ? Motion::ramp : Motion::cut, .to = p, .z = z});
+    }
     /** Follows a way and goes down evenly along it, to a height at its end. */
     void down_along(const Ring &way, double to) {
         const double from = z(), length = length_of(way);

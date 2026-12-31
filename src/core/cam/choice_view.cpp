@@ -82,6 +82,19 @@ std::string question(const Bit &bit, const Material &material) {
     return bit.name + " has no chip load for " + word_for(MATERIALS, material.id) + ". Look up what its maker says each cutting edge may take off, and enter it with the bit.";
 }
 
+/** The numbers as this cut uses them. */
+Numbers used_by(const Need &need, Numbers now, const Bit &bit, const Typed &typed, const Limits &limits) {
+    if (need.type == "tap" && bit.pitch && !now.usual_speed)
+        return of_tap(now, bit.mm(*bit.pitch), limits);
+    if (need.type == "tap")
+        now.feed = now.plunge = now.chip_load = now.plain_feed = std::nullopt;
+    if (is_drilling(need) && bit.type == "drill")
+        return of_drill(now, bit, typed, limits);
+    if (need.type == "tap" || need.type == "spot" || need.type == "countersink")
+        now.depth = std::nullopt; // in one go
+    return now;
+}
+
 json::Array words_json(const auto &words) {
     json::Array result;
     for (const auto &one : words)
@@ -94,9 +107,18 @@ void put_numbers(json::Object &result, const Bit &bit, const Material &material,
     const auto chosen = text_of(json::Value{settings}, "preset");
     json::Array presets;
     for (const auto &preset : PRESETS)
-        presets.push_back({json::Object{{"id", text(std::string(preset.id))}, {"name", text(std::string(preset.name))}, {"numbers", numbers_json(numbers(bit, material.id, preset.id, {}, limits), need.depth, units)}}});
+        presets.push_back({json::Object{{"id", text(std::string(preset.id))}, {"name", text(std::string(preset.name))}, {"numbers", numbers_json(used_by(need, numbers(bit, material.id, preset.id, {}, limits), bit, {}, limits), need.depth, units)}}});
     result.emplace("presets", json::Value{std::move(presets)});
-    const auto now = numbers(bit, material.id, chosen, typed_in(settings), limits);
+    const auto typed = typed_in(settings);
+    const auto now = used_by(need, numbers(bit, material.id, chosen, typed, limits), bit, typed, limits);
+    if (need.type == "tap") {
+        result.emplace("numbers", numbers_json(now, {}, units));
+        if (now.usual_speed)
+            result.emplace("ask", text("Nobody published how fast this tap turns in this material. Type the spindle speed."));
+        else if (!bit.pitch)
+            result.emplace("ask", text("Type the pitch of this tap in the tool library. Its feed comes from it."));
+        return;
+    }
     result.emplace("numbers", numbers_json(now, need.depth, units));
     if (!now.chip_load)
         result.emplace("ask", text(question(bit, material)));
@@ -109,8 +131,8 @@ void put_numbers(json::Object &result, const Bit &bit, const Material &material,
 }
 
 /** Adds to `need` what the shape asks of a bit, and gives all that the panel shows of the shape (SCR-CAM-02 E2, E7). */
-json::Value measured_json(Need &need, const Operation &operation, const Workpiece &piece) {
-    auto problem = ask_of_body(need, piece, operation);
+json::Value measured_json(Need &need, const Model &model, const Operation &operation, const Workpiece &piece) {
+    auto problem = ask_of_body(need, model, piece, operation);
     json::Object result{{"problem", text(std::move(problem))}};
     const auto put = [&](const char *name, const std::optional<double> &value) {
         if (value)
@@ -118,6 +140,10 @@ json::Value measured_json(Need &need, const Operation &operation, const Workpiec
     };
     put("narrowest", need.narrowest);
     put("corner", need.corner);
+    put("hole", need.hole);
+    put("head", need.head);
+    put("angle", need.angle);
+    put("line", need.line);
     put("depth", need.depth);
     if (auto side = side_for(operation, piece); !side.empty()) {
         result.emplace("side", text(std::move(side)));
@@ -172,9 +198,9 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
     if (const auto *geometry = args.member("geometry"))
         asked.geometry = *geometry->as<json::Array>();
     std::optional<json::Value> measured;
-    if (setup && !asked.geometry.empty() && has_toolpath(type))
+    if (setup && (!asked.geometry.empty() || type == "face") && has_toolpath(type))
         if (const auto piece = workpiece_in(model, *job, *setup))
-            measured = measured_json(need, asked, *piece);
+            measured = measured_json(need, model, asked, *piece);
     // A bit that is too wide for a corner or a neck leaves material there, which the toolpath says; only what somebody typed forbids it.
     auto forbidden = typed;
     forbidden.depth = need.depth;
@@ -214,6 +240,9 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
     if (bit) {
         result.emplace("bit", library_json(*bit));
         result.emplace("problem", text(harm_of(*bit, forbidden, model.units).value_or(std::string())));
+        // trace: R-CAM-013.C7, R-CAM-013.C8
+        if (is_drilling(need) && bit->type == "drill" && need.hole && !need.narrowest && std::abs(difference_of(*bit, *need.hole)) > DRILL_DIFFERENCE)
+            result.emplace("difference", json::Value{json::Object{{"value", {difference_of(*bit, *need.hole)}}, {"text", text(difference_text(*bit, *need.hole, model.units))}}});
         put_numbers(result, *bit, material, settings, need, limits, model.units);
     }
     return {std::move(result)};

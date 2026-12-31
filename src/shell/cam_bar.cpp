@@ -34,19 +34,21 @@ CamBar::CamBar(QWidget *parent)
         action->setObjectName(name);
         return action;
     };
-    m_cuts = {later(tr("Face"), u"cam-face"_s),   later(tr("Pocket"), u"cam-pocket"_s),   later(tr("Contour"), u"cam-contour"_s),
-              later(tr("Drill"), u"cam-drill"_s), later(tr("Bore"), u"cam-bore"_s),       later(tr("Engrave"), u"cam-engrave"_s),
-              later(tr("V-carve"), u"cam-v-carve"_s), later(tr("Relief"), u"cam-relief"_s)};
-    m_ends = {later(tr("Simulate"), u"cam-simulate"_s), later(tr("Post G-code"), u"cam-post"_s), later(tr("Setup sheet"), u"cam-setup-sheet"_s)};
-    m_later = m_cuts + m_ends;
-    for (const auto &type : {u"pocket"_s, u"contour"_s}) {
-        auto *action = findChild<QAction *>(u"cam-"_s + type);
-        m_later.removeOne(action);
-        connect(action, &QAction::triggered, this, [this, type] {
+    // Peck drill has no button: Drill comes up by itself in a deep hole.
+    for (const auto *type : {"face", "pocket", "contour", "spot", "drill", "bore", "tap", "countersink", "engrave", "v_carve"}) {
+        const auto id = QString::fromLatin1(type);
+        auto *action = later(cutKind(id)->name, u"cam-"_s + QString(id).replace(u'_', u'-'));
+        action->setData(id);
+        connect(action, &QAction::triggered, this, [this, id] {
             if (m_hasJob)
-                emit cutWanted(type);
+                emit cutWanted(id);
         });
+        m_cuts << action;
     }
+    auto *relief = later(tr("Relief"), u"cam-relief"_s);
+    m_cuts << relief;
+    m_ends = {later(tr("Simulate"), u"cam-simulate"_s), later(tr("Post G-code"), u"cam-post"_s), later(tr("Setup sheet"), u"cam-setup-sheet"_s)};
+    m_later = QList<QAction *>{relief} + m_ends;
     // A click says the same as the pointer; there is nothing to do yet.
     for (auto *action : QList<QAction *>{m_setup} + m_cuts + m_ends)
         connect(action, &QAction::triggered, this, [this, action] {
@@ -73,7 +75,7 @@ QString CamBar::reason(const QString &action) const {
     return {};
 }
 
-// trace: R-CAM-001.C8
+// trace: R-CAM-001.C8, R-CAM-016.C2
 void CamBar::showJob(bool hasJob) {
     if (std::exchange(m_hasJob, hasJob) == hasJob)
         return;
@@ -81,7 +83,7 @@ void CamBar::showJob(bool hasJob) {
     m_setup->setToolTip(hasJob ? tr("%1\n%2").arg(m_setup->text(), tr("Cut the same blank again, as it lies or turned over."))
                                : tr("%1: %2").arg(m_setup->text(), reason(m_setup->objectName())));
     for (auto *action : m_cuts + m_ends) {
-        const auto *kind = cutKind(action->objectName().sliced(4));
+        const auto *kind = cutKind(action->data().toString());
         const auto why = reason(action->objectName());
         action->setToolTip(!hasJob ? tr("%1: %2").arg(action->text(), why) : why.isEmpty() && kind ? tr("%1\n%2").arg(action->text(), kind->line) : why);
     }

@@ -65,6 +65,15 @@ struct Numbers {
  */
 Numbers numbers(const Bit &bit, std::string_view material, std::string_view preset, const Typed &typed, const Limits &limits);
 
+/** How far a drill goes down at a time, in its own widths; then it comes up and brings the chips along (R-CAM-013 C3). */
+inline constexpr double PECK = 3;
+
+/** The numbers of a drill: it pecks, and goes down at the feed that its cutting edges ask for, as it never cuts sideways. */
+Numbers of_drill(Numbers now, const Bit &drill, const Typed &typed, const Limits &limits);
+
+/** The numbers of a tap: it goes in by its pitch, in mm, with every turn, so that the feed follows from the speed alone (R-CAM-013 C5). */
+Numbers of_tap(Numbers now, double pitch, const Limits &limits);
+
 /** Why a typed `stepover` or `depthPerPass` cannot be cut, with the range that can (R-CAM-010 C2, C3); nothing when it can. Without a bit its cutting length is not looked at. */
 std::optional<std::string> cut_problem(const json::Object &settings, const Bit *bit, Units units);
 

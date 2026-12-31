@@ -1,5 +1,6 @@
 #include "core/cam/choice.h"
 
+#include "core/cam/hole_path.h"
 #include "core/json_fields.h"
 #include "core/stock/library.h"
 
@@ -58,8 +59,19 @@ std::vector<std::string_view> types_for(const std::string &operation) {
 /** The types that are as wide at their end as they are said to be, or cut that wide a groove. */
 bool cuts_corners(const Bit &bit) { return bit.type == "flat" || bit.type == "ball" || bit.type == "bull_nose" || bit.type == "surfacing"; }
 
+} // namespace
+
+bool is_drilling(const Need &need) { return need.type == "drill" || need.type == "peck_drill"; }
+
+namespace {
+
+/** Whether a bore comes after the drill, so that a narrower one will do too. */
+bool is_before_bore(const Need &need) { return is_drilling(need) && need.hole && need.narrowest; }
+
 /** The widest bit that gets into every place and corner. */
 std::optional<double> widest(const Need &need) {
+    if (is_drilling(need)) // a flat bit goes round in the hole and needs some room for it
+        return need.hole ? std::optional(*need.hole - 2 * SPRING - 0.01) : std::nullopt;
     std::optional<double> result = need.narrowest;
     if (need.corner)
         result = std::min(result.value_or(2 * *need.corner), 2 * *need.corner);
@@ -67,12 +79,16 @@ std::optional<double> widest(const Need &need) {
 }
 
 /** How deep a bit can go: a shank wider than the cutter would rub in what the cutter made. */
-double depth_of(const Bit &bit) { return bit.mm(bit.shank > bit.diameter ? bit.cutting_length : bit.reach); }
+double depth_of(const Bit &bit, const Need &need) {
+    // Only a pocket and a contour are cut in passes with room above them; a drill or a cone has material all around it.
+    const bool sideways = need.type == "pocket" || need.type == "contour" || need.type == "outline" || need.type.starts_with("relief");
+    return bit.mm(bit.shank > bit.diameter || !sideways ? bit.cutting_length : bit.reach);
+}
 
 std::optional<std::string> too_short(const Bit &bit, const Need &need, Units units) {
-    if (!need.depth || depth_of(bit) >= *need.depth - CLOSE)
+    if (!need.depth || depth_of(bit, need) >= *need.depth - CLOSE)
         return {};
-    return "It reaches only " + stock::length_text(depth_of(bit), units) + " deep, and this cut goes " + stock::length_text(*need.depth, units) + " deep.";
+    return "It reaches only " + stock::length_text(depth_of(bit, need), units) + " deep, and this cut goes " + stock::length_text(*need.depth, units) + " deep.";
 }
 
 /** The number a member can feel: two decimals of an inch or a millimetre, three when that would read as nothing. */
@@ -115,6 +131,13 @@ std::optional<Substitute> instead_of_flat(const Bit &bit, const Need &need, Unit
     return Substitute{&bit, left, "It is too wide for the inside corners: about " + about(left, units) + " of material stays in each."};
 }
 
+// trace: R-CAM-013.C9
+std::optional<Substitute> instead_of_drill(const Bit &bit, const Need &need) {
+    if (bit.type != "flat" || !need.hole)
+        return {};
+    return Substitute{&bit, 0, "It cuts the hole round and round, to the width that is drawn. It is " + size_text(bit, bit.diameter) + " wide."};
+}
+
 /** The flute style that an operation is best cut with (R-CAM-006 C3): 0 for the best, 1 for any other. */
 int flute_rank(const Bit &bit, const Need &need) {
     if (need.type == "pocket")
@@ -136,6 +159,10 @@ std::string reason_for(const Bit &bit, const Need &need, Units units) {
         return "Lines " + length(*need.line) + " wide need a fine tip, and " + degrees(FINE_ANGLE) + " is the one for lines this thin.";
     if (need.type == "countersink")
         return "It has the " + degrees(need.angle.value_or(*bit.angle)) + " of the screw head.";
+    if (is_before_bore(need))
+        return "It is the widest drill that leaves something for the bore.";
+    if (need.type == "spot")
+        return "Its point marks the middle of the hole.";
     if (need.hole && (bit.type == "drill" || bit.type == "tap"))
         return "It has the size of the hole, " + hole_text(need, units) + ".";
     const auto most = widest(need);
@@ -173,7 +200,8 @@ Need need_of(const std::string &type, const json::Object &need, const json::Obje
             .head = number(need, "head"),
             .angle = number(need, "angle"),
             .material = std::move(material),
-            .sheet = sheet};
+            .sheet = sheet,
+            .accepted = number(settings, "acceptedDifference").value_or(0)};
 }
 
 // trace: R-CAM-006.C1
@@ -185,8 +213,8 @@ std::optional<std::string> unsuited(const Bit &bit, const Need &need, Units unit
         return problem;
     if (const auto most = widest(need); most && cuts_corners(bit) && bit.width() > *most + CLOSE)
         return "It is wider than " + stock::length_text(*most, units) + ", the most that fits here.";
-    if (need.hole && (bit.type == "drill" || bit.type == "tap") && need.type != "spot" && std::abs(bit.width() - *need.hole) > SAME_HOLE)
-        return "It is not " + hole_text(need, units) + " wide, as the hole.";
+    if (need.hole && (bit.type == "drill" || bit.type == "tap") && need.type != "spot" && (is_before_bore(need) ? bit.width() < *need.narrowest - CLOSE || bit.width() > *need.hole + CLOSE : std::abs(bit.width() - *need.hole) > SAME_HOLE))
+        return is_before_bore(need) ? "It is not from " + stock::length_text(*need.narrowest, units) + " to " + stock::length_text(*need.hole, units) + " wide. A bore follows this drill." : "It is not " + hole_text(need, units) + " wide, as the hole.";
     if (need.angle && bit.angle && std::abs(*bit.angle - *need.angle) > SAME_ANGLE)
         return "Its angle is not " + degrees(*need.angle) + ".";
     if (need.type == "countersink" && need.head && bit.width() < *need.head - CLOSE)
@@ -198,13 +226,23 @@ std::optional<std::string> unsuited(const Bit &bit, const Need &need, Units unit
 std::optional<std::string> harm_of(const Bit &bit, const Need &need, Units units) {
     if (auto problem = too_short(bit, need, units))
         return problem;
-    if (need.narrowest && cuts_corners(bit) && bit.width() > *need.narrowest + CLOSE)
+    if (is_drilling(need) && cuts_corners(bit) && need.hole && bit.width() > *widest(need) + CLOSE)
+        return "It is too wide to go round in the hole, " + hole_text(need, units) + ".";
+    if (need.narrowest && !is_drilling(need) && cuts_corners(bit) && bit.width() > *need.narrowest + CLOSE)
         return "It is wider than the narrowest place, " + stock::length_text(*need.narrowest, units) + ".";
-    if (need.hole && need.type != "countersink" && need.type != "spot" && (bit.type == "drill" || bit.type == "tap") && bit.width() > *need.hole + SAME_HOLE)
+    if (need.hole && need.type != "countersink" && need.type != "spot" && (bit.type == "drill" || bit.type == "tap") && bit.width() > *need.hole + (is_before_bore(need) ? CLOSE : std::max(DRILL_DIFFERENCE, need.accepted) + CLOSE))
         return "It is wider than the hole, " + hole_text(need, units) + ".";
     if (need.type == "countersink" && need.angle && bit.angle && *bit.angle < *need.angle - SAME_ANGLE)
         return "Its cone is steeper than the screw head and would cut below it.";
     return {};
+}
+
+double difference_of(const Bit &drill, double hole) { return std::round((drill.width() - hole) * 1e4) / 1e4; }
+
+std::string difference_text(const Bit &drill, double hole, Units units) {
+    const double difference = difference_of(drill, hole);
+    return "The hole is " + stock::length_text(hole, units) + " wide and this drill " + stock::length_text(drill.width(), units) + ": " + stock::length_text(std::abs(difference), units) +
+           (difference > 0 ? " too wide." : " too narrow.");
 }
 
 // trace: R-CAM-006.C2, R-CAM-006.C3, R-CAM-006.C4, R-CAM-006.C7
@@ -235,6 +273,8 @@ std::string needed_text(const Need &need, Units units) {
         text += " bit";
     if (const auto most = widest(need); most && (types.front() == "flat" || types.front() == "ball"))
         text += " at most " + stock::length_text(*most, units) + " wide";
+    else if (is_before_bore(need))
+        text += " from " + stock::length_text(*need.narrowest, units) + " to " + stock::length_text(*need.hole, units) + " wide";
     else if (need.hole && (types.front() == "drill" || types.front() == "tap"))
         text += " of " + hole_text(need, units);
     else if (need.type == "countersink" && need.head)
@@ -252,7 +292,7 @@ std::vector<Substitute> substitutes(const std::vector<Bit> &bits, const Need &ne
     for (const auto &bit : bits) {
         if (!bit.owned() || harm_of(bit, need, units))
             continue;
-        if (auto one = need.type == "countersink" ? instead_of_countersink(bit, need, units) : flat ? instead_of_flat(bit, need, units) : std::nullopt)
+        if (auto one = need.type == "countersink" ? instead_of_countersink(bit, need, units) : is_drilling(need) ? instead_of_drill(bit, need) : flat ? instead_of_flat(bit, need, units) : std::nullopt)
             result.push_back(*std::move(one));
     }
     std::ranges::stable_sort(result, {}, [](const Substitute &one) { return std::tuple(one.effect, -one.bit->width()); });

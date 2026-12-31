@@ -1267,6 +1267,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Width of the tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the flat end of the point is: 0 when it is sharp. Leave it empty when nobody says, then lines come out a little wider than drawn.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From one turn of the thread to the next, such as 0.8 mm for M5. The feed of the tap comes from it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Corner radius</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1448,11 +1464,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>the round wall of a hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Face</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Makes the top of the blank flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the flat top of the part</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1464,6 +1488,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>the floor of a pocket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Contour</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1472,7 +1500,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>a wall of the outline or of an opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marks the middle of a hole, so that the drill does not wander</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Makes a hole as wide as the drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Peck drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drills a deep hole in short steps and comes up each time to clear the chips</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1488,7 +1536,35 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Pin holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drills holes for the pins that hold the board in place when it is turned over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts a groove around each copper line, so that the lines do not touch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts the finished circuit board out of its blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cuts a thread into a drilled hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the cone at the top of a hole</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1500,11 +1576,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>the floor of an engraved line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>V-carve</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Cuts letters and shapes with a V, deeper where they are wider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the floor of a letter or a shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2778,34 +2862,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Face</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pocket</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Contour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Drill</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bore</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Engrave</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>V-carve</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Relief</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2857,7 +2913,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Click the floor of a pocket or a wall of the outline in the view, then Use selection</source>
+        <source>Click %1 in the view, then Use selection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3493,6 +3549,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Choose from the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>How fast</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3546,6 +3606,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Nobody has cut with these numbers here yet. They come from the makers of the bits, and the limits from the published data of the machine, not from measuring yours. Start with Gentle on a piece of scrap.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It follows from the pitch of the tap and the spindle speed. Any other feed would tear the thread.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3659,10 +3723,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
 <context>
     <name>CutShape</name>
     <message>
-        <source>Select faces: the floor of a pocket, or a wall of the outline. Edges and whole parts cannot be taken here.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>This face belongs to another part than the one that this job cuts.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3680,10 +3740,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Use selection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cuts the faces that are selected in the view: the floor of a pocket, or a wall of an outline or an opening.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3715,7 +3771,43 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>How far the rows of the path are apart, in percent of the width of the bit.</source>
+        <source>Select a face: %1. Edges and whole parts cannot be taken here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this drill all the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the rows of the path are apart, in percent of the width of the bit. With 40 % each row overlaps the one before by 60 %.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Passes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>as the bit needs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In how many layers of the same depth the top is taken off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Below the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the bit goes on below the blank where a hole goes through, so that it comes out clean. Put a board under the work that may be drilled into.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size of the drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hole becomes as wide as the drill and not as it is drawn. Tick it only when that does not matter.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3762,12 +3854,20 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <source>Nothing to cut is chosen yet. Click it in the view, then Use selection.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Cuts the whole top of the part.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Cuts %n shape(s) of the model.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Takes the faces that are selected in the view: %1.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The toolpath is drawn as soon as the cut is added.</source>

@@ -21,12 +21,13 @@ namespace render {
 struct Item;
 }
 
-/** The named faces of what is selected, as an operation on this body takes them; empty with the reason in `why` when it cannot. */
-QJsonArray geometryOf(const Project &project, const std::vector<render::Item> &selected, const QString &body, QString &why);
+/** The named faces of what is selected, as an operation of this type on this body takes them; empty with the reason in `why` when it cannot. */
+QJsonArray geometryOf(const Project &project, const std::vector<render::Item> &selected, const QString &body, const QString &type, QString &why);
 
 /**
- * What a pocket or a contour cuts, on which side of it the bit runs, how far its rows are apart and the tabs that hold the part, all as the
- * model gives them until somebody types something else; and what the toolpath says. It belongs to a CutPanel, whose form it adds rows to.
+ * What an operation cuts, on which side of it the bit runs, how far its rows are apart, in how many layers, how far a drill goes below the
+ * blank and the tabs that hold the part, all as the model gives them until somebody types something else; and what the toolpath says. It
+ * belongs to a CutPanel, whose form it adds rows to.
  */
 class CutShape : public QObject {
     Q_OBJECT
@@ -49,7 +50,9 @@ public:
     QJsonArray geometry() const;
     /** Only what was chosen since the panel opened: the shape that a cut has already stays as it is, also when it is gone. */
     QJsonArray newGeometry() const;
-    /** What somebody typed of side, stepover and tabs. */
+    /** Whether the member still has to choose what is cut; facing takes the whole top without it. */
+    bool isShapeMissing() const;
+    /** What somebody typed of side, stepover, layers, the way below the blank and tabs, and the difference of a drill that was accepted. */
     QJsonObject settings() const;
     /** Forgets the side that was typed, so that it comes from the model. */
     void resetSide() { m_side.reset(); }
@@ -59,6 +62,12 @@ public:
     void showType(const QString &type);
     /** Shows what the core measured of the shape. */
     void showMeasured(const QJsonObject &measured);
+    /** Shows how far the drill is from the width of its hole, `difference` of the view `bit_choice`, with a box to take it all the same. */
+    void showDifference(const QJsonObject &difference);
+    /** Whether the drill is one of the wrong size that nobody accepted. */
+    bool isRefused() const;
+    /** Another bit has to be accepted anew. */
+    void forgetDifference() { m_accepted.reset(); }
     /** Shows what is known of the toolpath of the operation; of none for a new one. */
     void showPath(const CamOperation *operation);
 
@@ -73,6 +82,7 @@ signals:
 private:
     void typeTabs();
     void showTabs(const QJsonObject &tabs);
+    void showShape();
 
     Project &m_project;
     QFormLayout *m_form = nullptr;
@@ -80,15 +90,17 @@ private:
     QJsonArray m_geometry;
     bool m_isNew = false; ///< Whether the shape was chosen since the panel opened.
     std::optional<QString> m_side;
-    std::optional<double> m_stepover;
+    std::optional<double> m_stepover, m_belowTyped, m_accepted;
+    std::optional<int> m_layersTyped;
+    double m_difference = 0; ///< In mm, of the drill that is chosen; 0 for one that suits.
     QJsonObject m_tabs; ///< As somebody typed them; empty until then.
     double m_narrowest = 0, m_corner = 0;
 
-    QLabel *m_shape, *m_path, *m_reach;
+    QLabel *m_shape, *m_path, *m_reach, *m_wrongDrill;
     QWidget *m_tabRow = nullptr;
     QPushButton *m_use, *m_smaller;
     QComboBox *m_sides;
-    QSpinBox *m_rows, *m_count;
-    QCheckBox *m_hasTabs;
-    LengthField *m_width, *m_height;
+    QSpinBox *m_rows, *m_layers, *m_count;
+    QCheckBox *m_hasTabs, *m_isAccepted;
+    LengthField *m_below, *m_width, *m_height;
 };

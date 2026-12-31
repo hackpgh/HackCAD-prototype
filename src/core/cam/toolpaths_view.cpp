@@ -188,9 +188,9 @@ std::string refusal_of(const Operation &operation, const Toolpath &path) {
 }
 
 /** One job with the paths of its operations; nothing when it was stopped. */
-std::optional<json::Value> job_json(const Model &model, const eval::Plan &plan, const Job &job, const Limits &limits, const std::function<bool()> &stop) {
+std::optional<json::Value> job_json(const Model &model, const eval::Plan &plan, const Job &job, const Machine *machine, const std::function<bool()> &stop) {
     const auto placed = place(model, job.body, job.blank);
-    const Shop shop{.model = model, .job = job, .material = material_of(model, plan, job), .limits = limits, .thickness = placed.blank ? placed.blank->size().z : 0, .store = paths(), .stop = stop};
+    const Shop shop{.model = model, .job = job, .material = material_of(model, plan, job), .limits = machine ? limits_of(*machine) : Limits{}, .thickness = placed.blank ? placed.blank->size().z : 0, .tapping = machine && machine->tapping, .store = paths(), .stop = stop};
     json::Array setups;
     std::string refusal;
     for (const auto &setup : job.setups) {
@@ -234,8 +234,7 @@ json::Value toolpaths(const Model &model, const json::Value &args, const std::fu
     for (const auto &job : model.jobs) {
         if (!wanted.empty() && job->id != wanted)
             continue;
-        const auto *machine = find(machines, job->machine.id);
-        auto one = job_json(model, plan, *job, machine ? limits_of(*machine) : Limits{}, stop);
+        auto one = job_json(model, plan, *job, find(machines, job->machine.id), stop);
         if (!one)
             return {json::Object{{"stopped", {true}}}};
         jobs.push_back(*std::move(one));

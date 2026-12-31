@@ -1639,6 +1639,17 @@
       "words": [
         "Job setup",
         "Add setup",
+        "Face",
+        "Pocket",
+        "Contour",
+        "Spot",
+        "Drill",
+        "Bore",
+        "Tap",
+        "Countersink",
+        "Engrave",
+        "V-carve",
+        "Relief",
         "Simulate",
         "Post G-code",
         "Setup sheet"
@@ -1674,7 +1685,12 @@
   },
   "SCR-CAM-02": {
     "E1": {},
-    "E2": {},
+    "E2": {
+      "except": {
+        "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.": "only for a drill of another size; the picture another size shows it, viewport_hole_cut_test checks it",
+        "Use this drill all the same": "the same"
+      }
+    },
     "E3": {},
     "E4": {},
     "E5": {

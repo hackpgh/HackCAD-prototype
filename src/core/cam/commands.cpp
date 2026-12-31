@@ -274,6 +274,12 @@ Problem fit_contour(const Model &model, const Job &job, const Setup &setup, Oper
     return {};
 }
 
+// trace: R-CAM-013.C5
+/** A tap goes in by one pitch with every turn, so its feed is no choice: another one breaks the tap or the thread. */
+bool sets_feed(const json::Object &settings) {
+    return std::ranges::any_of(settings, [](const auto &one) { return (one.first == "feed" || one.first == "plungeFeed") && !one.second.template as<std::monostate>(); });
+}
+
 /** The fields of an operation that `add_operation` and `change_operation` share. */
 Problem take_operation(const Model &model, Job &job, const Setup &setup, Operation &operation, const json::Value &args) {
     if (auto name = field_in<std::string>(args, "name"))
@@ -287,6 +293,10 @@ Problem take_operation(const Model &model, Job &job, const Setup &setup, Operati
     const auto *settings = args.member("settings");
     if (operation.tool != tool || (settings && settings->member("preset")))
         forget_typed_numbers(operation.settings);
+    if (operation.tool != tool)
+        operation.settings.erase("acceptedDifference");
+    if (settings && operation.type == "tap" && sets_feed(*settings->as<json::Object>()))
+        return Refusal{"The feed of a tap is its pitch times the spindle speed. Change the spindle speed instead."};
     if (settings)
         if (auto problem = limit_problem(*settings->as<json::Object>(), limits_in(args), model.units))
             return Refusal{*std::move(problem)};

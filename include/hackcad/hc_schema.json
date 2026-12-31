@@ -4011,6 +4011,8 @@
         "diameter": { "type": "number" },
         "angle": { "description": "Of the whole tip, in degrees.", "type": "number" },
         "cornerRadius": { "type": "number" },
+        "tipWidth": { "description": "Of the flat end of a V-bit: 0 for a sharp one, missing when nobody said (R-CAM-014 C2).", "type": "number" },
+        "pitch": { "description": "Of the thread that a tap cuts (R-CAM-013 C5).", "type": "number" },
         "cuttingLength": { "type": "number" },
         "reach": { "description": "How far it goes in before the holder touches.", "type": "number" },
         "shank": { "type": "number" },
@@ -4165,6 +4167,9 @@
         "depthPerPass": { "description": "In mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
         "preset": { "description": "How hard it cuts; `normal` when missing. Feed, speed and depth come from it and the bit unless they are typed (R-CAM-007).", "$ref": "#/$defs/cam_preset" },
         "tabs": { "$ref": "#/$defs/tabs" },
+        "passes": { "description": "In how many layers of the same depth a face is cut (R-CAM-015 C2).", "type": "integer", "minimum": 1, "maximum": 100 },
+        "below": { "description": "How far a drill goes below the blank at a hole that goes through, in mm; 0.5 when missing.", "type": "number", "minimum": 0, "maximum": 100 },
+        "acceptedDifference": { "description": "The difference between a hole and its drill that the member accepted, in mm (R-CAM-013 C7).", "type": "number", "minimum": 0, "maximum": 1000 },
         "feed": { "description": "In mm/min, as `plungeFeed`.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
         "plungeFeed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
         "spindleSpeed": { "description": "In rpm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }
@@ -4180,6 +4185,9 @@
         "stepover": { "description": "From 5 to 90; any other number is refused with that range.", "oneOf": [{ "type": "null" }, { "type": "number" }] },
         "depthPerPass": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "tabs": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/tabs" }] },
+        "passes": { "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1, "maximum": 100 }] },
+        "below": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0, "maximum": 100 }] },
+        "acceptedDifference": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0, "maximum": 1000 }] },
         "preset": { "description": "Takes typed numbers away.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/cam_preset" }] },
         "feed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "plungeFeed": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
@@ -12491,13 +12499,14 @@
         "materials": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "name": { "type": "string" } } } },
         "needed": { "type": "string" },
         "measured": {
-          "description": "What the shape of a pocket or a contour says, in mm, with what somebody typed over it: the narrowest place, the tightest round corner, the depth below the top of the blank, the side of the line that leaves the part whole, and the tabs. `problem` says why the shape cannot be cut from this side.",
+          "description": "What the shape of a cut says, in mm (the angle of a countersink in degrees), with what somebody typed over it: the narrowest place, the tightest round corner, the depth below the top of the blank, the side of the line that leaves the part whole, and the tabs. `problem` says why the shape cannot be cut from this side.",
           "type": "object",
           "required": ["problem"],
           "additionalProperties": false,
           "properties": {
             "problem": { "type": "string" },
             "narrowest": { "type": "number" }, "corner": { "type": "number" }, "depth": { "type": "number" },
+            "hole": { "type": "number" }, "head": { "type": "number" }, "angle": { "type": "number" }, "line": { "type": "number" },
             "side": { "enum": ["outside", "inside"] },
             "tabs": { "$ref": "#/$defs/tabs" }
           }
@@ -12526,6 +12535,7 @@
         },
         "numbers": { "$ref": "#/$defs/cut_numbers" },
         "ask": { "type": "string" },
+        "difference": { "description": "How much wider than its hole a drill is, in mm, below 0 when it is narrower: only when it is more than 0.05 mm, which somebody has to accept (R-CAM-013 C7, C8).", "type": "object", "required": ["value", "text"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "text": { "type": "string" } } },
         "note": { "type": "string" },
         "sources": { "$ref": "#/$defs/bit_sources" }
       }

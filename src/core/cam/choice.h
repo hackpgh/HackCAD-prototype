@@ -27,16 +27,28 @@ struct Need {
     std::optional<double> angle = {};     ///< Of a countersink or a V-carve, in degrees.
     std::string material = {};            ///< One of MATERIALS; empty when it is not known.
     bool sheet = false;                   ///< Whether it is cut from sheet goods.
+    double accepted = 0;                  ///< The difference between a hole and its drill that somebody accepted.
 };
+
+/** How far a drill may be from the hole that is drawn without anybody being asked (R-CAM-013 C7). */
+inline constexpr double DRILL_DIFFERENCE = 0.05;
 
 /** The need of an operation: its `need` (`cam_need` in the schema) and the depth in its settings. */
 Need need_of(const std::string &type, const json::Object &need, const json::Object &settings, std::string material, bool sheet);
+
+/** Whether the cut makes a hole as wide as its bit. */
+bool is_drilling(const Need &need);
 
 /** Why a bit does not suit a cut; nothing when it does (R-CAM-006 C1). */
 std::optional<std::string> unsuited(const Bit &bit, const Need &need, Units units);
 
 /** Why a bit would spoil the part: it is too short, or takes away material that must stay (R-CAM-008 C3); nothing when it would not. */
 std::optional<std::string> harm_of(const Bit &bit, const Need &need, Units units);
+
+/** How much wider than a hole its drill is, to a ten-thousandth of a mm; below 0 when it is narrower. */
+double difference_of(const Bit &drill, double hole);
+/** The same as one sentence with both widths (R-CAM-013 C8). */
+std::string difference_text(const Bit &drill, double hole, Units units);
 
 /** A bit that is named to the member, and why. */
 struct Choice {

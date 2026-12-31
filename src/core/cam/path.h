@@ -38,6 +38,7 @@ struct Unreached {
 struct Cutter {
     double radius = 0;
     bool centre_cutting = false; ///< Marked as one that cuts straight down.
+    std::optional<double> across = {}; ///< How long a ring has to be across to go down along it, when that is not the usual for a flat end.
 };
 
 /** How deep, in the coordinates of the setup. */
@@ -45,6 +46,7 @@ struct Depths {
     double top = 0;      ///< Of the blank.
     double floor = 0;
     double per_pass = 0;
+    std::optional<double> from = {}; ///< How far down the room is empty already, when it is.
 };
 
 /** A path, or in `problem` why there is none. */
@@ -54,6 +56,8 @@ struct Path {
     std::vector<cutting::Point> no_way_down = {}; ///< Rooms that this bit can be in and cannot get down into.
     int layers = 0;
     bool stopped = false;
+    bool flat = false;                 ///< Of a carved shape: a part of it got a flat floor (R-CAM-014 C7).
+    std::vector<Unreached> thin = {};  ///< Of a carved shape: places narrower than the tip of the bit (R-CAM-014 C8).
 };
 
 /** How far the bit is lifted over the blank between two cuts, in mm. */
@@ -64,7 +68,7 @@ inline constexpr double RAMP = 3;
 inline constexpr double GRAZE = 0.002;
 
 /** How long a ring has to be across so that the bit gets down along it: without that a bit that does not cut at its middle stands on a stub. */
-inline double needed_across(const Cutter &cutter) { return cutter.radius * (cutter.centre_cutting ? 0.2 : 1); }
+inline double needed_across(const Cutter &cutter) { return cutter.across.value_or(cutter.radius * (cutter.centre_cutting ? 0.2 : 1)); }
 
 /** The depths of the layers from the first to the floor: equal ones, none deeper than a pass (C3). */
 std::vector<double> layers(double top, double floor, double per_pass);
@@ -72,8 +76,10 @@ std::vector<double> layers(double top, double floor, double per_pass);
 /**
  * Clears all of a room that the bit can get to, from the inside out (R-CAM-010).
  * @param stepover how far the ways lie apart, in mm
+ * @param air      whether all of the bit is beside the blank when its middle is at a point; where a way passes such a point the bit goes
+ *                 down there and clears from the outside in (R-CAM-015 C4)
  */
-Path clear(const Space &room, const Cutter &cutter, const Depths &depths, double stepover, const std::function<bool()> &stop);
+Path clear(const Space &room, const Cutter &cutter, const Depths &depths, double stepover, const std::function<bool()> &stop, const std::function<bool(cutting::Point)> &air = {});
 
 /**
  * Cuts along contours that keep the radius of the bit from the part, and leaves tabs (R-CAM-011).

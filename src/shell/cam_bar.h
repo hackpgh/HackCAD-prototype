@@ -30,7 +30,7 @@ signals:
     void jobWanted();
     /** Another setup is to be added, with the blank turned: `none`, `x` or `y`. */
     void setupWanted(const QString &flip);
-    /** A cut of this type is to be planned: `pocket` or `contour`. */
+    /** A cut of this type is to be planned, by its ID in the schema such as `pocket`. */
     void cutWanted(const QString &type);
 
 private:

@@ -29,6 +29,7 @@ struct Workpiece {
     double top = 0, bottom = 0;             ///< Of the body.
     double blank_top = 0, blank_bottom = 0;
     cutting::Box around;                    ///< The body, seen from above.
+    cutting::Box block;                     ///< The blank, seen from above.
     std::vector<double> corners;            ///< How high each corner of the body is, the first being number 1.
     std::vector<kernel::Looks> faces;       ///< What each face looks like, in the model.
 

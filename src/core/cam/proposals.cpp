@@ -1,20 +1,23 @@
 #include "core/cam/proposals.h"
 
 #include "core/attach/part_name.h"
+#include "core/cam/hole_path.h"
+#include "core/cam/hole_place.h"
+#include "core/cam/made.h"
 #include "core/cam/order.h"
 #include "core/cam/toolpath.h"
+#include "core/cam/work_parts.h"
+#include "core/features/hole_sizes.h"
+#include "core/tolerance/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <iterator>
-#include <map>
 #include <numbers>
 #include <set>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -25,52 +28,23 @@ namespace {
 constexpr double LEVEL = 1e-3;
 /** The radius of the small bit that a shape is tried with: where not even this one gets, nothing is proposed. */
 constexpr double TRIED = 0.5;
+/** A drill before a bore leaves at least this much of the diameter for it, in mm. */
+constexpr double LEFT_TO_BORE = 0.5;
 
-/** The steps of a part, by ID. */
-using Steps = std::map<std::string, const Feature *, std::less<>>;
-
-/** A name of a face taken apart: the step that made it first, before any copies, and what the face is there. */
-struct Made {
-    const Feature *step = nullptr;
-    std::string role;
-};
-
-Made made_by(const Steps &steps, std::string_view path) {
-    Made made;
-    int depth = 0;
-    std::size_t from = 0;
-    for (std::size_t i = 0; i <= path.size(); ++i) {
-        const char c = i < path.size() ? path[i] : '/';
-        depth += c == '(' ? 1 : c == ')' ? -1 : 0;
-        if (c != '/' || depth)
-            continue;
-        const auto word = path.substr(from, i - from);
-        if (const auto found = steps.find(word); found != steps.end())
-            made.step = found->second;
-        made.role = word;
-        from = i + 1;
-    }
-    return made;
-}
-
-std::string setting(const Feature &step, const char *name) {
-    const auto found = step.params.find(name);
-    const auto *word = found == step.params.end() ? nullptr : found->second.as<std::string>();
-    return word ? *word : std::string();
+/** What two operations have in common that cut a face in the same way: their type, and for a contour its place in the order. */
+std::string way_of(const Operation &operation) {
+    return operation.type == "contour" || operation.type == "outline" ? "contour " + std::to_string(rank_of(operation)) : operation.type;
 }
 
 /** Reads the faces of the body one after the other and puts them with the operation that cuts them. */
 class Reading {
   public:
-    Reading(const Model &model, const Job &job, const Workpiece &piece) : piece_(piece), body_(job.body) {
-        for (const auto &part : model.parts)
-            for (const auto &step : part->features)
-                steps_.emplace(step->id, step.get());
+    Reading(const Model &model, const Job &job, const Workpiece &piece) : piece_(piece), body_(job.body), steps_(steps_of(model)), reader_(piece) {
         for (const auto &setup : job.setups)
             for (const auto &operation : setup.operations)
                 for (const auto &one : operation.geometry)
                     if (const auto name = attach::part_name_from(one.member("face")))
-                        cut_.emplace(rank_of(operation), name->path);
+                        cut_.emplace(way_of(operation), name->path);
     }
 
     void read(bool last, bool only, bool blank_is_larger) {
@@ -109,16 +83,13 @@ class Reading {
     };
 
     Made maker_of(std::uint32_t face) const {
-        for (const auto &path : piece_.body->index.faces().at(face - 1))
-            if (auto made = made_by(steps_, path); made.step)
-                return made;
-        return {};
+        return maker(steps_, *piece_.body, face);
     }
 
     /** Whether an operation of the job cuts a face already, in the way of this one. */
     bool is_cut(const Operation &operation, std::uint32_t face) const {
-        const int rank = rank_of(operation);
-        return std::ranges::any_of(piece_.body->index.faces().at(face - 1), [&](const std::string &path) { return cut_.contains({rank, path}); });
+        const auto way = way_of(operation);
+        return std::ranges::any_of(piece_.body->index.faces().at(face - 1), [&](const std::string &path) { return cut_.contains({way, path}); });
     }
 
     void add(const Feature *step, const std::string &word, const std::string &type, const std::vector<std::uint32_t> &faces, More more) {
@@ -195,10 +166,11 @@ class Reading {
     void hole_face(const Feature &step, const std::string &role, std::uint32_t face) {
         const auto rims = rims_of(face);
         if (role == "bore") {
-            if (rims.closed_above && !is_cut(like("drill"), face))
-                look_down(step);
-            else if (!rims.closed_above)
-                add(&step, "Holes", "drill", {face}, {.side = {}, .need = need_of_hole(rims.high)});
+            if (is_made(face))
+                return;
+            if (rims.closed_above)
+                return look_down(step);
+            bore_face(step, face, rims.high);
         } else if (role == "head" && setting(step, "kind") == "countersink") {
             const auto [low, high] = piece_.heights(face);
             if (rims.low > rims.high) {
@@ -214,8 +186,42 @@ class Reading {
         }
     }
 
+    /** Whether the job makes a hole already. Its marks alone do not. */
+    bool is_made(std::uint32_t face) const {
+        return is_cut(like("drill"), face) || is_cut(like("peck_drill"), face) || is_cut(like("bore"), face);
+    }
+
+    // trace: R-CAM-013.C1, R-CAM-013.C2
+    /** What makes a hole, one after the other: a mark for the drill, the hole itself, and then its thread or its exact width. */
+    void bore_face(const Feature &step, std::uint32_t face, double wide) {
+        auto need = need_of_hole(wide);
+        const auto kind = setting(step, "kind");
+        const bool tapped = kind == "tapped";
+        if (!tapped && is_exact(step, wide)) {
+            // The bore does the rest, so any drill that leaves it something will do. Without one the bore goes round from the start.
+            if (wide / 2 < wide - LEFT_TO_BORE)
+                add(&step, "Holes", "drill", {face}, {.side = {}, .need = {{"hole", json::Value{rounded_size(wide - LEFT_TO_BORE)}}, {"narrowest", json::Value{rounded_size(wide / 2)}}}});
+            return add(&step, "Bore", "bore", {face}, {});
+        }
+        // A cone or a seat for the head comes around the hole, so nobody sees whether the drill wandered a little.
+        if (kind != "countersink" && kind != "counterbore")
+            add(&step, "Marks", "spot", {face}, {.side = {}, .need = need});
+        add(&step, "Holes", "drill", {face}, {.side = {}, .need = std::move(need)});
+        if (!tapped)
+            return;
+        if (const auto *size = features::hole_size(setting(step, "size")))
+            add(&step, "Tap " + (size->inch ? features::thread_name(*size) : size->id), "tap", {face}, {.side = {}, .need = need_of_hole(size->nominal)});
+    }
+
+    /** Whether a hole has to be so exact that a drill, which cuts up to 0.05 mm beside its size, is not enough. */
+    static bool is_exact(const Feature &step, double wide) {
+        const auto tolerance = tolerance::of(step, "diameter", wide);
+        return tolerance && (tolerance->type == tolerance::Type::fit || tolerance->upper - tolerance->lower < 0.1);
+    }
+
+    static double rounded_size(double value) { return std::round(value * 1e6) / 1e6; }
     static json::Object need_of_hole(double diameter) {
-        return diameter > 0 ? json::Object{{"hole", json::Value{std::round(diameter * 1e6) / 1e6}}} : json::Object{};
+        return diameter > 0 ? json::Object{{"hole", json::Value{rounded_size(diameter)}}} : json::Object{};
     }
 
     /** An operation of a type, to ask whether the job has one like it. */
@@ -233,16 +239,27 @@ class Reading {
     // trace: R-CAM-009.C5
     /** Only what the bit gets to from above without cutting into something that stays. */
     bool is_reached(Found &one) {
-        if (!has_toolpath(one.operation.type))
+        if (is_hole_work(one.operation.type)) {
+            std::erase_if(one.faces, [&](std::uint32_t face) { return is_covered(face); });
+            return !one.faces.empty();
+        }
+        if (one.operation.type == "engrave")
             return true;
         std::erase_if(one.faces, [&](std::uint32_t face) { return !room_of(one.operation, piece_, {.faces = {face}, .edges = {}}, TRIED).problem.empty(); });
         return !one.faces.empty();
     }
 
+    /** Whether something that stays is above a hole. One that cannot be read stays in: its operation says what is wrong. */
+    bool is_covered(std::uint32_t face) const {
+        const auto found = reader_.round({face});
+        return found.problem.empty() && !std::ranges::all_of(found.holes, [&](const RoundHole &hole) { return reader_.is_free(hole.at, hole.bottom, hole.top, hole.radius, hole.radius, 0); });
+    }
+
     const Workpiece &piece_;
     std::string body_;
     Steps steps_;
-    std::set<std::pair<int, std::string>> cut_; ///< The rank of an operation of the job, and the name of a face that it cuts.
+    HoleReader reader_;
+    std::set<std::pair<std::string, std::string>> cut_; ///< The way of an operation of the job, and the name of a face that it cuts.
     std::vector<Found> found_;
     std::vector<std::string> other_side_;
 };

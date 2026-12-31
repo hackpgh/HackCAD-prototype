@@ -56,6 +56,8 @@ std::optional<double> numberIn(const QJsonObject &object, QLatin1StringView name
     return value.isDouble() ? std::optional(value.toDouble()) : std::nullopt;
 }
 
+QString angleText(double degrees) { return CutPanel::tr("%1°").arg(QLocale().toString(degrees, 'g', 6)); }
+
 /** Where a bit lies, as the shop says it. */
 QString placeOf(const QJsonObject &bit) {
     const auto drawer = bit["drawer"_L1].toString();
@@ -69,7 +71,7 @@ QString placeOf(const QJsonObject &bit) {
 CutPanel::CutPanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_project(project), m_heading(headingOf(tr("Cut"))), m_line(quietLabel({})), m_name(new QLineEdit), m_types(new QComboBox),
       m_materials(new QComboBox), m_angle(new QLineEdit), m_depth(new LengthField(project)), m_picture(new QLabel), m_bitName(boldLabel({})), m_bitPlace(quietLabel({})),
-      m_why(noteOf(u"SCR-CAM-02.E4"_s, WordsFrom::core)), m_missing(noteOf(u"cutNeeds"_s, WordsFrom::core)), m_use(new SentenceButton), m_other(new SentenceButton),
+      m_why(noteOf(u"SCR-CAM-02.E4"_s, WordsFrom::core)), m_missing(noteOf(u"cutNeeds"_s, WordsFrom::core)), m_use(new SentenceButton), m_other(new SentenceButton), m_library(new SentenceButton),
       m_add(new SentenceButton), m_others(new QVBoxLayout), m_presets(new QButtonGroup(this)), m_speed(new RateField(RateField::Kind::speed, project)),
       m_feed(new RateField(RateField::Kind::feed, project)), m_plunge(new RateField(RateField::Kind::feed, project)), m_perPass(new LengthField(project)), m_over(noteOf(u"cutOver"_s)), m_chipLoad(new QLabel),
       m_passes(quietLabel({})), m_limited(noteOf(u"cutLimited"_s)), m_ask(noteOf(u"cutAsk"_s, WordsFrom::core)),
@@ -82,7 +84,8 @@ CutPanel::CutPanel(Project &project, QWidget *parent)
 
     m_types->setObjectName(u"cutType"_s);
     for (const auto &kind : cutKinds())
-        m_types->addItem(kind.name, kind.id);
+        if (!kind.isForBoards)
+            m_types->addItem(kind.name, kind.id);
     m_name->setObjectName(u"cutName"_s);
     m_name->setAccessibleName(tr("Name of the cut"));
     m_line->setObjectName(u"cutLine"_s);
@@ -140,7 +143,8 @@ CutPanel::CutPanel(Project &project, QWidget *parent)
         m_type = m_types->currentData().toString();
         m_bit = {}; // it was chosen for the other cut
         m_tool.clear();
-        m_typed = {};
+        m_typed = m_kept = {};
+        m_shape->forgetDifference();
         showType();
         change();
     });
@@ -171,7 +175,12 @@ void CutPanel::addNeeds(QFormLayout &form) {
     m_angle->setPlaceholderText(tr("such as 82°"));
     m_angle->setAccessibleName(tr("Angle of the cone"));
     form.addRow(tr("Angle"), m_angle);
-    connect(m_angle, &QLineEdit::editingFinished, this, &CutPanel::change);
+    connect(m_angle, &QLineEdit::textEdited, this, [this](const QString &text) { m_hasAngle = !text.trimmed().isEmpty(); });
+    connect(m_angle, &QLineEdit::editingFinished, this, [this] {
+        if (m_angle->text() != m_shownAngle)
+            m_hasAngle = !m_angle->text().trimmed().isEmpty();
+        change();
+    });
     m_depth->setObjectName(u"cutDepth"_s);
     m_depth->setAccessibleName(tr("Depth"));
     m_depth->explain(tr("How deep the cut goes in all."));
@@ -231,6 +240,10 @@ QWidget *CutPanel::makeMissingCard() {
     m_add->setText(tr("Add bit"));
     m_add->setToolTip(tr("Opens the tool library with the sizes that this cut needs."));
     column->addWidget(m_add);
+    m_library->setObjectName(u"cutFromLibrary"_s);
+    m_library->setText(tr("Choose from the library"));
+    column->addWidget(m_library);
+    connect(m_library, &QPushButton::clicked, this, &CutPanel::otherBitWanted);
     connect(m_add, &QPushButton::clicked, this, [this] { emit newBitWanted(newBit()); });
     return m_missingCard;
 }
@@ -289,6 +302,8 @@ void CutPanel::addNumbers(QFormLayout &form) {
     m_chipLoad->setObjectName(u"cutChipLoad"_s);
     m_chipLoad->setAccessibleName(tr("Chip load"));
     m_chipLoad->setToolTip(tr("How much each cutting edge takes off per turn. It comes with the bit."));
+    m_chipLoad->setFocusPolicy(Qt::TabFocus); // so that its tip can be read without a pointer
+    showsTipOnFocus(*m_chipLoad);
     showsWordsFrom(*m_chipLoad, WordsFrom::core);
     form.addRow(tr("Chip load"), m_chipLoad);
     for (auto *note : {m_limited, m_ask, m_origin, m_careful})
@@ -324,17 +339,21 @@ void CutPanel::showType() {
     m_form->setRowVisible(m_angle, kind && kind->needs.contains(u"angle"_s));
     m_shape->showType(m_type);
     m_form->setRowVisible(m_reset, false);
+    const bool isTap = m_type == "tap"_L1;
+    m_feed->setReadOnly(isTap);
+    m_feed->explain(isTap ? tr("It follows from the pitch of the tap and the spindle speed. Any other feed would tear the thread.") : QString());
 }
 
 void CutPanel::start(const CamJob &job, const QString &operation, const QString &type) {
     m_job = job.id;
     m_operation = operation;
     m_type = type;
-    m_bit = m_recommended = m_suggested = m_typed = {};
+    m_bit = m_recommended = m_suggested = m_typed = m_kept = {};
     m_tool.clear();
     m_name->clear();
     m_angle->clear();
-    m_hasDepth = false;
+    m_shownAngle.clear();
+    m_hasDepth = m_hasAngle = false;
     m_depth->clear();
     for (auto &row : m_needs) {
         row.isTyped = false;
@@ -375,8 +394,12 @@ void CutPanel::edit(const CamJob &job, const CamOperation &operation) {
             row.field->setLength(*length);
             row.isTyped = true;
         }
-    if (const auto angle = numberIn(operation.need, "angle"_L1))
-        m_angle->setText(tr("%1°").arg(QLocale().toString(*angle, 'g', 6)));
+    m_kept = operation.need;
+    if (const auto angle = numberIn(operation.need, "angle"_L1)) {
+        m_shownAngle = angleText(*angle);
+        m_angle->setText(m_shownAngle);
+        m_hasAngle = true;
+    }
     if (const auto depth = numberIn(operation.settings, "depth"_L1)) {
         m_depth->setLength(*depth);
         m_hasDepth = true;
@@ -402,22 +425,26 @@ void CutPanel::setMachine(const QJsonObject &machine) {
 
 // trace: R-CAM-008.C6
 void CutPanel::setBit(const QJsonObject &bit) {
-    if (bit["id"_L1].toString() != m_tool)
+    if (bit["id"_L1].toString() != m_tool) {
         m_typed = {}; // they were for the other bit
+        m_shape->forgetDifference();
+    }
     m_bit = bit;
     m_tool = bit["id"_L1].toString();
     change();
 }
 
 QJsonObject CutPanel::need() const {
-    QJsonObject need;
     const auto *kind = cutKind(m_type);
     if (!kind)
-        return need;
+        return {};
+    auto need = m_kept; // also what has no row, such as how narrow the drill before a bore may be
+    for (const auto &id : kind->needs)
+        need.remove(id);
     for (const auto &row : m_needs)
         if (row.isTyped && row.field->length() > 0 && kind->needs.contains(row.id))
             need.insert(row.id, row.field->length());
-    if (auto text = m_angle->text().trimmed(); kind->needs.contains(u"angle"_s)) {
+    if (auto text = m_angle->text().trimmed(); m_hasAngle && kind->needs.contains(u"angle"_s)) {
         text.remove(u'°');
         if (const auto angle = BitEditor::numberIn(text); angle && *angle > 0 && *angle <= 180)
             need.insert(u"angle"_s, *angle);
@@ -463,7 +490,7 @@ QJsonObject CutPanel::arguments() const {
         args.insert(u"type"_s, type());
     } else {
         args.insert(u"operation"_s, m_operation);
-        for (const auto &key : {u"feed"_s, u"plungeFeed"_s, u"spindleSpeed"_s, u"depthPerPass"_s, u"depth"_s, u"side"_s, u"stepover"_s, u"tabs"_s})
+        for (const auto &key : {u"feed"_s, u"plungeFeed"_s, u"spindleSpeed"_s, u"depthPerPass"_s, u"depth"_s, u"side"_s, u"stepover"_s, u"tabs"_s, u"passes"_s, u"below"_s, u"acceptedDifference"_s})
             if (!settings.contains(key))
                 settings.insert(key, QJsonValue::Null);
     }
@@ -491,7 +518,7 @@ QJsonObject CutPanel::newBit() const {
     const auto wanted = need();
     const bool isMetric = m_project.units().id == "mm"_L1;
     const auto sizeOf = [&](QLatin1StringView name) { return wanted[name].toDouble() / (isMetric ? 1 : 25.4); };
-    static const QHash<QString, QString> TYPES{{u"countersink"_s, u"countersink"_s}, {u"engrave"_s, u"v_bit"_s}, {u"v_carve"_s, u"v_bit"_s}, {u"drill"_s, u"drill"_s},
+    static const QHash<QString, QString> TYPES{{u"countersink"_s, u"countersink"_s}, {u"engrave"_s, u"v_bit"_s}, {u"v_carve"_s, u"v_bit"_s}, {u"spot"_s, u"v_bit"_s}, {u"drill"_s, u"drill"_s}, {u"peck_drill"_s, u"drill"_s},
                                                {u"tap"_s, u"tap"_s}, {u"face"_s, u"surfacing"_s}, {u"relief_finish"_s, u"ball"_s}};
     QJsonObject bit{{u"type"_s, TYPES.value(m_type, u"flat"_s)}, {u"unit"_s, isMetric ? u"mm"_s : u"in"_s}, {u"flutes"_s, 2}};
     if (wanted.contains("angle"_L1))
@@ -516,6 +543,7 @@ void CutPanel::showChoice(const QJsonObject &choice) {
         m_materials->setItemText(0, stock["name"_L1].toString().isEmpty() ? tr("As the stock · not known") : tr("As the stock · %1").arg(stock["name"_L1].toString()));
     m_recommended = choice["recommended"_L1]["bit"_L1].toObject();
     m_suggested = choice["suggested"_L1].toObject();
+    m_shape->showDifference(choice["difference"_L1].toObject());
     showBit(choice);
     showMissing(choice);
     showNumbers(choice);
@@ -530,7 +558,7 @@ void CutPanel::showChoice(const QJsonObject &choice) {
 void CutPanel::showMeasured(const QJsonObject &measured) {
     if (!hasToolpath(m_type))
         return;
-    bool isTyped = m_hasDepth || m_shape->isSideTyped(measured);
+    bool isTyped = m_hasDepth || m_hasAngle || m_shape->isSideTyped(measured);
     const auto put = [&measured](LengthField &field, QLatin1StringView name) {
         if (field.hasFocus() && field.isModified())
             return; // somebody is typing
@@ -544,6 +572,11 @@ void CutPanel::showMeasured(const QJsonObject &measured) {
         if (!row.isTyped)
             put(*row.field, QLatin1StringView(row.id.toLatin1()));
     }
+    if (!m_hasAngle && !m_angle->hasFocus()) {
+        const auto angle = numberIn(measured, "angle"_L1);
+        m_shownAngle = angle ? angleText(*angle) : QString();
+        m_angle->setText(m_shownAngle);
+    }
     if (!m_hasDepth)
         put(*m_depth, "depth"_L1);
     m_shape->showMeasured(measured);
@@ -553,7 +586,7 @@ void CutPanel::showMeasured(const QJsonObject &measured) {
 void CutPanel::resetToModel() {
     for (auto &row : m_needs)
         row.isTyped = false;
-    m_hasDepth = false;
+    m_hasDepth = m_hasAngle = false;
     m_shape->resetSide();
     change();
 }
@@ -593,7 +626,7 @@ void CutPanel::showBit(const QJsonObject &choice) {
 // trace: SCR-CAM-02.E6, R-CAM-008.C3, R-CAM-008.C4, R-CAM-008.C5
 void CutPanel::showMissing(const QJsonObject &choice) {
     const auto needed = choice["needed"_L1].toString();
-    const bool isMissing = m_tool.isEmpty() && !needed.isEmpty();
+    const bool isMissing = (m_tool.isEmpty() || m_shape->isRefused()) && !needed.isEmpty();
     m_missingCard->setVisible(isMissing);
     while (const auto *item = m_others->takeAt(0)) {
         if (auto *widget = item->widget()) {
@@ -606,6 +639,7 @@ void CutPanel::showMissing(const QJsonObject &choice) {
     if (!isMissing)
         return;
     m_missing->setText(needed);
+    m_library->setVisible(m_bitCard->isHidden()); // else the card of the bit has "Choose another"
     colourWords(*m_missing, checkColour(palette()));
     for (const auto &one : choice["substitutes"_L1].toArray()) {
         const auto bit = one["bit"_L1].toObject();
@@ -646,7 +680,8 @@ void CutPanel::showNumbers(const QJsonObject &choice) {
     const auto numbers = choice["numbers"_L1].toObject();
     const auto texts = numbers["texts"_L1].toObject();
     const bool hasBit = !numbers.isEmpty();
-    m_form->setRowVisible(m_presetRow, hasBit);
+    const bool isTap = m_type == "tap"_L1, isAtOnce = isTap || m_type == "spot"_L1 || m_type == "countersink"_L1;
+    m_form->setRowVisible(m_presetRow, hasBit && !isTap);
     for (const auto &[field, key] : {std::pair{m_speed, "speed"_L1}, {m_feed, "feed"_L1}, {m_plunge, "plunge"_L1}}) {
         m_form->setRowVisible(field, hasBit);
         if (field->problem().isEmpty()) // else somebody still has to put it right
@@ -654,8 +689,9 @@ void CutPanel::showNumbers(const QJsonObject &choice) {
         else if (!hasBit)
             field->setRate({});
     }
+    m_form->setRowVisible(m_plunge, hasBit && !isTap); // the same as its feed
     showOver(choice);
-    m_form->setRowVisible(m_perPass, hasBit);
+    m_form->setRowVisible(m_perPass, hasBit && !isAtOnce);
     if (const auto depth = numberIn(numbers, "depth"_L1))
         m_perPass->setLength(*depth);
     else
@@ -678,7 +714,7 @@ void CutPanel::showNumbers(const QJsonObject &choice) {
         missing << question;
     if (numbers["usualSpeed"_L1].toBool())
         missing << tr("Its maker names no speed for this material, so it is the usual one.");
-    if (hasBit && !numbers.contains("depth"_L1))
+    if (hasBit && !isAtOnce && !numbers.contains("depth"_L1))
         missing << tr("Its maker names no depth per pass. Type one, and start shallow.");
     m_ask->setText(missing.join(u' '));
     colourWords(*m_ask, checkColour(palette()));

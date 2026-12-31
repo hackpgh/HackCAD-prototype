@@ -1,5 +1,6 @@
 #include "cam_mode.h"
 
+#include "bit_words.h"
 #include "bit_library.h"
 #include "blank_layer.h"
 #include "cam_bar.h"
@@ -380,7 +381,7 @@ void CamMode::accept() {
 /** What is selected in the view, as an operation takes it; empty when it cannot, and the panel says why. */
 QJsonArray CamMode::selected() {
     QString why;
-    const auto geometry = geometryOf(m_host.project, m_host.selection.items(), job() ? job()->body : QString(), why);
+    const auto geometry = geometryOf(m_host.project, m_host.selection.items(), job() ? job()->body : QString(), m_cut->type(), why);
     if (geometry.isEmpty())
         m_cut->shape().refuse(why);
     return geometry;
@@ -491,8 +492,8 @@ std::optional<QString> CamMode::hint() const {
     if (m_isSettingUp)
         return m_panel->isPicking() ? tr("Click the point on the blank where you touch off the bit") : tr("Click a corner of the blank to put the zero there, or drag the zero");
     if (m_isCutting)
-        return m_cut->shape().geometry().isEmpty() && hasToolpath(m_cut->type())
-                   ? tr("Click the floor of a pocket or a wall of the outline in the view, then Use selection")
+        return m_cut->shape().isShapeMissing()
+                   ? tr("Click %1 in the view, then Use selection").arg(cutKind(m_cut->type())->pick)
                    : tr("Choose the bit and how fast it cuts");
     return job() ? tr("Drag the zero to another corner of the blank, or change the job with Job setup") : tr("Click Job setup to choose the machine and the blank");
 }

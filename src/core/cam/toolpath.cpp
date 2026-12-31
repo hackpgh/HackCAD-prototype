@@ -1,6 +1,8 @@
 #include "core/cam/toolpath.h"
 
 #include "core/attach/part_name.h"
+#include "core/cam/v_cut.h"
+#include "core/cam/work_parts.h"
 #include "core/stock/library.h"
 
 #include <algorithm>
@@ -23,93 +25,15 @@ namespace {
 using cutting::Piece;
 using cutting::Point;
 
-/** The distance of two ways as a part of the width of the bit, unless somebody typed another (R-CAM-010 C2). */
-constexpr double USUAL_STEPOVER = 40;
 /** Corners tighter than this count as sharp: no bit gets into them. In mm. */
 constexpr double SHARP = 0.05;
 /** Where a neck is looked for with a round bit as wide as the room, it may be this much narrower than the room and still the room itself. */
 constexpr double SAME_WIDTH = 0.02;
 
-std::optional<double> number_in(const json::Object &object, const char *name) {
-    const auto found = object.find(name);
-    const auto *number = found == object.end() ? nullptr : found->second.as<double>();
-    return number ? std::optional(*number) : std::nullopt;
-}
-
 bool is_contour(const std::string &type) { return type == "contour" || type == "outline"; }
-
-// ---- One key for one path ------------------------------------------------------------------------------------------------
-
-/** Lengths this close give the same path; the same shape has them a little different after a change elsewhere in the part. */
-double rounded(double value) { return std::round(value * 1e5) / 1e5 + 0.0; }
-
-/** The same rings, each from its lowest point on and in an order of their own, whichever way the kernel walked around them. */
-Space sorted(const Space &room) {
-    const auto place = [](Point p) { return std::pair{rounded(p.x), rounded(p.y)}; };
-    auto rings = room.rings();
-    for (auto &ring : rings)
-        std::ranges::rotate(ring, std::ranges::min_element(ring, {}, [&](const Piece &one) { return place(one.from); }));
-    std::ranges::stable_sort(rings.begin() + (rings.empty() ? 0 : 1), rings.end(), {}, [&](const Ring &ring) { return place(ring.front().from); });
-    return Space(std::move(rings));
-}
-
-void add(eval::Hasher &hash, const std::vector<Ring> &rings) {
-    for (const auto &ring : rings) {
-        hash.add(static_cast<std::uint64_t>(ring.size()));
-        for (const auto &one : ring) {
-            hash.add(static_cast<std::uint64_t>(one.form));
-            for (const double value : {one.from.x, one.from.y, one.to.x, one.to.y, one.centre.x, one.centre.y, one.sweep})
-                hash.add(rounded(value));
-        }
-    }
-}
-
-void add(eval::Hasher &hash, const Cutter &cutter, const Depths &depths) {
-    for (const double value : {cutter.radius, cutter.centre_cutting ? 1.0 : 0.0, depths.top, depths.floor, depths.per_pass})
-        hash.add(rounded(value));
-}
-
-// ---- What came out -------------------------------------------------------------------------------------------------------
-
-/** How long a path takes, in seconds. A move through the air counts as fast as the machine may feed, for nobody said how fast it is there. */
-std::optional<double> time_of(const Path &path, const Numbers &numbers, const Limits &limits) {
-    if (!numbers.feed || !numbers.plunge)
-        return {};
-    double minutes = 0;
-    Point at = path.moves.empty() ? Point{} : path.moves.front().to;
-    double z = path.moves.empty() ? 0 : path.moves.front().z;
-    for (const auto &move : path.moves) {
-        const Point off = move.to - at;
-        const double across = move.sweep != 0 ? std::abs(move.sweep) * std::hypot(at.x - move.centre.x, at.y - move.centre.y) : std::hypot(off.x, off.y);
-        const double length = std::hypot(across, move.z - z);
-        const bool down = move.motion == Motion::plunge || (move.motion == Motion::ramp && move.z < z);
-        minutes += length / (move.motion == Motion::rapid ? std::max(limits.feed_xy.value_or(0), *numbers.feed) : down ? std::min(*numbers.plunge, *numbers.feed) : *numbers.feed);
-        at = move.to;
-        z = move.z;
-    }
-    return minutes * 60;
-}
 
 std::string no_safe_path(double widest, const Bit &bit, Units units) {
     return "No safe path. The widest place here is " + stock::length_text(widest, units) + " and this bit is " + stock::length_text(bit.width(), units) + ". Use a smaller bit.";
-}
-
-/** Whether something that stays matters: not where the bit runs out over the side of the part, and beside a contour only at its wall. */
-bool matters(const Floor &floor, const Unreached &one) {
-    const auto found = floor.room.nearest(one.at);
-    const auto &ring = floor.room.rings()[found.ring];
-    if (one.corner && ring[found.piece].source == OPEN)
-        return false;
-    // Between a wall and the end of the run out there is only air.
-    const auto open = [&](const Ring &each) { return std::ranges::any_of(each, [&](const Piece &piece) { return piece.source == OPEN && nearest_on(piece, one.at).distance < one.width / 2 + 0.01; }); };
-    if (!one.corner && std::ranges::any_of(floor.room.rings(), open))
-        return false;
-    if (floor.along.empty())
-        return true;
-    return std::ranges::any_of(floor.along, [&](const auto &wanted) {
-        const auto &wall = floor.room.rings()[wanted.first];
-        return std::ranges::any_of(wall, [&](const Piece &piece) { return nearest_on(piece, one.at).distance < one.width / 2 + 0.01; });
-    });
 }
 
 /** The ways beside the wanted walls, at a distance from them. */
@@ -249,10 +173,7 @@ class Work {
         return result;
     }
 
-    void warn(std::string text) {
-        if (std::ranges::find(result_.warnings, text) == result_.warnings.end())
-            result_.warnings.push_back(std::move(text));
-    }
+    void warn(std::string text) { cam::warn(result_, std::move(text)); }
     std::string length(double mm) const { return stock::length_text(mm, shop_.model.units); }
 
     // trace: R-CAM-010.C7, R-CAM-010.C8, R-CAM-012.C6
@@ -273,12 +194,9 @@ class Work {
         for (const auto &one : cam::unreached(floor.room, cutter_.radius))
             if (matters(floor, one))
                 result_.unreached.push_back(one);
-        result_.layers = std::max(result_.layers, path->layers);
         result_.depth = std::max(result_.depth, piece_.top - (floor.through ? piece_.bottom : floor.z));
         result_.floors.push_back(floor.z);
-        if (const auto time = time_of(*path, result_.numbers, shop_.limits))
-            result_.seconds = result_.seconds.value_or(0) + *time;
-        result_.paths.push_back(path);
+        take_path(result_, shop_, path);
     }
 
     const Shop &shop_;
@@ -288,6 +206,17 @@ class Work {
     Toolpath &result_;
     Cutter cutter_;
 };
+
+/** What to choose for a kind of operation that has nothing to cut. */
+std::string asks_for(const std::string &type) {
+    if (is_contour(type))
+        return "Choose the outline to cut around, or the wall of an opening.";
+    if (type == "countersink")
+        return "Choose the cone of a countersink.";
+    if (is_hole_work(type))
+        return "Choose the round wall of a hole.";
+    return is_line_work(type) ? "Choose the floor of the engraved shape." : "Choose the floor of the pocket.";
+}
 
 /** Why the bit of an operation cannot be used in a room; the sentences are those of the panel (R-CAM-008 C3). */
 std::optional<std::string> problem_of_bit(const Shop &shop, const Operation &operation, const Workpiece &piece, const Bit &bit, const Room &room) {
@@ -329,7 +258,7 @@ PathStore &paths() {
     return store;
 }
 
-bool has_toolpath(const std::string &type) { return type == "pocket" || is_contour(type); }
+bool has_toolpath(const std::string &type) { return type == "pocket" || type == "face" || is_contour(type) || is_hole_work(type) || is_line_work(type); }
 
 Target target_of(const attach::Body &body, const json::Array &geometry) {
     Target result;
@@ -423,13 +352,26 @@ std::optional<Workpiece> workpiece_in(const Model &model, const Job &job, const 
 }
 
 // trace: R-CAM-006.C1
-std::string ask_of_body(Need &need, const Workpiece &piece, const Operation &operation) {
-    if (operation.geometry.empty() || !has_toolpath(operation.type))
+std::string ask_of_body(Need &need, const Model &model, const Workpiece &piece, const Operation &operation) {
+    if ((operation.geometry.empty() && operation.type != "face") || !has_toolpath(operation.type))
         return {};
     auto target = target_of(*piece.body, operation.geometry);
     if (!target.problem.empty())
         return std::move(target.problem);
+    if (is_hole_work(operation.type))
+        return ask_of_holes(need, model, piece, operation.type, target.chosen);
     auto room = room_of(operation, piece, target.chosen, 0);
+    if (operation.type == "face" || operation.type == "v_carve") {
+        if (!need.depth && operation.type == "face" && !room.floors.empty())
+            need.depth = piece.blank_top - room.floors.back().z;
+        return std::move(room.problem);
+    }
+    if (operation.type == "engrave") {
+        for (const auto &floor : room.floors)
+            if (const auto wide = need.line ? std::nullopt : line_width(floor.room))
+                need.line = std::round(*wide * 1000) / 1000;
+        return std::move(room.problem);
+    }
     ask_of_room(need, room, piece);
     return std::move(room.problem);
 }
@@ -455,32 +397,37 @@ Toolpath toolpath(const Shop &shop, const Operation &operation, const Workpiece 
         return {.progress = Progress::off};
     if (!has_toolpath(operation.type))
         return {.progress = operation.tool.empty() ? Progress::needs_bit : Progress::not_built};
-    if (operation.geometry.empty())
-        return fail(is_contour(operation.type) ? "Choose the outline to cut around, or the wall of an opening." : "Choose the floor of the pocket.");
+    if (operation.geometry.empty() && operation.type != "face")
+        return fail(asks_for(operation.type));
     const auto target = target_of(*piece.body, operation.geometry);
     if (!target.problem.empty())
         return fail(target.problem);
+    if (operation.type == "tap" && !shop.tapping)
+        return fail("This machine cannot turn a tap in time with its way down. Leave this step out and tap these by hand.");
     if (operation.tool.empty())
         return {.progress = Progress::needs_bit};
     const auto *tool = tool_in(shop.job, operation.tool);
     if (!tool || !tool->bit)
         return fail("Nothing is known of this bit but its name. Choose it again.");
     const auto &bit = *tool->bit;
+    if (operation.type != "pocket" && !is_contour(operation.type)) {
+        (operation.type == "face" ? cut_face : is_line_work(operation.type) ? cut_lines : cut_holes)(shop, operation, piece, target.chosen, bit, result);
+        if (result.stopped)
+            return {.stopped = true};
+        if (!result.problem.empty())
+            return fail(std::string(result.problem));
+        result.progress = Progress::ready;
+        return result;
+    }
     const auto room = room_of(operation, piece, target.chosen, bit.width() / 2);
     if (!room.problem.empty())
         return fail(room.problem);
     result.warnings = room.warnings;
     if (auto problem = problem_of_bit(shop, operation, piece, bit, room))
         return fail(*std::move(problem));
-    const auto preset = operation.settings.find("preset");
-    const auto *chosen = preset == operation.settings.end() ? nullptr : preset->second.as<std::string>();
-    result.numbers = numbers(bit, shop.material.id, chosen ? *chosen : std::string(), typed_in(operation.settings), shop.limits);
-    if (!result.numbers.depth)
-        return fail(shop.material.id.empty() ? "Choose the material, or type how deep the bit goes at once."
-                                             : "Nobody published how deep this bit goes at once in " + word_for(MATERIALS, shop.material.id) + ". Type the depth per pass.");
-    // trace: R-CAM-010.C3
-    if (*result.numbers.depth > bit.mm(bit.cutting_length) + 1e-6)
-        return fail(deep_text(bit, shop.model.units));
+    result.numbers = numbers_of(shop, operation, bit);
+    if (auto problem = depth_problem(shop, bit, result.numbers); !problem.empty())
+        return fail(std::move(problem));
 
     Work work(shop, operation, piece, bit, result);
     for (const auto &floor : room.floors) {

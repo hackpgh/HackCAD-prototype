@@ -549,7 +549,7 @@ std::optional<Workpiece> workpiece(std::shared_ptr<const attach::Body> body, con
     const auto corners = kernel::looks(body->shape(), kernel::Part::corner, numbers(kernel::Part::corner));
     if (!size || !faces || !corners)
         return std::nullopt;
-    Workpiece piece{.body = std::move(body), .frame = frame, .top = 0, .bottom = 0, .blank_top = 0, .blank_bottom = 0, .around = {}, .corners = {}, .faces = *faces, .read = std::make_shared<Workpiece::Read>()};
+    Workpiece piece{.body = std::move(body), .frame = frame, .top = 0, .bottom = 0, .blank_top = 0, .blank_bottom = 0, .around = {}, .block = {}, .corners = {}, .faces = *faces, .read = std::make_shared<Workpiece::Read>()};
     for (const auto &corner : *corners)
         piece.corners.push_back(frame.in_machine(corner.centre).z);
     const auto low = frame.in_machine(size->low), high = frame.in_machine(size->high);
@@ -557,9 +557,11 @@ std::optional<Workpiece> workpiece(std::shared_ptr<const attach::Body> body, con
     piece.top = std::max(low.z, high.z);
     piece.around.add(Point{low.x, low.y});
     piece.around.add(Point{high.x, high.y});
-    const double a = frame.in_machine(blank.low).z, b = frame.in_machine(blank.high).z;
-    piece.blank_bottom = std::min(a, b);
-    piece.blank_top = std::max(a, b);
+    const auto a = frame.in_machine(blank.low), b = frame.in_machine(blank.high);
+    piece.blank_bottom = std::min(a.z, b.z);
+    piece.blank_top = std::max(a.z, b.z);
+    piece.block.add(Point{a.x, a.y});
+    piece.block.add(Point{b.x, b.y});
     return piece;
 }
 

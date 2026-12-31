@@ -40,6 +40,8 @@ struct Bit {
     std::string unit = "mm";  ///< `in` or `mm`: as it was entered (C3).
     double diameter = 0;
     std::optional<double> angle = {};         ///< Of the whole tip, in degrees: V-bit, countersink, tapered ball and drill.
+    std::optional<double> tip_width = {};     ///< Of the flat end of a V-bit; nothing when nobody said, 0 when it is sharp.
+    std::optional<double> pitch = {};         ///< Of the thread that a tap cuts: how far it goes in with every turn.
     std::optional<double> corner_radius = {}; ///< Of a bull nose, a ball and the tip of a tapered ball.
     double cutting_length = 0;
     double reach = 0;         ///< How far it goes in before the holder touches.
