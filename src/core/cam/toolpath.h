@@ -66,7 +66,7 @@ struct Toolpath {
     std::optional<double> seconds = {};          ///< About how long it takes; nothing without a feed.
     int layers = 0;
     int tabs = 0;
-    double depth = 0;                            ///< Below the top of the part, as deep as the model says or somebody typed.
+    double depth = 0;                            ///< How far the bit goes below the top of the blank, as the panel shows it (R-CAM-040).
     bool stopped = false;
 };
 
@@ -101,7 +101,7 @@ Room room_of(const Operation &operation, const Workpiece &piece, const Chosen &c
 void ask_of_room(Need &need, const Room &room, const Workpiece &piece);
 
 /** The same, read off the body for what the operation cuts, with the settings that it is given with. Returns why it cannot be cut, or nothing. */
-std::string ask_of_body(Need &need, const Model &model, const Workpiece &piece, const Operation &operation);
+std::string ask_of_body(Need &need, const Model &model, const Workpiece &piece, const Operation &operation, const Bit *bit = nullptr);
 
 /** Tabs as the settings of an operation have them, or the usual ones for a blank (R-CAM-011 C2). */
 TabWish tabs_in(const json::Object &settings, double thickness);

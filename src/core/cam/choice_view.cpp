@@ -5,10 +5,12 @@
 #include "core/cam/bit_library.h"
 #include "core/cam/cam.h"
 #include "core/cam/choice.h"
+#include "core/cam/depth.h"
 #include "core/cam/feeds.h"
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
 #include "core/cam/toolpath.h"
+#include "core/cam/work_parts.h"
 #include "core/eval/plan.h"
 #include "core/json_fields.h"
 #include "core/stock/library.h"
@@ -131,7 +133,7 @@ void put_numbers(json::Object &result, const Bit &bit, const Material &material,
 }
 
 /** Adds to `need` what the shape asks of a bit, and gives all that the panel shows of the shape (SCR-CAM-02 E2, E7). */
-json::Value measured_json(Need &need, const Model &model, const Operation &operation, const Workpiece &piece) {
+json::Object measured_json(Need &need, const Model &model, const Operation &operation, const Workpiece &piece) {
     auto problem = ask_of_body(need, model, piece, operation);
     json::Object result{{"problem", text(std::move(problem))}};
     const auto put = [&](const char *name, const std::optional<double> &value) {
@@ -144,13 +146,27 @@ json::Value measured_json(Need &need, const Model &model, const Operation &opera
     put("head", need.head);
     put("angle", need.angle);
     put("line", need.line);
-    put("depth", need.depth);
     if (auto side = side_for(operation, piece); !side.empty()) {
         result.emplace("side", text(std::move(side)));
         const auto tabs = tabs_in(operation.settings, piece.blank_top - piece.blank_bottom);
         result.emplace("tabs", json::Value{json::Object{{"count", {static_cast<double>(tabs.count)}}, {"width", {tabs.width}}, {"height", {tabs.height}}}});
     }
-    return {std::move(result)};
+    return result;
+}
+
+/** The depth from the top of the blank, and what a member has to know to measure it (SCR-CAM-02 E2). */
+// trace: R-CAM-040.C1, R-CAM-040.C2
+json::Object depth_json(const Workpiece &piece, const Operation &operation, const std::optional<double> &shown) {
+    json::Object result{{"partBelow", {part_below(piece)}}};
+    const auto kept = number_in(operation.settings, "depth");
+    if (kept && operation.type != "engrave" && operation.type != "countersink") // whose depth follows from their width
+        result.emplace("kept", json::Value{*kept});
+    if (!shown)
+        return result;
+    result.emplace("shown", json::Value{*shown});
+    if (const double under = *shown - (piece.blank_top - piece.blank_bottom); under > 1e-6)
+        result.emplace("under", json::Value{under});
+    return result;
 }
 
 } // namespace
@@ -189,18 +205,38 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
     if (type.empty() && operation)
         type = operation->type;
     const auto wanted = args.member("need") || !operation ? object_in(args, "need") : operation->need;
-    const auto settings = args.member("settings") || !operation ? object_in(args, "settings") : operation->settings;
+    auto settings = args.member("settings") || !operation ? object_in(args, "settings") : operation->settings;
     auto need = need_of(type, wanted, settings, material.id, material.sheet);
     const auto typed = need;
     auto asked = operation ? *operation : Operation{};
     asked.type = type;
     asked.settings = settings;
+    asked.need = wanted;
     if (const auto *geometry = args.member("geometry"))
         asked.geometry = *geometry->as<json::Array>();
-    std::optional<json::Value> measured;
-    if (setup && (!asked.geometry.empty() || type == "face") && has_toolpath(type))
-        if (const auto piece = workpiece_in(model, *job, *setup))
+    auto tool = text_of(args, "tool");
+    if (!args.member("tool") && operation)
+        tool = operation->tool;
+    const Bit *bit = tool.empty() ? nullptr : find(bits, tool);
+    if (const auto *kept = !bit && job && !tool.empty() ? tool_in(*job, tool) : nullptr; kept && kept->bit)
+        bit = &*kept->bit;
+    std::optional<json::Object> measured;
+    const auto piece = setup ? workpiece_in(model, *job, *setup) : std::nullopt;
+    const auto from_blank = number_in(*args.as<json::Object>(), "depthFromBlank");
+    std::string wrong;
+    if (piece) {
+        if (from_blank)
+            wrong = settle_depth(model, *piece, asked, *from_blank, bit);
+        settings = asked.settings;
+        // A V-carve is as deep as its shape is wide; only a depth that somebody typed asks for a longer bit.
+        need.depth = type == "v_carve" && !asked.settings.contains("depth") ? std::nullopt : shown_depth(model, *piece, asked, bit);
+        if ((!asked.geometry.empty() || type == "face") && has_toolpath(type)) {
             measured = measured_json(need, model, asked, *piece);
+            if (!wrong.empty())
+                measured->insert_or_assign("problem", text(wrong));
+        }
+    } else if (setup || from_blank)
+        need.depth = from_blank; // a depth that is kept counts from the part, which cannot be built now
     // A bit that is too wide for a corner or a neck leaves material there, which the toolpath says; only what somebody typed forbids it.
     auto forbidden = typed;
     forbidden.depth = need.depth;
@@ -208,8 +244,6 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
     json::Object result{{"material", {json::Object{{"id", text(material.id)}, {"name", text(word_for(MATERIALS, material.id))}, {"stock", text(material.stock)}, {"sheet", {material.sheet}}}}},
                         {"materials", {words_json(MATERIALS)}},
                         {"needed", text(std::string())}};
-    if (measured)
-        result.emplace("measured", *std::move(measured));
     std::vector<std::string> used;
     if (job)
         for (const auto &tool : job->tools)
@@ -231,12 +265,18 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
     result.emplace("substitutes", json::Value{std::move(others)});
 
     // The numbers are those of the bit that is chosen, which the job knows even without the library, or else of the one that is named.
-    auto tool = text_of(args, "tool");
-    if (!args.member("tool") && operation)
-        tool = operation->tool;
-    const Bit *bit = tool.empty() ? (best ? best->bit : nullptr) : find(bits, tool);
-    if (const auto *kept = !bit && job ? tool_in(*job, tool) : nullptr; kept && kept->bit)
-        bit = &*kept->bit;
+    if (tool.empty() && best)
+        bit = best->bit;
+    if (piece) {
+        const auto shown = shown_depth(model, *piece, asked, bit); // a point goes as deep as it is long
+        if (shown && (type != "v_carve" || asked.settings.contains("depth")))
+            forbidden.depth = need.depth = shown;
+        if (measured && shown)
+            measured->emplace("depth", json::Value{*shown});
+        result.emplace("depth", json::Value{depth_json(*piece, asked, shown)});
+    }
+    if (measured)
+        result.emplace("measured", json::Value{*std::move(measured)});
     if (bit) {
         result.emplace("bit", library_json(*bit));
         result.emplace("problem", text(harm_of(*bit, forbidden, model.units).value_or(std::string())));

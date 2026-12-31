@@ -1,5 +1,6 @@
 #include "core/attach/body.h"
 #include "core/cam/cam.h"
+#include "core/cam/depth.h"
 #include "core/cam/feeds.h"
 #include "core/cam/order.h"
 #include "core/cam/proposals.h"
@@ -280,6 +281,21 @@ bool sets_feed(const json::Object &settings) {
     return std::ranges::any_of(settings, [](const auto &one) { return (one.first == "feed" || one.first == "plungeFeed") && !one.second.template as<std::monostate>(); });
 }
 
+// trace: R-CAM-040.C3, R-CAM-040.C4
+/** A depth from the top of the blank, which is kept as one from the top of the part. */
+Problem take_depth(const Model &model, const Job &job, const Setup &setup, Operation &operation, const json::Value &args) {
+    const auto typed = field_in<double>(args, "depthFromBlank");
+    if (!typed)
+        return {};
+    const auto piece = workpiece_in(model, job, setup);
+    if (!piece)
+        return Refusal{"The body of this job cannot be built or placed in its blank now, so nobody knows where the depth counts from. Repair it first."};
+    const auto *tool = tool_in(job, operation.tool);
+    if (auto problem = settle_depth(model, *piece, operation, *typed, tool && tool->bit ? &*tool->bit : nullptr); !problem.empty())
+        return Refusal{std::move(problem)};
+    return {};
+}
+
 /** The fields of an operation that `add_operation` and `change_operation` share. */
 Problem take_operation(const Model &model, Job &job, const Setup &setup, Operation &operation, const json::Value &args) {
     if (auto name = field_in<std::string>(args, "name"))
@@ -314,7 +330,9 @@ Problem take_operation(const Model &model, Job &job, const Setup &setup, Operati
             return Refusal{*std::move(problem)};
         operation.geometry = *std::move(geometry);
     }
-    return fit_contour(model, job, setup, operation, args);
+    if (auto refused = fit_contour(model, job, setup, operation, args))
+        return refused;
+    return take_depth(model, job, setup, operation, args);
 }
 
 /** What an operation is called at first. */
@@ -393,10 +411,10 @@ Outcome renumber(const Model &before, const json::Value &args) {
     });
 }
 
-/** Whether the shape of the body says something about a change: what is cut, or whether typed tabs find their place. */
+/** Whether the shape of the body says something about a change: what is cut, where a depth counts from, or whether typed tabs find their place. */
 bool names_geometry(const json::Value &args) {
     const auto *settings = args.member("settings");
-    return args.member("geometry") || (settings && settings->member("tabs"));
+    return args.member("geometry") || args.member("depthFromBlank") || (settings && settings->member("tabs"));
 }
 
 } // namespace

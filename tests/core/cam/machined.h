@@ -21,7 +21,9 @@ namespace cam_work {
 
 /** How a part lies in its blank. */
 struct Lies {
-    double margin = 10, above = 0, under = 0; ///< How much larger the blank is, in mm.
+    double margin = 10, above = 0, under = 0; ///< How much larger the blank is, in mm; above and under as the model lies.
+    std::string flip = "none";                ///< How the blank is turned over in its setup.
+    bool zero_on_top = true;
 };
 
 struct Machined : Mill {
@@ -39,10 +41,11 @@ struct Machined : Mill {
     }
 
     void lay(Lies lies) {
-        work = {.id = "job-1", .name = "Job", .machine = {}, .body = "extrude-1", .blank = {}, .zero = {}, .setups = {{.id = "setup-1", .name = "A"}}, .material = "softwood"};
+        work = {.id = "job-1", .name = "Job", .machine = {}, .body = "extrude-1", .blank = {}, .zero = {}, .setups = {{.id = "setup-1", .name = "A", .flip = lies.flip}}, .material = "softwood"};
+        work.zero.top = lies.zero_on_top;
         const auto part = cam::place(*document().snapshot(), work.body, work.blank).part.value();
         const cam::Box blank{{part.low.x - lies.margin, part.low.y - lies.margin, part.low.z - lies.under}, {part.high.x + lies.margin, part.high.y + lies.margin, part.high.z + lies.above}};
-        piece = cam::workpiece(core::attach::bodies_of(*document().snapshot())(work.body), blank, cam::frame_of(blank, work.zero, "none"));
+        piece = cam::workpiece(core::attach::bodies_of(*document().snapshot())(work.body), blank, cam::frame_of(blank, work.zero, lies.flip));
     }
 
     /** The middle of the blank, seen from above. */

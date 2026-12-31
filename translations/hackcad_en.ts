@@ -3785,6 +3785,61 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>CutDepth</name>
+    <message>
+        <source>Depth from the top of the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the bit goes, from the top of the blank. It follows from the screw head and the angle of the bit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the bit goes, from the top of the blank. It follows from the width of the lines and the angle of the bit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the cut goes in all, from the top of the blank as it lies on the machine.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counted from the top of the blank as it lies on the machine.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part cannot be built now. The depth that was typed is %1 into the part.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part begins %1 lower, so this is %2 into the part.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part begins %1 lower, so %2 above it stays.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is where the part begins.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part begins %1 lower.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the shape is narrow, the bit does not go so deep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bit goes %1 out below the blank.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CutListMode</name>
     <message>
         <source>The parts are being computed. Save the list when they are done</source>
@@ -4053,14 +4108,6 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Depth</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>How deep the cut goes in all.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8308,7 +8355,7 @@ Travel %3</source>
 <context>
     <name>JobWords</name>
     <message numerus="yes">
-        <source>%1 deep in %n layer(s).</source>
+        <source>%1 deep from the top of the blank, in %n layer(s).</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>

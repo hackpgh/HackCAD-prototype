@@ -1,6 +1,7 @@
 #include "core/cam/toolpath.h"
 
 #include "core/attach/part_name.h"
+#include "core/cam/depth.h"
 #include "core/cam/v_cut.h"
 #include "core/cam/work_parts.h"
 #include "core/stock/library.h"
@@ -194,7 +195,7 @@ class Work {
         for (const auto &one : cam::unreached(floor.room, cutter_.radius))
             if (matters(floor, one))
                 result_.unreached.push_back(one);
-        result_.depth = std::max(result_.depth, piece_.top - (floor.through ? piece_.bottom : floor.z));
+        result_.depth = std::max(result_.depth, piece_.blank_top - floor.z);
         result_.floors.push_back(floor.z);
         take_path(result_, shop_, path);
     }
@@ -282,15 +283,16 @@ Target target_of(const attach::Body &body, const json::Array &geometry) {
 
 // trace: R-CAM-009.C8, R-CAM-009.C9
 Room room_of(const Operation &operation, const Workpiece &piece, const Chosen &chosen, double radius) {
-    const auto depth = number_in(operation.settings, "depth");
+    const auto depth = operation.type == "engrave" ? std::nullopt : number_in(operation.settings, "depth"); // a line is as deep as it is wide
+    if (depth && *depth < 1e-3 && operation.type != "face") // a face may leave something above the part
+        return {.problem = "At this depth the bit does not reach the part. Type how deep it goes from the top of the blank."};
     return is_contour(operation.type) ? contour_room(piece, chosen, radius, depth) : pocket_room(piece, chosen, radius, depth);
 }
 
 void ask_of_room(Need &need, const Room &room, const Workpiece &piece) {
     if (room.floors.empty())
         return;
-    if (!need.depth)
-        need.depth = piece.blank_top - room.floors.back().z;
+    need.depth = piece.blank_top - room.floors.back().z;
     const auto least = [](std::optional<double> &value, double other) { value = std::min(value.value_or(other), other); };
     const bool any_narrow = !need.narrowest, any_corner = !need.corner;
     for (const auto &floor : room.floors) {
@@ -352,17 +354,22 @@ std::optional<Workpiece> workpiece_in(const Model &model, const Job &job, const 
 }
 
 // trace: R-CAM-006.C1
-std::string ask_of_body(Need &need, const Model &model, const Workpiece &piece, const Operation &operation) {
+std::string ask_of_body(Need &need, const Model &model, const Workpiece &piece, const Operation &operation, const Bit *bit) {
+    need.depth = number_in(operation.settings, "depth");
+    if (need.depth)
+        *need.depth += part_below(piece);
     if ((operation.geometry.empty() && operation.type != "face") || !has_toolpath(operation.type))
         return {};
     auto target = target_of(*piece.body, operation.geometry);
     if (!target.problem.empty())
         return std::move(target.problem);
     if (is_hole_work(operation.type))
-        return ask_of_holes(need, model, piece, operation.type, target.chosen);
+        return ask_of_holes(need, model, piece, operation, target.chosen, bit);
+    if (target.chosen.faces.empty() && operation.type == "face")
+        target.chosen.faces = top_faces(piece);
     auto room = room_of(operation, piece, target.chosen, 0);
     if (operation.type == "face" || operation.type == "v_carve") {
-        if (!need.depth && operation.type == "face" && !room.floors.empty())
+        if (operation.type == "face" && !room.floors.empty())
             need.depth = piece.blank_top - room.floors.back().z;
         return std::move(room.problem);
     }
@@ -370,10 +377,21 @@ std::string ask_of_body(Need &need, const Model &model, const Workpiece &piece, 
         for (const auto &floor : room.floors)
             if (const auto wide = need.line ? std::nullopt : line_width(floor.room))
                 need.line = std::round(*wide * 1000) / 1000;
+        need.depth.reset();
+        if (need.line && bit && bit->angle && *bit->angle > 0 && *bit->angle < 180)
+            need.depth = part_below(piece) + engraved_depth(*bit, *need.line);
         return std::move(room.problem);
     }
     ask_of_room(need, room, piece);
     return std::move(room.problem);
+}
+
+std::optional<double> carving_floor(const Workpiece &piece, const Operation &operation) {
+    const auto target = target_of(*piece.body, operation.geometry);
+    if (operation.geometry.empty() || !target.problem.empty())
+        return {};
+    const auto room = room_of(operation, piece, target.chosen, 0);
+    return room.floors.empty() ? std::nullopt : std::optional(room.floors.back().z);
 }
 
 std::string side_for(const Operation &operation, const Workpiece &piece) {

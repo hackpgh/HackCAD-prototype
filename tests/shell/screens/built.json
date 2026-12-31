@@ -1696,7 +1696,8 @@
     "E2": {
       "except": {
         "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.": "only for a drill of another size; the picture another size shows it, viewport_hole_cut_test checks it",
-        "Use this drill all the same": "the same"
+        "Use this drill all the same": "the same",
+        "Counted from the top of the blank as it lies on the machine. The part begins 1/4 in lower, so this is 3/8 in into the part.": "only where the part begins lower than the blank; theDepthCountsFromTheTopOfTheBlank in viewport_toolpath_test checks it"
       }
     },
     "E3": {},

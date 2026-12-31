@@ -1,8 +1,8 @@
 // Facing, engraving and carving on parts (R-CAM-014, R-CAM-015): what comes from the model, what is said to the member, and that no path does harm.
-#include "../drawing_parts.h"
 #include "../hole_parts.h"
 #include "machined.h"
 #include "random_shapes.h"
+#include "shaped_parts.h"
 
 #include <algorithm>
 #include <cmath>
@@ -24,34 +24,6 @@ cam::Bit pointed_bit(double diameter, double angle, double tip, double reach) {
     result.tip_width = tip;
     result.centre_cutting = false;
     return result;
-}
-
-/** A shape with straight sides that is cut into the top of a plate or stands on it. */
-std::vector<std::string> on_top(double height, const std::vector<Point> &corners, double distance, bool cuts) {
-    std::string lines, region;
-    for (std::size_t i = 0; i < corners.size(); ++i) {
-        const auto id = "line-" + std::to_string(i + 1);
-        const auto next = corners[(i + 1) % corners.size()];
-        lines += (i ? "," : "") + std::string(R"({"id":")") + id + R"(","kind":"line","start":)" + drawings::at(corners[i].x, corners[i].y) + R"(,"end":)" + drawings::at(next.x, next.y) + "}";
-        region += (i ? "+" : "") + id;
-    }
-    return {commands::make("add_sketch", R"({"part":"part-1","attachment":{"plane":"top","offset":)" + std::to_string(height) + R"(},"entities":[)" + lines + R"(],"constraints":[]})"),
-            commands::make("add_extrude", R"({"part":"part-1","sketch":"sketch-SKETCH","regions":[")" + region + R"("],"distance":)" + std::to_string(distance) + R"(,"operation":")" + (cuts ? R"(cut","reverse":true)" : R"(join")") + R"(,"body":"extrude-1"})")};
-}
-
-std::vector<Point> box(double left, double front, double right, double back) { return {{left, front}, {right, front}, {right, back}, {left, back}}; }
-
-/** A plate with shapes in or on its top. */
-std::vector<std::string> shaped(double width, double depth, double height, const std::vector<std::pair<std::vector<Point>, double>> &shapes) {
-    auto steps = drawings::plate({}, width, depth, height);
-    int number = 1;
-    for (const auto &[corners, distance] : shapes)
-        for (auto &one : on_top(height, corners, std::abs(distance), distance < 0)) {
-            if (const auto place = one.find("SKETCH"); place != std::string::npos)
-                one.replace(place, 6, std::to_string(number++));
-            steps.push_back(std::move(one));
-        }
-    return steps;
 }
 
 bool says(const cam::Toolpath &path, const std::string &words) {

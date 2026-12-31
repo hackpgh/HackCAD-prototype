@@ -23,6 +23,20 @@ Path stopped_path() {
     return path;
 }
 
+/** One path over all places. `cut` cuts at a place and says in how many layers; `least` is what counts at least. */
+template <typename Place, typename Cut> Path at_each(const std::vector<Place> &places, double top, int least, const std::function<bool()> &stop, const Cut &cut) {
+    Path path;
+    path.layers = least;
+    Pen pen(path.moves, top);
+    for (const auto &one : places) {
+        if (stop())
+            return stopped_path();
+        path.layers = std::max(path.layers, cut(pen, one));
+    }
+    pen.lift();
+    return path;
+}
+
 } // namespace
 
 std::vector<Down> in_turn(std::vector<Down> places) {
@@ -42,11 +56,7 @@ std::vector<Down> in_turn(std::vector<Down> places) {
 
 // trace: R-CAM-013.C3
 Path drill(const std::vector<Down> &places, double top, double peck, const std::function<bool()> &stop) {
-    Path path;
-    Pen pen(path.moves, top);
-    for (const auto &one : places) {
-        if (stop())
-            return stopped_path();
+    return at_each(places, top, 0, stop, [&](Pen &pen, const Down &one) {
         pen.over(one.at);
         pen.height(Motion::rapid, top + OVER);
         const auto pecks = top - one.tip > peck + 1e-6 ? layers(top, one.tip, peck) : std::vector<double>{one.tip};
@@ -57,27 +67,19 @@ Path drill(const std::vector<Down> &places, double top, double peck, const std::
             }
             pen.height(Motion::plunge, pecks[i]);
         }
-        path.layers = std::max(path.layers, static_cast<int>(pecks.size()));
-    }
-    pen.lift();
-    return path;
+        return static_cast<int>(pecks.size());
+    });
 }
 
 // trace: R-CAM-013.C5
 Path tap(const std::vector<Down> &places, double top, const std::function<bool()> &stop) {
-    Path path;
-    Pen pen(path.moves, top);
-    for (const auto &one : places) {
-        if (stop())
-            return stopped_path();
+    return at_each(places, top, 1, stop, [&](Pen &pen, const Down &one) {
         pen.over(one.at);
         pen.height(Motion::rapid, top + WITHDRAW);
         pen.height(Motion::plunge, one.tip);
         pen.height(Motion::plunge, top + WITHDRAW);
-    }
-    path.layers = 1;
-    pen.lift();
-    return path;
+        return 1;
+    });
 }
 
 // trace: R-CAM-013.C4, R-CAM-013.C9
@@ -114,16 +116,10 @@ Path bore(const std::vector<Down> &places, double radius, const Cutter &cutter, 
 
 // trace: R-CAM-014.C1
 Path sink(const std::vector<Sink> &places, const Cone &cone, double top, const std::function<bool()> &stop) {
-    Path path;
-    Pen pen(path.moves, top);
-    for (const auto &one : places) {
-        if (stop())
-            return stopped_path();
+    return at_each(places, top, 1, stop, [&](Pen &pen, const Sink &one) {
         cut_cone(pen, one.at, one.radius, cone, {.top = top, .surface = one.surface, .deepest = one.tip, .per_pass = top - one.tip}, one.tip);
-    }
-    path.layers = 1;
-    pen.lift();
-    return path;
+        return 1;
+    });
 }
 
 } // namespace core::cam

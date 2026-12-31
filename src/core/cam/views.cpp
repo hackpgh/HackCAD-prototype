@@ -3,6 +3,7 @@
 #include "core/cam/choice.h"
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
+#include "core/cam/toolpath.h"
 #include "core/eval/plan.h"
 #include "core/json_fields.h"
 #include "core/session.h"
@@ -91,8 +92,12 @@ json::Value operation_json(const Model &model, const Job &job, const Operation &
     auto geometry = operation.geometry;
     auto problem = operation.on ? renew_geometry(model, job.body, geometry) : std::nullopt;
     const auto *tool = tool_in(job, operation.tool);
-    if (operation.on && !problem && tool && tool->bit)
-        problem = harm_of(*tool->bit, need_of(operation.type, operation.need, operation.settings, material.id, material.sheet), model.units);
+    if (operation.on && !problem && tool && tool->bit) {
+        auto need = need_of(operation.type, operation.need, operation.settings, material.id, material.sheet);
+        if (has_toolpath(operation.type))
+            need.depth = std::nullopt; // the path says it, which knows how far the part lies below the top of the blank
+        problem = harm_of(*tool->bit, need, model.units);
+    }
     return {json::Object{{"id", text(operation.id)},
                          {"name", text(operation.name)},
                          {"type", text(operation.type)},

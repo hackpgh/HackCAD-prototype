@@ -32,6 +32,7 @@ private slots:
     void aNewJobHasTheCutsOfItsModel();
     void theOneThatIsChosenIsSolid();
     void theSizesComeFromTheModel();
+    void theDepthCountsFromTheTopOfTheBlank();
     void aPocketForWhatIsSelected();
     void tabsHoldThePart();
     void aSmallerBitForTheNeck();
@@ -52,7 +53,7 @@ void ViewportToolpathTest::aNewJobHasTheCutsOfItsModel() {
     shop.takeBit(u"pocket"_s);
     QVERIFY2(shop.row(u"pocket"_s)->text(0).contains("ready"_L1), qPrintable(shop.row(u"pocket"_s)->text(0)));
     shop.choose(u"pocket"_s);
-    QVERIFY2(shop.words(shop.overview(), u"camCut"_s).contains("deep in"_L1), qPrintable(shop.words(shop.overview(), u"camCut"_s)));
+    QVERIFY2(shop.words(shop.overview(), u"camCut"_s).contains("deep from the top of the blank, in"_L1), qPrintable(shop.words(shop.overview(), u"camCut"_s)));
     QVERIFY2(shop.words(shop.overview(), u"camCutTrouble"_s).contains("4 corners"_L1), qPrintable(shop.words(shop.overview(), u"camCutTrouble"_s)));
 
     // A cut that was deleted is offered again.
@@ -122,7 +123,53 @@ void ViewportToolpathTest::theSizesComeFromTheModel() {
     QVERIFY(shop.press(shop.cut(), u"cutOk"_s));
     QVERIFY(!shop.job()["setups"_L1][0]["operations"_L1][0]["settings"_L1].toObject().contains("depth"_L1)); // it follows the model
     shop.open(u"pocket"_s);
-    QVERIFY2(shop.words(shop.cut(), u"cutPath"_s).startsWith("3/8 in deep in "_L1), qPrintable(shop.words(shop.cut(), u"cutPath"_s)));
+    QVERIFY2(shop.words(shop.cut(), u"cutPath"_s).startsWith("3/8 in deep from the top of the blank, in "_L1), qPrintable(shop.words(shop.cut(), u"cutPath"_s)));
+}
+
+// tests: R-CAM-040/TC-6
+// trace: SCR-CAM-02.E2, R-CAM-040.C1, R-CAM-040.C2, R-CAM-040.C3
+void ViewportToolpathTest::theDepthCountsFromTheTopOfTheBlank() {
+    const Milling shop;
+    const auto depth = [&]() -> LengthField & { return shop.part<LengthField>(u"cutDepth"_s); };
+    const auto kept = [&](const QString &type) { return shop.job()["setups"_L1][0]["operations"_L1][type == "pocket"_L1 ? 0 : 1]["settings"_L1].toObject(); };
+    shop.takeBit(u"pocket"_s);
+    shop.open(u"pocket"_s);
+    QCOMPARE(shop.words(shop.cut(), u"cutDepthFrom"_s), u"Counted from the top of the blank as it lies on the machine."_s);
+    QVERIFY(shop.press(shop.cut(), u"cutCancel"_s));
+
+    // The table top is cut out of a board that is 1/4 in thicker above it.
+    QVERIFY(run(shop.project, u"create_part"_s, {{u"name"_s, u"Rest"_s}})); // part-2, so that the next one has the number of its sketch
+    QVERIFY(joinery_table::board(shop.project, 3, u"Blank"_s, {-1, -1, 0}, {22, 16, 1}));
+    QVERIFY(run(shop.project, u"change_job"_s, {{u"job"_s, u"job-1"_s}, {u"blank"_s, QJsonObject{{u"kind"_s, u"body"_s}, {u"body"_s, u"extrude-3"_s}}}}));
+    QVERIFY(shop.ready());
+    shop.open(u"pocket"_s);
+    QCOMPARE(depth().text(), u"5/8"_s);
+    QVERIFY(depth().accessibleName().contains("top of the blank"_L1));
+    QCOMPARE(shop.words(shop.cut(), u"cutDepthFrom"_s), u"Counted from the top of the blank as it lies on the machine. The part begins 1/4 in lower, so this is 3/8 in into the part."_s);
+    QVERIFY2(shop.words(shop.cut(), u"cutPath"_s).startsWith("5/8 in deep from the top of the blank, in "_L1), qPrintable(shop.words(shop.cut(), u"cutPath"_s)));
+
+    // The number that is shown changes nothing.
+    shop.type(depth(), u"5/8 in"_s);
+    QVERIFY(shop.press(shop.cut(), u"cutOk"_s));
+    QVERIFY(!kept(u"pocket"_s).contains("depth"_L1));
+
+    // Another one is kept as how deep it is in the part, and is shown as it was typed.
+    shop.open(u"pocket"_s);
+    shop.type(depth(), u"1/2 in"_s);
+    QCOMPARE(depth().text(), u"1/2"_s);
+    QVERIFY(shop.words(shop.cut(), u"cutDepthFrom"_s).endsWith("so this is 1/4 in into the part."_L1));
+    QVERIFY(shop.press(shop.cut(), u"cutOk"_s));
+    QVERIFY(std::abs(kept(u"pocket"_s)["depth"_L1].toDouble() - 0.25 * INCH) < 1e-5);
+    shop.open(u"pocket"_s);
+    QCOMPARE(depth().text(), u"1/2"_s);
+    shop.type(depth(), u"1/8 in"_s); // ends in the air above the part
+    QVERIFY2(shop.words(shop.cut(), u"cutDepthFrom"_s).endsWith("so 1/8 in above it stays."_L1), qPrintable(shop.words(shop.cut(), u"cutDepthFrom"_s)));
+    QVERIFY(shop.press(shop.cut(), u"cutCancel"_s));
+
+    // An engraved line is as deep as its width asks for, so its depth is only to be read.
+    shop.button(u"cam-engrave"_s).click();
+    QVERIFY(shop.ready());
+    QVERIFY(depth().isReadOnly());
 }
 
 // trace: SCR-CAM-02.I1, SCR-CAM-01.I1, SCR-CAM-01.E1

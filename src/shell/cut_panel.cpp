@@ -4,6 +4,7 @@
 #include "bit_icon.h"
 #include "bit_words.h"
 #include "cards.h"
+#include "cut_depth.h"
 #include "cut_shape.h"
 #include "focus_tip.h"
 #include "interface_scale.h"
@@ -70,7 +71,7 @@ QString placeOf(const QJsonObject &bit) {
 
 CutPanel::CutPanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_project(project), m_heading(headingOf(tr("Cut"))), m_line(quietLabel({})), m_name(new QLineEdit), m_types(new QComboBox),
-      m_materials(new QComboBox), m_angle(new QLineEdit), m_depth(new LengthField(project)), m_picture(new QLabel), m_bitName(boldLabel({})), m_bitPlace(quietLabel({})),
+      m_materials(new QComboBox), m_angle(new QLineEdit), m_depth(new CutDepth(project, *this)), m_picture(new QLabel), m_bitName(boldLabel({})), m_bitPlace(quietLabel({})),
       m_why(noteOf(u"SCR-CAM-02.E4"_s, WordsFrom::core)), m_missing(noteOf(u"cutNeeds"_s, WordsFrom::core)), m_use(new SentenceButton), m_other(new SentenceButton), m_library(new SentenceButton),
       m_add(new SentenceButton), m_others(new QVBoxLayout), m_presets(new QButtonGroup(this)), m_speed(new RateField(RateField::Kind::speed, project)),
       m_feed(new RateField(RateField::Kind::feed, project)), m_plunge(new RateField(RateField::Kind::feed, project)), m_perPass(new LengthField(project)), m_over(noteOf(u"cutOver"_s)), m_chipLoad(new QLabel),
@@ -181,15 +182,8 @@ void CutPanel::addNeeds(QFormLayout &form) {
             m_hasAngle = !m_angle->text().trimmed().isEmpty();
         change();
     });
-    m_depth->setObjectName(u"cutDepth"_s);
-    m_depth->setAccessibleName(tr("Depth"));
-    m_depth->explain(tr("How deep the cut goes in all."));
-    showsTipOnFocus(*m_depth);
-    addNamedRow(form, tr("Depth"), m_depth, rowOf(m_depth), "SCR-CAM-02.E2"_L1);
-    connect(m_depth, &LengthField::lengthChanged, this, [this] {
-        m_hasDepth = true;
-        change();
-    });
+    m_depth->addRow(form);
+    connect(m_depth, &CutDepth::edited, this, &CutPanel::change);
 }
 
 /** The bit that suits, or the one that was chosen (E3), with the reason (E4). */
@@ -337,6 +331,7 @@ void CutPanel::showType() {
     for (const auto &row : std::as_const(m_needs))
         m_form->setRowVisible(row.field, kind && kind->needs.contains(row.id));
     m_form->setRowVisible(m_angle, kind && kind->needs.contains(u"angle"_s));
+    m_depth->showType(m_type);
     m_shape->showType(m_type);
     m_form->setRowVisible(m_reset, false);
     const bool isTap = m_type == "tap"_L1;
@@ -353,8 +348,8 @@ void CutPanel::start(const CamJob &job, const QString &operation, const QString 
     m_name->clear();
     m_angle->clear();
     m_shownAngle.clear();
-    m_hasDepth = m_hasAngle = false;
-    m_depth->clear();
+    m_hasAngle = false;
+    m_depth->start({});
     for (auto &row : m_needs) {
         row.isTyped = false;
         row.field->clear();
@@ -400,10 +395,7 @@ void CutPanel::edit(const CamJob &job, const CamOperation &operation) {
         m_angle->setText(m_shownAngle);
         m_hasAngle = true;
     }
-    if (const auto depth = numberIn(operation.settings, "depth"_L1)) {
-        m_depth->setLength(*depth);
-        m_hasDepth = true;
-    }
+    m_depth->start(operation.settings);
     for (auto *button : m_presets->buttons())
         if (button->property("preset").toString() == operation.settings["preset"_L1].toString())
             button->setChecked(true);
@@ -455,12 +447,11 @@ QJsonObject CutPanel::need() const {
 QJsonObject CutPanel::question() const {
     auto settings = m_typed;
     settings.insert(u"preset"_s, preset());
-    if (m_hasDepth && m_depth->length() > 0)
-        settings.insert(u"depth"_s, m_depth->length());
     const auto way = m_shape->settings();
     for (auto one = way.begin(); one != way.end(); ++one)
         settings.insert(one.key(), one.value());
     QJsonObject question{{u"job"_s, m_job}, {u"type"_s, type()}, {u"need"_s, need()}, {u"settings"_s, settings}};
+    m_depth->addTo(question);
     if (!m_machine.isEmpty())
         question.insert(u"machine"_s, m_machine);
     if (!m_operation.isEmpty())
@@ -483,8 +474,11 @@ std::optional<QString> CutPanel::material() const {
 }
 
 QJsonObject CutPanel::arguments() const {
-    auto settings = question()["settings"_L1].toObject();
+    const auto asked = question();
+    auto settings = asked["settings"_L1].toObject();
     QJsonObject args{{u"need"_s, need()}};
+    if (asked.contains("depthFromBlank"_L1))
+        args.insert(u"depthFromBlank"_s, asked["depthFromBlank"_L1]);
     if (m_operation.isEmpty()) {
         args.insert(u"setup"_s, m_setup);
         args.insert(u"type"_s, type());
@@ -547,6 +541,7 @@ void CutPanel::showChoice(const QJsonObject &choice) {
     showBit(choice);
     showMissing(choice);
     showNumbers(choice);
+    m_depth->show(choice);
     const auto measured = choice["measured"_L1].toObject();
     showMeasured(measured);
     const auto wrong = measured["problem"_L1].toString();
@@ -558,7 +553,7 @@ void CutPanel::showChoice(const QJsonObject &choice) {
 void CutPanel::showMeasured(const QJsonObject &measured) {
     if (!hasToolpath(m_type))
         return;
-    bool isTyped = m_hasDepth || m_hasAngle || m_shape->isSideTyped(measured);
+    bool isTyped = m_depth->isTyped() || m_hasAngle || m_shape->isSideTyped(measured);
     const auto put = [&measured](LengthField &field, QLatin1StringView name) {
         if (field.hasFocus() && field.isModified())
             return; // somebody is typing
@@ -577,8 +572,6 @@ void CutPanel::showMeasured(const QJsonObject &measured) {
         m_shownAngle = angle ? angleText(*angle) : QString();
         m_angle->setText(m_shownAngle);
     }
-    if (!m_hasDepth)
-        put(*m_depth, "depth"_L1);
     m_shape->showMeasured(measured);
     m_form->setRowVisible(m_reset, isTyped && !measured.isEmpty());
 }
@@ -586,7 +579,8 @@ void CutPanel::showMeasured(const QJsonObject &measured) {
 void CutPanel::resetToModel() {
     for (auto &row : m_needs)
         row.isTyped = false;
-    m_hasDepth = m_hasAngle = false;
+    m_hasAngle = false;
+    m_depth->reset();
     m_shape->resetSide();
     change();
 }

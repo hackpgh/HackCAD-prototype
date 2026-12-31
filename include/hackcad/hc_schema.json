@@ -3899,6 +3899,7 @@
             "need": { "$ref": "#/$defs/cam_need" },
             "limits": { "$ref": "#/$defs/cam_limits" },
             "settings": { "$ref": "#/$defs/operation_settings_change" },
+            "depthFromBlank": { "description": "How deep it cuts below the top of the blank as it lies on the machine, in mm: the number that a member sees and types. It is kept as `depth` of the settings; the number that is shown changes nothing (R-CAM-040).", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
             "on": { "type": "boolean" }
           }
         }
@@ -3935,6 +3936,7 @@
             "need": { "$ref": "#/$defs/cam_need" },
             "limits": { "$ref": "#/$defs/cam_limits" },
             "settings": { "$ref": "#/$defs/operation_settings_change" },
+            "depthFromBlank": { "description": "How deep it cuts below the top of the blank as it lies on the machine, in mm: the number that a member sees and types. It is kept as `depth` of the settings; the number that is shown changes nothing (R-CAM-040).", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
             "on": { "type": "boolean" }
           }
         }
@@ -4168,7 +4170,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "depth": { "description": "How deep it cuts, in mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "depth": { "description": "How deep it cuts below the top of the part, in mm, so that the part stays the same in a thicker blank; 0 or less when a facing leaves something above the part. Members see and type it from the top of the blank: `depthFromBlank` (R-CAM-040).", "type": "number", "minimum": -1000000, "maximum": 1000000 },
         "side": { "description": "On which side of an outline the bit runs.", "enum": ["outside", "inside", "on"] },
         "stepover": { "description": "The distance between two rows, in percent of the width of the bit (R-CAM-010).", "type": "number", "minimum": 5, "maximum": 90 },
         "depthPerPass": { "description": "In mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
@@ -4187,7 +4189,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "depth": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
+        "depth": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": -1000000, "maximum": 1000000 }] },
         "side": { "oneOf": [{ "type": "null" }, { "enum": ["outside", "inside", "on"] }] },
         "stepover": { "description": "From 5 to 90; any other number is refused with that range.", "oneOf": [{ "type": "null" }, { "type": "number" }] },
         "depthPerPass": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
@@ -7638,6 +7640,7 @@
         "geometry": { "$ref": "#/$defs/operation_geometry" },
         "need": { "$ref": "#/$defs/cam_need" },
         "settings": { "type": "object" },
+        "depthFromBlank": { "description": "A depth that somebody typed, in mm below the top of the blank; it counts over the one in `settings`.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
         "material": { "$ref": "#/$defs/cam_material" },
         "tool": { "type": "string" }
       }
@@ -13016,6 +13019,13 @@
             "tabs": { "$ref": "#/$defs/tabs" }
           }
         },
+        "depth": {
+          "description": "How deep the cut goes, in mm (R-CAM-040): `shown` below the top of the blank, missing when it is not known yet; `kept` below the top of the part, as `depth` of the settings, when somebody typed it; `partBelow` is how far the part begins below the top of the blank, and `under` how far the bit goes out below the blank. Missing when the part cannot be built.",
+          "type": "object",
+          "required": ["partBelow"],
+          "additionalProperties": false,
+          "properties": { "shown": { "type": "number" }, "kept": { "type": "number" }, "partBelow": { "type": "number" }, "under": { "type": "number", "minimum": 0 } }
+        },
         "recommended": { "type": "object", "required": ["bit", "reason"], "additionalProperties": false, "properties": { "bit": { "$ref": "#/$defs/library_bit" }, "reason": { "type": "string" } } },
         "suggested": { "$ref": "#/$defs/library_bit" },
         "substitutes": {
@@ -13085,7 +13095,7 @@
       }
     },
     "operation_path": {
-      "description": "The toolpath of one operation. `not_built`: this HackCAD has none for its type. `depth` is below the top of the part, in mm; `seconds` is missing without a feed. `cannotReach` sums up what is `unreached`; empty when the bit gets everywhere.",
+      "description": "The toolpath of one operation. `not_built`: this HackCAD has none for its type. `depth` is how far the bit goes below the top of the blank, in mm; `seconds` is missing without a feed. `cannotReach` sums up what is `unreached`; empty when the bit gets everywhere.",
       "type": "object",
       "required": ["id", "state", "problem", "warnings", "cuts", "above", "layers", "tabs", "unreached", "cannotReach"],
       "additionalProperties": false,

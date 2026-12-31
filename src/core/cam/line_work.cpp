@@ -38,6 +38,10 @@ bool begins_at_top(const Workpiece &piece, const Space &shape) {
 
 } // namespace
 
+double engraved_depth(const Bit &bit, double line) {
+    return std::max(SCRATCH, Cone{.angle = *bit.angle, .tip = bit.mm(bit.tip_width.value_or(0)) / 2, .radius = bit.width() / 2}.depth_for(line));
+}
+
 bool is_line_work(const std::string &type) { return type == "engrave" || type == "v_carve"; }
 
 // trace: R-CAM-014.C2, R-CAM-014.C3, R-CAM-014.C5, R-CAM-014.C7, R-CAM-014.C8
@@ -79,8 +83,8 @@ void cut_lines(const Shop &shop, const Operation &operation, const Workpiece &pi
             line = number_in(operation.need, "line").value_or(line_width(shape).value_or(0));
             if (piece.top - cone.depth_for(line) < std::max(most, piece.top - (cone.radius - cone.tip) / cone.slope()) - 1e-6)
                 return fail("Lines " + length(line) + " wide are too wide for this bit. Use a wider one or one with a flatter tip, or cut them as a pocket.");
-            if (const double down = std::max(SCRATCH, cone.depth_for(line)); down > piece.top - floor.z + 0.01)
-                warn(result, "For lines " + length(line) + " wide this bit goes " + length(down) + " deep. The model has them only " + length(piece.top - floor.z) + " deep.");
+            if (const double down = engraved_depth(bit, line); down > piece.top - floor.z + 0.01)
+                warn(result, "For lines " + length(line) + " wide this bit goes " + length(down) + " into the part. The model has them only " + length(piece.top - floor.z) + " deep.");
         }
         eval::Hasher hash;
         add(hash.add(operation.type), shape.rings());
@@ -95,7 +99,7 @@ void cut_lines(const Shop &shop, const Operation &operation, const Workpiece &pi
         for (const auto &move : path->moves)
             deepest = std::min(deepest, move.z);
         if (path->flat)
-            warn(result, "Where this shape is wider than " + length(cone.width_at(piece.top - deepest)) + ", the bit cannot touch both edges. The floor is flat there, " + length(piece.top - deepest) + " deep.");
+            warn(result, "Where this shape is wider than " + length(cone.width_at(piece.top - deepest)) + ", the bit cannot touch both edges. The floor is flat there, " + length(piece.top - deepest) + " into the part.");
         for (const auto &one : path->thin) {
             const auto drawn = length(one.width), tip = length(2 * cone.tip);
             warn(result, carves ? "A place " + drawn + " wide is narrower than the tip of this bit, " + tip + ". It is not cut."
@@ -103,7 +107,7 @@ void cut_lines(const Shop &shop, const Operation &operation, const Workpiece &pi
             result.unreached.push_back(one);
         }
         result.floors.push_back(deepest);
-        result.depth = std::max(result.depth, piece.top - deepest);
+        result.depth = std::max(result.depth, piece.blank_top - deepest);
     }
 }
 

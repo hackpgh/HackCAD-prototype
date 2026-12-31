@@ -87,7 +87,7 @@ inline constexpr double BELOW = 0.5;
 /**
  * The room above the chosen floors.
  * @param radius of the bit: where a pocket has no wall, the bit runs out over the side of the part
- * @param depth  below the top of the body, when a member typed one
+ * @param depth  below the top of the part, as the project keeps one that was typed (depth.h)
  */
 Room pocket_room(const Workpiece &piece, const Chosen &chosen, double radius, std::optional<double> depth);
 

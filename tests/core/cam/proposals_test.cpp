@@ -67,7 +67,7 @@ TEST(operations, they_follow_the_model_and_keep_their_bit_when_the_shape_is_gone
         table.good("change_operation", {{"operation", text(id)}, {"tool", text("feeder")}, {"bit", cam::library_json(feeder())}, {"settings", {json::Object{{"feed", num(1200)}, {"depthPerPass", num(3)}}}}});
     const auto depth = [&](std::size_t place) { return *list(table.paths(), "operations").at(place).member("depth")->as<double>(); };
     EXPECT_NEAR(depth(0), 9.525, 1e-6);
-    EXPECT_NEAR(depth(1), 19.05, 1e-6);
+    EXPECT_NEAR(depth(1), 19.55, 1e-6) << "with the 0.5 mm that the bit goes out below the blank";
     // The through cut ends 0.5 mm below the blank, which lies on the bed at the height of the bottom of the part.
     const auto shown_first = table.paths();
     double lowest = 1e9;

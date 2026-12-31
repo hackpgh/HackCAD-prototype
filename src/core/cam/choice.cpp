@@ -88,7 +88,7 @@ double depth_of(const Bit &bit, const Need &need) {
 std::optional<std::string> too_short(const Bit &bit, const Need &need, Units units) {
     if (!need.depth || depth_of(bit, need) >= *need.depth - CLOSE)
         return {};
-    return "It reaches only " + stock::length_text(depth_of(bit, need), units) + " deep, and this cut goes " + stock::length_text(*need.depth, units) + " deep.";
+    return "It reaches only " + stock::length_text(depth_of(bit, need), units) + " deep, and this cut goes " + stock::length_text(*need.depth, units) + " deep from the top of the blank.";
 }
 
 /** The number a member can feel: two decimals of an inch or a millimetre, three when that would read as nothing. */

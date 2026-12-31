@@ -12,6 +12,7 @@ namespace drawings {
 using Places = std::vector<std::pair<double, double>>;
 
 inline constexpr const char *ON_TOP = R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"})";
+inline constexpr const char *ON_UNDERSIDE = R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/start"})";
 inline constexpr const char *ON_FRONT = R"({"feature":"extrude-1","path":"extrude-1/line-1/side"})";
 inline constexpr const char *THROUGH = R"("through":true)";
 

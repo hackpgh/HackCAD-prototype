@@ -48,16 +48,22 @@ bool take_path(Toolpath &result, const Shop &shop, const std::shared_ptr<const P
 
 /** Makes holes: `drill`, `peck_drill`, `spot`, `tap`, `bore` and `countersink`. What is wrong goes to `problem` of the result. */
 void cut_holes(const Shop &shop, const Operation &operation, const Workpiece &piece, const Chosen &chosen, const Bit &bit, Toolpath &result);
-/** What holes ask of a bit, for a kind of operation; returns why they cannot be cut, or nothing. */
-std::string ask_of_holes(Need &need, const Model &model, const Workpiece &piece, const std::string &type, const Chosen &chosen);
+/** What holes ask of a bit, for an operation; returns why they cannot be cut, or nothing. How deep a point goes is exact once the bit is known. */
+std::string ask_of_holes(Need &need, const Model &model, const Workpiece &piece, const Operation &operation, const Chosen &chosen, const Bit *bit);
 /** Whether an operation is one of these. */
 bool is_hole_work(const std::string &type);
 
+/** The flat faces that are the top of the part. */
+std::vector<std::uint32_t> top_faces(const Workpiece &piece);
 /** Takes the top off: `face`. */
 void cut_face(const Shop &shop, const Operation &operation, const Workpiece &piece, const Chosen &chosen, const Bit &bit, Toolpath &result);
 
 /** Draws and carves with a pointed bit: `engrave` and `v_carve`. */
 void cut_lines(const Shop &shop, const Operation &operation, const Workpiece &piece, const Chosen &chosen, const Bit &bit, Toolpath &result);
 bool is_line_work(const std::string &type);
+/** Where the model has the lowest floor of a V-carve; the bit gets down to it where the shape is wide enough. */
+std::optional<double> carving_floor(const Workpiece &piece, const Operation &operation);
+/** How deep a V-bit goes into the part for a line of this width, in mm. */
+double engraved_depth(const Bit &bit, double line);
 
 } // namespace core::cam

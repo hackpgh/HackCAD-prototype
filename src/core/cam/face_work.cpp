@@ -35,7 +35,8 @@ cutting::Box around(const Workpiece &piece, const std::vector<std::uint32_t> &fa
     return box.empty() ? piece.around : box;
 }
 
-/** The flat faces that are the top of the part. */
+} // namespace
+
 std::vector<std::uint32_t> top_faces(const Workpiece &piece) {
     std::vector<std::uint32_t> result;
     for (std::uint32_t face = 1; face <= piece.faces.size(); ++face)
@@ -43,8 +44,6 @@ std::vector<std::uint32_t> top_faces(const Workpiece &piece) {
             result.push_back(face);
     return result;
 }
-
-} // namespace
 
 // trace: R-CAM-015.C1, R-CAM-015.C2, R-CAM-015.C3, R-CAM-015.C4
 void cut_face(const Shop &shop, const Operation &operation, const Workpiece &piece, const Chosen &chosen, const Bit &bit, Toolpath &result) {
@@ -110,7 +109,7 @@ void cut_face(const Shop &shop, const Operation &operation, const Workpiece &pie
                 result.unreached.push_back(one);
         result.numbers.depth = per_pass;
         result.floors.push_back(floor.z);
-        result.depth = std::max(result.depth, piece.top - floor.z);
+        result.depth = std::max(result.depth, piece.blank_top - floor.z);
         if (!take_path(result, shop, path))
             return;
     }

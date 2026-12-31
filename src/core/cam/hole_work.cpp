@@ -38,12 +38,60 @@ const features::HoleSize *thread_of(const Steps &steps, const attach::Body &body
     return step && step->type == "hole" && setting(*step, "kind") == "tapped" ? features::hole_size(setting(*step, "size")) : nullptr;
 }
 
+/** Below this the tip of the bit never goes. */
+double lowest_in(const Workpiece &piece, const Operation &operation) { return piece.blank_bottom - number_in(operation.settings, "below").value_or(BELOW); }
+
+/** Where the tip of a bit ends in a hole. */
+struct Tip {
+    std::optional<double> z = {}; ///< Nothing when the bit has to be known first, or with a problem.
+    std::string problem = {};
+};
+
+/** The same as the model has it: the panel shows it and the path goes there. */
+std::optional<double> tip_of_model(const RoundHole &hole, const std::string &type, const attach::Body &body, const Bit *bit, const Steps &steps, double lowest) {
+    if (type == "spot") {
+        if (!bit || !bit->angle || *bit->angle <= 0 || *bit->angle >= 180)
+            return {};
+        const Cone end{.angle = *bit->angle, .tip = bit->mm(bit->tip_width.value_or(0)) / 2, .radius = bit->width() / 2};
+        return std::max(hole.mouth - std::max(end.depth_for(2 * std::min(hole.radius / 2, end.radius)), SCRATCH), hole.through ? lowest : hole.bottom);
+    }
+    if (type == "tap") {
+        // The hole is drilled three turns deeper than its thread; the tap stays one turn above its floor.
+        const auto *size = thread_of(steps, body, hole.face);
+        const auto pitch = size ? std::optional(size->pitch) : bit && bit->pitch ? std::optional(bit->mm(*bit->pitch)) : std::nullopt;
+        return pitch ? std::optional(hole.bottom + *pitch) : std::nullopt;
+    }
+    if (type == "bore" || (bit && bit->type == "flat"))
+        return hole.bottom;
+    const double point = bit && bit->angle ? point_length(bit->width(), *bit->angle) : 0;
+    return bit ? std::max(hole.apex, hole.bottom - point) : hole.apex;
+}
+
+// trace: R-CAM-040.C1, R-CAM-040.C5
+/** Where the tip ends by what somebody typed or the model says. */
+Tip tip_in(const RoundHole &hole, const Operation &operation, const Workpiece &piece, const attach::Body &body, const Bit *bit, const Steps &steps, Units units) {
+    const double lowest = lowest_in(piece, operation);
+    const bool marks = operation.type == "spot", through = hole.through;
+    const auto model = through && !marks ? std::optional(lowest) : tip_of_model(hole, operation.type, body, bit, steps, lowest);
+    const auto typed = number_in(operation.settings, "depth");
+    if (!typed || !model)
+        return {.z = typed ? std::optional(piece.top - *typed) : model};
+    const double to = *model, wanted = piece.top - *typed;
+    const auto from_blank = [&](double z) { return stock::length_text(piece.blank_top - z, units) + " "; };
+    if (wanted < to - 1e-6 && !(through && wanted >= piece.bottom - 1e-6))
+        return {.problem = marks ? "The mark for the drill goes only " + from_blank(to) + "deep from the top of the blank. Deeper it would be wider than the drill can take away."
+                                 : "The hole is only " + from_blank(hole.bottom) + "deep from the top of the blank. Deeper the bit would cut into what has to stay."};
+    if (wanted >= hole.top - 1e-6)
+        return {.problem = "At this depth the bit does not reach the hole. It begins " + from_blank(hole.top) + "below the top of the blank."};
+    return {.z = through && !marks && wanted <= hole.bottom + 1e-6 ? to : std::max(to, wanted)};
+}
+
 /** One operation that makes holes. */
 class HoleWork {
   public:
     HoleWork(const Shop &shop, const Operation &operation, const Workpiece &piece, const Chosen &chosen, const Bit &bit, Toolpath &result)
-        : shop_(shop), operation_(operation), piece_(piece), chosen_(chosen), bit_(bit), result_(result), reader_(piece),
-          lowest_(piece.blank_bottom - number_in(operation.settings, "below").value_or(BELOW)) {}
+        : shop_(shop), operation_(operation), piece_(piece), chosen_(chosen), bit_(bit), result_(result), reader_(piece), steps_(steps_of(shop.model)),
+          lowest_(lowest_in(piece, operation)) {}
 
     void cut() {
         if (operation_.type == "countersink")
@@ -74,12 +122,12 @@ class HoleWork {
         for (const auto &hole : holes) {
             if (auto problem = wrong_size(hole); !problem.empty())
                 return fail(std::move(problem));
-            const auto to = depth_of(hole, std::max(hole.apex, hole.bottom - point));
+            const auto to = depth_of(hole);
             if (!to || !reaches(*to, hole.at, hole.top, radius, radius, 0))
                 return;
             if (const double full = *to + point; point > 0 && full > hole.bottom + 0.01)
                 warn(hole.through ? "The point of the drill is " + length(point) + " long, so the hole stays narrower at its lower edge. Let the drill go " + length(point + piece_.blank_bottom - hole.bottom) + " below the work, with a board under it."
-                                  : "The hole has its full width down to " + length(hole.top - full) + ". Below that is the point of the drill.");
+                                  : "The hole has its full width down to " + length(piece_.blank_top - full) + " from the top of the blank. Below that is the point of the drill.");
             places.push_back({hole.at, *to});
         }
         begin();
@@ -115,15 +163,14 @@ class HoleWork {
         begin();
         if (auto problem = depth_problem(shop_, bit_, result_.numbers); !problem.empty())
             return fail(std::move(problem));
-        const auto steps = steps_of(shop_.model);
         const double radius = bit_.width() / 2, stepover = number_in(operation_.settings, "stepover").value_or(USUAL_STEPOVER) / 100 * bit_.width();
         const Cutter cutter{.radius = radius, .centre_cutting = bit_.centre_cutting};
         std::vector<std::pair<double, std::vector<Down>>> sizes; // one path for the holes of one size
         for (const auto &hole : holes) {
-            const double wide = middle_of_limits(steps, hole);
+            const double wide = middle_of_limits(steps_, hole);
             if (wide / 2 - radius <= SPRING)
                 return fail("This bit is " + length(bit_.width()) + " wide and the hole " + length(2 * hole.radius) + ". It has to be at least " + length(2 * SPRING) + " narrower, for the last round takes off a little. Use a smaller bit.");
-            const auto to = depth_of(hole, hole.bottom);
+            const auto to = depth_of(hole);
             if (!to || !reaches(*to, hole.at, hole.top, hole.radius, hole.radius, 0))
                 return;
             const auto same = std::ranges::find_if(sizes, [&](const auto &one) { return std::abs(one.first - wide) < 1e-5; });
@@ -171,14 +218,12 @@ class HoleWork {
         for (const auto &hole : holes) {
             // Half as wide as the hole, so that nothing of the mark is left after the drill.
             const double wide = std::min(hole.radius / 2, end->radius);
-            const double wished = hole.mouth - std::max(end->depth_for(2 * wide), SCRATCH);
-            const auto to = depth_of(hole, std::max(wished, hole.bottom));
+            const auto to = depth_of(hole);
             if (!to || !reaches(*to, hole.at, hole.mouth, end->radius, end->tip, end->slope()))
                 return;
             // A mark that must not get so deep is narrower too, and still a cone.
-            const double tip = std::max(*to, wished);
-            places.push_back({.at = hole.at, .radius = std::min(wide, end->width_at(hole.mouth - tip) / 2), .surface = hole.mouth, .tip = tip});
-            downs.push_back({hole.at, tip});
+            places.push_back({.at = hole.at, .radius = std::min(wide, end->width_at(hole.mouth - *to) / 2), .surface = hole.mouth, .tip = *to});
+            downs.push_back({hole.at, *to});
         }
         sink_all(places, downs, *end);
     }
@@ -239,12 +284,11 @@ class HoleWork {
     void tap_all(const std::vector<RoundHole> &holes) {
         if (bit_.type != "tap")
             return fail("Only a tap can cut a thread. " + bit_.name + " is a " + word_for(BIT_TYPES, bit_.type) + " bit.");
-        const auto steps = steps_of(shop_.model);
         const auto open = opened_before();
         std::optional<double> pitch;
         std::vector<Down> places;
         for (const auto &hole : holes) {
-            const auto *size = thread_of(steps, *piece_.body, hole.face);
+            const auto *size = thread_of(steps_, *piece_.body, hole.face);
             const auto asked = size ? std::optional(size->pitch) : bit_.pitch ? std::optional(bit_.mm(*bit_.pitch)) : std::nullopt;
             if (!asked)
                 return fail("Nobody said how far this tap goes in with every turn. Type its pitch in the tool library.");
@@ -261,8 +305,7 @@ class HoleWork {
             if (!is_open(open, hole.at))
                 return fail("No hole is drilled here before the tap comes. A tap breaks in solid material: add a drilling operation before this one.");
             pitch = asked;
-            // The hole is drilled three turns deeper than its thread; the tap stays one turn above its floor.
-            const auto to = depth_of(hole, hole.bottom + *asked);
+            const auto to = depth_of(hole);
             if (!to || !reaches(*to, hole.at, hole.top, bit_.width() / 2, bit_.width() / 2, 0))
                 return;
             places.push_back({hole.at, *to});
@@ -298,22 +341,12 @@ class HoleWork {
         return std::ranges::any_of(reader_.on_axis(at), [&](std::uint32_t face) { return open.contains(face); });
     }
 
-    /** How deep the tip goes in a hole, by what somebody typed or the model says; nothing and a problem when that cannot be. */
-    std::optional<double> depth_of(const RoundHole &hole, double model) {
-        const double to = hole.through ? lowest_ : model;
-        const auto typed = number_in(operation_.settings, "depth");
-        if (!typed)
-            return to;
-        const double wanted = piece_.top - *typed;
-        if (wanted < to - 1e-6 && !(hole.through && wanted >= piece_.bottom - 1e-6)) {
-            fail("The hole is only " + length(piece_.top - hole.bottom) + " deep from the top of the part. Deeper the bit would cut into what has to stay.");
-            return {};
-        }
-        if (wanted >= hole.top - 1e-6) {
-            fail("At this depth the bit does not reach the hole. It begins " + length(piece_.top - hole.top) + " below the top of the part.");
-            return {};
-        }
-        return hole.through && wanted <= hole.bottom + 1e-6 ? to : std::max(to, wanted);
+    /** Where the tip ends in a hole; nothing and a problem when what somebody typed cannot be. */
+    std::optional<double> depth_of(const RoundHole &hole) {
+        auto end = tip_in(hole, operation_, piece_, *piece_.body, &bit_, steps_, shop_.model.units);
+        if (!end.problem.empty())
+            fail(std::move(end.problem));
+        return end.z;
     }
 
     /** Whether the bit is long enough for a hole and gets to it; else what is wrong. */
@@ -351,7 +384,7 @@ class HoleWork {
         if (!take_path(result_, shop_, path))
             return;
         result_.floors.push_back(lowest_of(places));
-        result_.depth = std::max(result_.depth, piece_.top - std::max(lowest_of(places), piece_.bottom));
+        result_.depth = std::max(result_.depth, piece_.blank_top - lowest_of(places));
     }
 
     void fail(std::string problem) { result_.problem = std::move(problem); }
@@ -365,6 +398,7 @@ class HoleWork {
     const Bit &bit_;
     Toolpath &result_;
     HoleReader reader_;
+    Steps steps_;
     double lowest_; ///< Below this the tip never goes.
 };
 
@@ -373,7 +407,8 @@ class HoleWork {
 bool is_hole_work(const std::string &type) { return is_drilling(type) || type == "spot" || type == "tap" || type == "bore" || type == "countersink"; }
 
 // trace: R-CAM-006.C1
-std::string ask_of_holes(Need &need, const Model &model, const Workpiece &piece, const std::string &type, const Chosen &chosen) {
+std::string ask_of_holes(Need &need, const Model &model, const Workpiece &piece, const Operation &operation, const Chosen &chosen, const Bit *bit) {
+    const auto &type = operation.type;
     const HoleReader reader(piece);
     const auto ask = [](std::optional<double> &value, double other) { value = value.value_or(other); };
     double deepest = piece.blank_top;
@@ -386,8 +421,8 @@ std::string ask_of_holes(Need &need, const Model &model, const Workpiece &piece,
         ask(need.hole, 2 * widest.under);
         ask(need.angle, std::round(widest.angle * 1000) / 1000);
         for (const auto &hole : found.holes)
-            deepest = std::min(deepest, hole.surface - Cone{.angle = hole.angle}.depth_for(2 * hole.radius));
-        ask(need.depth, piece.blank_top - deepest);
+            deepest = std::min(deepest, hole.surface - (bit && bit->angle ? Cone{.angle = *bit->angle, .tip = bit->mm(bit->tip_width.value_or(0)) / 2} : Cone{.angle = hole.angle}).depth_for(2 * hole.radius));
+        need.depth = piece.blank_top - deepest;
         return {};
     }
     auto found = reader.round(chosen.faces);
@@ -395,16 +430,21 @@ std::string ask_of_holes(Need &need, const Model &model, const Workpiece &piece,
         return std::move(found.problem);
     const auto &narrowest = *std::ranges::min_element(found.holes, {}, &RoundHole::radius);
     // A tap has the size of the thread; the hole that is drilled for it is narrower.
-    const auto *thread = type == "tap" ? thread_of(steps_of(model), *piece.body, narrowest.face) : nullptr;
+    const auto steps = steps_of(model);
+    const auto *thread = type == "tap" ? thread_of(steps, *piece.body, narrowest.face) : nullptr;
     if (thread)
         ask(need.hole, thread->nominal);
     else if (type != "tap")
         ask(need.hole, 2 * narrowest.radius);
     if (type == "bore")
         ask(need.narrowest, 2 * (narrowest.radius - SPRING) - 0.01);
-    for (const auto &hole : found.holes)
-        deepest = std::min(deepest, type == "spot" ? hole.mouth : hole.through ? piece.blank_bottom - BELOW : type == "bore" ? hole.bottom : hole.apex);
-    ask(need.depth, piece.blank_top - deepest);
+    for (const auto &hole : found.holes) {
+        auto end = tip_in(hole, operation, piece, *piece.body, bit, steps, model.units);
+        if (!end.problem.empty())
+            return std::move(end.problem);
+        deepest = std::min(deepest, end.z.value_or(type == "spot" ? hole.mouth : hole.bottom));
+    }
+    need.depth = piece.blank_top - deepest;
     return {};
 }
 

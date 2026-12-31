@@ -49,7 +49,7 @@ const CamOperation *operationOf(const CamJob &job, const QString &id) {
 QString pathLine(const CamOperation &operation) {
     if (operation.state != OperationState::Ready)
         return {};
-    const auto line = JobWords::tr("%1 deep in %n layer(s).", nullptr, operation.layers).arg(operation.depth);
+    const auto line = JobWords::tr("%1 deep from the top of the blank, in %n layer(s).", nullptr, operation.layers).arg(operation.depth);
     return operation.time.isEmpty() ? line : JobWords::tr("%1 About %2 of cutting.").arg(line, operation.time);
 }
 
