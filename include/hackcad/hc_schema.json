@@ -3386,14 +3386,14 @@
       }
     },
     "command:set_build_order": {
-      "description": "The order in which the parts are put together (R-WOOD-012 C3), as the IDs of their bodies. Those that are left out follow as HackCAD would put them; an empty list gives that order back for all.",
+      "description": "The order in which the parts are put together (R-WOOD-012 C3, R-ASM-008 C3), as the IDs of their bodies in Model, or of the instances of the assembly with / between them. Those that are left out follow as HackCAD would put them. The two orders are kept apart; an empty list gives the order of HackCAD back for the one that `of` names, or for both.",
       "properties": {
         "type": { "const": "set_build_order" },
         "args": {
           "type": "object",
           "required": ["bodies"],
           "additionalProperties": false,
-          "properties": { "bodies": { "$ref": "#/$defs/ids" } }
+          "properties": { "bodies": { "$ref": "#/$defs/ids" }, "of": { "enum": ["model", "assembly"] } }
         }
       }
     },
@@ -5691,6 +5691,11 @@
     },
     "title_cell": { "enum": ["part", "material", "scale", "units", "tolerance", "drawnBy", "date", "sheet"] },
     "instance_mode": { "description": "What an instance is for the lists and exports: a `part`, a `reference` that is only looked at, or a `footprint` that cuts into others.", "enum": ["part", "reference", "footprint"] },
+    "placed_body": {
+      "description": "A body where it is placed: the way to its instance and, after a colon, its ID; its ID alone while nothing is placed.",
+      "type": "string",
+      "minLength": 1
+    },
     "instance_path": { "description": "The way to an instance through the sub-assemblies: the IDs of the instances with / between them, such as inst-4/inst-2.", "type": "string" },
     "instance": {
       "description": "One placing of a source (M-ASM-1, R-ASM-001 C1): never its geometry. `parent` is the sub-assembly it belongs to; missing in the assembly of the project. A source that this version does not know, or that is gone, is kept and reported as missing. Fields that are not listed are kept.",
@@ -7557,7 +7562,25 @@
         "reach": { "type": "number", "exclusiveMinimum": 0 }
       }
     },
-    "query:build_order": { "description": "The arguments of the view `build_order` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:interference": {
+      "description": "The arguments of the view `interference` of hc_query(): where the sliding joints stand, as `shown` or all at their highest limit (`open`) or their lowest (`closed`), and whether bodies that are only references count too (R-ASM-009 C5, C6). As shown and with references when they are not given.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positions": { "enum": ["shown", "open", "closed"] },
+        "references": { "type": "boolean" }
+      }
+    },
+    "query:interference_key": {
+      "description": "The arguments of the view `interference_key` of hc_query(): none.",
+      "$ref": "#/$defs/no_arguments"
+    },
+    "query:build_order": {
+      "description": "The arguments of the view `build_order` of hc_query(): the parts as they stand in Model, or the instances of the `assembly`, where a sub-assembly is one step unless its path is in `open` (R-ASM-008 C7). While nothing is placed both are the same.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "of": { "enum": ["model", "assembly"] }, "open": { "type": "array", "items": { "$ref": "#/$defs/instance_path" } } }
+    },
     "query:text_outlines": {
       "description": "The arguments of the view `text_outlines` of hc_query(): words while they are typed.",
       "type": "object",
@@ -10798,15 +10821,16 @@
     },
     "query:parts_list": { "description": "The arguments of the view `parts_list` of hc_query(): none.", "type": "object", "additionalProperties": false },
     "view:parts_list": {
-      "description": "What hc_query() gives for `parts_list` (R-LIB-004 C2): the library parts inserted as Part or Footprint, with every copy that a pattern or a mirror makes (R-LIB-015 C3), counted by part, size, process and the values of the settings that change the shape of the part itself (R-LIB-015 C6); references are left out.",
+      "description": "What hc_query() gives for `parts_list` (R-LIB-004 C2, R-ASM-010): everything that is made or bought. A library part inserted as Part or Footprint has its ID as `part` and is counted with every copy that a pattern or a mirror makes (R-LIB-015 C3) by part, size, process and the values of the settings that change the shape of the part itself (R-LIB-015 C6); a body that was drawn has an empty `part` and `size` and is counted by name, size and material. Once something is placed in the assembly, the placings say how often each is needed; references are left out. The rows come by process: print, cut, laser, cnc, cast, bought.",
       "type": "object",
+      "required": ["rows", "cuts", "placed", "unfinished", "notPlaced"],
       "additionalProperties": false,
       "properties": {
         "rows": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["part", "size", "name", "bought", "process", "count"],
+            "required": ["part", "size", "name", "bought", "process", "count", "shown", "bodies"],
             "additionalProperties": false,
             "properties": {
               "part": { "type": "string" }, "size": { "type": "string" }, "name": { "description": "As a parts list names it.", "type": "string" },
@@ -10816,11 +10840,44 @@
                 "description": "The settings that shape the part and were changed from its size, by name, in mm, degrees or as numbers (R-LIB-015 C7); missing when there are none.",
                 "type": "object",
                 "additionalProperties": { "type": "number" }
-              }
+              },
+              "shown": { "description": "Its size as a member reads it: the length it is cut to, the size of a library part with what was changed, or the sides of a body.", "type": "string" },
+              "bodies": { "$ref": "#/$defs/ids" },
+              "buy": {
+                "description": "Of a belt: what to buy, with `spare` percent to clamp its ends, rounded up to 50 mm (R-MOT-006 C2).",
+                "type": "object",
+                "required": ["length", "shown", "spare"],
+                "additionalProperties": false,
+                "properties": { "length": { "type": "number" }, "shown": { "type": "string" }, "spare": { "type": "number" } }
+              },
+              "material": { "description": "The stock or the filament.", "type": "string" },
+              "supplier": { "description": "As the library part names what to order.", "type": "string" },
+              "note": { "description": "What a joint adds.", "type": "string" }
             }
           }
-        }
+        },
+        "cuts": {
+          "description": "What is cut, by stock and size, as the cut list measures it (R-ASM-010 C5); the stock is empty when none is chosen.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["stock", "name", "shown", "count", "note"],
+            "additionalProperties": false,
+            "properties": { "stock": { "type": "string" }, "name": { "type": "string" }, "shown": { "type": "string" }, "count": { "type": "number", "minimum": 1 }, "note": { "type": "string" } }
+          }
+        },
+        "placed": { "description": "Whether the assembly says how often each part is needed; else each counts once.", "type": "boolean" },
+        "unfinished": { "description": "The names of parts that have no shape now, so that their size is missing.", "type": "array", "items": { "type": "string" } },
+        "notPlaced": { "description": "The names of parts that are not counted because they stand nowhere in the assembly.", "type": "array", "items": { "type": "string" } }
       }
+    },
+    "query:parts_list_csv": { "description": "The arguments of the view `parts_list_csv` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:parts_list_csv": {
+      "description": "What hc_query() gives for `parts_list_csv` (R-ASM-010 C7, C8): the rows of `parts_list` as a CSV file (RFC 4180, UTF-8). A text that a spreadsheet would take for a formula has an apostrophe before it.",
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string" } }
     },
     "query:part_template": {
       "description": "The arguments of the view `part_template` (R-LIB-009, DLG-LIB-01): the part of the project, the first when missing, and what the dialog says of the template.",
@@ -11821,8 +11878,98 @@
         "sourcesUsed": { "type": "integer", "minimum": 0 }
       }
     },
+    "view:interference": {
+      "description": "What hc_query() gives for `interference` (R-ASM-009): whether it looked at what is `placed`, or at the parts as they stand in Model while nothing is; how many bodies it checked; the `overlaps` with the volume in mm3 that two bodies share, what is around it, and its surface as nine numbers for each triangle, none when that would be too many; `meant` are those of a fit, a thread or an insert that go no deeper than it, with `why`; `nearest` are the two bodies with the least room between them, missing when all touch; `unchecked` could not be looked at; `notReached` names what did not get to the end of its joint; `stand` are the placed parts that the check moved to the ends of their joints; `key` is that of `interference_key`.",
+      "type": "object",
+      "required": ["placed", "checked", "overlaps", "meant", "unchecked", "notReached", "stand", "key"],
+      "additionalProperties": false,
+      "properties": {
+        "placed": { "type": "boolean" },
+        "checked": { "type": "integer", "minimum": 0 },
+        "overlaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["first", "second", "firstName", "secondName", "volume", "at", "low", "high", "triangles"],
+            "additionalProperties": false,
+            "properties": {
+              "first": { "$ref": "#/$defs/placed_body" },
+              "second": { "$ref": "#/$defs/placed_body" },
+              "firstName": { "type": "string" },
+              "secondName": { "type": "string" },
+              "volume": { "type": "number", "exclusiveMinimum": 0 },
+              "at": { "$ref": "#/$defs/vector" },
+              "low": { "$ref": "#/$defs/vector" },
+              "high": { "$ref": "#/$defs/vector" },
+              "triangles": { "type": "array", "items": { "type": "number" } }
+            }
+          }
+        },
+        "meant": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["first", "second", "firstName", "secondName", "volume", "at", "low", "high", "triangles", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "first": { "$ref": "#/$defs/placed_body" },
+              "second": { "$ref": "#/$defs/placed_body" },
+              "firstName": { "type": "string" },
+              "secondName": { "type": "string" },
+              "volume": { "type": "number", "exclusiveMinimum": 0 },
+              "at": { "$ref": "#/$defs/vector" },
+              "low": { "$ref": "#/$defs/vector" },
+              "high": { "$ref": "#/$defs/vector" },
+              "triangles": { "type": "array", "items": { "type": "number" } },
+              "why": { "type": "string" }
+            }
+          }
+        },
+        "nearest": {
+          "type": "object",
+          "required": ["first", "second", "firstName", "secondName", "mm", "size", "at"],
+          "additionalProperties": false,
+          "properties": {
+              "first": { "$ref": "#/$defs/placed_body" },
+            "second": { "$ref": "#/$defs/placed_body" },
+            "firstName": { "type": "string" },
+            "secondName": { "type": "string" },
+            "mm": { "type": "number", "exclusiveMinimum": 0 },
+            "size": { "$ref": "#/$defs/length_texts" },
+            "at": { "$ref": "#/$defs/vector" }
+          }
+        },
+        "unchecked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "reason"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/placed_body" }, "name": { "type": "string" }, "reason": { "type": "string" } }
+          }
+        },
+        "notReached": { "type": "array", "items": { "type": "string" } },
+        "stand": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instance", "at"],
+            "additionalProperties": false,
+            "properties": { "instance": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/import_place" } }
+          }
+        },
+        "key": { "type": "string" }
+      }
+    },
+    "view:interference_key": {
+      "description": "What hc_query() gives for `interference_key` (R-ASM-009 C7): a text that is another one when a part, a joint value or a fit is, so a result of `interference` with another `key` is out of date.",
+      "type": "object",
+      "required": ["key"],
+      "additionalProperties": false,
+      "properties": { "key": { "type": "string" } }
+    },
     "view:build_order": {
-      "description": "What hc_query() gives for `build_order` (R-WOOD-012): whether a member changed the order, and the parts in it. `onto` is the name of the part before it that `joint` holds it to, missing for the first part and one without a joint; `way` is the direction it comes apart, `own` how far it lies from the part before it in the exploded view and `offset` how far from its place, in mm; `with` are the screws that go along with it; `warning` says which parts are in the way when it does not go in.",
+      "description": "What hc_query() gives for `build_order` (R-WOOD-012, R-ASM-008): whether a member changed the order, and the parts in it. In the assembly `body` is the path of an instance. `onto` is the name of the part before it that `joint` holds it to, missing for the first part and one without a joint; `way` is the direction it comes apart, `own` how far it lies from the part before it in the exploded view and `offset` how far from its place, in mm; `with` are the screws that go along with it; `warning` says which parts are in the way when it does not go in.",
       "type": "object",
       "required": ["changed", "steps"],
       "additionalProperties": false,

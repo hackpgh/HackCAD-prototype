@@ -34,6 +34,12 @@ signals:
     void exportWanted();
     /** Joint was chosen. */
     void jointWanted();
+    /** Explode was chosen. */
+    void explodeWanted();
+    /** Interference was chosen. */
+    void interferenceWanted();
+    /** Print BOM was chosen. */
+    void billWanted();
     /** A link of a kind was chosen, such as `belt`. */
     void linkWanted(const QString &kind);
     /** Motor was chosen. */
@@ -43,10 +49,10 @@ private:
     void showTools();
     void listSources();
     void listLinks();
-    QList<QAction *> tools() const { return {m_insert, m_joint, m_links, m_group, m_open, m_dissolve, m_export}; }
+    QList<QAction *> tools() const { return {m_insert, m_joint, m_links, m_group, m_open, m_dissolve, m_explode, m_interference, m_bill, m_export}; }
 
     AssemblyWork &m_work;
     QMenu *m_sources, *m_kinds;
-    QAction *m_insert, *m_joint, *m_links, *m_group, *m_open, *m_dissolve, *m_export;
+    QAction *m_insert, *m_joint, *m_links, *m_group, *m_open, *m_dissolve, *m_explode, *m_interference, *m_bill, *m_export;
     ToolStrip *m_strip;
 };

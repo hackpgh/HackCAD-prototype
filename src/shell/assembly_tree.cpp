@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "name_field.h"
 #include "process_chips.h"
+#include "process_picks.h"
 #include "screen_part.h"
 
 #include <QApplication>
@@ -38,7 +39,7 @@ QString keyOf(const QStringList &paths, const AssemblyList &list) {
 
 } // namespace
 
-AssemblyTree::AssemblyTree(AssemblyWork &work, QWidget *parent) : QWidget(parent), m_work(work), m_tree(new QTreeWidget), m_empty(new QLabel) {
+AssemblyTree::AssemblyTree(AssemblyWork &work, QWidget *parent) : QWidget(parent), m_work(work), m_picks(new ProcessPicks), m_tree(new QTreeWidget), m_empty(new QLabel) {
     nameScreenPart(*this, QLatin1StringView("SCR-ASM-01.E2"), tr("Assembly tree"));
     m_empty->setText(tr("Nothing is placed yet · Choose Insert in the toolbar, or a part of the library."));
     m_empty->setObjectName(u"assembly-empty"_s);
@@ -59,8 +60,10 @@ AssemblyTree::AssemblyTree(AssemblyWork &work, QWidget *parent) : QWidget(parent
     m_tree->installEventFilter(this);
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(m_picks);
     layout->addWidget(m_empty);
     layout->addWidget(m_tree, 1);
+    connect(m_picks, &ProcessPicks::changed, this, &AssemblyTree::list);
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &AssemblyTree::takeChoice);
     connect(m_tree, &QTreeWidget::itemExpanded, this, [this](QTreeWidgetItem *row) { unfold(*row, true); });
     connect(m_tree, &QTreeWidget::itemCollapsed, this, [this](QTreeWidgetItem *row) { unfold(*row, false); });
@@ -88,12 +91,43 @@ void AssemblyTree::list() {
     if (m_field)
         m_field->cancel();
     m_tree->clear();
+    const auto &assembly = m_work.list();
+    QSet<QString> processes;
+    int total = 0;
+    QStringList groups{QString()}; // only what is placed: a sub-assembly can be in the project and nowhere in the assembly
+    for (qsizetype i = 0; i < groups.size(); ++i)
+        for (const auto *one : assembly.in(QString(groups[i]))) {
+            const auto *source = assembly.source(one->source);
+            if (one->isGroup() && !groups.contains(one->source))
+                groups << one->source;
+            else if (source && !source->process.isEmpty())
+                processes << source->process;
+            if (i == 0)
+                total += one->isGroup() ? assembly.groups.value(one->source).parts : 1;
+        }
+    m_picks->setOffered(processes);
+    m_matching.clear();
+    m_picks->showCount(matching({}), total);
     fill(*m_tree->invisibleRootItem(), {});
     m_isShowing = false;
     const bool isEmpty = m_work.list().instances.isEmpty();
     m_empty->setVisible(isEmpty);
     m_tree->setVisible(!isEmpty);
     showChoice();
+}
+
+/** How many parts in a sub-assembly are listed, also those of the sub-assemblies in it. */
+int AssemblyTree::matching(const QString &group) {
+    if (const auto known = m_matching.constFind(group); known != m_matching.constEnd())
+        return *known;
+    const auto &list = m_work.list();
+    int count = 0;
+    for (const auto *one : list.in(group)) {
+        const auto *source = list.source(one->source);
+        count += one->isGroup() ? matching(one->source) : int(m_picks->lets(source ? source->process : QString()));
+    }
+    m_matching.insert(group, count);
+    return count;
 }
 
 /** Lists what the sub-assembly at a path has in it, with the rows of what is unfolded. */
@@ -103,6 +137,9 @@ void AssemblyTree::fill(QTreeWidgetItem &over, const QString &path) {
     QHash<QString, std::size_t> bySource;
     for (const auto *one : list.in(list.groupAt(path))) {
         const auto here = AssemblyList::join(path, one->id);
+        const auto *source = list.source(one->source);
+        if (m_picks->isOn() && !(one->isGroup() ? matching(one->source) > 0 : m_picks->lets(source ? source->process : QString())))
+            continue;
         if (one->isGroup()) {
             rows.push_back({here});
         } else if (const auto found = bySource.constFind(one->source); found != bySource.constEnd()) {
@@ -121,7 +158,7 @@ void AssemblyTree::fill(QTreeWidgetItem &over, const QString &path) {
             row->setExpanded(m_spread.contains(keyOf(paths, list)));
         } else if (!list.groupAt(paths.first()).isEmpty()) {
             row->setChildIndicatorPolicy(QTreeWidgetItem::ShowIndicator);
-            if (m_unfolded.contains(paths.first())) {
+            if (m_picks->isOn() || m_unfolded.contains(paths.first())) { // chips show where their parts are
                 fill(*row, paths.first());
                 row->setExpanded(true);
             }
@@ -137,8 +174,10 @@ void AssemblyTree::dress(QTreeWidgetItem &row, const QStringList &paths) {
     row.setData(0, PATHS, paths);
     if (one.isGroup()) {
         const int parts = list.groups.value(one.source).parts;
+        const int listed = matching(one.source);
         const auto folded = parts == 1 ? tr("%1 · 1 part").arg(one.name) : tr("%1 · %2 parts").arg(one.name, QString::number(parts));
-        row.setText(0, m_unfolded.contains(paths.first()) ? one.name : folded);
+        const auto some = tr("%1 · %2 of %3 parts").arg(one.name, QString::number(listed), QString::number(parts));
+        row.setText(0, m_picks->isOn() ? some : m_unfolded.contains(paths.first()) ? one.name : folded);
     } else {
         row.setText(0, paths.size() > 1 ? tr("%1 × %2", "the name of a part, and how many of it").arg(source ? source->name : one.name, QString::number(paths.size())) : one.name);
     }
@@ -215,6 +254,10 @@ void AssemblyTree::takeChoice() {
     if (m_isShowing)
         return;
     QStringList paths;
+    if (m_picks->isOn() && QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier))
+        for (const auto &path : m_work.chosen())
+            if (!rowOf(path))
+                paths << path; // it is only not listed
     for (const auto *row : m_tree->selectedItems())
         for (const auto &path : pathsOf(*row))
             if (!paths.contains(path))
@@ -234,6 +277,8 @@ void AssemblyTree::unfold(QTreeWidgetItem &row, bool isOpen) {
             m_spread.remove(key);
         return;
     }
+    if (m_picks->isOn()) // only here: the view goes on as it was
+        return;
     const auto path = paths.first();
     if (isOpen) {
         m_unfolded << path;

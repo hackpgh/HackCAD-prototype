@@ -3,6 +3,7 @@
 #include "core/exchange/references.h"
 #include "core/kernel/measure.h"
 #include "core/library/insert_commands.h"
+#include "core/library/parts_list.h"
 #include "core/library/publish.h"
 #include "core/print/process.h"
 #include "core/session.h"

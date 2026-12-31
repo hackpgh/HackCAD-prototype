@@ -22,6 +22,7 @@
 #include "marks.h"
 #include "measure.h"
 #include "params.h"
+#include "parts_list.h"
 #include "patterns.h"
 #include "plans.h"
 #include "print.h"
@@ -64,6 +65,7 @@ inline std::vector<Set> all() {
         electronics(),
         variants(),
         library(),
+        parts_list(),
         stock(),
         joints(),
         cabinets(),

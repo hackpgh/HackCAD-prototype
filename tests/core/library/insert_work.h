@@ -9,6 +9,7 @@
 #include "core/kernel/measure.h"
 #include "core/kernel/thread.h"
 #include "core/library/insert_commands.h"
+#include "core/library/parts_list.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/sketch.h"
 

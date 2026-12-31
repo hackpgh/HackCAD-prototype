@@ -1,5 +1,7 @@
 #include "core/assembly/build_order.h"
 
+#include "core/assembly/instances.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -9,6 +11,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -95,6 +98,14 @@ double breadth(const std::vector<Point> &shape) {
 /** Whether a part that leaves along a direction runs into another one. */
 bool runs_into(const Item &part, const Item &other, const Vec3 &way) {
     const auto frame = beside(way);
+    // Most are told by their boxes, without a look at any triangle.
+    if (extent(other.box, way)[1] < extent(part.box, way)[0] + ROUND)
+        return false;
+    for (const auto &across : frame) {
+        const auto a = extent(part.box, across), b = extent(other.box, across);
+        if (std::min(a[1], b[1]) - std::max(a[0], b[0]) < ROUND)
+            return false;
+    }
     const auto span = extent(*part.mesh, way), its = extent(*other.mesh, way);
     if (its[1] < span[0] + ROUND)
         return false; // it is behind
@@ -122,25 +133,27 @@ bool runs_into(const Item &part, const Item &other, const Vec3 &way) {
     return false;
 }
 
-/** A joint from one of its parts to the other. */
+/** A tie from one of its items to the other. */
 struct Link {
-    const joints::Worked *joint;
+    const Tie *tie;
     std::string other;
-    bool second; ///< Whether the part that looks along it is the second one of the joint, which leaves along its direction.
+    bool second; ///< Whether the item that looks along it is the second one of the tie.
 };
 
 using Links = std::map<std::string, std::vector<Link>, std::less<>>;
 
 bool contains(const std::vector<std::string> &all, const std::string &one) { return std::ranges::find(all, one) != all.end(); }
 
-/** Begins with the part with the most joints; then the earliest joint that has one of its parts there brings the other (C1). */
-std::vector<std::string> worked_out(const std::vector<const Item *> &parts, const Scene &scene, const Links &links) {
+/** Begins with the item it is told to, or with the one with the most joints; then the earliest joint that has one of its parts there brings the other (C1). */
+std::vector<std::string> worked_out(const std::vector<const Item *> &parts, const std::vector<Tie> &ties, const Links &links, const std::string &begin) {
     std::vector<std::string> order;
     const auto known = [&](const std::string &id) { return std::ranges::find(parts, id, &Item::id) != parts.end(); };
+    if (known(begin) && links.contains(begin))
+        order.push_back(begin);
     for (;;) {
         std::string next;
         std::size_t most = 0;
-        for (const auto &joint : scene.joints) {
+        for (const auto &joint : ties) {
             const bool first = contains(order, joint.first), second = contains(order, joint.second);
             if (first == second || !known(joint.first) || !known(joint.second))
                 continue;
@@ -148,7 +161,7 @@ std::vector<std::string> worked_out(const std::vector<const Item *> &parts, cons
             break;
         }
         if (next.empty())
-            for (const auto &joint : scene.joints)
+            for (const auto &joint : ties)
                 for (const auto &id : {joint.first, joint.second})
                     if (const auto its = links.find(id); its != links.end() && its->second.size() > most && known(id) && !contains(order, id)) {
                         most = its->second.size();
@@ -164,52 +177,46 @@ std::vector<std::string> worked_out(const std::vector<const Item *> &parts, cons
     return order;
 }
 
-Vec3 middle(const Box &box) { return add({}, add(box.low, box.high), 0.5); }
+} // namespace
 
-Box around(const Box &a, const Box &b) {
-    return {{std::min(a.low.x, b.low.x), std::min(a.low.y, b.low.y), std::min(a.low.z, b.low.z)},
-            {std::max(a.high.x, b.high.x), std::max(a.high.y, b.high.y), std::max(a.high.z, b.high.z)}};
-}
-
-/** The six ways along the axes, first the one on which the part lies farthest from the others. */
 std::vector<Vec3> ways_out(const Vec3 &from) {
     std::vector<Vec3> all{{0, 0, 1}, {1, 0, 0}, {-1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}};
     std::ranges::stable_sort(all, [&](const auto &a, const auto &b) { return dot(a, from) > dot(b, from) + 1e-6; });
     return all;
 }
 
-} // namespace
+bool is_in(std::string_view path, std::string_view around) {
+    return path == around || (path.size() > around.size() && path.starts_with(around) && path[around.size()] == '/');
+}
 
-std::optional<std::vector<Added>> order_of(const Scene &scene, const core::Model &model, const std::function<bool()> &stop) {
-    // A reference is not built, and the screws of a joint come with its part.
-    std::vector<const Item *> parts;
-    for (const auto &item : scene.items)
-        if (item.process != "ref" && item.owner.empty())
-            parts.push_back(&item);
+std::optional<std::vector<Added>> put_in_order(const std::vector<const Item *> &parts, const std::vector<Tie> &ties, const std::vector<std::string> &stored,
+                                               const std::string &begin, const std::function<bool()> &stop) {
+    const auto item = [&](const std::string &id) -> const Item & { return **std::ranges::find(parts, id, &Item::id); };
     Links links;
-    for (const auto &joint : scene.joints) {
-        links[joint.first].push_back({&joint, joint.second, false});
-        links[joint.second].push_back({&joint, joint.first, true});
+    for (const auto &tie : ties) {
+        links[tie.first].push_back({&tie, tie.second, false});
+        links[tie.second].push_back({&tie, tie.first, true});
     }
     std::vector<std::string> order;
-    for (const auto &id : model.build_order)
-        if (std::ranges::find(parts, id, &Item::id) != parts.end())
-            order.push_back(id);
-    for (auto &id : worked_out(parts, scene, links))
+    for (const auto &id : stored)
+        for (const auto *part : parts)
+            if ((is_in(part->id, id) || is_in(id, part->id)) && !contains(order, part->id))
+                order.push_back(part->id);
+    for (auto &id : worked_out(parts, ties, links, begin))
         if (!contains(order, id))
             order.push_back(std::move(id));
     if (order.empty())
         return std::vector<Added>{};
 
-    Box whole = scene.item(order.front())->box;
+    Box whole = item(order.front()).box;
     for (const auto *part : parts)
         whole = around(whole, part->box);
     const double half = std::max({whole.high.x - whole.low.x, whole.high.y - whole.low.y, whole.high.z - whole.low.z}) / 2;
 
     std::vector<Added> steps;
-    Box together = scene.item(order.front())->box;
+    Box together = item(order.front()).box;
     for (const auto &id : order) {
-        const auto &part = *scene.item(id);
+        const auto &part = item(id);
         if (steps.empty()) {
             steps.push_back({.body = id, .onto = {}, .joint = {}, .way = {}, .own = {}, .offset = {}, .blocked = {}});
             continue;
@@ -224,9 +231,8 @@ std::optional<std::vector<Added>> order_of(const Scene &scene, const core::Model
             const auto onto = std::ranges::find(steps, link.other, &Added::body);
             if (onto == steps.end())
                 continue;
-            const auto where = link.joint->layout ? std::optional(link.joint->layout->where) : facing(scene, *link.joint, model.units);
-            if (where)
-                ways.push_back({add({}, where->n, link.second ? 1 : -1), &*onto, link.joint->id});
+            for (const auto &way : link.tie->ways(link.second))
+                ways.push_back({way, &*onto, link.tie->id});
         }
         if (ways.empty())
             for (const auto &way : ways_out(add(middle(part.box), middle(together), -1)))
@@ -238,7 +244,7 @@ std::optional<std::vector<Added>> order_of(const Scene &scene, const core::Model
                 return std::nullopt;
             bool free = true;
             for (const auto &step : steps)
-                if (runs_into(part, *scene.item(step.body), one.way)) {
+                if (runs_into(part, item(step.body), one.way)) {
                     free = false;
                     if (!contains(added.blocked, step.body))
                         added.blocked.push_back(step.body);
@@ -263,7 +269,7 @@ std::optional<std::vector<Added>> order_of(const Scene &scene, const core::Model
             added.own = add({}, taken->way, half * static_cast<double>(times));
             added.offset = add(start, added.own);
             const auto box = moved(part.box, added.offset);
-            if (std::ranges::none_of(steps, [&](const auto &step) { return share(box, moved(scene.item(step.body)->box, step.offset), 0); }))
+            if (std::ranges::none_of(steps, [&](const auto &step) { return share(box, moved(item(step.body).box, step.offset), 0); }))
                 break;
         }
         // In the order of the list, not in that of the ways that were tried.
@@ -278,17 +284,48 @@ std::optional<std::vector<Added>> order_of(const Scene &scene, const core::Model
     return steps;
 }
 
+std::optional<std::vector<Added>> order_of(const Scene &scene, const core::Model &model, const std::function<bool()> &stop) {
+    // A reference is not built, and the screws of a joint come with its part.
+    std::vector<const Item *> parts;
+    for (const auto &item : scene.items)
+        if (item.process != "ref" && item.owner.empty())
+            parts.push_back(&item);
+    std::vector<Tie> ties;
+    for (const auto &joint : scene.joints)
+        ties.push_back({joint.id, joint.first, joint.second, [&](bool second) {
+                            const auto where = joint.layout ? std::optional(joint.layout->where) : facing(scene, joint, model.units);
+                            return where ? std::vector<Vec3>{add({}, where->n, second ? 1 : -1)} : std::vector<Vec3>{};
+                        }});
+    return put_in_order(parts, ties, model.build_order, {}, stop);
+}
+
+bool has_order(const core::Model &model, const eval::Plan &plan, bool of_assembly) {
+    return std::ranges::any_of(model.build_order, [&](const auto &id) { return (eval::body_in(plan, id) == nullptr) == of_assembly; });
+}
+
 std::variant<core::Applied, core::Refusal> set_order(const core::Model &before, const json::Value &args) {
     const auto plan = eval::plan_of(before);
     std::vector<std::string> order;
+    bool bodies = false, instances = false;
     for (const auto &one : *args.member("bodies")->as<json::Array>()) {
         const auto &id = *one.as<std::string>();
-        if (!eval::body_in(plan, id))
+        const bool is_body = eval::body_in(plan, id) != nullptr;
+        if (!is_body && (id.empty() || !stands(before, id)))
             return core::Refusal{"There is no body " + id + "."};
         if (contains(order, id))
             return core::Refusal{"The body " + id + " is in the list twice."};
+        (is_body ? bodies : instances) = true;
         order.push_back(id);
     }
+    // The parts in Model and the assembly have an order each; the other one stays.
+    if (const auto *of = args.member("of"))
+        (*of->as<std::string>() == "assembly" ? instances : bodies) = true;
+    if (bodies && instances)
+        return core::Refusal{"Give the bodies of the parts in Model, or the instances of the assembly, not both."};
+    if (bodies || instances)
+        for (const auto &id : before.build_order)
+            if ((eval::body_in(plan, id) != nullptr) != bodies && !contains(order, id))
+                order.push_back(id);
     if (order == before.build_order)
         return core::Refusal{"The build order is like that already."};
     core::Applied result{before, "Build order"};

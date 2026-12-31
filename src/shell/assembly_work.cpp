@@ -373,6 +373,7 @@ void AssemblyWork::draw() {
     if (!m_look.dragged.isEmpty() || !m_look.moved.isEmpty())
         m_view.sceneMoves();
     m_view.setOwnScene(m_scene);
+    emit drawn();
 }
 
 void AssemblyWork::preview(const render::Vec3 &way, const std::optional<render::Vec3> &grip) {

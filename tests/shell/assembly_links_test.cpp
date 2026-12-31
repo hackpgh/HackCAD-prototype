@@ -2,6 +2,10 @@
 // (SCR-MOTION-02; R-MOT-001, R-MOT-002).
 #include "assembly_fixture.h"
 #include "drive_box.h"
+#include "explode_mode.h"
+#include "explode_panel.h"
+#include "exploded_view.h"
+#include "interference_check.h"
 #include "length_field.h"
 #include "link_mode.h"
 #include "linked_parts.h"
@@ -41,6 +45,13 @@ struct Machine : Opened {
     template <typename Widget> Widget &field(const char *name) { return *panel.findChild<Widget *>(QLatin1StringView(name)); }
     QListWidget &rows() { return window.findChild<MateRows *>()->rows(); }
     double value(const char *mate, int freedom = 0) { return work.mates().mate(QLatin1StringView(mate))->freedoms[freedom].value; }
+    // Where the body of the carriage is drawn, along its slide.
+    double carriage() {
+        for (const auto &[id, body] : view.scene().bodies())
+            if (QString::fromStdString(id).startsWith(u"inst-4:"_s))
+                return body.at.shift.x;
+        return 1e9;
+    }
     // A belt from the first wheel to the carriage: 2 mm pitch and 20 teeth.
     void belt() { run("add_link", R"({"kind":"belt","drivers":["mate-1"],"driven":"mate-3","sizes":{"pitch":2,"teeth":20}})"); }
     QListWidgetItem *row(const QString &id) {
@@ -287,6 +298,54 @@ private slots:
         QVERIFY(app.links.isInUse() && !app.mode.mates().isInUse());
         app.frame.setWorkspace(WorkspaceFrame::Model);
         QVERIFY(!app.links.isInUse());
+    }
+
+    // Pulling the parts apart ends a motor, and what it moved stands as before; a link opened then puts the parts together again.
+    void givesWayToTheExplodedView() {
+        Machine app;
+        app.belt();
+        app.run("add_drive", R"({"mate":"mate-1"})");
+        const auto last = app.project.undoStep()->command;
+        auto &explode = app.mode.explode();
+        const double stood = app.carriage();
+        for (const char *tool : {"assembly-explode", "assembly-interference"}) {
+            app.links.drive(u"mate-1"_s);
+            app.drive.runButton().click();
+            app.links.motion().advance(0.5);
+            QVERIFY(app.drawn());
+            QVERIFY(std::abs(app.carriage() - stood) > 1);
+            app.action(tool).trigger();
+            QVERIFY(explode.isInUse() && !app.links.isInUse() && !app.links.motion().isRunning());
+            QVERIFY(std::abs(app.carriage() - stood) < 1e-6);
+            QTRY_VERIFY_WITH_TIMEOUT(explode.isCurrent(), 20000);
+            explode.exploded().setShare(1);
+            QVERIFY(!explode.exploded().isTogether());
+            app.links.edit(u"link-1"_s);
+            QVERIFY(app.links.isInUse() && !explode.isInUse() && explode.exploded().isTogether());
+            QVERIFY(std::abs(app.carriage() - stood) < 1e-6);
+        }
+        QCOMPARE(app.project.undoStep()->command, last); // nothing was changed
+    }
+
+    // What a check of the open positions found is shown where the check had the parts, also when a link was open before.
+    void showsACheckAfterALink() {
+        Machine app;
+        app.belt();
+        auto &explode = app.mode.explode();
+        const double stood = app.carriage();
+        explode.openCheck();
+        explode.panel().findChild<QComboBox *>()->setCurrentIndex(1); // all sliding joints open
+        explode.panel().findChild<QPushButton *>(u"checkInterference"_s)->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!explode.check().isRunning(), 20000);
+        QVERIFY(std::abs(std::abs(app.carriage() - stood) - 60) < 1e-6);
+        app.links.drive(u"mate-1"_s);
+        app.drive.number().setValue(90);
+        app.project.undo();
+        QVERIFY(std::abs(app.carriage() - stood) < 1e-6);
+        app.links.motion().show(u"mate-1"_s, 0, 45);
+        QVERIFY(app.links.motion().isActive());
+        explode.openCheck();
+        QVERIFY(std::abs(std::abs(app.carriage() - stood) - 60) < 1e-6);
     }
 };
 

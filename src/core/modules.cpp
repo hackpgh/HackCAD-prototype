@@ -25,6 +25,7 @@
 #include "core/history/history.h"
 #include "core/joints/joints.h"
 #include "core/library/insert_commands.h"
+#include "core/library/parts_list.h"
 #include "core/library/machines.h"
 #include "core/marks/commands.h"
 #include "core/measure_views.h"
@@ -103,6 +104,7 @@ const std::vector<Module> &modules() {
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), electronics::apart_views()},
         {"library", library_commands::commands(), library_commands::views(), {library_commands::template_apart_view(), library_commands::machine_apart_view(), library_commands::shapes_apart_view()}},
+        {"parts_list", {}, library_commands::parts_list_views(), library_commands::parts_list_apart_views()},
     };
     return all;
 }

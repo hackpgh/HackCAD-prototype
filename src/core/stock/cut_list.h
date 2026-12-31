@@ -34,6 +34,9 @@ struct Piece {
     Sizes size;         ///< After all steps, in mm, tenons included; its length runs along the grain.
     bool grain = false; ///< Whether its stock has one.
     std::string note;   ///< What a joint adds, such as `+1 in tenon, 2 ends` (R-WOOD-007 C3); empty for none.
+    std::string part = {};    ///< The part of the project that the body belongs to.
+    std::string process = {}; ///< How it is made.
+    std::size_t count = 1;
 };
 
 /** What is cut, and what is not in the list. */
@@ -43,6 +46,15 @@ struct Pieces {
     std::vector<std::string> other;      ///< The names of parts with a stock that are made in another way, such as by a CNC router, and of those from metal.
 };
 Pieces pieces_of(const core::Model &model);
+
+/**
+ * All that is drawn in the project and made or bought (R-ASM-010 C1, C2), measured in the same way: each separate solid of a body once,
+ * a glued-up panel whole. Parts of the library are left out. One without a shape is there too, without a size, and in `unfinished`.
+ */
+Pieces drawn_parts(const core::Model &model, const std::function<bool()> &stop);
+
+/** Whether two sizes are one to a member who cuts them. */
+bool same_size(const Sizes &a, const Sizes &b);
 
 /** Equal pieces: the same stock, size and grain (R-WOOD-016 C2). */
 struct Row {

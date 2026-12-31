@@ -36,6 +36,7 @@ struct FitPlace {
     QJsonObject block;             ///< The box of it, as jointGhost() takes a piece.
     bool canFix = false;
     QString reason;                ///< Why it cannot be repaired here.
+    std::vector<render::Vec3> surface; ///< The corners of the triangles around what is shared, when more than its box is known.
 
     /** "Gap 1/16 in", as the label in the view has it. */
     QString what() const;
@@ -50,6 +51,9 @@ struct FitPlace {
 
 /** Reads the places of the view `test_fit`, the largest first. */
 QList<FitPlace> fitPlaces(const QJsonObject &answer);
+
+/** Moves the view so that a box fills a good part of it, with enough around it to recognise the place. */
+void zoomTo(Viewport &viewport, const render::Bounds &box);
 
 /**
  * The marks of places in the view: a gap has an amber outline, an overlap a red one with hatching, so that they differ without colour
@@ -66,7 +70,7 @@ public:
 
 private:
     QList<FitPlace> m_places;
-    JointGhost m_gaps, m_overlaps;
+    JointGhost m_gaps, m_overlaps, m_surfaces;
     std::shared_ptr<const render::Body> m_hatching;
     double m_ratio = 0;
     std::vector<std::shared_ptr<render::Image>> m_labels; ///< At m_ratio.

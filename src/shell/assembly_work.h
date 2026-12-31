@@ -119,6 +119,8 @@ signals:
     void listChanged();
     /** Another one is chosen or open. */
     void choiceChanged();
+    /** The scene is another, as parts moved or others are seen. */
+    void drawn();
     /** Other sub-assemblies are simplified, or parts are missing. */
     void stateChanged();
     /** Why something could not be done; empty when the last thing could. */

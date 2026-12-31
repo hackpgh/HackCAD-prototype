@@ -37,11 +37,17 @@ struct Box {
     Vec3 low, high;
 };
 Box moved(const Box &box, const Vec3 &by);
+Box around(const Box &a, const Box &b);
+/** The box around points; one that nothing shares anything with when there are none. */
+Box box_around(const std::vector<Vec3> &points);
+Vec3 middle(const Box &box);
 /** Whether two boxes share more than `room` along every axis; below 0 those that are apart by less than it count too. */
 bool share(const Box &a, const Box &b, double room);
 
 /** The lowest and highest place of the points of a mesh along a direction. */
 std::array<double, 2> extent(const kernel::Mesh &mesh, const Vec3 &way);
+/** The same of a box. */
+std::array<double, 2> extent(const Box &box, const Vec3 &way);
 
 /** A part as it stands: after the last step that could be made. */
 struct Item {
@@ -60,6 +66,15 @@ struct Scene {
 
     const Item *item(std::string_view id) const;
 };
+
+/** A body as it stands: after the last step that could be made. Both are null when it never had a shape. */
+struct Standing {
+    std::shared_ptr<const eval::Solid> solid;
+    std::shared_ptr<const kernel::Mesh> mesh;
+};
+Standing standing_of(const eval::BodyReport &report);
+/** The pocket-hole joint that a body is a screw of; empty for any other body. */
+std::string joint_that_owns(const eval::Body &body);
 
 /** Looks at a model; nothing when it was stopped. */
 std::optional<Scene> scene_of(const core::Model &model, const std::function<bool()> &stop);

@@ -4,6 +4,7 @@
 #include "core/features/fits.h"
 #include "core/json.h"
 #include "core/library/insert_commands.h"
+#include "core/library/parts_list.h"
 #include "hackcad/hc_api.h"
 
 #include <algorithm>
@@ -34,7 +35,7 @@ TEST(insert, each_mode_reaches_the_list_and_the_files_it_says) {
     const auto list = core::library_commands::parts_list(work.model());
     EXPECT_EQ(count_of(list, "gear"), 2) << json::write(list);
     EXPECT_EQ(count_of(list, "nema-17"), 1);
-    EXPECT_EQ(list.member("rows")->as<Array>()->size(), 2U);
+    EXPECT_EQ(list.member("rows")->as<Array>()->size(), 3U) << "the bracket is made too";
     auto left = core::exchange::left_out(work.model());
     std::sort(left.begin(), left.end());
     const std::vector<std::string> expected{"library_part-1", "library_part-3", "library_part-4"};

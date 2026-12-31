@@ -1,6 +1,7 @@
 // Machines as references (R-LIB-012): the Shapeoko 3 XL of the built-in library, its travel box, and what reaches into it.
 #include "core/json.h"
 #include "core/library/insert_commands.h"
+#include "core/library/parts_list.h"
 #include "core/library/machines.h"
 
 #include <algorithm>

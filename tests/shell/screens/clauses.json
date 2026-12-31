@@ -388,15 +388,39 @@
   "SCR-ASM-01": {
     "title": "Assembly workspace",
     "clauses": {
-      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links; later also Position, Motion, Explode, Interference, Print BOM",
+      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links, Explode, Interference, Print BOM; later also Position, Motion",
       "E2": "Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show \"Gantry · 24 parts\"",
       "E3": "Joints list | joints and links | Under the tree while there are joints, \"Joints of the assembly\": type mark, the two part names and limits; \"added automatically\" on joints made for touching parts, \"not needed\" on one that others make up for, \"cannot be held\" on one that does not fit any longer; links stand under them with their kind and ratio, \"incomplete\" on one that has lost a joint; double-click changes one, Delete takes it away",
       "E4": "Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited",
       "E5": "Joint suggestion | connectors | A part dropped from the library is shown in place with \"Enter to accept · Tab for next (1 of 4)\"; Esc leaves it where it was dropped; what is offered is always a fixed joint",
-      "E6": "Process filter | chips | Row of chips above the tree; several can be on, and \"Showing 12 of 31\" appears beside them. Not built yet (#104)",
+      "E6": "Process filter | chips | \"Show\" and a chip for each process that a placed part has, above the tree; several can be on, and \"Showing 12 of 31\" appears beside them while one is; a sub-assembly with such parts is unfolded in the tree and says \"Frame · 6 of 6 parts\"; the view and the choice stay as they are",
       "E7": "Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked",
       "E8": "Placement count | part constraints | In the status block: \"6 placed · 2 free\". Not built yet (#105)",
       "E9": "Properties of a placed part | the chosen instance | Name, \"Made from\", \"Position X\", \"Position Y\", \"Position Z\", \"Turn about X\", \"Turn about Y\", \"Turn about Z\", \"Placed as\" with Part and Reference, \"Show in the view\", \"Stays still\""
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ASM-02": {
+    "title": "Explode and interference",
+    "clauses": {
+      "E1": "Explode slider | joints | From \"Assembled\" to \"Exploded\", and a button that plays it; parts leave along their joint directions, last-joined first",
+      "E2": "Build order | joints | Numbered list that follows the slider; a step is dragged to another place, or moved with Alt and an arrow key; a part that nothing lets out has a warning",
+      "E3": "Include reference parts | - | \"Include reference parts\", on by default, so that travel envelopes and cameras count",
+      "E4": "Overlaps | check result | Pairs with the size of the overlap; the largest first, 60 at most and \"and 12 more\"; click to zoom to it, with the overlap drawn red and hatched; left out while there are none",
+      "E5": "Intended fits | fits on features, threads, library parts | Press fits, screws in their threads, inserts in their holes and screws of pocket-hole joints, listed apart, each with what it is, such as \"Press fit\"",
+      "E6": "Tightest gap | check result | The two bodies with the least room between them that do not touch: \"0.2 mm · Front shell to Back shell\"",
+      "E7": "Positions | joints | \"Positions\" with As shown, All open, or All closed; for the last two the parts are drawn where the check had them while a result is looked at"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ASM-03": {
+    "title": "Bill of materials",
+    "clauses": {
+      "E1": "Groups | processes | Print, Cut, Laser, CNC, Cast and Buy, each with its word and a chip; empty groups are left out",
+      "E2": "Rows | parts and library data | \"Qty\", \"Name\", size or cut length, \"Material\" and, where a part has one, the supplier part; equal parts are added through all sub-assemblies",
+      "E3": "Cut list | stock parts | \"Cut list\" beside the Cut group: stock, length in project units and pieces",
+      "E4": "Cables and belts | belts of the library | \"Cables and belts\" with the length to buy and the spare that is included; there are no cables in HackCAD yet (#123)",
+      "E5": "Print, PDF, CSV | - | \"Print\", \"PDF\" and \"CSV\", and at the left \"Letter\" or \"A4\"; at the top right is on how many pages it prints"
     },
     "not_in_mockup": []
   },

@@ -1730,7 +1730,7 @@
   },
   "SCR-ASM-01": {
     "E1": {
-      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Links"]
+      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Links", "Explode", "Interference", "Print BOM"]
     },
     "E2": {
       "except": {
@@ -1745,12 +1745,53 @@
         "incomplete": "on a link that has lost a joint; assembly_links_test repairsALink"
       }
     },
+    "E6": {
+      "except": {
+        "Showing 12 of 31": "beside the chips while one is on; assembly_bill_test listsOnlySomeProcesses",
+        "Frame · 6 of 6 parts": "while a chip is on; assembly_bill_test listsOnlySomeProcesses"
+      }
+    },
     "E7": {
       "state": "model"
     },
     "E9": {
       "state": "simplified"
     }
+  },
+  "SCR-ASM-02": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "except": {
+        "and 12 more": "below more than 60 cards; the others are in the list of the check"
+      }
+    },
+    "E5": {
+      "except": {
+        "Press fit": "the words go on with the hole that has the fit: Press fit of Hole 1"
+      }
+    },
+    "E6": {
+      "except": {
+        "0.2 mm · Front shell to Back shell": "an example; assembly_explode_test findsWhatOverlaps checks the words"
+      }
+    },
+    "E7": {}
+  },
+  "SCR-ASM-03": {
+    "E1": {},
+    "E2": {
+      "in": "E1",
+      "except": {
+        "Qty": "a heading of the table; assembly_bill_test countsWhatIsPlaced",
+        "Name": "a heading of the table; assembly_bill_test countsWhatIsPlaced",
+        "Material": "a heading of the table; assembly_bill_test countsWhatIsPlaced"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {}
   },
   "SCR-MOTION-02": {
     "E1": {},

@@ -134,8 +134,8 @@ void ViewportTestFitTest::says_what_it_needs_without_joints() {
     QVERIFY(shop.open());
     QCOMPARE(shop.panel().headline(), u"Join two parts to test the fit"_s);
     QVERIFY(shop.panel().cards().isEmpty());
-    QVERIFY(!shop.panel().order().isVisible());
-    QVERIFY(!shop.panel().play().isVisible());
+    QVERIFY(!shop.panel().controls().order().isVisible());
+    QVERIFY(!shop.panel().controls().play().isVisible());
     const auto *print = shop.panel().findChild<QPushButton *>(u"SCR-WOOD-04.E5"_s);
     QVERIFY(print && !print->isEnabled());
     QCOMPARE(print->toolTip(), u"Join two parts first"_s);
@@ -238,7 +238,7 @@ void ViewportTestFitTest::the_parts_go_together_one_a_second() {
     QList<int> marked;
     bool isBetween = false;
     connect(&shop.exploded(), &ExplodedView::moved, &shop.exploded(), [&] {
-        if (const int row = shop.panel().order().currentRow(); shop.exploded().isPlaying() && row >= 0 && (marked.isEmpty() || marked.last() != row))
+        if (const int row = shop.panel().controls().order().currentRow(); shop.exploded().isPlaying() && row >= 0 && (marked.isEmpty() || marked.last() != row))
             marked << row;
         const auto length = shop.moved(u"extrude-3"_s), full = render::length(shop.exploded().steps()[1].offset);
         isBetween = isBetween || (length > 0.1 * full && length < 0.9 * full);
@@ -247,7 +247,7 @@ void ViewportTestFitTest::the_parts_go_together_one_a_second() {
     clock.start();
     QTest::keyClick(&shop.view(), Qt::Key_Space);
     QVERIFY(shop.exploded().isPlaying());
-    QVERIFY(shop.panel().play().text().contains(u"Pause"_s));
+    QVERIFY(shop.panel().controls().play().text().contains(u"Pause"_s));
     QVERIFY(QTest::qWaitFor([&] { return !shop.exploded().isPlaying(); }, 20000));
     const auto took = clock.elapsed();
     QVERIFY2(took >= 4500, qPrintable(QString::number(took)));
@@ -260,7 +260,7 @@ void ViewportTestFitTest::the_parts_go_together_one_a_second() {
     QVERIFY(QTest::qWaitFor([&] { return !shop.exploded().isMoving(); }, 20000));
     QVERIFY(shop.moved(u"extrude-2"_s) > 100);
     QCOMPARE(shop.moved(u"extrude-5"_s), 0.0);
-    QCOMPARE(shop.panel().order().currentRow(), 3);
+    QCOMPARE(shop.panel().controls().order().currentRow(), 3);
     QCOMPARE(shop.model(), before);
 
     // Space stops in the middle, and goes on from there.
@@ -301,7 +301,7 @@ void ViewportTestFitTest::the_slider_pulls_them_apart_and_the_model_stays() {
     Shop shop;
     QVERIFY(shop.parts() && shop.joined() && shop.tested() && shop.open());
     const auto before = shop.model();
-    auto &slider = shop.panel().slider();
+    auto &slider = shop.panel().controls().slider();
     slider.setValue(slider.maximum());
     settleLayout();
     // Half of the longest side of the model, 30 in, and none overlaps another.
@@ -322,7 +322,7 @@ void ViewportTestFitTest::the_slider_pulls_them_apart_and_the_model_stays() {
 void ViewportTestFitTest::step_pictures_that_come_late_leave_the_parts_apart() {
     Shop shop;
     QVERIFY(shop.parts() && shop.joined() && shop.tested() && shop.open());
-    auto &slider = shop.panel().slider();
+    auto &slider = shop.panel().controls().slider();
     slider.setValue(slider.maximum() / 2);
     const auto apart = [&shop] { return std::abs(shop.moved(u"extrude-3"_s) - 7.5 * INCH) < 1; };
     QVERIFY(apart());
@@ -339,7 +339,7 @@ void ViewportTestFitTest::step_pictures_that_come_late_leave_the_parts_apart() {
 void ViewportTestFitTest::an_order_that_does_not_work_is_told_and_kept() {
     Shop shop;
     QVERIFY(shop.parts() && shop.joined() && shop.tested() && shop.open());
-    auto &order = shop.panel().order();
+    auto &order = shop.panel().controls().order();
     order.setCurrentRow(4);
     order.setFocus();
     QTest::keyClick(&order, Qt::Key_Up, Qt::AltModifier); // the top goes on before the last divider
@@ -365,7 +365,7 @@ void ViewportTestFitTest::the_tool_leaves_everything_as_it_was() {
     const auto before = shop.view().place();
     const auto model = shop.model();
     QVERIFY(shop.open());
-    auto &slider = shop.panel().slider();
+    auto &slider = shop.panel().controls().slider();
     slider.setValue(slider.maximum());
     QVERIFY(shop.moved(u"extrude-2"_s) > 1);
     QTest::keyClick(&shop.view(), Qt::Key_Escape);

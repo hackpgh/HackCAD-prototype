@@ -23,6 +23,8 @@ class AssemblyPicks;
 class AssemblyProperties;
 class AssemblyTree;
 class AssemblyWork;
+class BillDialog;
+class ExplodeMode;
 class LinkMode;
 class MakeItMove;
 class MateKeeping;
@@ -45,6 +47,8 @@ public:
     MateKeeping &keeping() const { return *m_keeping; }
     /** The panel "Joint" and its picks in the view. */
     MateMode &mates() const { return *m_mates; }
+    /** The panel that pulls the assembly apart and checks it. */
+    ExplodeMode &explode() const { return *m_explode; }
     /** The panel of links and motors. */
     LinkMode &links() const { return *m_links; }
     /** The joints offered for a dropped library part. */
@@ -53,6 +57,8 @@ public:
     MakeItMove &makeItMove() const { return *m_makeItMove; }
     /** Places a part of the library, given what insert_part would get; false when the core refuses, and the project has the reason. */
     bool place(const QJsonObject &libraryPart);
+    /** Opens the bill of materials; it goes away when it is closed. */
+    BillDialog *showBill();
     /** Asks for a place and saves the assembly there as a STEP file; it is made beside the window. */
     void saveStep();
     /** Whether that file is being made. */
@@ -94,6 +100,7 @@ private:
     AssemblyPicks *m_picks;
     MateKeeping *m_keeping;
     MateMode *m_mates;
+    ExplodeMode *m_explode;
     LinkMode *m_links;
     MateOffers *m_offers;
     MakeItMove *m_makeItMove;

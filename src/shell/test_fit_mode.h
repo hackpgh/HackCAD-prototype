@@ -57,7 +57,6 @@ private:
     void takeOrder(const QJsonObject &answer);
     void showFound();
     void showMoved();
-    void makeRoom();
     void moveRow(int from, int to);
 
     ModeHost m_host;
@@ -67,7 +66,6 @@ private:
     ExplodedView *m_exploded;
     FitMarks m_marks;
     bool m_on = false, m_opened = false, m_isCurrent = false;
-    int m_said = -1; ///< The step that was told last.
     std::optional<Viewport::Place> m_before; ///< Where the view was when the tool started.
     ApartReader m_reader;
 };

@@ -353,6 +353,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Explode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print BOM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Export assembly</source>
         <translation type="unfinished"></translation>
     </message>
@@ -383,6 +395,18 @@
     </message>
     <message>
         <source>Takes the chosen sub-assembly apart. Its parts stay where they are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulls the parts apart in the order in which they go together. The assembly itself stays as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finds parts that share volume, so that they would not fit together.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the bill of materials: what to print, cut, machine and buy, and how many of each.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -643,6 +667,10 @@
     </message>
     <message>
         <source>%1 · %2 parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 of %3 parts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -987,6 +1015,196 @@
     </message>
     <message>
         <source>Cut the body into pieces that fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BillDialog</name>
+    <message>
+        <source>Bill of materials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print or save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bill of materials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The printer did not take the list. Save it as a PDF and print that</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bill of materials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as a PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The list is still being made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as a table for a spreadsheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The list could not be made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prints on 1 page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prints on %1 pages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference parts are never listed. Add a part to make or buy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is nothing to make or buy yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved as %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BillPages</name>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CNC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cables and belts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length to buy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spare included</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pieces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No stock chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supplier part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not counted, as it is not placed in the assembly: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Without a size, as it has no shape now: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bill of materials · Page %1 of %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4682,6 +4900,187 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>ExplodeControls</name>
+    <message>
+        <source>▶ Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far apart the parts are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulls the parts apart; the model stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulls the parts apart, the last one first; the assembly stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assembled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exploded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the parts together one by one (Space)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>❚❚ Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExplodeMode</name>
+    <message>
+        <source>Space switches between assembled and exploded · left and right arrows step · Esc closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExplodePanel</name>
+    <message>
+        <source>Include reference parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This checks the parts as they stand in Model, as nothing is placed yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Positions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the parts stand for the check: as they are now, or all sliding joints at their highest or lowest value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checks bodies too that are there only for reference, as a motor that you bought</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>⚠ Overlaps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intended fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tightest gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check 1 body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check %1 bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ends the check; you can go on working while it runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looks for parts that share volume; you can go on working while it runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and %1 more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Did not reach the end of its joint: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking… You can go on working.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The check could not be finished. Try it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 body checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bodies checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 overlap.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 overlaps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <comment>how many bodies were checked, and how many overlaps there are</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved since this check</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExplodedView</name>
+    <message>
+        <source>Step %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ExportChoices</name>
     <message>
         <source>Format</source>
@@ -6827,6 +7226,17 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Pick a stock for the insert.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>InterferenceCheck</name>
+    <message>
+        <source>%1 mm³</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 overlaps %2 by %3 cubic millimetres</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10130,6 +10540,31 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>OverlapCard</name>
+    <message>
+        <source>%1 · %2 to %3</source>
+        <comment>a length, and two parts</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <comment>two parts</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 overlap as intended: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 shared · Zooms the view to this place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zooms the view to this place</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>OverlayCard</name>
     <message>
         <source>How do you want to use this sketch?</source>
@@ -12247,6 +12682,29 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Showing all parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProcessPicks</name>
+    <message>
+        <source>Show parts by process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · lists only these parts, several can be on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Showing all parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Showing %1 of %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18029,10 +18487,6 @@ Drag it to another place, or press Alt and an arrow key</source>
 <context>
     <name>TestFitMode</name>
     <message>
-        <source>Step %1, %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Join two parts to test the fit · Esc closes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -18048,43 +18502,11 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>▶ Play</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Result of the test fit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Places to look at</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Build order</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Explode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>How far apart the parts are</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pulls the parts apart; the model stays as it is</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>together</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>apart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Puts the parts together one by one (Space)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18121,10 +18543,6 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Join two parts first</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>❚❚ Pause</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

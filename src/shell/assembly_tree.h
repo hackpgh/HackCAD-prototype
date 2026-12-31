@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <QHash>
 #include <QLayout>
 #include <QPointer>
 #include <QSet>
@@ -13,6 +14,7 @@
 
 class AssemblyWork;
 class NameField;
+class ProcessPicks;
 class QLabel;
 class QMenu;
 class QTreeWidget;
@@ -21,6 +23,7 @@ class QTreeWidgetItem;
 /**
  * The Assembly tab of the model tree. A sub-assembly is one row with the number of its parts, which are listed when it is unfolded; a double-click
  * opens it in the view. Several placings of one part beside each other are one row, such as "Y rail × 2", which can be unfolded too.
+ * Chips above it list only the parts of some processes, with the sub-assemblies that they are in; the view and the choice stay as they are.
  * Rows and view show the same choice. Only what is unfolded has rows, so that a large assembly is listed at once.
  */
 class AssemblyTree : public QWidget {
@@ -44,6 +47,7 @@ protected:
 private:
     void list();
     void fill(QTreeWidgetItem &over, const QString &path);
+    int matching(const QString &group);
     void dress(QTreeWidgetItem &row, const QStringList &paths);
     void showChoice();
     void takeChoice();
@@ -53,8 +57,10 @@ private:
     QTreeWidgetItem *rowOf(const QString &path) const;
 
     AssemblyWork &m_work;
+    ProcessPicks *m_picks;
     QTreeWidget *m_tree;
     QLabel *m_empty;
+    QHash<QString, int> m_matching; ///< How many parts in a sub-assembly, or in the assembly, are of the chosen processes.
     QSet<QString> m_unfolded; ///< Paths of sub-assemblies.
     QSet<QString> m_spread;   ///< The rows of several placings that show each of them.
     QPointer<NameField> m_field;

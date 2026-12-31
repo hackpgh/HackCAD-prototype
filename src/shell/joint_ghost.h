@@ -10,6 +10,7 @@
 #include <QJsonArray>
 
 #include <memory>
+#include <vector>
 
 class QColor;
 
@@ -28,5 +29,11 @@ struct JointGhost {
 JointGhost jointGhost(const QJsonArray &pieces);
 /** Makes the ghost of straight boards, each with its `low` and its `high` corner. */
 JointGhost boardGhost(const QJsonArray &boards);
+/** A straight board between two corners, as jointGhost() takes a piece. */
+QJsonObject boardPiece(const render::Vec3 &low, const render::Vec3 &high);
+/** A point as the views of the core give it: three numbers. */
+render::Vec3 vectorIn(const QJsonValue &value);
+/** Makes the ghost of a surface from the corners of its triangles, three for each. */
+JointGhost surfaceGhost(const std::vector<render::Vec3> &corners);
 /** Puts a ghost into the picture; it is seen through the parts, as most of it lies inside them. */
 void addGhost(render::View &view, const JointGhost &ghost, const QColor &tint);

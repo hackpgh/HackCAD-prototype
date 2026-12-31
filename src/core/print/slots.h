@@ -48,6 +48,9 @@ json::Value read_slot_map(const Session &session, const json::Value &args);
 /** That of a model, as the export of 3MF reads it (R-XCH-004 C2, C3). */
 json::Value slot_map_of(const Model &model);
 
+/** The material of the slot that a body is printed from; empty when its slot has none. */
+std::string filament_of(const Model &model, const std::string &body);
+
 /** The commands of the module `print`. */
 std::vector<Command> commands();
 

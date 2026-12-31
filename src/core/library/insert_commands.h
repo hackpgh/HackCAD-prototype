@@ -1,7 +1,7 @@
 /**
  * @file
  * The commands that insert a library part into a project and change it there (R-LIB-004, R-LIB-005 C6, C7, R-LIB-006), and the
- * views of the inserted parts, the parts list and the joints a part may make (R-LIB-005 C1, C2). The module `library`.
+ * views of the inserted parts and the joints a part may make (R-LIB-005 C1, C2). The module `library`.
  *
  * `insert_part` keeps the part's file in the project (library::keep) and adds a step `library_part`; a part inserted as
  * Footprint and joined to a body also gets a step `footprint` in each body it cuts into, "Footprint · <part>". `edit_part` changes
@@ -58,15 +58,11 @@ std::optional<Refusal> take_settings(Model &model, const std::string &in, const 
  */
 void cut_into(Applied &result, const std::string &feature, const std::string &body, const json::Value &at, const json::Value &joint);
 
+/** A library part by its ID, from the copy that the project keeps. */
+std::optional<library::Part> kept_part(const Model &model, const std::string &id);
+
 /** The inserted parts, each with the version of the copy that the project keeps: view `inserted_parts` (UXR-LIB-002). */
 json::Value inserted_parts(const Model &model);
-
-/**
- * The parts list (R-LIB-004 C2): the parts inserted as Part or Footprint with every copy that a pattern or a mirror makes
- * (R-LIB-015 C3), counted by part, size, process and the settings that shape the part (C6); a part cut to length says its length, and
- * each line what was changed from the size (C7).
- */
-json::Value parts_list(const Model &model);
 
 /** The joints that a library part may make with a face that it is dropped on, best first (R-LIB-005 C1, C2): view `part_matches`. */
 json::Value read_part_matches(const Session &session, const json::Value &args);

@@ -25,6 +25,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <tuple>
@@ -38,8 +39,6 @@ namespace {
 
 constexpr double STRIPE = 7; ///< The strip at the left edge of a row.
 
-Vec3 vectorOf(const QJsonValue &value) { return {value[0].toDouble(), value[1].toDouble(), value[2].toDouble()}; }
-
 /** The box of a place: its middle and half of each of its three sides. */
 struct Block {
     Vec3 middle, u, v, w;
@@ -47,8 +46,8 @@ struct Block {
 
 Block blockOf(const FitPlace &place) {
     const auto &its = place.block;
-    const auto from = vectorOf(its["from"_L1]), to = vectorOf(its["to"_L1]);
-    return {(from + to) * 0.5, vectorOf(its["u"_L1]) * (its["wide"_L1].toDouble() / 2), vectorOf(its["v"_L1]) * (its["high"_L1].toDouble() / 2),
+    const auto from = vectorIn(its["from"_L1]), to = vectorIn(its["to"_L1]);
+    return {(from + to) * 0.5, vectorIn(its["u"_L1]) * (its["wide"_L1].toDouble() / 2), vectorIn(its["v"_L1]) * (its["high"_L1].toDouble() / 2),
             (to - from) * 0.5};
 }
 
@@ -61,6 +60,23 @@ void hatch(std::vector<std::vector<Vec3>> &lines, const Vec3 &middle, const Vec3
     const auto at = [&](double x, double y) { return corner + alongA * x + alongB * y; };
     for (double sum = gap / 2; sum < a + b; sum += gap)
         lines.push_back({at(std::max(0.0, sum - b), std::min(sum, b)), at(std::min(sum, a), std::max(0.0, sum - a))});
+}
+
+/** The same all over a surface of any shape: where level planes that lean cut its triangles. */
+void hatch(std::vector<std::vector<Vec3>> &lines, const std::vector<Vec3> &corners, double gap) {
+    const auto lean = render::normalized(Vec3{1, 0.8, 1.3}); // square to no face that is common
+    for (std::size_t i = 0; i + 2 < corners.size(); i += 3) {
+        const std::array height{render::dot(corners[i], lean), render::dot(corners[i + 1], lean), render::dot(corners[i + 2], lean)};
+        const auto [low, high] = std::ranges::minmax(height);
+        for (double level = std::ceil(low / gap) * gap; level < high; level += gap) {
+            std::vector<Vec3> ends;
+            for (const auto &[a, b] : {std::pair{0U, 1U}, std::pair{1U, 2U}, std::pair{2U, 0U}})
+                if ((height[a] < level) != (height[b] < level))
+                    ends.push_back(corners[i + a] + (corners[i + b] - corners[i + a]) * ((level - height[a]) / (height[b] - height[a])));
+            if (ends.size() == 2)
+                lines.push_back(std::move(ends));
+        }
+    }
 }
 
 QImage labelPicture(const FitPlace &place, const QColor &tint, double ratio) {
@@ -90,6 +106,16 @@ QImage labelPicture(const FitPlace &place, const QColor &tint, double ratio) {
 
 } // namespace
 
+void zoomTo(Viewport &viewport, const render::Bounds &box) {
+    constexpr double ROOM = 1.4, LEAST = 25; // so many mm are shown at least, or a thin gap would be seen without its joint
+    const auto middle = (box.low + box.high) * 0.5, half = (box.high - box.low) * (ROOM / 2);
+    const auto grown = [](double length) { return std::max(length, LEAST / 2); };
+    const Vec3 reach{grown(half.x), grown(half.y), grown(half.z)};
+    auto camera = viewport.camera();
+    camera.fit(cornersOf({middle - reach, middle + reach}), {double(viewport.width()), double(viewport.height())});
+    viewport.goTo({.camera = camera, .untouched = false});
+}
+
 QString FitPlace::what() const {
     return (overlaps ? QCoreApplication::translate("FitPlace", "Overlap %1") : QCoreApplication::translate("FitPlace", "Gap %1")).arg(size);
 }
@@ -112,7 +138,7 @@ bool FitPlace::isLike(const FitPlace &other) const {
 
 bool FitPlace::operator==(const FitPlace &other) const {
     return isLike(other) && firstName == other.firstName && secondName == other.secondName && size == other.size && exact == other.exact &&
-           block == other.block && canFix == other.canFix && reason == other.reason;
+           block == other.block && surface == other.surface && canFix == other.canFix && reason == other.reason;
 }
 
 QList<FitPlace> fitPlaces(const QJsonObject &answer) {
@@ -128,7 +154,7 @@ QList<FitPlace> fitPlaces(const QJsonObject &answer) {
         place.joint = one["joint"_L1].toString();
         place.size = one["size"_L1]["text"_L1].toString();
         place.exact = one["size"_L1]["exact"_L1].toString();
-        place.at = vectorOf(one["at"_L1]);
+        place.at = vectorIn(one["at"_L1]);
         place.block = one["block"_L1].toObject();
         place.canFix = one["fix"_L1].toBool();
         place.reason = one["reason"_L1].toString();
@@ -142,7 +168,14 @@ void FitMarks::show(const QList<FitPlace> &places) {
     m_labels.clear();
     QJsonArray gaps, overlaps;
     std::vector<std::vector<Vec3>> lines;
+    std::vector<Vec3> surfaces;
     for (const auto &place : places) {
+        if (!place.surface.empty()) {
+            const auto box = place.bounds();
+            surfaces.insert(surfaces.end(), place.surface.begin(), place.surface.end());
+            hatch(lines, place.surface, std::max(render::length(box.high - box.low) / 20, 0.1));
+            continue;
+        }
         auto piece = place.block;
         piece.insert(u"adds"_s, true);
         (place.overlaps ? overlaps : gaps).append(piece);
@@ -157,6 +190,7 @@ void FitMarks::show(const QList<FitPlace> &places) {
     }
     m_gaps = jointGhost(gaps);
     m_overlaps = jointGhost(overlaps);
+    m_surfaces = surfaceGhost(surfaces);
     m_hatching.reset();
     if (lines.empty())
         return;
@@ -172,6 +206,7 @@ void FitMarks::draw(render::View &view, const ViewColours &colours, const Viewpo
     const auto &amber = colours.ghostCheck, &red = colours.ghostFailed;
     addGhost(view, m_gaps, amber);
     addGhost(view, m_overlaps, red);
+    addGhost(view, m_surfaces, red);
     if (m_hatching)
         view.layers.push_back({.body = m_hatching, .fill = {}, .line = {red.redF(), red.greenF(), red.blueF(), 1}, .width = 1, .over = true});
     const double ratio = viewport.devicePixelRatio();

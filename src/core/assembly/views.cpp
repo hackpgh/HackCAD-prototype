@@ -6,17 +6,21 @@
 
 #include "core/assembly/build_order.h"
 #include "core/assembly/instance_commands.h"
+#include "core/assembly/interference.h"
 #include "core/assembly/link_commands.h"
 #include "core/assembly/link_views.h"
+#include "core/assembly/lists.h"
 #include "core/assembly/mate_commands.h"
 #include "core/assembly/mate_views.h"
 #include "core/assembly/offers.h"
+#include "core/assembly/placed_parts.h"
 #include "core/assembly/scene.h"
 #include "core/assembly/test_fit.h"
 #include "core/eval/model_steps.h"
 #include "core/session.h"
 #include "core/stock/library.h"
 
+#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <optional>
@@ -78,11 +82,23 @@ std::string listed(const Scene &scene, const std::vector<std::string> &bodies) {
     return all;
 }
 
-json::Value build_order(const Model &model, const json::Value & /*args*/, const std::function<bool()> &stop) {
-    const auto scene = scene_of(model, stop);
-    const auto steps = scene ? order_of(*scene, model, stop) : std::nullopt;
-    if (!steps)
+json::Value build_order(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
+    const bool of_assembly = args.member("of") && *args.member("of")->as<std::string>() == "assembly" && !model.instances.empty();
+    std::optional<PlacedOrder> found;
+    if (of_assembly) {
+        std::vector<std::string> open;
+        if (const auto *given = args.member("open"))
+            for (const auto &one : *given->as<json::Array>())
+                open.push_back(*one.as<std::string>());
+        found = placed_order(model, open, stop);
+    } else if (auto scene = scene_of(model, stop)) {
+        if (auto steps = order_of(*scene, model, stop))
+            found = {std::move(*scene), std::move(*steps)};
+    }
+    if (!found)
         return {};
+    const auto *scene = &found->scene;
+    const auto *steps = &found->steps;
     json::Array list;
     for (const auto &one : *steps) {
         json::Object its{{"body", {one.body}},
@@ -106,7 +122,65 @@ json::Value build_order(const Model &model, const json::Value & /*args*/, const 
                                                (one.blocked.size() == 1 ? " is" : " are") + " in the way."});
         list.push_back({std::move(its)});
     }
-    return {json::Object{{"changed", {!model.build_order.empty()}}, {"steps", {std::move(list)}}}};
+    return {json::Object{{"changed", {has_order(model, scene->plan, of_assembly)}}, {"steps", {std::move(list)}}}};
+}
+
+json::Object pair_json(const Pair &pair) {
+    return {{"first", {pair.first}}, {"second", {pair.second}}, {"firstName", {pair.first_name}}, {"secondName", {pair.second_name}}};
+}
+
+json::Value overlaps_json(const std::vector<Overlap> &all) {
+    json::Array list;
+    for (const auto &one : all) {
+        auto its = pair_json(one);
+        its.emplace("volume", json::Value{one.volume});
+        its.emplace("at", numbers(middle(one.box)));
+        its.emplace("low", numbers(one.box.low));
+        its.emplace("high", numbers(one.box.high));
+        json::Array corners;
+        for (const auto &triangle : one.triangles)
+            for (const auto &corner : triangle)
+                for (const double number : {corner.x, corner.y, corner.z})
+                    corners.push_back({std::round(number * 1e4) / 1e4});
+        its.emplace("triangles", json::Value{std::move(corners)});
+        if (!one.why.empty())
+            its.emplace("why", json::Value{one.why});
+        list.push_back({std::move(its)});
+    }
+    return {std::move(list)};
+}
+
+json::Value interference_view(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
+    Checking what;
+    if (const auto *positions = args.member("positions"))
+        what.positions = *positions->as<std::string>() == "open" ? Positions::open : *positions->as<std::string>() == "closed" ? Positions::closed : Positions::shown;
+    if (const auto *references = args.member("references"))
+        what.references = *references->as<bool>();
+    const auto found = interference(model, what, stop);
+    if (!found)
+        return {};
+    json::Array unchecked;
+    for (const auto &one : found->unchecked)
+        unchecked.push_back({json::Object{{"id", {one.id}}, {"name", {one.name}}, {"reason", {one.reason}}}});
+    json::Array stand;
+    for (const auto &[instance, at] : found->stand)
+        stand.push_back({json::Object{{"instance", {instance}}, {"at", assembly::numbers(at)}}});
+    json::Object all{{"placed", {found->placed}},
+                     {"checked", {static_cast<double>(found->checked)}},
+                     {"overlaps", overlaps_json(found->overlaps)},
+                     {"meant", overlaps_json(found->meant)},
+                     {"unchecked", {std::move(unchecked)}},
+                     {"notReached", texts(found->not_reached)},
+                     {"stand", {std::move(stand)}},
+                     {"key", {found->key}}};
+    if (found->nearest) {
+        auto its = pair_json(*found->nearest);
+        its.emplace("mm", json::Value{found->nearest->distance});
+        its.emplace("size", stock::shown_length(found->nearest->distance, model.units));
+        its.emplace("at", numbers(found->nearest->at));
+        all.emplace("nearest", json::Value{std::move(its)});
+    }
+    return {std::move(all)};
 }
 
 bool never() { return false; }
@@ -134,6 +208,8 @@ std::vector<core::NamedView> views() {
     all.insert(all.end(),
                {{"test_fit", [](const core::Session &session, const json::Value &args) { return test_fit(*session.document().snapshot(), args, &never); }, true},
                 {"build_order", [](const core::Session &session, const json::Value &args) { return build_order(*session.document().snapshot(), args, &never); }, true},
+                {"interference", [](const core::Session &session, const json::Value &args) { return interference_view(*session.document().snapshot(), args, &never); }, true},
+                {"interference_key", [](const core::Session &session, const json::Value & /*args*/) { return json::Value{json::Object{{"key", {interference_key(*session.document().snapshot())}}}}; }},
                 {"assembly", &instances_view}});
     return all;
 }
@@ -144,7 +220,7 @@ std::vector<core::ApartView> apart_views() {
     all.insert(all.end(), of_links.begin(), of_links.end());
     const auto of_offers = offer_apart_views();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
-    all.insert(all.end(), {{"test_fit", &test_fit}, {"build_order", &build_order}});
+    all.insert(all.end(), {{"test_fit", &test_fit}, {"build_order", &build_order}, {"interference", &interference_view}});
     return all;
 }
 

@@ -143,6 +143,12 @@ std::string about_grams(double grams) {
 
 json::Value read_slot_map(const Session &session, const json::Value & /*args*/) { return slot_map_of(*session.document().snapshot()); }
 
+std::string filament_of(const Model &model, const std::string &body) {
+    const auto filaments = filaments_of(model);
+    const auto found = filaments.find(number_in(entry_of(list_of(model, "bodies"), "body", json::Value{body}), "slot", 1));
+    return found == filaments.end() ? Filament{}.material : found->second.material;
+}
+
 json::Value slot_map_of(const Model &model) {
     const auto filaments = filaments_of(model);
     const auto filament = [&](int slot) {

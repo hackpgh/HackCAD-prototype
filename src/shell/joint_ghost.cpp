@@ -25,8 +25,6 @@ using render::Vec3;
 
 constexpr int SIDES = 24; ///< Of a round bar.
 
-Vec3 vectorOf(const QJsonValue &value) { return {value[0].toDouble(), value[1].toDouble(), value[2].toDouble()}; }
-
 /** Collects the flat faces of straight pieces for a mesh, and their edges. */
 struct Shapes {
     std::vector<float> points, normals;
@@ -87,7 +85,7 @@ struct Shapes {
 };
 
 std::vector<Vec3> endOf(const QJsonValue &piece, const Vec3 &middle) {
-    const auto u = vectorOf(piece["u"_L1]) * (piece["wide"_L1].toDouble() / 2), v = vectorOf(piece["v"_L1]) * (piece["high"_L1].toDouble() / 2);
+    const auto u = vectorIn(piece["u"_L1]) * (piece["wide"_L1].toDouble() / 2), v = vectorIn(piece["v"_L1]) * (piece["high"_L1].toDouble() / 2);
     if (!piece["round"_L1].toBool())
         return {middle - u - v, middle + u - v, middle + u + v, middle - u + v};
     std::vector<Vec3> points;
@@ -100,15 +98,28 @@ std::vector<Vec3> endOf(const QJsonValue &piece, const Vec3 &middle) {
 
 } // namespace
 
+render::Vec3 vectorIn(const QJsonValue &value) { return {value[0].toDouble(), value[1].toDouble(), value[2].toDouble()}; }
+
+QJsonObject boardPiece(const Vec3 &low, const Vec3 &high) {
+    const double x = (low.x + high.x) / 2, y = (low.y + high.y) / 2;
+    return {{u"adds"_s, true},
+            {u"from"_s, QJsonArray{x, y, low.z}},
+            {u"to"_s, QJsonArray{x, y, high.z}},
+            {u"u"_s, QJsonArray{1, 0, 0}},
+            {u"v"_s, QJsonArray{0, 1, 0}},
+            {u"wide"_s, high.x - low.x},
+            {u"high"_s, high.y - low.y}};
+}
+
 JointGhost jointGhost(const QJsonArray &pieces) {
     Shapes added, removed;
     for (const auto &piece : pieces) {
         auto &shapes = piece["adds"_L1].toBool() ? added : removed;
-        shapes.bar(endOf(piece, vectorOf(piece["from"_L1])), endOf(piece, vectorOf(piece["to"_L1])), piece["round"_L1].toBool());
+        shapes.bar(endOf(piece, vectorIn(piece["from"_L1])), endOf(piece, vectorIn(piece["to"_L1])), piece["round"_L1].toBool());
     }
     JointGhost ghost{.added = added.body(), .removed = removed.body(), .addedEdges = nullptr, .removedEdges = nullptr, .at = {}};
     if (!pieces.isEmpty())
-        ghost.at = (vectorOf(pieces[0]["from"_L1]) + vectorOf(pieces[0]["to"_L1])) * 0.5;
+        ghost.at = (vectorIn(pieces[0]["from"_L1]) + vectorIn(pieces[0]["to"_L1])) * 0.5;
     if (!added.edges.empty()) {
         render::Drawing whole(render::Plane{});
         for (const auto &edge : added.edges)
@@ -120,18 +131,18 @@ JointGhost jointGhost(const QJsonArray &pieces) {
     return ghost;
 }
 
+JointGhost surfaceGhost(const std::vector<render::Vec3> &corners) {
+    Shapes shapes;
+    for (std::size_t i = 0; i + 2 < corners.size(); i += 3)
+        shapes.face({corners[i], corners[i + 1], corners[i + 2]});
+    return {.added = shapes.body(), .removed = nullptr, .addedEdges = nullptr, .removedEdges = nullptr, .at = {}};
+}
+
 JointGhost boardGhost(const QJsonArray &boards) {
     QJsonArray pieces;
     for (const auto &board : boards) {
-        const auto low = vectorOf(board["low"_L1]), high = vectorOf(board["high"_L1]);
-        const double x = (low.x + high.x) / 2, y = (low.y + high.y) / 2;
-        pieces.append(QJsonObject{{u"adds"_s, true},
-                                  {u"from"_s, QJsonArray{x, y, low.z}},
-                                  {u"to"_s, QJsonArray{x, y, high.z}},
-                                  {u"u"_s, QJsonArray{1, 0, 0}},
-                                  {u"v"_s, QJsonArray{0, 1, 0}},
-                                  {u"wide"_s, high.x - low.x},
-                                  {u"high"_s, high.y - low.y}});
+        const auto low = vectorIn(board["low"_L1]), high = vectorIn(board["high"_L1]);
+        pieces.append(boardPiece(low, high));
     }
     return jointGhost(pieces);
 }

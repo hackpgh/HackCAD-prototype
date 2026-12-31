@@ -195,6 +195,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `job_plan`: a machining job worked out before it is made: the blank, its size and where the zero lies. Can be read apart.
  * - `cut_list`: the parts that are cut, below their stock, equal ones in one row (R-WOOD-016). Can be read apart, as the next three.
  * - `cut_list_csv`: the same as the text of a CSV file.
+ * - `parts_list`: everything that is made or bought, with how many are needed as they are placed. Can be read apart.
+ * - `parts_list_csv`: the same as the text of a CSV file. Can be read apart.
  * - `lumber_order`: what to buy of each stock: board feet, pieces, lengths or sheets.
  * - `sheet_layout`: the parts laid out on sheets for a table saw. With many parts it takes a second or two: read it with
  *   hc_query_apart().
@@ -214,7 +216,11 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `mate_upkeep`: whether joints have to follow changed shapes, and which loose parts touch another one. It builds what is not built
  *   yet: read it with hc_query_apart().
  * - `mate_offers`: the places that a library part may take on the placed part that it is dropped on, the best first. Can be read apart.
- * - `build_order`: the parts in the order they go together, and how far apart each lies in the exploded view. Can be read apart.
+ * - `build_order`: the parts in the order they go together, and how far apart each lies in the exploded view; with `of` the placed parts
+ *   and sub-assemblies of the assembly. Can be read apart.
+ * - `interference`: which bodies share volume, which of those are meant to, and how close the others come. It takes seconds with
+ *   hundreds of parts: read it with hc_query_apart().
+ * - `interference_key`: a text that changes when a result of `interference` is out of date. It asks for no shape.
  * - `turning`: the profile of a turned part: its diameters, and what is wrong with it.
  * - `turning_template`: the drawing of a turned part at full size, in pages. Can be read apart.
  * - `joint_preview`: a joint worked out before it is made: what it would change, and why it cannot be made. Can be read apart.

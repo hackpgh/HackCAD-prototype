@@ -4,6 +4,7 @@
 #include "core/files.h"
 #include "core/json.h"
 #include "core/library/insert_commands.h"
+#include "core/library/parts_list.h"
 #include "core/schema.h"
 #include "core/stock/cut_list.h"
 

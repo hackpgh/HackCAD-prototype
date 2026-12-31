@@ -2,7 +2,9 @@
 
 #include "core/attach/attachment.h"
 #include "core/bodies.h"
+#include "core/csv.h"
 #include "core/eval/key.h"
+#include "core/eval/model_footprints.h"
 #include "core/eval/model_inlay.h"
 #include "core/eval/model_steps.h"
 #include "core/eval/model_stock.h"
@@ -148,10 +150,10 @@ class Measuring {
     eval::Plan plan_;
 };
 
-/** The pieces of a body: one for each separate solid, as a pattern makes them, and for a glued-up panel one for each board. */
-std::vector<Piece> body_pieces(const Measuring &measuring, const eval::Body &body, const kernel::Shape &shape, const Piece &like) {
+/** The pieces of a body: one for each separate solid, as a pattern makes them, and with `boards` one for each board of a glued-up panel. */
+std::vector<Piece> body_pieces(const Measuring &measuring, const eval::Body &body, const kernel::Shape &shape, const Piece &like, bool boards = true) {
     const auto *step = cut_step(measuring.plan(), body);
-    const bool glued = step && step->type == GLUE_UP;
+    const bool glued = boards && step && step->type == GLUE_UP;
     std::vector<std::pair<double, Sizes>> known; // copies are turned in any way, but have one volume
     std::vector<Piece> result;
     for (const auto &solid : kernel::solids(shape)) {
@@ -195,27 +197,6 @@ bool larger(const Row &a, const Row &b) {
         return std::array{std::llround(row.size.thickness / SAME), std::llround(row.size.width / SAME), std::llround(row.size.length / SAME)};
     };
     return key(a) > key(b);
-}
-
-/** A field of a CSV file (RFC 4180). A text that a spreadsheet would work out as a formula gets an apostrophe before it. */
-std::string field(std::string text) {
-    std::ranges::replace_if(text, [](char one) { return one == '\r' || one == '\n' || one == '\t'; }, ' ');
-    const auto first = text.find_first_not_of(' ');
-    if (first != std::string::npos && std::string_view("=+-@").find(text[first]) != std::string_view::npos)
-        text.insert(0, "'");
-    if (text.find_first_of(",\"") == std::string::npos)
-        return text;
-    std::string quoted = "\"";
-    for (const char one : text)
-        quoted += one == '"' ? std::string("\"\"") : std::string(1, one);
-    return quoted + '"';
-}
-
-std::string line(const std::vector<std::string> &fields) {
-    std::string result;
-    for (const auto &one : fields)
-        result += (result.empty() ? "" : ",") + one;
-    return result + "\r\n";
 }
 
 std::optional<double> number(const json::Object &object, std::string_view name) {
@@ -343,10 +324,41 @@ Pieces pieces_of(const Model &model) {
                          .stock = stock,
                          .size = {},
                          .grain = stock && entry_of(*stock).grain,
-                         .note = its == longer.end() ? std::string() : its->second.note};
+                         .note = its == longer.end() ? std::string() : its->second.note,
+                         .part = body.part,
+                         .process = "cut"};
         auto pieces = shape && *shape ? body_pieces(measuring, body, **shape, like) : std::vector<Piece>{};
         if (pieces.empty())
             result.unfinished.push_back(name);
+        for (auto &piece : pieces)
+            result.all.push_back(std::move(piece));
+    }
+    return result;
+}
+
+Pieces drawn_parts(const Model &model, const std::function<bool()> &stop) {
+    const Measuring measuring(model);
+    const auto longer = joints::longer_parts(model, joints::worked(model));
+    Pieces result;
+    for (const auto &body : core::print::bodies_for(model, core::print::Output::parts_list)) {
+        if (stop())
+            return {};
+        if (eval::model_footprints::origin_of(measuring.plan(), body))
+            continue; // a part of the library, which says itself what it is
+        const auto its = longer.find(body.id);
+        const Piece like{.body = body.id,
+                         .name = core::body_name(model, body.id, body.name, body.part),
+                         .stock = stock_of(model, body),
+                         .size = {},
+                         .note = its == longer.end() ? std::string() : its->second.note,
+                         .part = body.part,
+                         .process = core::print::process_of(model, measuring.plan(), body)};
+        const auto shape = core::shape(model, body.id);
+        auto pieces = shape && *shape ? body_pieces(measuring, body, **shape, like, false) : std::vector<Piece>{};
+        if (pieces.empty()) { // it is needed all the same
+            result.unfinished.push_back(like.name);
+            pieces.push_back(like);
+        }
         for (auto &piece : pieces)
             result.all.push_back(std::move(piece));
     }
@@ -367,7 +379,7 @@ std::vector<Group> grouped(const std::vector<Piece> &pieces, bool rough) {
         auto row = std::ranges::find_if(group->rows, [&](const Row &one) { return close(one.size, size) && one.grain == piece.grain; });
         if (row == group->rows.end())
             row = group->rows.insert(group->rows.end(), {.name = piece.name, .count = 0, .bodies = {}, .size = size, .grain = piece.grain, .note = {}});
-        ++row->count;
+        row->count += piece.count;
         add_note(row->note, piece.note);
         if (std::ranges::find(row->bodies, piece.body) == row->bodies.end())
             row->bodies.push_back(piece.body);
@@ -385,10 +397,10 @@ std::string csv_text(const Model &model, bool rough) {
     if (!metric)
         header.insert(header.end(), {"Thickness", "Width", "Length"});
     header.insert(header.end(), {"Thickness" + unit, "Width" + unit, "Length" + unit, "Grain", "Notes"});
-    auto text = line(header);
+    auto text = core::csv::line(header);
     for (const auto &group : grouped(pieces_of(model).all, rough))
         for (const auto &row : group.rows) {
-            std::vector<std::string> fields{field(row.name), std::to_string(row.count), field(group.stock ? group.stock->name : std::string())};
+            std::vector<std::string> fields{core::csv::field(row.name), std::to_string(row.count), core::csv::field(group.stock ? group.stock->name : std::string())};
             const std::array sides{row.size.thickness, row.size.width, row.size.length};
             if (!metric)
                 for (const double side : sides)
@@ -396,11 +408,13 @@ std::string csv_text(const Model &model, bool rough) {
             for (const double side : sides)
                 fields.push_back(decimals(metric ? side : side / INCH));
             fields.emplace_back(row.grain ? "along the length" : "");
-            fields.push_back(field(row.note));
-            text += line(fields);
+            fields.push_back(core::csv::field(row.note));
+            text += core::csv::line(fields);
         }
     return text;
 }
+
+bool same_size(const Sizes &a, const Sizes &b) { return close(a, b); }
 
 std::string layout_key(const Pieces &pieces, const CutSettings &settings) {
     eval::Hasher hash;
