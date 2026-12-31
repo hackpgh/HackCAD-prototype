@@ -30,15 +30,6 @@ json::Value frame_json(const Frame &frame) {
 
 const char *name_of(Fit::State state) { return state == Fit::State::fits ? "fits" : state == Fit::State::large ? "large" : "unknown"; }
 
-/** The machines that whoever asks has, from `args.machines`. */
-std::vector<Machine> machines_in(const json::Value &args) {
-    std::vector<Machine> result;
-    if (const auto *given = args.member("machines"))
-        for (const auto &one : *given->as<json::Array>())
-            result.push_back(machine_of(one));
-    return result;
-}
-
 Reach reach_of(const Machine *machine) { return machine ? Reach{.x = machine->travel[0], .y = machine->travel[1]} : Reach{}; }
 
 std::string name_of_body(const Model &model, const eval::Plan &plan, const std::string &id) {
@@ -109,6 +100,7 @@ json::Value operation_json(const Model &model, const Job &job, const Operation &
                          {"toolNumber", {static_cast<double>(tool ? tool->number : 0)}},
                          {"toolName", text(tool && tool->bit ? tool->bit->name : operation.tool)},
                          {"on", {operation.on}},
+                         {"geometry", {std::move(geometry)}},
                          {"need", {operation.need}},
                          {"settings", {operation.settings}},
                          {"state", text(problem ? "problem" : operation.tool.empty() ? "needs_bit" : "no_toolpath")},
@@ -264,12 +256,13 @@ bool never() { return false; }
 
 json::Value jobs_view(const Session &session, const json::Value &args) { return jobs_apart(*session.document().snapshot(), args, &never); }
 json::Value plan_view(const Session &session, const json::Value &args) { return plan_apart(*session.document().snapshot(), args, &never); }
+json::Value paths_view(const Session &session, const json::Value &args) { return toolpaths(*session.document().snapshot(), args, &never); }
 json::Value choice_view(const Session &session, const json::Value &args) { return bit_choice(*session.document().snapshot(), args, &never); }
 
 } // namespace
 
-std::vector<NamedView> views() { return {{"jobs", &jobs_view}, {"job_plan", &plan_view}, {"bit_choice", &choice_view}}; }
+std::vector<NamedView> views() { return {{"jobs", &jobs_view, true}, {"job_plan", &plan_view}, {"bit_choice", &choice_view}, {"toolpaths", &paths_view}}; }
 
-std::vector<ApartView> apart_views() { return {{"jobs", &jobs_apart}, {"job_plan", &plan_apart}, {"bit_choice", &bit_choice}}; }
+std::vector<ApartView> apart_views() { return {{"jobs", &jobs_apart}, {"job_plan", &plan_apart}, {"bit_choice", &bit_choice}, {"toolpaths", &toolpaths}}; }
 
 } // namespace core::cam

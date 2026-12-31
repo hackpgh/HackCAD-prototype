@@ -34,15 +34,21 @@ signals:
     void deleteWanted();
     /** A new cut is to be planned in the chosen setup. */
     void cutWanted();
+    /** The shapes of the model that the chosen setup reaches and nothing cuts are to get their cuts. */
+    void modelWanted();
     /** The tools are to be numbered from T1 on. */
     void renumberWanted();
     /** Another job is to be shown. */
     void jobChosen(const QString &job);
 
 private:
+    void showChosen();
+
     QWidget *m_empty, *m_job;
     QComboBox *m_jobs;
     QLabel *m_line, *m_note, *m_next, *m_tools, *m_gap, *m_posted;
-    QPushButton *m_renumber;
+    QLabel *m_cut, *m_trouble; ///< Of the operation that is chosen: what it does, and what to look at.
+    QPushButton *m_renumber, *m_fromModel;
+    CamJob m_shown;
     SetupTree *m_setups;
 };

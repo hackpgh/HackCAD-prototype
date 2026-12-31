@@ -25,6 +25,9 @@ std::vector<ApartView> apart_views();
 /** The view `bit_choice` (R-CAM-006 to R-CAM-008): `query:bit_choice` and `view:bit_choice` in the schema. */
 json::Value bit_choice(const Model &model, const json::Value &args, const std::function<bool()> &stop);
 
+/** The view `toolpaths` (R-CAM-009 to R-CAM-012): `query:toolpaths` and `view:toolpaths` in the schema. */
+json::Value toolpaths(const Model &model, const json::Value &args, const std::function<bool()> &stop);
+
 /**
  * Finds what an operation cuts in the body as it is now and brings its names up to date.
  * @return why it cannot be cut: a face or an edge that is gone, or one that is only likely the same (R-HIST-005 C4)

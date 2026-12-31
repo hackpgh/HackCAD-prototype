@@ -1,5 +1,6 @@
 #include "cam_bar.h"
 
+#include "bit_words.h"
 #include "focus_tip.h"
 #include "interface_scale.h"
 #include "screen_part.h"
@@ -37,6 +38,15 @@ CamBar::CamBar(QWidget *parent)
               later(tr("Drill"), u"cam-drill"_s), later(tr("Bore"), u"cam-bore"_s),       later(tr("Engrave"), u"cam-engrave"_s),
               later(tr("V-carve"), u"cam-v-carve"_s), later(tr("Relief"), u"cam-relief"_s)};
     m_ends = {later(tr("Simulate"), u"cam-simulate"_s), later(tr("Post G-code"), u"cam-post"_s), later(tr("Setup sheet"), u"cam-setup-sheet"_s)};
+    m_later = m_cuts + m_ends;
+    for (const auto &type : {u"pocket"_s, u"contour"_s}) {
+        auto *action = findChild<QAction *>(u"cam-"_s + type);
+        m_later.removeOne(action);
+        connect(action, &QAction::triggered, this, [this, type] {
+            if (m_hasJob)
+                emit cutWanted(type);
+        });
+    }
     // A click says the same as the pointer; there is nothing to do yet.
     for (auto *action : QList<QAction *>{m_setup} + m_cuts + m_ends)
         connect(action, &QAction::triggered, this, [this, action] {
@@ -53,11 +63,11 @@ CamBar::CamBar(QWidget *parent)
 }
 
 QString CamBar::reason(const QString &action) const {
-    if (action == m_job->objectName() || (m_hasJob && action == m_setup->objectName()))
+    if (action == m_job->objectName())
         return {};
     if (!m_hasJob)
         return tr("create a job first");
-    for (const auto *one : m_cuts + m_ends)
+    for (const auto *one : m_later)
         if (one->objectName() == action)
             return tr("%1 comes in a later version").arg(one->text());
     return {};
@@ -70,10 +80,11 @@ void CamBar::showJob(bool hasJob) {
     m_setup->setMenu(hasJob ? m_flips : nullptr);
     m_setup->setToolTip(hasJob ? tr("%1\n%2").arg(m_setup->text(), tr("Cut the same blank again, as it lies or turned over."))
                                : tr("%1: %2").arg(m_setup->text(), reason(m_setup->objectName())));
-    for (auto *action : m_cuts + m_ends)
-        action->setToolTip(hasJob ? reason(action->objectName()) : tr("%1: %2").arg(action->text(), reason(action->objectName())));
-    auto marked = m_cuts + m_ends;
-    if (!hasJob)
-        marked.prepend(m_setup);
+    for (auto *action : m_cuts + m_ends) {
+        const auto *kind = cutKind(action->objectName().sliced(4));
+        const auto why = reason(action->objectName());
+        action->setToolTip(!hasJob ? tr("%1: %2").arg(action->text(), why) : why.isEmpty() && kind ? tr("%1\n%2").arg(action->text(), kind->line) : why);
+    }
+    const auto marked = hasJob ? m_later : QList<QAction *>{m_setup} + m_cuts + m_ends;
     m_strip->setTools({{.title = {}, .actions = {m_job, m_setup}}, {.title = {}, .actions = m_cuts}, {.title = {}, .actions = m_ends}}, m_job, marked);
 }

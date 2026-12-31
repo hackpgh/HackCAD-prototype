@@ -30,10 +30,13 @@ signals:
     void jobWanted();
     /** Another setup is to be added, with the blank turned: `none`, `x` or `y`. */
     void setupWanted(const QString &flip);
+    /** A cut of this type is to be planned: `pocket` or `contour`. */
+    void cutWanted(const QString &type);
 
 private:
     QAction *m_job, *m_setup;
-    QList<QAction *> m_cuts, m_ends; ///< Not built yet.
+    QList<QAction *> m_cuts, m_later; ///< All cuts in their order, and of the whole bar what is not built yet.
+    QList<QAction *> m_ends;
     QMenu *m_flips;
     ToolStrip *m_strip;
     bool m_hasJob = true;

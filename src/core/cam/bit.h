@@ -45,6 +45,7 @@ struct Bit {
     double reach = 0;         ///< How far it goes in before the holder touches.
     double shank = 0;
     int flutes = 0;
+    bool centre_cutting = false; ///< Whether somebody marked it as one that cuts straight down (R-CAM-010 C5); most say nothing, and then it goes down in a slope.
     std::string drawer = {};
     bool in_drawer = true;    ///< False when the space knows the bit and does not have it (C5).
     std::map<std::string, Cutting, std::less<>> cutting = {}; ///< By one of MATERIALS.

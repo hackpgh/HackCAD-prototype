@@ -427,15 +427,15 @@
   "SCR-CAM-01": {
     "title": "CAM workspace",
     "clauses": {
-      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover",
+      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Pocket and Contour take what is selected in the view; the tools that are not built yet say on hover that they come in a later version",
       "E2": "Job line | job | Machine name, blank size and a fit mark, such as \"Shapeoko 3 XL · 21 × 15 in · fits\"",
-      "E3": "Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Bit and speeds…, Move up, Move down, Turn off or Turn on, and Delete",
-      "E4": "Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)",
+      "E3": "Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete",
+      "E4": "Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)",
       "E5": "Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre",
       "E6": "Stock outline | job stock | Translucent blank around the part, with its size on hover",
-      "E7": "Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength",
+      "E7": "Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; with an operation selected the others are faded and amber crosses mark where its bit does not get in; with a setup selected all of its paths are drawn at full strength",
       "E8": "Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth",
-      "E9": "Job buttons | job | Plan a cut, Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line",
+      "E9": "Job buttons | job | Below the setup list Plan a cut, and Cuts from the model while shapes that this side reaches have no cut yet, with a line that counts them; Change, New job and Delete; the time, the notes and the problem of the selected cut in one line above them; with more than one job, a list of the jobs above the job line",
       "E10": "Tools of the job | job | Below the setup list, each bit that the cuts use with its number, such as T1 1/4 in flat upcut; with a gap in the numbers the line which are skipped and Renumber tools; when the job was posted before that, the line that the posted files no longer match and have to be posted again"
     },
     "not_in_mockup": []
@@ -444,13 +444,13 @@
     "title": "Operation panel",
     "clauses": {
       "E1": "Name and kind of cut | operation | The first field chooses the kind and the second gives it a name, which is such as \"Pocket\" until one is typed; one line below explains the kind in plain words, such as clearing a closed shape down to a flat floor",
-      "E2": "What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. They are typed; from the issues of the toolpaths on they come from the model, shown in purple if from a parameter, a typed value replacing the model's for this operation with Reset to model",
+      "E2": "What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. For a pocket and a contour Use selection takes the faces that are selected in the view, a line says how many shapes the cut has, and the sizes come from the model; a typed value replaces the model's for this operation, and Reset to model gives it back. A contour also has its side (Outside, Inside, On the line), a pocket its stepover. For the other kinds the sizes are typed until they have toolpaths (#93)",
       "E3": "Recommended bit | tool library | Picture, shop name such as \"1/4 in flat upcut\", and below it drawer and kind, such as \"B3 · 1/4 in flat upcut\", with \"Use this tool\" and \"Choose another\"",
       "E4": "Why line | recommendation | One sentence that names the limit that decided, such as \"It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out.\"",
       "E5": "How fast | presets, bit, material and machine | \"Gentle\", \"Normal\" and \"Fast\", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass, with the number of passes and the chip load; \"Normal\" takes the chip load of the bit for the material, \"Gentle\" 0.7 times and \"Fast\" 1.25 times it; a feed above the published one says so below it, such as \"Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed.\"; a value held back says \"Limited by the machine\" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet",
       "E6": "Missing bit card | recommendation | \"No 82° countersink at least 0.385 in wide in the space library.\", for each bit that could stand in its effect, such as \"A 90° V-bit leaves the screw head about 0.01 in proud.\", with \"Use 90° V-bit · Safe choice\", and \"Add bit\"",
-      "E7": "Tabs | contour only | On, number, width and height; tabs can be dragged along the outline. Not built yet (#92)",
-      "E8": "Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit. Not built yet (#92)",
+      "E7": "Tabs | contour only | On, number, width and height; the app spaces them evenly and out of the corners. Without tabs a line says that the part comes loose. Dragging them along the outline is not built",
+      "E8": "Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with the narrowest width, and Use a smaller bit, which looks for one that gets in",
       "E9": "Material | job | What the bit cuts, for all cuts of the job: as the stock, or one of the materials that the bits have numbers for; without one there is no feed",
       "E10": "OK and Cancel | operation | Add cut for a new one, Save for one that exists, and Cancel; an operation can be kept without a bit and then needs one"
     },

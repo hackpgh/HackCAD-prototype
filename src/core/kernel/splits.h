@@ -16,12 +16,15 @@ namespace kernel {
 /** A closed loop where a plane cuts a body, in the coordinates of the plane, as a Profile on it has them. */
 struct Loop {
     Outline outline;            ///< Lines, arcs and circles; other curves as short lines.
-    std::vector<Point2> points; ///< Along it, in order, no farther than 0.02 mm from it.
+    std::vector<Point2> points; ///< Along it, in order, no farther than asked for from it.
     bool outer = false;         ///< The outside of a piece of the section; else a hole in one.
 };
 
-/** The loops where a plane cuts a shape, those of each piece outer first; none when it misses the shape. */
-Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane);
+/**
+ * The loops where a plane cuts a shape, those of each piece outer first; none when it misses the shape.
+ * @param within how far the points, and the short lines of a curve that is no arc, may be from it, in mm
+ */
+Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane, double within = 0.02);
 
 /** What a plane leaves of a shape on the side away from its normal (R-DRW-006 C1); nothing when the shape lies wholly on the other side. */
 Result<std::optional<Shape>> behind(const Shape &shape, const Plane &plane);

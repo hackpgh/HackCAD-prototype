@@ -111,6 +111,8 @@ json::Value to_json(const Bit &bit) {
     put(result, "angle", bit.angle);
     put(result, "cornerRadius", bit.corner_radius);
     put(result, "drawer", bit.drawer);
+    if (bit.centre_cutting)
+        result.emplace("centreCutting", json::Value{true});
     if (!bit.in_drawer)
         result.emplace("inDrawer", json::Value{false});
     if (!bit.cutting.empty()) {
@@ -135,9 +137,10 @@ Bit bit_of(const json::Value &value) {
             .reach = number_of(value, "reach", 0),
             .shank = number_of(value, "shank", 0),
             .flutes = static_cast<int>(std::clamp(number_of(value, "flutes", 0), 0.0, 1000.0)),
+            .centre_cutting = yes(value, "centreCutting", false),
             .drawer = text_of(value, "drawer"),
             .in_drawer = yes(value, "inDrawer", true),
-            .unknown = others(value, {"id", "name", "type", "flute", "unit", "diameter", "angle", "cornerRadius", "cuttingLength", "reach", "shank", "flutes", "drawer", "inDrawer", "cutting",
+            .unknown = others(value, {"id", "name", "type", "flute", "unit", "diameter", "angle", "cornerRadius", "cuttingLength", "reach", "shank", "flutes", "centreCutting", "drawer", "inDrawer", "cutting",
                                "owner", "file", "owned", "typeName", "kind", "size", "width"})}; // the last ones are those of library_json()
     if (const auto *cutting = value.member("cutting"); cutting && cutting->as<json::Object>())
         for (const auto &[material, one] : *cutting->as<json::Object>())

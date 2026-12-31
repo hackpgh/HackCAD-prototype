@@ -78,6 +78,12 @@ struct Bench : cam_shop::Shop {
     const QJsonObject operation(int number = 0) const { // NOLINT(readability-const-return-type): or [] would write into it
         return job()["setups"_L1].toArray().at(0)["operations"_L1].toArray().at(number).toObject();
     }
+    QStringList operations() const {
+        QStringList types;
+        for (const auto &one : job()["setups"_L1].toArray().at(0)["operations"_L1].toArray())
+            types << one["type"_L1].toString();
+        return types;
+    }
     QStringList tools() const {
         QStringList names;
         for (const auto &tool : job()["tools"_L1].toArray())
@@ -502,7 +508,7 @@ void ViewportCutTest::escapeAndUndo() {
     QTest::keyClick(&shop.window, Qt::Key_Escape);
     QVERIFY(shop.ready());
     QVERIFY(!shop.cut().isVisible());
-    QVERIFY(shop.job()["setups"_L1].toArray().at(0)["operations"_L1].toArray().isEmpty());
+    QCOMPARE(shop.operations(), QStringList{u"contour"_s}); // which came from the model
 
     // The cut and the material of the job are one step.
     shop.begin(u"pocket"_s);
@@ -513,7 +519,7 @@ void ViewportCutTest::escapeAndUndo() {
     shop.project.undo();
     QVERIFY(shop.ready());
     QVERIFY(shop.job()["material"_L1]["id"_L1].toString() != u"mdf"_s);
-    QVERIFY(shop.job()["setups"_L1].toArray().at(0)["operations"_L1].toArray().isEmpty());
+    QCOMPARE(shop.operations(), QStringList{u"contour"_s}); // which came from the model
 }
 
 // trace: R-CAM-008.TC-4, C7, C8, C9, SCR-CAM-06.E4, SCR-CAM-02.I3
@@ -527,7 +533,9 @@ void ViewportCutTest::theToolsAreNumberedAgain() {
     for (const auto &[type, bit] : {std::pair{u"pocket"_s, u"carbide3d-201"_s}, {u"v_carve"_s, u"carbide3d-302"_s}, {u"pocket"_s, u"carbide3d-102"_s}, {u"pocket"_s, u"carbide3d-112"_s},
                                     {u"countersink"_s, u"carbide3d-301"_s}})
         QVERIFY(add(type, bit));
-    QVERIFY(run(shop.project, u"delete_operation"_s, {{u"operation"_s, shop.operation(3)["id"_L1]}}));
+    for (int i = int(shop.operations().size()) - 1; i >= 0; --i)
+        if (shop.operation(i)["toolName"_L1].toString() == "1/16 in flat"_L1)
+            QVERIFY(run(shop.project, u"delete_operation"_s, {{u"operation"_s, shop.operation(i)["id"_L1]}}));
     QVERIFY(shop.ready());
     QCOMPARE(shop.tools(), (QStringList{u"T1 1/4 in flat upcut"_s, u"T2 60° V-bit"_s, u"T3 1/8 in flat"_s, u"T5 90° V-bit"_s}));
     QCOMPARE(shop.words(shop.overview(), u"camToolGap"_s), u"Tool numbers skip from T3 to T5"_s);
@@ -537,11 +545,12 @@ void ViewportCutTest::theToolsAreNumberedAgain() {
 
     shop.overview().findChild<QPushButton *>(u"camRenumber"_s)->click();
     QVERIFY(shop.ready());
-    const QStringList numbered{u"T1 1/4 in flat upcut"_s, u"T2 60° V-bit"_s, u"T3 1/8 in flat"_s, u"T4 90° V-bit"_s};
+    const QStringList numbered{u"T1 1/4 in flat upcut"_s, u"T2 1/8 in flat"_s, u"T3 90° V-bit"_s, u"T4 60° V-bit"_s}; // in the order of the cuts
     QCOMPARE(shop.tools(), numbered); // which the setup sheet will print
     QCOMPARE(shop.words(shop.overview(), u"camTools"_s), numbered.join(u'\n'));
     auto &tree = shop.overview().setups();
-    QVERIFY(tree.topLevelItem(0)->child(3)->text(0).contains(u"T4 90° V-bit"_s));
+    const auto row = shop.operations().indexOf(u"countersink"_s);
+    QVERIFY2(tree.topLevelItem(0)->child(int(row))->text(0).contains(u"T3 90° V-bit"_s), qPrintable(tree.topLevelItem(0)->child(int(row))->text(0)));
     QCOMPARE(shop.words(shop.overview(), u"camPostedOld"_s), u"The posted files no longer match this job. Post them again before you cut."_s);
     QVERIFY(!shop.overview().findChild<QPushButton *>(u"camRenumber"_s)->isVisible());
 }

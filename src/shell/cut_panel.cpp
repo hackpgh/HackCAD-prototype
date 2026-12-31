@@ -4,6 +4,7 @@
 #include "bit_icon.h"
 #include "bit_words.h"
 #include "cards.h"
+#include "cut_shape.h"
 #include "focus_tip.h"
 #include "interface_scale.h"
 #include "length_field.h"
@@ -41,12 +42,6 @@ namespace {
 
 constexpr int PICTURE = 28; ///< Of the bit, at 100 %.
 
-const CutKind *kindOf(const QString &type) {
-    static const auto kinds = cutKinds();
-    const auto found = std::ranges::find(kinds, type, &CutKind::id);
-    return found == kinds.end() ? nullptr : &*found;
-}
-
 QLabel *noteOf(const QString &name, std::optional<WordsFrom> from = {}) {
     auto *note = new QLabel;
     note->setObjectName(name);
@@ -79,7 +74,7 @@ CutPanel::CutPanel(Project &project, QWidget *parent)
       m_feed(new RateField(RateField::Kind::feed, project)), m_plunge(new RateField(RateField::Kind::feed, project)), m_perPass(new LengthField(project)), m_over(noteOf(u"cutOver"_s)), m_chipLoad(new QLabel),
       m_passes(quietLabel({})), m_limited(noteOf(u"cutLimited"_s)), m_ask(noteOf(u"cutAsk"_s, WordsFrom::core)),
       m_origin(noteOf(u"cutOrigin"_s, WordsFrom::data)), m_careful(noteOf(u"cutCareful"_s)), m_problem(noteOf(u"cutProblem"_s, WordsFrom::core)),
-      m_warning(noteOf(u"cutWarning"_s, WordsFrom::core)) {
+      m_warning(noteOf(u"cutWarning"_s, WordsFrom::core)), m_shape(new CutShape(project, *this)), m_reset(new SentenceButton) {
     auto *layout = panelLayout(*this);
     layout->addWidget(m_heading);
     auto *fields = new QWidget;
@@ -95,7 +90,17 @@ CutPanel::CutPanel(Project &project, QWidget *parent)
     m_form->addRow(tr("Cut"), m_types);
     addNamedRow(*m_form, tr("Name"), m_name, rowOf(m_name), "SCR-CAM-02.E1"_L1);
     m_form->addRow(m_line);
+    m_shape->addShape(*m_form);
     addNeeds(*m_form);
+    m_reset->setObjectName(u"cutResetToModel"_s);
+    m_reset->setText(tr("Reset to model"));
+    m_reset->setToolTip(tr("Takes the sizes, the side and the depth from the model again."));
+    m_form->addRow(m_reset);
+    connect(m_reset, &QPushButton::clicked, this, &CutPanel::resetToModel);
+    m_shape->addWay(*m_form);
+    m_shape->addPath(*m_form);
+    connect(m_shape, &CutShape::edited, this, &CutPanel::change);
+    connect(m_shape, &CutShape::smallerWanted, this, &CutPanel::lookForSmaller);
     m_materials->setObjectName(u"cutMaterial"_s);
     m_materials->setToolTip(tr("It counts for all cuts of this job."));
     mayBeNarrow(*m_materials);
@@ -308,7 +313,7 @@ void CutPanel::change() {
 }
 
 void CutPanel::showType() {
-    const auto *kind = kindOf(m_type);
+    const auto *kind = cutKind(m_type);
     m_types->setCurrentIndex(m_types->findData(m_type));
     m_heading->setText(kind ? kind->name : m_name->text());
     m_name->setPlaceholderText(kind ? kind->name : QString());
@@ -317,6 +322,8 @@ void CutPanel::showType() {
     for (const auto &row : std::as_const(m_needs))
         m_form->setRowVisible(row.field, kind && kind->needs.contains(row.id));
     m_form->setRowVisible(m_angle, kind && kind->needs.contains(u"angle"_s));
+    m_shape->showType(m_type);
+    m_form->setRowVisible(m_reset, false);
 }
 
 void CutPanel::start(const CamJob &job, const QString &operation, const QString &type) {
@@ -346,11 +353,14 @@ void CutPanel::start(const CamJob &job, const QString &operation, const QString 
     m_materials->clear();
 }
 
-void CutPanel::begin(const CamJob &job, const QString &setup) {
+void CutPanel::begin(const CamJob &job, const QString &setup, const QString &type, const QJsonArray &geometry) {
     const QScopedValueRollback filling(m_isFilling, true);
     m_setup = setup;
-    start(job, {}, u"pocket"_s);
+    start(job, {}, type);
+    m_shape->start(nullptr);
+    m_shape->setGeometry(geometry);
     showType();
+    m_shape->showPath(nullptr);
     m_opened = {};
 }
 
@@ -358,6 +368,7 @@ void CutPanel::edit(const CamJob &job, const CamOperation &operation) {
     const QScopedValueRollback filling(m_isFilling, true);
     start(job, operation.id, operation.type);
     m_tool = operation.tool;
+    m_shape->start(&operation);
     m_name->setText(operation.name);
     for (auto &row : m_needs)
         if (const auto length = numberIn(operation.need, QLatin1StringView(row.id.toLatin1()))) {
@@ -377,6 +388,7 @@ void CutPanel::edit(const CamJob &job, const CamOperation &operation) {
         if (operation.settings[key].isDouble())
             m_typed.insert(key, operation.settings[key]);
     showType();
+    m_shape->showPath(&operation);
     m_opened = arguments();
 }
 
@@ -399,7 +411,7 @@ void CutPanel::setBit(const QJsonObject &bit) {
 
 QJsonObject CutPanel::need() const {
     QJsonObject need;
-    const auto *kind = kindOf(m_type);
+    const auto *kind = cutKind(m_type);
     if (!kind)
         return need;
     for (const auto &row : m_needs)
@@ -418,14 +430,21 @@ QJsonObject CutPanel::question() const {
     settings.insert(u"preset"_s, preset());
     if (m_hasDepth && m_depth->length() > 0)
         settings.insert(u"depth"_s, m_depth->length());
+    const auto way = m_shape->settings();
+    for (auto one = way.begin(); one != way.end(); ++one)
+        settings.insert(one.key(), one.value());
     QJsonObject question{{u"job"_s, m_job}, {u"type"_s, type()}, {u"need"_s, need()}, {u"settings"_s, settings}};
     if (!m_machine.isEmpty())
         question.insert(u"machine"_s, m_machine);
     if (!m_operation.isEmpty())
         question.insert(u"operation"_s, m_operation);
+    else
+        question.insert(u"setup"_s, m_setup);
+    if (const auto geometry = m_shape->newGeometry(); !geometry.isEmpty())
+        question.insert(u"geometry"_s, geometry);
     if (const auto chosen = material(); chosen && !chosen->isEmpty())
         question.insert(u"material"_s, *chosen);
-    if (!m_tool.isEmpty())
+    if (!m_tool.isEmpty() || !m_operation.isEmpty()) // else the core takes the bit that the operation has
         question.insert(u"tool"_s, m_tool);
     return question;
 }
@@ -444,13 +463,15 @@ QJsonObject CutPanel::arguments() const {
         args.insert(u"type"_s, type());
     } else {
         args.insert(u"operation"_s, m_operation);
-        for (const auto &key : {u"feed"_s, u"plungeFeed"_s, u"spindleSpeed"_s, u"depthPerPass"_s, u"depth"_s})
+        for (const auto &key : {u"feed"_s, u"plungeFeed"_s, u"spindleSpeed"_s, u"depthPerPass"_s, u"depth"_s, u"side"_s, u"stepover"_s, u"tabs"_s})
             if (!settings.contains(key))
                 settings.insert(key, QJsonValue::Null);
     }
     args.insert(u"settings"_s, settings);
     if (const auto name = m_name->text().trimmed(); !name.isEmpty())
         args.insert(u"name"_s, name);
+    if (const auto geometry = m_shape->newGeometry(); !geometry.isEmpty())
+        args.insert(u"geometry"_s, geometry);
     if (!m_bit.isEmpty())
         args.insert(u"bit"_s, m_bit);
     const auto feed = m_machine["maxFeed"_L1].toObject(), spindle = m_machine["spindle"_L1].toObject();
@@ -498,7 +519,57 @@ void CutPanel::showChoice(const QJsonObject &choice) {
     showBit(choice);
     showMissing(choice);
     showNumbers(choice);
-    warn(m_tool.isEmpty() ? QString() : choice["problem"_L1].toString());
+    const auto measured = choice["measured"_L1].toObject();
+    showMeasured(measured);
+    const auto wrong = measured["problem"_L1].toString();
+    warn(!wrong.isEmpty() || m_tool.isEmpty() ? wrong : choice["problem"_L1].toString());
+}
+
+/** What the model gives stands in the rows in which nobody typed. */
+// trace: SCR-CAM-02.E2
+void CutPanel::showMeasured(const QJsonObject &measured) {
+    if (!hasToolpath(m_type))
+        return;
+    bool isTyped = m_hasDepth || m_shape->isSideTyped(measured);
+    const auto put = [&measured](LengthField &field, QLatin1StringView name) {
+        if (field.hasFocus() && field.isModified())
+            return; // somebody is typing
+        if (const auto length = numberIn(measured, name))
+            field.setLength(*length);
+        else
+            field.clear();
+    };
+    for (const auto &row : std::as_const(m_needs)) {
+        isTyped = isTyped || row.isTyped;
+        if (!row.isTyped)
+            put(*row.field, QLatin1StringView(row.id.toLatin1()));
+    }
+    if (!m_hasDepth)
+        put(*m_depth, "depth"_L1);
+    m_shape->showMeasured(measured);
+    m_form->setRowVisible(m_reset, isTyped && !measured.isEmpty());
+}
+
+void CutPanel::resetToModel() {
+    for (auto &row : m_needs)
+        row.isTyped = false;
+    m_hasDepth = false;
+    m_shape->resetSide();
+    change();
+}
+
+/** Asks for a bit that gets into the places that the one of now leaves; a corner is as tight as the bit is wide. */
+// trace: SCR-CAM-02.E8
+void CutPanel::lookForSmaller(double narrowest, double corner) {
+    for (const auto &[id, length] : {std::pair{u"narrowest"_s, narrowest}, {u"corner"_s, corner / 2}})
+        if (length > 0) {
+            auto &row = *std::ranges::find(m_needs, id, &NeedRow::id);
+            row.field->setLength(length);
+            row.isTyped = true;
+        }
+    m_tool.clear();
+    m_bit = m_typed = {};
+    change();
 }
 
 // trace: SCR-CAM-02.E3, SCR-CAM-02.E4, R-CAM-006.C6

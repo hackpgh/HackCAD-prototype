@@ -50,10 +50,10 @@ TEST(jobs, a_project_keeps_every_field_and_the_order) {
     for (const auto &setup : job.setups)
         for (const auto &one : setup.operations)
             order += one.id + " " + one.type + "; ";
-    EXPECT_EQ(order, "operation-1 face; operation-2 pocket; operation-3 contour; operation-4 drill; operation-5 pocket; ");
+    EXPECT_EQ(order, "operation-1 face; operation-2 pocket; operation-3 contour; operation-5 pocket; operation-4 drill; ");
     EXPECT_EQ(job.setups[0].operations[1].tool, "bit-1-4");
     EXPECT_EQ(job.setups[0].operations[2].geometry.size(), 2U);
-    EXPECT_FALSE(job.setups[1].operations[1].on);
+    EXPECT_FALSE(job.setups[1].operations[0].on);
     EXPECT_DOUBLE_EQ(job.setups[1].pins.at(0).diameter, 6.35);
     for (const auto *word : {"toolpath", "simulat", "ready"})
         EXPECT_EQ(file.find(word), std::string::npos) << word;
@@ -71,8 +71,8 @@ TEST(jobs, three_changes_and_three_undos_give_the_job_back) {
     table.good("change_operation", {{"operation", text("operation-2")}, {"settings", {json::Object{{"depth", num(6)}}}}});
     EXPECT_DOUBLE_EQ(*table.job().setups[0].operations[1].settings.at("depth").as<double>(), 6);
     EXPECT_DOUBLE_EQ(*table.job().setups[0].operations[1].settings.at("stepover").as<double>(), 40);
-    table.good("move_operation", {{"operation", text("operation-3")}, {"to", num(0)}});
-    EXPECT_EQ(table.job().setups[0].operations[0].id, "operation-3");
+    table.good("move_operation", {{"operation", text("operation-2")}, {"to", num(0)}});
+    EXPECT_EQ(table.job().setups[0].operations[0].id, "operation-2");
     table.good("delete_setup", {{"setup", text("setup-2")}});
     EXPECT_EQ(table.job().setups.size(), 1U);
     for (int i = 0; i < 3; ++i)
@@ -119,6 +119,7 @@ TEST(jobs, an_operation_names_what_it_cuts_on_the_body_of_its_job) {
     const auto &operations = list(list(job, "setups")[0], "operations");
     EXPECT_EQ(word(operations[0], "state"), "needs_bit");
     EXPECT_EQ(word(operations[1], "state"), "no_toolpath");
+    EXPECT_EQ(json::write(*operations[1].member("geometry")), json::write({table.job().setups[0].operations[1].geometry}));
 }
 
 // trace: R-CAM-001.C1, C3, C9

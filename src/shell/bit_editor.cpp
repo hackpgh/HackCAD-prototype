@@ -75,7 +75,7 @@ std::optional<double> BitEditor::numberIn(const QString &text) {
 BitEditor::BitEditor(QWidget *parent)
     : QWidget(parent), m_name(new QLineEdit), m_drawer(new QLineEdit), m_isThere(new QCheckBox(tr("The bit is there"))), m_type(listOf(u"bitType"_s, tr("Type"), bitTypes())),
       m_flute(listOf(u"bitFlute"_s, tr("Cut"), bitFlutes())), m_unit(new QComboBox), m_materials(listOf(u"bitMaterial"_s, tr("Numbers for"), cutMaterials())),
-      m_flutes(new QSpinBox), m_note(quietLabel({}, true)), m_form(operation_panel::formOf(*this)) {
+      m_flutes(new QSpinBox), m_isCentreCutting(new QCheckBox(tr("Cuts at its centre"))), m_note(quietLabel({}, true)), m_form(operation_panel::formOf(*this)) {
     m_name->setObjectName(u"bitName"_s);
     m_form->addRow(tr("Shop name"), m_name);
     m_drawer->setObjectName(u"bitDrawer"_s);
@@ -99,6 +99,9 @@ BitEditor::BitEditor(QWidget *parent)
     m_flutes->setObjectName(u"bitFlutes"_s);
     m_flutes->setRange(1, MOST_FLUTES);
     m_form->addRow(tr("Flutes"), m_flutes);
+    m_isCentreCutting->setObjectName(u"bitCentreCutting"_s);
+    m_isCentreCutting->setToolTip(tr("Turn it on when its maker says so. Only then may the bit go straight down where there is no room for a ramp."));
+    m_form->addRow(m_isCentreCutting);
 
     m_form->addRow(tr("Numbers for"), m_materials);
     addNumber(*m_form, "chipLoad", tr("Chip load"), m_cutting)->setToolTip(tr("How much each cutting edge takes off per turn, as the maker of the bit gives it. Without it HackCAD works out no feed."));
@@ -139,6 +142,7 @@ void BitEditor::showBit(const QJsonObject &bit) {
     m_flute->setCurrentIndex(std::max(0, m_flute->findData(bit["flute"_L1].toString())));
     m_unit->setCurrentIndex(std::max(0, m_unit->findData(bit["unit"_L1].toString())));
     m_flutes->setValue(bit["flutes"_L1].toInt(2));
+    m_isCentreCutting->setChecked(bit["centreCutting"_L1].toBool());
     const bool isInches = m_unit->currentData().toString() == "in"_L1;
     for (auto &size : m_sizes)
         show(size, bit[QLatin1StringView(size.key)], isInches && size.key != "angle"_L1);
@@ -224,6 +228,8 @@ std::optional<QJsonObject> BitEditor::bit() {
     bit.insert("flute"_L1, m_flute->currentData().toString());
     bit.insert("unit"_L1, m_unit->currentData().toString());
     bit.insert("flutes"_L1, m_flutes->value());
+    if (m_isCentreCutting->isChecked() || bit.contains("centreCutting"_L1))
+        bit.insert("centreCutting"_L1, m_isCentreCutting->isChecked());
     for (const auto &size : std::as_const(m_sizes)) {
         const auto key = QLatin1StringView(size.key);
         if (!m_form->isRowVisible(size.field)) { // not a size of this type

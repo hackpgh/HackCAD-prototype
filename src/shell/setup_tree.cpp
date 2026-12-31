@@ -1,5 +1,6 @@
 #include "setup_tree.h"
 
+#include "bit_words.h"
 #include "interface_scale.h"
 #include "rebuild_state.h"
 #include "translations.h"
@@ -28,6 +29,14 @@ std::pair<QString, std::optional<StepMark::Kind>> stateOf(const CamOperation &op
         return {operation.problem, StepMark::Kind::Failed};
     case OperationState::Off:
         return {SetupTree::tr("off"), StepMark::Kind::Off};
+    case OperationState::Calculating:
+        return {SetupTree::tr("calculating"), std::nullopt};
+    case OperationState::Ready: {
+        const auto ready = operation.time.isEmpty() ? SetupTree::tr("ready") : SetupTree::tr("ready, %1").arg(operation.time);
+        if (operation.warnings.isEmpty() && operation.cannotReach.isEmpty())
+            return {ready, std::nullopt};
+        return {SetupTree::tr("%1, has a note").arg(ready), StepMark::Kind::Check};
+    }
     case OperationState::NoToolpath:
         break;
     }
@@ -80,6 +89,9 @@ void SetupTree::showSetups(const QList<CamSetup> &setups) {
                 line->setData(0, ID, operation.id);
                 line->setData(0, IS_ON, operation.state != OperationState::Off);
                 line->setData(0, Qt::AccessibleTextRole, tr("%1, %2").arg(operation.name, state));
+                line->setToolTip(0, line->text(0)); // the list is narrow
+                if (const auto *kind = cutKind(operation.type))
+                    line->setToolTip(0, tr("%1\n%2\n%3").arg(kind->name, kind->line, line->text(0)));
                 if (mark)
                     line->setIcon(0, markIcon(*mark));
                 if (operation.id == before)
@@ -102,6 +114,8 @@ QString SetupTree::setup() const {
         item = item->parent();
     return idOf(item ? item : topLevelItem(0));
 }
+
+QString SetupTree::operation() const { return currentItem() && currentItem()->parent() ? idOf(currentItem()) : QString(); }
 
 /** As high as its rows, up to a few; it scrolls then. */
 QSize SetupTree::sizeHint() const {
@@ -151,7 +165,7 @@ void SetupTree::contextMenuEvent(QContextMenuEvent *event) {
     if (const auto *setup = item->parent()) {
         const int at = setup->indexOfChild(const_cast<QTreeWidgetItem *>(item));
         const bool isOn = item->data(0, IS_ON).toBool();
-        menu->addAction(tr("Bit and speeds…"), this, [this, id = idOf(item)] { emit openWanted(id); });
+        menu->addAction(tr("Change cut…"), this, [this, id = idOf(item)] { emit openWanted(id); });
         menu->addAction(tr("Move up"), this, [this] { move(-1); })->setEnabled(at > 0);
         menu->addAction(tr("Move down"), this, [this] { move(1); })->setEnabled(at + 1 < setup->childCount());
         menu->addAction(isOn ? tr("Turn off") : tr("Turn on"), this, [this, id = idOf(item), isOn] { emit onWanted(id, !isOn); });

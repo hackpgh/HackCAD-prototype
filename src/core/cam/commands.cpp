@@ -1,6 +1,9 @@
 #include "core/attach/body.h"
 #include "core/cam/cam.h"
 #include "core/cam/feeds.h"
+#include "core/cam/order.h"
+#include "core/cam/proposals.h"
+#include "core/cam/toolpath.h"
 #include "core/drawing/change_sheet.h"
 #include "core/json_fields.h"
 #include "core/naming/stored.h"
@@ -8,6 +11,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <initializer_list>
 #include <iterator>
 #include <memory>
@@ -122,6 +126,26 @@ void take_job(Job &job, const json::Value &args) {
 
 Setup new_setup(Model &model, const Job &job) { return {.id = "setup-" + next_number(model, "setup"), .name = setup_name(job.setups.size())}; }
 
+/** Puts an operation where it belongs in the order of the cuts. */
+void put_in_order(std::vector<Operation> &operations, Operation one) {
+    const auto place = place_for(operations, one);
+    operations.insert(operations.begin() + static_cast<std::ptrdiff_t>(place), std::move(one));
+}
+
+// trace: R-CAM-009.C1, R-CAM-009.C2
+/** Adds what the shapes ask for in a setup and nothing cuts yet; how many that were. */
+std::size_t take_from_model(const Model &before, Model &after, Job &job, std::size_t place) {
+    const auto piece = workpiece_in(before, job, job.setups[place]);
+    if (!piece)
+        return 0;
+    auto found = proposals(before, job, job.setups[place], *piece).operations;
+    for (auto &one : found) {
+        one.id = "operation-" + next_number(after, "operation");
+        put_in_order(job.setups[place].operations, std::move(one));
+    }
+    return found.size();
+}
+
 Outcome add_job(const Model &before, const json::Value &args) {
     Applied result{before, {}};
     Job job;
@@ -133,6 +157,8 @@ Outcome add_job(const Model &before, const json::Value &args) {
     if (auto refused = check_blank(before, job, reach_in(args)))
         return *refused;
     job.setups.push_back(new_setup(result.model, job));
+    if (field_in<bool>(args, "fromModel").value_or(false))
+        take_from_model(before, result.model, job, 0);
     result.name = job.name;
     result.model.jobs.push_back(std::make_shared<const Job>(std::move(job)));
     return result;
@@ -226,8 +252,30 @@ void forget_typed_numbers(json::Object &settings) {
         settings.erase(name);
 }
 
+// trace: R-CAM-011.C1, R-CAM-011.C6
+/** What the shape says about a contour: the side when nobody chose one, and whether the tabs that somebody typed find their place. */
+Problem fit_contour(const Model &model, const Job &job, const Setup &setup, Operation &operation, const json::Value &args) {
+    const auto *given = args.member("settings");
+    const bool new_shape = args.member("geometry") && !(given && given->member("side"));
+    if (!new_shape && !(given && given->member("tabs")))
+        return {};
+    if (operation.type != "contour" && operation.type != "outline")
+        return {};
+    const auto piece = workpiece_in(model, job, setup);
+    if (!piece)
+        return {};
+    if (new_shape)
+        if (auto side = side_for(operation, *piece); !side.empty())
+            operation.settings.insert_or_assign("side", json::Value{std::move(side)});
+    const std::function<bool()> never = [] { return false; };
+    const Shop shop{.model = model, .job = job, .material = {}, .limits = {}, .thickness = piece->blank_top - piece->blank_bottom, .store = paths(), .stop = never};
+    if (auto problem = tabs_problem(shop, operation, *piece); !problem.empty())
+        return Refusal{std::move(problem)};
+    return {};
+}
+
 /** The fields of an operation that `add_operation` and `change_operation` share. */
-Problem take_operation(const Model &model, Job &job, Operation &operation, const json::Value &args) {
+Problem take_operation(const Model &model, Job &job, const Setup &setup, Operation &operation, const json::Value &args) {
     if (auto name = field_in<std::string>(args, "name"))
         operation.name = *std::move(name);
     const auto tool = operation.tool;
@@ -242,6 +290,10 @@ Problem take_operation(const Model &model, Job &job, Operation &operation, const
     if (settings)
         if (auto problem = limit_problem(*settings->as<json::Object>(), limits_in(args), model.units))
             return Refusal{*std::move(problem)};
+    const auto *chosen = tool_in(job, operation.tool);
+    if (settings)
+        if (auto problem = cut_problem(*settings->as<json::Object>(), chosen && chosen->bit ? &*chosen->bit : nullptr, model.units))
+            return Refusal{*std::move(problem)};
     if (auto need = field_in<json::Object>(args, "need"))
         operation.need = *std::move(need);
     if (const auto on = field_in<bool>(args, "on"))
@@ -252,7 +304,7 @@ Problem take_operation(const Model &model, Job &job, Operation &operation, const
             return Refusal{*std::move(problem)};
         operation.geometry = *std::move(geometry);
     }
-    return {};
+    return fit_contour(model, job, setup, operation, args);
 }
 
 /** What an operation is called at first. */
@@ -269,16 +321,34 @@ Outcome add_operation(const Model &before, const json::Value &args) {
         operation.id = "operation-" + next_number(result.model, "operation");
         operation.type = text_in(args, "type");
         operation.name = type_name(operation.type);
-        if (auto refused = take_operation(before, job, operation, args))
+        if (auto refused = take_operation(before, job, job.setups[place], operation, args))
             return refused;
         result.name = operation.name;
-        job.setups[place].operations.push_back(std::move(operation));
+        put_in_order(job.setups[place].operations, std::move(operation));
+        return {};
+    });
+}
+
+Outcome add_model_operations(const Model &before, const json::Value &args) {
+    return with_setup(before, args, [&](Job &job, std::size_t place, Applied &result) -> Problem {
+        if (!take_from_model(before, result.model, job, place))
+            return Refusal{"Every shape that this side reaches has its operation already."};
         return {};
     });
 }
 
 Outcome change_operation(const Model &before, const json::Value &args) {
-    return with_operation(before, args, [&](Job &job, Setup &setup, std::size_t place, Applied &) { return take_operation(before, job, setup.operations[place], args); });
+    return with_operation(before, args, [&](Job &job, Setup &setup, std::size_t place, Applied &) -> Problem {
+        if (auto refused = take_operation(before, job, setup, setup.operations[place], args))
+            return refused;
+        // An opening that became an outline, or the other way round, has another place in the order.
+        if (order_problem(setup.operations, place).empty())
+            return {};
+        auto operation = std::move(setup.operations[place]);
+        setup.operations.erase(setup.operations.begin() + static_cast<std::ptrdiff_t>(place));
+        put_in_order(setup.operations, std::move(operation));
+        return {};
+    });
 }
 
 Outcome move_operation(const Model &before, const json::Value &args) {
@@ -292,6 +362,8 @@ Outcome move_operation(const Model &before, const json::Value &args) {
         auto &operations = job.setups[into].operations;
         const auto to = std::min(static_cast<std::size_t>(*field_in<double>(args, "to")), operations.size());
         operations.insert(operations.begin() + static_cast<std::ptrdiff_t>(to), std::move(operation));
+        if (auto problem = order_problem(operations, to); !problem.empty())
+            return Refusal{std::move(problem)};
         return {};
     });
 }
@@ -311,7 +383,11 @@ Outcome renumber(const Model &before, const json::Value &args) {
     });
 }
 
-bool names_geometry(const json::Value &args) { return args.member("geometry") != nullptr; }
+/** Whether the shape of the body says something about a change: what is cut, or whether typed tabs find their place. */
+bool names_geometry(const json::Value &args) {
+    const auto *settings = args.member("settings");
+    return args.member("geometry") || (settings && settings->member("tabs"));
+}
 
 } // namespace
 
@@ -321,21 +397,15 @@ std::optional<std::string> renew_geometry(const Model &model, const std::string 
     const auto now = attach::bodies_of(model)(body);
     if (!now)
         return "The body of this job cannot be built now. Repair it first.";
-    for (auto &one : geometry) {
-        const bool face = one.member("face") != nullptr;
-        const std::string word = face ? "face" : "edge";
-        const auto kind = face ? kernel::Part::face : kernel::Part::edge;
-        auto name = attach::part_name_from(one.member(word));
-        if (!name || name->feature != body)
+    for (const auto &one : geometry) {
+        const std::string word = one.member("face") ? "face" : "edge";
+        if (const auto name = attach::part_name_from(one.member(word)); !name || name->feature != body)
             return "This " + word + " is not on the body that the job cuts.";
-        const auto found = now->find(kind, *name);
-        if (found.state == naming::Outcome::State::lost || found.numbers.empty())
-            return "A " + word + " that is cut here is gone. Choose it again.";
-        if (found.state == naming::Outcome::State::likely)
-            return "The part changed, and a " + word + " that is cut here is only likely the same. Choose it again.";
-        name->seen = now->looks(kind, found.numbers, name->path);
-        one = json::Value{json::Object{{word, attach::to_json(*name)}}};
     }
+    auto target = target_of(*now, geometry);
+    if (!target.problem.empty())
+        return std::move(target.problem);
+    geometry = std::move(target.geometry);
     return {};
 }
 
@@ -347,6 +417,7 @@ std::vector<Command> commands() {
             {"change_setup", &change_setup},
             {"delete_setup", &delete_setup},
             {"add_operation", &add_operation, &names_geometry},
+            {"add_model_operations", &add_model_operations, &always_needs_bodies},
             {"change_operation", &change_operation, &names_geometry},
             {"move_operation", &move_operation},
             {"delete_operation", &delete_operation},

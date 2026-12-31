@@ -59,6 +59,7 @@ private:
     QCheckBox *m_isThere;
     QComboBox *m_type, *m_flute, *m_unit, *m_materials;
     QSpinBox *m_flutes;
+    QCheckBox *m_isCentreCutting;
     QList<Number> m_sizes, m_cutting;
     QLabel *m_note;
     QFormLayout *m_form;

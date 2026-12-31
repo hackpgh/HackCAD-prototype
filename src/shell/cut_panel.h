@@ -9,12 +9,14 @@
 #include "tool_panel.h"
 #include "widget_forwards.h"
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
 
 #include <optional>
 
+class CutShape;
 class LengthField;
 class Project;
 class RateField;
@@ -29,15 +31,19 @@ class CutPanel : public ToolPanel, public PanelStatus {
 public:
     explicit CutPanel(Project &project, QWidget *parent = nullptr);
 
-    /** Starts a new operation at the end of this setup. */
-    void begin(const CamJob &job, const QString &setup);
+    /** Starts a new operation of this type in a setup, for these faces of the model or for none yet. */
+    void begin(const CamJob &job, const QString &setup, const QString &type, const QJsonArray &geometry);
     /** Shows an operation that is there, which OK changes. */
     void edit(const CamJob &job, const CamOperation &operation);
     /** The ID of the operation that is changed; empty for a new one. */
     const QString &operation() const { return m_operation; }
+    /** What kind of cut it is, by its ID in the schema. */
+    QString type() const;
 
     /** The machine of the job as its library has it, whose limits the numbers keep; empty when it is not there. */
     void setMachine(const QJsonObject &machine);
+    /** The rows that say what it cuts and what its toolpath says. */
+    CutShape &shape() const { return *m_shape; }
     /** Takes a bit of the library for this cut, as somebody chose it. */
     void setBit(const QJsonObject &bit);
 
@@ -79,8 +85,10 @@ private:
     void showMissing(const QJsonObject &choice);
     void showNumbers(const QJsonObject &choice);
     void showOver(const QJsonObject &choice);
+    void showMeasured(const QJsonObject &measured);
+    void resetToModel();
+    void lookForSmaller(double narrowest, double corner);
     void change();
-    QString type() const;
     QString preset() const;
     QJsonObject need() const;
     QJsonObject newBit() const;
@@ -106,5 +114,7 @@ private:
     LengthField *m_perPass;
     QLabel *m_over, *m_chipLoad, *m_passes, *m_limited, *m_ask, *m_origin, *m_careful, *m_problem, *m_warning;
     QFormLayout *m_form = nullptr;
+    CutShape *m_shape;
+    QPushButton *m_reset;
     QPushButton *m_ok = nullptr;
 };

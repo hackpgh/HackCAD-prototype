@@ -1,5 +1,7 @@
 #include "bit_words.h"
 
+#include <algorithm>
+
 #include <QCoreApplication>
 
 using namespace Qt::StringLiterals;
@@ -42,4 +44,10 @@ QList<CutKind> cutKinds() {
             {u"v_carve"_s, Words::tr("V-carve"), Words::tr("Cuts letters and shapes with a V, deeper where they are wider"), {u"angle"_s}},
             {u"relief_rough"_s, Words::tr("Relief, rough"), Words::tr("Clears most of the material above a carved surface"), {}},
             {u"relief_finish"_s, Words::tr("Relief, finish"), Words::tr("Follows a carved surface closely"), {u"corner"_s}}};
+}
+
+const CutKind *cutKind(const QString &type) {
+    static const auto kinds = cutKinds();
+    const auto found = std::ranges::find(kinds, type, &CutKind::id);
+    return found == kinds.end() ? nullptr : &*found;
 }

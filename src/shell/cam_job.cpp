@@ -2,18 +2,24 @@
 
 #include <QJsonArray>
 
+#include <QCoreApplication>
+
+#include <algorithm>
 #include <optional>
 
 using namespace Qt::StringLiterals;
 
 namespace {
 
-render::Vec3 vectorOf(const QJsonValue &read) { return {read["x"_L1].toDouble(), read["y"_L1].toDouble(), read["z"_L1].toDouble()}; }
+struct JobWords {
+    Q_DECLARE_TR_FUNCTIONS(JobWords)
+};
 
-CamOperation operationOf(const QJsonObject &read) {
+CamOperation readOperation(const QJsonObject &read) {
     CamOperation operation{.id = read["id"_L1].toString(), .name = read["name"_L1].toString(), .type = read["type"_L1].toString(),
                            .problem = read["problem"_L1].toString(), .tool = read["tool"_L1].toString(), .toolName = read["toolName"_L1].toString(),
-                           .toolNumber = read["toolNumber"_L1].toInt(), .need = read["need"_L1].toObject(), .settings = read["settings"_L1].toObject()};
+                           .toolNumber = read["toolNumber"_L1].toInt(), .need = read["need"_L1].toObject(), .settings = read["settings"_L1].toObject(), .geometry = read["geometry"_L1].toArray(),
+                           .warnings = {}, .time = {}, .depth = {}, .cannotReach = {}};
     const auto state = read["state"_L1].toString();
     operation.state = !read["on"_L1].toBool(true) ? OperationState::Off
                       : state == "problem"_L1     ? OperationState::Problem
@@ -23,6 +29,24 @@ CamOperation operationOf(const QJsonObject &read) {
 }
 
 } // namespace
+
+render::Vec3 vectorOf(const QJsonValue &read) { return {read["x"_L1].toDouble(), read["y"_L1].toDouble(), read["z"_L1].toDouble()}; }
+
+bool hasToolpath(const QString &type) { return type == "pocket"_L1 || type == "contour"_L1; }
+
+const CamOperation *operationOf(const CamJob &job, const QString &id) {
+    for (const auto &setup : job.setups)
+        if (const auto found = std::ranges::find(setup.operations, id, &CamOperation::id); found != setup.operations.end())
+            return &*found;
+    return nullptr;
+}
+
+QString pathLine(const CamOperation &operation) {
+    if (operation.state != OperationState::Ready)
+        return {};
+    const auto line = JobWords::tr("%1 deep in %n layer(s).", nullptr, operation.layers).arg(operation.depth);
+    return operation.time.isEmpty() ? line : JobWords::tr("%1 About %2 of cutting.").arg(line, operation.time);
+}
 
 std::optional<BlankPlace> BlankPlace::from(const QJsonObject &box, const QJsonObject &frame) {
     if (box.isEmpty() || frame.isEmpty())
@@ -60,9 +84,9 @@ CamJob CamJob::from(const QJsonObject &read) {
     const auto box = read["box"_L1].toObject();
     for (const auto &one : read["setups"_L1].toArray()) {
         CamSetup setup{.id = one["id"_L1].toString(), .name = one["name"_L1].toString(), .isBottom = one["side"_L1].toString() == "bottom"_L1,
-                       .flip = one["flip"_L1].toString(), .operations = {}, .place = BlankPlace::from(box, one["frame"_L1].toObject())};
+                       .flip = one["flip"_L1].toString(), .operations = {}, .place = BlankPlace::from(box, one["frame"_L1].toObject()), .otherSide = {}};
         for (const auto &operation : one["operations"_L1].toArray())
-            setup.operations << operationOf(operation.toObject());
+            setup.operations << readOperation(operation.toObject());
         job.setups << setup;
     }
     return job;

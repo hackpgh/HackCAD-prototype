@@ -6,9 +6,11 @@
 
 #include "vec.h"
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 #include <optional>
 
@@ -22,15 +24,32 @@ struct BlankPlace {
     static std::optional<BlankPlace> from(const QJsonObject &box, const QJsonObject &frame);
 };
 
-/** What an operation still lacks, which is its mark in the list (SCR-CAM-01 E4). */
-enum class OperationState { NeedsBit, NoToolpath, Problem, Off };
+/** How far an operation is, which is its mark in the list (SCR-CAM-01 E4). */
+enum class OperationState { NeedsBit, NoToolpath, Calculating, Ready, Problem, Off };
+
+/** A point as the core writes it. */
+render::Vec3 vectorOf(const QJsonValue &read);
+/** Whether HackCAD can work out where the bit goes in an operation of this type. */
+bool hasToolpath(const QString &type);
+struct CamOperation;
+struct CamJob;
+/** An operation of a job; null when it is not there. */
+const CamOperation *operationOf(const CamJob &job, const QString &id);
+/** How deep an operation goes, in how many layers and how long it takes, in a sentence; only while its toolpath is there. */
+QString pathLine(const CamOperation &operation);
 
 struct CamOperation {
     QString id, name, type, problem;
     QString tool, toolName;    ///< The ID of its bit and its name; empty while none is chosen.
     int toolNumber = 0;        ///< The T-number in the job; 0 without a bit.
     QJsonObject need, settings; ///< As the commands take them.
+    QJsonArray geometry;       ///< The faces and edges that it cuts.
     OperationState state = OperationState::NeedsBit;
+    // What its toolpath says once it is there (CamPaths).
+    QStringList warnings;
+    QString time, depth, cannotReach;
+    int layers = 0;
+    double tightestCorner = 0, narrowestPlace = 0; ///< How wide a bit may be to get into all of them, in mm; 0 when it does.
 };
 
 struct CamSetup {
@@ -39,6 +58,8 @@ struct CamSetup {
     QString flip; ///< `none`, `x` or `y`.
     QList<CamOperation> operations;
     std::optional<BlankPlace> place; ///< Nothing while the blank cannot be placed.
+    QStringList otherSide; ///< What can only be cut with the blank turned over (R-CAM-009 C4).
+    int missing = 0;       ///< How many shapes of the model this side reaches that no operation cuts.
 };
 
 /** A bit of a job with its T-number (R-CAM-008 C7). */

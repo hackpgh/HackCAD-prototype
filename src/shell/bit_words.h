@@ -26,3 +26,5 @@ struct CutKind {
     QStringList needs;
 };
 QList<CutKind> cutKinds();
+/** The kind with this ID; null for a type that this version has no words for. */
+const CutKind *cutKind(const QString &type);

@@ -114,6 +114,9 @@ json::Value to_json(const Machine &machine);
 /** Reads what to_json() gave, or a file whose fields the schema has checked. What it says about being ready does not count (C5). */
 Machine machine_of(const json::Value &value);
 
+/** Those that whoever asks a view gives in `args.machines`. */
+std::vector<Machine> machines_in(const json::Value &args);
+
 /** As `machines` in the schema says. */
 json::Value to_json(const Machines &machines);
 

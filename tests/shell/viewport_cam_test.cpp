@@ -320,14 +320,18 @@ void ViewportCamTest::setupsAndOperations() {
     tree.setCurrentItem(tree.topLevelItem(1));
     QVERIFY(shop.layer().blank()->z.z < 0);
 
+    // The outline came with the job, as its shape is in the model; here the rows are of cuts that somebody adds.
+    QVERIFY(tree.topLevelItem(0)->child(0)->text(0).startsWith("1 Outline"_L1));
     const auto setup = shop.job()["setups"_L1].toArray()[0].toObject()["id"_L1].toString();
+    QVERIFY(run(shop.project, u"delete_operation"_s, {{u"operation"_s, shop.job()["setups"_L1][0]["operations"_L1][0]["id"_L1]}}));
     for (const auto &kind : {u"face"_s, u"pocket"_s})
         QVERIFY(run(shop.project, u"add_operation"_s, {{u"setup"_s, setup}, {u"type"_s, kind}}));
     QVERIFY(shop.ready());
     auto *first = tree.topLevelItem(0);
     QCOMPARE(first->childCount(), 2);
-    QVERIFY2(first->child(1)->text(0).startsWith("2 Pocket"_L1) && first->child(1)->text(0).contains("needs a bit"_L1), qPrintable(first->child(1)->text(0)));
-    QCOMPARE(first->child(1)->data(0, Qt::AccessibleTextRole).toString(), u"Pocket, needs a bit"_s);
+    QVERIFY2(first->child(1)->text(0).startsWith("2 Pocket"_L1) && first->child(1)->text(0).contains("Choose the floor of the pocket."_L1), qPrintable(first->child(1)->text(0)));
+    QVERIFY2(first->child(0)->text(0).contains("needs a bit"_L1), qPrintable(first->child(0)->text(0)));
+    QCOMPARE(first->child(1)->data(0, Qt::AccessibleTextRole).toString(), u"Pocket, Choose the floor of the pocket."_s);
     QVERIFY(!first->child(1)->icon(0).isNull());
     tree.setCurrentItem(first->child(1));
     QTest::keyClick(&tree, Qt::Key_Up, Qt::AltModifier);

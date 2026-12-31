@@ -22,14 +22,16 @@
 class BitLibrary;
 class BlankLayer;
 class CamBar;
+class CamPaths;
 class CutPanel;
 class JobOverview;
 class JobPanel;
 class ToolLibraryDialog;
+class ToolpathLayer;
 
 /**
- * Makes the tool Job setup work and fills the CAM tab: its bar, the job with its setups in the properties panel, and the blank with its
- * zero in the view. A cut has its own panel, with the bit and the speeds. The core works out in the background what the jobs are and what a job that is being set up would be.
+ * Makes the tool Job setup work and fills the CAM tab: its bar, the job with its setups in the properties panel, the blank with its
+ * zero and the paths of the bit in the view. A cut has its own panel, with the bit and the speeds. The core works out in the background what the jobs are and what a job that is being set up would be.
  */
 class CamMode : public QObject, public WorkspaceMode {
     Q_OBJECT
@@ -44,6 +46,8 @@ public:
     JobPanel &panel() const;
     JobOverview &overview() const;
     BlankLayer &layer() const { return *m_layer; }
+    ToolpathLayer &lines() const { return *m_lines; }
+    CamPaths &paths() const { return *m_paths; }
     MachineLibrary &machines() const { return *m_machines; }
     BitLibrary &bits() const { return *m_bits; }
     CutPanel &cut() const;
@@ -67,15 +71,22 @@ private:
     void close();
     void accept();
     void openCut(const QString &operation);
+    void planCut(const QString &type);
+    void openPanel();
+    QJsonArray selected();
     void acceptCut();
     void openLibrary(const std::function<void(ToolLibraryDialog &)> &start);
     void showMachine();
     void renumber();
     void ask();
     void read();
+    void readPaths();
+    bool isRebuilding() const;
+    QJsonArray machineList() const;
     void take(const QJsonObject &answer);
     void show();
     void showBlank();
+    void showChosen();
     void offerStocks();
     const CamJob *job() const;
     bool run(const QString &type, const QJsonObject &args, const QString &group = {});
@@ -88,6 +99,8 @@ private:
     QPointer<CutPanel> m_cut;
     QPointer<ToolLibraryDialog> m_library;
     BlankLayer *m_layer;
+    ToolpathLayer *m_lines;
+    CamPaths *m_paths;
     MachineLibrary *m_machines;
     BitLibrary *m_bits;
     QList<CamJob> m_jobs;

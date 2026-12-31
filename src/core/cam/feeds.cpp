@@ -110,6 +110,19 @@ std::optional<std::string> limit_problem(const json::Object &settings, const Lim
     return {};
 }
 
+// trace: R-CAM-010.C2, R-CAM-010.C3
+std::optional<std::string> cut_problem(const json::Object &settings, const Bit *bit, Units units) {
+    if (const auto stepover = number_in(settings, "stepover"); stepover && !(*stepover >= 5 && *stepover <= 90))
+        return "The stepover must be from 5 % to 90 % of the width of the bit.";
+    if (const auto depth = number_in(settings, "depthPerPass"); depth && bit && *depth > bit->mm(bit->cutting_length) + 1e-6)
+        return deep_text(*bit, units);
+    return {};
+}
+
+std::string deep_text(const Bit &bit, Units units) {
+    return "The depth per pass can be at most " + stock::length_text(bit.mm(bit.cutting_length), units) + ", the cutting length of this bit.";
+}
+
 std::string feed_text(double feed, Units units) {
     char text[48];
     std::snprintf(text, sizeof text, units == Units::mm ? "%.0f mm/min" : "%.1f in/min", units == Units::mm ? feed : feed / INCH);

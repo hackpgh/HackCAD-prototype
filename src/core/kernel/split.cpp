@@ -43,7 +43,7 @@
 namespace kernel {
 namespace {
 
-/** How far the points of a loop may be from it, in mm. */
+/** How far the points of a loop may be from it, in mm, unless something else is asked for. */
 constexpr double DEFLECTION = 0.02;
 
 Point2 flat(const gp_Pln &plane, const gp_Pnt &point) {
@@ -53,12 +53,12 @@ Point2 flat(const gp_Pln &plane, const gp_Pnt &point) {
 }
 
 /** One edge of a loop, in the direction the loop runs. */
-void add_edge(const TopoDS_Edge &edge, const gp_Pln &plane, Loop &loop) {
+void add_edge(const TopoDS_Edge &edge, const gp_Pln &plane, double within, Loop &loop) {
     const BRepAdaptor_Curve curve(edge);
     const double first = curve.FirstParameter(), last = curve.LastParameter();
     const bool reversed = edge.Orientation() == TopAbs_REVERSED;
     std::vector<Point2> points;
-    const GCPnts_QuasiUniformDeflection along(curve, DEFLECTION, first, last);
+    const GCPnts_QuasiUniformDeflection along(curve, within, first, last);
     if (along.IsDone() && along.NbPoints() >= 2)
         for (int i = 1; i <= along.NbPoints(); ++i)
             points.push_back(flat(plane, along.Value(i)));
@@ -84,12 +84,12 @@ void add_edge(const TopoDS_Edge &edge, const gp_Pln &plane, Loop &loop) {
     }
 }
 
-Loop loop_of(const TopoDS_Wire &wire, const gp_Pln &plane, bool outer) {
+Loop loop_of(const TopoDS_Wire &wire, const gp_Pln &plane, bool outer, double within = DEFLECTION) {
     Loop loop{{}, {}, outer};
     for (BRepTools_WireExplorer edge(wire); edge.More(); edge.Next()) {
         auto current = edge.Current();
         current.Orientation(edge.Orientation());
-        add_edge(current, plane, loop);
+        add_edge(current, plane, within, loop);
     }
     return loop;
 }
@@ -214,7 +214,7 @@ Result<double> thinnest(const std::vector<Loop> &loops, const Plane &plane) {
     });
 }
 
-Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane) {
+Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane, double within) {
     return guarded([&]() -> Result<std::vector<Loop>> {
         const auto cut = cutting(shape, plane);
         if (!cut)
@@ -231,10 +231,10 @@ Result<std::vector<Loop>> section(const Shape &shape, const Plane &plane) {
         for (TopExp_Explorer piece(*common, TopAbs_FACE); piece.More(); piece.Next()) {
             const auto &on = TopoDS::Face(piece.Current());
             const auto outer = BRepTools::OuterWire(on);
-            loops.push_back(loop_of(outer, pln, true));
+            loops.push_back(loop_of(outer, pln, true, within));
             for (TopExp_Explorer wire(on, TopAbs_WIRE); wire.More(); wire.Next())
                 if (!wire.Current().IsSame(outer))
-                    loops.push_back(loop_of(TopoDS::Wire(wire.Current()), pln, false));
+                    loops.push_back(loop_of(TopoDS::Wire(wire.Current()), pln, false, within));
         }
         return loops;
     });

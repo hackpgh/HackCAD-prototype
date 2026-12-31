@@ -1227,6 +1227,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Cuts at its centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Shop name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1284,6 +1288,10 @@
     </message>
     <message>
         <source>Flutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn it on when its maker says so. Only then may the bit go straight down where there is no room for a ramp.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2849,7 +2857,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose the bit and how fast it cuts. The shapes to cut come in a later version.</source>
+        <source>Click the floor of a pocket or a wall of the outline in the view, then Use selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the bit and how fast it cuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3369,6 +3381,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Reset to model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the sizes, the side and the depth from the model again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>It counts for all cuts of this job.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3625,6 +3645,128 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CutShape</name>
+    <message>
+        <source>Select faces: the floor of a pocket, or a wall of the outline. Edges and whole parts cannot be taken here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This face belongs to another part than the one that this job cuts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing is selected. Click a face of the part in the view first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tabs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What this cuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts the faces that are selected in the view: the floor of a pocket, or a wall of an outline or an opening.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On which side of the line the bit runs. Outside keeps the size of a part, inside that of an opening.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stepover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the rows of the path are apart, in percent of the width of the bit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small bridges that hold the part in the blank until you cut them by hand. Without them the part comes loose at the end.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number of tabs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tab width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How long each bridge is along the outline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tab height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much material stays above the bottom of the blank.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toolpath</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot reach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a smaller bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looks for a bit that gets into the places marked in the view.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to cut is chosen yet. Click it in the view, then Use selection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Cuts %n shape(s) of the model.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The toolpath is drawn as soon as the cut is added.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The toolpath is being worked out.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7271,7 +7413,11 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Plan a cut picks its bit and speeds. The shapes to cut and the toolpaths come in a later version.</source>
+        <source>Cuts from the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds a cut for every pocket, hole and outline of the model that this side reaches and that has none yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7320,6 +7466,29 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>T%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n shape(s) of the model have no cut yet.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No cuts yet. Plan a cut chooses what to cut, the bit and the speeds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only from the other side: %1. Turn the blank over with Add setup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, </source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7486,6 +7655,20 @@ Travel %3</source>
     <message>
         <source>Blank %1, %2 thick
 Travel %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>JobWords</name>
+    <message numerus="yes">
+        <source>%1 deep in %n layer(s).</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 About %2 of cutting.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -14799,6 +14982,22 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>calculating</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ready, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, has a note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>no toolpath yet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14839,7 +15038,13 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Bit and speeds…</source>
+        <source>%1
+%2
+%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change cut…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

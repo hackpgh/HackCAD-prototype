@@ -1685,6 +1685,12 @@
     },
     "E6": {
       "state": "needs a bit"
+    },
+    "E7": {
+      "state": "outline"
+    },
+    "E8": {
+      "state": "cannot reach"
     }
   },
   "SCR-CAM-06": {

@@ -29,12 +29,13 @@ struct Suits {
     std::string_view operation;
     std::array<std::string_view, 3> types;
 };
-constexpr std::array<Suits, 15> SUITS{{{"face", {"surfacing", "flat"}},
+constexpr std::array<Suits, 16> SUITS{{{"face", {"surfacing", "flat"}},
                                        {"pocket", {"flat"}},
                                        {"contour", {"flat"}},
                                        {"outline", {"flat"}},
                                        {"bore", {"flat"}},
                                        {"drill", {"drill"}},
+                                       {"pin_holes", {"drill"}},
                                        {"peck_drill", {"drill"}},
                                        {"spot", {"drill", "v_bit"}},
                                        {"tap", {"tap"}},

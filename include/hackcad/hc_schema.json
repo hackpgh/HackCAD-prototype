@@ -167,6 +167,7 @@
         { "$ref": "#/$defs/command:change_setup" },
         { "$ref": "#/$defs/command:delete_setup" },
         { "$ref": "#/$defs/command:add_operation" },
+        { "$ref": "#/$defs/command:add_model_operations" },
         { "$ref": "#/$defs/command:change_operation" },
         { "$ref": "#/$defs/command:move_operation" },
         { "$ref": "#/$defs/command:delete_operation" },
@@ -3784,7 +3785,8 @@
             "body": { "description": "What is cut.", "$ref": "#/$defs/id" },
             "blank": { "$ref": "#/$defs/blank" },
             "zero": { "$ref": "#/$defs/work_zero" },
-            "material": { "$ref": "#/$defs/cam_material" }
+            "material": { "$ref": "#/$defs/cam_material" },
+            "fromModel": { "description": "Whether the setup gets the operations that the shapes of the body ask for, as `add_model_operations` adds them.", "type": "boolean" }
           }
         }
       }
@@ -3873,7 +3875,7 @@
       }
     },
     "command:add_operation": {
-      "description": "Adds an operation at the end of a setup (R-CAM-001 C2). It keeps what is cut by name; a face or an edge of another body is refused.",
+      "description": "Adds an operation to a setup where it belongs in the order of the cuts (R-CAM-001 C2, R-CAM-009 C2). It keeps what is cut by name; a face or an edge of another body is refused. A contour without a `side` gets the one that leaves the part whole. Refused are a stepover that is not from 5 to 90, a pass deeper than the bit cuts, and tabs that do not fit.",
       "properties": {
         "type": { "const": "add_operation" },
         "args": {
@@ -3889,14 +3891,28 @@
             "bit": { "description": "The bit instead of its ID: the job keeps a copy of it. Another bit takes typed numbers away.", "$ref": "#/$defs/bit" },
             "need": { "$ref": "#/$defs/cam_need" },
             "limits": { "$ref": "#/$defs/cam_limits" },
-            "settings": { "$ref": "#/$defs/operation_settings" },
+            "settings": { "$ref": "#/$defs/operation_settings_change" },
             "on": { "type": "boolean" }
           }
         }
       }
     },
+    "command:add_model_operations": {
+      "description": "Adds the operations that the shapes of the body ask for in a setup and that nothing in the job cuts yet (R-CAM-009 C1, C2): one for each step of the history that made something the bit reaches from above, in the order of the cuts and without a bit. The outline comes in the last setup, and while there is only one setup not before nothing is left for the other side. Refused when there is nothing to add.",
+      "properties": {
+        "type": { "const": "add_model_operations" },
+        "args": {
+          "type": "object",
+          "required": ["setup"],
+          "additionalProperties": false,
+          "properties": {
+            "setup": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
     "command:change_operation": {
-      "description": "Changes an operation. What is left out stays as it is, also in `settings`; null there takes a setting away.",
+      "description": "Changes an operation. What is left out stays as it is, also in `settings`; null there takes a setting away. Refused as `add_operation`.",
       "properties": {
         "type": { "const": "change_operation" },
         "args": {
@@ -3918,7 +3934,7 @@
       }
     },
     "command:move_operation": {
-      "description": "Moves an operation to another place in its setup, or into another setup of its job; `to` counts from 0 without the operation itself.",
+      "description": "Moves an operation to another place in its setup, or into another setup of its job; `to` counts from 0 without the operation itself. Refused when an outline would be cut before another operation, or anything before the pin holes (R-CAM-009 C3).",
       "properties": {
         "type": { "const": "move_operation" },
         "args": {
@@ -4000,6 +4016,7 @@
         "shank": { "type": "number" },
         "flutes": { "type": "number" },
         "drawer": { "type": "string" },
+        "centreCutting": { "description": "Whether somebody marked it as one that cuts straight down (R-CAM-010 C5).", "type": "boolean" },
         "inDrawer": { "type": "boolean" },
         "cutting": {
           "description": "By material: `chipLoad`, what each cutting edge takes off per turn, and `depthPerPass` in the unit of the bit, `speed` in rpm, and a `note`.",
@@ -4117,8 +4134,8 @@
       "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "diameter": { "$ref": "#/$defs/length" } }
     },
     "operation_type": {
-      "description": "What an operation does (R-CAM-016).",
-      "enum": ["face", "pocket", "contour", "drill", "peck_drill", "spot", "bore", "tap", "countersink", "engrave", "v_carve", "relief_rough", "relief_finish", "isolation", "outline"]
+      "description": "What an operation does (R-CAM-016). `pin_holes` are the holes for the registration pins of a job with two sides.",
+      "enum": ["pin_holes", "face", "pocket", "contour", "drill", "peck_drill", "spot", "bore", "tap", "countersink", "engrave", "v_carve", "relief_rough", "relief_finish", "isolation", "outline"]
     },
     "operation_geometry": {
       "description": "What an operation cuts: faces and edges of the body of its job, by name (R-HIST-004).",
@@ -4160,7 +4177,7 @@
       "properties": {
         "depth": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "side": { "oneOf": [{ "type": "null" }, { "enum": ["outside", "inside", "on"] }] },
-        "stepover": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 5, "maximum": 90 }] },
+        "stepover": { "description": "From 5 to 90; any other number is refused with that range.", "oneOf": [{ "type": "null" }, { "type": "number" }] },
         "depthPerPass": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "tabs": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/tabs" }] },
         "preset": { "description": "Takes typed numbers away.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/cam_preset" }] },
@@ -7469,19 +7486,30 @@
       }
     },
     "query:bit_choice": {
-      "description": "The arguments of the view `bit_choice` of hc_query(): the bits of the library, the machine, and the operation with what somebody chose or typed for it so far: `type`, `need`, `settings` and `material` count over those of the `operation`. `tool` is the bit whose numbers are wanted; without it that of the operation, or else the recommended one.",
+      "description": "The arguments of the view `bit_choice` of hc_query(): the bits of the library, the machine, and the operation with what somebody chose or typed for it so far: `type`, `geometry`, `need`, `settings` and `material` count over those of the `operation`. `setup` says from which side a new one is cut. `tool` is the bit whose numbers are wanted; without it that of the operation, or else the recommended one.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } },
         "machine": { "$ref": "#/$defs/machine_file" },
         "job": { "type": "string" },
+        "setup": { "type": "string" },
         "operation": { "type": "string" },
         "type": { "$ref": "#/$defs/operation_type" },
+        "geometry": { "$ref": "#/$defs/operation_geometry" },
         "need": { "$ref": "#/$defs/cam_need" },
         "settings": { "type": "object" },
         "material": { "$ref": "#/$defs/cam_material" },
         "tool": { "type": "string" }
+      }
+    },
+    "query:toolpaths": {
+      "description": "The arguments of the view `toolpaths` of hc_query(): the machine profiles that there are, and the one `job` that is wanted; without it all of them.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } },
+        "job": { "type": "string" }
       }
     },
     "query:job_plan": {
@@ -12387,11 +12415,12 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": ["id", "name", "type", "tool", "toolNumber", "toolName", "on", "need", "settings", "state", "problem"],
+                        "required": ["id", "name", "type", "tool", "toolNumber", "toolName", "on", "geometry", "need", "settings", "state", "problem"],
                         "additionalProperties": false,
                         "properties": {
                           "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" }, "type": { "type": "string" }, "tool": { "type": "string" }, "on": { "type": "boolean" },
                           "toolNumber": { "description": "0 without a bit.", "type": "integer" }, "toolName": { "type": "string" },
+                          "geometry": { "$ref": "#/$defs/operation_geometry" },
                           "need": { "$ref": "#/$defs/cam_need" }, "settings": { "$ref": "#/$defs/operation_settings" },
                           "state": { "enum": ["problem", "needs_bit", "no_toolpath"] },
                           "problem": { "type": "string" }
@@ -12459,6 +12488,18 @@
         "material": { "$ref": "#/$defs/resolved_material" },
         "materials": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "name": { "type": "string" } } } },
         "needed": { "type": "string" },
+        "measured": {
+          "description": "What the shape of a pocket or a contour says, in mm, with what somebody typed over it: the narrowest place, the tightest round corner, the depth below the top of the blank, the side of the line that leaves the part whole, and the tabs. `problem` says why the shape cannot be cut from this side.",
+          "type": "object",
+          "required": ["problem"],
+          "additionalProperties": false,
+          "properties": {
+            "problem": { "type": "string" },
+            "narrowest": { "type": "number" }, "corner": { "type": "number" }, "depth": { "type": "number" },
+            "side": { "enum": ["outside", "inside"] },
+            "tabs": { "$ref": "#/$defs/tabs" }
+          }
+        },
         "recommended": { "type": "object", "required": ["bit", "reason"], "additionalProperties": false, "properties": { "bit": { "$ref": "#/$defs/library_bit" }, "reason": { "type": "string" } } },
         "suggested": { "$ref": "#/$defs/library_bit" },
         "substitutes": {
@@ -12485,6 +12526,80 @@
         "ask": { "type": "string" },
         "note": { "type": "string" },
         "sources": { "$ref": "#/$defs/bit_sources" }
+      }
+    },
+    "toolpath_lines": {
+      "description": "Lines in the model, in mm: X, Y and Z of one point after the other, of two points or more.",
+      "type": "array",
+      "items": { "type": "array", "items": { "type": "number" } }
+    },
+    "view:toolpaths": {
+      "description": "What hc_query() gives for `toolpaths` (R-CAM-009 to R-CAM-012): for each operation of a job whether it has a path or why not, where the bit `cuts` and where it moves `above` the blank, the time, what is to be warned of, and the places that the bit does not reach. `otherSide` names the steps whose shapes a setup does not reach, `missing` how many operations `add_model_operations` would add. `refusal` says why the files of the job cannot be written; empty when no toolpath stands in the way. Only `stopped` when a read was stopped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "refusal", "setups"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "refusal": { "type": "string" },
+              "setups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "operations", "otherSide", "missing"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id" },
+                    "otherSide": { "type": "array", "items": { "type": "string" } },
+                    "missing": { "type": "integer", "minimum": 0 },
+                    "operations": { "type": "array", "items": { "$ref": "#/$defs/operation_path" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "operation_path": {
+      "description": "The toolpath of one operation. `not_built`: this HackCAD has none for its type. `depth` is below the top of the part, in mm; `seconds` is missing without a feed. `cannotReach` sums up what is `unreached`; empty when the bit gets everywhere.",
+      "type": "object",
+      "required": ["id", "state", "problem", "warnings", "cuts", "above", "layers", "tabs", "unreached", "cannotReach"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "state": { "enum": ["ready", "problem", "needs_bit", "not_built", "off"] },
+        "problem": { "type": "string" },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "cuts": { "$ref": "#/$defs/toolpath_lines" },
+        "above": { "$ref": "#/$defs/toolpath_lines" },
+        "layers": { "type": "integer", "minimum": 0 },
+        "tabs": { "type": "integer", "minimum": 0 },
+        "depth": { "type": "number" },
+        "depthText": { "type": "string" },
+        "seconds": { "type": "number", "minimum": 0 },
+        "time": { "type": "string" },
+        "unreached": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "width", "corner", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "$ref": "#/$defs/point_xyz" },
+              "width": { "description": "Of the place, or twice the radius of the corner; in mm.", "type": "number", "minimum": 0 },
+              "corner": { "type": "boolean" },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "cannotReach": { "type": "string" }
       }
     },
     "view:job_plan": {

@@ -20,6 +20,7 @@ inline Set cam() {
                              {"renumber_tools", R"({"job":"job-1"})"},
                              {"delete_operation", R"({"operation":"operation-2"})"},
                              {"delete_setup", R"({"setup":"setup-2"})"},
+                             {"add_model_operations", R"({"setup":"setup-1"})"},
                              {"delete_job", R"({"job":"job-1"})"}})};
 }
 

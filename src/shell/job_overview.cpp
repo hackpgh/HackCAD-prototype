@@ -1,5 +1,6 @@
 #include "job_overview.h"
 
+#include "bit_words.h"
 #include "cards.h"
 #include "interface_scale.h"
 #include "screen_part.h"
@@ -47,9 +48,10 @@ QVBoxLayout *columnIn(QWidget &widget) {
 } // namespace
 
 JobOverview::JobOverview(QWidget *parent)
-    : QWidget(parent), m_empty(new QWidget), m_job(new QWidget), m_jobs(new QComboBox), m_line(new QLabel), m_note(new QLabel), m_next(quietLabel({})),
+    : QWidget(parent), m_empty(new QWidget), m_job(new QWidget), m_jobs(new QComboBox), m_line(new QLabel), m_note(new QLabel), m_next(quietLabel({}, true)),
       m_tools(noteOf(u"camTools"_s, WordsFrom::data)), m_gap(noteOf(u"camToolGap"_s, WordsFrom::core)), m_posted(new QLabel),
-      m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)), m_setups(new SetupTree) {
+      m_cut(noteOf(u"camCut"_s, WordsFrom::core)), m_trouble(noteOf(u"camCutTrouble"_s, WordsFrom::core)), m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)),
+      m_fromModel(buttonOf(tr("Cuts from the model"), u"camFromModel"_s)), m_setups(new SetupTree) {
     auto *both = columnIn(*this);
     both->addWidget(m_empty);
     both->addWidget(m_job);
@@ -80,10 +82,16 @@ JobOverview::JobOverview(QWidget *parent)
     column->addWidget(m_note);
     nameScreenPart(*m_setups, "SCR-CAM-01.E3"_L1, tr("Setups"));
     column->addWidget(m_setups);
+    column->addWidget(m_cut);
+    column->addWidget(m_trouble);
+    connect(m_setups, &SetupTree::setupChosen, this, &JobOverview::showChosen);
     m_next->setObjectName(u"camNext"_s);
-    m_next->setText(tr("Plan a cut picks its bit and speeds. The shapes to cut and the toolpaths come in a later version."));
     m_next->setWordWrap(true);
+    showsWordsFrom(*m_next, WordsFrom::data);
     column->addWidget(m_next);
+    m_fromModel->setToolTip(tr("Adds a cut for every pocket, hole and outline of the model that this side reaches and that has none yet."));
+    column->addWidget(m_fromModel);
+    connect(m_fromModel, &QPushButton::clicked, this, &JobOverview::modelWanted);
     auto *cutting = buttonOf(tr("Plan a cut"), u"camPlanCut"_s);
     column->addWidget(cutting);
     connect(cutting, &QPushButton::clicked, this, &JobOverview::cutWanted);
@@ -140,6 +148,7 @@ void JobOverview::showJobs(const QList<CamJob> &jobs, const QString &shown) {
                                              : QString());
     m_note->setVisible(!m_note->text().isEmpty());
     colourWords(*m_note, isWrong ? wrongColour(palette()) : checkColour(palette()));
+    m_shown = *job;
     m_setups->showSetups(job->setups);
     QStringList tools;
     for (const auto &tool : job->tools)
@@ -152,4 +161,41 @@ void JobOverview::showJobs(const QList<CamJob> &jobs, const QString &shown) {
     m_posted->setVisible(job->isPostOld);
     m_gap->setVisible(!job->gap.isEmpty());
     m_renumber->setVisible(!job->gap.isEmpty());
+}
+
+/** What the chosen operation does and what is to be looked at, and what of the model its setup does not cut. */
+// trace: R-CAM-009.C4, R-CAM-010.C7, R-CAM-011.C5
+void JobOverview::showChosen() {
+    const auto setup = std::ranges::find(m_shown.setups, m_setups->setup(), &CamSetup::id);
+    const bool hasSetup = setup != m_shown.setups.end();
+    const auto *operation = hasSetup ? operationOf(m_shown, m_setups->operation()) : nullptr;
+    QStringList line, trouble;
+    if (operation) {
+        if (const auto *kind = cutKind(operation->type))
+            line << tr("%1.").arg(kind->line);
+        if (const auto path = pathLine(*operation); !path.isEmpty())
+            line << path;
+        if (operation->state == OperationState::Problem)
+            trouble << operation->problem;
+        trouble << operation->warnings;
+        if (!operation->cannotReach.isEmpty())
+            trouble << operation->cannotReach;
+    }
+    m_cut->setText(line.join(u' '));
+    m_cut->setVisible(!line.isEmpty());
+    m_trouble->setText(trouble.join(u' '));
+    m_trouble->setVisible(!trouble.isEmpty());
+    colourWords(*m_trouble, operation && operation->state == OperationState::Problem ? wrongColour(palette()) : checkColour(palette()));
+
+    QStringList next;
+    const int missing = hasSetup ? setup->missing : 0;
+    if (missing > 0)
+        next << tr("%n shape(s) of the model have no cut yet.", nullptr, missing);
+    else if (hasSetup && setup->operations.isEmpty())
+        next << tr("No cuts yet. Plan a cut chooses what to cut, the bit and the speeds.");
+    if (hasSetup && !setup->otherSide.isEmpty())
+        next << tr("Only from the other side: %1. Turn the blank over with Add setup.").arg(setup->otherSide.join(tr(", ")));
+    m_next->setText(next.join(u' '));
+    m_next->setVisible(!next.isEmpty());
+    m_fromModel->setVisible(missing > 0);
 }

@@ -75,6 +75,8 @@ struct Frame {
 
     /** A point of the model as the machine is told it: X right, Y back and Z up from the zero (R-CAM-003 C3). */
     kernel::Vec3 in_machine(const kernel::Vec3 &point) const;
+    /** The other way round. */
+    kernel::Vec3 in_model(const kernel::Vec3 &point) const;
 };
 
 /** That of a setup. A corner is read on the blank as it lies in the setup; a picked point stays where it is on the blank. */

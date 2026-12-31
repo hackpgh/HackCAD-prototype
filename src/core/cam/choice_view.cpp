@@ -8,6 +8,7 @@
 #include "core/cam/feeds.h"
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
+#include "core/cam/toolpath.h"
 #include "core/eval/plan.h"
 #include "core/json_fields.h"
 #include "core/stock/library.h"
@@ -107,6 +108,25 @@ void put_numbers(json::Object &result, const Bit &bit, const Material &material,
         result.emplace("sources", sources->second);
 }
 
+/** Adds to `need` what the shape asks of a bit, and gives all that the panel shows of the shape (SCR-CAM-02 E2, E7). */
+json::Value measured_json(Need &need, const Operation &operation, const Workpiece &piece) {
+    auto problem = ask_of_body(need, piece, operation);
+    json::Object result{{"problem", text(std::move(problem))}};
+    const auto put = [&](const char *name, const std::optional<double> &value) {
+        if (value)
+            result.emplace(name, json::Value{*value});
+    };
+    put("narrowest", need.narrowest);
+    put("corner", need.corner);
+    put("depth", need.depth);
+    if (auto side = side_for(operation, piece); !side.empty()) {
+        result.emplace("side", text(std::move(side)));
+        const auto tabs = tabs_in(operation.settings, piece.blank_top - piece.blank_bottom);
+        result.emplace("tabs", json::Value{json::Object{{"count", {static_cast<double>(tabs.count)}}, {"width", {tabs.width}}, {"height", {tabs.height}}}});
+    }
+    return {std::move(result)};
+}
+
 } // namespace
 
 json::Value bit_choice(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
@@ -117,17 +137,24 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
 
     // An operation that is there says what it needs; what the panel sends counts over it.
     const Job *job = nullptr;
+    const Setup *setup = nullptr;
     const Operation *operation = nullptr;
-    const auto job_id = text_of(args, "job"), operation_id = text_of(args, "operation");
+    const auto job_id = text_of(args, "job"), operation_id = text_of(args, "operation"), setup_id = text_of(args, "setup");
     for (const auto &one : model.jobs) {
         if (one->id == job_id)
             job = one.get();
-        for (const auto &setup : one->setups)
-            for (const auto &found : setup.operations)
+        for (const auto &side : one->setups) {
+            if (!setup_id.empty() && side.id == setup_id) {
+                job = one.get();
+                setup = &side;
+            }
+            for (const auto &found : side.operations)
                 if (!operation_id.empty() && found.id == operation_id) {
                     job = one.get();
+                    setup = &side;
                     operation = &found;
                 }
+        }
     }
     auto material = job ? material_of(model, plan, *job) : Material{};
     if (const auto chosen = text_of(args, "material"); !chosen.empty())
@@ -137,11 +164,26 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
         type = operation->type;
     const auto wanted = args.member("need") || !operation ? object_in(args, "need") : operation->need;
     const auto settings = args.member("settings") || !operation ? object_in(args, "settings") : operation->settings;
-    const auto need = need_of(type, wanted, settings, material.id, material.sheet);
+    auto need = need_of(type, wanted, settings, material.id, material.sheet);
+    const auto typed = need;
+    auto asked = operation ? *operation : Operation{};
+    asked.type = type;
+    asked.settings = settings;
+    if (const auto *geometry = args.member("geometry"))
+        asked.geometry = *geometry->as<json::Array>();
+    std::optional<json::Value> measured;
+    if (setup && !asked.geometry.empty() && has_toolpath(type))
+        if (const auto piece = workpiece_in(model, *job, *setup))
+            measured = measured_json(need, asked, *piece);
+    // A bit that is too wide for a corner or a neck leaves material there, which the toolpath says; only what somebody typed forbids it.
+    auto forbidden = typed;
+    forbidden.depth = need.depth;
 
     json::Object result{{"material", {json::Object{{"id", text(material.id)}, {"name", text(word_for(MATERIALS, material.id))}, {"stock", text(material.stock)}, {"sheet", {material.sheet}}}}},
                         {"materials", {words_json(MATERIALS)}},
                         {"needed", text(std::string())}};
+    if (measured)
+        result.emplace("measured", *std::move(measured));
     std::vector<std::string> used;
     if (job)
         for (const auto &tool : job->tools)
@@ -164,14 +206,14 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
 
     // The numbers are those of the bit that is chosen, which the job knows even without the library, or else of the one that is named.
     auto tool = text_of(args, "tool");
-    if (tool.empty() && operation)
+    if (!args.member("tool") && operation)
         tool = operation->tool;
     const Bit *bit = tool.empty() ? (best ? best->bit : nullptr) : find(bits, tool);
     if (const auto *kept = !bit && job ? tool_in(*job, tool) : nullptr; kept && kept->bit)
         bit = &*kept->bit;
     if (bit) {
         result.emplace("bit", library_json(*bit));
-        result.emplace("problem", text(harm_of(*bit, need, model.units).value_or(std::string())));
+        result.emplace("problem", text(harm_of(*bit, forbidden, model.units).value_or(std::string())));
         put_numbers(result, *bit, material, settings, need, limits, model.units);
     }
     return {std::move(result)};

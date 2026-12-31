@@ -23,11 +23,13 @@ public:
     void showSetups(const QList<CamSetup> &setups);
     /** The setup that is chosen, itself or by one of its operations; the first when none is. */
     QString setup() const;
+    /** The operation that is chosen; empty while a setup is. */
+    QString operation() const;
 
     QSize sizeHint() const override;
 
 signals:
-    /** setup() is different. */
+    /** setup() or operation() is different. */
     void setupChosen();
     /** An operation is to go to this place in its setup, counted from 0. */
     void moveWanted(const QString &operation, int to);

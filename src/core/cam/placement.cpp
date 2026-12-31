@@ -181,6 +181,10 @@ std::optional<std::string> zero_problem(const Box &blank, const Zero &zero) {
     return inside && touches ? std::nullopt : std::optional<std::string>("The picked zero is not on the blank any more. Choose the zero again.");
 }
 
+Vec3 Frame::in_model(const Vec3 &point) const {
+    return {origin.x + x.x * point.x + y.x * point.y + z.x * point.z, origin.y + x.y * point.x + y.y * point.y + z.y * point.z, origin.z + x.z * point.x + y.z * point.y + z.z * point.z};
+}
+
 Vec3 Frame::in_machine(const Vec3 &point) const {
     const Vec3 from{point.x - origin.x, point.y - origin.y, point.z - origin.z};
     return {dot(from, x), dot(from, y), dot(from, z)};

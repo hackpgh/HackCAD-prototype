@@ -7,10 +7,13 @@
 
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTest>
 #include <QWidget>
+
+#include <array>
 
 namespace cam_table {
 
@@ -41,6 +44,28 @@ inline bool readLibraries(QWidget &window, Settings &settings, const QString &fo
 /** The table top as extrude-1. */
 inline bool tableTop(Project &project) {
     return joinery_table::board(project, 1, u"Table top"_s, {0, 0, 0}, {20, 14, 0.75}) && project.waitForRebuild();
+}
+
+using Corners = QList<std::array<double, 2>>; ///< In in, around a shape.
+
+/** Sinks this shape 3/8 in into the table top, as extrude-2 of sketch-2. */
+inline bool pocket(Project &project, const Corners &corners) {
+    using joinery_table::INCH;
+    using joinery_table::run;
+    QJsonArray lines;
+    QStringList region;
+    for (qsizetype i = 0; i < corners.size(); ++i) {
+        const auto id = u"line-%1"_s.arg(i + 1);
+        const auto at = [&corners](qsizetype n) { return QJsonArray{corners[n % corners.size()][0] * INCH, corners[n % corners.size()][1] * INCH}; };
+        lines << QJsonObject{{u"id"_s, id}, {u"kind"_s, u"line"_s}, {u"start"_s, at(i)}, {u"end"_s, at(i + 1)}};
+        region << id;
+    }
+    return run(project, u"add_sketch"_s,
+               {{u"part"_s, u"part-1"_s}, {u"entities"_s, lines}, {u"constraints"_s, QJsonArray()}, {u"attachment"_s, QJsonObject{{u"plane"_s, u"top"_s}, {u"offset"_s, 0.75 * INCH}}}}) &&
+           run(project, u"add_extrude"_s,
+               {{u"part"_s, u"part-1"_s}, {u"sketch"_s, u"sketch-2"_s}, {u"regions"_s, QJsonArray{region.join(u'+')}}, {u"distance"_s, 0.375 * INCH}, {u"operation"_s, u"cut"_s},
+                {u"body"_s, u"extrude-1"_s}, {u"reverse"_s, true}}) &&
+           project.waitForRebuild();
 }
 
 } // namespace cam_table

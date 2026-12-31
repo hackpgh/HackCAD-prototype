@@ -65,8 +65,14 @@ struct Numbers {
  */
 Numbers numbers(const Bit &bit, std::string_view material, std::string_view preset, const Typed &typed, const Limits &limits);
 
+/** Why a typed `stepover` or `depthPerPass` cannot be cut, with the range that can (R-CAM-010 C2, C3); nothing when it can. Without a bit its cutting length is not looked at. */
+std::optional<std::string> cut_problem(const json::Object &settings, const Bit *bit, Units units);
+
 /** Why typed `feed`, `plungeFeed`, `spindleSpeed` or `depthPerPass` cannot be used on a machine, naming the field (C9); nothing when they can. */
 std::optional<std::string> limit_problem(const json::Object &settings, const Limits &limits, Units units);
+
+/** What is said of a pass that is deeper than the bit cuts. */
+std::string deep_text(const Bit &bit, Units units);
 
 /** A feed as people read it: `1800 mm/min`, or `70.9 in/min` in a project in inches. */
 std::string feed_text(double feed, Units units);

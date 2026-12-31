@@ -242,6 +242,14 @@ const Machine *find(const std::vector<Machine> &machines, std::string_view id) {
     return found == machines.end() ? nullptr : &*found;
 }
 
+std::vector<Machine> machines_in(const json::Value &args) {
+    std::vector<Machine> result;
+    if (const auto *given = args.member("machines"))
+        for (const auto &one : *given->as<json::Array>())
+            result.push_back(machine_of(one));
+    return result;
+}
+
 Machine machine_of(const json::Value &value) {
     Machine result;
     result.id = text_of(value, "id");
