@@ -20,6 +20,18 @@ inline constexpr double USUAL_ACCELERATION = 400;
 /** How far a controller may cut a corner, in mm: the usual setting of Grbl for `$11` on a Shapeoko 3. */
 inline constexpr double JUNCTION = 0.02;
 
+/** How far over the blank and everything that holds it the bit goes sideways, in mm; assumed (R-CAM-024 C4). */
+inline constexpr double SAFE_ABOVE = 10;
+/** Down to so far over the blank the bit goes as fast as the machine can, and from there at the plunge feed, in mm; assumed (R-CAM-024 C8). */
+inline constexpr double OVER_BLANK = 2;
+
+/** The top of the blank as it came, in the coordinates of a setup. */
+double blank_top(const Program &program, std::size_t setup);
+/** Its underside. */
+double blank_bottom(const Program &program, std::size_t setup);
+/** The height in which the bit goes sideways in a setup, in its coordinates. */
+double safe_height(const Program &program, std::size_t setup);
+
 /** A move of the machine on its way through a job. */
 struct Step {
     std::size_t setup = 0, operation = 0; ///< Their places in the program.
@@ -32,7 +44,10 @@ struct Step {
     double begin = 0, end = 0;     ///< When, in seconds from the start of the job.
 };
 
-/** All moves of a job with their times. */
+/**
+ * All moves of a job with their times: the simulation and the files for the machine both take them from here, so that nothing runs that
+ * nobody simulated. Every operation ends in the safe height.
+ */
 std::vector<Step> steps_of(const Program &program);
 
 /**

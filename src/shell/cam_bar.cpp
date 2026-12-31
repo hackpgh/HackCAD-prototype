@@ -48,10 +48,14 @@ CamBar::CamBar(QWidget *parent)
     auto *relief = later(tr("Relief"), u"cam-relief"_s);
     m_cuts << relief;
     m_ends = {later(tr("Simulate"), u"cam-simulate"_s), later(tr("Post G-code"), u"cam-post"_s), later(tr("Setup sheet"), u"cam-setup-sheet"_s)};
-    m_later = {relief, m_ends[1]};
+    m_later = {relief};
     connect(m_ends.first(), &QAction::triggered, this, [this] {
         if (m_hasJob)
             emit simulateWanted();
+    });
+    connect(m_ends[1], &QAction::triggered, this, [this] {
+        if (m_hasJob)
+            emit postWanted();
     });
     connect(m_ends.last(), &QAction::triggered, this, [this] {
         if (m_hasJob)
@@ -96,6 +100,7 @@ void CamBar::showJob(bool hasJob) {
     }
     if (hasJob) {
         m_ends.first()->setToolTip(tr("%1\n%2").arg(m_ends.first()->text(), tr("Cut the blank on the screen first: every move is checked, and the time is worked out.")));
+        m_ends[1]->setToolTip(tr("%1\n%2").arg(m_ends[1]->text(), tr("Make the files for the machine, or see what is still to do before.")));
         m_ends.last()->setToolTip(tr("%1\n%2").arg(m_ends.last()->text(), tr("Show how the blank lies, how it is turned over and where the pins are.")));
     }
     const auto marked = hasJob ? m_later : QList<QAction *>{m_setup} + m_cuts + m_ends;

@@ -34,6 +34,8 @@ signals:
     /** A cut of this type is to be planned, by its ID in the schema such as `pocket`. */
     void cutWanted(const QString &type);
     void simulateWanted();
+    /** The files for the machine are to be made. */
+    void postWanted();
 
 private:
     QAction *m_job, *m_setup;

@@ -3,9 +3,9 @@
 #include "form_rows.h"
 #include "interface_scale.h"
 #include "page_preview.h"
+#include "page_printing.h"
 #include "screen_part.h"
 #include "scroll_dialog.h"
-#include "setup_sheet.h"
 
 #include <QComboBox>
 #include <QDate>
@@ -15,10 +15,13 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include <utility>
+
 using namespace Qt::StringLiterals;
 
-SetupSheetDialog::SetupSheetDialog(const CamJob &job, const QString &project, QWidget *parent)
-    : QDialog(parent), m_job(job), m_project(project), m_preview(new PagePreview), m_paper(new QComboBox), m_count(new QLabel) {
+SetupSheetDialog::SetupSheetDialog(Project &project, Subject subject, QWidget *parent)
+    : QDialog(parent), m_subject(std::move(subject)), m_preview(new PagePreview), m_paper(new QComboBox), m_count(new QLabel), m_state(new QLabel), m_print(new QPushButton(tr("Print"))),
+      m_post(project, this) {
     setObjectName(u"SCR-CAM-04"_s);
     setWindowTitle(tr("Setup sheet"));
     auto *content = new QWidget;
@@ -39,10 +42,10 @@ SetupSheetDialog::SetupSheetDialog(const CamJob &job, const QString &project, QW
     choice->addWidget(m_count);
     choice->addStretch();
     rows->addWidget(paper);
-    auto *later = new QLabel(tr("Not ready to run: HackCAD cannot make the files for the machine yet, and the sheet is printed with them."));
-    later->setObjectName(u"setupSheetLater"_s);
-    later->setWordWrap(true);
-    rows->addWidget(later);
+    m_state->setObjectName(u"setupSheetState"_s);
+    m_state->setTextFormat(Qt::PlainText);
+    m_state->setWordWrap(true);
+    rows->addWidget(m_state);
     nameScreenPart(*m_preview, "SCR-CAM-04.E4"_L1, tr("Page preview"));
     rows->addWidget(m_preview, 1);
     auto *close = new QPushButton(tr("Close"));
@@ -51,21 +54,57 @@ SetupSheetDialog::SetupSheetDialog(const CamJob &job, const QString &project, QW
     connect(close, &QPushButton::clicked, this, &QDialog::accept);
     auto *row = newFormRow();
     row->addStretch();
+    m_print->setObjectName(u"setupSheetPrint"_s);
+    m_print->setAutoDefault(false);
+    connect(m_print, &QPushButton::clicked, this, [this] { printPages(*this, pages(), windowTitle()); });
+    row->addWidget(m_print);
     row->addWidget(close);
     auto *scroll = scroll_dialog::fill(*this, content, row);
     connect(m_paper, &QComboBox::currentIndexChanged, this, &SetupSheetDialog::showPages);
+    connect(&m_post, &CamPost::answered, this, [this](const PostReport &report) {
+        m_report = report;
+        if (report.canPost() && !report.isDryRun && report.key != m_subject.saved.key)
+            ask(true); // the job is another one than that of the files, and a new one begins with a dry run
+        showPages();
+    });
+    ask(m_subject.saved.key.isEmpty() || m_subject.saved.isDryRun);
     showPages();
     scroll_dialog::fit(*this, [this, content, scroll, close] { return scroll_dialog::wantedSize(*this, *content, *scroll, *close, 960); });
 }
 
+/** As the files that were saved; without any it is a sheet for a dry run, which comes first. */
+void SetupSheetDialog::ask(bool isDryRun) {
+    auto question = m_subject.question;
+    question.request[u"project"_s] = m_subject.project;
+    question.request[u"date"_s] = QDate::currentDate().toString(Qt::ISODate);
+    question.request[u"dryRun"_s] = isDryRun;
+    m_post.ask(question);
+}
+
+SetupSheet::Run SetupSheetDialog::run() const {
+    const bool isSaved = !m_report.key.isEmpty() && m_report.key == m_subject.saved.key && m_report.isDryRun == m_subject.saved.isDryRun;
+    return {.project = m_subject.project, .date = QLocale().toString(QDate::currentDate(), QLocale::ShortFormat), .report = m_report, .saved = isSaved ? m_subject.saved.names : QStringList()};
+}
+
+QList<PaperPage> SetupSheetDialog::pages() const { return SetupSheet::pages(m_subject.job, run(), m_paper->currentIndex() == 0); }
+
+// trace: R-CAM-028.C6, SCR-CAM-04.S2
 void SetupSheetDialog::showPages() {
-    const auto pages = SetupSheet::pages(m_job, m_project, QLocale().toString(QDate::currentDate(), QLocale::ShortFormat), m_paper->currentIndex() == 0);
-    m_preview->setPages(pages);
-    m_count->setText(tr("%n page(s)", nullptr, int(pages.size())));
+    const auto shown = pages();
+    const auto now = run();
+    m_print->setVisible(now.isReady());
+    m_state->setText(isBusy()             ? tr("Checking the job …")
+                     : !now.isReady()     ? tr("Not ready to run: this job cannot be posted yet, and the sheet is printed only for a job that can be.")
+                     : now.saved.isEmpty() ? tr("The files are not saved yet: post them before you go to the machine.")
+                                          : tr("The sheet belongs to the files that you saved last."));
+    m_preview->setPages(shown);
+    m_count->setText(shown.size() == 1 ? tr("1 page") : tr("%1 pages").arg(shown.size()));
     // What the picture says, for a reader that cannot see it.
-    QStringList words;
-    for (qsizetype i = 0; i < m_job.setups.size(); ++i)
-        words << m_job.setups[i].name << SetupSheet::steps(m_job, i) << m_job.setups[i].turn["check"_L1].toString();
+    const auto &job = m_subject.job;
+    QStringList words{!now.isReady() ? tr("Not ready to run") : now.report.isDryRun ? tr("Dry run") : QString()};
+    for (qsizetype i = 0; i < job.setups.size(); ++i)
+        words << job.setups[i].name << SetupSheet::steps(job, i, now) << SetupSheet::freeSpace(now.report, job.setups[i].id) << job.setups[i].turn["check"_L1].toString();
+    words << SetupSheet::checks(now.report);
     words.removeAll(QString());
     m_preview->setAccessibleDescription(words.join(u'\n'));
 }

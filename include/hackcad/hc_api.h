@@ -662,6 +662,32 @@ hc_status hc_simulation_tile(hc_simulation *taken, uint32_t tile, hc_mesh **mesh
 /** Frees a simulation; null does nothing. */
 void hc_free_simulation(hc_simulation *taken);
 
+/** A job on its way to the files that a machine runs (R-CAM-023 to R-CAM-027). */
+typedef struct hc_post hc_post;
+
+/**
+ * Takes what the files of a job need of the document as it is now, and a copy of what its simulation proved. hc_run_post() needs neither
+ * the context nor the simulation, which may go on or be destroyed meanwhile. HC_NOT_FOUND when there is no such job.
+ * @param request JSON as `post_request`; nothing in it leaves out a check
+ * @param simulated the last simulation of the job, which nobody uses during the call, or null
+ * @param taken receives the job, or null when the call fails; free it with hc_free_post()
+ */
+hc_status hc_take_post(hc_context *context, const char *request, const hc_simulation *simulated, hc_post **taken);
+
+/**
+ * Checks everything anew, writes the files and reads them back; on any thread, one at a time for one hc_post. Only when nothing is in the
+ * way, and the request has a `folder`, the files are put there: all of them or none. A job that cannot be posted is HC_OK as well, with
+ * the state `blocked` and all reasons; then no file was changed.
+ *
+ * A file without a reason against it is not a safe one: nobody but the person at the machine knows how the blank lies and is held.
+ * @param stop asked now and then, may be null; when it says so, the state is `stopped`
+ * @param report receives JSON as `post_report`. It belongs to the job until the next call
+ */
+hc_status hc_run_post(hc_post *taken, hc_stop stop, void *user, const char **report);
+
+/** Frees a job that was taken; null does nothing. */
+void hc_free_post(hc_post *taken);
+
 /** What was read from a STEP, STL, OBJ or 3MF file (R-XCH-006, R-XCH-008), before it is brought into a project. */
 typedef struct hc_import hc_import;
 

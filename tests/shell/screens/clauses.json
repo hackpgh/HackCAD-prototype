@@ -39,6 +39,20 @@
     },
     "not_in_mockup": []
   },
+  "DLG-CAM-03": {
+    "title": "Post G-code",
+    "clauses": {
+      "E1": "Machine and method | profile | \"Shapeoko 3 XL · one file for each setup, with a pause for each bit\", or \"one file for each bit\"",
+      "E2": "File list | job and profile | Names in the order they run, with the setup, bits and run time; it always holds the whole job, and a cut that is switched off is named in the notes above the folder",
+      "E3": "Summary preview | each file's header | How the selected file starts, under \"starts with\" and its name: dry run, project, setup, machine, units, blank, zero, bits and turn",
+      "E4": "Dry run | member and machine | Check box with \"Runs the whole job in air, spindle off, 10 mm or more above the blank.\" On until the member has confirmed a dry run on this machine, with \"On because nobody has confirmed a dry run of yours on this machine yet.\"; when off it says \"The files cut for real: the spindle turns and the bit goes into the blank.\"",
+      "E5": "Reasons list | posting checks | Replaces E2, E3 and E6 when posting is blocked; each line says what is wrong and has a button that opens the place to fix it: Simulate, Go to the move, Open the cut, Open the setup, Open Job setup or Choose the machine",
+      "E6": "Folder | space setting | The folder cnc in the space's folder when there is one, otherwise the space's or the project's folder, with Change folder; above it what HackCAD cannot see or did not check, and that the member stays at the machine with the stop within reach",
+      "E7": "Save files | - | Writes all the files, or none",
+      "E8": "The dry run went well | member | Check box shown after dry-run files were saved for this machine; a change of the machine's profile that changes what a file does takes the confirmation back"
+    },
+    "not_in_mockup": []
+  },
   "DLG-DRAW-01": {
     "title": "New sheet",
     "clauses": {
@@ -506,7 +520,7 @@
   "SCR-CAM-01": {
     "title": "CAM workspace",
     "clauses": {
-      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief and Post G-code are not built yet and say on hover that they come in a later version",
+      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief is not built yet and says on hover that it comes in a later version",
       "E2": "Job line | job | Machine name, blank size and a fit mark, such as \"Shapeoko 3 XL · 21 × 15 in · fits\"",
       "E3": "Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete",
       "E4": "Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)",
@@ -552,13 +566,13 @@
   "SCR-CAM-04": {
     "title": "Setup sheet",
     "clauses": {
-      "E1": "Title | job | Project, job, setup, machine and date, and a line for the member; file names, and \"DRY RUN\" in large letters when the files are dry-run files, come with the files for the machine (#96)",
-      "E2": "Zero picture | job | The blank from above as it lies in the setup, with the zero marked, its edges named and the pins where they stand; the clear space needed from zero in X, Y and Z comes with #96",
-      "E3": "Steps | job | Numbered, for each setup on a page of its own: turn the blank and put it on the pins, fix it to the board, touch off, and each cut with its bit; running a file comes with #96",
+      "E1": "Title | job and files | Project, job, machine, date and size of the blank, and a line for the member; the files in the order they run with their run times; \"DRY RUN\" in large letters when the files are dry-run files, with \"These files run in air above the blank, with the spindle off. They cut nothing.\"",
+      "E2": "Zero picture | job | For each setup the blank from above as it lies in the setup, with the zero marked, its edges named and the pins where they stand; below it \"Free space needed from the zero\" to the right, left, back and front, up and down",
+      "E3": "Steps | job, machine and files | Numbered, for each setup: turn the blank and put it on the pins, fix it to the board, fit each bit from its drawer with the spindle off, touch off or let the machine measure, and which file runs which cuts; they follow the way the machine takes its files",
       "E4": "Flip step | setup | Three pictures, before, halfway and after, with the front edge marked, and the sentence of DLG-CAM-02 with the result of the pin check below it; as a step \"Turn the blank over so that the front edge goes to the back. Put it on the two pins.\"",
-      "E5": "Bits | job tools | Number, shop name and drawer; spindle speed and how much must stick out of the collet come with #96",
-      "E6": "Safety check | fixed text and profile | Eye and ear protection, clamps clear of the path, emergency stop within reach, someone else present for a first run, and spindle switched off by hand where the machine needs it; not built before #96, as nothing can be run yet",
-      "E7": "Print | - | Letter or A4, with the pages shown and their number; Print comes with #96, until then the window only has Close"
+      "E5": "Bits | job tools | Number, name, drawer, spindle speed and how far it sticks out",
+      "E6": "Safety check | fixed text and profile | Eye and ear protection, clamps and screws clear of the path, emergency stop within reach with somebody at it for the whole run, another person present for a first run, when the spindle is switched by hand, and that HackCAD cannot see the blank on the machine or the clamps",
+      "E7": "Print | - | Letter or A4, with the pages shown and their number, Print and Close; it says whether the sheet belongs to the files that were saved last"
     },
     "not_in_mockup": []
   },

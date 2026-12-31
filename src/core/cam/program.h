@@ -11,14 +11,22 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace core::cam {
+
+/** An operation that has no path, or a setup that cannot be planned. */
+struct Refused {
+    std::string setup = {}, operation = {}; ///< Their IDs; the second is empty when it is about all of the setup.
+    std::string text = {};
+};
 
 /** A program, or in `problem` why there is none. */
 struct Planning {
     std::optional<Program> program = {};
-    std::string problem = {};
+    std::string problem = {}; ///< The first one.
     bool stopped = false;
+    std::vector<Refused> refused = {}; ///< Every operation that stands in the way, so that nobody finds them one by one (R-CAM-023 C10).
 };
 
 /** Works out the paths of a job and puts everything together; an operation without a path is a problem, for a part of a job is no job. */

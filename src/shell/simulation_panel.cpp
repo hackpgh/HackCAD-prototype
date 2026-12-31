@@ -53,7 +53,7 @@ QPushButton *findingCard(const SimulatedJob &job, const SimulatedFinding &findin
 
 SimulationPanel::SimulationPanel(QWidget *parent)
     : QWidget(parent), m_line(wrapped({}, WordsFrom::data)), m_note(wrapped({})), m_progress(new QProgressBar), m_run(new QPushButton),
-      m_cancel(new QPushButton(tr("Cancel"))), m_close(new QPushButton(tr("Close"))), m_all(new QWidget) {
+      m_cancel(new QPushButton(tr("Cancel"))), m_post(new QPushButton(tr("Post G-code"))), m_close(new QPushButton(tr("Close"))), m_all(new QWidget) {
     auto *layout = operation_panel::panelLayout(*this);
     m_note->setObjectName(u"simulationNote"_s);
     nameScreenPart(*m_line, "SCR-CAM-03.E5"_L1, tr("Result"));
@@ -82,10 +82,14 @@ SimulationPanel::SimulationPanel(QWidget *parent)
     m_notes = addGroup(*column, tr("Good to know"), "SCR-CAM-03.E8"_L1);
     column->addStretch(1);
     operation_panel::addScrolled(*layout, m_all);
+    m_post->setObjectName(u"simulationPost"_s);
+    m_post->setToolTip(tr("Make the files for the machine, or see what is still to do before."));
+    layout->addWidget(m_post);
     layout->addWidget(m_close);
 
     connect(m_run, &QPushButton::clicked, this, &SimulationPanel::simulateWanted);
     connect(m_cancel, &QPushButton::clicked, this, &SimulationPanel::cancelWanted);
+    connect(m_post, &QPushButton::clicked, this, &SimulationPanel::postWanted);
     connect(m_close, &QPushButton::clicked, this, &SimulationPanel::closeWanted);
     show({});
 }
@@ -155,6 +159,7 @@ void SimulationPanel::show(const State &state) {
     m_run->setToolTip(state.cannot.isEmpty() ? tr("Checks every move of the job") : state.cannot);
     m_run->setVisible(!state.isRunning && (!isThere || state.isOutOfDate));
     m_all->setVisible(isThere);
+    m_post->setVisible(isThere);
     if (isThere)
         showResult(*state.result);
     m_all->setEnabled(!state.isOutOfDate); // grey: it is no result any more

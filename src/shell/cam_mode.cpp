@@ -10,6 +10,7 @@
 #include "job_overview.h"
 #include "job_panel.h"
 #include "library_rail.h"
+#include "post_desk.h"
 #include "project.h"
 #include "read_soon.h"
 #include "region_pick.h"
@@ -55,6 +56,7 @@ CamMode::CamMode(const ModeHost &host)
       m_setups(new SetupWork(host, this)), m_layer(new BlankLayer(host.viewport, host.workspaces, this)), m_lines(new ToolpathLayer(host.viewport, host.workspaces, this)), m_paths(new CamPaths(host.project, this)),
       m_machines(new MachineLibrary(host.settings, this)),
       m_bits(new BitLibrary(host.settings, this)), m_desk(new SimulationDesk(m_host, [this] { return machineList(); }, this)),
+      m_post(new PostDesk(m_host, [this] { return machineList(); }, m_desk->run(), this)),
       m_reader(host.project, u"jobs"_s, [this](const QJsonObject &answer) { take(answer); }),
       m_planner(host.project, u"job_plan"_s, [this](const QJsonObject &plan) {
           if (!m_isSettingUp)
@@ -95,8 +97,12 @@ CamMode::CamMode(const ModeHost &host)
     connect(m_bar, &CamBar::setupWanted, this, [this] { openSetup({}); });
     connect(m_bar, &CamBar::sheetWanted, this, [this] {
         if (const auto *shown = job())
-            m_setups->showSheet(*shown);
+            m_post->showSheet(*shown);
     });
+    connect(m_bar, &CamBar::postWanted, this, &CamMode::post);
+    connect(m_desk, &SimulationDesk::postWanted, this, &CamMode::post);
+    connect(m_post, &PostDesk::fixWanted, this, &CamMode::fix);
+    connect(m_post, &PostDesk::changed, this, &CamMode::read);
     connect(m_setups, &SetupWork::wanted, this, &CamMode::acceptSetup);
     connect(m_setups, &SetupWork::cancelled, this, &CamMode::close);
     connect(m_setups, &SetupWork::said, this, [this](const QString &words) {
@@ -113,6 +119,7 @@ CamMode::CamMode(const ModeHost &host)
     connect(m_desk, &SimulationDesk::changed, this, [this] {
         showChosen();
         announce();
+        read(); // the core says whether the simulation is of the job as it is
     });
     connect(m_overview, &JobOverview::simulateWanted, this, &CamMode::simulate);
     connect(m_overview, &JobOverview::cutWanted, this, [this] { planCut(u"pocket"_s); });
@@ -169,6 +176,7 @@ CamMode::CamMode(const ModeHost &host)
         m_panel->setMachines(m_machines->machines());
         showMachine();
         m_paths->outdate();
+        m_post->check();
         m_soon.start();
     });
     connect(&host.library.stocks(), &StockLibrary::read, this, &CamMode::offerStocks);
@@ -196,7 +204,7 @@ CamMode::~CamMode() {
 
 bool CamMode::isShown() const { return !m_host.project.isClosed() && m_host.workspaces.workspace() == WorkspaceSwitch::Cam; }
 
-bool CamMode::isReading() const { return m_soon.isActive() || m_reader.isRunning() || m_planner.isRunning() || m_chooser.isRunning() || m_setups->isReading() || m_paths->isRunning() || (m_isCutting && m_bits->isReading()); }
+bool CamMode::isReading() const { return m_soon.isActive() || m_reader.isRunning() || m_planner.isRunning() || m_chooser.isRunning() || m_setups->isReading() || m_paths->isRunning() || m_post->isRunning() || (m_isCutting && m_bits->isReading()); }
 
 JobPanel &CamMode::panel() const { return *m_panel; }
 
@@ -221,7 +229,7 @@ void CamMode::projectStarted() {
     m_paths->outdate();
     m_jobs.clear();
     m_job.clear();
-    m_posted.clear();
+    m_post->projectStarted();
     m_desk->clear();
     close();
     show();
@@ -248,10 +256,7 @@ QJsonArray CamMode::machineList() const {
 void CamMode::read() {
     if (!isShown() || isRebuilding())
         return;
-    QJsonObject posted;
-    for (const auto &[job, key] : m_posted.asKeyValueRange())
-        posted.insert(job, key);
-    m_reader.read({{u"machines"_s, machineList()}, {u"posted"_s, posted}});
+    m_reader.read({{u"machines"_s, machineList()}, {u"posted"_s, m_post->posted()}, {u"simulated"_s, m_post->simulated()}});
 }
 
 void CamMode::readPaths() {
@@ -564,6 +569,48 @@ void CamMode::simulate() {
     m_desk->simulate();
 }
 
+// trace: DLG-CAM-03.I1
+void CamMode::post() {
+    const auto *shown = job();
+    if (!isShown() || !shown)
+        return;
+    const auto *machine = m_machines->find(shown->machine);
+    m_post->open(*shown, machine ? machine->read : QJsonObject());
+    m_machines->readAgain(); // a profile may have changed; the dialog checks again then
+}
+
+/** Opens the place where this is put right. */
+// trace: R-CAM-023.C12, DLG-CAM-03.E5
+void CamMode::fix(const PostReason &reason) {
+    const auto *shown = job();
+    if (!isShown() || !shown)
+        return;
+    switch (fixOf(reason)) {
+    case PostFix::Simulate:
+        return simulate();
+    case PostFix::Finding: {
+        simulate();
+        const auto &findings = m_desk->run().result().findings;
+        const auto found = std::ranges::find_if(findings, [&](const SimulatedFinding &one) { return one.operation == reason.operation && one.moment == reason.moment; });
+        if (found != findings.end())
+            m_desk->goTo(int(found - findings.begin()));
+        return;
+    }
+    case PostFix::Operation:
+        return openCut(reason.operation);
+    case PostFix::Setup: {
+        const auto turned = std::ranges::find(shown->setups, true, &CamSetup::isBottom); // which has the pins
+        return openSetup(!reason.setup.isEmpty() ? reason.setup : turned != shown->setups.end() ? turned->id : shown->setups.first().id);
+    }
+    case PostFix::Job:
+    case PostFix::Machine:
+        close();
+        if (!reason.setup.isEmpty())
+            m_overview->setups().choose(reason.setup);
+        return open(false);
+    }
+}
+
 void CamMode::showMachine() {
     const auto *shown = job();
     const auto *machine = shown ? m_machines->find(shown->machine) : nullptr;
@@ -572,15 +619,6 @@ void CamMode::showMachine() {
 
 // trace: R-CAM-008.C7
 void CamMode::renumber() { run(u"renumber_tools"_s, {{u"job"_s, m_job}}); }
-
-// trace: R-CAM-008.C9
-void CamMode::setPosted(const QString &job) {
-    const auto found = std::ranges::find(m_jobs, job, &CamJob::id);
-    if (found == m_jobs.end())
-        return;
-    m_posted.insert(job, found->postKey);
-    read();
-}
 
 bool CamMode::run(const QString &type, const QJsonObject &args, const QString &group) {
     const bool isDone = m_host.project.execute(commandText(type, args, group.isEmpty() ? newId() : group));

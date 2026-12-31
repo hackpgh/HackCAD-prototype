@@ -1,6 +1,7 @@
 // Machine profiles (R-CAM-004): what the built-in one says, and which values keep a machine from being ready.
 #include "../temporary.h"
 #include "cam_work.h"
+#include "core/cam/gcode_template.h"
 #include "core/schema.h"
 #include "hackcad/hc_library.h"
 
@@ -27,7 +28,7 @@ cam::Machine from(const std::string &file) {
     return all.machines.back();
 }
 
-constexpr const char *DESK_MILL = R"json({"id":"desk-mill","name":"Desk mill (test)","fileMode":"setup","bitsetter":true,"zRemeasure":"bitsetter",
+constexpr const char *DESK_MILL = R"json({"id":"desk-mill","name":"Desk mill (test)","fileMode":"setup","bitsetter":true,"zRemeasure":"bitsetter","bitsetterStart":"controller",
     "template":{"name":"test","extension":"nc","blocks":{"start":"G21","end":"M2"}}})json";
 
 } // namespace
@@ -93,16 +94,101 @@ TEST(machines, a_template_with_an_unknown_block_or_place_names_it_with_its_line)
     machine.dialect.blocks["start"] = "G21\nG90 {speed}";
     EXPECT_EQ(blocking(machine), "G-code template the block `start`, line 2, has an unknown place {speed}; ");
     machine.dialect.blocks["start"] = "G21\nG90 {units";
-    EXPECT_EQ(cam::template_problem(machine.dialect).value_or(""), "the block `start`, line 2, has a { without a }");
+    EXPECT_EQ(cam::template_problem(machine).value_or(""), "the block `start`, line 2, has a { without a }");
     machine.dialect = good;
     machine.dialect.blocks["coolant"] = "M8";
-    EXPECT_EQ(cam::template_problem(machine.dialect).value_or(""), "the block `coolant` is unknown");
+    EXPECT_EQ(cam::template_problem(machine).value_or(""), "the block `coolant` is unknown");
     machine.dialect = good;
     machine.dialect.blocks["end"] = " \n";
-    EXPECT_EQ(cam::template_problem(machine.dialect).value_or(""), "the block `end` is empty");
+    EXPECT_EQ(cam::template_problem(machine).value_or(""), "the block `end` is empty");
     machine.dialect = good;
     machine.dialect.extension.clear();
-    EXPECT_EQ(cam::template_problem(machine.dialect).value_or(""), "the file extension is missing");
+    EXPECT_EQ(cam::template_problem(machine).value_or(""), "the file extension is missing");
+}
+
+// trace: R-CAM-025.TC-1, C2, C3, C4, C8, C10, C11, C12, R-CAM-026.C14
+TEST(machines, a_block_that_moves_sideways_or_changes_the_meaning_of_the_job_is_refused_with_its_line) {
+    const auto said = [](const char *name, const char *block, auto change) {
+        auto machine = shapeoko();
+        machine.dialect.blocks[name] = block;
+        change(machine);
+        EXPECT_FALSE(cam::blockers(machine).empty()) << block;
+        EXPECT_FALSE(*cam::to_json(machine).member("ready")->as<bool>()) << block;
+        return cam::template_problem(machine).value_or("");
+    };
+    const auto as_it_is = [](cam::Machine &) {};
+    const auto starts = [](const std::string &text, const std::string &with) { return text.starts_with(with) ? std::string() : text + " | " + with; };
+    struct Case {
+        const char *block;
+        const char *text;
+        const char *problem;
+    };
+    for (const auto &one : std::vector<Case>{
+             {"start", "G90\nG0 Z{tool_lenght}", "the block `start`, line 2, has an unknown place {tool_lenght}"},
+             {"end", "M5\nG0 X0 Y0\nM2", "the block `end`, line 2, moves along X"},
+             {"start", "G90\nG20", "the block `start`, line 2, has G20, which changes the units"},
+             {"start", "G90\nG91", "the block `start`, line 2, has G91, and no G90 after it"},
+             {"start", "G90\nG92 Z0", "the block `start`, line 2, has G92, which moves the machine or its zero"},
+             {"start", "G90 G54\nG0 Z-5", "the block `start`, line 2, moves Z to a place of its own"},
+             {"start", "G90.1", "the block `start`, line 1, has G90.1"},
+             {"start", "G90 (one", "the block `start`, line 1, has a ( without a )"},
+             {"start", "G90\n{tool_name}", "the block `start`, line 2, has `_`, which is no G-code"},
+             {"start", "G90\n$H", "the block `start`, line 2, has `$H`, which is no G-code"},
+             {"start", "G90\n%", "the block `start`, line 2, has `%`, which is no G-code"},
+             {"start", "G90 (Fr\xC3\xA4ser)", "the block `start`, line 1, has a character that a controller may not read"},
+             {"start", "G90 (Ready!)", "the block `start`, line 1, has"},
+             {"start", "G90 (Ready?)", "the block `start`, line 1, has"},
+             {"start", "G90 (about ~ 3 mm)", "the block `start`, line 1, has"},
+             {"start", "G90 (this line goes on and on and on and on and on and on and on and on)", "the block `start`, line 1, is longer than 70 characters"},
+             {"bit_change", "M0\nM6 T{tool_number}", "the block `bit_change`, line 2, has M6, which Grbl does not know"},
+             {"bit_change", "M0\nG81 Z-3 R1 F100", "the block `bit_change`, line 2, has G81, which Grbl does not know"},
+             {"bit_change", "M0\nM3 S10000", "the block `bit_change`, line 2, has M3, which starts the spindle"},
+             {"bit_change", "M0\nM2", "the block `bit_change`, line 2, has M2, which ends the program there"},
+             {"bit_change", "(Fit bit {tool_number})", "the block `bit_change` does not stop the machine"},
+             {"spindle_stop", "M4", "the block `spindle_stop`, line 1, has M4, which turns the spindle backwards"},
+             {"end", "M5", "the block `end` does not finish with M2 or M30"},
+             {"end", "M2\nM5", "the block `end` does not finish with M2 or M30"}})
+        EXPECT_EQ(starts(said(one.block, one.text, as_it_is), one.problem), "") << one.text;
+    // Without the name of a controller only what every one takes; what the profile names itself is let through.
+    const auto unnamed = [](cam::Machine &machine) { machine.dialect.controller.clear(); };
+    EXPECT_EQ(starts(said("end", "M5\nM30", unnamed), "the block `end`, line 2, has M30, which not every controller knows"), "");
+    auto named = shapeoko();
+    named.dialect.blocks["bit_change"] = "T{tool_number} M6";
+    named.dialect.commands = {"M6"};
+    EXPECT_EQ(cam::template_problem(cam::machine_of(cam::to_json(named))).value_or(""), "");
+    named.dialect.commands = {"m06"};
+    EXPECT_EQ(cam::template_problem(named).value_or(""), "");
+    // A name of the member's own does not let a spindle start pass, however it is written (R-CAM-025 C11).
+    const auto trusted = [](cam::Machine &machine) { machine.dialect.commands = {"M3", "M4", "M13", "m13", "M14", "M98", "G65", "M103"}; };
+    for (const char *command : {"M3 S1000", "M03", "m3", "M4", "M13 S1000", "M013", "m13", "M14", "m014", "M98 P2", "G65 P2", "M103"})
+        for (const char *block : {"start", "end", "spindle_start", "spindle_stop", "bit_change", "probe", "spindle_reverse"}) {
+            const std::string name = block, word = cam::read_line(command).words.at(0).text;
+            if (!(name == "spindle_start" && word == "M3") && !(name == "spindle_reverse" && word == "M4"))
+                EXPECT_EQ(starts(said(block, command, trusted), "the block `" + name + "`, line 1, has " + word), "") << command;
+        }
+    EXPECT_EQ(said("start", "G90\nM13", as_it_is), "the block `start`, line 2, has M13, which Grbl does not know. Leave it out");
+    // A spindle that the file starts needs a file that starts it.
+    const auto by_file = [](cam::Machine &machine) { machine.control = "gcode"; };
+    EXPECT_EQ(starts(said("spindle_start", "M3", by_file), "the block `spindle_start` does not start the spindle"), "");
+    EXPECT_EQ(starts(said("spindle_stop", "(stop)", by_file), "the block `spindle_stop` does not stop the spindle"), "");
+}
+
+// trace: R-CAM-026.TC-3, C8, R-CAM-004.C3
+TEST(machines, one_file_for_several_bits_needs_to_know_how_z_is_measured_again_and_who_starts_that) {
+    auto machine = shapeoko();
+    machine.z_remeasure.clear();
+    EXPECT_EQ(blocking(cam::machine_of(cam::to_json(machine))), "how Z is measured after a bit change missing; ");
+    machine.z_remeasure = "bitsetter";
+    EXPECT_EQ(blocking(machine), "how Z is measured after a bit change the machine has no bitsetter; who starts the bitsetter missing; ");
+    machine.bitsetter = true;
+    EXPECT_EQ(blocking(machine), "who starts the bitsetter missing; ");
+    machine.bitsetter_start = "controller";
+    EXPECT_EQ(blocking(cam::machine_of(cam::to_json(machine))), "");
+    machine.dialect.blocks["bit_change"] = " \n ";
+    EXPECT_EQ(blocking(machine), "bit-change block missing; ");
+    machine.file_mode = "bit";
+    machine.z_remeasure.clear();
+    EXPECT_EQ(blocking(machine), "");
 }
 
 // trace: R-CAM-004.C1, A-PROF-1

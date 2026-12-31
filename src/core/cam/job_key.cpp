@@ -6,8 +6,10 @@
 #include "core/json.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace core::cam {
@@ -55,6 +57,18 @@ std::string post_key_of(const Job &job, const std::string &key) {
     hash.add(key);
     for (const auto &tool : job.tools)
         hash.add(std::to_string(tool.number)).add(tool.id).add(tool.bit ? tool.bit->name : std::string());
+    return eval::text_of(hash.key());
+}
+
+// trace: R-CAM-027.C9
+std::string trial_key_of(const Machine &machine) {
+    const auto all = to_json(machine);
+    eval::Hasher hash;
+    // All but what no file shows: names, where values are from, what the profile still lacks, and what only the time is worked out with.
+    constexpr std::array<std::string_view, 9> BESIDE{"name", "origins", "owner", "file", "ready", "blocking", "short", "airCut", "acceleration"};
+    for (const auto &[name, value] : *all.as<json::Object>())
+        if (std::ranges::find(BESIDE, name) == BESIDE.end())
+            hash.add(name).add(json::write(value));
     return eval::text_of(hash.key());
 }
 

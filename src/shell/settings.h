@@ -225,6 +225,17 @@ public:
     QString lastCuttingProfile() const;
     /** Remembers them, for the projects that had cutting files last. */
     void setLastCutting(const QString &project, const QJsonObject &choices);
+    /** The files last posted of each machining job of the project with this file, by the job's ID (R-CAM-023 C14). */
+    QJsonObject posted(const QString &project) const;
+    void setPosted(const QString &project, const QJsonObject &jobs);
+    /** The dry run of the member on a machine (R-CAM-027 C7), each as the key that the core gave the machine as it was then: another key
+        is a machine that was changed since (C9). */
+    struct DryRun {
+        QString tried;     ///< Files for a dry run were saved.
+        QString confirmed; ///< The member said that the dry run went well.
+    };
+    DryRun dryRun(const QString &machine) const;
+    void setDryRun(const QString &machine, const DryRun &state);
 
     /** The program the member chose for a slicer, `bambustudio` or `prusaslicer` (R-XCH-005 C3); empty when none was chosen. */
     QString slicerProgram(const QString &slicer) const { return m_slicers.value(slicer).toString(); }
@@ -316,4 +327,5 @@ private:
     QString m_artFont;
     QStringList m_exports; ///< The path of each project with its last export, as JSON; the last one first.
     QStringList m_cuttings; ///< Likewise with its last cutting file.
+    QStringList m_posted;   ///< Likewise with the files posted of its machining jobs.
 };

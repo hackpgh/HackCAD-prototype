@@ -1,5 +1,6 @@
 #include "core/cam/placement.h"
 
+#include "core/cam/machine.h"
 #include "core/eval/evaluator.h"
 #include "core/stock/library.h"
 
@@ -147,6 +148,8 @@ std::string travel_text(double x, double y, Units units) {
     const auto one = [&](double length) { return stock::decimals(std::round(length / in * 10) / 10); };
     return one(x) + " \xC3\x97 " + one(y) + unit(units);
 }
+
+Reach reach_of(const Machine *machine) { return machine ? Reach{.x = machine->travel[0], .y = machine->travel[1]} : Reach{}; }
 
 Fit fit_of(const Box &blank, const Reach &reach, const std::string &machine, Units units) {
     const auto size = blank.size();

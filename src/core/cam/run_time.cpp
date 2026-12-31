@@ -61,50 +61,114 @@ double seconds_of(const Part &part, double exit) {
     return std::max(0.0, peak - from) / a + std::max(0.0, peak - to) / a + (peak > 0 ? level / peak : 0);
 }
 
+/** Puts the moves of one setup one after the other. */
+class JobWay {
+  public:
+    JobWay(std::vector<Step> &steps, const Program &program, std::size_t setup)
+        : steps_(steps), program_(program), setup_(setup), top_(blank_top(program, setup)), safe_(safe_height(program, setup)), z_(safe_) {}
+
+    void cut(std::size_t place, const Planned &operation) {
+        operation_ = place;
+        numbers_ = operation.path.numbers;
+        for (const auto &path : operation.path.paths) {
+            if (path->moves.empty())
+                continue;
+            const auto &first = path->moves.front();
+            across(first.to, first.z);
+            for (std::size_t i = 1; i < path->moves.size(); ++i)
+                take(path->moves[i]);
+        }
+        // Out of the work, so that another bit is never fitted down in it.
+        go({.motion = Motion::rapid, .to = at_, .z = std::max(z_, safe_)}, true);
+    }
+
+  private:
+    // trace: R-CAM-024.C7, R-CAM-024.C8
+    /** A move of a path. One through the air goes up before it goes sideways, and does not come near the blank as fast as the machine can. */
+    void take(const Move &move) {
+        if (move.motion != Motion::rapid)
+            go(move, false);
+        else if (cutting::apart(at_, move.to) < 1e-9)
+            lower(move, false);
+        else if (move.z > top_ - 1e-9)
+            across(move.to, move.z);
+        else
+            go(move, false); // sideways within the blank: nobody makes it right, so that the simulation finds it
+    }
+
+    void across(cutting::Point to, double z) {
+        const double over = std::max(z_, safe_);
+        go({.motion = Motion::rapid, .to = at_, .z = over}, true);
+        go({.motion = Motion::rapid, .to = to, .z = over}, true);
+        lower({.motion = Motion::rapid, .to = to, .z = z}, true);
+    }
+
+    /** Straight up, or down: as fast as the machine can only as far as OVER_BLANK. */
+    void lower(Move move, bool linking) {
+        const double slow = top_ + OVER_BLANK;
+        if (move.z < std::min(z_, slow)) {
+            if (z_ > slow)
+                go({.motion = Motion::rapid, .to = move.to, .z = slow}, linking);
+            move.motion = Motion::plunge;
+        }
+        go(move, linking);
+    }
+
+    void go(const Move &move, bool linking) {
+        if (cutting::apart(at_, move.to) < 1e-9 && std::abs(move.z - z_) < 1e-9 && move.sweep == 0)
+            return;
+        Step step{.setup = setup_, .operation = operation_, .number = ++number_, .linking = linking, .from = at_, .from_z = z_, .move = move};
+        if (move.motion != Motion::rapid)
+            step.speed = numbers_.feed && numbers_.plunge ? feed_of(move, z_, numbers_) / 60 : 0;
+        else {
+            // Each axis goes as fast as it can, and the slowest of them holds the others back.
+            const auto way = way_of(step, false);
+            const auto &limits = program_.limits;
+            const double usual = numbers_.feed.value_or(0), flat = std::max(std::abs(way[0]), std::abs(way[1]));
+            step.speed = std::min(flat > 1e-9 ? limits.feed_xy.value_or(usual) / flat : 1e18, std::abs(way[2]) > 1e-9 ? limits.feed_z.value_or(usual) / std::abs(way[2]) : 1e18) / 60;
+        }
+        steps_.push_back(step);
+        at_ = move.to;
+        z_ = move.z;
+    }
+
+    std::vector<Step> &steps_;
+    const Program &program_;
+    std::size_t setup_, operation_ = 0;
+    double top_, safe_;
+    Point at_ = {}; // the zero of the setup
+    double z_;
+    int number_ = 0;
+    Numbers numbers_ = {};
+};
+
 } // namespace
+
+double blank_top(const Program &program, std::size_t setup) {
+    const Lying lying(program.setups[setup].frame);
+    return lying.z_of(lying.side() == Face::top ? program.blank.high.z : -program.blank.low.z);
+}
+
+double blank_bottom(const Program &program, std::size_t setup) {
+    const Lying lying(program.setups[setup].frame);
+    return lying.z_of(lying.side() == Face::top ? program.blank.low.z : -program.blank.high.z);
+}
+
+// trace: R-CAM-024.C4
+double safe_height(const Program &program, std::size_t setup) {
+    double highest = blank_top(program, setup);
+    for (const auto &one : program.setups[setup].obstacles)
+        highest = std::max(highest, one.box.high.z);
+    return highest + SAFE_ABOVE;
+}
 
 std::vector<Step> steps_of(const Program &program) {
     std::vector<Step> result;
     for (std::size_t s = 0; s < program.setups.size(); ++s) {
-        const auto &setup = program.setups[s];
-        const Lying lying(setup.frame);
-        const double safe = lying.z_of(lying.side() == Face::top ? program.blank.high.z : -program.blank.low.z) + CLEARANCE;
-        Point at; // the zero of the setup
-        double z = safe;
-        int number = 0;
-        for (std::size_t o = 0; o < setup.operations.size(); ++o) {
-            const auto &operation = setup.operations[o];
-            const auto &numbers = operation.path.numbers;
-            const auto go = [&](const Move &move, bool linking) {
-                if (cutting::apart(at, move.to) < 1e-9 && std::abs(move.z - z) < 1e-9 && move.sweep == 0)
-                    return;
-                Step step{.setup = s, .operation = o, .number = ++number, .linking = linking, .from = at, .from_z = z, .move = move};
-                if (move.motion != Motion::rapid)
-                    step.speed = numbers.feed && numbers.plunge ? feed_of(move, z, numbers) / 60 : 0;
-                else {
-                    // Each axis goes as fast as it can, and the slowest of them holds the others back.
-                    const auto way = way_of(step, false);
-                    const double usual = numbers.feed.value_or(0), flat = std::max(std::abs(way[0]), std::abs(way[1]));
-                    step.speed = std::min(flat > 1e-9 ? program.limits.feed_xy.value_or(usual) / flat : 1e18, std::abs(way[2]) > 1e-9 ? program.limits.feed_z.value_or(usual) / std::abs(way[2]) : 1e18) / 60;
-                }
-                result.push_back(step);
-                at = move.to;
-                z = move.z;
-            };
-            for (const auto &path : operation.path.paths) {
-                if (path->moves.empty())
-                    continue;
-                const auto &first = path->moves.front();
-                const double over = std::max({z, first.z, safe});
-                go({.motion = Motion::rapid, .to = at, .z = over}, true);
-                go({.motion = Motion::rapid, .to = first.to, .z = over}, true);
-                go({.motion = Motion::rapid, .to = first.to, .z = first.z}, true);
-                for (std::size_t i = 1; i < path->moves.size(); ++i)
-                    go(path->moves[i], false);
-            }
-        }
-        if (z < safe && !result.empty() && result.back().setup == s) // out of the work at the end
-            result.push_back({.setup = s, .operation = result.back().operation, .number = ++number, .linking = true, .from = at, .from_z = z, .move = {.motion = Motion::rapid, .to = at, .z = safe}, .speed = program.limits.feed_z.value_or(600) / 60});
+        JobWay way(result, program, s);
+        const auto &operations = program.setups[s].operations;
+        for (std::size_t o = 0; o < operations.size(); ++o)
+            way.cut(o, operations[o]);
     }
     time(result, program);
     return result;

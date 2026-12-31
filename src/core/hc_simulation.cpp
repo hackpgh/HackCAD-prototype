@@ -11,6 +11,7 @@
 #include "core/cam/simulation_report.h"
 #include "core/cam/stock_picture.h"
 #include "core/context.h"
+#include "core/hc_simulation.h"
 #include "core/hc_support.h"
 #include "core/json.h"
 
@@ -31,16 +32,6 @@ using hc_support::run;
 
 namespace cam = core::cam;
 
-struct hc_simulation {
-    std::shared_ptr<const core::Model> model;
-    std::shared_ptr<const cam::Job> job;
-    std::vector<cam::Machine> machines;
-    std::optional<cam::Program> program;
-    std::shared_ptr<cam::Playback> playback; ///< Null until it was simulated.
-    std::optional<cam::StockPicture> picture;
-    std::string report, moment; ///< The texts that were given last.
-};
-
 namespace {
 
 /** Runs all of it; what goes wrong is no result, and never one without problems. */
@@ -60,6 +51,7 @@ json::Value simulate(hc_simulation &taken, const std::function<bool(double)> &te
         return cam::not_simulated("The simulation was stopped.");
     auto report = cam::report_of(*planned.program, result, key);
     if (result.outcome != cam::Simulation::Outcome::not_simulated) {
+        taken.proved = {.key = key, .fingerprint = cam::fingerprint_of(key, *planned.program), .outcome = result.outcome, .findings = result.findings, .unknown = result.unknown};
         taken.playback = result.playback;
         taken.program = std::move(planned.program);
     }
@@ -85,7 +77,7 @@ hc_status hc_take_simulation(hc_context *context, const char *request, hc_simula
         if (job == model->jobs.end())
             return fail(HC_NOT_FOUND, ("There is no job " + id + ".").c_str());
         auto found = *job;
-        *taken = new hc_simulation{std::move(model), std::move(found), cam::machines_in(given), {}, {}, {}, {}, {}};
+        *taken = new hc_simulation{std::move(model), std::move(found), cam::machines_in(given), {}, {}, {}, {}, {}, {}};
         return HC_OK;
     });
 }
@@ -98,6 +90,7 @@ hc_status hc_run_simulation(hc_simulation *taken, hc_simulation_progress progres
     return run([&] {
         taken->playback.reset();
         taken->picture.reset();
+        taken->proved = {};
         json::Value result;
         try {
             result = simulate(*taken, [&](double done) { return progress && progress(user, done) != 0; });

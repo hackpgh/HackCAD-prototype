@@ -4,6 +4,7 @@
 #include "../drawing_parts.h"
 #include "../hole_parts.h"
 #include "core/cutting/pieces.h"
+#include "random_shapes.h"
 
 #include <cmath>
 #include <string>
@@ -37,6 +38,24 @@ inline std::vector<std::string> shaped(double width, double depth, double height
                 one.replace(place, 6, std::to_string(number++));
             steps.push_back(std::move(one));
         }
+    return steps;
+}
+
+/** Where on a blank its zero can be. */
+inline const std::vector<std::string> PLACES{"front_left", "front", "front_right", "left", "center", "right", "back_left", "back", "back_right"};
+
+/** A pocket in the top and one in the underside, which may lie over each other, and a hole through the part. */
+inline std::vector<std::string> worked_on_both_sides(random_shapes::Source &random, double width, double depth, double height) {
+    auto steps = drawings::plate({}, width, depth, height);
+    const double left = random.from(5, 12), front = random.from(5, 10);
+    int number = 1;
+    for (const bool under : {false, true})
+        for (auto &one : on_top(under ? 0 : height, box(left, front, left + random.from(12, 16), front + random.from(12, 16)), random.from(2, height / 2 - 1), true, under)) {
+            if (const auto place = one.find("SKETCH"); place != std::string::npos)
+                one.replace(place, 6, std::to_string(number++));
+            steps.push_back(std::move(one));
+        }
+    steps.push_back(drawings::hole("simple", R"("custom","diameter":9)", drawings::THROUGH, {{width - 9, depth - 9}}));
     return steps;
 }
 

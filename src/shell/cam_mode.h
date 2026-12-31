@@ -9,7 +9,6 @@
 #include "machine_library.h"
 #include "workspace_mode.h"
 
-#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QPointer>
@@ -26,10 +25,12 @@ class CamPaths;
 class CutPanel;
 class JobOverview;
 class JobPanel;
+class PostDesk;
 class SetupWork;
 class SimulationDesk;
 class ToolLibraryDialog;
 class ToolpathLayer;
+struct PostReason;
 
 /**
  * Makes the tool Job setup work and fills the CAM tab: its bar, the job with its setups in the properties panel, the blank with its
@@ -57,8 +58,7 @@ public:
     SetupWork &setups() const { return *m_setups; }
     SimulationDesk &simulation() const { return *m_desk; }
 
-    /** The files of this job were just posted as it is now; it says so when they no longer match (R-CAM-008 C9). */
-    void setPosted(const QString &job);
+    PostDesk &posts() const { return *m_post; }
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override { return !m_refused.isEmpty(); }
@@ -81,6 +81,8 @@ private:
     void openSetup(const QString &setup);
     void acceptSetup(const QString &command, const QJsonObject &args);
     void simulate();
+    void post();
+    void fix(const PostReason &reason);
     void setClick();
     void takeJawFace();
     QJsonArray selected();
@@ -119,9 +121,9 @@ private:
     MachineLibrary *m_machines;
     BitLibrary *m_bits;
     SimulationDesk *m_desk;
+    PostDesk *m_post;
     QList<CamJob> m_jobs;
     QString m_job;             ///< The ID of the job that is shown.
-    QHash<QString, QString> m_posted; ///< By job, the key of what was posted.
     QString m_refused;         ///< Why the last change was not made.
     QJsonObject m_plan;        ///< Of the job that is being set up.
     bool m_isNew = false;      ///< The job that was just made is the one to show.

@@ -316,6 +316,17 @@ std::shared_ptr<hc_simulation> Project::takeSimulation(const QByteArray &request
     return takeWith(&hc_take_simulation, &hc_free_simulation, m_context, request, reason);
 }
 
+std::shared_ptr<hc_post> Project::takePost(const QByteArray &request, const hc_simulation *simulation, QString *reason) const {
+    Q_ASSERT(onWindowThread());
+    hc_post *taken = nullptr;
+    if (hc_take_post(m_context, request.constData(), simulation, &taken) != HC_OK) {
+        if (reason)
+            *reason = QString::fromUtf8(hc_last_error());
+        return nullptr;
+    }
+    return {taken, &hc_free_post};
+}
+
 bool Project::exportCircuit(const QString &path, QString *reason) const {
     Q_ASSERT(onWindowThread());
     if (hc_export_circuit(m_context, path.toUtf8().constData()) == HC_OK)

@@ -3404,6 +3404,10 @@
         <source>Cut the blank on the screen first: every move is checked, and the time is worked out.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Make the files for the machine, or see what is still to do before.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CamMode</name>
@@ -3469,6 +3473,13 @@
     </message>
     <message>
         <source>Machining</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CamPost</name>
+    <message>
+        <source>The job could not be checked. Try again.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -14966,6 +14977,224 @@ Select %2</source>
     </message>
 </context>
 <context>
+    <name>PostDesk</name>
+    <message>
+        <source>one file for each bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>one file for each setup, with a pause for each bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>this machine is not there</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PostDialog</name>
+    <message>
+        <source>1 file saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dry run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut for real on your first run?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nobody has said yet that a dry run went well on this machine. Cut for real makes files in which the spindle turns and the bit goes into the blank. A dry run shows in air whether the zero, the directions and the clamps are right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep dry run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut for real</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post G-code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A file with this name is there already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files with these names are there already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save with a new name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is in the way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files, in the order they run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the file starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On because nobody has confirmed a dry run of yours on this machine yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The dry run went well</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick it only when you watched the whole run in air on this machine.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print setup sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving the files …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the job …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This job cannot be posted yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing was saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files from %1 no longer match this job. Do not run them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From an earlier post, and no longer matching this job: %1. Do not run them. HackCAD does not delete them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also there from an earlier post of the same job: %1. Look at the name before you start a file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 thing in the way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 things in the way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>T%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2
+Setup %3 · %4 · %5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 starts with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Runs the whole job in air, spindle off, 10 mm or more above the blank.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files cut for real: the spindle turns and the bit goes into the blank.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PostReport</name>
+    <message>
+        <source>Simulate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go to the move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Job setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PresetRow</name>
     <message>
         <source>Preset</source>
@@ -18320,10 +18549,6 @@ Select %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>How to turn the blank</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>1 Before</source>
         <translation type="unfinished"></translation>
     </message>
@@ -18333,18 +18558,6 @@ Select %2</source>
     </message>
     <message>
         <source>3 After</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>T%1  %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>T%1  %2, drawer %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bits</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18364,27 +18577,11 @@ Select %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Touch off the bit at the zero that the picture shows.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>%1: no bit is chosen yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 with T%2, %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Setup sheet · %1 · %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Setup sheet · %1 · %2 · %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 · %2 · Member: ____________________</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18396,11 +18593,163 @@ Select %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Steps</source>
+        <source>%1. %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1. %2</source>
+        <source>T%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 rpm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sticks out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Safety check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>at the zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>on the top of the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>on the board under the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>at the height of the zero point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup sheet · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 · Blank %3 · Member: ____________________</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DRY RUN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These files run in air above the blank, with the spindle off. They cut nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2 · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files, not saved yet: post them before you go to the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files, in this order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free space needed from the zero: %1 to the right (+X), %2 to the left (-X), %3 to the back (+Y), %4 to the front (-Y), %5 up (+Z), %6 down (-Z).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eye and ear protection on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clamps and screws clear of the path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emergency stop within reach, and somebody at it for the whole run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another person present for a first run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spindle switched off, and left off for the whole dry run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch the spindle on by hand only when the file stops and asks for it, and off again before you reach in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD cannot see where the blank lies on the machine, or the clamps: look before you start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fit T%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fit T%1, %2, from drawer %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>touch off X and Y at the zero in the picture, then touch off Z %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the machine measures each bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>touch off Z %1 again, and leave X and Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With the spindle off, %1; %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When the file stops for the bit: with the spindle off, %1; %2. Then go on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After that the machine measures each bit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It runs: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page %1 of %2 · %3</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18423,10 +18772,6 @@ Select %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Not ready to run: HackCAD cannot make the files for the machine yet, and the sheet is printed with them.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Page preview</source>
         <translation type="unfinished"></translation>
     </message>
@@ -18434,12 +18779,41 @@ Select %2</source>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
-    <message numerus="yes">
-        <source>%n page(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the job …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not ready to run: this job cannot be posted yet, and the sheet is printed only for a job that can be.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files are not saved yet: post them before you go to the machine.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sheet belongs to the files that you saved last.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not ready to run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dry run</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -19498,6 +19872,14 @@ Select %2</source>
     </message>
     <message>
         <source>Asked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post G-code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the files for the machine, or see what is still to do before.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

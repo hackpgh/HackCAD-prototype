@@ -9,6 +9,7 @@
 #include "job_overview.h"
 #include "joinery_table.h"
 #include "length_field.h"
+#include "post_desk.h"
 #include "project_types.h"
 #include "rate_field.h"
 #include "settings_dialog.h"
@@ -539,7 +540,13 @@ void ViewportCutTest::theToolsAreNumberedAgain() {
     QVERIFY(shop.ready());
     QCOMPARE(shop.tools(), (QStringList{u"T1 1/4 in flat upcut"_s, u"T2 60° V-bit"_s, u"T3 1/8 in flat"_s, u"T5 90° V-bit"_s}));
     QCOMPARE(shop.words(shop.overview(), u"camToolGap"_s), u"Tool numbers skip from T3 to T5"_s);
-    shop.mode().setPosted(shop.job()["id"_L1].toString());
+    QJsonArray machines; // as the tab asks: the files belong to the machine too
+    for (const auto &machine : shop.mode().machines().machines())
+        machines.append(machine.read);
+    const auto read = shop.project.query(u"jobs"_s, QJsonDocument(QJsonObject{{u"machines"_s, machines}}).toJson()).value_or(QByteArray());
+    PostedFiles files;
+    files.key = QJsonDocument::fromJson(read)["jobs"_L1][0]["postKey"_L1].toString();
+    shop.mode().posts().remember(shop.job()["id"_L1].toString(), files);
     QVERIFY(shop.ready());
     QVERIFY(shop.words(shop.overview(), u"camPostedOld"_s).isEmpty());
 

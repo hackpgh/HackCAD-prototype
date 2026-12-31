@@ -13,6 +13,7 @@
   "tapping": false,
   "template": {
     "name": "generic",
+    "controller": "grbl",
     "extension": "nc",
     "blocks": {
       "start": "G90 G94 G17\nG54",

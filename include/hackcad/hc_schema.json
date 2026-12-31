@@ -10906,6 +10906,89 @@
         }
       }
     },
+    "post_request": {
+      "description": "What hc_take_post() takes: a job, the machine profiles that there are, and what the files say of the project and the day (YYYY-MM-DD). `dryRun` is for a run in the air with the spindle off. Without a `folder` nothing is saved; `existing` is what happens when it has a file of the same name. Nothing here leaves out a check (R-CAM-023 C9).",
+      "type": "object",
+      "required": ["job", "dryRun"],
+      "additionalProperties": false,
+      "properties": {
+        "job": { "$ref": "#/$defs/id" },
+        "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } },
+        "project": { "type": "string" },
+        "date": { "type": "string" },
+        "dryRun": { "type": "boolean" },
+        "folder": { "type": "string" },
+        "existing": { "enum": ["ask", "replace", "rename"] }
+      }
+    },
+    "post_reason": {
+      "description": "Why a job cannot be posted (R-CAM-023 C10): a `code`, one plain sentence, and what it is about: a setup, an operation, the `value` of the machine as `blocking` names it, or the `moment` of a finding in seconds from the start of the simulation. Empty texts say nothing. `read_back` is a mistake of HackCAD that it found in its own file.",
+      "type": "object",
+      "required": ["code", "text", "setup", "operation", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "enum": ["placement", "pins", "grip", "operation", "empty_setup", "number", "thickness", "tap_reversal", "z_travel", "no_simulation", "old_simulation", "finding", "zero_cut_away", "machine_missing", "machine_not_ready", "template", "read_back"] },
+        "text": { "type": "string", "minLength": 1 },
+        "setup": { "type": "string" },
+        "operation": { "type": "string" },
+        "value": { "type": "string" },
+        "moment": { "type": "number", "minimum": 0 }
+      }
+    },
+    "post_report": {
+      "description": "What hc_run_post() gives. `ready`: nothing HackCAD knows of is in the way, which does not say that a file is safe; `blocked`: with all `reasons`, and no files; `saved`, with the names in `saved`; `exists`: the folder has the files in `existing`, and nothing was saved; `failed`: nothing was saved, because of the `problem`. `heading` is the comment that a file begins with. `room` is how far the machine goes from the zero of a setup, and `raised` how much higher in a dry run. `notes` say what nobody checked. `byHand` is a spindle that a hand switches, `measures` a machine that measures each bit. `postKey` is the one of the view `jobs`; `trialKey` changes with what decides where the machine goes, after which a dry run is due again (R-CAM-027 C9).",
+      "type": "object",
+      "required": ["state", "dryRun", "byHand", "measures", "reasons", "files", "room", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["ready", "blocked", "stopped", "saved", "exists", "failed"] },
+        "dryRun": { "type": "boolean" },
+        "byHand": { "type": "boolean" },
+        "measures": { "type": "boolean" },
+        "reasons": { "type": "array", "items": { "$ref": "#/$defs/post_reason" } },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "setup", "number", "heading", "bits", "seconds", "time"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "setup": { "$ref": "#/$defs/id" },
+              "number": { "type": "integer", "minimum": 1 },
+              "heading": { "type": "array", "items": { "type": "string" } },
+              "bits": {
+                "description": "In the order they are fitted, with how far each sticks out of its holder.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["number", "name", "drawer", "speed", "out"],
+                  "additionalProperties": false,
+                  "properties": { "number": { "type": "integer" }, "name": { "type": "string" }, "drawer": { "type": "string" }, "speed": { "description": "In rpm.", "type": "number" }, "out": { "type": "string" } }
+                }
+              },
+              "seconds": { "type": "number", "minimum": 0 },
+              "time": { "type": "string" }
+            }
+          }
+        },
+        "room": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["setup", "right", "left", "back", "front", "up", "down", "raised"],
+            "additionalProperties": false,
+            "properties": { "setup": { "$ref": "#/$defs/id" }, "right": { "type": "string" }, "left": { "type": "string" }, "back": { "type": "string" }, "front": { "type": "string" }, "up": { "type": "string" }, "down": { "type": "string" }, "raised": { "type": "string" } }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "saved": { "type": "array", "items": { "type": "string" } },
+        "existing": { "type": "array", "items": { "type": "string" } },
+        "problem": { "type": "string" },
+        "postKey": { "type": "string" },
+        "trialKey": { "type": "string" }
+      }
+    },
     "simulation_request": {
       "description": "What hc_take_simulation() takes: a job, and the machine profiles that there are.",
       "type": "object",
@@ -11196,15 +11279,16 @@
         },
         "units": { "description": "Of its G-code.", "enum": ["mm", "in"] },
         "fileMode": { "description": "One file for each setup or for each bit.", "enum": ["setup", "bit"] },
-        "zRemeasure": { "description": "How the height is found again after a bit change.", "enum": ["bitsetter", "probe", "hand"] },
+        "zRemeasure": { "description": "How the height is found again after a bit change; missing when nobody said (R-CAM-026 C8).", "enum": ["bitsetter", "probe", "hand"] },
+        "bitsetterStart": { "description": "Who starts the bitsetter: the block for a bit change, or the controller by itself.", "enum": ["gcode", "controller"] },
         "bitsetter": { "type": "boolean" },
         "probe": { "type": "boolean" },
         "tapping": { "type": "boolean" },
-        "axes": { "description": "By axis `direction`, 1 or -1, and `scale`.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
+        "axes": { "description": "By axis `direction`, 1 or -1, and `scale`, by which a wanted way is multiplied: an axis that goes only 98 mm when it is told 100 needs 100/98.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
         "template": {
-          "description": "The G-code around the cuts: `start`, `end`, `spindle_start`, `spindle_stop`, `bit_change` and `probe` (R-CAM-025 C1).",
+          "description": "The G-code around the cuts: `start`, `end`, `spindle_start`, `spindle_stop`, `bit_change`, `probe` and, for a machine that can tap, `spindle_reverse` (R-CAM-025 C1). `controller` says which commands may be in it; without one only those that every controller takes. `commands` are further ones that this machine takes.",
           "type": "object",
-          "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
+          "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "controller": { "enum": ["generic", "grbl"] }, "commands": { "type": "array", "maxItems": 100, "items": { "type": "string", "maxLength": 6 } }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
         },
         "origins": {
           "description": "Where values come from, by `travel`, `maxFeed`, `spindle` and `acceleration`.",
@@ -11221,7 +11305,7 @@
     "machine": {
       "description": "A machine as hc_load_machines() gives it: its file, where that comes from and whether it is ready.",
       "type": "object",
-      "required": ["id", "name", "travel", "maxFeed", "spindle", "units", "fileMode", "zRemeasure", "bitsetter", "probe", "tapping", "axes", "template", "origins", "owner", "file", "ready", "blocking", "short"],
+      "required": ["id", "name", "travel", "maxFeed", "spindle", "units", "fileMode", "bitsetter", "probe", "tapping", "axes", "template", "origins", "owner", "file", "ready", "blocking", "short"],
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" },
@@ -11236,15 +11320,16 @@
         },
         "units": { "description": "Of its G-code.", "enum": ["mm", "in"] },
         "fileMode": { "description": "One file for each setup or for each bit.", "enum": ["setup", "bit"] },
-        "zRemeasure": { "description": "How the height is found again after a bit change.", "enum": ["bitsetter", "probe", "hand"] },
+        "zRemeasure": { "description": "How the height is found again after a bit change; missing when nobody said (R-CAM-026 C8).", "enum": ["bitsetter", "probe", "hand"] },
+        "bitsetterStart": { "description": "Who starts the bitsetter: the block for a bit change, or the controller by itself.", "enum": ["gcode", "controller"] },
         "bitsetter": { "type": "boolean" },
         "probe": { "type": "boolean" },
         "tapping": { "type": "boolean" },
-        "axes": { "description": "By axis `direction`, 1 or -1, and `scale`.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
+        "axes": { "description": "By axis `direction`, 1 or -1, and `scale`, by which a wanted way is multiplied: an axis that goes only 98 mm when it is told 100 needs 100/98.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
         "template": {
-          "description": "The G-code around the cuts: `start`, `end`, `spindle_start`, `spindle_stop`, `bit_change` and `probe` (R-CAM-025 C1).",
+          "description": "The G-code around the cuts: `start`, `end`, `spindle_start`, `spindle_stop`, `bit_change`, `probe` and, for a machine that can tap, `spindle_reverse` (R-CAM-025 C1). `controller` says which commands may be in it; without one only those that every controller takes. `commands` are further ones that this machine takes.",
           "type": "object",
-          "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
+          "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "controller": { "enum": ["generic", "grbl"] }, "commands": { "type": "array", "maxItems": 100, "items": { "type": "string", "maxLength": 6 } }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
         },
         "origins": {
           "description": "Where values come from, by `travel`, `maxFeed`, `spindle` and `acceleration`.",

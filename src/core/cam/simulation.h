@@ -37,6 +37,7 @@ struct Planned {
     Bit bit;
     Toolpath path;
     std::optional<double> lowest = {}; ///< As deep as its tip may go into the board under the blank, in the coordinates of the setup.
+    int tool = 1;                      ///< The number of its bit in the job.
 };
 
 /** A round hole whose width is measured in the blank after a setup, in the coordinates of that setup (SCR-CAM-03 E6). */

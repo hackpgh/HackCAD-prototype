@@ -53,6 +53,7 @@ SimulationDesk::SimulationDesk(const ModeHost &host, std::function<QJsonArray()>
     connect(m_panel, &SimulationPanel::simulateWanted, this, &SimulationDesk::simulate);
     connect(m_panel, &SimulationPanel::cancelWanted, this, &SimulationDesk::cancel);
     connect(m_panel, &SimulationPanel::closeWanted, this, &SimulationDesk::closeWanted);
+    connect(m_panel, &SimulationPanel::postWanted, this, &SimulationDesk::postWanted);
     connect(m_panel, &SimulationPanel::findingWanted, this, &SimulationDesk::goTo);
     connect(&m_bar->scrubber(), &SimulationScrubber::findingWanted, this, &SimulationDesk::goTo);
 }

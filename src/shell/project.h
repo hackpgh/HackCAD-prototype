@@ -281,6 +281,11 @@ public:
     /** Likewise with hc_take_simulation(), for a job of the CAM tab (R-CAM-020); `request` is a `simulation_request`. */
     std::shared_ptr<hc_simulation> takeSimulation(const QByteArray &request, QString *reason = nullptr) const;
     /**
+     * Likewise with hc_take_post(), for the files of a job (R-CAM-023); `request` is a `post_request`.
+     * @param simulation of this job, done to its end; null for none
+     */
+    std::shared_ptr<hc_post> takePost(const QByteArray &request, const hc_simulation *simulation, QString *reason = nullptr) const;
+    /**
      * Writes the circuit as a file for HackBench with hc_export_circuit() (R-ELEC-002). It changes nothing.
      * @return false when the core refused, as for a circuit without parts, or the file could not be written; then `reason` says why
      */

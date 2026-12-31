@@ -44,6 +44,7 @@ signals:
     void simulateWanted();
     void cancelWanted();
     void closeWanted();
+    void postWanted();
     void findingWanted(int finding);
 
 protected:
@@ -62,7 +63,7 @@ private:
 
     QLabel *m_line, *m_note;
     QProgressBar *m_progress;
-    QPushButton *m_run, *m_cancel, *m_close;
+    QPushButton *m_run, *m_cancel, *m_post, *m_close;
     QWidget *m_all; ///< Everything that a result has.
     Group m_findings, m_times, m_sizes, m_unknown, m_notes;
     QList<QPushButton *> m_cards;

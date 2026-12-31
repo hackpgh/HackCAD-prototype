@@ -52,7 +52,7 @@ inline Vec zero_on_table(const core::cam::Box &blank, const std::string &place, 
     return {along(says("left"), says("right"), blank.high.x - blank.low.x), along(says("front"), says("back"), blank.high.y - blank.low.y), on_top ? blank.high.z - blank.low.z : 0};
 }
 
-inline const std::vector<std::string> PLACES{"front_left", "front", "front_right", "left", "center", "right", "back_left", "back", "back_right"};
+using cam_work::PLACES;
 inline const std::vector<std::string> FLIPS{"none", "x", "y"};
 
 } // namespace turned_work

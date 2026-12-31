@@ -31,8 +31,6 @@ json::Value text(std::string value) { return {std::move(value)}; }
 
 const char *name_of(Fit::State state) { return state == Fit::State::fits ? "fits" : state == Fit::State::large ? "large" : "unknown"; }
 
-Reach reach_of(const Machine *machine) { return machine ? Reach{.x = machine->travel[0], .y = machine->travel[1]} : Reach{}; }
-
 std::string name_of_body(const Model &model, const eval::Plan &plan, const std::string &id) {
     const auto *body = eval::body_in(plan, id);
     return body ? body_name(model, id, body->name, body->part) : id;

@@ -1,26 +1,40 @@
 /**
  * @file
- * The pages of the setup sheet of a machining job, as far as they are built: how the blank lies and how it is turned (SCR-CAM-04).
+ * The pages of the setup sheet of a machining job (R-CAM-028, SCR-CAM-04).
  */
 #pragma once
 
 #include "cam_job.h"
+#include "post_report.h"
 #include "sheet_pdf.h"
 
 #include <QCoreApplication>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 /**
- * A page for each setup: the blank from above with its zero and its pins, the steps, the turn in words and in three pictures, and the
- * bits. The turn comes from the core's view `setup_turn`, as in the panel and in the view. It is marked as not ready to run, as there
- * are no files for the machine yet.
+ * What somebody at the machine needs to run the files of a job: how the blank lies, where the zero is, how the blank is turned, the
+ * steps with the files, the bits and the safety check. The files, the bits and the free space are what the core says of the files, so
+ * that the sheet cannot say anything else than they do. Without files it says NOT READY TO RUN.
  */
 class SetupSheet {
     Q_DECLARE_TR_FUNCTIONS(SetupSheet)
 public:
-    /** @param project its name, @param date as it is written, @param onLetter else A4 */
-    static QList<PaperPage> pages(const CamJob &job, const QString &project, const QString &date, bool onLetter);
+    /** What the sheet belongs to. */
+    struct Run {
+        QString project, date;  ///< The name of the project; the date as it is written.
+        PostReport report;      ///< Without a state while the job is still checked.
+        QStringList saved;      ///< The names of the files as they were saved; empty while they were not.
+
+        bool isReady() const { return report.canPost(); }
+    };
+    /** @param onLetter else A4. Small pictures are taken when only these get it onto one page. */
+    static QList<PaperPage> pages(const CamJob &job, const Run &run, bool onLetter);
     /** What to do in a setup, in order; the turn of the blank is one of the steps. */
-    static QStringList steps(const CamJob &job, qsizetype setup);
+    static QStringList steps(const CamJob &job, qsizetype setup, const Run &run);
+    /** The lines of the safety check. */
+    static QStringList checks(const PostReport &report);
+    /** How much room the bit needs around the zero of a setup; empty while it is not known. */
+    static QString freeSpace(const PostReport &report, const QString &setup);
 };

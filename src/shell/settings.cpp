@@ -22,12 +22,12 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
+    ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), DRY_RUNS("dryRuns"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
     BODIES("sketchBodies"), GRID("groundGrid"), WIRES("looseWires"), MACHINED("machinedFaces"), STATUS_BLOCK("statusBlock"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"),
     LANGUAGE("language"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
-    PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings"), SLICERS("slicers"), TUTORIALS("tutorials"), ART_FONT("text/font");
+    PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings"), POSTED("posted"), SLICERS("slicers"), TUTORIALS("tutorials"), ART_FONT("text/font");
 constexpr QLatin1StringView REPORT_REPOSITORY("reports/repository"), DEFAULT_REPOSITORY("hackpgh/HackCAD-prototype");
 /** The themes by the names they have in the profile. */
 constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::System, QLatin1StringView("system")},
@@ -139,6 +139,7 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
     m_recentTools = m_file->value(RECENT_TOOLS).toStringList();
     m_exports = m_file->value(EXPORTS).toStringList();
     m_cuttings = m_file->value(CUTTINGS).toStringList();
+    m_posted = m_file->value(POSTED).toStringList();
     m_spaceFolder = m_file->value(SPACE_FOLDER).toString();
     if (const auto repository = m_file->value(REPORT_REPOSITORY).toString(); report::isRepository(repository.toStdString()))
         m_reportRepository = repository;
@@ -202,6 +203,18 @@ void Settings::addToolUse(const QString &tool) {
     auto uses = m_profile.value(TOOL_USES, QJsonObject()).toObject();
     uses[tool] = uses.value(tool).toInt() + 1;
     m_profile.set(TOOL_USES, uses);
+}
+
+// trace: R-CAM-027.C7
+Settings::DryRun Settings::dryRun(const QString &machine) const {
+    const auto entry = m_profile.value(DRY_RUNS, QJsonObject()).toObject().value(machine).toObject();
+    return {.tried = entry[QLatin1String("tried")].toString(), .confirmed = entry[QLatin1String("confirmed")].toString()};
+}
+
+void Settings::setDryRun(const QString &machine, const DryRun &state) {
+    auto all = m_profile.value(DRY_RUNS, QJsonObject()).toObject();
+    all[machine] = QJsonObject{{QStringLiteral("tried"), state.tried}, {QStringLiteral("confirmed"), state.confirmed}};
+    m_profile.set(DRY_RUNS, all);
 }
 
 bool Settings::picturesOffered() const { return m_profile.value(OFFERED, false).toBool(); }
@@ -472,6 +485,13 @@ QJsonObject Settings::lastCutting(const QString &project) const { return project
 
 QString Settings::lastCuttingProfile() const {
     return m_cuttings.isEmpty() ? QString() : exportEntry(m_cuttings.first())[QLatin1String("profile")].toString();
+}
+
+QJsonObject Settings::posted(const QString &project) const { return projectEntry(m_posted, project); }
+
+void Settings::setPosted(const QString &project, const QJsonObject &jobs) {
+    if (keepEntry(m_posted, project, jobs))
+        write(POSTED, m_posted);
 }
 
 void Settings::setLastCutting(const QString &project, const QJsonObject &choices) {

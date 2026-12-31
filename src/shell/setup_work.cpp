@@ -3,7 +3,6 @@
 #include "project.h"
 #include "screen_part.h"
 #include "setup_panel.h"
-#include "setup_sheet_dialog.h"
 #include "turn_layer.h"
 #include "viewport.h"
 
@@ -99,12 +98,4 @@ void SetupWork::save(const QJsonObject &made) {
     for (const auto &note : made["notes"_L1].toArray())
         notes << note.toString();
     emit said(notes.join(u' '));
-}
-
-// trace: SCR-CAM-04.I1
-void SetupWork::showSheet(const CamJob &job) {
-    delete m_sheet.data();
-    m_sheet = new SetupSheetDialog(job, m_host.project.name(), m_host.viewport.window());
-    m_sheet->setAttribute(Qt::WA_DeleteOnClose);
-    m_sheet->open();
 }

@@ -5,8 +5,8 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
-#include <cstdio>
 #include <filesystem>
 #include <functional>
 #include <initializer_list>
@@ -385,9 +385,10 @@ Entry in_alloy(const Entry &entry, const std::string &alloy) {
 }
 
 std::string decimals(double value) {
-    char digits[48];
-    std::snprintf(digits, sizeof digits, "%.3f", value);
-    std::string result = digits;
+    // Not with printf(): that writes a comma where the system does, also into the commands of a machine.
+    std::array<char, 340> digits{};
+    const auto end = std::to_chars(digits.data(), digits.data() + digits.size(), value, std::chars_format::fixed, 3).ptr;
+    std::string result(digits.data(), end);
     result.erase(result.find_last_not_of('0') + 1);
     if (result.ends_with('.'))
         result.pop_back();

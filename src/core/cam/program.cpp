@@ -145,14 +145,17 @@ Planning program_of(const Model &model, const Job &job, const Machine *machine, 
         program.acceleration = usable(machine->acceleration);
     }
     const Shop shop{.model = model, .job = job, .material = material_of(model, eval::plan_of(model), job), .limits = program.limits, .tapping = machine && machine->tapping, .store = store, .stop = stop};
+    std::vector<Refused> refused;
     for (std::size_t number = 0; number < job.setups.size(); ++number) {
         const auto &setup = job.setups[number];
         const auto left = remaining(model, job, *placed.blank, setup, stop);
         const auto piece = workpiece_in(model, job, setup, stop);
         if (stop())
             return {.program = {}, .problem = {}, .stopped = true};
-        if (!piece)
-            return fail("The body of this job cannot be built or placed in its blank in setup " + setup.name + ". Repair it first.");
+        if (!piece) {
+            refused.push_back({.setup = setup.id, .text = "The body of this job cannot be built or placed in its blank in setup " + setup.name + ". Repair it first."});
+            continue;
+        }
         PlannedSetup planned{.id = setup.id, .name = setup.name, .frame = piece->frame, .notes = notes_of(model, job, *placed.blank, setup, stop), .doubt = left.doubt ? doubt_text(setup, *left.doubt, model.units) : std::string()};
         auto grip = grip_of(model, job, number, left, stop);
         planned.obstacles = std::move(grip.obstacles);
@@ -164,13 +167,20 @@ Planning program_of(const Model &model, const Job &job, const Machine *machine, 
             auto path = toolpath(shop, operation, *piece);
             if (path.stopped)
                 return {.program = {}, .problem = {}, .stopped = true};
-            if (auto refusal = refusal_of(operation, path); !refusal.empty())
-                return fail(std::move(refusal));
+            if (auto refusal = refusal_of(operation, path); !refusal.empty()) {
+                refused.push_back({.setup = setup.id, .operation = operation.id, .text = std::move(refusal)});
+                continue;
+            }
             const double lowest = lowest_of(operation, path, *piece);
-            planned.operations.push_back({.id = operation.id, .name = operation.name, .type = operation.type, .bit = *tool_in(job, operation.tool)->bit, .path = std::move(path), .lowest = lowest});
+            const auto *tool = tool_in(job, operation.tool);
+            planned.operations.push_back({.id = operation.id, .name = operation.name, .type = operation.type, .bit = *tool->bit, .path = std::move(path), .lowest = lowest, .tool = tool->number});
         }
         planned.measured = measured_in(*piece, setup);
         program.setups.push_back(std::move(planned));
+    }
+    if (!refused.empty()) {
+        auto first = refused.front().text;
+        return {.program = {}, .problem = std::move(first), .refused = std::move(refused)};
     }
     return {.program = std::move(program)};
 }

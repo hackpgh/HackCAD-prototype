@@ -1,5 +1,6 @@
 #include "core/cam/machine.h"
 
+#include "core/cam/gcode_template.h"
 #include "core/json_fields.h"
 #include "core/profile_layers.h"
 #include "core/schema.h"
@@ -30,10 +31,6 @@ constexpr char BYTES[] = {
 
 constexpr std::array<const char *, 3> AXES{"x", "y", "z"}, AXIS_NAMES{"X", "Y", "Z"};
 
-/** The blocks of a template, and the places in them that the post fills in (R-CAM-025 C1, C3). */
-constexpr std::array<std::string_view, 6> BLOCKS{"start", "end", "spindle_start", "spindle_stop", "bit_change", "probe"};
-constexpr std::array<std::string_view, 7> PLACES{"tool_number", "tool_name", "spindle_speed", "safe_height", "program_name", "units", "wait_time"};
-
 /** A member as a value of a machine: something that is no number counts as a wrong one, not as a missing one. */
 Value value_of(const json::Value *object, std::string_view name) {
     const auto *found = object ? object->member(name) : nullptr;
@@ -58,35 +55,6 @@ std::optional<std::string> fault(const Value &value) {
     return *value > 0 ? std::nullopt : std::optional<std::string>("must be over 0");
 }
 
-/** Why the text of a block cannot be used: a named place that nobody fills in, or a brace that is not closed. */
-std::optional<std::string> block_problem(const std::string &name, std::string_view text) {
-    std::size_t line = 1;
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        const auto where = [&] { return "the block `" + name + "`, line " + std::to_string(line); };
-        if (text[i] == '\n')
-            ++line;
-        if (text[i] == '}')
-            return where() + ", has a } without a {";
-        if (text[i] != '{')
-            continue;
-        const auto end = text.find_first_of("{}\n", i + 1);
-        if (end == std::string_view::npos || text[end] != '}')
-            return where() + ", has a { without a }";
-        const auto place = text.substr(i + 1, end - i - 1);
-        if (std::ranges::find(PLACES, place) == PLACES.end())
-            return where() + ", has an unknown place {" + std::string(place) + "}";
-        i = end;
-    }
-    return {};
-}
-
-std::string block_of(const Template &dialect, std::string_view name) {
-    const auto found = dialect.blocks.find(name);
-    return found == dialect.blocks.end() ? std::string() : found->second;
-}
-
-bool blank(std::string_view text) { return text.find_first_not_of(" \t\r\n") == std::string_view::npos; }
-
 /** The two speeds of the spindle count as one value: a member reads them together on its plate. */
 std::optional<std::string> spindle_fault(const Machine &machine) {
     const auto low = fault(machine.lowest), high = fault(machine.highest);
@@ -99,6 +67,24 @@ std::optional<std::string> spindle_fault(const Machine &machine) {
     if (*machine.lowest > *machine.highest)
         return "the lowest speed is over the highest";
     return {};
+}
+
+/** What a machine that changes bits within a file has to say about it (R-CAM-004 C3, R-CAM-026 C8). */
+std::vector<Blocker> change_blockers(const Machine &machine) {
+    std::vector<Blocker> result;
+    if (!has_block(machine.dialect, "bit_change"))
+        result.push_back({"bit-change block", "missing"});
+    if (machine.z_remeasure.empty())
+        result.push_back({"how Z is measured after a bit change", "missing"});
+    if (machine.z_remeasure == "bitsetter") {
+        if (!machine.bitsetter)
+            result.push_back({"how Z is measured after a bit change", "the machine has no bitsetter"});
+        if (machine.bitsetter_start.empty())
+            result.push_back({"who starts the bitsetter", "missing"});
+    }
+    if (machine.z_remeasure == "probe" && !machine.probe)
+        result.push_back({"how Z is measured after a bit change", "the machine has no probe"});
+    return result;
 }
 
 /** A machine from a file, or why it cannot be used, naming the field. */
@@ -148,7 +134,16 @@ json::Value template_json(const Template &dialect) {
     json::Object blocks;
     for (const auto &[name, block] : dialect.blocks)
         blocks.emplace(name, text(block));
-    return {json::Object{{"name", text(dialect.name)}, {"extension", text(dialect.extension)}, {"blocks", {std::move(blocks)}}}};
+    json::Object result{{"name", text(dialect.name)}, {"extension", text(dialect.extension)}, {"blocks", {std::move(blocks)}}};
+    if (!dialect.controller.empty())
+        result.emplace("controller", text(dialect.controller));
+    if (!dialect.commands.empty()) {
+        json::Array commands;
+        for (const auto &one : dialect.commands)
+            commands.push_back(text(one));
+        result.emplace("commands", json::Value{std::move(commands)});
+    }
+    return {std::move(result)};
 }
 
 json::Value origins_json(const Machine &machine) {
@@ -170,21 +165,6 @@ json::Value blocking_json(const std::vector<Blocker> &blocking) {
 
 } // namespace
 
-std::optional<std::string> template_problem(const Template &dialect) {
-    if (blank(dialect.extension))
-        return "the file extension is missing";
-    for (const auto &[name, block] : dialect.blocks) {
-        if (std::ranges::find(BLOCKS, name) == BLOCKS.end())
-            return "the block `" + name + "` is unknown";
-        if (auto problem = block_problem(name, block))
-            return problem;
-    }
-    for (const auto *name : {"start", "end"})
-        if (blank(block_of(dialect, name)))
-            return "the block `" + std::string(name) + "` is empty";
-    return {};
-}
-
 std::vector<Blocker> blockers(const Machine &machine) {
     std::vector<Blocker> result;
     const auto add = [&](std::string name, std::optional<std::string> reason) {
@@ -196,9 +176,15 @@ std::vector<Blocker> blockers(const Machine &machine) {
     add("highest feed X and Y", fault(machine.feed_xy));
     add("highest feed Z", fault(machine.feed_z));
     add("spindle range", spindle_fault(machine));
-    add("G-code template", template_problem(machine.dialect));
-    if (machine.file_mode == "setup" && blank(block_of(machine.dialect, "bit_change"))) // R-CAM-004 C3
-        add("bit-change block", "missing");
+    for (std::size_t i = 0; i < machine.axes.size(); ++i) {
+        const auto &axis = machine.axes[i];
+        if (std::abs(axis.direction) != 1 || !std::isfinite(axis.scale) || axis.scale <= 0)
+            result.push_back({std::string("direction and scale of ") + AXIS_NAMES[i], "a direction is 1 or -1, and a scale is over 0"});
+    }
+    add("G-code template", template_problem(machine));
+    if (machine.file_mode == "setup")
+        for (auto &one : change_blockers(machine))
+            result.push_back(std::move(one));
     if (machine.air_cut == "outstanding")
         add("air cut", "not confirmed yet");
     return result;
@@ -271,6 +257,7 @@ Machine machine_of(const json::Value &value) {
     take(result.units, value, "units");
     take(result.file_mode, value, "fileMode");
     take(result.z_remeasure, value, "zRemeasure");
+    take(result.bitsetter_start, value, "bitsetterStart");
     take(result.air_cut, value, "airCut");
     result.bitsetter = yes(value, "bitsetter", false);
     result.probe = yes(value, "probe", false);
@@ -282,6 +269,11 @@ Machine machine_of(const json::Value &value) {
     if (const auto *given = value.member("template")) {
         result.dialect.name = text_of(*given, "name");
         result.dialect.extension = text_of(*given, "extension");
+        take(result.dialect.controller, *given, "controller");
+        if (const auto *commands = given->member("commands"); commands && commands->as<json::Array>())
+            for (const auto &one : *commands->as<json::Array>())
+                if (const auto *name = one.as<std::string>())
+                    result.dialect.commands.push_back(*name);
         if (const auto *blocks = given->member("blocks"); blocks && blocks->as<json::Object>())
             for (const auto &[name, block] : *blocks->as<json::Object>())
                 if (const auto *words = block.as<std::string>())
@@ -309,7 +301,6 @@ json::Value to_json(const Machine &machine) {
                         {"spindle", {std::move(spindle)}},
                         {"units", text(machine.units)},
                         {"fileMode", text(machine.file_mode)},
-                        {"zRemeasure", text(machine.z_remeasure)},
                         {"bitsetter", {machine.bitsetter}},
                         {"probe", {machine.probe}},
                         {"tapping", {machine.tapping}},
@@ -322,8 +313,13 @@ json::Value to_json(const Machine &machine) {
                         {"blocking", blocking_json(blocking)},
                         {"short", text(short_text(blocking))}};
     put(result, "acceleration", machine.acceleration);
-    if (!machine.air_cut.empty())
-        result.emplace("airCut", text(machine.air_cut));
+    const auto say = [&](const char *name, const std::string &value) {
+        if (!value.empty())
+            result.emplace(name, text(value));
+    };
+    say("zRemeasure", machine.z_remeasure);
+    say("bitsetterStart", machine.bitsetter_start);
+    say("airCut", machine.air_cut);
     return {std::move(result)};
 }
 

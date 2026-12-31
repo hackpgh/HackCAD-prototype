@@ -1,6 +1,6 @@
 /**
  * @file
- * The work on the setups of a machining job: the panel Add setup, the turn in the view, the files of a side and the setup sheet (R-CAM-017 to R-CAM-019).
+ * The work on the setups of a machining job: the panel Add setup, the turn in the view, and the files of a side (R-CAM-017 to R-CAM-019).
  */
 #pragma once
 
@@ -15,7 +15,6 @@
 #include <QString>
 
 class SetupPanel;
-class SetupSheetDialog;
 class TurnLayer;
 
 /** Has the panel of a setup and shows its turn. It changes nothing in the project itself: the CAM tab sends the commands. */
@@ -43,8 +42,6 @@ public:
     /** Asks this for the file instead of the system; for tests. */
     void setAskFile(FileSaving::AskFile ask) { m_askFile = std::move(ask); }
 
-    void showSheet(const CamJob &job);
-
 signals:
     /** The setup is to be made or changed by this command. */
     void wanted(const QString &command, const QJsonObject &args);
@@ -57,7 +54,6 @@ private:
 
     const ModeHost m_host;
     QPointer<SetupPanel> m_panel;
-    QPointer<SetupSheetDialog> m_sheet;
     TurnLayer *m_layer;
     FileSaving::AskFile m_askFile;
     QString m_part, m_format; ///< Of the file that is made.

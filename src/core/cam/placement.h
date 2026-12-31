@@ -50,6 +50,9 @@ double usual_margin(Units units);
 struct Reach {
     std::optional<double> x = {}, y = {};
 };
+struct Machine;
+/** That of a machine; nothing is known of a null one. */
+Reach reach_of(const Machine *machine);
 
 /** Whether a blank is within the reach of a machine. */
 struct Fit {

@@ -155,7 +155,7 @@ void ViewportSetupTest::theTurnIsShown() {
     QVERIFY(sheet && sheet->isVisible());
     const auto said = sheet->findChild<QWidget *>(u"SCR-CAM-04.E4"_s)->accessibleDescription();
     QVERIFY2(said.contains(OVER_X) && said.contains("Pin holes line up"_L1), qPrintable(said));
-    QCOMPARE(SetupSheet::pages(shop.cam(), u"Table"_s, u"today"_s, true).size(), 2);
+    QCOMPARE(SetupSheet::pages(shop.cam(), {.project = u"Table"_s, .date = u"today"_s, .report = {}, .saved = {}}, true).size(), 1);
     sheet->close();
 }
 
@@ -213,7 +213,7 @@ void ViewportSetupTest::everyTurnIsTheSameEverywhere() {
             if (mark.edge == "left"_L1 && button == "flipY"_L1)
                 QVERIFY(std::abs(from.x - measured(first, first.low).x) < 1e-6 && to.x > measured(second, second.high).x);
         }
-        const auto steps = SetupSheet::steps(job, 1).join(u'\n');
+        const auto steps = SetupSheet::steps(job, 1, {}).join(u'\n');
         QVERIFY2(steps.contains(sentence) && !steps.contains(sentence == OVER_X ? OVER_Y : OVER_X), qPrintable(steps));
         QVERIFY(joinery_table::run(shop.project, u"delete_setup"_s, {{u"setup"_s, job.setups[1].id}}));
         QVERIFY(shop.ready());

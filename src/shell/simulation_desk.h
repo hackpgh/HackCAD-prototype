@@ -55,6 +55,7 @@ public:
 
 signals:
     void closeWanted();
+    void postWanted();
     /** This operation is to be chosen in the list of the job. */
     void operationWanted(const QString &operation);
     /** A result came, or went. */

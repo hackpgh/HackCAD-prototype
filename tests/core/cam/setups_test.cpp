@@ -55,23 +55,6 @@ namespace {
 /** Random parts with work on both sides, in blanks with some above and under them. */
 struct RandomSetups : testing::TestWithParam<unsigned> {};
 
-const std::vector<std::string> PLACES{"front_left", "front", "front_right", "left", "center", "right", "back_left", "back", "back_right"};
-
-/** A pocket in the top and one in the underside, which may lie over each other, and a hole through the part. */
-std::vector<std::string> worked_on_both_sides(random_shapes::Source &random, double width, double depth, double height) {
-    auto steps = drawings::plate({}, width, depth, height);
-    const double left = random.from(5, 12), front = random.from(5, 10);
-    int number = 1;
-    for (const bool under : {false, true})
-        for (auto &one : on_top(under ? 0 : height, box(left, front, left + random.from(12, 16), front + random.from(12, 16)), random.from(2, height / 2 - 1), true, under)) {
-            if (const auto place = one.find("SKETCH"); place != std::string::npos)
-                one.replace(place, 6, std::to_string(number++));
-            steps.push_back(std::move(one));
-        }
-    steps.push_back(drawings::hole("simple", R"("custom","diameter":9)", drawings::THROUGH, {{width - 9, depth - 9}}));
-    return steps;
-}
-
 /** What the machine would do in the setup that is gone to: the bit goes through what is really left. */
 void cut_setup(Several &mill, Sheet &sheet, int &cuts, int &noted, int *doubted = nullptr) {
     const auto &setup = mill.work.setups[mill.at];

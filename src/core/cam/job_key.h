@@ -27,6 +27,9 @@ std::string key_of(const Model &model, const Job &job, const Machine *machine, c
 /** The key of the files of a job: also another one when a bit gets another number or name, which its files say (R-CAM-008 C9). */
 std::string post_key_of(const Job &job, const std::string &key);
 
+/** What of a machine decides where a file moves it: after any of it changed, the first file is one for a dry run again (R-CAM-027 C9). */
+std::string trial_key_of(const Machine &machine);
+
 /** The key of a job together with every move that was worked out for it. */
 std::string fingerprint_of(const std::string &key, const Program &program);
 

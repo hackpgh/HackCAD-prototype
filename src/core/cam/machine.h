@@ -7,8 +7,9 @@
  *
  * File: `id`, `name`, `travel` (`x`, `y`, `z` in mm), `maxFeed` (`xy` and `z` in mm/min), `spindle` (`lowest` and `highest` in rpm, `control`:
  * `gcode` or `hand`), `units` (`mm` or `in`), `fileMode` (`setup` or `bit`: one file for each), `zRemeasure` (`bitsetter`, `probe` or
- * `hand`), `bitsetter`, `probe`, `tapping`, `axes` (by axis `direction`, 1 or -1, and `scale`), `template` (`name`, `extension` and the
- * `blocks` of G-code), `origins` (by value: `origin`, which is `measured`, `published` or `not_set`, `source`, `link` and `date`) and
+ * `hand`), `bitsetter`, `probe`, `tapping`, `axes` (by axis `direction`, 1 or -1, and `scale`, see Axis), `template` (`name`, `extension` and the
+ * `blocks` of G-code; `controller`, which is `grbl` or missing, and `commands`, further ones that it takes), `bitsetterStart` (`gcode` or
+ * `controller`), `origins` (by value: `origin`, which is `measured`, `published` or `not_set`, `source`, `link` and `date`) and
  * `airCut` (`outstanding` or `confirmed`; missing when nobody asked for one).
  */
 #pragma once
@@ -37,7 +38,10 @@ struct Origin {
     std::string date; ///< YYYY-MM-DD.
 };
 
-/** One axis: which way it runs and how far it goes for each step that it is told, 1 for exactly that. */
+/**
+ * One axis: which way it runs, and the factor that puts its lengths right. The file tells it the wanted length times the scale: an axis that
+ * goes only 98 mm when it is told 100 needs 100/98.
+ */
 struct Axis {
     double direction = 1;
     double scale = 1;
@@ -48,6 +52,8 @@ struct Template {
     std::string name;
     std::string extension;
     std::map<std::string, std::string, std::less<>> blocks;
+    std::string controller = {};            ///< `grbl`, or empty: then only what every controller takes.
+    std::vector<std::string> commands = {}; ///< Further ones that somebody knows it takes, such as `M6`.
 };
 
 /** A number of a machine: nothing when the file has none, and not a number when what it has is none. */
@@ -64,7 +70,8 @@ struct Machine {
     std::string control = "hand";     ///< Who starts the spindle: `gcode` or `hand`.
     std::string units = "mm";         ///< Of its G-code.
     std::string file_mode = "setup";  ///< `setup` or `bit`.
-    std::string z_remeasure = "hand"; ///< How the height is found again after a bit change: `bitsetter`, `probe` or `hand`.
+    std::string z_remeasure = {};     ///< How the height is found again after a bit change: `bitsetter`, `probe` or `hand`; empty when nobody said.
+    std::string bitsetter_start = {}; ///< Who starts the bitsetter: the block for a bit change (`gcode`) or the `controller`; empty when nobody said.
     bool bitsetter = false, probe = false, tapping = false;
     std::array<Axis, 3> axes = {};
     Template dialect = {};
@@ -85,9 +92,6 @@ std::vector<Blocker> blockers(const Machine &machine);
 
 /** Those as a line shows them: `travel missing`, `travel X missing and 2 more`; empty for none. */
 std::string short_text(const std::vector<Blocker> &blocking);
-
-/** Why a template cannot be used, with its block and line (R-CAM-025 C2, C3); nothing when it can. */
-std::optional<std::string> template_problem(const Template &dialect);
 
 /** All machines, and what was wrong with the files. */
 struct Machines {
