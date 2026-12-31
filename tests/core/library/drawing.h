@@ -287,6 +287,8 @@ std::vector<File> electronic_parts();
 
 /** The electronic parts that are finished boards or are wired to one: controllers, drivers, a relay, a converter and a light strip. */
 std::vector<File> electronic_modules();
+/** Finished boards that a project only has to hold (R-ELEC-023, R-LIB-017). */
+std::vector<File> electronic_boards();
 
 /** The parts of the shelves Motion and Profiles (recipes_motion.cpp). */
 std::vector<File> motion_and_profiles();

@@ -140,7 +140,10 @@ QStringList problemsOf(const QWidget &window, const QWidget *within = nullptr) {
         if (!isControl(*part) && !qobject_cast<const QLabel *>(part))
             continue;
         const auto *area = scrollsIn(*part);
-        const auto place = placeIn(area ? *area : *part, window);
+        const auto *outermost = area; // a table that scrolls may be in a panel that scrolls too
+        while (const auto *around = outermost ? scrollsIn(*outermost) : nullptr)
+            outermost = around;
+        const auto place = placeIn(outermost ? *outermost : *part, window);
         if (!window.rect().contains(place))
             problems << nameOf(*part) + u" is not inside the window"_s;
         if (const auto *scroll = qobject_cast<const QScrollArea *>(area)) {

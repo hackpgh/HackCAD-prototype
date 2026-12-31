@@ -1782,6 +1782,22 @@
     "E5": {},
     "E6": {}
   },
+  "DLG-ELEC-06": {
+    "E1": {},
+    "E2": {},
+    "E3": { "except": { "Screw into plastic": "the other choice of the list; viewport_modules_test reads the list", "16 standoffs · M2.5 heat-set inserts": "an example count; viewport_modules_test reads 14 of four modules" } },
+    "E4": {}
+  },
+  "DLG-ELEC-07": {
+    "E1": { "except": { "100 mm": "an example that is typed; viewport_modules_test types it in an inch project" } },
+    "E2": { "state": "rectangle" },
+    "E3": {},
+    "E4": {}
+  },
+  "SCR-ELEC-09": {
+    "E1": {},
+    "E5": { "in": "E1", "except": { "3 mm clear around every part": "the row adds its level and the module; viewport_modules_test reads it", "USB port lines up with the side hole": "the row adds its level and the module; viewport_modules_test reads it", "Touches a part or cuts into it": "the module of the picture stands free; design_check_test finds one that touches", "Not checked": "the module of the picture is in a case; design_check_test has one that is not" } }
+  },
   "SCR-ASM-01": {
     "E1": {
       "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Links", "Explode", "Interference", "Print BOM"]

@@ -3,6 +3,7 @@
 
 #include "core/artwork/outlines.h"
 #include "core/electronics/board_form.h"
+#include "core/electronics/mounting_plate.h"
 #include "core/eval/key.h"
 #include "core/kernel/motion.h"
 #include "core/library/part.h"
@@ -101,6 +102,28 @@ eval::Step circuit_board() {
     auto step = steps::picking("board", 1, {});
     const auto form = core::electronics::typed_form(80, 40, 3, 1.6, {{"drill-1", {10, 10}, 3.2}});
     step.references["form"] = core::electronics::solid_text(std::get<core::electronics::BoardForm>(form));
+    return step;
+}
+
+/** The same board, typed from measurements. */
+eval::Step typed_board() {
+    auto step = circuit_board();
+    step.id = "reference_board-1";
+    step.type = "reference_board";
+    step.values = {{"at0", 1}, {"at4", 1}, {"at8", 1}};
+    return step;
+}
+
+/** A plate with a standoff that has a hole for its insert, and a corner support beside a board without holes. */
+eval::Step mounting_plate() {
+    using features::joint::Piece;
+    auto step = steps::picking("mounting_plate", 1, {});
+    step.values = {{"x", 40}, {"y", 20}, {"z", 0}, {"length", 80}, {"width", 40}, {"thickness", 3}};
+    const kernel::Vec3 across{1, 0, 0}, along{0, 1, 0};
+    step.references["add"] = core::electronics::pieces_text({{.part = "a/standoff-1", .from = {20, 20, 3}, .to = {20, 20, 8}, .u = across, .v = along, .wide = 7, .high = 7, .round = true},
+                                                             {.part = "b/corner-1", .from = {50, 20, 3}, .to = {50, 20, 9}, .u = across, .v = along, .wide = 4, .high = 4}});
+    step.references["cut"] = core::electronics::pieces_text({{.part = "a/hole-1", .from = {20, 20, 4}, .to = {20, 20, 8}, .u = across, .v = along, .wide = 3.5, .high = 3.5, .round = true},
+                                                             {.part = "b/board", .from = {51, 21, 8}, .to = {51, 21, 12}, .u = across, .v = along, .wide = 4, .high = 4}});
     return step;
 }
 
@@ -404,6 +427,8 @@ TEST(names, every_step_names_every_face) {
         // A circuit board and a part on it (#116); their names after a change are in board_test.
         {"board", {circuit_board()}},
         {"board_component", {button()}},
+        {"reference_board", {typed_board()}},
+        {"mounting_plate", {mounting_plate()}},
         // A printed gear with the bore for a flat shaft, and the holes for its motor (#109).
         {"gear", {[] {
              auto gear = steps::picking("gear", 1, {});

@@ -67,7 +67,7 @@ public:
     /** What tells a part from its neighbours on a shelf: its size, or the screw and the holes of a router base (R-LIB-016 C1). */
     static QString cardLine(const Project &project, const LibraryParts::Part &part);
     /** What a mode means, in one line: what it does, and whether the part is in the parts list and in exports (UXR-LIB-002 C3). */
-    static QString explanation(const QString &mode, bool bought, bool cut = false);
+    static QString explanation(const QString &mode, bool bought, bool cut = false, bool stands = false);
 
 signals:
     /** Another size was chosen, whose picture the details want. */
@@ -111,7 +111,7 @@ private:
     QComboBox *m_copy;
     QHash<QString, QLineEdit *> m_fields; ///< The open settings, by name.
     QHash<QString, QString> m_shown;      ///< Their values as the size has them.
-    bool m_bought = false, m_cut = false;
+    bool m_bought = false, m_cut = false, m_stands = false;
     QString m_sketch;                      ///< The open sketch; empty for none.
     QHash<QString, ShapeChoice> m_choices; ///< By part, for the open sketch.
     QWidget *m_insertAs, *m_shape;         ///< One of the two shows.

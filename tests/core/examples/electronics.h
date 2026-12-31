@@ -4,6 +4,7 @@
 #pragma once
 
 #include "example.h"
+#include "library.h"
 
 namespace examples {
 
@@ -55,7 +56,13 @@ inline Set electronics() {
              {"assign_pin", R"({"pin":"D1.1","to":"U1.D3"})"},
              {"name_pin", R"({"pin":"U1.D3","name":"status"})"},
              {"apply_preset", R"({"preset":"stepper-2-axis","controller":"U1"})"},
-             {"add_pin_list", R"({"text":"U1 GND1 -> D1 2"})"}}};
+             {"add_pin_list", R"({"text":"U1 GND1 -> D1 2"})"},
+             // A module of the library on a plate, and a board from measurements.
+             {"insert_part", inserted("buck-converter-5v", R"("as":"part")")},
+             {"add_mounting_plate", R"({"modules":["library_part-1"]})"},
+             {"edit_mounting_plate", R"({"feature":"mounting_plate-1","thickness":4,"fixing":"screw"})"},
+             {"add_reference_board", R"({"length":50,"width":30,"hole":3,"across":40,"along":20,"ports":[{"name":"USB","edge":"left","distance":15,"width":9,"height":3.5,"above":0}]})"},
+             {"edit_reference_board", R"({"feature":"reference_board-1","length":60})"}}};
 }
 
 } // namespace examples

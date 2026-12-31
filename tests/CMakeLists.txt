@@ -82,11 +82,11 @@ hackcad_add_core_tests(belt_tests)
 
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
-add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
+add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp core/library/recipes_boards.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
 add_executable(library_tests core/library/api_test.cpp core/library/copies_test.cpp core/library/insert_test.cpp core/library/insert_work.h core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/motion_test.cpp core/library/package_test.cpp
-    core/library/mount_test.cpp core/library/offers_test.cpp core/library/part_test.cpp core/library/parts_list_test.cpp core/library/process_export_test.cpp core/library/process_test.cpp core/library/plate_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/routers_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/shape_commands_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp core/library/electronic_test.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp
+    core/library/mount_test.cpp core/library/standoffs_test.cpp core/library/mounting_plate_test.cpp core/library/design_check_test.cpp core/library/typed_board_test.cpp core/library/offers_test.cpp core/library/part_test.cpp core/library/parts_list_test.cpp core/library/process_export_test.cpp core/library/process_test.cpp core/library/plate_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/routers_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/shape_commands_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp core/library/electronic_test.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp core/library/recipes_boards.cpp
     core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")
@@ -530,6 +530,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_cabinet_test)
     add_test(NAME shell.viewport_cabinet_test_at_200_percent COMMAND viewport_cabinet_test)
     hackcad_set_shell_environment(shell.viewport_cabinet_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_modules_test shell/app_window.h shell/graphics.h shell/module_case.h shell/viewport_fixture.h shell/waiting.h shell/viewport_modules_test.cpp)
+    target_compile_definitions(viewport_modules_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(viewport_modules_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_modules_test)
+    add_test(NAME shell.viewport_modules_test_at_200_percent COMMAND viewport_modules_test)
+    hackcad_set_shell_environment(shell.viewport_modules_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_turning_test shell/app_window.h shell/cabinet_table.h shell/graphics.h shell/joinery_table.h shell/table_leg.h shell/viewport_fixture.h shell/waiting.h shell/viewport_turning_test.cpp)
     target_compile_definitions(viewport_turning_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(viewport_turning_test PRIVATE hackcad_shell hackcad_warnings)

@@ -17,6 +17,12 @@
 #include <BRep_Tool.hxx>
 #include <GProp_GProps.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
+#include <BRepBndLib.hxx>
+#include <Bnd_Box.hxx>
+#include <TopExp.hxx>
+#include <NCollection_IndexedMap.hxx>
+#include <TopTools_ShapeMapHasher.hxx>
+#include <gp_Pnt.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Compound.hxx>
@@ -31,6 +37,7 @@
 #include <limits>
 #include <string>
 #include <utility>
+#include <optional>
 #include <vector>
 
 namespace kernel {
@@ -237,6 +244,45 @@ Result<double> gap(const Shape &first, const Shape &second) {
         if (!distance.IsDone())
             return Failure{Error::kernel_failure, "The kernel could not measure how far the shapes are apart."};
         return distance.Value();
+    });
+}
+
+Result<std::optional<double>> gap_beside(const Shape &shape, const Shape &around, const std::vector<std::uint32_t> &left_out) {
+    return guarded([&]() -> Result<std::optional<double>> {
+        const TopoDS_Shape &inner = shape.content().shape, &outer = around.content().shape;
+        Bnd_Box box;
+        BRepBndLib::Add(inner, box);
+        if (!box.IsVoid()) {
+            const gp_Pnt low = box.CornerMin(), high = box.CornerMax();
+            const gp_Pnt middle((low.XYZ() + high.XYZ()) / 2);
+            for (TopExp_Explorer solid(outer, TopAbs_SOLID); solid.More(); solid.Next())
+                if (BRepClass3d_SolidClassifier(solid.Current(), middle, 1e-7).State() == TopAbs_IN)
+                    return std::optional(0.0);
+        }
+        NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> faces;
+        TopExp::MapShapes(outer, TopAbs_FACE, faces);
+        const BRep_Builder builder;
+        const auto collected = [&](const auto &fill) {
+            TopoDS_Compound all;
+            builder.MakeCompound(all);
+            fill(all);
+            return all;
+        };
+        const auto skin = collected([&](TopoDS_Compound &all) {
+            for (int i = 1; i <= faces.Extent(); ++i)
+                if (std::ranges::find(left_out, static_cast<std::uint32_t>(i)) == left_out.end())
+                    builder.Add(all, faces(i));
+        });
+        if (!TopExp_Explorer(skin, TopAbs_FACE).More())
+            return std::optional<double>();
+        const auto own = collected([&](TopoDS_Compound &all) {
+            for (TopExp_Explorer face(inner, TopAbs_FACE); face.More(); face.Next())
+                builder.Add(all, face.Current());
+        });
+        const BRepExtrema_DistShapeShape distance(own, skin);
+        if (!distance.IsDone())
+            return Failure{Error::kernel_failure, "The kernel could not measure how far the shapes are apart."};
+        return std::optional(distance.Value());
     });
 }
 

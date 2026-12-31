@@ -59,6 +59,22 @@ struct Port {
     std::string name;
     kernel::Point2 at, direction{0, -1};
     double width = 0, height = 0; ///< Of the opening.
+    std::optional<double> up;     ///< The height of the middle of the opening in the frame of the part; nothing when it is not stated.
+};
+
+/** A part of a module that has to stay free, such as in front of its antenna. */
+struct KeepOut {
+    std::string name;
+    std::vector<kernel::Point2> outline;
+};
+
+/** What the file says of a finished circuit board, a module, as the part to be held (R-LIB-017 C2). */
+struct ModuleBoard {
+    double thickness = 0;
+    double underside = 0;                ///< The height of the lower face of the board in the frame of the part.
+    std::string version;                 ///< Such as `v2.0`: the one that was measured.
+    std::vector<kernel::Point2> corners; ///< Where corner supports go when it has no holes; empty: the corners of its outline.
+    std::vector<KeepOut> keep_out;
 };
 
 /** How far apart the holes can be that the two leads of a part reach, in mm. */
@@ -107,6 +123,7 @@ struct Electronic {
     std::vector<WireEnd> offboard; ///< Of a part that is wired to the board (M-ELEC-1 F6), which has no pads then; empty for all others.
     std::string word;              ///< Such as `MOTOR`; empty for a part without one.
     std::string symbol;            ///< In a schematic (R-ELEC-015 C2); empty for a box.
+    std::optional<ModuleBoard> board; ///< Of a module; nothing for a single component.
 
     /** What is known of the pin with a number; null when the part has no such pin. */
     const PinFacts *facts_of(std::string_view number) const;

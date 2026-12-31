@@ -7,6 +7,7 @@
 #include "core/json.h"
 #include "core/modules.h"
 
+#include "../examples/library.h"
 #include "walk.h"
 
 #include <algorithm>
@@ -117,6 +118,36 @@ inline Walk electronics() {
             return std::nullopt;
         const auto &[type, args] = plan[(*wired)++];
         return commands::make(type, args);
+    });
+    // A module of the library on a plate, and a board from measurements, each a part more (R-ELEC-024, R-ELEC-025).
+    const auto mounted = std::make_shared<std::size_t>(0);
+    walk.waiting.emplace_back([mounted](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        static constexpr std::array<const char *, 4> LATER = {"add_mounting_plate", "edit_mounting_plate", "add_reference_board", "edit_reference_board"};
+        const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
+        if (*mounted > LATER.size() || step.number <= 330 || step.model.parts.empty() || !step.types.count(replaced) || waits(replaced))
+            return std::nullopt;
+        if (*mounted == 0) {
+            ++*mounted;
+            return commands::make("insert_part", examples::inserted("buck-converter-5v", R"("as":"part")"));
+        }
+        const std::string type = LATER[*mounted - 1];
+        if (type == "add_reference_board") {
+            ++*mounted;
+            return commands::make(type, R"({"length":50,"width":30,"holes":[{"x":5,"y":5,"diameter":3}]})");
+        }
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features) {
+                const bool is_module = feature->type == "library_part" && !feature->params.contains("into") && part->features.front() == feature;
+                if (type == "add_mounting_plate" && is_module) {
+                    ++*mounted;
+                    return commands::make(type, R"({"modules":[")" + feature->id + "\"]}");
+                }
+                if (type == "edit_" + feature->type) {
+                    ++*mounted;
+                    return commands::make(type, R"({"feature":")" + feature->id + R"(","thickness":2.5})");
+                }
+            }
+        return std::nullopt;
     });
     return walk;
 }

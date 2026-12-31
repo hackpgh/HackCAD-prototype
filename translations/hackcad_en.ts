@@ -2,6 +2,73 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name></name>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Such as USB or Power</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The edge of the board that the plug goes in at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the left end of a front or back edge, or the front end of a side, to the middle of the port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width of the opening of the port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height of the opening of the port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top of the board to the lower side of the opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AddBoardDialog</name>
     <message>
         <source>Add board</source>
@@ -52,11 +119,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pick the type and the size.</source>
+        <source>You type what you measured next.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reference boards are not built yet</source>
+        <source>Pick the type and the size.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9416,6 +9483,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Board version: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>1 hole</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9483,7 +9554,15 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Boards with this name differ between makers. Measure yours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Part + mount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part + standoffs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9568,6 +9647,10 @@ Travel %3</source>
     </message>
     <message>
         <source>Footprint: cuts its holes into the part it sits on · in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part + standoffs: adds a standoff under each hole, as a step of its own that can be changed · in the parts list, not exported</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11219,6 +11302,22 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>MeasureTable</name>
+    <message>
+        <source>%1, %2</source>
+        <comment>a size, and its unit</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MetalBarMode</name>
     <message>
         <source>Type the length, then press Enter</source>
@@ -11528,6 +11627,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Part + standoffs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Footprint</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11541,6 +11644,10 @@ Travel %3</source>
     </message>
     <message>
         <source>Footprint · cuts its holes, in the parts list, not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part + standoffs · adds standoffs that hold it, in the parts list, not exported</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11641,6 +11748,288 @@ Travel %3</source>
     </message>
     <message>
         <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModuleCheckMode</name>
+    <message>
+        <source>Click a row to see its place · Esc closes the check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Design check</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModuleCheckPanel</name>
+    <message>
+        <source>What the design check found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Design check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the modules…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The modules could not be checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Out of date: something changed since this check.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not inside a case, so there is nothing to measure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touches a part or cuts into it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 clear around every part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only %1 clear to the next part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 port lines up with the side hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 port is %2 off the middle of the side hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 port has a wall in front of it and no hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing is in front of the %1 port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n problem(s) found.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No problems found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MountingPlateMode</name>
+    <message>
+        <source>Drag modules from the Electronics shelf first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a module and move it with the arrow keys · Enter makes the plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick at least one module</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the sizes of the plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added for 1 module</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added for %2 modules</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MountingPlatePanel</name>
+    <message>
+        <source>No holes: corner supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick the modules that go on the plate. In the 3D view the arrow keys move the one that is chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit to modules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The plate reaches 3 mm around its modules, or has the size that you type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size of the plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plate length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along X. The modules stand in the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plate width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along Y. The modules stand in the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness of the plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plate thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the plate is without its standoffs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standoffs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heat-set insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw into plastic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the holes of the standoffs are for: brass inserts that you press in with a soldering iron, or screws that cut their own thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>standoff height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the plate to the lower side of the boards. Soldered pins need room here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>module spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modules that are closer to each other than this are moved apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <comment>a module, and how it is held</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag modules from the Electronics shelf first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 standoff</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 standoffs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 heat-set inserts</source>
+        <comment>16 standoffs, and M2.5</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 screws into the plastic</source>
+        <comment>16 standoffs, and M2.5</comment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -15204,6 +15593,204 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Remove from list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReferenceBoardMode</name>
+    <message>
+        <source>Type what you measure · Click a board edge to add a port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a number in every field and every cell</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added as a reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReferenceBoardPanel</name>
+    <message>
+        <source>From left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the left edge of the board to the middle of the hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the front edge of the board to the middle of the hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places of the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>board length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From left to right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>board width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From front to back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>board thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Of the bare board; most are 1.6 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mounting holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4 in a rectangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At measured places</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Four holes around the middle of the board, or each hole at the place that you measure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter of the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hole diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure across a hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spacing of the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spacing, left to right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hole spacing along the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Between the middles of two holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spacing, front to back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hole spacing across the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above = height above the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tallest part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>height above the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top of the board to the top of its tallest part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Below</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>height below the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far parts or soldered pins reach down under the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Port %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -21829,6 +22416,30 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>pinout, GPIO, Arduino, header, ADC, controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make one plate with standoffs that carries several modules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carry modules on one plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>standoff, spacer, base plate, module holder, heat-set insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size, the holes and the ports of a board you have</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a board you have</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>measure, module, circuit board, PCB, dummy, outline</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -1,6 +1,6 @@
 // The electronic parts that are finished boards or are wired to one: controllers, motor drivers, a relay, a converter for analog
 // signals and a light strip (R-ELEC-031, R-ELEC-032). What their pins are and can do comes from the makers named in each part.
-#include "recipes_electronic_parts.h"
+#include "recipes_modules.h"
 
 #include <algorithm>
 #include <array>
@@ -11,38 +11,6 @@
 
 namespace recipes {
 namespace {
-
-/** One hole of a module: the number of its pin, its name, its role and what its maker states of it. */
-struct Hole {
-    std::string number, name, role;
-    Object facts = {};
-};
-
-/** The pins and pads of a module with straight rows of holes. */
-struct Rows {
-    Array pins, pads;
-
-    /** A row from a place on, `step` from hole to hole. */
-    void add(const std::vector<Hole> &row, Place from, Place step, double hole, double copper) {
-        for (std::size_t i = 0; i < row.size(); ++i) {
-            const auto &[number, name, role, facts] = row[i];
-            pins.push_back(pin(number, name.empty() ? number : name, role, facts));
-            pads.push_back(ring(number, {from[0] + step[0] * static_cast<double>(i), from[1] + step[1] * static_cast<double>(i)}, hole, copper));
-        }
-    }
-};
-
-/** A pin of an ESP32 of any kind: every output goes to every pin through its switch matrix, I²C and light pulses too. */
-Hole gpio(int number, const std::string &note = {}, bool analog = false) {
-    const auto code = std::to_string(number);
-    return {"GPIO" + code, {}, "io", can(std::string("in out ") + (analog ? "analog " : "") + "pwm interrupt sda scl", code, note)};
-}
-
-Hole ground(const std::string &number) { return {number, "GND", "ground"}; }
-Hole supply(const std::string &number, const std::string &name) { return {number, name, "supply"}; }
-
-const std::string AT_START = "it is read when the board starts";
-const std::string USB_USES_IT = "the USB connection uses it for programs and messages";
 
 /** The ESP32-DevKitC V4 with its two rows of 19 pins, seen with the antenna up. */
 File esp32() {
@@ -63,21 +31,19 @@ File esp32() {
               gpio(5, AT_START), gpio(17, "not free on boards with a WROVER module"), gpio(16, "not free on boards with a WROVER module"), late(4),
               late(0, AT_START + ", the button Boot is on it"), late(2, AT_START), late(15, AT_START), flash(8), flash(7), flash(6)},
              {12.7, 22.86}, {0, -2.54}, 1.0, 1.7);
-    Drawing drawing("esp32");
-    drawing.block_at(0, 0, 27.94, 48.26, 1.6, {.offset = "2.5 mm"});
-    for (const double side : {-1.0, 1.0})
-        drawing.block_at(side * 12.7, 0, 2.54, 48.26, 2.5, join());
-    drawing.block_at(0, 18.17, 18, 24, 3, join(4.1));
-    return file(facts("esp32-devkitc-v4", "ESP32 DevKitC V4", "boards",
+    const Board board{.name = "esp32", .width = 27.94, .length = 48.26, .underside = 2.5, .below = two_rows(25.4, 48.26),
+                      .parts = {{0, 17.42, 18, 25.5, 3.1}, {0, -21.63, 8, 5, 2.7}}, .version = "V4",
+                      .ports = {{"USB", {0, -24.13}, {0, -1}, 8, 2.7, 1.35}}, .keep_out = {{"Antenna", rectangle(-9, 24.13, 9, 30.17)}}};
+    return module_file(facts("esp32-devkitc-v4", "ESP32 DevKitC V4", "boards",
                       "Espressif ESP32-DevKitC V4 user guide and its drawing of the board: size, rows and names of the pins; what they can do: ESP32 data sheet v5.3 and the "
-                      "pages on GPIO and ADC of ESP-IDF. Other boards called ESP32 have other pins. The makers' papers state no height: type it; thickness, hole of 1.0 mm and the part "
-                      "of the module on the board are HackCAD's own" + OUR_COPPER,
+                      "pages on GPIO and ADC of ESP-IDF. Other boards called ESP32 have other pins. It has no holes for screws. The radio module on it is 3.1 mm high (ESP32-WROOM-32 data sheet); thickness, hole of 1.0 mm, "
+                      "the plastic of its pins and the size of the USB socket are HackCAD's own" + OUR_COPPER,
                       {"esp32", "devkit", "devkitc", "wroom", "wifi", "microcontroller", "module"},
                       {{"prefix", text("U")}, {"pins", Value{std::move(rows.pins)}}, {"ratings", Value{Object{{"logic_voltage", Value{3.3}}}}}, {"pads", Value{std::move(rows.pads)}},
                        {"outline", line({{-13.97, -24.13}, {13.97, -24.13}, {13.97, 24.13}, {9, 24.13}, {9, 30.17}, {-9, 30.17}, {-9, 24.13}, {-13.97, 24.13}})},
                        {"marks", Value{Array{line({{-9, 24.13}, {9, 24.13}})}}}},
                       CHECKED_PINS),
-                drawing);
+                       board);
 }
 
 /** The ESP32-C3-DevKitM-1 with its two rows of 15 pins, seen with the antenna up. */
@@ -105,15 +71,6 @@ File esp32_c3() {
                 drawing);
 }
 
-/** A small board on two rows of pins along y, `apart` from each other. */
-Drawing small_module(const std::string &name, double width, double length, double apart, double row) {
-    Drawing drawing(name);
-    drawing.block_at(0, 0, width, length, 1.6, {.offset = "2.5 mm"});
-    for (const double side : {-1.0, 1.0})
-        drawing.block_at(side * apart / 2, 0, 2.54, row, 2.5, join());
-    return drawing;
-}
-
 /** A stepper driver in the size that printers use. */
 File stepper_driver() {
     Rows rows;
@@ -122,15 +79,15 @@ File stepper_driver() {
              {-6.35, 8.89}, {0, -2.54}, 1.0, 1.7);
     rows.add({ground("GND1"), supply("VIO", "VIO"), {"OB2", "coil B", ""}, {"OB1", "coil B", ""}, {"OA1", "coil A", ""}, {"OA2", "coil A", ""}, ground("GND2"), supply("VM", "VM")},
              {6.35, 8.89}, {0, -2.54}, 1.0, 1.7);
-    return file(facts("tmc2209-driver", "TMC2209 stepper driver", "boards",
+    return module_file(facts("tmc2209-driver", "TMC2209 stepper driver", "boards",
                       "Watterott SilentStepStick TMC2209 v2.0, the maker's board file: size, pins and places. VM 5.5 to 28 V for the motor, VIO 3.3 to 5 V for the signals. Boards of other makers "
-                      "differ in the pins UART1, UART2, SPREAD, MS1 and MS2: check yours. The holes INDEX and DIAG are not drawn; no height is stated: type it; thickness and hole are HackCAD's own" +
+                      "differ in the pins UART1, UART2, SPREAD, MS1 and MS2: check yours. The holes INDEX and DIAG are not drawn; it has no holes for screws; the maker states no height: 1.8 mm above the board is that of Pololu's carriers of the same size, without a heat sink; thickness and hole are HackCAD's own" +
                           OUR_COPPER,
                       {"stepper", "driver", "tmc2209", "silentstepstick", "module"},
                       {{"prefix", text("U")}, {"word", text("STEPPER")}, {"pins", Value{std::move(rows.pins)}}, {"pads", Value{std::move(rows.pads)}}, {"outline", rectangle(15.24, 20.32)},
                        {"marks", Value{Array{line({{-7.62, 7.62}, {-5.08, 10.16}})}}}},
                       CHECKED_PINS),
-                small_module("stepper", 15.24, 20.32, 12.7, 20.32));
+                {.name = "stepper", .width = 15.24, .length = 20.32, .underside = 2.5, .below = two_rows(12.7, 20.32), .parts = {{0, 0, 5, 5, 1.8}}, .version = "v2.0", .warm = true});
 }
 
 /** A driver for two small motors. */
@@ -142,14 +99,14 @@ File motor_driver() {
              {-5.08, 8.89}, {0, -2.54}, 1.0, 1.7);
     rows.add({ground("GND2"), supply("VIN", "VIN"), {"BOUT1", {}, {}}, {"BOUT2", {}, {}}, {"AOUT2", {}, {}}, {"AOUT1", {}, {}}, {"AISEN", {}, {}}, {"BISEN", {}, {}}},
              {5.08, 8.89}, {0, -2.54}, 1.0, 1.7);
-    return file(facts("drv8833-driver", "DRV8833 motor driver", "boards",
-                      "Pololu 2130, DRV8833 dual motor driver carrier: size, pins, VIN 2.7 to 10.8 V, 1.2 A for each motor. How far its rows are apart is read off the maker's picture; "
-                      "no height is stated: type it; thickness and hole are HackCAD's own" + OUR_COPPER,
+    return module_file(facts("drv8833-driver", "DRV8833 motor driver", "boards",
+                      "Pololu 2130, DRV8833 dual motor driver carrier: size, pins, VIN 2.7 to 10.8 V, 1.2 A for each motor. Its dimension diagram md17a of 2018-10-26: rows, thickness and height; "
+                      "it has no holes for screws; the plastic of its pins is HackCAD's own" + OUR_COPPER,
                       {"motor", "driver", "drv8833", "h-bridge", "module"},
                       {{"prefix", text("U")}, {"word", text("MOTOR")}, {"pins", Value{std::move(rows.pins)}}, {"pads", Value{std::move(rows.pads)}}, {"outline", rectangle(12.7, 20.32)},
                        {"marks", Value{Array{line({{-6.35, 7.62}, {-3.81, 10.16}})}}}},
                       CHECKED_PINS),
-                small_module("driver", 12.7, 20.32, 10.16, 20.32));
+                {.name = "driver", .width = 12.7, .length = 20.32, .thickness = 1.57, .underside = 2.5, .below = two_rows(10.16, 20.32), .parts = {{0, 0, 5, 5, 1.8}}, .version = "md17a", .warm = true});
 }
 
 /** A converter that measures four voltages and says them over I²C. */
@@ -176,39 +133,23 @@ File converter() {
                 drawing);
 }
 
-/** A part that is wired to a board: its pins and where their wires begin. */
-struct Lead {
-    Hole pin;
-    Place3 at;
-};
-
-Object wired(const std::string &prefix, const std::string &word, const std::vector<Lead> &leads) {
-    Array pins, ends;
-    for (const auto &[hole, at] : leads) {
-        pins.push_back(pin(hole.number, hole.name.empty() ? hole.number : hole.name, hole.role, hole.facts));
-        ends.push_back(wire_end(hole.number, at));
-    }
-    return {{"prefix", text(prefix)}, {"word", text(word)}, {"pins", Value{std::move(pins)}}, {"offboard", Value{std::move(ends)}}};
-}
-
 /** A relay on its own board. */
 File relay() {
-    Drawing drawing("relay");
-    drawing.block_at(0, 0, 29.2, 25.4, 1.6);
-    drawing.block_at(0, 0, 15, 20, 21.3, join(1.6));
-    return file(facts("relay-module", "Relay module, 5 V", "boards",
-                      "Pololu 2480, basic relay carrier with a 5 V relay: size, pins, EN high from 2.5 V on switches it on, its coil draws 80 mA. Where the pins are is read off the maker's picture; the "
-                      "block of the relay is HackCAD's own. Mains voltage can kill: leave that wiring to someone who knows it",
+    const Board board{.name = "relay", .width = 29.2, .length = 25.4, .thickness = 1.57, .parts = {{2.25, 0, 22.5, 16.5, 19}},
+                      .holes = {{-12.065, -10.16}, {12.065, -10.16}, {-12.065, 10.16}, {12.065, 10.16}}, .hole = 2.18, .version = "rly01a"};
+    return module_file(facts("relay-module", "Relay module, 1 channel, 5 V", "boards",
+                      "Pololu 2480, basic relay carrier with a 5 V relay: size, pins, EN high from 2.5 V on switches it on, its coil draws 80 mA. Its dimension diagram rly01a of 2022-05-24: four holes of 2.18 mm for M2 screws, thickness and height; the pins "
+                      "below the board reach down 2.4 mm. Mains voltage can kill: leave that wiring to someone who knows it",
                       {"relay", "switch", "module"},
                       wired("K", "RELAY",
-                            {{{"IN", "EN", {}, needs("out", "PIN", "high switches the relay on")}, {-13.3, 2.54, 1.6}},
-                             {supply("VDD", "VDD"), {-13.3, 0, 1.6}},
-                             {ground("GND"), {-13.3, -2.54, 1.6}},
-                             {{"NO", {}, {}}, {12, 5, 1.6}},
-                             {{"NC", {}, {}}, {12, 0, 1.6}},
-                             {{"COM", {}, {}}, {12, -5, 1.6}}}),
+                            {{{"IN", "EN", {}, needs("out", "PIN", "high switches the relay on")}, {-13.3, 2.54, 1.57}},
+                             {supply("VDD", "VDD"), {-13.3, 0, 1.57}},
+                             {ground("GND"), {-13.3, -2.54, 1.57}},
+                             {{"NO", {}, {}}, {12, 5, 1.57}},
+                             {{"NC", {}, {}}, {12, 0, 1.57}},
+                             {{"COM", {}, {}}, {12, -5, 1.57}}}),
                       CHECKED_PINS),
-                drawing);
+                       board);
 }
 
 /** A strip of lights that are set one by one; its start is at the origin and it runs along x. */

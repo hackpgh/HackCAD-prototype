@@ -381,11 +381,11 @@ void ModelTree::showInserted(const QHash<QString, Inserted> &inserted) {
 
 namespace {
 
-QString modeName(const QString &mode) {
+QString modeName(const QString &mode, const ModelTree::Inserted &inserted) {
     if (mode == QLatin1String("reference"))
         return ModelTree::tr("Reference");
     if (mode == QLatin1String("mount"))
-        return ModelTree::tr("Part + mount");
+        return inserted.hasStandoffs ? ModelTree::tr("Part + standoffs") : ModelTree::tr("Part + mount");
     return mode == QLatin1String("footprint") ? ModelTree::tr("Footprint") : ModelTree::tr("Part");
 }
 
@@ -396,7 +396,8 @@ QString modeEntry(const QString &mode, const ModelTree::Inserted &inserted) {
     if (mode == QLatin1String("footprint"))
         return ModelTree::tr("Footprint · cuts its holes, in the parts list, not exported");
     if (mode == QLatin1String("mount"))
-        return ModelTree::tr("Part + mount · cuts its holes and adds what holds it, in the parts list, not exported");
+        return inserted.hasStandoffs ? ModelTree::tr("Part + standoffs · adds standoffs that hold it, in the parts list, not exported")
+                                     : ModelTree::tr("Part + mount · cuts its holes and adds what holds it, in the parts list, not exported");
     return inserted.isBought ? ModelTree::tr("Part · in the parts list, not exported") : ModelTree::tr("Part · in the parts list and exported");
 }
 
@@ -447,8 +448,8 @@ void ModelTree::showChip(QTreeWidgetItem &row, const Inserted &inserted) {
         });
         m_tree->setItemWidget(&row, CHIP, chip);
     }
-    chip->setText(modeName(inserted.mode));
-    chip->setAccessibleName(tr("Insert as: %1").arg(modeName(inserted.mode)));
+    chip->setText(modeName(inserted.mode, inserted));
+    chip->setAccessibleName(tr("Insert as: %1").arg(modeName(inserted.mode, inserted)));
     chip->setToolTip(tr("%1. Click to change it.").arg(modeEntry(inserted.mode, inserted)));
 }
 

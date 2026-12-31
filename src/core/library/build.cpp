@@ -331,6 +331,18 @@ std::variant<MountPieces, Refusal> mount_of(const Part &part, std::string_view s
     return pieces;
 }
 
+std::variant<std::optional<double>, Refusal> foot_of(const Part &part, std::string_view size, const Settings &settings) {
+    if (!part.mount || part.mount->foot.empty())
+        return std::nullopt;
+    const auto model = model_of(part, size, settings);
+    if (const auto *refusal = std::get_if<Refusal>(&model))
+        return *refusal;
+    const auto foot = length_in(std::get<core::Model>(model), part.mount->foot);
+    if (!foot)
+        return Refusal{"The \"foot\" of the mount of " + part.name + " cannot be worked out."};
+    return foot;
+}
+
 std::vector<RoundHole> round_holes_of(const Part &part, std::string_view size) {
     const auto model = model_of(part, size);
     const auto *settings = std::get_if<core::Model>(&model);

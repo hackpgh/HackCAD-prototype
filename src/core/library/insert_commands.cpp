@@ -414,6 +414,7 @@ json::Value inserted_parts(const Model &model) {
     struct Kept {
         std::string version;
         bool machine = false, mount = false;
+        std::optional<double> foot;
     };
     std::map<std::string, Kept, std::less<>> copies; // that the project keeps, by part
     json::Array list;
@@ -428,7 +429,9 @@ json::Value inserted_parts(const Model &model) {
             const auto id = param(*feature, "part");
             if (!copies.contains(id)) {
                 const auto kept = kept_part(model, *feature);
-                copies.emplace(id, kept ? Kept{kept->version, kept->machine.has_value(), kept->mount.has_value()} : Kept{});
+                const auto foot = kept && kept->mount ? library::foot_of(*kept, library::shown_size(*kept)) : std::optional<double>();
+                const auto *lift = std::get_if<std::optional<double>>(&foot);
+                copies.emplace(id, kept ? Kept{kept->version, kept->machine.has_value(), kept->mount.has_value(), lift ? *lift : std::nullopt} : Kept{});
             }
             const auto &copy = copies.find(id)->second;
             if (!copy.version.empty())
@@ -437,6 +440,8 @@ json::Value inserted_parts(const Model &model) {
                 one.emplace("machine", json::Value{true});
             if (copy.mount)
                 one.emplace("mount", json::Value{true});
+            if (copy.foot)
+                one.emplace("foot", json::Value{*copy.foot});
             json::Object settings;
             for (const auto &[field, formula] : feature->formulas)
                 if (field.starts_with(SETTING))

@@ -110,6 +110,8 @@ void LibraryPlacing::begin(const LibraryInsertion &insertion) {
     m_insertion = insertion;
     m_args = args;
     m_seat = seatOf(args[QLatin1String("file")].toString());
+    if (const auto *part = m_library.parts()->part(insertion.part); part && part->foot && insertion.mode == u"mount"_s)
+        m_seat.z = *part->foot; // it stands on its standoffs
     m_building.start({.parts = m_library.parts(), .id = insertion.part, .size = insertion.size});
     announce();
 }

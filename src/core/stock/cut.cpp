@@ -119,6 +119,15 @@ std::optional<Refusal> refused(const Model &model, const std::string &id) {
 Outcome add_cut(const Model &before, const json::Value &args, const CutType &called, std::shared_ptr<const core::Source> stock) {
     if (!stock)
         return Refusal{eval::model_stock::NO_STOCK};
+    return add_part(before, args, called, stock, [&](Model &, Feature &feature) -> std::optional<Refusal> {
+        // The direction is kept as it is now, whatever stock the part gets later (R-WOOD-004 C3).
+        if (const auto grain = eval::model_stock::grain_of(feature, stock.get()); !grain.empty())
+            feature.params.insert_or_assign("grain", json::Value{grain});
+        return std::nullopt;
+    });
+}
+
+Outcome add_part(const Model &before, const json::Value &args, const CutType &called, const std::shared_ptr<const core::Source> &stock, const Prepare &prepare) {
     Applied result{before, {}};
     auto &model = result.model;
     const auto *wanted = args.member("name") ? args.member("name")->as<std::string>() : nullptr;
@@ -137,9 +146,8 @@ Outcome add_cut(const Model &before, const json::Value &args, const CutType &cal
     const auto &how = step_type(called.type);
     if (auto refusal = core::params::take_formulas(model, part_id, feature, args, how.sizes, how.either_way))
         return *refusal;
-    // The direction is kept as it is now, whatever stock the part gets later (R-WOOD-004 C3).
-    if (const auto grain = eval::model_stock::grain_of(feature, stock.get()); !grain.empty())
-        feature.params.insert_or_assign("grain", json::Value{grain});
+    if (auto refusal = prepare(model, feature))
+        return *refusal;
     const auto id = feature.id;
     append(result, model.parts.size() - 1, std::move(feature));
     if (auto refusal = refused(model, id))

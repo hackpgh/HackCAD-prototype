@@ -96,7 +96,8 @@ void LibraryInsert::showInTree() {
         inserted.insert(one[QLatin1String("feature")].toString(),
                         {.mode = one[QLatin1String("as")].toString(), .isFree = !one.contains(QLatin1String("joint")), .newer = newer(one),
                          .isBought = one[QLatin1String("bought")].toBool(), .isMachine = one[QLatin1String("machine")].toBool(),
-                         .hasMount = one[QLatin1String("mount")].toBool()});
+                         .hasMount = one[QLatin1String("mount")].toBool(),
+                         .hasStandoffs = one.contains(QLatin1String("foot"))});
     }
     m_tree.showInserted(inserted);
 }

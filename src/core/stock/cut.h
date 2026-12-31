@@ -12,6 +12,7 @@
 #include "core/queries.h"
 #include "core/stock/library.h"
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -33,6 +34,11 @@ struct CutType {
 /** A part from a stock with its first step: one entry in the undo list (R-WOOD-003 C1, C3, C6). `args` has the settings of the step and `name`. */
 std::variant<core::Applied, core::Refusal> add_cut(const core::Model &before, const json::Value &args, const CutType &called,
                                                    std::shared_ptr<const core::Source> stock);
+/** What is done with the new step before it is built, such as moving what it holds. */
+using Prepare = std::function<std::optional<core::Refusal>(core::Model &model, core::Feature &feature)>;
+/** A new part with its first step, from a stock or, where `stock` is null, from none. */
+std::variant<core::Applied, core::Refusal> add_part(const core::Model &before, const json::Value &args, const CutType &called,
+                                                    const std::shared_ptr<const core::Source> &stock, const Prepare &prepare);
 /** Changes the settings of such a step; refused when the stock cannot give the part. */
 std::variant<core::Applied, core::Refusal> edit_cut(const core::Model &before, const json::Value &args, const std::string &type);
 /** Why a step cannot be made, as the plan of the model says it (R-WOOD-003 C4). */

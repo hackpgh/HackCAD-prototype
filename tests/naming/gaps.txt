@@ -144,6 +144,12 @@ mirror: merge
 mirror: draw again
 mirror: reorder
 mirror: suppress
+mounting_plate: resize
+mounting_plate: divide
+mounting_plate: merge
+mounting_plate: draw again
+mounting_plate: reorder
+mounting_plate: suppress
 panel: resize
 panel: divide
 panel: merge
@@ -157,6 +163,12 @@ push_pull: merge
 push_pull: draw again
 push_pull: reorder
 push_pull: suppress
+reference_board: resize
+reference_board: divide
+reference_board: merge
+reference_board: draw again
+reference_board: reorder
+reference_board: suppress
 shell: resize
 shell: divide
 shell: merge

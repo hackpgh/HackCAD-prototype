@@ -115,6 +115,8 @@ AddBoardDialog *BoardMode::dialog() const { return m_dialog; }
 
 bool BoardMode::isShown() const { return m_page && !m_page->isHidden(); }
 
+bool BoardMode::hasModules() const { return !answerOf(m_host.project, u"modules"_s, {})["boards"_L1].toArray().isEmpty(); }
+
 bool BoardMode::isUnderMap() const { return m_host.tools.active() == "pin_map"_L1; }
 
 bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning(); }
@@ -156,6 +158,10 @@ void BoardMode::buildTools() {
             m_panel->setRouting(false);
     }, this);
     tools.build(u"design_check"_s, [this] {
+        if (!isShown() && hasModules()) { // the modules in the view, where no board is open
+            emit modulesWanted();
+            return;
+        }
         if (!openForTool(true))
             return;
         m_host.tools.endActive(); // it answers at once, and Select goes on
@@ -180,7 +186,12 @@ void BoardMode::ask(const QString &why) {
     m_dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(m_dialog, &QDialog::accepted, this, [this] {
         const auto proto = m_dialog->protoBoard();
+        const bool isMeasured = m_dialog->isReferenceWanted();
         m_dialog = nullptr;
+        if (isMeasured) {
+            m_host.tools.start(u"reference_board"_s);
+            return;
+        }
         if (!proto.isEmpty()) {
             makeProto(proto);
             return;

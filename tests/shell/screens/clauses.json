@@ -47,8 +47,34 @@
       "E3": "File picker | `.kicad_pcb`, `.step`, `.stp` | shown for \"Link a KiCad file\"; picking a file links it at once. Not built yet (#117)",
       "E4": "Proto board types | \"Breadboard\" (\"Full\", \"Half\", \"Mini\"), \"Perfboard\", \"Stripboard\", \"Bus-pattern board\" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line \"5-hole rows, power rails\", \"Every pad is separate\", \"Copper strips\", or \"Rows and rails, soldered\"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too",
       "E5": "Size fields | \"Columns\" and \"Rows\" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18",
-      "E6": "Reference board routes | \"Type measurements\", \"Board from photo\" | opens DLG-ELEC-07 on the matching page. Not built yet; a photo is #124 (#121)",
+      "E6": "Reference board routes | \"Type measurements\", \"Board from photo\" | opens DLG-ELEC-07 on the matching page. A board from a photo is not built yet (#124)",
       "E7": "Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-ELEC-06": {
+    "title": "Mounting plate",
+    "clauses": {
+      "E1": "Modules | the modules on the surface that stand on nothing else yet, all ticked | a list with their hole counts; a module without a tick is left off the plate",
+      "E2": "Plate | size and thickness | \"Fit to modules\" by default, or \"Type the size\" with a length and a width; 3 mm thick",
+      "E3": "Standoffs | \"Heat-set insert\", \"Screw into plastic\", and height, 5 mm to start | the number of standoffs with the thread, such as \"16 standoffs · M2.5 heat-set inserts\"",
+      "E4": "Spacing | smallest distance between modules | 2 mm",
+      "E5": "Preview | plate, standoffs and modules | modules that were moved show a ghost at the old place, with a line to the new one",
+      "E6": "Insert as | \"Part\", \"Part + standoffs\", \"Reference\" | in the insert panel of the library, not here, when a module is dropped on a flat face of a body"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-ELEC-07": {
+    "title": "Reference board",
+    "clauses": {
+      "E1": "Size | length, width, thickness | any unit; what was typed is kept (\"100 mm\" in an inch project)",
+      "E2": "Mounting holes | \"None\" to start, \"4 in a rectangle\" with spacing in both directions, or \"At measured places\" with one row per hole, and the diameter | four holes are centred on the board; they become rows of measured places, where each can be moved",
+      "E3": "Ports | one row per port | added by clicking a board edge or with a button; name, edge, place along the edge, width, height and height above the board",
+      "E4": "Tallest part | above and below the board | used for the space that the board needs; not drawn as a body",
+      "E5": "Photo | `.jpg`, `.png`, `.heic` | a page of its own: \"Take the photo from straight above, with a ruler beside the board.\" Not built yet (#124)",
+      "E6": "Ruler line | two points on the ruler and the length between them | sets the scale. Not built yet (#124)",
+      "E7": "Trace tools | outline, hole, port | drawn over the photo; each stays editable. Not built yet (#124)",
+      "E8": "True size | the board's measured length | corrects the scale: \"You traced 98.6 mm. Type the real length.\" Not built yet (#124)"
     },
     "not_in_mockup": []
   },
@@ -594,6 +620,18 @@
       "E4": "To route | connections not yet made | \"22 to route\"; the same count as the status bar",
       "E5": "Export as Arduino header | — | saves `<project>_pins.h`",
       "E6": "Name in code | made from the part's name | can be edited; capital letters, digits and _"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ELEC-09": {
+    "title": "Electronics design check",
+    "clauses": {
+      "E1": "Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence and the name of the module",
+      "E2": "E-stop row | each emergency stop | \"The E-stop breaks the mill's power through the relay.\" or \"The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.\" Not built yet (#123)",
+      "E3": "Battery checklist | each battery pocket | \"Protected cell\", \"Fuse fitted\", \"No sharp edges near the pocket\", each to be ticked. Not built yet (#123)",
+      "E4": "Cable row | each cable | \"Display cable bends to 8 mm. It needs at least 12 mm.\" Not built yet (#123)",
+      "E5": "Clearance row | each module inside a body, and each of its ports | \"3 mm clear around every part\" and \"USB port lines up with the side hole\"; an error \"Touches a part or cuts into it\"; warnings for a gap that is too small, a port off the middle of its hole by more than 1 mm, and a wall without a hole before a port. A module that is in no case reads \"Not checked\"",
+      "E6": "Cable chain | the moving cable | length, links, bend radius and the travel it covers. Not built yet (#123)"
     },
     "not_in_mockup": []
   },

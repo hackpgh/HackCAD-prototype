@@ -71,6 +71,9 @@ struct MountPieces {
 /** What a size adds to its host to be held there; refused when the part has no mount, or a piece cannot be made. */
 std::variant<MountPieces, core::Refusal> mount_of(const Part &part, std::string_view size, const Settings &settings);
 
+/** The height in the part's frame that stands on the face when it is held by its mount; nothing when its seat stands there. */
+std::variant<std::optional<double>, core::Refusal> foot_of(const Part &part, std::string_view size, const Settings &settings = {});
+
 /** A round hole that a part drills, in its frame and in mm. */
 struct RoundHole {
     double x = 0, y = 0, diameter = 0;

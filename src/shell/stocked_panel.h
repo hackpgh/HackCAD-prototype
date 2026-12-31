@@ -1,6 +1,7 @@
 /**
  * @file
- * What the panels of the tools that make parts from the stock of the project have in common: Cabinet and Panel from boards.
+ * What the panels of the tools that make parts from the stock of the project have in common: Cabinet and Panel from boards. Mounting plate
+ * and Reference board have the same groups of sizes, without a stock.
  */
 #pragma once
 
@@ -40,7 +41,7 @@ protected:
     LengthFields &lengths() { return m_sizes; }
     /** Adds a group of rows under a clause of the screen, and gives its form. */
     QFormLayout &addGroup(const QString &name, QLatin1StringView clause);
-    /** Adds the line about the stock to a group. */
+    /** Adds the line about the stock to a group; a panel without it has none. */
     void addStock(QFormLayout &group);
     /** Adds the reason, the button of the shelf, and OK and Cancel; the last call of the constructor of a panel. */
     void addFoot(QLatin1StringView prefix);

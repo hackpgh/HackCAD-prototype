@@ -46,7 +46,7 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
                                                 "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine",
                                                 "counts", "top", "mount", "electronic"};
-const std::set<std::string, std::less<>> MOUNT = {"name", "add", "cut"};
+const std::set<std::string, std::less<>> MOUNT = {"name", "add", "cut", "foot"};
 const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
 const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
 const std::set<std::string, std::less<>> FOOT = {"at", "size"};
@@ -231,7 +231,7 @@ std::optional<Refusal> read_mount(const json::Value *member, Part &part) {
         return Refusal{"\"mount\" is not an object."};
     if (auto unknown = unknown_entry(*member, MOUNT, "the mount"))
         return unknown;
-    Mount mount{text(*member, "name"), {}, {}};
+    Mount mount{text(*member, "name"), {}, {}, text(*member, "foot")};
     for (const auto &[name, pieces] : {std::pair{"add", &mount.add}, std::pair{"cut", &mount.cut}}) {
         const auto list = list_of(*member, name, false);
         if (const auto *refusal = std::get_if<Refusal>(&list))

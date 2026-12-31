@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace {
@@ -143,6 +144,9 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
                         .bought = one[QLatin1String("bought")].toBool(),
                         .machine = one[QLatin1String("machine")].toBool(),
                         .mount = one[QLatin1String("mount")].toBool(),
+                        .foot = one.contains(QLatin1String("foot")) ? std::optional(one[QLatin1String("foot")].toDouble()) : std::nullopt,
+                        .isModule = one.contains(QLatin1String("boardVersion")),
+                        .boardVersion = one[QLatin1String("boardVersion")].toString(),
                         .screw = router[QLatin1String("screw")].toString(),
                         .hole = router[QLatin1String("hole")].toDouble(),
                         .opening = router[QLatin1String("opening")].toDouble(),

@@ -93,7 +93,7 @@ TEST(profiles, the_four_built_in_types) {
         {"print3d", "3D print", Units::mm, {"Printer profiles", "Hardware"}, {"STL", "3MF"},
          {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient"}},
         {"electronics", "Electronics", Units::mm, {"Boards", "Components", "Controls", "Power", "Motion"}, {"G-code", "STL"},
-         {"board", "place_part", "route", "enclosure"}},
+         {"board", "place_part", "mounting_plate", "route", "enclosure"}},
         {"machining", "Machining", Units::inch_decimals, {"Metal stock", "Profiles", "Motion", "Hardware"}, {"PDF", "DXF", "STEP"},
          {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance", "mark_machined"}},
     };
@@ -155,7 +155,7 @@ TEST(profiles, common_tools_and_the_own_tools_of_each_type) {
     } table[] = {
         {"woodworking", {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "print_plans", "arrange", "exploded_view", "text"}},
         {"print3d", {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient", "text"}},
-        {"electronics", {"board", "place_part", "route", "enclosure", "design_check", "wiring", "pin_map"}},
+        {"electronics", {"board", "place_part", "mounting_plate", "route", "enclosure", "design_check", "wiring", "pin_map", "reference_board"}},
         {"machining", {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance", "mark_machined"}},
     };
     for (const auto &row : table)

@@ -63,6 +63,8 @@ void StockedPanel::showRefusal(const QString &problem, const QString &field) {
     refuse(problem);
     m_sizes.showUnfit(field);
     m_foot->setRowVisible(m_shelf, field == "stock"_L1);
+    if (!m_stockGroup) // its part is made of nothing from the shelf
+        return;
     const auto stocks = m_isThere ? ProjectStocks() : readStocks(m_project); // what is there keeps its own
     const auto *stock = stockFor(stocks, m_sheet);
     m_stock->showText(stock ? tr("Made from %1").arg(stock->name) : QString());

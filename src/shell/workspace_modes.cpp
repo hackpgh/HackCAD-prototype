@@ -35,6 +35,8 @@
 #include "measure_mode.h"
 #include "metal_bar_mode.h"
 #include "model_selection_mode.h"
+#include "module_check_mode.h"
+#include "mounting_plate_mode.h"
 #include "parameters_mode.h"
 #include "pattern_mode.h"
 #include "pin_map_mode.h"
@@ -43,6 +45,7 @@
 #include "print_prep.h"
 #include "properties_name.h"
 #include "rebuild_mode.h"
+#include "reference_board_mode.h"
 #include "reference_status.h"
 #include "repair_mode.h"
 #include "section_mode.h"
@@ -134,9 +137,12 @@ void buildModes(const ModeHost &host) {
     new InlayMode(host);
     new CutListMode(host);
     new CamMode(host);
-    new BoardMode(host); // after StepEdit, which opens the step of a board
+    const auto *boards = new BoardMode(host); // after StepEdit, which opens the step of a board
     new WiringMode(host);
     new PinMapMode(host);
+    new MountingPlateMode(host);
+    new ReferenceBoardMode(host);
+    new ModuleCheckMode(host, *boards);
     new TutorialMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }

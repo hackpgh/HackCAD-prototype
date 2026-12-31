@@ -24,13 +24,12 @@ AddBoardDialog::AddBoardDialog(const QString &why, QWidget *parent) : QDialog(pa
     auto *draw = m_draw = new TypeCard(TypeCard::Large, u"board-draw"_s, tr("Draw a board here"), tr("Mill it in the space"), cards);
     auto *kicad = new TypeCard(TypeCard::Large, u"board-kicad"_s, tr("Link a KiCad file"), tr("Made by a fab house"), cards);
     auto *proto = m_proto = new TypeCard(TypeCard::Large, u"board-proto"_s, tr("Proto board"), tr("Plan and test on a breadboard or perfboard"), cards);
-    auto *reference = new TypeCard(TypeCard::Large, u"board-reference"_s, tr("Reference board"), tr("Type the size of a board you have"), cards);
+    auto *reference = m_reference = new TypeCard(TypeCard::Large, u"board-reference"_s, tr("Reference board"), tr("Type the size of a board you have"), cards);
     draw->setObjectName(u"boardDraw"_s);
     kicad->setObjectName(u"boardKicad"_s);
     proto->setObjectName(u"boardProto"_s);
     reference->setObjectName(u"boardReference"_s);
     kicad->setToolTip(tr("Boards from KiCad are not built yet"));
-    reference->setToolTip(tr("Reference boards are not built yet"));
     auto *grid = new QGridLayout(cards);
     setScaledMargins(*grid, 0);
     setScaledSpacing(*grid, 10);
@@ -38,8 +37,7 @@ AddBoardDialog::AddBoardDialog(const QString &why, QWidget *parent) : QDialog(pa
     grid->addWidget(kicad, 0, 1);
     grid->addWidget(proto, 1, 0);
     grid->addWidget(reference, 1, 1);
-    for (auto *card : {kicad, reference})
-        card->setEnabled(false);
+    kicad->setEnabled(false);
 
     m_hint = quietLabel(tr("Pick how you want to make the board."));
     m_hint->setObjectName(u"boardHint"_s);
@@ -72,13 +70,14 @@ AddBoardDialog::AddBoardDialog(const QString &why, QWidget *parent) : QDialog(pa
     const auto *scroll = scroll_dialog::fill(*this, content, buttons);
 
     const auto wanted = [this, content, scroll] { return scroll_dialog::wantedSize(*this, *content, *scroll, *m_continue, 0); };
-    for (auto *card : {draw, proto})
+    for (auto *card : {draw, proto, reference})
         connect(card, &TypeCard::toggled, this, &AddBoardDialog::showChoice);
     const auto grow = [this, wanted] { fitToScreen(*this, size().expandedTo(wanted())); };
     connect(proto, &TypeCard::toggled, this, grow); // the types need more room, and the fields of some more than the others
     connect(m_types, &ProtoTypes::changed, this, &AddBoardDialog::showChoice);
     connect(m_types, &ProtoTypes::changed, this, grow);
-    connect(draw, &TypeCard::doubleClicked, this, &QDialog::accept);
+    for (auto *card : {draw, reference})
+        connect(card, &TypeCard::doubleClicked, this, &QDialog::accept);
     connect(m_continue, &QPushButton::clicked, this, &QDialog::accept);
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     scroll_dialog::fit(*this, wanted);
@@ -89,10 +88,12 @@ void AddBoardDialog::showChoice() {
     m_types->setVisible(isProto);
     m_continue->setText(isProto ? tr("Add board") : tr("Continue"));
     nameScreenPart(*m_continue, isProto ? "DLG-ELEC-01.E7"_L1 : "DLG-ELEC-01.E2"_L1, m_continue->text());
-    m_continue->setEnabled(isProto ? !m_types->layout().isEmpty() : m_draw->isChecked());
-    const auto next = isProto ? tr("You place the parts next.") : tr("You draw the outline next.");
+    m_continue->setEnabled(isProto ? !m_types->layout().isEmpty() : m_draw->isChecked() || isReferenceWanted());
+    const auto next = isProto ? tr("You place the parts next.") : isReferenceWanted() ? tr("You type what you measured next.") : tr("You draw the outline next.");
     const auto missing = isProto ? tr("Pick the type and the size.") : tr("Pick how you want to make the board.");
     m_hint->setText(m_continue->isEnabled() ? next : missing);
 }
+
+bool AddBoardDialog::isReferenceWanted() const { return m_reference->isChecked(); }
 
 QJsonObject AddBoardDialog::protoBoard() const { return m_proto->isChecked() ? m_types->layout() : QJsonObject(); }

@@ -1,8 +1,10 @@
 #include "core/eval/model_board.h"
 
 #include "core/electronics/board_form.h"
+#include "core/electronics/mounting_plate.h"
 #include "core/electronics/netlist.h"
 #include "core/electronics/placed.h"
+#include "core/electronics/typed_board.h"
 #include "core/eval/key.h"
 #include "core/eval/model_library.h"
 #include "core/eval/model_steps.h"
@@ -11,6 +13,7 @@
 #include "core/library/view.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -124,6 +127,82 @@ void place_component(Plan &plan, Step step, std::string_view part) {
     auto name = step.name;
     own_body(plan, std::move(step), part);
     plan.bodies.back().name = std::move(name);
+}
+
+void read_reference_board(Step &step, const core::Feature &feature, const core::Model &model, const Plan & /*plan*/, std::string_view /*part*/) {
+    step.references["as"] = "reference";
+    const auto board = core::electronics::typed_board(feature.params, model.units);
+    if (const auto *refused = std::get_if<core::Refusal>(&board))
+        return model_steps::refuse(step, Error::bad_input, refused->reason);
+    const auto form = core::electronics::form_of(std::get<core::electronics::TypedBoard>(board), feature.name);
+    if (const auto *refused = std::get_if<core::Refusal>(&form))
+        return model_steps::refuse(step, Error::bad_input, refused->reason);
+    step.references["form"] = core::electronics::solid_text(std::get<core::electronics::BoardForm>(form));
+    const auto at = feature.params.find("at");
+    const auto numbers = model_steps::numbers_of(at == feature.params.end() ? nullptr : &at->second, 12);
+    for (std::size_t i = 0; i < numbers.size(); ++i)
+        step.values["at" + std::to_string(i)] = numbers[i];
+}
+
+kernel::Result<Solid> reference_board(const Inputs &inputs) {
+    const auto lying = board(inputs);
+    if (!lying)
+        return lying;
+    const auto made = kernel::placed(lying->shape, model_library::motion_of(inputs.step));
+    if (!made)
+        return made.failure();
+    return Solid{made->shape, naming::follow(made->faces, {&lying->faces})};
+}
+
+void read_mounting_plate(Step &step, const core::Feature &feature, const core::Model &model, const Plan & /*plan*/, std::string_view /*part*/) {
+    step.references["process"] = "print";
+    const auto read = core::electronics::read_plate(model, feature);
+    if (const auto *refused = std::get_if<core::Refusal>(&read))
+        return model_steps::refuse(step, Error::lost_reference, refused->reason);
+    const auto &plate = std::get<core::electronics::MountingPlate>(read);
+    if (auto refused = core::electronics::refused(plate, model.units))
+        return model_steps::refuse(step, Error::bad_input, std::move(refused->reason));
+    const auto box = plate.box();
+    step.values["x"] = (box.low.x + box.high.x) / 2;
+    step.values["y"] = (box.low.y + box.high.y) / 2;
+    step.values["z"] = plate.z;
+    step.values["length"] = box.length();
+    step.values["width"] = box.width();
+    step.values["thickness"] = plate.thickness;
+    const auto pieces = core::electronics::pieces_of(plate);
+    step.references["add"] = core::electronics::pieces_text(pieces.add);
+    step.references["cut"] = core::electronics::pieces_text(pieces.cut);
+}
+
+kernel::Result<Solid> mounting_plate(const Inputs &inputs) {
+    const auto &step = inputs.step;
+    const kernel::Vec3 from{value(step, "x"), value(step, "y"), value(step, "z")};
+    const features::joint::Piece flat{.part = "plate", .from = from, .to = {from.x, from.y, from.z + value(step, "thickness")}, .u = {1, 0, 0}, .v = {0, 1, 0},
+                                      .wide = value(step, "length"), .high = value(step, "width")};
+    std::optional<features::Named> all;
+    auto pieces = core::electronics::pieces_from(reference(step, "add"));
+    pieces.insert(pieces.begin(), flat);
+    for (const auto &piece : pieces) {
+        auto one = features::joint::solid_of(piece, step.id);
+        if (!one)
+            return one.failure();
+        if (auto failed = model_steps::join_into(all, std::move(*one)))
+            return *failed;
+    }
+    Solid solid{all->shape, all->faces};
+    for (const auto &piece : core::electronics::pieces_from(reference(step, "cut"))) {
+        const auto tool = features::joint::solid_of(piece, step.id);
+        if (!tool)
+            return tool.failure();
+        auto cut = model_steps::cut_by(solid, *tool);
+        if (!cut) { // the room around a board with holes may have nothing to cut
+            if (piece.round)
+                return cut.failure();
+            continue;
+        }
+        solid = std::move(*cut);
+    }
+    return solid;
 }
 
 } // namespace eval::model_board

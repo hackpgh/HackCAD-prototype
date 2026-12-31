@@ -86,8 +86,14 @@ json::Value part_json(const Part &part) {
                          {"mode", text(preset_mode(part))},
                          {"machine", json::Value{part.machine.has_value()}},
                          {"owner", text(part.owner)}};
-    if (part.mount)
+    if (part.mount) {
         told.emplace("mount", json::Value{true});
+        const auto foot = foot_of(part, shown_size(part));
+        if (const auto *above = std::get_if<std::optional<double>>(&foot); above && *above)
+            told.emplace("foot", json::Value{**above});
+    }
+    if (part.electronic && part.electronic->board)
+        told.emplace("boardVersion", text(part.electronic->board->version));
     if (auto router = router_json(part))
         told.emplace("router", std::move(*router));
     return {std::move(told)};

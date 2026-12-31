@@ -126,6 +126,10 @@
         { "$ref": "#/$defs/command:edit_stock_cut" },
         { "$ref": "#/$defs/command:add_stock_bar" },
         { "$ref": "#/$defs/command:edit_stock_bar" },
+        { "$ref": "#/$defs/command:add_mounting_plate" },
+        { "$ref": "#/$defs/command:edit_mounting_plate" },
+        { "$ref": "#/$defs/command:add_reference_board" },
+        { "$ref": "#/$defs/command:edit_reference_board" },
         { "$ref": "#/$defs/command:add_glue_up" },
         { "$ref": "#/$defs/command:edit_glue_up" },
         { "$ref": "#/$defs/command:add_cabinet" },
@@ -2933,6 +2937,107 @@
         }
       }
     },
+    "command:add_mounting_plate": {
+      "description": "Makes a printed plate that carries modules (R-ELEC-024): a part called `name`, or `Mounting plate` and so on. Modules that are too close to each other are moved apart, and all of them onto their standoffs.",
+      "properties": {
+        "type": { "const": "add_mounting_plate" },
+        "args": {
+          "type": "object",
+          "required": ["modules"],
+          "additionalProperties": false,
+          "properties": {
+            "modules": { "description": "The IDs of the steps that put the modules in: library modules and boards typed from measurements.", "$ref": "#/$defs/ids" },
+            "thickness": { "description": "Of the plate; 3 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "standoff": { "description": "The height of the standoffs over the plate; 5 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "spacing": { "description": "How far modules are kept apart (C2); 2 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "fixing": { "$ref": "#/$defs/plate_fixing" },
+            "z": { "description": "The height of the lower face of the plate; where the lowest module lies when missing.", "type": "number" },
+            "length": { "description": "Along X. The plate fits its modules, with 3 mm around them, when length and width are missing (C3).", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Along Y.", "$ref": "#/$defs/length_or_formula" },
+            "name": { "description": "Of the part; one that is taken gets a number.", "type": "string" },
+            "nudges": { "description": "Moves by hand of modules, by the ID of their step: X and Y in mm. They are done before the modules are moved apart, and are not kept.", "type": "object" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_mounting_plate": {
+      "description": "Changes the settings of a mounting plate that are given and keeps the others; its modules are moved apart again.",
+      "properties": {
+        "type": { "const": "edit_mounting_plate" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "modules": { "description": "The IDs of the steps that put the modules in: library modules and boards typed from measurements.", "$ref": "#/$defs/ids" },
+            "thickness": { "description": "Of the plate; 3 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "standoff": { "description": "The height of the standoffs over the plate; 5 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "spacing": { "description": "How far modules are kept apart (C2); 2 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "fixing": { "$ref": "#/$defs/plate_fixing" },
+            "z": { "description": "The height of the lower face of the plate; where the lowest module lies when missing.", "type": "number" },
+            "length": { "description": "Along X. The plate fits its modules, with 3 mm around them, when length and width are missing (C3).", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Along Y.", "$ref": "#/$defs/length_or_formula" },
+            "fitted": { "description": "Whether a typed length and width are taken away.", "type": "boolean" },
+            "nudges": { "description": "Moves by hand of modules, by the ID of their step: X and Y in mm. They are done before the modules are moved apart, and are not kept.", "type": "object" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_reference_board": {
+      "description": "Makes a board from measurements (R-ELEC-025), which is a reference: a part called `name`, or `Reference board` and so on.",
+      "properties": {
+        "type": { "const": "add_reference_board" },
+        "args": {
+          "type": "object",
+          "required": ["length", "width"],
+          "additionalProperties": false,
+          "properties": {
+            "length": { "description": "Along X.", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Along Y.", "$ref": "#/$defs/length_or_formula" },
+            "thickness": { "description": "Of the board; 1.6 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "above": { "description": "The height of the tallest part on the upper face.", "$ref": "#/$defs/number_or_formula" },
+            "below": { "description": "The height of the tallest part on the lower face.", "$ref": "#/$defs/number_or_formula" },
+            "hole": { "description": "The diameter of the holes.", "$ref": "#/$defs/length_or_formula" },
+            "across": { "description": "Between two holes along X (C2): with `along`, four holes around the middle of the board.", "$ref": "#/$defs/length_or_formula" },
+            "along": { "description": "Between two holes along Y.", "$ref": "#/$defs/length_or_formula" },
+            "holes": { "$ref": "#/$defs/board_holes" },
+            "ports": { "$ref": "#/$defs/board_ports" },
+            "at": { "description": "Its place as `at` of a library part; beside everything that is there when missing.", "$ref": "#/$defs/import_place" },
+            "name": { "description": "Of the part; one that is taken gets a number.", "type": "string" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_reference_board": {
+      "description": "Changes the settings of a board from measurements that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_reference_board" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "length": { "description": "Along X.", "$ref": "#/$defs/length_or_formula" },
+            "width": { "description": "Along Y.", "$ref": "#/$defs/length_or_formula" },
+            "thickness": { "description": "Of the board; 1.6 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "above": { "description": "The height of the tallest part on the upper face.", "$ref": "#/$defs/number_or_formula" },
+            "below": { "description": "The height of the tallest part on the lower face.", "$ref": "#/$defs/number_or_formula" },
+            "hole": { "description": "The diameter of the holes.", "$ref": "#/$defs/length_or_formula" },
+            "across": { "description": "Between two holes along X (C2): with `along`, four holes around the middle of the board.", "$ref": "#/$defs/length_or_formula" },
+            "along": { "description": "Between two holes along Y.", "$ref": "#/$defs/length_or_formula" },
+            "holes": { "$ref": "#/$defs/board_holes" },
+            "ports": { "$ref": "#/$defs/board_ports" },
+            "at": { "description": "Its place as `at` of a library part; beside everything that is there when missing.", "$ref": "#/$defs/import_place" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:add_glue_up": {
       "description": "Glues a panel up from boards (R-WOOD-010): makes a part called `name`, or `Panel 1` and so on, from the lumber for the parts drawn next, else from that of the project, with glue_up-1, glue_up-2 and so on as its first step. It is one body as thick as the stock; its boards are in the view `glue_ups`. Refused without a lumber stock, when it is longer than the boards, and when a board gets narrower than 1 in or wider than the stock.",
       "properties": {
@@ -4465,6 +4570,35 @@
             "all": { "description": "Changes every joint of the group.", "type": "boolean" },
             "create": { "$ref": "#/$defs/create" }
           }
+        }
+      }
+    },
+    "plate_fixing": { "description": "What the holes of the standoffs are for: heat-set inserts, or screws that cut their thread into the plastic.", "enum": ["insert", "screw"] },
+    "board_corners": { "description": "The four corners of a board in mm.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+    "board_holes": {
+      "description": "Holes of a board typed from measurements, in mm from its front left corner.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["x", "y"],
+        "additionalProperties": false,
+        "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "diameter": { "description": "`hole` when missing.", "$ref": "#/$defs/length" } }
+      }
+    },
+    "board_ports": {
+      "description": "Ports of a board typed from measurements, in mm (R-ELEC-025 C3).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "edge", "distance", "width", "height"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "edge": { "enum": ["front", "back", "left", "right"] },
+          "distance": { "description": "From the left end of a front or back edge, or the front end of a side edge, to the middle of the port.", "type": "number" },
+          "width": { "$ref": "#/$defs/length" },
+          "height": { "$ref": "#/$defs/length" },
+          "above": { "description": "From the upper face of the board to the lower side of the opening; 0 when missing.", "type": "number" }
         }
       }
     },
@@ -6995,6 +7129,47 @@
         }
       }
     },
+    "feature:mounting_plate": {
+      "properties": {
+        "type": { "const": "mounting_plate" },
+        "params": {
+          "type": "object",
+          "required": ["modules"],
+          "properties": {
+            "modules": { "$ref": "#/$defs/ids" },
+            "thickness": { "$ref": "#/$defs/length" },
+            "standoff": { "$ref": "#/$defs/length" },
+            "spacing": { "$ref": "#/$defs/length" },
+            "fixing": { "$ref": "#/$defs/plate_fixing" },
+            "z": { "type": "number" },
+            "length": { "$ref": "#/$defs/length" },
+            "width": { "$ref": "#/$defs/length" }
+          }
+        }
+      }
+    },
+    "feature:reference_board": {
+      "properties": {
+        "type": { "const": "reference_board" },
+        "params": {
+          "type": "object",
+          "required": ["length", "width"],
+          "properties": {
+            "length": { "$ref": "#/$defs/length" },
+            "width": { "$ref": "#/$defs/length" },
+            "thickness": { "$ref": "#/$defs/length" },
+            "above": { "$ref": "#/$defs/offset" },
+            "below": { "$ref": "#/$defs/offset" },
+            "hole": { "$ref": "#/$defs/length" },
+            "across": { "$ref": "#/$defs/length" },
+            "along": { "$ref": "#/$defs/length" },
+            "holes": { "$ref": "#/$defs/board_holes" },
+            "ports": { "$ref": "#/$defs/board_ports" },
+            "at": { "$ref": "#/$defs/import_place" }
+          }
+        }
+      }
+    },
     "feature:glue_up": {
       "properties": {
         "type": { "const": "glue_up" },
@@ -7823,6 +7998,22 @@
     "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:parameters": { "description": "The arguments of the view `parameters` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:stock": { "description": "The arguments of the view `stock` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:modules": { "description": "The arguments of the view `modules` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:design_check": { "description": "The arguments of the view `design_check` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:mounting_plate_preview": {
+      "description": "The arguments of the view `mounting_plate_preview` of hc_query(): `args` as add_mounting_plate takes them, or with a `feature` as edit_mounting_plate does.",
+      "type": "object",
+      "required": ["args"],
+      "additionalProperties": false,
+      "properties": { "args": { "type": "object" } }
+    },
+    "query:reference_board_preview": {
+      "description": "The arguments of the view `reference_board_preview` of hc_query(): `args` as add_reference_board takes them, or with a `feature` as edit_reference_board does.",
+      "type": "object",
+      "required": ["args"],
+      "additionalProperties": false,
+      "properties": { "args": { "type": "object" } }
+    },
     "query:glue_ups": { "description": "The arguments of the view `glue_ups` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:glue_up_preview": {
       "description": "The arguments of the view `glue_up_preview` of hc_query(): `args` as add_glue_up takes them, or with a `feature` as edit_glue_up does.",
@@ -11726,6 +11917,7 @@
               "version": { "description": "The version of the copy the project keeps (R-LIB-007 C6).", "type": "string" },
               "machine": { "description": "True for a machine, which is only ever a reference (R-LIB-012 C1); missing for any other part.", "type": "boolean" },
               "mount": { "description": "True for a part that brings a mount, and so can be inserted as `mount` (R-ASM-007); missing for any other part.", "type": "boolean" },
+              "foot": { "description": "Of a mount that lifts its part, such as standoffs: the height in the frame of the part that stands on the face, in mm (R-ELEC-023 C3).", "type": "number" },
               "size": { "type": "string" },
               "as": { "$ref": "#/$defs/library_mode" },
               "bought": { "type": "boolean" },
@@ -13152,6 +13344,138 @@
         }
       }
     },
+    "view:modules": {
+      "description": "What hc_query() gives for `modules` (R-ELEC-023, DLG-ELEC-06 E1): the modules from the library, the boards from measurements and the mounting plates of the project. Sizes are in mm; `free` tells whether a mounting plate can carry it.",
+      "type": "object",
+      "required": ["boards"],
+      "additionalProperties": false,
+      "properties": {
+        "boards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "kind", "part", "version", "holes", "length", "width", "height", "warm", "free", "ports"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "kind": { "enum": ["module", "reference", "plate"] },
+              "part": { "description": "The ID of the library part; empty for the others.", "type": "string" },
+              "version": { "description": "Of the board, as its drawing states it.", "type": "string" },
+              "holes": { "type": "integer", "minimum": 0 },
+              "length": { "type": "number" },
+              "width": { "type": "number" },
+              "height": { "description": "From the lower face to the top of the tallest part.", "type": "number" },
+              "warm": { "description": "Whether it gets warm in use.", "type": "boolean" },
+              "free": { "type": "boolean" },
+              "modules": { "description": "What a plate carries.", "$ref": "#/$defs/ids" },
+              "ports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["feature", "name", "width", "height", "at", "direction", "heightKnown"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "feature": { "description": "The board that has the port.", "$ref": "#/$defs/id" },
+                    "name": { "type": "string" },
+                    "width": { "type": "number" },
+                    "height": { "type": "number" },
+                    "at": { "description": "The middle of its opening, in mm.", "$ref": "#/$defs/coordinates" },
+                    "direction": { "description": "The way that a plug is pulled out.", "$ref": "#/$defs/coordinates" },
+                    "heightKnown": { "description": "Whether the height of its middle over the board is stated; the upper face of the board otherwise.", "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "view:design_check": {
+      "description": "What hc_query() gives for `design_check` (SCR-ELEC-09): for every module inside a body the room around it, and for each of its ports whether an opening lies in front of it (R-ELEC-023 C6).",
+      "type": "object",
+      "required": ["rows"],
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "kind", "level", "at"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "kind": { "enum": ["clearance", "port", "unchecked"] },
+              "level": { "enum": ["ok", "warning", "error"] },
+              "distance": { "description": "The least distance to anything around the module but what holds it, in mm.", "type": "number" },
+              "other": { "description": "The body that is nearest, or the one in front of the port.", "$ref": "#/$defs/id" },
+              "port": { "type": "string" },
+              "state": { "description": "The middle of the port lies within 1 mm of that of an opening, further off, or behind a wall; or nothing is in front of it within 30 mm.", "enum": ["aligned", "off", "blocked", "open"] },
+              "offset": { "description": "Between the middle of the port and that of the opening, in mm.", "type": "number" },
+              "at": { "description": "The middle of the port, else of the module.", "$ref": "#/$defs/coordinates" }
+            }
+          }
+        }
+      }
+    },
+    "view:mounting_plate_preview": {
+      "description": "What hc_query() gives for `mounting_plate_preview` (DLG-ELEC-06 E5): the plate that the command would make, in mm, and its modules before and after they are moved; or only `problem`, why it cannot be made.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "at": { "description": "Its front left corner at the lower face.", "$ref": "#/$defs/coordinates" },
+        "length": { "type": "number" },
+        "width": { "type": "number" },
+        "thickness": { "type": "number" },
+        "smallest": { "description": "The least length and width that carry the modules.", "$ref": "#/$defs/coordinates" },
+        "standoff": { "type": "number" },
+        "stands": { "description": "How many standoffs and corner supports there are.", "type": "integer", "minimum": 0 },
+        "screws": { "description": "The sizes of the threads in the standoffs.", "type": "array", "items": { "type": "string" } },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "stands", "corners", "from", "to", "moved"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "stands": { "type": "integer", "minimum": 0 },
+              "corners": { "description": "Whether it has no holes and lies on supports at its corners.", "type": "boolean" },
+              "from": { "description": "The corners of its board now.", "$ref": "#/$defs/board_corners" },
+              "to": { "description": "The corners of its board on the plate.", "$ref": "#/$defs/board_corners" },
+              "moved": { "description": "How far it moves along the plate.", "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "view:reference_board_preview": {
+      "description": "What hc_query() gives for `reference_board_preview` (DLG-ELEC-07): the board from measurements where it would stand, in mm; or only `problem`, why it cannot be made.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "corners": { "$ref": "#/$defs/board_corners" },
+        "length": { "type": "number" },
+        "width": { "type": "number" },
+        "thickness": { "type": "number" },
+        "above": { "type": "number" },
+        "below": { "type": "number" },
+        "holes": { "$ref": "#/$defs/board_holes" },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "at"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "at": { "$ref": "#/$defs/coordinates" } }
+          }
+        }
+      }
+    },
     "view:glue_up_preview": {
       "description": "What hc_query() gives for `glue_up_preview` (SCR-WOOD-05): the corner and the sizes in mm of the panel that the command would make, its boards, what they are in one line, such as `4 boards, 5 1/2 in each`, and what the picture of their ends says; or only `problem`, why it cannot be made, with `field` when the project has no lumber for it.",
       "type": "object",
@@ -14312,6 +14636,8 @@
               "mode": { "description": "How it is inserted unless people choose (R-LIB-004 C4).", "enum": ["reference", "part", "footprint", "mount"] },
               "machine": { "description": "Whether it is a machine, which is only ever a reference (R-LIB-012 C1).", "type": "boolean" },
               "mount": { "description": "True for a part that brings a mount, and so can be inserted as `mount` (R-ASM-007); missing for any other part.", "type": "boolean" },
+              "foot": { "description": "Of a mount that lifts its part, such as standoffs: the height in the frame of the part that stands on the face, in mm (R-ELEC-023 C3).", "type": "number" },
+              "boardVersion": { "description": "Of a finished circuit board, a module: the version that was measured, empty when nobody says (R-LIB-017 C2); missing for any other part.", "type": "string" },
               "owner": { "description": "Who published it (R-LIB-009 C5, R-LIB-010 C1); empty when its file names nobody.", "type": "string" },
               "router": {
                 "description": "Of a router base or a measured plate (R-LIB-016 C1, C2): its screw, such as `#8-32`, empty when nobody says; the diameter of its holes and of its centre opening, 0 for none; and the middles of the holes about the bit, `[x, y]`. All in mm.",

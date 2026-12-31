@@ -62,7 +62,12 @@ public:
     void projectStarted() override;
     void workspaceLeft() override { close(); }
 
+signals:
+    /** The design check was wanted where no board is open, for the modules in the view (R-ELEC-023 C7). */
+    void modulesWanted();
+
 private:
+    bool hasModules() const;
     /** What the page draws next, and with which arguments. */
     struct Question {
         QString view;

@@ -31,6 +31,7 @@ struct PlacedPort {
     std::string name;
     kernel::Point2 at, out;
     double width = 0, height = 0;
+    std::optional<double> up = {}; ///< The height of its middle above the lower face of the board; nothing when it is not known.
 };
 
 /** A part on the board. */

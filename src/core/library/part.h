@@ -106,6 +106,7 @@ struct Machine {
 struct Mount {
     std::string name;
     std::vector<Cut> add, cut;
+    std::string foot = {}; ///< The height in the part's frame that stands on the face, as a formula such as `0 mm - standoff`; empty: that of its seat.
 };
 
 /** Where a part comes from (M-LIB-1 F4). */

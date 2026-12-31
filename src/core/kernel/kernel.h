@@ -227,6 +227,11 @@ Result<double> reach(const Profile &profile, const Shape &shape, std::uint32_t f
 /** The shortest distance between two shapes in mm: 0 when they touch or overlap, or a corner of one is within 0.0000001 mm of the other. */
 Result<double> gap(const Shape &first, const Shape &second);
 /**
+ * The shortest distance in mm from a shape to the skin of another, some of whose faces do not count (their numbers from 1): what
+ * holds the first one, for example. 0 as well when the middle of the first one lies inside the other; nothing when no face counts.
+ */
+Result<std::optional<double>> gap_beside(const Shape &shape, const Shape &around, const std::vector<std::uint32_t> &left_out);
+/**
  * Combines two shapes. The result may be several solids in one shape. When the kernel fails it is tried again with a
  * tolerance of 0.00001 mm and then of 0.0001 mm (R-HIST-003 C3).
  * @param tolerance receives the one of the last try, 0 for the kernel's own

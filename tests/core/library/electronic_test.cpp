@@ -97,7 +97,8 @@ TEST(library_electronic, wires_begin_on_the_body) {
                 EXPECT_LE(at.*axis, body.high.*axis + 0.001) << pin;
             }
     }
-    EXPECT_EQ(wired, (std::set<std::string>{"gear-motor-n20", "relay-module", "stepper-motor-nema-14", "stepper-motor-nema-17", "stepper-motor-nema-23", "ws2812b-strip"}));
+    EXPECT_EQ(wired, (std::set<std::string>{"buck-converter-5v", "dm542t-driver", "fluidnc-4-axes", "gear-motor-n20", "l298n-driver", "relay-module", "stepper-motor-nema-14",
+                                            "stepper-motor-nema-17", "stepper-motor-nema-23", "ws2812b-stick-8", "ws2812b-strip"}));
 }
 
 // R-ELEC-032 C1: what the pins of every controller can do, as its maker states it.
@@ -117,7 +118,7 @@ TEST(library_electronic, controllers_say_what_their_pins_can_do) {
             for (const auto *ability : {"in", "out", "pwm", "sda", "scl"})
                 EXPECT_TRUE(std::ranges::any_of(part.electronic->facts, [&](const auto &one) { return one.can_do(ability); })) << ability;
         }
-    EXPECT_EQ(controllers, (std::set<std::string>{"arduino-nano", "esp32-c3-devkitm-1", "esp32-devkitc-v4", "raspberry-pi-pico", "raspberry-pi-zero-2-w"}));
+    EXPECT_EQ(controllers, (std::set<std::string>{"arduino-nano", "esp32-c3-devkitm-1", "esp32-c3-supermini", "esp32-devkitc-v4", "raspberry-pi-pico", "raspberry-pi-zero-2-w"}));
     const auto &esp32 = *builtin("esp32-devkitc-v4").electronic;
     std::set<std::string> read_only;
     for (std::size_t i = 0; i < esp32.pins.size(); ++i)

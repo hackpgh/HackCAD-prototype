@@ -26,13 +26,15 @@ using fields::unknown_entry;
 using kernel::Point2;
 using Known = std::set<std::string, std::less<>>;
 
-const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol"};
+const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board"};
 const Known LEADS = {"shortest", "longest"};
 const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved", "needs", "signal"};
 const Known WIRE_END = {"pin", "at"};
 const Known PAD = {"pin", "at", "size", "shape", "hole"};
 const Known BORE = {"at", "size"};
-const Known PORT = {"name", "at", "direction", "width", "height"};
+const Known PORT = {"name", "at", "direction", "width", "height", "up"};
+const Known BOARD = {"thickness", "underside", "version", "corners", "keepOut"};
+const Known KEEP_OUT = {"name", "outline"};
 
 /** No part is larger, in mm; a file that says so is broken. */
 constexpr double LARGEST = 1000;
@@ -110,7 +112,10 @@ std::optional<Refusal> take_port(const json::Value &item, Electronic &part) {
     const double reach = way ? std::hypot(way->x, way->y) : 0;
     if (text(item, "name").empty() || !at || !width || !height || reach <= 0)
         return Refusal{"A port needs \"name\", \"at\" and \"direction\", two numbers each, \"width\" and \"height\"."};
-    part.ports.push_back({text(item, "name"), *at, {way->x / reach, way->y / reach}, *width, *height});
+    const auto up = item.member("up") ? length(item, "up") : std::nullopt;
+    if (item.member("up") && !up)
+        return Refusal{"The \"up\" of a port is the height of its middle in mm, larger than 0, or it is left out."};
+    part.ports.push_back({text(item, "name"), *at, {way->x / reach, way->y / reach}, *width, *height, up});
     return std::nullopt;
 }
 
@@ -201,6 +206,42 @@ std::optional<Refusal> read_shape(const json::Value &value, Electronic &part) {
     return std::nullopt;
 }
 
+/** What a finished board says of itself: how it can be held, and what has to stay free (R-LIB-017 C2). */
+std::optional<Refusal> read_board(const json::Value &value, Electronic &part) {
+    const auto *told = value.member("board");
+    if (!told)
+        return std::nullopt;
+    if (!told->as<json::Object>())
+        return Refusal{"The \"board\" of an electronic part is not an object."};
+    if (auto unknown = unknown_entry(*told, BOARD, "\"board\""))
+        return unknown;
+    ModuleBoard board;
+    const auto thickness = length(*told, "thickness");
+    board.underside = json_fields::number_of(*told, "underside", 0);
+    board.version = text(*told, "version");
+    if (!thickness || !(board.underside >= 0 && board.underside <= LARGEST))
+        return Refusal{"The \"board\" of an electronic part needs a \"thickness\" larger than 0, and an \"underside\" that is not below 0."};
+    board.thickness = *thickness;
+    if (const auto *corners = told->member("corners")) {
+        const auto four = points(*corners, 4);
+        if (!four || four->size() != 4)
+            return Refusal{"The \"corners\" of a \"board\" are four points, two numbers each."};
+        board.corners = *four;
+    }
+    const auto take_zone = [&](const json::Value &item) -> std::optional<Refusal> {
+        const auto *outline = item.member("outline");
+        const auto around = outline ? points(*outline, 3) : std::nullopt;
+        if (text(item, "name").empty() || !around)
+            return Refusal{"An entry of \"keepOut\" needs a \"name\" and an \"outline\" of at least three points."};
+        board.keep_out.push_back({text(item, "name"), *around});
+        return std::nullopt;
+    };
+    if (auto refusal = each(*told, "keepOut", KEEP_OUT, take_zone))
+        return refusal;
+    part.board = std::move(board);
+    return std::nullopt;
+}
+
 } // namespace
 
 const PinFacts *Electronic::facts_of(std::string_view number) const {
@@ -255,7 +296,9 @@ std::variant<Electronic, Refusal> read_electronic(const json::Value &value) {
         return *refusal;
     if (auto refusal = each(value, "ports", PORT, [&](const json::Value &item) { return take_port(item, part); }))
         return *refusal;
-    if (auto refusal = part.offboard.empty() ? read_shape(value, part) : std::nullopt)
+    if (auto refusal = read_board(value, part))
+        return *refusal;
+    if (auto refusal = part.offboard.empty() || part.board ? read_shape(value, part) : std::nullopt)
         return *refusal;
     if (part.at_edge && part.ports.empty())
         return Refusal{"A connector that belongs on an edge needs a port."};

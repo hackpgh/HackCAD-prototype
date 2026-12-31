@@ -30,7 +30,8 @@ namespace {
 
 /** Where the dimensions come from, as the file says it; never a link, since a file with one is not read (R-LIB-001 C3, UXR-LIB-001 C1). */
 QString sourceText(const LibraryParts::Part &part) {
-    return part.sourceStated ? LibraryDetails::tr("Dimensions from %1").arg(part.source) : LibraryDetails::tr("Source not stated");
+    const auto source = part.sourceStated ? LibraryDetails::tr("Dimensions from %1").arg(part.source) : LibraryDetails::tr("Source not stated");
+    return part.boardVersion.isEmpty() ? source : LibraryDetails::tr("Board version: %1").arg(part.boardVersion) + QLatin1Char('\n') + source;
 }
 
 QString holesText(int count) { return count == 1 ? LibraryDetails::tr("1 hole") : LibraryDetails::tr("%n holes", nullptr, count); }
@@ -238,8 +239,10 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
     m_source->setText(sourceText(*part));
     m_source->setToolTip(part->sourceStated ? part->source : QString());
     m_bought = part->bought;
+    m_stands = part->foot.has_value();
     m_cut = part->process == QLatin1String("cut");
     m_check->setVisible(m_bought || m_cut);
+    m_check->setText(part->isModule ? tr("Boards with this name differ between makers. Measure yours.") : tr("Check against the maker's datasheet before you cut."));
     {
         const QSignalBlocker quiet(m_mode);
         m_mode->clear();
@@ -248,7 +251,7 @@ void LibraryDetails::showPart(std::shared_ptr<const LibraryParts> parts, const Q
             m_mode->addItem(tr("Part"), QStringLiteral("part"));
             m_mode->addItem(tr("Footprint"), QStringLiteral("footprint"));
             if (part->mount)
-                m_mode->addItem(tr("Part + mount"), QStringLiteral("mount"));
+                m_mode->addItem(part->foot ? tr("Part + standoffs") : tr("Part + mount"), QStringLiteral("mount"));
         }
         m_mode->setEnabled(m_mode->count() > 1);
         m_mode->setCurrentIndex(std::max(0, m_mode->findData(part->mode))); // preset as the part says (R-LIB-004 C4)
@@ -387,20 +390,21 @@ void LibraryDetails::setInsertable(bool insertable) {
                                     : tr("Open or start a project to insert parts into it"));
 }
 
-QString LibraryDetails::explanation(const QString &mode, bool bought, bool cut) {
+QString LibraryDetails::explanation(const QString &mode, bool bought, bool cut, bool stands) {
     if (mode == QLatin1String("reference"))
         return tr("Reference: shows the part to model around it · not in the parts list, not exported");
     if (mode == QLatin1String("footprint"))
         return tr("Footprint: cuts its holes into the part it sits on · in the parts list, not exported");
     if (mode == QLatin1String("mount"))
-        return tr("Part + mount: cuts its holes and adds what holds it, as a step of its own that can be changed · in the parts list, not exported");
+        return stands ? tr("Part + standoffs: adds a standoff under each hole, as a step of its own that can be changed · in the parts list, not exported")
+                      : tr("Part + mount: cuts its holes and adds what holds it, as a step of its own that can be changed · in the parts list, not exported");
     if (bought)
         return tr("Part: a body of its own, bought · in the parts list, not exported");
     return cut ? tr("Part: a body of its own, cut to length · in the parts list and exported")
                : tr("Part: a body of its own · in the parts list and exported");
 }
 
-void LibraryDetails::showMode() { m_explanation->setText(explanation(m_mode->currentData().toString(), m_bought, m_cut)); }
+void LibraryDetails::showMode() { m_explanation->setText(explanation(m_mode->currentData().toString(), m_bought, m_cut, m_stands)); }
 
 LibraryInsertion LibraryDetails::insertion() const {
     LibraryInsertion chosen{.part = m_id, .size = size(), .mode = m_mode->currentData().toString(), .settings = {}};

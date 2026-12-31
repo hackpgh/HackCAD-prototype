@@ -56,6 +56,7 @@ public:
         bool isBought = false;  ///< A bought part is not exported, whatever its mode.
         bool isMachine = false; ///< A machine is a Reference only (R-LIB-012 C1).
         bool hasMount = false;  ///< Can be a Part + mount (R-ASM-007).
+        bool hasStandoffs = false; ///< Its mount are standoffs, so people read Part + standoffs (R-ELEC-023 C3).
         bool operator==(const Inserted &) const = default;
     };
     /** Marks these steps, by ID, as inserted library parts: a chip with their mode (UXR-LIB-002 C1), and Insert as in their menus. */

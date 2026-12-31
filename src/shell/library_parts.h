@@ -17,6 +17,7 @@
 #include <QStringList>
 
 #include <memory>
+#include <optional>
 
 namespace render {
 class Body;
@@ -38,6 +39,9 @@ public:
         bool sourceStated = false, bought = false;
         bool machine = false; ///< A machine reference: a Reference only (R-LIB-012 C1).
         bool mount = false;   ///< Brings a mount, so it can be inserted as Part + mount (R-ASM-007).
+        std::optional<double> foot; ///< Its mount lifts it, as standoffs do: the height in its frame that stands on the face, in mm (R-ELEC-023 C3).
+        bool isModule = false;      ///< A finished circuit board, which differs between makers (R-LIB-017 C4).
+        QString boardVersion;       ///< Of a module: which one was measured; empty when nobody says.
         QString screw;            ///< Of a router base (R-LIB-016 C1): its screw, as `#8-32`; empty when nobody says.
         double hole = 0;          ///< The diameter of its screw holes, in mm; 0 for none.
         double opening = 0;       ///< The diameter of its centre opening, in mm; 0 for none.

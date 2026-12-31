@@ -39,15 +39,6 @@ constexpr std::string_view SETTING = "set.";
 
 Vec3 cross_of(const Vec3 &a, const Vec3 &b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
 
-/** The place that people gave the part: a turn and a shift. */
-kernel::Motion motion_of(const Step &step) {
-    kernel::Motion at;
-    for (std::size_t i = 0; i < at.turn.size(); ++i)
-        at.turn[i] = value(step, "at" + std::to_string(i), at.turn[i]);
-    at.shift = {value(step, "at9"), value(step, "at10"), value(step, "at11")};
-    return at;
-}
-
 /** The turn by rows `first` after `second`: second, then first. */
 std::array<double, 9> product(const std::array<double, 9> &first, const std::array<double, 9> &second) {
     std::array<double, 9> result{};
@@ -87,6 +78,14 @@ kernel::Result<kernel::Looks> looks_of(const Solid &host, const std::string &pat
 }
 
 } // namespace
+
+kernel::Motion motion_of(const Step &step) {
+    kernel::Motion at;
+    for (std::size_t i = 0; i < at.turn.size(); ++i)
+        at.turn[i] = value(step, "at" + std::to_string(i), at.turn[i]);
+    at.shift = {value(step, "at9"), value(step, "at10"), value(step, "at11")};
+    return at;
+}
 
 std::optional<std::string> setting_value(const core::params::Names &names, std::string_view scope, const json::Value &formula,
                                          std::string &problem) {
@@ -150,6 +149,13 @@ kernel::Result<kernel::Motion> placement(const Inputs &inputs, const library::Pa
         if (const auto *refusal = std::get_if<core::Refusal>(&place))
             return Failure{Error::bad_input, refusal->reason};
         local = std::get<Vec3>(place);
+    }
+    if (reference(step, "as") == "mount") { // its mount can hold it above the face (R-ELEC-023 C3)
+        const auto foot = library::foot_of(part, reference(step, "size"), settings_of(step));
+        if (const auto *refusal = std::get_if<core::Refusal>(&foot))
+            return Failure{Error::bad_input, refusal->reason};
+        if (const auto &above = std::get<std::optional<double>>(foot))
+            local = {0, 0, *above};
     }
     if (const auto cut = static_cast<std::size_t>(value(step, "jointCut")); cut > 0) {
         const auto cuts = library::cuts_of(part, reference(step, "size"), settings_of(step), {});
