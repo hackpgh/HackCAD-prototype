@@ -718,7 +718,7 @@ VBoxLayout(spacing: 14) {
 
 - state nothing to plan: → "Make a part first"
 - state places to look at: Test fit found something → amber "2 places don't fit" with "Look first", which closes the window and opens Test fit (SCR-WOOD-04); export is still allowed
-- state parts that cannot be computed: a step of a part has failed → amber "Cannot be computed, no page and not in the cut list: ‹names›"; the other sheets can be exported
+- state parts left out: a step of a part has failed, or a drawn part is not placed in Assembly while others are → amber "Cannot be computed, no page and not in the cut list: ‹names›" or "Not placed in Assembly, no page and not in the cut list: ‹names›"; the other sheets can be exported
 
 **Elements.**
 
@@ -1462,7 +1462,7 @@ AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and 
 
 Three views of the same parts: what to cut, what to buy, where to cut it.
 
-The panel lies below the view instead of in a window of its own, so that a member sees the part that belongs to a row while the list is open. The lists are read from the model each time; only the waste, the kerf and the grain setting are kept in the project.
+The panel lies below the view instead of in a window of its own, so that a member sees the part that belongs to a row while the list is open. The lists are read from the model each time, and count each part as often as it is placed in Assembly; only the waste, the kerf and the grain setting are kept in the project.
 
 There is one waste for all rough lumber of a project. The grade is not a property of the stocks that HackCAD comes with, so a waste of its own for each stock would ask a newcomer the same question several times.
 
@@ -1580,9 +1580,9 @@ VStack(alignment: .leading, spacing: 0) {
 - state empty: no cut parts → "No parts to cut yet · Cut a part from stock"
 - state does not fit: a part is larger than its sheet → listed above the layout in red with its size
 - state no stock: a body is marked cut but has no stock → amber row "Pick a stock" above these parts; a click on it selects them
-- state out of date: a part, the kerf or the grain setting changed after the layout was made → "Out of date: the parts or settings changed · Optimise" in amber above the old layout, which is drawn paler; it stays until Optimise or until the tab is opened again
+- state out of date: a part, how often it is placed, the kerf or the grain setting changed after the layout was made → "Out of date: the parts or settings changed · Optimise" in amber above the old layout, which is drawn paler; it stays until Optimise or until the tab is opened again
 - state working: → "Working out the layout…"; the other tabs and the view can be used meanwhile; stopped before the first layout is ready → "No layout yet · Click Optimise"
-- state not in the list: parts with a stock that are made in another way, or a part that cannot be computed → a line below the list, "Made another way, not listed: ‹names›" or "Cannot be computed, not listed: ‹names›"
+- state not in the list: parts with a stock that are made in another way, a part that cannot be computed, or a drawn part that is not placed in Assembly while others are → a line below the list, "Made another way, not listed: ‹names›", "Cannot be computed, not listed: ‹names›" or "Not placed in Assembly, not listed: ‹names›"; on the other two tabs "Not placed in Assembly, not counted: ‹names›"
 - state no lumber: no part has a stock → "Nothing to buy yet · Give the parts a stock" in the order, and no part from a sheet → "No parts from sheets · Give a part a sheet stock" in the layout
 
 **Elements.**
@@ -1745,6 +1745,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 - state done: → "‹n› files written into ‹folder›" with "Show in folder", and "Left out: ‹groups›" when some were; "Cancel" becomes "Close"
 - state nothing made: every body is ref or bought → "Nothing here is made: every body is a reference or is bought. Click the chip of a body in the model tree to change that."; "Export all" is disabled
 - state new body: → its chip starts with the process of the project type: cut for Woodworking, print for 3D print and Electronics, CNC for Machining; a library part inserted as a part has that of its library entry, and a split, pattern or mirrored body that of the body it came from
+- state not placed: drawn parts are not placed in Assembly while others are → their row names them after the others, "Not placed in Assembly: ‹names›"
 
 **Elements.**
 
@@ -1755,7 +1756,7 @@ AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made
 | Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey |
 | Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: "Reference only: checked, never made"; the one that the body has is marked; "Process" in the context menu of a body opens the same menu |
 | Process filter | top of the model tree | "All" and the processes in use; it is there once the project has a body |
-| By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv, plans.pdf", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title |
+| By process | export window, a window of its own | one row per process with its bodies and its files: "Cut · ‹n› parts · cut-list.csv, plans.pdf", "Laser · 1 part · ‹stock›.dxf", "3D print · ‹n› parts · ‹project›.3mf"; a project with a circuit or a board also has "Electronics · 1 list · wiring-list.csv"; the names of the bodies stand under the title; ‹n› counts each part as often as it is placed |
 | Folder | — | "Save to" with the folder the member exported to last, else the folder of the project, and "Browse…" |
 
 </div>

@@ -52,7 +52,7 @@ DLG-SKETCH-05 | screens | active | 0.17.0 r4 | - | Add or reference chooser
 DLG-SKETCH-06 | screens | active | 0.16.3 r1 | - | Sketch origin
 DLG-WOOD-01 | screens | active | 0.17.3 r3 | - | Cabinet and Drawers
 DLG-WOOD-02 | screens | active | 0.17.4 r2 | - | Turning template
-DLG-WOOD-03 | screens | active | 0.17.4 r2 | - | Plan set
+DLG-WOOD-03 | screens | active | pending r3 | - | Plan set
 FL-ASM-01 | flows | active | 0.17.4 r1 | - | A dropped part proposes a joint
 FL-ASM-02 | flows | active | 0.16.7 r0 | - | Build and check a large assembly
 FL-ASM-03 | flows | active | 0.16.7 r0 | - | Position whole parts with constraints
@@ -192,7 +192,7 @@ SCR-PARAM-01 | screens | active | 0.17.2 r8 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.17.0 r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
-SCR-PRINT-01 | screens | active | 0.17.0 r2 | - | Print tab
+SCR-PRINT-01 | screens | active | pending r4 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.17.0 r2 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.17.1 r7 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
@@ -219,8 +219,8 @@ SCR-WOOD-04 | screens | active | 0.17.4 r4 | - | Test fit and build order
 SCR-WOOD-05 | screens | active | 0.17.3 r3 | - | Panel from boards
 SCR-WOOD-06 | screens | active | 0.17.4 r2 | - | Turning profile
 SCR-WOOD-07 | screens | active | 0.17.5 r4 | - | Inlay
-SCR-WOOD-08 | screens | active | 0.17.4 r4 | - | Cut list, Lumber order and Sheet layout
-SCR-WOOD-09 | screens | active | 0.17.4 r5 | - | Process chips
+SCR-WOOD-08 | screens | active | pending r6 | - | Cut list, Lumber order and Sheet layout
+SCR-WOOD-09 | screens | active | pending r7 | - | Process chips
 UC-ASM-01 | usecases | active | 0.17.4 r1 | - | Insert a part and join it
 UC-ASM-02 | usecases | active | 0.16.7 r1 | - | Build and check a large assembly
 UC-ASM-03 | usecases | active | 0.16.7 r1 | - | Position whole parts with constraints

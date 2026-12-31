@@ -250,7 +250,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 **Purpose.**
 
-The place where bodies become plates. It appears in 3D print projects, or once any body is marked for printing. The slicer is the next stop, so this tab only decides what the slicer cannot know: colour, orientation, quantity and grouping.
+The place where bodies become plates. It appears in 3D print projects, or once any body is marked for printing. The slicer is the next stop, so this tab only decides what the slicer cannot know: colour, orientation, quantity and grouping. The quantity starts from Assembly, so that a newcomer who placed four feet gets four; a number that the member chose stays.
 
 As built (#49) the Filaments and Bodies lists stand one above the other in the panel on the right, where the mockup has the Bodies list on the left; the left panel keeps the model tree until the other parts of the tab (plates, orientation, packing) come. The Filaments list also shows a slot above the printer's when a body still uses it, so that it can be moved. A click on a swatch opens the colour picker; the material is a choice in the row. Colours have no names, so a slot is named by its number and material.
 
@@ -312,6 +312,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", 
 - state overhangs shown: after Supports → faces over 45° are red and hatched; the panel says "Supports needed: 2 areas" or "Supports: none needed"
 - state out of date: the model changed after packing → plates are dimmed with "The model changed · Pack again"
 - state one slot: the printer has one slot and bodies use several colours → amber "This printer prints one colour at a time. Bodies are grouped by colour on separate plates."
+- state parts placed: the project has placed parts → a line below the quantity of the body says "As placed in Assembly: ‹n›", "Assembly needs ‹n›" when the member chose another number, or "Not counted in Assembly" for a part that is not placed
 
 **Elements.**
 
@@ -321,7 +322,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", 
 |---|---|---|
 | Printer chip | the project's printer | name and bed size; click opens DLG-PRINT-01 |
 | Filaments list | one row per slot of the printer | slot number, material, colour swatch, "about 34 g"; the material and colour are chosen in the row |
-| Bodies list | bodies with the print process | name, swatch, quantity, and "fits" or "too big" |
+| Bodies list | bodies with the print process | name, swatch, quantity, and "fits" or "too big"; the quantity is as often as the part is placed until the member chooses one |
 | Toolbar | — | "Orient", "Supports", "Pack" with the choices "Auto" and "Pack variants", "Export 3MF" |
 | Plate view | the packed plates | the bed to scale with its bodies in print colours; one thumbnail per plate with its material, "Plate 1 · PETG" |
 | Bed check line | the last check | in the status bar: "fits the Prusa MK4 (250 × 210)" in green with a check mark, or "Baseplate is 44 mm too wide" in red with a warning triangle |

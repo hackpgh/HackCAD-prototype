@@ -33,7 +33,8 @@ pictures of all pages. **Export PDF** asks for a place and writes one file on Le
 
 The rule is that of [How each body is made](processes.md): bodies that are cut. Printed and bought parts can be seen in Overall and Exploded, but have no page, no row
 in the cut list and no template. Reference bodies are in nothing. A part whose step failed has no page either; the window and the printed
-cut list name it, because the file alone would not tell that it is missing.
+cut list name it, because the file alone would not tell that it is missing. The same goes for a drawn part that is not placed in Assembly while others are. How many to
+make is the number of the [cut list](cut-list.md), which counts the placings.
 
 A **curved edge** is an arc or a curve in the outline of a part, seen on its broad side, or on a narrow side when it is longer than twice the thickness. Holes,
 pockets and small rounded corners do not count.
@@ -85,3 +86,4 @@ draws the window in its states and compares it with its clauses.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-28 | The page: printed plans (#82) |
+| 2 | 2026-12-30 | How many to make follows the placings in Assembly (#418) |

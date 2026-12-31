@@ -84,7 +84,7 @@ that fits only without the edge gap may use it. A group is one material, and one
 the bed is left off with its reason. The order is fixed, so the same bodies give the same plates.
 
 `print_pack` packs and returns the `packing` that `set_plates` keeps, one step of undo. The packing carries a fingerprint of the
-bodies' shapes, orientations, slots and quantities; `print_plates` reads it back and says `outOfDate` when the fingerprint no longer
+bodies' shapes, orientations, slots and quantities (also one that changed by a placing in Assembly); `print_plates` reads it back and says `outOfDate` when the fingerprint no longer
 matches. `move_on_plate {body, copy, x, y}` moves one copy (copies count from 1) and refuses a place off the bed or over another body.
 
 **PrintPrep** (`src/shell/print_prep.cpp`) puts the tab's bar where the toolbar is, as high as the toolbar so that no region moves (R-TYPE-004): Orient, Supports,
@@ -155,3 +155,4 @@ Measured with `print_benchmark` on a fast Mac (Apple silicon, optimised build), 
 | 3 | 2026-12-25 | The process of a library part comes from its file (#66) |
 | 4 | 2026-12-26 | The process has its own page, and stays when the project type changes (#74) |
 | 5 | 2026-12-27 | Variants exist; Pack variants is still grey (audit, #371) |
+| 6 | 2026-12-30 | The plates are out of date after a placing (#418) |

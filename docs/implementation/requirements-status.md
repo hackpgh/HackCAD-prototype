@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (83)
+## Partly implemented (80)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -30,7 +30,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #72 |
 | R-DRW-009 | Hole and thread callouts | 0.21.0 | 0.21.0 | 2026-12-25 | #72 |
-| R-FAB-003 | Export by process | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
@@ -63,8 +62,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-010 | Printer, material and library values | 0.21.3 | 0.21.3 | 2026-12-27 | #73 |
-| R-PRT-005 | Filament list with grams | 0.2.0 | 0.2.0 | 2026-12-23 | #49 |
-| R-PRT-008 | Plate packing by quantity | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-PRT-009 | The Print tab | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
@@ -197,7 +194,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (226)
+## Implemented (229)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -235,7 +232,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-007 | An inserted mount is its own step | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-ASM-008 | Exploded view and build order | 0.21.3 | 0.21.3 | 2026-12-30 | #104 |
-| R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
+| R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-30 | #418 |
 | R-CAM-001 | Job, setup and operation records | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-002 | The blank and the machine's travel | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-003 | Work zero, marker and explanations | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -265,6 +262,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-011 | Board to 3D | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
 | R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-FAB-003 | Export by process | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |
 | R-FAB-004 | Filter the model tree by process | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
@@ -332,8 +330,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-002 | Printer clearances by name | 0.20.1 | 0.20.1 | 2026-12-21 | #307 |
 | R-PRT-003 | Bed check | 0.21.2 | 0.21.2 | 2026-12-27 | #74 |
 | R-PRT-004 | Filament slot per body and face | 0.21.0 | 0.21.0 | 2026-12-25 | #52 |
+| R-PRT-005 | Filament list with grams | 0.2.0 | 0.2.0 | 2026-12-30 | #418 |
 | R-PRT-006 | Orientation candidates side by side | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-PRT-007 | Support check | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
+| R-PRT-008 | Plate packing by quantity | 0.2.0 | 0.2.0 | 2026-12-30 | #418 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
@@ -414,10 +414,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-WOOD-013 | Turning profile and revolved leg | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-WOOD-014 | Full-size turning template | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-WOOD-015 | Inlay pocket and insert | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-WOOD-016 | Cut list | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-WOOD-017 | Board feet and lumber order | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-WOOD-018 | Sheet layout | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-WOOD-019 | Printed plan set | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-WOOD-016 | Cut list | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |
+| R-WOOD-017 | Board feet and lumber order | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |
+| R-WOOD-018 | Sheet layout | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |
+| R-WOOD-019 | Printed plan set | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-30 | #361 |

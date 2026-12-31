@@ -2,8 +2,8 @@
 id: R-WOOD-017
 title: Board feet and lumber order
 status: active
-version: 0.21.4
-rev: 1
+version: pending
+rev: 2
 page: REQ.WOOD
 slot: reqs
 order: 17
@@ -11,7 +11,7 @@ source: [F-WOOD-7.C2, F-WOOD-7.C3, F-WOOD-7.C4, F-WOOD-7.AC2]
 constrained_by: [A-WOOD-1, A-UI-1, M-STOCK-1]
 design: [SCR-WOOD-08.E4]
 requires: [R-WOOD-016]
-hash: ea5f51112545
+hash: e38f8c61a916
 pins: [specification@0.21.3]
 refs: [A-UI-1, A-WOOD-1]
 ---
@@ -24,4 +24,5 @@ C5: A-WOOD-1 MUST order rough stock thinner than 3/4 in by the piece, each piece
 C6: A-WOOD-1 MUST order sheets by the count from the sheet layout, and ready boards by the number of lengths needed to cut the parts with the saw's kerf between them, one part to a board's width and no waste added.
 C7: A-UI-1 MUST show the order beside the cut list, and the waste next to the grade's name.
 C8: A-UI-1 MUST name in the order each part that is larger than its stock.
+C9: A-WOOD-1 MUST order for every part in its quantity in the cut list, and A-UI-1 names the drawn parts that are not placed while others are.
 V1: The coffee table's order is 12 and 6 board feet and one piece of 8 × 8 in, and other values of waste change it as computed.

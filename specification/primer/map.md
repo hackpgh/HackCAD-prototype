@@ -111,7 +111,7 @@ R-ASM-006 | requirements | active | 0.21.4 r2 | REQ.ASM | Joint suggestions, aut
 R-ASM-007 | requirements | active | 0.2.0 r0 | REQ.ASM | An inserted mount is its own step
 R-ASM-008 | requirements | active | pending r2 | REQ.ASM | Exploded view and build order
 R-ASM-009 | requirements | active | pending r1 | REQ.ASM | Interference and tightest gap
-R-ASM-010 | requirements | active | pending r1 | REQ.ASM | Bill of materials by process
+R-ASM-010 | requirements | active | pending r2 | REQ.ASM | Bill of materials by process
 R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints for parts
 R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
 R-CAM-001 | requirements | active | 0.21.4 r3 | REQ.CAM | Job, setup and operation records
@@ -216,7 +216,7 @@ R-ELEC-046 | requirements | active | 0.2.0 r0 | REQ.ELEC | Schematic layout, tid
 R-ELEC-047 | requirements | active | 0.2.0 r0 | REQ.ELEC | Printable build sheet
 R-FAB-001 | requirements | active | 0.21.3 r2 | REQ.FAB | A process on every body
 R-FAB-002 | requirements | active | 0.21.4 r4 | REQ.FAB | Reference bodies stay out of everything that is made
-R-FAB-003 | requirements | active | 0.21.4 r3 | REQ.FAB | Export by process
+R-FAB-003 | requirements | active | pending r4 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
 R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
 R-FEAT-002 | requirements | active | 0.19.8 r3 | REQ.FEAT | Extrude regions with direction, start, taper and operation
@@ -335,10 +335,10 @@ R-PRT-001 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer profiles and t
 R-PRT-002 | requirements | active | 0.20.1 r1 | REQ.PRT | Printer clearances by name
 R-PRT-003 | requirements | active | 0.21.2 r2 | REQ.PRT | Bed check
 R-PRT-004 | requirements | active | 0.21.0 r1 | REQ.PRT | Filament slot per body and face
-R-PRT-005 | requirements | active | 0.2.0 r0 | REQ.PRT | Filament list with grams
+R-PRT-005 | requirements | active | pending r1 | REQ.PRT | Filament list with grams
 R-PRT-006 | requirements | active | 0.2.0 r0 | REQ.PRT | Orientation candidates side by side
 R-PRT-007 | requirements | active | 0.2.0 r0 | REQ.PRT | Support check
-R-PRT-008 | requirements | active | 0.2.0 r0 | REQ.PRT | Plate packing by quantity
+R-PRT-008 | requirements | active | pending r1 | REQ.PRT | Plate packing by quantity
 R-PRT-009 | requirements | active | 0.2.0 r0 | REQ.PRT | The Print tab
 R-SKT-001 | requirements | active | 0.2.0 r0 | REQ.SKT | Sketch entities and geometric rules are solved
 R-SKT-002 | requirements | active | 0.8.0 r1 | REQ.SKT | The solver reports what is still free
@@ -448,10 +448,10 @@ R-WOOD-012 | requirements | active | 0.21.3 r2 | REQ.WOOD | Build order in an ex
 R-WOOD-013 | requirements | active | 0.21.4 r1 | REQ.WOOD | Turning profile and revolved leg
 R-WOOD-014 | requirements | active | 0.21.4 r1 | REQ.WOOD | Full-size turning template
 R-WOOD-015 | requirements | active | 0.21.4 r1 | REQ.WOOD | Inlay pocket and insert
-R-WOOD-016 | requirements | active | 0.21.4 r2 | REQ.WOOD | Cut list
-R-WOOD-017 | requirements | active | 0.21.4 r1 | REQ.WOOD | Board feet and lumber order
-R-WOOD-018 | requirements | active | 0.21.4 r1 | REQ.WOOD | Sheet layout
-R-WOOD-019 | requirements | active | 0.21.4 r1 | REQ.WOOD | Printed plan set
+R-WOOD-016 | requirements | active | pending r3 | REQ.WOOD | Cut list
+R-WOOD-017 | requirements | active | pending r2 | REQ.WOOD | Board feet and lumber order
+R-WOOD-018 | requirements | active | pending r2 | REQ.WOOD | Sheet layout
+R-WOOD-019 | requirements | active | pending r2 | REQ.WOOD | Printed plan set
 R-XCH-001 | requirements | active | 0.20.5 r1 | REQ.XCH | Write STL files
 R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are closed
 R-XCH-003 | requirements | active | 0.21.1 r2 | REQ.XCH | Export sheet: choose, name and save

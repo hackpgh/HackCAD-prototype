@@ -31,6 +31,8 @@ The rule is that of [How each body is made](processes.md): only bodies with the 
 | Panel from boards | Its boards, not the panel |
 | Turned part | Its square blank |
 | Copies of a pattern | Each copy counts |
+| Placed in [Assembly](assembly.md) | As often as it is placed, by the [count of the parts list](bill-of-materials.md#one-count-for-every-list); once while nothing is placed |
+| Drawn, but not placed while others are | No row; a line names it in all three tabs: "Not placed in Assembly, not listed: Knob" |
 | No stock chosen | Below "Pick a stock"; not in the order or the layout |
 | Has a stock, but is printed or made on a CNC machine, such as the insert of an inlay or a part from [metal stock](metal-stock.md) | No row; a line below the list names it |
 | Has no shape because a step failed | No row; a line below the list names it |
@@ -80,7 +82,7 @@ part plus 1 in. A square blank is as wide as the board is thick.
 Every cut goes from one side of the remaining piece to the other, as a table saw needs it. The program places the parts in many orders and keeps the layout with the
 fewest sheets. The amount of work is fixed, not the time, so every computer finds the same layout. Optimise becomes Cancel while it works.
 
-The kerf is the widest of the saws the parts were cut with, or 1/8 in. When a part, its name, the kerf or the grain setting changes, the old layout is drawn paler
+The kerf is the widest of the saws the parts were cut with, or 1/8 in. When a part, its name, how often it is placed, the kerf or the grain setting changes, the old layout is drawn paler
 and marked "Out of date" until Optimise is clicked or the tab is opened again.
 
 ## The CSV file
@@ -105,6 +107,7 @@ draws the screen in its states and compares it with its clauses.
 - **The layout is good, not proven to be the best.** Parts that are not rectangles take the rectangle around them.
 - **A drawn part that is thicker than its stock** is not pointed out.
 - **A spreadsheet can take 3/4 for a date.** Use the columns with decimals.
+- **The printed sheet layout** and the CSV file do not name the parts that are not placed; the panel does.
 - **No prices**, no list of offcuts, and no cut list on a [drawing sheet](drawings.md). The [plan set](plans.md) has the cut list and the layout beside the drawings.
 - **At 200 % in a small window** (1280 × 800) the panel covers the lower edge of the view, and the sheet layout has to be scrolled.
 - **Reasons stay in English**, as with [Joinery](joinery.md#known-limits).
@@ -115,3 +118,4 @@ draws the screen in its states and compares it with its clauses.
 |---|---|---|
 | 1 | 2026-12-27 | The page: cut list, lumber order and sheet layout (#81) |
 | 2 | 2026-12-28 | The cut list and the sheet layout are in the [plan set](plans.md) too (#82) |
+| 3 | 2026-12-30 | Parts count as often as they are placed (#418) |

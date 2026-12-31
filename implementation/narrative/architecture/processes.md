@@ -64,12 +64,14 @@ A **maker** turns a group into files. `built_in_makers()` has four:
 | Group | Files | How |
 |---|---|---|
 | `cut` | `cut-list.csv` and `plans.pdf` | the [cut list](cut-list.md), and the [plans](plans.md) with the paper, the sheets and the order that the project keeps. The core gives the pages and the window draws the PDF from them (`hc_process_export_plans`, `hc_give_process_export_plans`), because the core does not write PDFs |
-| `laser` | one DXF for each stock | the outline of the largest flat face, side by side at true size, 5 mm apart, no allowance for the beam. The file is named after the stock; without one, after the measured thickness ("6 mm sheet.dxf") |
+| `laser` | one DXF for each stock | the outline of the largest flat face, as often as the part is placed and at least once, side by side at true size, 5 mm apart, no allowance for the beam. The file is named after the stock; without one, after the measured thickness ("6 mm sheet.dxf") |
 | `print` | one 3MF | on the plates of the Print tab when they hold every printed body in one file, else side by side |
-| `cnc` | a STEP file for each part | exact faces, as [Export](export.md) writes them |
+| `cnc` | a STEP file for each part, however often it is placed | exact faces, as [Export](export.md) writes them |
 
 The groups `cast` and `electronics` are shown with the files they will have and "nothing to write yet".
 
+- The number of parts counts the placings in Assembly ([one count for every list](bill-of-materials.md#one-count-for-every-list)). "Not placed in Assembly: Knob" names the drawn
+  parts that are not placed while others are: they are not in the cut list and the plans, and once in the laser file.
 - A group that cannot be written (an outline that is open, a body with a hole) keeps its reason in its row; the others are written.
 - All files are made in memory before the first is written. Until then **Cancel** leaves the disk as it was. The files of one group
   are written all or none.
@@ -119,3 +121,4 @@ passed the rule above.
 | 3 | 2026-12-27 | The cut list is written as `cut-list.csv`; the test fit counts reference bodies (#81) |
 | 4 | 2026-12-28 | The plans are written as `plans.pdf` into the folder of the cut parts (#82) |
 | 5 | 2026-12-30 | The bill of materials (#104) |
+| 6 | 2026-12-30 | Export by process counts the placings (#418) |

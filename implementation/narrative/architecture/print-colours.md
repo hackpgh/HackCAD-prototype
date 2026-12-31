@@ -32,6 +32,11 @@ older or newer project opens unchanged.
 - `set_filament {slot, material, colour}` sets what a slot holds; the material must be one of the list and the colour `#RRGGBB`.
 - `set_quantity {body, quantity}` sets how many of a body are printed (1 to 999); the quantity field of the Print tab sends it (#50).
 
+Until a quantity is set, a body is printed as often as its part is placed in Assembly ([the count of the parts list](bill-of-materials.md#one-count-for-every-list)), and at least
+once. Four placed feet are four copies and four times the grams. The Print tab is for what the member wants to print now, so a number that was set stays, and a printed part that is
+not placed, such as a test piece, stays with one. The line below the field says "As placed in Assembly: 4", "Assembly needs 4" or "Not counted in Assembly". Setting the number that
+Assembly needs lets the quantity follow the placings again.
+
 Each is one command, so each is one step of undo.
 
 The view `slot_map` gives, for every printed body (references and merged bodies are left out), its slot, colour, quantity, grams of one,
@@ -105,3 +110,4 @@ Selecting a body in the list selects it in the model and the other way round.
 | 1 | 2026-12-23 | The page: filament slots of bodies and faces, the filament list with grams, the colours on the Print tab (#49) |
 | 2 | 2026-12-23 | The quantity is sent; fits and too big in the Bodies list (#50) |
 | 3 | 2026-12-23 | Colour reaches a file by 3MF (#52) |
+| 4 | 2026-12-30 | The quantity starts from the placings in Assembly (#418) |

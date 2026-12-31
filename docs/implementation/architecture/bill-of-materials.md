@@ -31,6 +31,20 @@ opened with **Print BOM** in the toolbar of [Assembly](assembly.md). The list is
 Library parts are one line when part, size, process and the settings that shape them are the same ([Inserting library parts](inserting-parts.md)). Drawn bodies are one line when name,
 size and material are the same.
 
+## One count for every list
+
+The same count is used wherever the program gives a quantity, so a leg that is placed four times is four legs in all of them:
+
+| Where | What follows the placings |
+|---|---|
+| [Cut list, lumber order, sheet layout](cut-list.md) | Every row, board and sheet. Drawn parts that are not placed are named |
+| [Plan set](plans.md) | How many to make, on the page of each part; parts that are not placed have no page and are named |
+| [Print tab](print-colours.md) | The number of copies, until the member chooses one; at least one |
+| [Export by process](processes.md) | The number of parts, the cut list and the plans, and the outlines in the laser file |
+
+These go by something else: an export of one body or of a selection as STL, STEP, 3MF or DXF has what was selected, once; the STEP files for the CNC are one for each shape; the
+views of joints and cabinets count what is drawn; the [variant table](variants.md) has a quantity of its own for each variant.
+
 ## Files
 
 | File | What it does |
@@ -38,6 +52,7 @@ size and material are the same.
 | `src/core/library/parts_list.h` | The lines, the cut lengths, what is not counted; the views `parts_list` and `parts_list_csv` |
 | `src/core/csv.h` | Fields and lines of a CSV file |
 | `src/core/assembly/instances.h` | The placings through all sub-assemblies |
+| `src/core/assembly/placings.h` | How often a part is made, and which drawn parts were forgotten: the one count for every list |
 | `src/shell/bill_dialog.h` | The dialog: a table for each process, that a screen reader can read by column |
 | `src/shell/bill_pages.h` | The same tables as pages |
 | `src/shell/process_picks.h` | The chips above the tree of the assembly |
@@ -48,8 +63,6 @@ Both views are read beside the window, as they measure the bodies. While a new l
 
 - **How many of the project** are built is not asked: the list is for one.
 - The numbers set for printing copies and those of other variants are not added.
-- The cut list, the lumber order and the sheet layout of woodworking, the plan set and the print bed still go by the parts in Model, not by how often they are placed. The cut list
-  in this dialog does go by the placings.
 - Cables are not listed: there are none yet (#123).
 - There are no prices.
 
@@ -58,6 +71,7 @@ Both views are read beside the window, as they measure the bodies. While a new l
 | What | Where |
 |---|---|
 | R-ASM-010 C1 to C4, C7, C8: sub-assemblies, copies, variants, references | `tests/core/library/parts_list_test.cpp` |
+| C10: the same numbers in the parts list, cut list, lumber order, sheet layout and plan set, over random placings | `tests/core/plans/placed_test.cpp` |
 | The dialog, one page for 35 rows, headings on further pages, the chips | `tests/shell/assembly_bill_test.cpp` |
 | The screen against its design | `tests/shell/screens/asm_bill.cpp` |
 
@@ -66,3 +80,4 @@ Both views are read beside the window, as they measure the bodies. While a new l
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The page: the bill of materials and the filter by process (#104) |
+| 2 | 2026-12-30 | One count for every list (#418) |

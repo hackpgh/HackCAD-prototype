@@ -114,6 +114,12 @@ Planned: making both gears or a belt with its pulleys for you, a check of the me
 | Export | Any body, a flat face or one sketch | STL, 3MF and STEP of bodies; DXF and SVG of a flat face or a sketch |
 | BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with the lengths to cut; cables are not in it yet |
 
+**How many of each part?** As many as you placed in Assembly. Draw a leg once and place it four times, and the BOM, the cut list, the lumber order, the sheet layout, the plans and the
+laser file all have four legs. As long as you have placed nothing, each part counts once.
+
+- If you forgot to place a part, the lists do not count it and say so: "Not placed in Assembly, not counted: Knob".
+- On the Print tab the quantity starts with the number that you placed. Type another one if you want a spare or only a first try; your number stays, and the line below it says how many Assembly needs.
+
 ## Process chips
 
 Every body carries one chip. The chip decides which tools apply to it, which exports it goes to and where it appears in the BOM. Click a chip to change it.
