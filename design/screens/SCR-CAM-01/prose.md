@@ -7,3 +7,5 @@ The place where a job is built. The setup list stands in the properties panel, s
 **As built (#93).** Every cut from the top has a toolpath and a tool of its own, now also spot drilling, tapping and countersinking. There is no tool for peck drilling, because Drill lifts a deep hole's chips out by itself. Pin holes have no toolpath yet: how deep they go into the board under the blank is not settled. Reliefs follow with #94.
 
 **As built (#425).** A setup counts on what the setups before leave of the blank. That is an assumption, because the program does not know what was really cut. So the setup says what has to be cut first and how thick the blank is then (S8).
+
+**As built (#427).** All cuts of the setups before count together, not only one over the whole face. Sometimes the program cannot tell how thick the blank is, for example when only a strip at one edge stands higher. Then the line says so, and asks to measure instead of naming a number that may be wrong (S8).
